@@ -12,7 +12,7 @@ window.TRAVEL_BINGO = {
       '🍉|Fruit stall', '🥥|Coconut tree', '🍌|Banana tree', '🌾|Paddy field', '🚲|Bicycle', '🚐|Van', '🏪|Rest stop',
       '🚻|Toilet sign', '🐃|Buffalo', '⚡|Lightning|lightning', '🚧|Roadworks|roadworks', '🛻|Pickup truck', '🚗|Red car',
       '🏨|Hotel', '📡|Phone tower', '🕳️|Tunnel', '🐦|Bird on a wire', '🚩|Flag', '🚛|Car carrier', '🏭|Factory',
-      '🛞|Spare tyre', '🔢|Number 8 plate', '🌅|Sunset|a sunset', '🏞️|River', '🪁|Kite flying|someone flying a kite',
+      '🚙|Spare tyre on the back', '🔢|Number 8 plate', '🌅|Sunset|a sunset', '🏞️|River', '🪁|Kite flying|someone flying a kite',
     ],
   },
   air: {
@@ -54,7 +54,7 @@ window.TRAVEL_BINGO = {
       '☁️|Funny cloud', '☀️|Sunshine|sunshine', '🌧️|Rain|rain', '🪵|Fallen log', '🐛|Caterpillar', '🦗|Grasshopper', '🐓|Rooster',
       '🚲|Cyclist', '🧺|Picnic', '🪁|Kite', '🛶|Kayak', '🎣|Fishing rod', '🌉|Footbridge', '🪑|Bench', '🗺️|Map board',
       '🦚|Peacock', '🦢|Swan', '🦉|Owl', '🍃|Green leaf', '💧|Puddle', '🌙|Moon in the day|the moon in the day', '✈️|Plane in the sky',
-      '🐕|Dog walker', '🌼|Yellow flower', '🌰|Seed pod', '🦀|Crab', '🐚|Shell', '🪺|Bird nest',
+      '🐕|Dog walker', '🌼|Yellow flower', '🌰|Seed pod', '🦀|Crab', '🐚|Shell', '🐦|Bird nest',
     ],
   },
   easy: {
