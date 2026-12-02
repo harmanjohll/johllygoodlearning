@@ -69,6 +69,7 @@ async function leaks(secret, pages, viewVar) {
       const body = document.body.cloneNode(true);
       body.querySelectorAll('script').forEach(s => s.remove());
       body.querySelectorAll('input').forEach(i => i.remove());
+      body.querySelectorAll('*').forEach(e => { e.removeAttribute('class'); e.removeAttribute('id'); });   // our own class names (gn-clock) are not secrets
       return { dom: re.test(body.outerHTML), view: re.test(JSON.stringify(window[v] || {})) };
     }, [secret, viewVar]);
     if (r.dom || r.view) found.push(k + (r.dom ? ' dom' : '') + (r.view ? ' view' : ''));
@@ -448,6 +449,7 @@ async function testWords(browser) {
     await P.click(`.wr-key[data-key="${l}"]`);
     await D.waitForFunction(s => window.__wrView.seq !== s, v.seq);
   }
+  await E.waitForFunction(() => window.__wrView.phase === 'reveal', null, { timeout: 8000 });
   const fr = await wrView(E);
   check(hostBlind && fr.phase === 'reveal' && fr.players.reduce((s, x) => s + x.score, 0) > 0, 'words free: ' + JSON.stringify({ hostBlind, phase: fr.phase, players: fr.players }));
   out.push({ test: 'words-online-free', word: fr.word, result: fr.result, scores: fr.players.map(x => x.name + ' ' + x.score).join(', '), errors: errorsOf([D, E]) });
@@ -646,7 +648,8 @@ async function testJokes(browser) {
     await Promise.all(Object.values(pages).map(x => x.waitForFunction(k => window.__rcView && window.__rcView.phase === 'ask' && window.__rcView.qi === k, k, { timeout: 20000 })));
     const v = await rcView(B);
     const ans = answerOf(v.q).replace(/^(A|An|The|Your) /, '');
-    if (ans.length > 3) leaked.push(...(await leaks(ans, pages, '__rcView')).map(x => ans + ':' + x));
+    // Some brain teasers contain their own answer ("short" in "shorter"): that is the puzzle, not a leak.
+    if (ans.length > 3 && !v.q.toLowerCase().includes(ans.toLowerCase())) leaked.push(...(await leaks(ans, pages, '__rcView')).map(x => ans + ':' + x));
     if (k === 0) await shot(C, 'jokes-riddle-ask', { fit: true });
     if (k === 1) {
       // the host reloads mid riddle and the riddle carries on

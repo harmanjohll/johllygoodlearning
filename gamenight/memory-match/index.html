@@ -61,6 +61,7 @@
     .mm-result { text-align: center; display: flex; flex-direction: column; gap: 6px; align-items: center; }
     .mm-result .gn-big { font-size: clamp(1.6rem, 8vw, 2.6rem); margin: 0; }
     .mm-result p { margin: 0; color: var(--gn-muted); }
+    .mm-result p.gn-big { color: var(--gn-ink); }
     .mm-result[hidden], .mm-players[hidden] { display: none; }
     .mm-best { color: var(--gn-good) !important; font-weight: 800; }
     .mm-help { font-size: .85rem; color: var(--gn-muted); text-align: center; margin: 0; }
@@ -348,7 +349,7 @@
       V.players.forEach((p, k) => {
         const isTurn = V.phase === 'play' && V.turn === k;
         pl.append(h('div', { class: 'mm-pl' + (isTurn ? ' is-turn' : '') + (p.away ? ' is-away' : ''), 'aria-label': p.name + (k === V.me && !V.local ? ' (you)' : '') + ', ' + p.score + (p.score === 1 ? ' pair' : ' pairs') + (isTurn ? ', their turn' : '') },
-          h('span', { class: 'nm', text: p.name + (k === V.me && !V.local ? ' (you)' : '') }), h('span', { class: 'pts', text: String(p.score) })));
+          h('span', { class: 'nm', text: k === V.me && !V.local ? 'You' : p.name }), h('span', { class: 'pts', text: String(p.score) })));
       });
       const found = V.matched.filter(m => m !== -1).length / 2;
       const st = document.getElementById('mm-stats');
