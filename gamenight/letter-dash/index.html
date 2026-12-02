@@ -694,7 +694,7 @@
       const fk = hadFocus && active.dataset ? active.dataset.k : null;
       if (rollAnim) { cancelAnimationFrame(rollAnim); rollAnim = null; }
       screen.textContent = '';
-      screen.append(...build());
+      screen.append(...build().filter(Boolean));
       let target = fk ? screen.querySelector('[data-k="' + CSS.escape(fk) + '"]') : null;
       if (!target && hadFocus) target = screen.querySelector('.ld-h2');
       if (screenChanged) {
@@ -1088,7 +1088,7 @@
         { id: 'seconds', label: 'Timer', value: '90', choices: [['60', '60 seconds'], ['90', '90 seconds'], ['120', '120 seconds']] },
         { id: 'rounds', label: 'Rounds', value: '3', choices: [['3', '3 rounds'], ['5', '5 rounds'], ['8', '8 rounds']] },
         { id: 'onephone', label: 'On one phone', value: 'paper', choices: [['paper', 'Paper or out loud, then tally'], ['pass', 'Pass the phone and type']],
-          hint: x => (x.onephone === 'pass' ? 'Each player types in turn while the others look away, then the app scores.' : 'Only for Play on one phone.') },
+          hint: x => (x.onephone === 'pass' ? 'Each player types in turn while the others look away, then the app scores.' : 'Used when everyone shares one device.') },
       ]),
       seatCount: () => MAX_PLAYERS,
       seatLabel: i => 'Player ' + (i + 1),

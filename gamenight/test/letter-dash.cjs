@@ -33,7 +33,7 @@ async function soloStart(browser, opts) {
   await S.goto(URL);
   await S.fill('#sg-name', opts.names[0]);
   for (const [id, val] of opts.options || []) await S.selectOption('#sg-opt-' + id, val);
-  await S.click('text=Play on one phone');
+  await S.click('button:has-text("Play on one phone")');
   await S.waitForSelector('[data-k="name-0"]');
   for (let i = 0; i < opts.names.length; i++) {
     if (!(await S.$(`[data-k="name-${i}"]`))) await k(S, 'add');
@@ -100,7 +100,7 @@ async function passTest(browser) {
   await k(S, 'done');
   await waitPhase(S, 'pass');
   const t = await S.evaluate(() => document.body.innerText);
-  check(/Pass to Dad/.test(t) && !t.includes(L + 'emon') && !JSON.stringify(window.__ldView || {}).includes('emon'), 'pass: Mum\'s answers are hidden on Dad\'s hand over screen');
+  check(/Pass to Dad/.test(t) && !t.includes(L + 'emon') && !JSON.stringify(await view(S)).includes('emon'), 'pass: Mum\'s answers are hidden on Dad\'s hand over screen');
   await k(S, 'ready');
   await waitPhase(S, 'write');
   const vals = await S.$$eval('#screen .ld-cats input', ns => ns.map(n => n.value));
@@ -145,7 +145,7 @@ async function passTest(browser) {
 
 /* ---------------- Word Chain on one phone ---------------- */
 async function chainTest(browser) {
-  const S = await soloStart(browser, { names: ['Mum', 'Alexey'], options: [['game', 'chain'], ['topic', 'animals'], ['turn', '10'], ['lives', '2']] });
+  const S = await soloStart(browser, { names: ['Mum', 'Alexey'], options: [['game', 'chain'], ['topic', 'animals'], ['turn', '10'], ['lives', '3']] });
   await waitPhase(S, 'cpass');
   let v = await view(S);
   const first = v.turn;
@@ -168,33 +168,22 @@ async function chainTest(browser) {
   await k(S, 'send');
   await waitPhase(S, 'cpass');
   v = await view(S);
-  check(v.lives[other] === 1 && v.need === 'O' && v.last.why === 'letter', 'chain: the wrong letter loses a life and the letter stays O');
-  await k(S, 'go');
-  await waitPhase(S, 'turn');
-  await S.fill('[data-k="word"]', 'Owl');
-  await k(S, 'send');
-  await waitPhase(S, 'cpass');
-  await k(S, 'go');
-  await waitPhase(S, 'turn');
-  await S.fill('[data-k="word"]', w1.toUpperCase());
-  await k(S, 'send');
-  await waitPhase(S, 'cpass');
-  v = await view(S);
-  check(v.need === 'L' && v.lives[other] === 1 && v.counts[first] === 2, 'chain: "Owl" moves on to L');
-  // let the clock run out for one turn
-  await k(S, 'go');
-  await waitPhase(S, 'turn');
-  await S.fill('[data-k="word"]', w1);
-  await k(S, 'send');
-  await waitPhase(S, 'cpass');
-  v = await view(S);
-  check(v.last.why === 'repeat' || v.last.why === 'letter', 'chain: a used word (or wrong letter) is caught: ' + v.last.why);
+  check(v.lives[other] === 2 && v.need === 'O' && v.last.why === 'letter', 'chain: the wrong letter loses a life and the letter stays O');
+  const say = async w => { await k(S, 'go'); await waitPhase(S, 'turn'); await S.fill('[data-k="word"]', w); await k(S, 'send'); await waitPhase(S, 'cpass'); return view(S); };
+  await say('Owl');
+  await say('Llama');
+  await say('Antelope');
+  v = await say('Eel');
+  check(v.need === 'L' && v.counts[first] === 3 && v.counts[other] === 2, 'chain: Owl, Llama, Antelope, Eel all accepted; next letter L');
+  v = await say('LLAMA');
+  check(v.last.why === 'repeat' && v.lives[first] === 2 && v.need === 'L', 'chain: a word already in the chain loses a life (case ignored)');
   await shot(S, 'ld-chain-pass');
+  // let the clock run out for one turn
   await k(S, 'go');
   await waitPhase(S, 'turn');
   await S.waitForFunction(() => window.__ldView.phase !== 'turn', null, { timeout: 15000 });
   v = await view(S);
-  check(v.last.why === 'time', 'chain: running out of time loses a life');
+  check(v.last.why === 'time' && v.lives[other] === 1, 'chain: running out of time loses a life');
   while ((await view(S)).phase !== 'over') {
     await k(S, 'go');
     await waitPhase(S, 'turn');
@@ -231,7 +220,7 @@ async function join(browser, name, code) {
 }
 
 async function netTest(browser) {
-  const A = await host(browser, 'Papa', [['game', 'dash'], ['level', 'family'], ['seconds', '60'], ['rounds', '2']]);
+  const A = await host(browser, 'Papa', [['game', 'dash'], ['level', 'family'], ['seconds', '60'], ['rounds', '3']]);
   const B = await join(browser, 'Alexey', A.code);
   const C = await join(browser, 'Mei', A.code);
   const all = [A, B, C];
@@ -265,8 +254,9 @@ async function netTest(browser) {
   check(true, 'net host reload: both joiners reconnected');
   await k(B, 'done');
   await A.waitForFunction(() => /1 of 3 finished/.test(document.getElementById('ld-status').textContent), null, { timeout: 10000 });
-  const bState = await B.evaluate(() => ({ ro: document.querySelector('#ld-a0').readOnly, done: !!document.querySelector('[data-k="done"]') }));
-  check(bState.ro && !bState.done, 'net: after I am done the answers lock and the count updates on the host');
+  await B.waitForFunction(() => window.__ldView.iDone, null, { timeout: 5000 }).catch(() => {});
+  const bState = await B.evaluate(() => ({ ro: document.querySelector('#ld-a0').readOnly, done: !!document.querySelector('[data-k="done"]'), v: window.__ldView.iDone, st: document.getElementById('ld-status').textContent }));
+  check(bState.ro && !bState.done && /You are done/.test(bState.st), 'net: after I am done the answers lock and the count updates on the host');
   await k(C, 'done');
   await k(A, 'done');
   await Promise.all(all.map(p => waitPhase(p, 'review')));
@@ -312,6 +302,13 @@ async function netTest(browser) {
   check(v.table[0].find(r => r.pid === pb).ans === L2 + 'lastsecond', 'net: pens down collects answers typed just before the clock stopped');
   for (let i = 0; i < v.cats.length; i++) await k(A, 'nextcat');
   await Promise.all(all.map(p => waitPhase(p, 'scores')));
+  // round 3: nobody writes anything
+  await k(A, 'next');
+  await Promise.all(all.map(p => waitPhase(p, 'write', 20000)));
+  await k(A, 'stop');
+  await Promise.all(all.map(p => waitPhase(p, 'review', 10000)));
+  for (let i = 0; i < v.cats.length; i++) await k(A, 'nextcat');
+  await Promise.all(all.map(p => waitPhase(p, 'scores')));
   await k(A, 'next');
   await Promise.all(all.map(p => waitPhase(p, 'done')));
   await A.waitForSelector('.sg-bar >> text=Play again');
@@ -342,7 +339,6 @@ async function netChainTest(browser) {
   check(v.words.length === 3 && v.words[0].w.endsWith('eec'), 'net chain: three words in the chain on both phones');
   const turnPage = v.turn === (await view(A)).me ? A : B;
   await k(turnPage, 'givein');
-  await k(turnPage, 'givein').catch(() => {});
   await turnPage.waitForFunction(() => window.__ldView.turn !== window.__ldView.me || window.__ldView.phase === 'over');
   check(true, 'net chain: passing loses a life and moves the turn on');
   const errs = [...A.errors, ...B.errors];
