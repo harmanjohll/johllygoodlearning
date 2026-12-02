@@ -157,6 +157,38 @@
     .trick-slot .slot-name { font-size:clamp(0.5rem,1.6vmin,0.7rem); font-weight:600; max-width:100%; padding:0 2px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; opacity:.85; }
     .trick-slot.turn { border:2px solid #f6e05e; box-shadow:0 0 12px rgba(246,224,94,.6); }
     .card:focus-visible { outline:3px solid #f6e05e; outline-offset:2px; }
+
+    /* ---------- Phone layout ---------- */
+    #c-others, #c-hand-wrap { display:none; }
+    body.compact, html:has(body.compact) { overflow:auto; height:auto; }
+    body.compact .header { display:none; }
+    body.compact.sg-has-bar { padding-top:44px; }
+    body.compact #game-info { padding:6px 8px; font-size:1rem; }
+    body.compact #game-container { display:block; height:auto; overflow:visible; }
+    body.compact .play-area { display:flex; flex-direction:column; align-items:center; gap:10px; padding:10px 10px 0; height:auto; }
+    body.compact #c-others { display:flex; gap:6px; width:100%; }
+    .c-seat { flex:1 1 0; min-width:0; background:#fff; border:2px solid #e2e8f0; border-radius:10px; padding:5px 5px 7px; text-align:center; }
+    .c-seat.turn { border-color:#ecc94b; box-shadow:0 0 10px rgba(236,201,75,.5); }
+    .c-seat-name { font-size:.78rem; font-weight:700; color:#2d3748; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .c-seat-name small { display:block; font-weight:500; color:#718096; }
+    .c-seat-cards { display:flex; flex-wrap:wrap; justify-content:center; gap:2px; margin-top:4px; }
+    .c-seat-cards img { width:21px; height:29px; border-radius:3px; box-shadow:0 1px 2px rgba(0,0,0,.25); background:#fff; }
+    body.compact #game-board { width:min(92vw, 52vh, 380px); }
+    body.compact .bench { display:none; }
+    body.compact .table { width:calc(var(--bs)*0.9); height:calc(var(--bs)*0.9); }
+    body.compact .trick-slot { width:calc(var(--bs)*0.21); }
+    body.compact #slot-north { top:7%; } body.compact #slot-south { bottom:7%; }
+    body.compact #slot-west { left:7%; } body.compact #slot-east { right:7%; }
+    body.compact .trick-slot .card { height:auto; width:100%; }
+    body.compact #table-text { font-size:clamp(.9rem,5vw,1.4rem); max-width:44%; }
+    body.compact #c-hand-wrap { display:block; width:100%; text-align:center; padding-bottom:6px; }
+    .c-hand-label { font-size:.85rem; font-weight:700; color:#2d3748; margin-bottom:6px; }
+    #c-hand { display:flex; justify-content:center; gap:6px; flex-wrap:wrap; }
+    #c-hand .card { height:auto; width:calc((100vw - 56px) / 6); max-width:64px; }
+    #c-hand .card:hover { transform:translateY(-6px); }
+    #c-hand-wrap.turn .c-hand-label { color:#b7791f; }
+    body.compact #trick-summary { width:100%; height:auto; max-height:none; border-left:none; border-top:1px solid #cbd5e0; padding:12px 14px; }
+    body.compact #trick-summary h3 { margin-bottom:8px; padding-bottom:6px; font-size:1rem; }
   </style>
 </head>
 <body>
@@ -174,6 +206,7 @@
   <!-- MAIN -->
   <div id="game-container">
     <div class="play-area">
+      <div id="c-others" aria-label="Other players"></div>
       <div id="game-board">
         <div class="table">
           <div id="table-text">Table</div>
@@ -188,6 +221,7 @@
         <div class="bench east"  id="bench-east"></div>
         <div class="bench south" id="bench-south"></div>
       </div>
+      <div id="c-hand-wrap"><div class="c-hand-label" id="c-hand-label">Your hand</div><div id="c-hand"></div></div>
     </div>
     <div id="trick-summary">
       <h3>Trick Summary</h3>
@@ -432,21 +466,23 @@
       if(winner.player==="south"||winner.player==="north") game.trickCount.NS++;
       else game.trickCount.WE++;
       game.trickHistory.push(`Trick ${game.trickNumber}: ${who(winner.player)} wins with ${winner.card.symbol} (${winner.card.state})`);
+      game.scored=true; game.lastWinner=winner.player;
       publish();
-      later(()=>{
-        const idx=seatingOrder.indexOf(winner.player);
-        seatingOrder.push(...seatingOrder.splice(0,idx));
-        game.currentTurnIndex=0;
-        game.currentTrickPlays=[]; game.stateRequired=null;
-        game.resolving=false;
-        if(game.trickNumber===game.totalTricks) endGame();
-        else{
-          game.trickNumber++;
-          game.tableText=`${who(seatingOrder[0])} leads`;
-          publish();
-          promptNextPlayer(1000);
-        }
-      },1000);
+      later(()=>finishTrick(winner.player),1000);
+    }
+    function finishTrick(winnerSide){
+      const idx=seatingOrder.indexOf(winnerSide);
+      seatingOrder.push(...seatingOrder.splice(0,idx));
+      game.currentTurnIndex=0;
+      game.currentTrickPlays=[]; game.stateRequired=null;
+      game.resolving=false; game.scored=false;
+      if(game.trickNumber===game.totalTricks) endGame();
+      else{
+        game.trickNumber++;
+        game.tableText=`${who(seatingOrder[0])} leads`;
+        publish();
+        promptNextPlayer(1000);
+      }
     }
 
     // ---- actions from people ----
@@ -524,15 +560,22 @@
       return img;
     }
 
+    const phone = window.matchMedia('(max-width: 640px)');
+    phone.addEventListener('change', () => { if (V) render(V); });
+
     function render(view){
       V = view;
+      const compact = phone.matches;
+      document.body.classList.toggle('compact', compact);
       updateBoardSize();
       SIDES.forEach(side => {
         const bench=document.getElementById(`bench-${posOf(side)}`);
         bench.innerHTML="";
+        if(compact) return;
         if(V.hands[side]) V.hands[side].forEach(c=> bench.appendChild(createCardElement(c,side,side===V.me)));
         else for(let k=0;k<V.counts[side];k++) bench.appendChild(createCardElement({symbol:'',state:'',filename:'back-of-card.png'},side));
       });
+      if(compact) renderCompactSeats();
       SIDES.forEach(side => {
         const slot=document.getElementById(`slot-${posOf(side)}`);
         slot.innerHTML="";
@@ -554,6 +597,31 @@
       hist.innerHTML="";
       V.trickHistory.forEach(t=>{ const d=document.createElement("div"); d.innerText=t; hist.appendChild(d); });
       renderBidding();
+    }
+
+    // Phone: the three other seats as strips (left, partner, right from your view), your hand under the table.
+    function renderCompactSeats(){
+      const others=document.getElementById('c-others');
+      others.innerHTML='';
+      ['west','north','east'].forEach(pos => {
+        const side = SIDES[(SIDES.indexOf(pos) + SIDES.indexOf(V.me)) % 4];
+        const box=document.createElement('div');
+        box.className='c-seat' + (!V.over && !V.resolving && V.turn===side ? ' turn' : '');
+        const nm=document.createElement('div'); nm.className='c-seat-name';
+        nm.textContent = side.toUpperCase() + (pos==='north' ? ' · partner' : '');
+        const sub=document.createElement('small'); sub.textContent = V.people[side].bot ? 'Computer' : V.people[side].name; nm.append(sub);
+        const cards=document.createElement('div'); cards.className='c-seat-cards';
+        if(V.hands[side]) V.hands[side].forEach(c=>{ const img=document.createElement('img'); img.src=filePath(c.filename); img.alt=`${c.symbol} (${c.state})`; cards.append(img); });
+        else for(let k=0;k<V.counts[side];k++){ const img=document.createElement('img'); img.src=baseURL+'back-of-card.png'; img.alt='back'; cards.append(img); }
+        box.append(nm, cards);
+        others.append(box);
+      });
+      const hand=document.getElementById('c-hand');
+      hand.innerHTML='';
+      V.hands[V.me].forEach(c=> hand.appendChild(createCardElement(c,V.me,true)));
+      const mine = !V.over && !V.resolving && !V.bidding && V.turn===V.me;
+      document.getElementById('c-hand-wrap').classList.toggle('turn', mine);
+      document.getElementById('c-hand-label').textContent = mine ? 'Your turn: tap a card to play it' : `Your hand (${V.me.toUpperCase()})`;
     }
 
     function renderBidding(){
@@ -605,6 +673,19 @@
       onAction,
       onSeatStatus,
       onStop: () => clearTimers(),
+      snapshot: () => ({ game, seatingOrder, people }),
+      onRestore: (snap) => {
+        clearTimers();
+        game = snap.game; seatingOrder = snap.seatingOrder; people = snap.people;
+        if (game.over) { publish(); return; }
+        if (game.dealing) {
+          publish();
+          if (game.bids && game.bids.length) later(initializeGame, 2000);   // everyone had passed: redeal
+          else later(startBidding, 500);
+        } else if (game.bidding) promptNextBidder();
+        else if (game.resolving) { publish(); later(() => game.scored ? finishTrick(game.lastWinner) : processTrick(), 1000); }
+        else { publish(); promptNextPlayer(1000); }
+      },
       viewFor,
       onView: render,
     });

@@ -56,6 +56,7 @@
 
     function advanceToNextTurn(next) {
       if (!S.inProgress) return;
+      S.pendingNext = null;
       S.current = next;
       let attempts = 0;
       while (S.players[S.current].hand.length === 0 && attempts < S.n) {
@@ -113,11 +114,13 @@
         log(`Success! ${name(tgt)} gives ${esc(element)}.`);
         log(`<b>${name(req)} gets to go again.</b>`);
         checkForFamily(requester);
+        S.pendingNext = req;
         SGRoom.publish();
         if (checkGameEnd()) return;
         stepTimer = setTimeout(() => advanceToNextTurn(req), 1000);
       } else {
         log(`${name(tgt)} says, 'Not at home!'`);
+        S.pendingNext = (req + 1) % S.n;
         SGRoom.publish();
         if (checkGameEnd()) return;
         stepTimer = setTimeout(() => advanceToNextTurn((req + 1) % S.n), 1000);
@@ -206,6 +209,7 @@
       const hand = document.createElement('div'); hand.className = 'hand' + (cls ? ' ' + cls : ''); hand.id = 'hand-' + i;
       const comp = document.createElement('div'); comp.className = 'completed-families'; comp.id = 'completed-' + i;
       seat.append(nm, ...(ed.completedFirst ? [comp, hand] : [hand, comp]));
+      if (cls === 'computer') { const cnt = document.createElement('div'); cnt.className = 'seat-count'; cnt.id = 'count-' + i; seat.append(cnt); }
       return seat;
     }
 
@@ -234,7 +238,11 @@
       controlsDiv.style.display = 'block';
       buildTable(view);
       view.players.forEach((p, i) => {
-        document.getElementById('name-' + i).textContent = p.name + (i === view.me ? '' : (p.bot && !SGRoomIsSolo() ? ' (computer)' : ''));
+        const nameEl = document.getElementById('name-' + i);
+        nameEl.textContent = p.name;
+        if (i !== view.me && p.bot && !SGRoomIsSolo()) { const t = document.createElement('span'); t.className = 'bot-tag'; t.textContent = ' (computer)'; nameEl.append(t); }
+        const cnt = document.getElementById('count-' + i);
+        if (cnt) cnt.textContent = p.count === 1 ? '1 card' : p.count + ' cards';
         const hand = document.getElementById('hand-' + i);
         hand.textContent = '';
         if (i === view.me) p.hand.forEach(c => hand.append(cardImg(c.img, c.element, c.element)));
@@ -259,6 +267,8 @@
       if (controlsTurn !== view.turnSeq) {
         controlsTurn = view.turnSeq;
         humanControlsDiv.textContent = '';
+        const hint = document.createElement('div'); hint.className = 'turn-hint'; hint.textContent = 'Your turn: ask someone for a card';
+        humanControlsDiv.append(hint);
         const lab = (f, t) => { const l = document.createElement('label'); l.htmlFor = f; l.textContent = t; return l; };
         const sel = id => { const s = document.createElement('select'); s.id = id; return s; };
         humanControlsDiv.append(lab('target-player', 'Ask:'), sel('target-player'));
@@ -311,6 +321,16 @@
       onAction,
       onSeatStatus,
       onStop: () => { clearTimers(); },
+      snapshot: () => S,
+      onRestore: (snap) => {
+        clearTimers();
+        S = snap;
+        if (S.inProgress) {
+          if (S.awaiting && S.pendingNext != null) stepTimer = setTimeout(() => advanceToNextTurn(S.pendingNext), 1000);
+          else { S.awaiting = false; if (isBot(S.current)) scheduleBot(); }
+        }
+        SGRoom.publish();
+      },
       viewFor,
       onView: render,
     });

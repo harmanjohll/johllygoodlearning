@@ -1,0 +1,47 @@
+/* Happy Family: phone layout. Desktop keeps the original styles untouched. */
+.seat-count, .turn-hint { display: none; }
+
+@media (max-width: 600px) {
+  body { padding: 6px; align-items: flex-start; }
+  body.sg-has-bar { padding-top: 50px; }
+  .game-container { padding: 10px 8px; border-radius: 12px; min-height: auto; }
+  header h1 { font-size: 1.2rem; margin: 2px 0 8px; }
+  header p { display: none; }
+
+  #table { gap: 8px; margin-bottom: 8px; }
+  .computer-players-container { gap: 6px; flex-wrap: wrap; }
+  /* opponents become small tiles: name, card count, families */
+  .computer-players-container .player-seat {
+    flex: 1 1 0; min-width: 96px; max-width: none; padding: 6px 4px 8px; border-radius: 10px;
+  }
+  .computer-players-container .player-name { font-size: .9rem; margin-bottom: 2px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .computer-players-container .bot-tag { display: block; font-size: .7rem; font-weight: 400; color: #777; }
+  .computer-players-container .hand.computer { display: none; }
+  .computer-players-container .seat-count { display: block; font-size: .8rem; color: #555; font-weight: 600; }
+  .computer-players-container .completed-families { min-height: 0; gap: 2px; padding-top: 2px; }
+  .computer-players-container .completed-families img { width: 20px; height: 30px; border-radius: 3px; }
+
+  .player-seat.my-seat { padding: 8px 6px; }
+  .player-seat.my-seat .player-name { font-size: 1rem; margin-bottom: 4px; }
+  .completed-families:empty { min-height: 0; display: none; }
+  .player-seat.my-seat .completed-families img { width: 30px; height: 45px; }
+  .player-seat.my-seat .hand { min-height: 0; padding: 4px 2px; margin-bottom: 4px; }
+  .player-seat.my-seat .hand .card { width: min(62px, calc((100vw - 80px) / 6)); height: auto; aspect-ratio: 2/3; margin: 3px; }
+  .player-seat.my-seat .hand .card img { display: block; }
+
+  /* on your turn the ask controls stay in reach at the bottom of the screen */
+  #controls { position: sticky; bottom: 0; z-index: 20; margin: 0 -8px; }
+  #human-controls {
+    display: grid !important; grid-template-columns: auto 1fr; gap: 6px 8px; align-items: center;
+    background: #fff; padding: 10px 12px 12px; border-top: 2px solid var(--secondary-color);
+    box-shadow: 0 -8px 20px rgba(0,0,0,.12); border-radius: 12px 12px 0 0;
+  }
+  #human-controls[style*="display: none"] { display: none !important; }
+  #human-controls .turn-hint { display: block; grid-column: 1 / -1; font-weight: 700; color: var(--primary-color); text-align: left; }
+  #human-controls label { font-size: .9rem; text-align: left; }
+  #controls #human-controls input, #controls #human-controls select { margin: 0; width: 100%; min-width: 0; height: 44px; }
+  #controls #human-controls button { grid-column: 1 / -1; width: 100%; height: 46px; margin: 2px 0 0; }
+
+  #log { height: 130px; margin-top: 10px; padding: 10px; font-size: .82rem; }
+  #log p { margin-bottom: 5px; padding-bottom: 5px; }
+}

@@ -12,10 +12,20 @@
  *   onStart(setup)         host only: deal and begin
  *   onAction(seat, action) host only: a move from a seat; validate it there
  *   onSeatStatus(seat, on) host only: a player dropped (a computer covers) or came back
+ *   snapshot()             host only: the game state as plain JSON, for recovery
+ *   onRestore(snap, setup) host only: carry on from a snapshot after a reload
+ *
+ * Staying connected on phones:
+ *   - A joiner who loses the connection (screen lock, app switch, wifi to
+ *     mobile data) reconnects on their own and gets their seat back.
+ *   - A dropped seat is held for a grace period before the computer covers it.
+ *   - If the browser reloads a tab, joiners rejoin and the host's room and game
+ *     are restored from sessionStorage (this tab only; nothing leaves the device).
+ *   - While in a room the screen is kept awake where the browser allows it.
  *
  * Transport is PeerJS (WebRTC). The public PeerJS server only introduces the
- * browsers to each other; game data then goes browser to browser. Nothing is
- * stored anywhere. PeerJS is loaded only when someone hosts or joins.
+ * browsers to each other; game data then goes browser to browser. PeerJS is
+ * loaded only when someone hosts or joins.
  */
 (function () {
   'use strict';
@@ -24,8 +34,12 @@
   const PEER_SRC = new URL('vendor/peerjs.min.js', SCRIPT_URL || location.href).href;
   const HUB_URL = new URL('../index.html', SCRIPT_URL || location.href).href;
   const ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
-  const HEARTBEAT_MS = 4000;
-  const TIMEOUT_MS = 16000;
+  const HEARTBEAT_MS = 3000;
+  const TIMEOUT_MS = 15000;          // no message for this long: the link is treated as lost
+  const GRACE_MS = 25000;            // a lost player keeps their seat this long before the computer covers
+  const RECONNECT_FOR_MS = 5 * 60000; // a joiner keeps trying to get back this long
+  const REOPEN_FOR_MS = 90000;       // a reloaded host keeps trying to reclaim its room code this long
+  const SESSION_MAX_AGE = 6 * 3600000;
   const qs = new URLSearchParams(location.search);
 
   let cfg = null;
@@ -37,17 +51,29 @@
   let options = {};
   let started = false;
   let over = false;
-  let seats = [];           // host: index -> null (computer) | { name, token, connId, connected, isHost }
+  let seats = [];           // host: index -> null (computer) | { name, token, connId, connected, away, isHost }
+  const graceTimers = new Map();
   const conns = new Map();  // host: connId -> { conn, lastSeen }
-  let hostConn = null;      // client
-  let lastHostSeen = 0;
   let heartbeat = null;
-  let clientLobby = null;   // client: last lobby message
+  let lastTick = 0;
+  let signalTimer = null;
+
+  // client
+  let hostConn = null;
+  let lastHostSeen = 0;
+  let clientLobby = null;
   let gotFirstView = false;
+  let token = null;
+  let everJoined = false;   // seated in this room at least once (so failures mean "retry", not "wrong code")
+  let reconnecting = false;
+  let reconnectSince = 0;
+  let reconnectTimer = null;
+  let attempt = 0;
+  let attemptId = 0;
+  let failAttempt = () => {};   // the current join attempt's failure handler
 
   /* ---------- small helpers ---------- */
 
-  const $ = (sel, root) => (root || document).querySelector(sel);
   function el(tag, attrs, ...kids) {
     const n = document.createElement(tag);
     if (attrs) for (const k in attrs) {
@@ -67,7 +93,10 @@
   function genCode() { let s = ''; for (let i = 0; i < 4; i++) s += ALPHABET[Math.floor(Math.random() * ALPHABET.length)]; return s; }
   function peerIdFor(c) { return 'jglsg-' + cfg.gameId + '-' + c.toLowerCase(); }
   function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } }
-  function sstore(k, v) { try { if (v === undefined) return sessionStorage.getItem(k); sessionStorage.setItem(k, v); } catch (e) { return null; } }
+  function sessGet(k) { try { const v = JSON.parse(sessionStorage.getItem(k) || 'null'); return v && Date.now() - v.ts < SESSION_MAX_AGE ? v : null; } catch (e) { return null; } }
+  function sessSet(k, v) { try { if (v == null) sessionStorage.removeItem(k); else sessionStorage.setItem(k, JSON.stringify({ ...v, ts: Date.now() })); } catch (e) { /* storage full or blocked */ } }
+  const hostKey = () => 'jgl.sg.host.' + cfg.gameId;
+  const clientKey = () => 'jgl.sg.client.' + cfg.gameId;
 
   /* Log lines and notes arrive as HTML from the host. Keep only simple
      formatting tags so a modified host cannot inject anything into a client. */
@@ -128,10 +157,26 @@
   function openPeer(id) {
     return new Promise((res, rej) => {
       const p = id ? new window.Peer(id, peerOptions()) : new window.Peer(peerOptions());
-      const fail = e => { p.off('open', ok); rej(e); };
+      const fail = e => { p.off('open', ok); try { p.destroy(); } catch (x) { /* ignore */ } rej(e); };
       const ok = () => { p.off('error', fail); res(p); };
       p.once('open', ok);
       p.once('error', fail);
+    });
+  }
+  function destroyPeer() {
+    const p = peer;
+    peer = null;
+    clearInterval(signalTimer);
+    if (p) setTimeout(() => { try { p.destroy(); } catch (e) { /* ignore */ } }, 100);
+  }
+  /* If the link to the matchmaking server drops, keep trying to restore it.
+     Players already connected keep playing meanwhile; this only matters for new or returning joiners. */
+  function watchSignal(p) {
+    p.on('disconnected', () => {
+      clearInterval(signalTimer);
+      const tryIt = () => { if (peer !== p || p.destroyed) { clearInterval(signalTimer); return; } if (p.disconnected) { try { p.reconnect(); } catch (e) { /* retry next tick */ } } else clearInterval(signalTimer); };
+      tryIt();
+      signalTimer = setInterval(tryIt, 5000);
     });
   }
   function friendlyError(e) {
@@ -142,6 +187,21 @@
     if (t === 'browser-incompatible') return 'This browser cannot play online. Try a recent Chrome, Edge, Safari or Firefox.';
     return (e && e.message) || 'Something went wrong with the connection.';
   }
+
+  /* ---------- keep the screen awake while in a room ---------- */
+
+  let wakeLock = null;
+  async function keepAwake(on) {
+    try {
+      if (on && !wakeLock && 'wakeLock' in navigator && document.visibilityState === 'visible') {
+        wakeLock = await navigator.wakeLock.request('screen');
+        wakeLock.addEventListener('release', () => { wakeLock = null; });
+      } else if (!on && wakeLock) {
+        const w = wakeLock; wakeLock = null; await w.release();
+      }
+    } catch (e) { wakeLock = null; /* not supported, or refused (battery saver) */ }
+  }
+  const inRoom = () => mode === 'host' || mode === 'client';
 
   /* ---------- UI shell ---------- */
 
@@ -208,16 +268,18 @@
       seats.length = n;
       broadcastLobby();
       renderHostLobby();
+      saveHost();
     }
     store('jgl.sg.' + cfg.gameId + '.' + id, value);
   }
 
   /* ---------- start screen ---------- */
 
-  function renderStart(errorText) {
+  function renderStart(errorText, prefillCode) {
     card.textContent = '';
     const nameIn = el('input', { id: 'sg-name', type: 'text', maxlength: '16', placeholder: 'Your name', autocomplete: 'nickname', value: myName });
-    const codeIn = el('input', { id: 'sg-code', type: 'text', maxlength: '4', placeholder: 'CODE', autocomplete: 'off', autocapitalize: 'characters', spellcheck: 'false', class: 'sg-code-in', value: qs.get('join') ? qs.get('join').toUpperCase() : '' });
+    const startCode = prefillCode || (qs.get('join') ? qs.get('join').toUpperCase() : '');
+    const codeIn = el('input', { id: 'sg-code', type: 'text', maxlength: '4', placeholder: 'CODE', autocomplete: 'off', autocapitalize: 'characters', spellcheck: 'false', class: 'sg-code-in', value: startCode });
     codeIn.addEventListener('input', () => { codeIn.value = codeIn.value.toUpperCase().replace(/[^A-Z0-9]/g, ''); });
     const takeName = () => {
       myName = cleanName(nameIn.value);
@@ -231,7 +293,7 @@
       if (!takeName()) return;
       const c = codeIn.value.trim().toUpperCase();
       if (c.length !== 4) { codeIn.focus(); toast('Room codes are 4 characters.'); return; }
-      startClient(c);
+      startClient(c, false);
     } }, 'Join');
     nameIn.addEventListener('keydown', e => { if (e.key === 'Enter') (codeIn.value.length === 4 ? joinBtn : soloBtn).click(); });
     codeIn.addEventListener('keydown', e => { if (e.key === 'Enter') joinBtn.click(); });
@@ -249,7 +311,7 @@
       el('p', { class: 'sg-hint', text: 'Host on one device, then everyone else opens this same game and joins with the code. Empty seats are played by the computer.' })
     );
     showOverlay(true);
-    (qs.get('join') && myName ? joinBtn : nameIn).focus();
+    (startCode && myName ? joinBtn : nameIn).focus();
   }
 
   function renderBusy(text, onCancel) {
@@ -257,6 +319,73 @@
     put(...cardHeader(), el('p', { class: 'sg-busy', text }),
       onCancel ? el('div', { class: 'sg-row' }, el('button', { class: 'sg-btn sg-btn-ghost', type: 'button', onclick: onCancel }, 'Cancel')) : null);
     showOverlay(true);
+  }
+
+  /* ---------- host session (also used for solo) ---------- */
+
+  function saveHost() {
+    if (mode !== 'host' && mode !== 'solo') return;
+    let snapshot = null;
+    if (started && cfg.snapshot) { try { snapshot = cfg.snapshot(); } catch (e) { snapshot = null; } }
+    sessSet(hostKey(), {
+      mode, code, name: myName, options, mySeat, started, over, snapshot,
+      seats: seats.map(s => s && { name: s.name, token: s.token || null, isHost: !!s.isHost, connected: !!s.connected }),
+    });
+  }
+
+  async function restoreHost(saved) {
+    mode = saved.mode;
+    myName = saved.name || myName;
+    options = { ...options, ...saved.options };
+    mySeat = saved.mySeat || 0;
+    seats = (saved.seats || []).map(s => s && { name: s.name, token: s.token, isHost: s.isHost, connected: s.isHost ? true : s.connected, connId: null, away: false });
+    const resumeGame = !!(saved.started && saved.snapshot && cfg.onRestore);
+    started = resumeGame;
+    over = resumeGame && !!saved.over;
+    if (mode === 'host') {
+      code = saved.code;
+      renderBusy('Reopening room ' + code + '…', () => teardown(true));
+      const until = Date.now() + REOPEN_FOR_MS;
+      try {
+        await loadPeer();
+        while (!peer) {
+          try { peer = await openPeer(peerIdFor(code)); }
+          catch (e) {
+            if (e.type !== 'unavailable-id' || Date.now() > until || mode !== 'host') throw e;
+            await new Promise(r => setTimeout(r, 3000));   // the old tab's registration has not expired yet
+          }
+        }
+      } catch (e) {
+        teardown(false);
+        renderStart('Could not reopen room ' + saved.code + '. ' + friendlyError(e) + ' You can host a new room.');
+        return;
+      }
+      if (mode !== 'host') { destroyPeer(); return; }
+      wirePeerAsHost();
+      // everyone who was in the room gets the grace period to find their way back
+      seats.forEach((s, i) => { if (s && !s.isHost) markAway(i, true); });
+      startHeartbeat();
+      keepAwake(true);
+    }
+    if (resumeGame) {
+      showOverlay(false);
+      updateBar();
+      try {
+        cfg.onRestore(saved.snapshot, setupInfo());
+      } catch (e) {
+        started = false;
+        over = false;
+      }
+      if (started) {
+        if (over) markOver();
+        toast(mode === 'host' ? 'Room ' + code + ' is back. Players are reconnecting.' : 'Game restored.');
+        return;
+      }
+    }
+    started = false;
+    over = false;
+    if (mode === 'host') renderHostLobby();
+    else { mode = null; renderStart(); }
   }
 
   /* ---------- solo ---------- */
@@ -277,7 +406,7 @@
     try {
       await loadPeer();
       let lastErr = null;
-      for (let attempt = 0; attempt < 5 && !peer; attempt++) {
+      for (let tries = 0; tries < 5 && !peer; tries++) {
         const c = genCode();
         try { peer = await openPeer(peerIdFor(c)); code = c; }
         catch (e) { lastErr = e; if (e.type !== 'unavailable-id') break; }
@@ -288,14 +417,21 @@
       renderStart(friendlyError(e));
       return;
     }
-    peer.on('connection', onIncoming);
-    peer.on('disconnected', () => { if (peer && !peer.destroyed) peer.reconnect(); });
-    peer.on('error', e => { if (e.type === 'network' || e.type === 'server-error') toast('Matchmaking server unreachable. Players already in the room can keep playing.'); });
+    if (mode !== 'host') { destroyPeer(); return; }
+    wirePeerAsHost();
     mySeat = 0;
     seats = Array(seatCount()).fill(null);
     seats[0] = { name: myName, isHost: true, connected: true };
     startHeartbeat();
+    keepAwake(true);
     renderHostLobby();
+    saveHost();
+  }
+
+  function wirePeerAsHost() {
+    peer.on('connection', onIncoming);
+    watchSignal(peer);
+    peer.on('error', e => { if (e.type === 'network' || e.type === 'server-error' || e.type === 'socket-error') console.warn('Matchmaking server unreachable; retrying.', e.type); });
   }
 
   function onIncoming(conn) {
@@ -311,36 +447,47 @@
     if (!msg || typeof msg !== 'object') return;
     const rec = conns.get(conn.connectionId);
     if (rec) rec.lastSeen = Date.now();
-    if (msg.t === 'ping') { conn.send({ t: 'pong' }); return; }
+    else conns.set(conn.connectionId, { conn, lastSeen: Date.now() });
+    if (msg.t === 'ping') { try { conn.send({ t: 'pong' }); } catch (e) { /* closing */ } return; }
     if (msg.t === 'hello') {
       const name = cleanName(msg.name) || 'Player';
-      const token = String(msg.token || '').slice(0, 64);
-      let idx = token ? seats.findIndex(s => s && !s.isHost && s.token === token) : -1;
+      const tok = String(msg.token || '').slice(0, 64);
+      let idx = tok ? seats.findIndex(s => s && !s.isHost && s.token === tok) : -1;
       if (idx >= 0) {
+        // a returning player: same seat, same cards
         const s = seats[idx];
-        if (s.connId && s.connId !== conn.connectionId) { const old = conns.get(s.connId); if (old) old.conn.close(); conns.delete(s.connId); }
+        if (s.connId && s.connId !== conn.connectionId) { const old = conns.get(s.connId); conns.delete(s.connId); if (old) try { old.conn.close(); } catch (e) { /* ignore */ } }
+        clearGrace(idx);
         s.connId = conn.connectionId;
-        s.connected = true;
+        s.away = false;
         s.name = name;
         conn.send({ t: 'welcome', seat: idx, code });
         if (started) {
-          toast(esc(name) + ' is back.');
-          cfg.onSeatStatus && cfg.onSeatStatus(idx, true);
+          if (!s.connected) {
+            s.connected = true;
+            toast(esc(name) + ' is back.');
+            cfg.onSeatStatus && cfg.onSeatStatus(idx, true);
+          }
+          conn.send(lobbyState());
           if (over) conn.send({ t: 'over' });
           publish();
+        } else {
+          s.connected = true;
+          broadcastLobby();
+          renderHostLobby();
         }
-        broadcastLobby();
-        if (!started) renderHostLobby();
+        saveHost();
         return;
       }
       if (started) { conn.send({ t: 'reject', reason: 'This game has already started. Ask the host to go back to the lobby, then join again.' }); setTimeout(() => conn.close(), 500); return; }
       idx = fillOrder().find(i => !seats[i]);
       if (idx == null) { conn.send({ t: 'reject', reason: 'This room is full.' }); setTimeout(() => conn.close(), 500); return; }
-      seats[idx] = { name, token, connId: conn.connectionId, connected: true };
+      seats[idx] = { name, token: tok, connId: conn.connectionId, connected: true, away: false };
       conn.send({ t: 'welcome', seat: idx, code });
       toast(esc(name) + ' joined.');
       broadcastLobby();
       renderHostLobby();
+      saveHost();
       return;
     }
     if (msg.t === 'act') {
@@ -348,34 +495,64 @@
       if (idx >= 0 && started && msg.a && typeof msg.a === 'object') cfg.onAction(idx, msg.a);
       return;
     }
-    if (msg.t === 'bye') { conn.close(); dropConn(conn.connectionId); }
+    if (msg.t === 'bye') {
+      const idx = seatOfConn(conn.connectionId);
+      conns.delete(conn.connectionId);
+      try { conn.close(); } catch (e) { /* ignore */ }
+      if (idx < 0) return;
+      if (msg.leaving) { seats[idx].connId = null; expireSeat(idx, true); }
+      else markAway(idx);   // a reload: keep the seat warm
+    }
   }
 
   function dropConn(connId) {
     if (!conns.has(connId)) return;
     conns.delete(connId);
     const idx = seatOfConn(connId);
-    if (idx < 0) return;
+    if (idx >= 0) markAway(idx);
+  }
+
+  function clearGrace(idx) { clearTimeout(graceTimers.get(idx)); graceTimers.delete(idx); }
+
+  /* Lost link: hold the seat for GRACE_MS. The game keeps treating the player as present
+     (a short wait on their turn) so a brief drop never hands their cards to the computer. */
+  function markAway(idx, quiet) {
     const s = seats[idx];
+    if (!s || s.isHost) return;
+    s.connId = null;
+    s.away = true;
+    clearGrace(idx);
+    graceTimers.set(idx, setTimeout(() => expireSeat(idx, false), GRACE_MS));
+    if (!quiet && started) toast(esc(s.name) + ' lost connection. Holding their seat…');
+    if (started) updateBar(); else { broadcastLobby(); renderHostLobby(); }
+    saveHost();
+  }
+  function expireSeat(idx, leftOnPurpose) {
+    clearGrace(idx);
+    const s = seats[idx];
+    if (!s || s.isHost || s.connId) return;
+    s.away = false;
     if (started) {
-      s.connected = false;
-      s.connId = null;
-      toast(esc(s.name) + ' disconnected. The computer is playing for them until they rejoin.', 5000);
-      cfg.onSeatStatus && cfg.onSeatStatus(idx, false);
-      publish();
+      if (s.connected) {
+        s.connected = false;
+        toast(esc(s.name) + (leftOnPurpose ? ' left.' : ' is still away.') + ' The computer is playing for them until they rejoin.', 5000);
+        cfg.onSeatStatus && cfg.onSeatStatus(idx, false);
+        publish();
+      }
     } else {
       seats[idx] = null;
-      toast(esc(s.name) + ' left.');
+      if (leftOnPurpose) toast(esc(s.name) + ' left.');
       broadcastLobby();
       renderHostLobby();
     }
+    saveHost();
   }
 
   function lobbyState() {
     return {
       t: 'lobby', code, started,
       options: { ...options },
-      seats: seats.map((s, i) => ({ label: seatLabel(i), name: s ? s.name : null, connected: !!(s && s.connected), host: !!(s && s.isHost) })),
+      seats: seats.map((s, i) => ({ label: seatLabel(i), name: s ? s.name : null, connected: !!(s && s.connected), away: !!(s && s.away), host: !!(s && s.isHost) })),
     };
   }
   function sendTo(idx, msg) {
@@ -390,11 +567,13 @@
   function moveSeat(from, to) {
     if (from === to || to < 0 || to >= seatCount()) return;
     [seats[from], seats[to]] = [seats[to], seats[from]];
+    [from, to].forEach(i => { if (graceTimers.has(i)) { clearGrace(i); if (seats[i] && seats[i].away) markAway(i, true); } });
     if (seats[to] && seats[to].isHost) mySeat = to;
     if (seats[from] && seats[from].isHost) mySeat = from;
     seats.forEach((s, i) => { if (s && !s.isHost) sendTo(i, { t: 'welcome', seat: i, code }); });
     broadcastLobby();
     renderHostLobby();
+    saveHost();
   }
 
   function seatList(list, editable) {
@@ -402,7 +581,7 @@
     list.forEach((s, i) => {
       const li = el('li', { class: s.name ? 'sg-seat sg-taken' : 'sg-seat' });
       li.append(el('span', { class: 'sg-seat-label', text: s.label }));
-      li.append(el('span', { class: 'sg-seat-name', text: s.name ? s.name + (s.you ? ' (you)' : '') : 'Computer' }));
+      li.append(el('span', { class: 'sg-seat-name', text: s.name ? s.name + (s.you ? ' (you)' : '') + (s.away ? ' (reconnecting)' : '') : 'Computer' }));
       if (editable && s.name) {
         const sel = el('select', { 'aria-label': 'Move ' + s.name + ' to another seat' });
         list.forEach((t, j) => sel.append(el('option', { value: j, text: 'Move to ' + t.label, selected: i === j })));
@@ -422,7 +601,7 @@
       try { await navigator.clipboard.writeText(link); toast('Link copied.'); }
       catch (e) { toast('Copy failed. Share the code instead.'); }
     } }, 'Copy invite link');
-    const list = seats.map((s, i) => ({ label: seatLabel(i), name: s ? s.name : null, you: i === mySeat }));
+    const list = seats.map((s, i) => ({ label: seatLabel(i), name: s ? s.name : null, away: !!(s && s.away), you: i === mySeat }));
     const humans = seats.filter(Boolean).length;
     put(
       ...cardHeader(),
@@ -442,41 +621,106 @@
 
   /* ---------- client ---------- */
 
-  async function startClient(c) {
+  function startClient(c, resuming) {
     mode = 'client';
     code = c;
-    renderBusy('Joining room ' + c + '…', () => teardown(true));
-    const tokenKey = 'jgl.sg.token.' + cfg.gameId + '.' + c;
-    let token = sstore(tokenKey);
-    if (!token) { token = randomToken(); sstore(tokenKey, token); }
+    const saved = sessGet(clientKey());
+    token = saved && saved.code === c && saved.token ? saved.token : randomToken();
+    everJoined = !!resuming;
+    reconnecting = !!resuming;
+    reconnectSince = resuming ? Date.now() : 0;
+    attempt = 0;
+    sessSet(clientKey(), { code: c, name: myName, token });
+    renderBusy((resuming ? 'Rejoining room ' : 'Joining room ') + c + '…', () => teardown(true));
+    connectOnce();
+  }
+
+  async function connectOnce() {
+    if (mode !== 'client') return;
+    clearTimeout(reconnectTimer);
+    const my = ++attemptId;
+    const failed = (e) => {
+      if (my !== attemptId || mode !== 'client') return;
+      attemptId++;
+      if (hostConn) { try { hostConn.close(); } catch (x) { /* ignore */ } hostConn = null; }
+      if (!everJoined) {
+        // first join: a wrong code or no internet is the player's to fix, so say so
+        const c = code;
+        teardown(false);
+        renderStart(e && e.type ? friendlyError(e) : 'Could not connect to room ' + c + '. Check the code and try again.', c);
+        return;
+      }
+      scheduleRetry();
+    };
+    failAttempt = failed;
     try {
       await loadPeer();
-      peer = await openPeer();
-    } catch (e) { teardown(false); renderStart(friendlyError(e)); return; }
-    let opened = false;
-    const failTimer = setTimeout(() => { if (!opened) { teardown(false); renderStart('Could not connect to room ' + c + '. Check the code and try again.'); } }, 15000);
-    peer.on('error', e => {
-      if (!opened) { clearTimeout(failTimer); teardown(false); renderStart(friendlyError(e)); }
-    });
-    peer.on('disconnected', () => { if (peer && !peer.destroyed) peer.reconnect(); });
-    hostConn = peer.connect(peerIdFor(c), { reliable: true });
-    hostConn.on('open', () => {
-      opened = true;
-      clearTimeout(failTimer);
+      if (!peer || peer.destroyed || peer.disconnected) {
+        destroyPeer();
+        peer = await openPeer();
+        const p = peer;
+        watchSignal(p);
+        p.on('error', e => { if (peer === p && e.type === 'peer-unavailable') failAttempt(e); });
+      }
+    } catch (e) { failed(e); return; }
+    if (my !== attemptId || mode !== 'client') return;
+    const conn = peer.connect(peerIdFor(code), { reliable: true });
+    hostConn = conn;
+    const openTimer = setTimeout(() => { if (!conn.open) failed(null); }, 12000);
+    conn.on('open', () => {
+      clearTimeout(openTimer);
+      if (my !== attemptId || hostConn !== conn) { try { conn.close(); } catch (e) { /* stale */ } return; }
       lastHostSeen = Date.now();
-      hostConn.send({ t: 'hello', name: myName, token });
+      conn.send({ t: 'hello', name: myName, token });
       startHeartbeat();
     });
-    hostConn.on('data', onHostMessage);
-    hostConn.on('close', () => { if (mode === 'client') hostGone(); });
+    conn.on('data', msg => { if (hostConn === conn) onHostMessage(msg); });
+    conn.on('close', () => { clearTimeout(openTimer); if (hostConn === conn) lost(); });
+    conn.on('error', () => { clearTimeout(openTimer); if (hostConn === conn) lost(); });
+  }
+
+  function lost() {
+    if (mode !== 'client') return;
+    if (hostConn) { const c = hostConn; hostConn = null; try { c.close(); } catch (e) { /* ignore */ } }
+    if (!everJoined) return;   // handled by connectOnce's failure path
+    if (!reconnecting) { reconnecting = true; reconnectSince = Date.now(); attempt = 0; }
+    updateBar();
+    if (!started) renderClientLobby();
+    scheduleRetry();
+  }
+
+  function scheduleRetry() {
+    clearTimeout(reconnectTimer);
+    if (mode !== 'client') return;
+    if (Date.now() - reconnectSince > RECONNECT_FOR_MS) {
+      const c = code;
+      teardown(false);
+      renderStart('Could not get back into room ' + c + '. If the host still has the game open, press Join to try again.', c);
+      return;
+    }
+    attempt++;
+    const delay = Math.min(1000 * Math.pow(2, attempt - 1), 8000);
+    reconnectTimer = setTimeout(connectOnce, delay);
+    updateBar();
   }
 
   function onHostMessage(msg) {
     if (!msg || typeof msg !== 'object') return;
     lastHostSeen = Date.now();
     switch (msg.t) {
-      case 'welcome': mySeat = Number(msg.seat) || 0; renderClientLobby(); break;
-      case 'lobby': clientLobby = msg; options = { ...msg.options }; started = !!msg.started; if (!started) { over = false; gotFirstView = false; renderClientLobby(); } break;
+      case 'welcome':
+        mySeat = Number(msg.seat) || 0;
+        everJoined = true;
+        if (reconnecting) { reconnecting = false; attempt = 0; if (gotFirstView) toast('Reconnected.'); }
+        sessSet(clientKey(), { code, name: myName, token });
+        keepAwake(true);
+        updateBar();
+        renderClientLobby();
+        break;
+      case 'lobby':
+        clientLobby = msg; options = { ...msg.options }; started = !!msg.started;
+        if (!started) { over = false; gotFirstView = false; renderClientLobby(); updateBar(); }
+        break;
       case 'view':
         started = true;
         if (!gotFirstView) { gotFirstView = true; over = false; showOverlay(false); updateBar(); }
@@ -485,8 +729,8 @@
       case 'note': if (cfg.onNote) cfg.onNote(msg.text); else toast(msg.text); break;
       case 'over': over = true; updateBar(); break;
       case 'again': over = false; gotFirstView = false; updateBar(); break;
-      case 'reject': teardown(false); renderStart(msg.reason || 'The host could not seat you.'); break;
-      case 'closed': teardown(false); renderStart('The host closed the room.'); break;
+      case 'reject': { teardown(false); renderStart(msg.reason || 'The host could not seat you.'); break; }
+      case 'closed': { teardown(false); renderStart('The host closed the room.'); break; }
     }
   }
 
@@ -499,32 +743,57 @@
       put(optionControls(false));
       put(seatList(lob.seats.map((s, i) => ({ ...s, you: i === mySeat })), false));
     }
-    put(el('p', { class: 'sg-busy', text: 'You are in. Waiting for the host to start…' }),
-      el('div', { class: 'sg-row' }, el('button', { class: 'sg-btn sg-btn-ghost sg-small', type: 'button', onclick: () => teardown(true) }, 'Leave room')));
+    put(el('p', { class: 'sg-busy', text: reconnecting ? 'Connection lost. Reconnecting…' : 'You are in. Waiting for the host to start…' }),
+      el('div', { class: 'sg-row' }, el('button', { class: 'sg-btn sg-btn-ghost sg-small', type: 'button', onclick: () => teardown(true, true) }, 'Leave room')));
     showOverlay(true);
-  }
-
-  function hostGone() {
-    teardown(false);
-    renderStart('Lost the connection to the host. If the host still has the game open, join again with the same code to take your seat back.');
   }
 
   /* ---------- heartbeat ---------- */
 
   function startHeartbeat() {
     clearInterval(heartbeat);
-    heartbeat = setInterval(() => {
-      const now = Date.now();
-      if (mode === 'client' && hostConn) {
-        if (hostConn.open) hostConn.send({ t: 'ping' });
-        if (now - lastHostSeen > TIMEOUT_MS) hostGone();
-      } else if (mode === 'host') {
-        for (const [id, rec] of conns) if (now - rec.lastSeen > TIMEOUT_MS) { try { rec.conn.close(); } catch (e) { /* ignore */ } dropConn(id); }
+    lastTick = Date.now();
+    heartbeat = setInterval(beat, HEARTBEAT_MS);
+  }
+  function beat() {
+    const now = Date.now();
+    const frozen = now - lastTick > TIMEOUT_MS;   // this tab was asleep: give everyone a fresh window
+    lastTick = now;
+    if (mode === 'client') {
+      if (frozen) lastHostSeen = now;
+      if (hostConn && hostConn.open) {
+        try { hostConn.send({ t: 'ping' }); } catch (e) { /* closing */ }
+        if (now - lastHostSeen > TIMEOUT_MS) lost();
       }
-    }, HEARTBEAT_MS);
+    } else if (mode === 'host') {
+      for (const [id, rec] of conns) {
+        if (frozen) { rec.lastSeen = now; continue; }
+        if (now - rec.lastSeen > TIMEOUT_MS) { try { rec.conn.close(); } catch (e) { /* ignore */ } dropConn(id); }
+      }
+    }
+  }
+
+  function onVisible() {
+    if (document.visibilityState !== 'visible') return;
+    if (inRoom()) keepAwake(true);
+    if (mode === 'client') {
+      if (reconnecting) { attempt = 0; connectOnce(); }
+      else if (hostConn && hostConn.open) { try { hostConn.send({ t: 'ping' }); } catch (e) { lost(); } }
+      else if (everJoined) lost();
+    } else if (mode === 'host' && peer && peer.disconnected && !peer.destroyed) {
+      try { peer.reconnect(); } catch (e) { /* the signal watcher keeps trying */ }
+    }
   }
 
   /* ---------- game lifecycle ---------- */
+
+  function setupInfo() {
+    return {
+      options: { ...options },
+      mySeat,
+      seats: seats.map(s => ({ name: s ? s.name : null, human: !!s, connected: !!(s && s.connected) })),
+    };
+  }
 
   function beginGame() {
     started = true;
@@ -533,11 +802,8 @@
     broadcastLobby();
     broadcast({ t: 'again' });
     updateBar();
-    cfg.onStart({
-      options: { ...options },
-      mySeat,
-      seats: seats.map(s => ({ name: s ? s.name : null, human: !!s, connected: !!(s && s.connected) })),
-    });
+    cfg.onStart(setupInfo());
+    saveHost();
   }
 
   function backToLobby() {
@@ -545,41 +811,59 @@
     over = false;
     if (cfg.onStop) cfg.onStop();
     if (mode === 'host') {
-      seats.forEach((s, i) => { if (s && !s.isHost && !s.connected) seats[i] = null; });
+      seats.forEach((s, i) => { if (s && !s.isHost && !s.connected && !s.away) seats[i] = null; });
       broadcastLobby();
       renderHostLobby();
+      saveHost();
     } else {
       seats = [];
       mode = null;
+      sessSet(hostKey(), null);
       renderStart();
     }
     updateBar();
   }
 
-  function teardown(toStart) {
+  /* toStart: show the start screen afterwards. leaving: the player chose to leave (no grace period). */
+  function teardown(toStart, leaving) {
     if (mode === 'host') broadcast({ t: 'closed' });
-    if (mode === 'client' && hostConn && hostConn.open) { try { hostConn.send({ t: 'bye' }); } catch (e) { /* ignore */ } }
+    if (mode === 'client' && hostConn && hostConn.open) { try { hostConn.send({ t: 'bye', leaving: true }); } catch (e) { /* ignore */ } }
     clearInterval(heartbeat);
-    const p = peer;
-    peer = null;
+    clearTimeout(reconnectTimer);
+    graceTimers.forEach(t => clearTimeout(t));
+    graceTimers.clear();
+    attemptId++;
+    const hc = hostConn;
     hostConn = null;
+    if (hc) setTimeout(() => { try { hc.close(); } catch (e) { /* ignore */ } }, 50);
+    destroyPeer();
     conns.clear();
-    if (p) setTimeout(() => { try { p.destroy(); } catch (e) { /* ignore */ } }, 200);
     if (started && cfg.onStop) cfg.onStop();
+    if (cfg) { sessSet(hostKey(), null); sessSet(clientKey(), null); }
+    keepAwake(false);
     mode = null; code = null; started = false; over = false; seats = []; clientLobby = null; gotFirstView = false; mySeat = 0;
+    reconnecting = false; everJoined = false; token = null;
     updateBar();
     if (toStart) renderStart();
   }
 
   function updateBar() {
+    if (!bar) return;
     bar.textContent = '';
     if (!started) { bar.hidden = true; document.body.classList.remove('sg-has-bar'); return; }
     bar.hidden = false;
     document.body.classList.add('sg-has-bar');
     bar.append(el('a', { class: 'sg-bar-home', href: HUB_URL, title: 'Back to Science Games', 'aria-label': 'Back to Science Games', text: '←' }));
+    if (mode === 'client' && reconnecting) {
+      bar.append(el('span', { class: 'sg-bar-room sg-bar-warn', role: 'status', text: 'Reconnecting to ' + code + '…' }));
+      bar.append(el('button', { class: 'sg-btn sg-small', type: 'button', onclick: () => { attempt = 0; connectOnce(); } }, 'Retry'));
+      bar.append(el('button', { class: 'sg-btn sg-btn-ghost sg-small', type: 'button', onclick: () => teardown(true, true) }, 'Stop'));
+      return;
+    }
     if (mode === 'host' || mode === 'client') {
-      const online = mode === 'host' ? seats.filter(s => s && s.connected).length : null;
-      bar.append(el('span', { class: 'sg-bar-room', text: 'Room ' + code + (online ? ' · ' + online + ' online' : '') }));
+      const online = mode === 'host' ? seats.filter(s => s && s.connected && !s.away).length : null;
+      const waiting = mode === 'host' ? seats.filter(s => s && s.away).length : 0;
+      bar.append(el('span', { class: 'sg-bar-room', text: 'Room ' + code + (online ? ' · ' + online + ' online' : '') + (waiting ? ' · ' + waiting + ' reconnecting' : '') }));
     } else bar.append(el('span', { class: 'sg-bar-room', text: 'Solo' }));
     if (over) {
       if (mode === 'client') bar.append(el('span', { class: 'sg-bar-wait', text: 'Waiting for the host…' }));
@@ -593,7 +877,7 @@
       } }, 'End game'));
     } else {
       bar.append(el('button', { class: 'sg-btn sg-btn-ghost sg-small', type: 'button', onclick: () => {
-        if (confirm('Leave this room? The computer will play your seat.')) teardown(true);
+        if (confirm('Leave this room? The computer will play your seat.')) teardown(true, true);
       } }, 'Leave'));
     }
   }
@@ -603,15 +887,18 @@
   function publish() {
     if (!started || mode === 'client' || !mode) return;
     seats.forEach((s, i) => {
-      if (s && !s.isHost && s.connected) sendTo(i, { t: 'view', v: cfg.viewFor(i) });
+      if (s && !s.isHost && s.connId) sendTo(i, { t: 'view', v: cfg.viewFor(i) });
     });
     cfg.onView(cfg.viewFor(mySeat));
     if (mode === 'host') updateBar();
+    saveHost();
   }
 
   function act(action) {
-    if (mode === 'client') { if (hostConn && hostConn.open) hostConn.send({ t: 'act', a: action }); }
-    else if (started) cfg.onAction(mySeat, action);
+    if (mode === 'client') {
+      if (hostConn && hostConn.open) hostConn.send({ t: 'act', a: action });
+      else toast('Reconnecting. Try that again in a moment.');
+    } else if (started) cfg.onAction(mySeat, action);
   }
 
   function notify(seat, html) {
@@ -624,6 +911,7 @@
     over = true;
     broadcast({ t: 'over' });
     updateBar();
+    saveHost();
   }
 
   function init(c) {
@@ -634,10 +922,19 @@
       options[o.id] = saved != null && o.choices.some(ch => String(ch[0]) === saved) ? saved : String(o.value);
     }
     buildShell();
-    window.addEventListener('beforeunload', () => {
-      if (mode === 'host') broadcast({ t: 'closed' });
+    document.addEventListener('visibilitychange', onVisible);
+    window.addEventListener('online', onVisible);
+    window.addEventListener('pagehide', () => {
+      // A reload or a closed tab. The host does not close the room (it may be back in a moment);
+      // a joiner says goodbye without leaving, so its seat is held.
       if (mode === 'client' && hostConn && hostConn.open) { try { hostConn.send({ t: 'bye' }); } catch (e) { /* ignore */ } }
+      if (mode === 'host' || mode === 'solo') saveHost();
     });
+    // Pick up where this tab left off, if the browser reloaded it mid game.
+    const host = sessGet(hostKey());
+    const client = !host && sessGet(clientKey());
+    if (host && (host.mode === 'host' || (host.mode === 'solo' && host.started))) { restoreHost(host); return; }
+    if (client && client.code) { myName = client.name || myName; startClient(client.code, true); return; }
     renderStart();
   }
 
@@ -646,5 +943,10 @@
     get isHost() { return mode === 'host' || mode === 'solo'; },
     get mode() { return mode; },
     get mySeat() { return mySeat; },
+    // For the automated tests: cut this device's links without saying goodbye, as a dead network would.
+    _testDrop() {
+      if (mode === 'client' && hostConn) { const c = hostConn; try { c.peerConnection && c.peerConnection.close(); } catch (e) { /* ignore */ } try { c.close(); } catch (e) { /* ignore */ } }
+      if (mode === 'host') for (const [, rec] of conns) { try { rec.conn.peerConnection && rec.conn.peerConnection.close(); } catch (e) { /* ignore */ } }
+    },
   };
 })();

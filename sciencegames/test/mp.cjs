@@ -51,13 +51,11 @@ async function join(browser, dir, name, code, opts = {}) {
     const sameLog = await Promise.all([A, B].map(p => p.evaluate(() => [...document.querySelectorAll('#log p')].slice(-1)[0].textContent)));
     // Drop Stasha: host should keep going with the computer in her seat
     await C.close();
-    await A.waitForFunction(() => /disconnected/.test(document.querySelector('.sg-toasts').textContent), null, { timeout: 25000 });
+    await A.waitForFunction(() => /computer is playing/.test(document.querySelector('.sg-toasts').textContent), null, { timeout: 45000 });
     await A.waitForFunction(() => /Stasha \(computer\)/.test(document.getElementById('table').textContent), null, { timeout: 5000 });
-    // Alexey refreshes his tab and rejoins with the same code: seat restored
+    // Alexey's tab reloads: it rejoins by itself and gets the same seat back
     await B.reload();
-    await B.fill('#sg-name', 'Alexey');
-    await B.click('.sg-join .sg-btn');
-    await B.waitForSelector('.my-seat .hand .card', { timeout: 15000 });
+    await B.waitForSelector('.my-seat .hand .card', { timeout: 20000 });
     const rejoinName = await B.textContent('.my-seat .player-name');
     // A brand new device cannot join mid game
     const D = await newPage(browser, { fast: 0.2 });

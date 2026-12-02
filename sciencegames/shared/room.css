@@ -79,3 +79,17 @@
 .sg-toast.sg-out { opacity: 0; transform: translateY(8px); }
 
 @media (prefers-reduced-motion: reduce) { .sg-btn, .sg-toast { transition: none; } }
+
+/* Phones: the room bar becomes a slim strip across the top instead of a floating pill. */
+@media (max-width: 640px) {
+  .sg-bar {
+    top: 0; left: 0; right: 0; max-width: none; border-radius: 0; justify-content: flex-start; flex-wrap: nowrap;
+    min-height: 44px; padding: 5px 8px; gap: 6px; background: rgba(15, 23, 42, .94);
+    padding-top: max(5px, env(safe-area-inset-top));
+  }
+  .sg-bar-room { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  .sg-bar .sg-btn { flex: 0 0 auto; }
+  .sg-card { padding: 18px 16px 16px; }
+  .sg-code { font-size: 2.2rem; }
+}
+.sg-bar-warn { color: #fde68a; }
