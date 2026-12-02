@@ -1,0 +1,1120 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Letter Dash | Game Night</title>
+  <meta name="description" content="Roll a letter, beat the clock: one answer per category, all starting with that letter. Plus a quick Word Chain mode.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../shared/room/room.css">
+  <link rel="stylesheet" href="../shared/gn.css">
+  <style>
+    .ld-sr { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+    #screen { display: flex; flex-direction: column; gap: 12px; }
+    #screen:focus { outline: none; }
+    .ld-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .ld-head .gn-title { font-size: clamp(1.3rem, 5.5vw, 1.8rem); }
+    .ld-h2 { font-family: var(--gn-display); font-weight: 700; font-size: clamp(1.25rem, 5.5vw, 1.6rem); line-height: 1.15; margin: 0 0 6px; }
+    .ld-h2:focus { outline: none; }
+    .ld-h2:focus-visible { outline: 3px solid #fff; outline-offset: 3px; border-radius: 6px; }
+    .ld-p { margin: 0 0 8px; color: var(--gn-muted); }
+    .ld-news { margin: 0; padding: 8px 12px; border-radius: 12px; background: var(--gn-surface); border: 1px solid var(--gn-line); text-align: center; font-weight: 700; }
+    .ld-news:empty { display: none; }
+
+    .ld-clock { display: flex; align-items: center; gap: 12px; }
+    .ld-clock .gn-timer { flex: 1; }
+    .ld-clock .gn-clock { min-width: 3.6ch; text-align: right; }
+
+    /* the letter tile */
+    .ld-tile {
+      width: 116px; height: 116px; margin: 4px auto; border-radius: 26px; display: grid; place-items: center;
+      background: var(--gn-accent); color: #160f33; font: 700 4.6rem/1 var(--gn-display);
+      box-shadow: 0 8px 0 color-mix(in srgb, var(--gn-accent) 45%, #000), 0 18px 30px -12px rgba(0, 0, 0, .7);
+    }
+    .ld-tile.is-rolling { animation: ld-wobble .16s ease-in-out infinite alternate; }
+    .ld-tile.is-landed { animation: ld-pop .5s cubic-bezier(.2, 1.6, .4, 1); }
+    .ld-tile.sm { width: 58px; height: 58px; border-radius: 16px; font-size: 2.3rem; margin: 0; box-shadow: 0 4px 0 color-mix(in srgb, var(--gn-accent) 45%, #000); flex: 0 0 auto; }
+    @keyframes ld-wobble { from { transform: rotate(-7deg) scale(.96); } to { transform: rotate(7deg) scale(1.04); } }
+    @keyframes ld-pop { 0% { transform: scale(.6) rotate(-12deg); } 100% { transform: scale(1) rotate(0); } }
+    @media (prefers-reduced-motion: reduce) { .ld-tile.is-rolling, .ld-tile.is-landed { animation: none; } }
+    .ld-bar { display: flex; align-items: center; gap: 12px; }
+    .ld-bar .ld-clock { flex: 1; }
+
+    /* categories */
+    .ld-cats { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; counter-reset: cat; }
+    .ld-cats label, .ld-cats .ld-cat-name { display: flex; align-items: center; gap: 6px; font-weight: 800; font-size: .95rem; margin: 0 0 3px; }
+    .ld-cats .ld-ce { font-size: 1.15rem; line-height: 1; }
+    .ld-cats .gn-input { min-height: 46px; padding: 8px 12px; }
+    .ld-cats .gn-input[readonly] { opacity: .75; }
+    .ld-cats.is-paper li { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 12px; background: var(--gn-surface-2); font-weight: 800; font-size: 1.1rem; }
+    .ld-cats.is-paper li::before { counter-increment: cat; content: counter(cat); min-width: 1.6em; height: 1.6em; border-radius: 50%; display: grid; place-items: center; font-size: .85rem; background: var(--gn-surface); color: var(--gn-muted); }
+    .ld-cats.is-young .ld-ce { font-size: 1.7rem; }
+    .ld-cats.is-young.is-paper li { font-size: 1.25rem; }
+
+    /* review */
+    .ld-cathead { display: flex; align-items: center; gap: 12px; }
+    .ld-cathead .ld-catbig { font-family: var(--gn-display); font-weight: 700; font-size: clamp(1.2rem, 5.5vw, 1.6rem); line-height: 1.15; margin: 0; }
+    .ld-cathead .ld-catbig span { margin-right: 6px; }
+    .ld-ans { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+    .ld-ans li { display: flex; align-items: center; gap: 8px; padding: 6px 8px 6px 12px; border-radius: 12px; background: var(--gn-surface-2); min-height: 52px; flex-wrap: wrap; }
+    .ld-ans .who { flex: 0 0 auto; max-width: 34%; font-weight: 800; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--gn-muted); font-size: .9rem; }
+    .ld-ans .word { flex: 1 1 0; min-width: 0; font-weight: 800; font-size: 1.08rem; overflow-wrap: anywhere; }
+    .ld-ans .word.is-none { color: var(--gn-faint); font-weight: 600; font-style: italic; }
+    .ld-ans li.is-zero .word:not(.is-none) { text-decoration: line-through; text-decoration-thickness: 2px; color: var(--gn-muted); }
+    .ld-chip { flex: 0 0 auto; padding: 3px 9px; border-radius: 999px; font-size: .78rem; font-weight: 800; white-space: nowrap; }
+    .ld-chip.c-unique { background: var(--gn-good); color: #062b1d; }
+    .ld-chip.c-shared { background: var(--gn-warn); color: #3a2600; }
+    .ld-chip.c-zero { background: var(--gn-surface); color: var(--gn-muted); border: 1px solid var(--gn-line); }
+    .ld-ans .gn-btn { min-height: 44px; padding: 4px 12px; font-size: .88rem; }
+    .ld-dots { display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; }
+    .ld-dots i { width: 12px; height: 12px; border-radius: 50%; background: var(--gn-surface-2); border: 2px solid var(--gn-line); }
+    .ld-dots i.on { background: var(--gn-accent); border-color: var(--gn-accent); }
+    .ld-dots i.now { outline: 2px solid #fff; outline-offset: 2px; }
+    .ld-vote { text-align: center; }
+    .ld-vote .ld-q { font-family: var(--gn-display); font-weight: 700; font-size: 1.3rem; margin: 4px 0 8px; overflow-wrap: anywhere; }
+    .ld-vote .gn-btn { font-size: 1.1rem; }
+
+    /* scores and tallies */
+    .gn-score .plus { font-weight: 800; color: var(--gn-good); }
+    .gn-score .tag { font-size: .78rem; color: var(--gn-faint); font-weight: 700; }
+    .ld-tally { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+    .ld-tally li { display: flex; align-items: center; gap: 6px; padding: 6px 8px 6px 12px; border-radius: 12px; background: var(--gn-surface-2); }
+    .ld-tally .who { flex: 1; min-width: 0; font-weight: 800; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .ld-tally .gn-btn { min-height: 44px; min-width: 46px; padding: 4px 8px; font-size: 1rem; }
+    .ld-count { min-width: 2.2ch; text-align: center; font-family: var(--gn-display); font-weight: 700; font-size: 1.4rem; font-variant-numeric: tabular-nums; }
+
+    /* names */
+    .ld-name-row { display: flex; gap: 8px; align-items: center; }
+    .ld-name-row .gn-input { flex: 1; min-width: 0; }
+    .ld-name-row .gn-btn { flex: 0 0 48px; padding: 0; font-size: 1.3rem; }
+    .ld-pass { text-align: center; padding: 20px 14px; }
+    .ld-pass .ld-h2 { font-size: clamp(1.8rem, 9vw, 2.6rem); }
+    .ld-result { text-align: center; }
+
+    /* word chain */
+    .ld-need { text-align: center; }
+    .ld-need .gn-label { margin-bottom: 6px; }
+    .ld-last { font-weight: 800; text-align: center; margin: 0; overflow-wrap: anywhere; }
+    .ld-last.is-miss { color: var(--gn-bad); }
+    .ld-last.is-ok { color: var(--gn-good); }
+    .ld-entry { display: flex; gap: 8px; }
+    .ld-entry .gn-input { flex: 1; min-width: 0; font-size: 1.2rem; }
+    .ld-entry .gn-btn { flex: 0 0 auto; }
+    .ld-lives { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+    .ld-lives li { display: flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 12px; background: var(--gn-surface-2); }
+    .ld-lives li.is-turn { background: color-mix(in srgb, var(--gn-accent) 32%, var(--gn-surface-2)); outline: 2px solid var(--gn-accent); }
+    .ld-lives li.is-out { opacity: .55; }
+    .ld-lives .who { flex: 1; min-width: 0; font-weight: 800; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .ld-lives .hearts { letter-spacing: 1px; white-space: nowrap; }
+    .ld-words { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+    .ld-words li { padding: 4px 10px; border-radius: 999px; background: var(--gn-surface-2); font-weight: 700; font-size: .9rem; }
+    .ld-words li:first-child { background: var(--gn-accent); color: #160f33; }
+
+    details.gn-panel > summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; font-weight: 800; list-style: none; gap: 8px; }
+    details.gn-panel > summary::-webkit-details-marker { display: none; }
+    details.gn-panel > summary::before { content: '▸'; color: var(--gn-accent); transition: transform .15s; }
+    details.gn-panel[open] > summary::before { transform: rotate(90deg); }
+    details.gn-panel > summary:focus-visible { outline: 3px solid #fff; outline-offset: 3px; border-radius: 8px; }
+    .ld-rules { margin: 6px 0 0; padding-left: 1.2em; color: var(--gn-muted); }
+    .ld-rules li { margin: 4px 0; }
+    .ld-rules b { color: var(--gn-ink); }
+  </style>
+</head>
+<body class="gn" style="--gn-accent:#a3e635">
+  <main class="gn-app" id="app" hidden>
+    <p class="ld-news" id="news" role="status" aria-live="polite" aria-atomic="true"></p>
+    <div id="screen" tabindex="-1"></div>
+  </main>
+
+  <script src="../../shared/room/room.js"></script>
+  <script src="categories.js"></script>
+  <script>
+  (function () {
+    'use strict';
+
+    /* ================= DATA AND HELPERS ================= */
+    const D = window.LD_DATA;
+    const NAMES_KEY = 'jgl.gn.letter-dash.names';
+    const ROLL_MS = 2400;
+    const PENS_MS = 2000;
+    const MAX_PLAYERS = 10;
+    const rnd = n => Math.floor(Math.random() * n);
+    const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+    const store = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } };
+    const sess = (k, v) => { try { if (v === undefined) return sessionStorage.getItem(k); sessionStorage.setItem(k, v); } catch (e) { return null; } };
+    const cleanName = s => String(s || '').replace(/\s+/g, ' ').trim().slice(0, 16);
+    const cleanAns = s => String(s == null ? '' : s).replace(/\s+/g, ' ').trim().slice(0, 40);
+    const lettersOnly = s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z]/g, '');
+    const stripArticle = s => s.replace(/^(the|a|an)\s+/i, '');
+    // Case, spacing and a leading "the", "a" or "an" do not matter when answers are compared.
+    const normAns = s => { const c = cleanAns(s); return lettersOnly(stripArticle(c)) || lettersOnly(c); };
+    function ansStatus(s, letter) {
+      const c = cleanAns(s);
+      if (!lettersOnly(c)) return 'blank';
+      const l = letter.toLowerCase();
+      if (!(lettersOnly(c).startsWith(l) || lettersOnly(stripArticle(c)).startsWith(l))) return 'letter';
+      if (normAns(c).length < 2) return 'short';
+      return 'ok';
+    }
+    // Word Chain: the next word starts with the last letter, skipping a final Q, X or Z.
+    function chainNext(norm) { for (let i = norm.length - 1; i >= 0; i--) if (!'qxz'.includes(norm[i])) return norm[i].toUpperCase(); return norm[0].toUpperCase(); }
+
+    /* ================= HOST: game state ================= */
+    let G = null;
+    let timer = null;
+    const publish = () => SGRoom.publish();
+    const nameOf = i => (G.players[i] ? G.players[i].name : '');
+    const pidOfSeat = seat => (G.solo ? -1 : G.players.findIndex(p => p.seat === seat));
+    function news(text) { G.news = { n: ((G.news && G.news.n) || 0) + 1, text }; }
+    const isPass = () => G.solo && G.opts.onephone === 'pass';
+    const isPaper = () => G.solo && G.opts.onephone !== 'pass';
+
+    function clearTimer() { clearTimeout(timer); timer = null; }
+    function armTimer() {
+      clearTimer();
+      if (!G) return;
+      const at = G.phase === 'roll' ? G.rollEnds : G.phase === 'write' || G.phase === 'turn' ? G.endsAt : G.phase === 'pens' ? G.pensEnds : 0;
+      if (!at) return;
+      const ms = at - Date.now();
+      if (ms <= 0) { onTimer(); return; }
+      timer = setTimeout(onTimer, Math.min(ms, 30000));
+    }
+    function onTimer() {
+      if (!G) return;
+      const at = G.phase === 'roll' ? G.rollEnds : G.phase === 'write' || G.phase === 'turn' ? G.endsAt : G.phase === 'pens' ? G.pensEnds : 0;
+      if (!at) return;
+      if (Date.now() < at - 300) { armTimer(); return; }
+      clearTimer();
+      if (G.phase === 'roll') afterRoll();
+      else if (G.phase === 'write') writeOver();
+      else if (G.phase === 'pens') startReview();
+      else if (G.phase === 'turn') { chainMiss(G.turn, 'time', ''); }
+      publish();
+    }
+
+    function onStart(setup) {
+      clearTimer();
+      const o = setup.options;
+      const opts = {
+        game: o.game === 'chain' ? 'chain' : 'dash',
+        level: ['young', 'family', 'tricky'].includes(o.level) ? o.level : 'family',
+        seconds: Number(o.seconds) || 90, rounds: Number(o.rounds) || 3,
+        onephone: o.onephone === 'pass' ? 'pass' : 'paper',
+        topic: D.chain[o.topic] ? o.topic : 'animals', turn: Number(o.turn) || 15, lives: Number(o.lives) || 3,
+      };
+      G = { solo: SGRoom.mode === 'solo', hostSeat: setup.mySeat, opts, players: [], phase: 'names', news: { n: 0, text: '' }, round: 0, usedLetters: [], usedCats: [] };
+      if (G.solo) {
+        let saved = [];
+        try { saved = JSON.parse(store(NAMES_KEY) || '[]'); } catch (e) { saved = []; }
+        const first = cleanName(setup.seats[setup.mySeat] && setup.seats[setup.mySeat].name);
+        const names = [first, ...saved.filter(n => n && n !== first)].filter(Boolean).slice(0, MAX_PLAYERS);
+        while (names.length < 2) names.push('');
+        G.draftNames = names;
+        publish();
+        return;
+      }
+      G.players = setup.seats.map((s, i) => (s.human ? { name: s.name, seat: i, away: !s.connected, score: 0, inRound: false } : null)).filter(Boolean);
+      if (opts.game === 'chain') startChain(); else nextRound();
+      publish();
+    }
+    const minNames = () => (G.opts.game === 'chain' || isPaper() ? 1 : 2);
+
+    /* ----- Letter Dash ----- */
+    function pickLetter() {
+      const pool = D.letters[G.opts.level].split('');
+      let avail = pool.filter(l => !G.usedLetters.includes(l));
+      if (!avail.length) { G.usedLetters = []; avail = pool; }
+      const l = avail[rnd(avail.length)];
+      G.usedLetters.push(l);
+      return l;
+    }
+    function pickCats() {
+      const plan = { young: [['young', 5]], family: [['family', 5], ['young', 3]], tricky: [['tricky', 6], ['family', 4]] }[G.opts.level];
+      const out = [];
+      for (const [pool, n] of plan) {
+        let avail = D.cats[pool].filter(c => !G.usedCats.includes(pool + ':' + c[0]));
+        if (avail.length < n) { G.usedCats = G.usedCats.filter(id => !id.startsWith(pool + ':')); avail = D.cats[pool].slice(); }
+        shuffle(avail).slice(0, n).forEach(c => { G.usedCats.push(pool + ':' + c[0]); out.push({ id: pool + ':' + c[0], t: c[1], e: c[2] }); });
+      }
+      return shuffle(out);
+    }
+    function nextRound() {
+      G.round++;
+      G.letter = pickLetter();
+      G.cats = pickCats();
+      G.players.forEach(p => { p.inRound = !p.away; });
+      G.roundPids = G.players.map((p, i) => i).filter(i => G.players[i].inRound);
+      G.answers = {};
+      G.done = {};
+      G.verdicts = {};
+      G.challenged = {};
+      G.vote = null;
+      G.reviewIdx = 0;
+      G.roundPts = null;
+      G.writer = 0;
+      G.endsAt = 0;
+      G.phase = 'roll';
+      G.rollEnds = Date.now() + ROLL_MS;
+      news('Round ' + G.round + '. Rolling the letter…');
+      armTimer();
+    }
+    function afterRoll() {
+      if (isPass()) {
+        G.phase = 'pass';
+        G.writer = 0;
+        news('The letter is ' + G.letter + '. Pass the phone to ' + nameOf(0) + '.');
+      } else startWrite();
+    }
+    function startWrite() {
+      G.phase = 'write';
+      G.endsAt = Date.now() + G.opts.seconds * 1000;
+      if (!isPass()) news('The letter is ' + G.letter + '! Go!');
+      else news(nameOf(G.writer) + ', the letter is ' + G.letter + '. Go!');
+      armTimer();
+    }
+    function writeOver() {
+      clearTimer();
+      if (isPaper()) {
+        G.phase = 'tally';
+        news('Time is up! Pens down. Check answers together and add up the points.');
+      } else if (isPass()) {
+        nextWriter();
+      } else {
+        G.phase = 'pens';
+        G.pensEnds = Date.now() + PENS_MS;
+        news('Time is up! Pens down.');
+        armTimer();
+      }
+    }
+    function nextWriter() {
+      G.writer++;
+      if (G.writer >= G.players.length) { startReview(); return; }
+      G.phase = 'pass';
+      news('Time for ' + nameOf(G.writer) + '. Pass the phone, and no peeking!');
+    }
+    function startReview() {
+      clearTimer();
+      G.phase = 'review';
+      G.reviewIdx = 0;
+      news('Answers are in! Let us check them one category at a time.');
+    }
+    const present = () => G.roundPids.filter(i => !G.players[i].away);
+    const ckey = (c, pid) => c + ':' + pid;
+
+    // Every answer in one category, checked and scored. Rejected answers drop out before uniqueness is decided.
+    function evalCat(c) {
+      const rows = G.roundPids.map(pid => {
+        const ans = cleanAns((G.answers[pid] || [])[c]);
+        let status = ansStatus(ans, G.letter);
+        const v = G.verdicts[ckey(c, pid)];
+        if (status === 'ok' && v === 'no') status = 'rejected';
+        return { pid, ans, status, norm: status === 'ok' ? normAns(ans) : '', challenged: !!G.challenged[ckey(c, pid)], kept: v === 'ok' };
+      });
+      const counts = {};
+      rows.forEach(r => { if (r.norm) counts[r.norm] = (counts[r.norm] || 0) + 1; });
+      rows.forEach(r => { r.pts = r.norm ? (counts[r.norm] === 1 ? 2 : 1) : 0; if (r.norm) r.status = counts[r.norm] === 1 ? 'unique' : 'shared'; delete r.norm; });
+      return rows;
+    }
+    function finishReview() {
+      const pts = {};
+      G.roundPids.forEach(pid => { pts[pid] = 0; });
+      G.cats.forEach((c, ci) => evalCat(ci).forEach(r => { pts[r.pid] += r.pts; }));
+      Object.entries(pts).forEach(([pid, n]) => { G.players[pid].score += n; });
+      G.roundPts = pts;
+      G.phase = 'scores';
+      const best = Math.max(...Object.values(pts));
+      const top = Object.keys(pts).filter(p => pts[p] === best).map(p => nameOf(p));
+      news('Round ' + G.round + ' done. Top this round: ' + top.join(' and ') + ' with ' + best + ' points.');
+    }
+    const voters = v => present().filter(i => i !== v.pid);
+    function checkVote() {
+      const v = G.vote;
+      if (!v || G.solo) return;
+      const el = voters(v);
+      if (el.every(i => v.votes[i] != null)) resolveVote();
+    }
+    function resolveVote(keepOverride) {
+      const v = G.vote;
+      if (!v) return;
+      let keep;
+      if (typeof keepOverride === 'boolean') keep = keepOverride;
+      else {
+        const vals = Object.entries(v.votes).filter(([i]) => Number(i) !== v.pid).map(([, x]) => x);
+        const up = vals.filter(Boolean).length, down = vals.length - up;
+        keep = up >= down;   // a tie gives the benefit of the doubt
+      }
+      G.verdicts[ckey(v.c, v.pid)] = keep ? 'ok' : 'no';
+      const ans = cleanAns((G.answers[v.pid] || [])[v.c]);
+      news(keep ? '"' + ans + '" stays in. ' + nameOf(v.pid) + ' keeps it.' : '"' + ans + '" is out. No points for it.');
+      G.vote = null;
+    }
+
+    /* ----- Word Chain ----- */
+    function startChain() {
+      G.lives = {};
+      G.counts = {};
+      const ids = G.players.map((p, i) => i).filter(i => !G.players[i].away);
+      ids.forEach(i => { G.lives[i] = G.opts.lives; G.counts[i] = 0; });
+      G.order = ids;
+      G.turn = ids[rnd(ids.length)];
+      G.need = D.chainStart[rnd(D.chainStart.length)];
+      G.words = [];
+      G.last = null;
+      G.winner = null;
+      G.endsAt = 0;
+      news('Word Chain: ' + D.chain[G.opts.topic].name + '. The first word starts with ' + G.need + '. ' + nameOf(G.turn) + ' goes first.');
+      if (G.solo) G.phase = 'cpass'; else startTurn();
+    }
+    function startTurn() { G.phase = 'turn'; G.endsAt = Date.now() + G.opts.turn * 1000; armTimer(); }
+    const alive = () => G.order.filter(i => G.lives[i] > 0 && !(G.players[i] && G.players[i].away && !G.solo));
+    function chainWord(pid, word) {
+      const shown = cleanAns(word).slice(0, 30);
+      const n = lettersOnly(shown);
+      if (n.length < 2) return;
+      if (n[0] !== G.need.toLowerCase()) { chainMiss(pid, 'letter', shown); return; }
+      if (G.words.some(w => w.n === n)) { chainMiss(pid, 'repeat', shown); return; }
+      G.words.unshift({ w: shown, n, by: pid });
+      G.counts[pid] = (G.counts[pid] || 0) + 1;
+      G.need = chainNext(n);
+      G.last = { pid, word: shown, ok: true };
+      news(nameOf(pid) + ' said ' + shown + '. Next word starts with ' + G.need + '.');
+      chainAdvance();
+    }
+    function chainMiss(pid, why, word) {
+      clearTimer();
+      G.lives[pid] = Math.max(0, (G.lives[pid] || 0) - 1);
+      G.last = { pid, word, ok: false, why };
+      const reason = { time: 'ran out of time', letter: 'needed a word starting with ' + G.need, repeat: 'used a word already in the chain', pass: 'passed', left: 'left the game' }[why] || 'missed';
+      news(nameOf(pid) + ' ' + reason + (G.lives[pid] ? ' and loses a life.' : ' and is out!') + ' Still ' + G.need + '.');
+      chainAdvance();
+    }
+    function chainAdvance() {
+      clearTimer();
+      const live = alive();
+      if (live.length === 0 || (G.order.length > 1 && live.length <= 1)) { chainOver(live[0]); return; }
+      const idx = G.order.indexOf(G.turn);
+      for (let k = 1; k <= G.order.length; k++) {
+        const nx = G.order[(idx + k) % G.order.length];
+        if (live.includes(nx)) { G.turn = nx; break; }
+      }
+      if (G.solo) G.phase = 'cpass'; else startTurn();
+    }
+    function chainOver(winner) {
+      clearTimer();
+      G.phase = 'over';
+      G.winner = G.order.length > 1 && winner != null ? winner : null;
+      G.order.forEach(i => { G.players[i].score = G.counts[i] || 0; });
+      news(G.winner != null ? nameOf(G.winner) + ' is the last one standing and wins! The chain was ' + G.words.length + ' words long.' : 'Out of lives! The chain was ' + G.words.length + ' words long.');
+      SGRoom.markOver();
+    }
+
+    /* ----- actions: the host checks every one ----- */
+    function cleanList(list) {
+      if (!Array.isArray(list) || !G.cats) return null;
+      return G.cats.map((c, i) => cleanAns(list[i]));
+    }
+    function onAction(seat, a) {
+      if (!G || !a || typeof a.type !== 'string') return;
+      const me = pidOfSeat(seat);
+      const isHost = G.solo || seat === G.hostSeat;
+      const writerPid = isPass() ? G.writer : me;
+      switch (a.type) {
+        case 'names': {
+          if (!G.solo || G.phase !== 'names' || !Array.isArray(a.names)) return;
+          const names = [];
+          a.names.slice(0, MAX_PLAYERS).forEach(n => { const c = cleanName(n); if (c && !names.some(x => x.toLowerCase() === c.toLowerCase())) names.push(c); });
+          if (names.length < minNames()) { SGRoom.notify(seat, 'Add at least ' + minNames() + ' different names.'); return; }
+          store(NAMES_KEY, JSON.stringify(names));
+          G.players = names.map(n => ({ name: n, seat: null, away: false, score: 0, inRound: false }));
+          G.draftNames = null;
+          if (G.opts.game === 'chain') startChain(); else nextRound();
+          publish();
+          return;
+        }
+        case 'answers': case 'done': {
+          if (G.opts.game !== 'dash' || isPaper()) return;
+          if (!(G.phase === 'write' || (G.phase === 'pens' && a.type === 'answers'))) return;
+          if (!G.roundPids.includes(writerPid) || G.done[writerPid]) return;
+          const list = cleanList(a.list);
+          if (!list) return;
+          G.answers[writerPid] = list;
+          if (a.type === 'answers') return;   // silent: nothing anyone else can see has changed
+          G.done[writerPid] = true;
+          if (isPass()) { nextWriter(); publish(); return; }
+          const here = present();
+          const n = here.filter(i => G.done[i]).length;
+          if (n >= here.length) { clearTimer(); startReview(); } else news(n + ' of ' + here.length + ' players have finished.');
+          publish();
+          return;
+        }
+        case 'ready':
+          if (!isPass() || G.phase !== 'pass') return;
+          startWrite();
+          publish();
+          return;
+        case 'stopNow':
+          if (!isHost || G.phase !== 'write' || isPass()) return;
+          writeOver();
+          publish();
+          return;
+        case 'tally': {
+          if (!isPaper() || G.phase !== 'tally' || !a.counts || typeof a.counts !== 'object') return;
+          const pts = {};
+          const max = G.cats.length * 2;
+          G.roundPids.forEach(pid => { pts[pid] = Math.max(0, Math.min(max, Math.floor(Number(a.counts[pid]) || 0))); });
+          Object.entries(pts).forEach(([pid, n]) => { G.players[pid].score += n; });
+          G.roundPts = pts;
+          G.phase = 'scores';
+          news('Points added. Here is the scoreboard.');
+          publish();
+          return;
+        }
+        case 'challenge': {
+          if (G.phase !== 'review' || G.vote || a.c !== G.reviewIdx) return;
+          if (!G.solo && (me < 0 || G.players[me].away || me === a.pid)) return;
+          const row = evalCat(a.c).find(r => r.pid === a.pid);
+          if (!row || !(row.status === 'unique' || row.status === 'shared') || row.challenged) return;
+          G.challenged[ckey(a.c, a.pid)] = true;
+          G.vote = { c: a.c, pid: a.pid, by: G.solo ? -1 : me, votes: {} };
+          if (!G.solo) G.vote.votes[me] = false;   // the challenger counts as a thumbs down
+          news((G.solo ? 'Challenge! ' : nameOf(me) + ' challenges ') + '"' + row.ans + '" from ' + nameOf(a.pid) + '. Thumbs up or down?');
+          checkVote();
+          publish();
+          return;
+        }
+        case 'vote': {
+          if (G.solo || G.phase !== 'review' || !G.vote) return;
+          const v = G.vote;
+          if (!voters(v).includes(me) || v.votes[me] != null) return;
+          v.votes[me] = a.up === true;
+          news(Object.keys(v.votes).length + ' of ' + voters(v).length + ' votes are in.');
+          checkVote();
+          publish();
+          return;
+        }
+        case 'soloVote':
+          if (!G.solo || G.phase !== 'review' || !G.vote) return;
+          resolveVote(a.keep === true);
+          publish();
+          return;
+        case 'decide':
+          if (!isHost || G.solo || G.phase !== 'review' || !G.vote) return;
+          resolveVote();
+          publish();
+          return;
+        case 'nextCat':
+          if (!isHost || G.phase !== 'review' || G.vote) return;
+          if (G.reviewIdx >= G.cats.length - 1) finishReview();
+          else { G.reviewIdx++; news('Category ' + (G.reviewIdx + 1) + ' of ' + G.cats.length + ': ' + G.cats[G.reviewIdx].t + '.'); }
+          publish();
+          return;
+        case 'next':
+          if (!isHost || G.phase !== 'scores') return;
+          if (G.round >= G.opts.rounds) {
+            G.phase = 'done';
+            news('That was the last round. Here are the final scores.');
+            publish();
+            SGRoom.markOver();
+          } else { nextRound(); publish(); }
+          return;
+        /* Word Chain */
+        case 'go':
+          if (!G.solo || G.phase !== 'cpass') return;
+          startTurn();
+          publish();
+          return;
+        case 'word':
+          if (G.phase !== 'turn' || typeof a.word !== 'string') return;
+          if (!G.solo && me !== G.turn) return;
+          chainWord(G.turn, a.word);
+          publish();
+          return;
+        case 'givein':
+          if (G.phase !== 'turn' || (!G.solo && me !== G.turn)) return;
+          chainMiss(G.turn, 'pass', '');
+          publish();
+          return;
+      }
+    }
+
+    function onSeatStatus(seat, connected) {
+      if (!G || G.solo) return;
+      const i = pidOfSeat(seat);
+      if (i < 0) return;
+      G.players[i].away = !connected;
+      if (connected) { news(nameOf(i) + ' is back.'); return; }
+      news(nameOf(i) + ' has left. The game carries on without them.');
+      if (G.opts.game === 'chain') {
+        if (G.phase === 'turn' && G.turn === i) chainAdvance();
+        else if (G.phase === 'turn' && alive().length <= 1) chainOver(alive()[0]);
+        return;
+      }
+      if (G.phase === 'write') {
+        const here = present();
+        if (here.length && here.every(p => G.done[p])) startReview();
+      }
+      if (G.phase === 'review' && G.vote) checkVote();
+    }
+    function onPlayerJoined(seat, name) {
+      if (!G || G.solo) return;
+      const i = pidOfSeat(seat);
+      if (i >= 0) { G.players[i].name = name; G.players[i].away = false; }
+      else G.players.push({ name, seat, away: false, score: 0, inRound: false });
+      news(name + (G.opts.game === 'chain' ? ' joined. They can play in the next game.' : ' joined. They play from the next round.'));
+    }
+
+    /* What one seat may see. Nobody gets another player's answers until the writing is over. */
+    function viewFor(seat) {
+      if (!G) return null;
+      const me = pidOfSeat(seat);
+      const now = Date.now();
+      const v = {
+        solo: G.solo, game: G.opts.game, phase: G.phase, round: G.round, rounds: G.opts.rounds, level: G.opts.level,
+        onephone: G.solo ? G.opts.onephone : null, isHost: G.solo || seat === G.hostSeat, me, news: G.news,
+        players: G.players.map(p => ({ name: p.name, score: p.score, away: !!p.away, inRound: !!p.inRound })),
+      };
+      if (G.phase === 'names') { v.draftNames = G.draftNames; v.minNames = minNames(); return v; }
+      if (G.opts.game === 'chain') {
+        Object.assign(v, {
+          topic: G.opts.topic, need: G.need, words: G.words.map(w => ({ w: w.w, by: w.by })), turn: G.turn, order: G.order,
+          lives: G.lives, maxLives: G.opts.lives, counts: G.counts, last: G.last, winner: G.winner, turnMs: G.opts.turn * 1000,
+          left: G.phase === 'turn' ? Math.max(0, G.endsAt - now) : null,
+        });
+        return v;
+      }
+      v.letter = G.letter;
+      v.pool = D.letters[G.opts.level];
+      v.cats = G.cats;
+      v.roundPids = G.roundPids;
+      v.seconds = G.opts.seconds;
+      if (G.phase === 'roll') v.left = Math.max(0, G.rollEnds - now);
+      if (G.phase === 'pass') v.writer = G.writer;
+      if (G.phase === 'write' || G.phase === 'pens') {
+        v.left = G.phase === 'write' ? Math.max(0, G.endsAt - now) : 0;
+        v.totalMs = G.opts.seconds * 1000;
+        if (isPass()) { v.writer = G.writer; v.canWrite = true; v.mine = G.answers[G.writer] || null; }
+        else if (!G.solo) {
+          v.canWrite = G.roundPids.includes(me);
+          v.mine = v.canWrite ? (G.answers[me] || null) : null;
+          v.iDone = !!G.done[me];
+          const here = present();
+          v.doneCount = here.filter(i => G.done[i]).length;
+          v.hereCount = here.length;
+        }
+      }
+      if (G.phase === 'review' || G.phase === 'scores' || G.phase === 'done') {
+        v.table = G.answers ? G.cats.map((c, ci) => evalCat(ci)) : null;
+        v.reviewIdx = G.reviewIdx;
+        v.roundPts = G.roundPts;
+        if (G.vote) {
+          const vt = G.vote;
+          const el = voters(vt);
+          v.vote = {
+            c: vt.c, pid: vt.pid, by: vt.by, eligible: el.length, votes: Object.keys(vt.votes).filter(i => Number(i) !== vt.pid).length,
+            canVote: !G.solo && el.includes(me) && vt.votes[me] == null, mine: vt.votes[me] == null ? null : vt.votes[me],
+          };
+        }
+      }
+      if (G.phase === 'tally' || G.phase === 'scores' || G.phase === 'done') v.roundPts = G.roundPts;
+      return v;
+    }
+
+    /* ================= SCREEN: drawn from a view on every device ================= */
+    const app = document.getElementById('app');
+    const screen = document.getElementById('screen');
+    const newsEl = document.getElementById('news');
+    let V = null;
+    let recvAt = 0;
+    let lastNews = -1;
+    let viewKey = '';
+    let lastPhase = '';
+    let ui = { names: null, tally: {}, draft: null, draftKey: '', chainDraft: '', rulesOpen: false, sendT: null };
+    let rollAnim = null;
+
+    function h(tag, attrs, ...kids) {
+      const n = document.createElement(tag);
+      if (attrs) for (const k in attrs) {
+        const val = attrs[k];
+        if (val == null || val === false) continue;
+        if (k === 'class') n.className = val;
+        else if (k === 'text') n.textContent = val;
+        else if (k.startsWith('on')) n.addEventListener(k.slice(2), val);
+        else n.setAttribute(k, val === true ? '' : val);
+      }
+      for (const kid of kids.flat()) if (kid != null && kid !== false) n.append(kid.nodeType ? kid : document.createTextNode(kid));
+      return n;
+    }
+    const btn = (label, onclick, cls, extra) => h('button', { type: 'button', class: 'gn-btn ' + (cls || ''), onclick, ...(extra || {}) }, label);
+    const pname = i => (V.players[i] ? V.players[i].name : '?');
+    const act = a => SGRoom.act(a);
+    const isWriter = () => V.phase === 'write' && V.canWrite;
+
+    function keyOf(v) {
+      return [v.game, v.phase, v.round, v.writer, v.reviewIdx, v.iDone ? 'd' : '', v.canWrite ? 'w' : '', v.vote ? v.vote.c + '>' + v.vote.pid : '', v.game === 'chain' ? (v.words || []).length + ':' + v.turn + ':' + JSON.stringify(v.lives) : ''].join('|');
+    }
+
+    function onView(view) {
+      if (!view) return;
+      V = view;
+      window.__ldView = view;   // this screen's own view, for the automated tests
+      recvAt = performance.now();
+      const key = keyOf(V);
+      const changed = key !== viewKey;
+      viewKey = key;
+      if (V.news && V.news.n !== lastNews) { lastNews = V.news.n; newsEl.textContent = V.news.text || ''; }
+      // the clock ran out: send the latest answers straight away so nothing typed is lost
+      if (V.phase === 'pens' && lastPhase !== 'pens' && ui.draft && V.canWrite && !V.iDone) { clearTimeout(ui.sendT); act({ type: 'answers', list: ui.draft }); }
+      lastPhase = V.phase;
+      if (V.game === 'chain' && changed) ui.chainDraft = '';
+      if (V.phase === 'write' && V.canWrite) {
+        const dk = 'ld.draft.' + V.round + '.' + V.letter + '.' + (V.solo ? V.writer : 'me');
+        if (ui.draftKey !== dk) {
+          ui.draftKey = dk;
+          let saved = null;
+          try { saved = JSON.parse(sess(dk) || 'null'); } catch (e) { saved = null; }
+          ui.draft = V.cats.map((c, i) => (saved && saved[i] != null ? saved[i] : (V.mine && V.mine[i]) || ''));
+        }
+      }
+      if (V.phase === 'tally' && changed) {
+        ui.tally = {};
+        V.roundPids.forEach(pid => { ui.tally[pid] = 0; });
+      }
+      // while typing, only refresh the status line so the inputs keep their place
+      if (!changed && V.phase === 'write' && document.getElementById('ld-status')) { updateWriteStatus(); tick(); return; }
+      render(changed);
+    }
+
+    function render(screenChanged) {
+      if (!V) return;
+      app.hidden = false;
+      const active = document.activeElement;
+      const hadFocus = active && screen.contains(active);
+      const fk = hadFocus && active.dataset ? active.dataset.k : null;
+      if (rollAnim) { cancelAnimationFrame(rollAnim); rollAnim = null; }
+      screen.textContent = '';
+      screen.append(...build().filter(Boolean));
+      let target = fk ? screen.querySelector('[data-k="' + CSS.escape(fk) + '"]') : null;
+      if (!target && hadFocus) target = screen.querySelector('.ld-h2');
+      if (screenChanged) {
+        const auto = screen.querySelector('[data-autofocus]');
+        if (auto) target = auto;
+      }
+      if (target) target.focus({ preventScroll: !screenChanged });
+      if (V.phase === 'roll') startRollAnim();
+      tick();
+    }
+
+    function build() {
+      const out = [header()];
+      if (V.phase === 'names') out.push(namesScreen());
+      else if (V.game === 'chain') out.push(...chainScreen());
+      else switch (V.phase) {
+        case 'roll': out.push(...rollScreen()); break;
+        case 'pass': out.push(...passScreen()); break;
+        case 'write': case 'pens': out.push(...writeScreen()); break;
+        case 'tally': out.push(...tallyScreen()); break;
+        case 'review': out.push(...reviewScreen()); break;
+        case 'scores': out.push(...scoresScreen()); break;
+        case 'done': out.push(...doneScreen()); break;
+      }
+      out.push(rulesPanel());
+      return out;
+    }
+
+    function header() {
+      const chain = V.game === 'chain';
+      return h('div', { class: 'ld-head' },
+        h('h1', { class: 'gn-title' }, chain ? '🔗 Word Chain' : '🔤 Letter Dash'),
+        !chain && V.round ? h('span', { class: 'gn-pill is-accent' }, 'Round ' + V.round + ' of ' + V.rounds) : null,
+        chain && V.topic ? h('span', { class: 'gn-pill is-accent' }, D.chain[V.topic].emoji + ' ' + D.chain[V.topic].name) : null);
+    }
+
+    function clock(total, label) {
+      return h('div', { class: 'ld-clock', role: 'timer', 'aria-label': label || 'Time left' },
+        h('span', { class: 'gn-clock', id: 'clock' }, '0:00'),
+        h('div', { class: 'gn-timer', id: 'timerbar', 'data-total': String(total) }, h('i')));
+    }
+    function fmt(ms) { const s = Math.ceil(ms / 1000); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }
+    function tick() {
+      const c = document.getElementById('clock');
+      if (!c || !V || V.left == null) return;
+      const left = Math.max(0, V.left - (performance.now() - recvAt));
+      const txt = fmt(left);
+      if (c.textContent !== txt) c.textContent = txt;
+      const bar = document.getElementById('timerbar');
+      const total = Number(bar.dataset.total) || 1;
+      bar.style.setProperty('--p', Math.max(0, Math.min(1, left / total)).toFixed(3));
+      bar.classList.toggle('is-low', left < Math.min(10000, total * 0.25));
+    }
+    setInterval(tick, 250);
+
+    /* ----- names (one phone) ----- */
+    function namesScreen() {
+      if (!ui.names) ui.names = (V.draftNames || ['', '']).slice();
+      const chain = V.game === 'chain';
+      const min = V.minNames || 1;
+      const intro = chain ? 'Type the names in turn order. Play alone to see how long a chain you can make, or with up to 10 people.'
+        : V.onephone === 'pass' ? 'Type 2 to 10 names. Each player types their answers in turn while everyone else looks away.'
+          : 'Type 1 to 10 names. Everyone writes on paper or says answers aloud, then you add up the points here.';
+      const panel = h('section', { class: 'gn-panel gn-stack' },
+        h('h2', { class: 'ld-h2', tabindex: '-1' }, 'Who is playing?'),
+        h('p', { class: 'ld-p' }, intro));
+      const start = () => {
+        const names = ui.names.map(cleanName).filter(Boolean);
+        if (names.length < min) { SGRoom.toast('Add at least ' + min + ' name' + (min > 1 ? 's' : '') + '.'); return; }
+        if (new Set(names.map(n => n.toLowerCase())).size !== names.length) { SGRoom.toast('Each player needs a different name.'); return; }
+        act({ type: 'names', names });
+      };
+      ui.names.forEach((n, i) => {
+        const input = h('input', { class: 'gn-input', type: 'text', maxlength: '16', value: n, placeholder: 'Player ' + (i + 1), 'aria-label': 'Player ' + (i + 1) + ' name', 'data-k': 'name-' + i, autocomplete: 'off' });
+        input.addEventListener('input', () => { ui.names[i] = input.value; });
+        input.addEventListener('keydown', e => { if (e.key === 'Enter') { const nx = screen.querySelector('[data-k="name-' + (i + 1) + '"]'); if (nx) nx.focus(); else start(); } });
+        panel.append(h('div', { class: 'ld-name-row' }, input,
+          btn('×', () => { ui.names.splice(i, 1); render(); }, 'gn-btn-ghost', { 'aria-label': 'Remove player ' + (i + 1), disabled: ui.names.length <= 1, 'data-k': 'rm-' + i })));
+      });
+      panel.append(
+        h('div', { class: 'gn-row' }, btn('Add a player', () => { if (ui.names.length < MAX_PLAYERS) { ui.names.push(''); render(); const n = screen.querySelector('[data-k="name-' + (ui.names.length - 1) + '"]'); if (n) n.focus(); } }, 'gn-btn-alt', { disabled: ui.names.length >= MAX_PLAYERS, 'data-k': 'add' })),
+        h('div', { class: 'gn-row' }, btn(chain ? 'Start the chain' : 'Roll the first letter', start, 'gn-btn-lg', { 'data-k': 'start' })));
+      return panel;
+    }
+
+    /* ----- Letter Dash screens ----- */
+    function startRollAnim() {
+      const tile = document.getElementById('rolltile');
+      if (!tile) return;
+      const reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const pool = V.pool || 'ABCDEFGHIJKLMNOPRSTUVW';
+      const total = ROLL_MS;
+      let last = 0;
+      const step = now => {
+        const left = Math.max(0, V.left - (now - recvAt));
+        if (left <= 150 || reduce) { tile.textContent = V.letter; tile.classList.remove('is-rolling'); tile.classList.add('is-landed'); rollAnim = null; return; }
+        const gap = 55 + (1 - left / total) * 240;   // slows down as it lands
+        if (now - last > gap) { last = now; let l; do { l = pool[rnd(pool.length)]; } while (l === tile.textContent && pool.length > 1); tile.textContent = l; }
+        rollAnim = requestAnimationFrame(step);
+      };
+      rollAnim = requestAnimationFrame(step);
+    }
+    function rollScreen() {
+      return [h('section', { class: 'gn-panel is-accent gn-center' },
+        h('h2', { class: 'ld-h2', tabindex: '-1' }, 'Rolling the letter…'),
+        h('div', { class: 'ld-tile is-rolling', id: 'rolltile', 'aria-hidden': 'true' }, '?'),
+        h('p', { class: 'ld-p', style: 'margin-top:14px' }, V.cats.length + ' categories are coming. Get ready!'))];
+    }
+    function passScreen() {
+      const who = pname(V.writer);
+      return [h('section', { class: 'gn-panel ld-pass' },
+        h('div', { class: 'gn-emoji', 'aria-hidden': 'true' }, '📱'),
+        h('h2', { class: 'ld-h2', tabindex: '-1' }, 'Pass to ' + who),
+        h('p', { class: 'ld-p' }, 'Everyone else, look away and stay quiet! ' + who + ' gets ' + V.seconds + ' seconds.'),
+        h('div', { class: 'ld-tile sm', style: 'margin:6px auto', 'aria-label': 'Letter ' + V.letter }, V.letter),
+        h('p', { class: 'gn-label', style: 'margin-top:10px' }, 'Player ' + (V.writer + 1) + ' of ' + V.players.length),
+        h('div', { class: 'gn-row', style: 'margin-top:12px' }, btn('I am ' + who + ': start my timer', () => act({ type: 'ready' }), 'gn-btn-lg', { 'data-k': 'ready' })))];
+    }
+    function sendDraft(now) {
+      clearTimeout(ui.sendT);
+      const go = () => act({ type: 'answers', list: ui.draft });
+      if (now || V.solo) go(); else ui.sendT = setTimeout(go, 450);
+    }
+    function writeStatusText() {
+      if (V.phase === 'pens') return 'Pens down! Collecting answers…';
+      if (V.solo) return V.onephone === 'pass' ? pname(V.writer) + ' is writing. Tap I am done when finished.' : 'Write on paper or say answers aloud. Scores are added at the end.';
+      if (!V.canWrite) return 'You join in from the next round. Watch the clock!';
+      return (V.iDone ? 'You are done. ' : '') + V.doneCount + ' of ' + V.hereCount + ' finished.';
+    }
+    function updateWriteStatus() {
+      const s = document.getElementById('ld-status');
+      if (s) s.textContent = writeStatusText();
+    }
+    function writeScreen() {
+      const young = V.level === 'young';
+      const bar = h('div', { class: 'ld-bar' }, h('div', { class: 'ld-tile sm', 'aria-label': 'Letter ' + V.letter, role: 'img' }, V.letter), clock(V.totalMs, 'Writing time left'));
+      const out = [bar];
+      const typing = V.canWrite && V.phase === 'write' && !(V.iDone);
+      if (V.solo && V.onephone !== 'pass') {
+        out.push(h('section', { class: 'gn-panel gn-stack' },
+          h('h2', { class: 'ld-h2', tabindex: '-1' }, 'Things starting with ' + V.letter),
+          h('ol', { class: 'ld-cats is-paper' + (young ? ' is-young' : '') }, V.cats.map(c => h('li', null, h('span', { class: 'ld-ce', 'aria-hidden': 'true' }, c.e), h('span', null, c.t))))));
+        out.push(h('p', { class: 'gn-status', id: 'ld-status' }, writeStatusText()));
+        out.push(h('div', { class: 'gn-row' }, btn('We are all finished', () => act({ type: 'stopNow' }), 'gn-btn-alt', { 'data-k': 'stop' })));
+        return out;
+      }
+      const list = h('ol', { class: 'ld-cats' + (young ? ' is-young' : '') });
+      V.cats.forEach((c, i) => {
+        const id = 'ld-a' + i;
+        const input = h('input', {
+          class: 'gn-input', id, type: 'text', maxlength: '40', autocomplete: 'off', autocapitalize: 'words', spellcheck: 'false', enterkeyhint: i === V.cats.length - 1 ? 'done' : 'next',
+          placeholder: V.letter + '…', 'data-k': 'ans-' + i, readonly: !typing, 'aria-label': c.t + ', starting with ' + V.letter,
+        });
+        input.value = ui.draft ? ui.draft[i] || '' : (V.mine && V.mine[i]) || '';
+        if (typing) {
+          input.addEventListener('input', () => { ui.draft[i] = input.value; sess(ui.draftKey, JSON.stringify(ui.draft)); sendDraft(false); });
+          input.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); const nx = document.getElementById('ld-a' + (i + 1)); if (nx) nx.focus(); else input.blur(); } });
+        }
+        list.append(h('li', null, h('label', { for: id }, h('span', { class: 'ld-ce', 'aria-hidden': 'true' }, c.e), c.t), input));
+      });
+      if (V.canWrite) {
+        out.push(h('section', { class: 'gn-panel gn-stack' }, h('h2', { class: 'ld-h2 ld-sr', tabindex: '-1' }, 'Write one answer per category, all starting with ' + V.letter), list));
+      } else {
+        out.push(h('section', { class: 'gn-panel gn-stack' },
+          h('h2', { class: 'ld-h2', tabindex: '-1' }, 'Things starting with ' + V.letter),
+          h('ol', { class: 'ld-cats is-paper' + (young ? ' is-young' : '') }, V.cats.map(c => h('li', null, h('span', { class: 'ld-ce', 'aria-hidden': 'true' }, c.e), h('span', null, c.t))))));
+      }
+      out.push(h('p', { class: 'gn-status', id: 'ld-status' }, writeStatusText()));
+      if (typing) out.push(h('div', { class: 'gn-row' }, btn('I am done', () => { clearTimeout(ui.sendT); act({ type: 'done', list: ui.draft }); }, 'gn-btn-lg', { 'data-k': 'done' })));
+      if (!V.solo && V.isHost && V.phase === 'write') out.push(h('div', { class: 'gn-row' }, btn('Stop the clock for everyone', () => act({ type: 'stopNow' }), 'gn-btn-ghost', { 'data-k': 'stop' })));
+      return out;
+    }
+
+    function tallyScreen() {
+      const max = V.cats.length * 2;
+      const rows = V.roundPids.map(pid => {
+        const set = n => { ui.tally[pid] = Math.max(0, Math.min(max, n)); render(); };
+        const n = ui.tally[pid] || 0;
+        return h('li', null,
+          h('span', { class: 'who' }, pname(pid)),
+          btn('−', () => set(n - 1), 'gn-btn-ghost', { 'aria-label': 'Take 1 point from ' + pname(pid), 'data-k': 'minus-' + pid, disabled: n <= 0 }),
+          h('span', { class: 'ld-count', 'aria-live': 'polite', 'aria-label': pname(pid) + ': ' + n + ' points' }, String(n)),
+          btn('+1', () => set(n + 1), 'gn-btn-alt', { 'aria-label': 'Give ' + pname(pid) + ' 1 point', 'data-k': 'plus1-' + pid }),
+          btn('+2', () => set(n + 2), '', { 'aria-label': 'Give ' + pname(pid) + ' 2 points', 'data-k': 'plus2-' + pid }));
+      });
+      return [
+        h('section', { class: 'gn-panel gn-stack' },
+          h('div', { class: 'ld-bar' }, h('div', { class: 'ld-tile sm', role: 'img', 'aria-label': 'Letter ' + V.letter }, V.letter), h('h2', { class: 'ld-h2', tabindex: '-1', style: 'margin:0' }, 'Pens down! Add up the points')),
+          h('p', { class: 'ld-p' }, 'Read out each category in turn. A unique answer scores 2, an answer someone else also has scores 1, and a blank or wrong letter scores 0. Not sure? Thumbs up or down!'),
+          h('ul', { class: 'ld-tally', 'aria-label': 'Points this round' }, rows)),
+        h('details', { class: 'gn-panel', open: ui.catsOpen, ontoggle: e => { ui.catsOpen = e.target.open; } }, h('summary', null, 'Show the categories again'),
+          h('ol', { class: 'ld-cats is-paper' }, V.cats.map(c => h('li', null, h('span', { class: 'ld-ce', 'aria-hidden': 'true' }, c.e), h('span', null, c.t))))),
+        h('div', { class: 'gn-row' }, btn('Add to the scores', () => act({ type: 'tally', counts: ui.tally }), 'gn-btn-lg', { 'data-k': 'tally' })),
+      ];
+    }
+
+    const CHIP = {
+      unique: ['Unique +2', 'c-unique', '★ '], shared: ['Shared +1', 'c-shared', '= '], blank: ['Blank 0', 'c-zero', ''],
+      letter: ['Wrong letter 0', 'c-zero', '✗ '], short: ['Too short 0', 'c-zero', '✗ '], rejected: ['Voted out 0', 'c-zero', '👎 '],
+    };
+    function reviewScreen() {
+      const ci = V.reviewIdx;
+      const c = V.cats[ci];
+      const rows = V.table[ci];
+      const vote = V.vote;
+      const out = [];
+      out.push(h('div', { class: 'ld-dots', 'aria-hidden': 'true' }, V.cats.map((x, i) => h('i', { class: (i <= ci ? 'on' : '') + (i === ci ? ' now' : '') }))));
+      const list = h('ul', { class: 'ld-ans', 'aria-label': 'Answers for ' + c.t });
+      rows.forEach(r => {
+        const chip = CHIP[r.status];
+        const zero = r.pts === 0;
+        const canChallenge = !vote && (r.status === 'unique' || r.status === 'shared') && !r.challenged && (V.solo || (V.me >= 0 && V.me !== r.pid && !V.players[V.me].away));
+        list.append(h('li', { class: zero ? 'is-zero' : '' },
+          h('span', { class: 'who' }, pname(r.pid) + (r.pid === V.me ? ' (you)' : '')),
+          h('span', { class: 'word' + (r.ans ? '' : ' is-none') }, r.ans || 'no answer'),
+          h('span', { class: 'ld-chip ' + chip[1] }, chip[2] + chip[0] + (r.kept ? ' 👍' : '')),
+          canChallenge ? btn('Challenge', () => act({ type: 'challenge', c: ci, pid: r.pid }), 'gn-btn-ghost', { 'data-k': 'ch-' + r.pid, 'aria-label': 'Challenge ' + pname(r.pid) + '\'s answer ' + r.ans }) : null));
+      });
+      out.push(h('section', { class: 'gn-panel gn-stack' },
+        h('div', { class: 'ld-cathead' }, h('div', { class: 'ld-tile sm', role: 'img', 'aria-label': 'Letter ' + V.letter }, V.letter),
+          h('div', null, h('p', { class: 'gn-label' }, 'Category ' + (ci + 1) + ' of ' + V.cats.length),
+            h('h2', { class: 'ld-catbig ld-h2', tabindex: '-1' }, h('span', { 'aria-hidden': 'true' }, c.e), c.t))),
+        list));
+      if (vote) {
+        const r = rows.find(x => x.pid === vote.pid);
+        const panel = h('section', { class: 'gn-panel is-accent ld-vote', 'aria-label': 'Challenge vote' },
+          h('p', { class: 'gn-label' }, 'Challenge'),
+          h('p', { class: 'ld-q' }, 'Does "' + (r ? r.ans : '') + '" count as ' + c.t.charAt(0).toLowerCase() + c.t.slice(1) + '?'));
+        if (V.solo) {
+          panel.append(h('p', { class: 'ld-p' }, 'Everyone show a thumb. Most thumbs decide; a tie keeps it.'),
+            h('div', { class: 'gn-row' },
+              btn('👍 Keep it', () => act({ type: 'soloVote', keep: true }), 'gn-btn-good', { 'data-k': 'keep' }),
+              btn('👎 Reject it', () => act({ type: 'soloVote', keep: false }), 'gn-btn-bad', { 'data-k': 'reject' })));
+        } else {
+          panel.append(h('p', { class: 'ld-p' }, (vote.by >= 0 ? pname(vote.by) + ' challenged ' : 'Challenged: ') + pname(vote.pid) + '\'s answer. ' + vote.votes + ' of ' + vote.eligible + ' votes in. A tie keeps it.'));
+          if (vote.canVote) panel.append(h('div', { class: 'gn-row' },
+            btn('👍 Counts', () => act({ type: 'vote', up: true }), 'gn-btn-good', { 'data-k': 'vote-up', 'data-autofocus': true }),
+            btn('👎 Does not count', () => act({ type: 'vote', up: false }), 'gn-btn-bad', { 'data-k': 'vote-down' })));
+          else panel.append(h('p', { class: 'gn-status' }, vote.pid === V.me ? 'It is your answer, so the others decide.' : vote.mine != null ? 'You voted ' + (vote.mine ? '👍' : '👎') + '. Waiting for the others…' : 'Waiting for votes…'));
+          if (V.isHost) panel.append(h('div', { class: 'gn-row' }, btn('Decide now with the votes so far', () => act({ type: 'decide' }), 'gn-btn-ghost', { 'data-k': 'decide' })));
+        }
+        out.push(panel);
+      }
+      if (V.isHost) out.push(h('div', { class: 'gn-row' }, btn(ci >= V.cats.length - 1 ? 'See the round scores' : 'Next category', () => act({ type: 'nextCat' }), 'gn-btn-lg', { 'data-k': 'nextcat', disabled: !!vote })));
+      else out.push(h('p', { class: 'gn-status' }, vote ? 'Vote in progress.' : 'Tap Challenge if an answer does not fit. The host moves on.'));
+      return out;
+    }
+
+    function scoresList(points) {
+      const order = V.players.map((p, i) => i).sort((a, b) => V.players[b].score - V.players[a].score);
+      return h('ol', { class: 'gn-scores', 'aria-label': 'Scores' }, order.map(i => {
+        const p = V.players[i];
+        return h('li', { class: 'gn-score' + (i === V.me ? ' is-me' : '') },
+          h('span', { class: 'who' }, p.name + (i === V.me ? ' (you)' : ''), p.away ? h('span', { class: 'tag' }, '  away') : null),
+          points && points[i] != null ? h('span', { class: 'plus' }, '+' + points[i]) : null,
+          h('span', { class: 'pts' }, String(p.score)));
+      }));
+    }
+    function scoresScreen() {
+      const last = V.round >= V.rounds;
+      return [
+        h('section', { class: 'gn-panel is-accent gn-stack' },
+          h('h2', { class: 'ld-h2', tabindex: '-1' }, 'Round ' + V.round + ' scores'),
+          scoresList(V.roundPts)),
+        V.isHost ? h('div', { class: 'gn-row' }, btn(last ? 'See the final scores' : 'Roll the next letter', () => act({ type: 'next' }), 'gn-btn-lg', { 'data-k': 'next' }))
+          : h('p', { class: 'gn-status' }, 'Waiting for the host to roll the next letter…'),
+      ];
+    }
+    function doneScreen() {
+      const best = Math.max(...V.players.map(p => p.score));
+      const winners = V.players.filter(p => p.score === best).map(p => p.name);
+      const title = V.players.length === 1 ? 'You scored ' + best + ' points!' : winners.length === 1 ? winners[0] + ' wins!' : 'A draw between ' + winners.slice(0, -1).join(', ') + ' and ' + winners[winners.length - 1] + '!';
+      return [
+        h('section', { class: 'gn-panel is-accent ld-result' },
+          h('div', { class: 'gn-emoji', 'aria-hidden': 'true' }, '🏆'),
+          h('h2', { class: 'ld-h2', tabindex: '-1' }, title),
+          h('p', { class: 'ld-p' }, V.isHost ? 'Choose Play again at the top for another game.' : 'Thanks for playing! The host can start another game.')),
+        h('section', { class: 'gn-panel gn-stack' }, h('p', { class: 'gn-label' }, 'Final scores'), scoresList()),
+      ];
+    }
+
+    /* ----- Word Chain screens ----- */
+    function hearts(i) {
+      const n = V.lives[i] || 0;
+      return h('span', { class: 'hearts', 'aria-label': n ? n + (n === 1 ? ' life' : ' lives') + ' left' : 'out' }, n ? '❤️'.repeat(n) + '🤍'.repeat(Math.max(0, V.maxLives - n)) : 'out');
+    }
+    function livesList() {
+      return h('ul', { class: 'ld-lives', 'aria-label': 'Players and lives' }, V.order.map(i => h('li', { class: (i === V.turn && V.phase !== 'over' ? 'is-turn' : '') + (V.lives[i] ? '' : ' is-out') },
+        h('span', { class: 'who' }, (i === V.turn && V.phase !== 'over' ? '▶ ' : '') + pname(i) + (i === V.me ? ' (you)' : '')),
+        h('span', { class: 'tag' }, (V.counts[i] || 0) + ' words'),
+        hearts(i))));
+    }
+    function wordsList() {
+      if (!V.words.length) return h('p', { class: 'ld-p' }, 'No words yet. The chain starts now!');
+      return h('ol', { class: 'ld-words', 'aria-label': 'Words used, newest first' }, V.words.map(w => h('li', null, w.w)));
+    }
+    function lastLine() {
+      const L = V.last;
+      if (!L) return null;
+      if (L.ok) return h('p', { class: 'ld-last is-ok' }, '✓ ' + pname(L.pid) + ': ' + L.word);
+      const why = { time: 'out of time', letter: 'wrong letter', repeat: 'already used', pass: 'passed', left: 'left' }[L.why] || 'missed';
+      return h('p', { class: 'ld-last is-miss' }, '✗ ' + pname(L.pid) + (L.word ? ': ' + L.word : '') + ' (' + why + ', lost a life)');
+    }
+    function chainScreen() {
+      const topic = D.chain[V.topic];
+      if (V.phase === 'over') {
+        const title = V.winner != null ? pname(V.winner) + ' wins!' : 'Chain over: ' + V.words.length + ' words';
+        return [
+          h('section', { class: 'gn-panel is-accent ld-result' },
+            h('div', { class: 'gn-emoji', 'aria-hidden': 'true' }, V.winner != null ? '🏆' : '🔗'),
+            h('h2', { class: 'ld-h2', tabindex: '-1' }, title),
+            h('p', { class: 'ld-p' }, 'The chain was ' + V.words.length + ' words long. ' + (V.isHost ? 'Choose Play again at the top for another go.' : 'The host can start another game.'))),
+          livesList(),
+          h('section', { class: 'gn-panel gn-stack' }, h('p', { class: 'gn-label' }, 'The whole chain'), wordsList()),
+        ];
+      }
+      const need = h('div', { class: 'ld-need' }, h('p', { class: 'gn-label' }, 'Next word starts with'), h('div', { class: 'ld-tile', role: 'img', 'aria-label': 'Letter ' + V.need }, V.need));
+      if (V.phase === 'cpass') {
+        return [
+          h('section', { class: 'gn-panel ld-pass gn-stack' },
+            lastLine(),
+            h('h2', { class: 'ld-h2', tabindex: '-1' }, 'Pass to ' + pname(V.turn)),
+            need,
+            h('p', { class: 'ld-p' }, 'Say or type ' + topic.one + ' starting with ' + V.need + '. You have ' + Math.round(V.turnMs / 1000) + ' seconds.'),
+            h('div', { class: 'gn-row' }, btn('I am ' + pname(V.turn) + ': go!', () => act({ type: 'go' }), 'gn-btn-lg', { 'data-k': 'go', 'data-autofocus': true }))),
+          livesList(),
+          h('details', { class: 'gn-panel' }, h('summary', null, 'Words used (' + V.words.length + ')'), wordsList()),
+        ];
+      }
+      const mine = V.solo || V.me === V.turn;
+      const out = [clock(V.turnMs, 'Turn time left'), lastLine()];
+      const card = h('section', { class: 'gn-panel is-accent gn-stack' }, need);
+      if (mine) {
+        const input = h('input', { class: 'gn-input', type: 'text', maxlength: '30', autocomplete: 'off', autocapitalize: 'words', spellcheck: 'false', enterkeyhint: 'send', placeholder: V.need + '…', 'data-k': 'word', 'data-autofocus': true, 'aria-label': (V.solo ? pname(V.turn) + ', type ' : 'Type ') + topic.one + ' starting with ' + V.need });
+        input.value = ui.chainDraft;
+        input.addEventListener('input', () => { ui.chainDraft = input.value; });
+        const send = () => {
+          const w = input.value.trim();
+          if (lettersOnly(w).length < 2) { SGRoom.toast('Type a word first.'); input.focus(); return; }
+          ui.chainDraft = '';
+          act({ type: 'word', word: w });
+        };
+        input.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); send(); } });
+        card.append(
+          h('h2', { class: 'ld-h2 gn-center', tabindex: '-1' }, (V.solo ? pname(V.turn) + ', your turn' : 'Your turn!')),
+          h('div', { class: 'ld-entry' }, input, btn('Send', send, '', { 'data-k': 'send' })),
+          h('div', { class: 'gn-row' }, btn('Pass (lose a life)', () => { ui.chainDraft = ''; act({ type: 'givein' }); }, 'gn-btn-ghost', { 'data-k': 'givein' })));
+      } else {
+        card.append(h('h2', { class: 'ld-h2 gn-center', tabindex: '-1' }, pname(V.turn) + ' is thinking…'),
+          h('p', { class: 'ld-p gn-center' }, 'Get your next word ready, just in case!'));
+      }
+      out.push(card, livesList(), h('section', { class: 'gn-panel gn-stack' }, h('p', { class: 'gn-label' }, 'Words used (' + V.words.length + ')'), wordsList()));
+      return out;
+    }
+
+    function rulesPanel() {
+      const chain = V.game === 'chain';
+      const items = chain ? [
+        h('li', null, 'Take turns to say ', h('b', null, D.chain[V.topic || 'animals'].one), '. Each word must start with the ', h('b', null, 'last letter'), ' of the word before. If a word ends in Q, X or Z, use the letter before it.'),
+        h('li', null, 'Beat the turn timer. Running out of time, using a word already in the chain or the wrong letter ', h('b', null, 'loses a life'), '.'),
+        h('li', null, 'The app checks the letter and repeats. Whether a word really fits the topic is up to everyone: play fair!'),
+        h('li', null, 'Lose all your lives and you are out. The last player standing wins. Playing alone? See how long a chain you can build.'),
+      ] : [
+        h('li', null, 'A letter is rolled and a list of categories appears. Before the timer runs out, write ', h('b', null, 'one answer per category'), ' that starts with that letter.'),
+        h('li', null, h('b', null, 'Scoring:'), ' an answer nobody else has scores ', h('b', null, '2'), '. An answer someone else also wrote scores ', h('b', null, '1'), '. A blank or wrong letter scores 0. Capitals and spaces do not matter, and a leading "the" or "a" is ignored.'),
+        h('li', null, 'In the review, anyone can ', h('b', null, 'challenge'), ' an answer that does not fit. Everyone else votes thumbs up or down; a tie keeps it.'),
+        h('li', null, 'On one phone: write on paper or say answers aloud and add up the points, or choose Pass the phone in the options so each player types in turn.'),
+        h('li', null, 'Most points after the last round wins.'),
+      ];
+      const d = h('details', { class: 'gn-panel', open: ui.rulesOpen }, h('summary', { 'data-k': 'rules' }, 'How to play'), h('ol', { class: 'ld-rules' }, items));
+      d.addEventListener('toggle', () => { ui.rulesOpen = d.open; });
+      return d;
+    }
+
+    /* ================= ROOM ================= */
+    SGRoom.init({
+      gameId: 'letter-dash',
+      title: 'Letter Dash',
+      tagline: 'Roll a letter, beat the clock: one answer for every category!',
+      accent: '#a3e635',
+      backLabel: 'Game Night',
+      options: o => (o.game === 'chain' ? [
+        { id: 'game', label: 'Game', value: 'dash', choices: [['dash', 'Letter Dash'], ['chain', 'Word Chain (quick game)']] },
+        { id: 'topic', label: 'Chain topic', value: 'animals', choices: Object.entries(D.chain).map(([k, t]) => [k, t.name]) },
+        { id: 'turn', label: 'Time per turn', value: '15', choices: [['10', '10 seconds'], ['15', '15 seconds'], ['20', '20 seconds']] },
+        { id: 'lives', label: 'Lives', value: '3', choices: [['2', '2 lives'], ['3', '3 lives']] },
+      ] : [
+        { id: 'game', label: 'Game', value: 'dash', choices: [['dash', 'Letter Dash'], ['chain', 'Word Chain (quick game)']] },
+        { id: 'level', label: 'Categories', value: 'family', choices: [['young', 'Young: 5 easy ones'], ['family', 'Family: 8'], ['tricky', 'Tricky: 10']],
+          hint: x => (x.level === 'young' ? 'Picture clues and no hard letters.' : x.level === 'tricky' ? 'Any letter except X. Good luck with Q and Z!' : '') },
+        { id: 'seconds', label: 'Timer', value: '90', choices: [['60', '60 seconds'], ['90', '90 seconds'], ['120', '120 seconds']] },
+        { id: 'rounds', label: 'Rounds', value: '3', choices: [['3', '3 rounds'], ['5', '5 rounds'], ['8', '8 rounds']] },
+        { id: 'onephone', label: 'On one phone', value: 'paper', choices: [['paper', 'Paper or out loud, then tally'], ['pass', 'Pass the phone and type']],
+          hint: x => (x.onephone === 'pass' ? 'Each player types in turn while the others look away, then the app scores.' : 'Used when everyone shares one device.') },
+      ]),
+      seatCount: () => MAX_PLAYERS,
+      seatLabel: i => 'Player ' + (i + 1),
+      bots: false,
+      minPlayers: 2,
+      lateJoin: true,
+      soloLabel: 'Play on one phone',
+      soloHint: 'No internet needed. Paper and pencils, or pass the phone.',
+      roomHint: 'Host on one device, then everyone else opens Letter Dash on their own phone and joins with the code. Answers stay secret until the timer ends.',
+      onStart,
+      onAction,
+      onSeatStatus,
+      onPlayerJoined,
+      viewFor,
+      onView,
+      onStop: () => { clearTimer(); },
+      snapshot: () => G,
+      onRestore: snap => {
+        clearTimer();
+        G = snap;
+        G.solo = SGRoom.mode === 'solo';
+        armTimer();   // the clock kept running while the page reloaded
+        publish();
+      },
+    });
+  })();
+  </script>
+</body>
+</html>

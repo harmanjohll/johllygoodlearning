@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Joke Box | Game Night</title>
+  <meta name="description" content="A pocket box of family friendly jokes, riddles, science puns, Singapore funnies and knock knock jokes. Works offline. Plus a riddle race for everyone's phones.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../shared/room/room.css">
+  <link rel="stylesheet" href="../shared/gn.css">
+  <style>
+    .gn-app { gap: 10px; padding-top: 10px; padding-bottom: max(20px, env(safe-area-inset-bottom)); }
+    .jb-back { color: var(--gn-muted); font-weight: 800; text-decoration: none; display: inline-flex; align-items: center; min-height: 44px; padding: 0 4px; }
+    .jb-back:hover { color: var(--gn-ink); }
+    .jb-back:focus-visible { outline: 3px solid #fff; outline-offset: 2px; border-radius: 8px; }
+    .jb-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .jb-head .gn-title { font-size: clamp(1.4rem, 6vw, 2rem); }
+    .jb-cats { display: flex; flex-wrap: wrap; gap: 6px; }
+    .jb-cat { min-height: 44px; padding: 6px 12px; border-radius: 999px; border: 2px solid var(--gn-line); background: var(--gn-surface); color: var(--gn-ink);
+      font: 800 .9rem var(--gn-body); cursor: pointer; }
+    .jb-cat[aria-pressed="true"] { background: var(--gn-accent); border-color: var(--gn-accent); color: #160f33; }
+    .jb-cat:focus-visible, .jb-reveal:focus-visible, .jb-fav:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+
+    .jb-card { display: flex; flex-direction: column; gap: 12px; min-height: 300px; padding: 18px 16px; }
+    .jb-meta { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .jb-setup { font-family: var(--gn-display); font-weight: 600; font-size: clamp(1.35rem, 6vw, 1.9rem); line-height: 1.2; margin: 0; overflow-wrap: anywhere; }
+    .jb-punch { font-family: var(--gn-display); font-weight: 700; font-size: clamp(1.3rem, 6vw, 1.8rem); line-height: 1.2; margin: 0; color: var(--gn-accent);
+      animation: jb-pop .35s ease-out; overflow-wrap: anywhere; }
+    @keyframes jb-pop { from { transform: scale(.85); opacity: 0; } to { transform: none; opacity: 1; } }
+    .jb-reveal { margin-top: auto; min-height: 64px; font-size: 1.15rem; font-family: var(--gn-display); }
+    .jb-lines { display: flex; flex-direction: column; gap: 6px; margin: 0; padding: 0; list-style: none; }
+    .jb-line { max-width: 85%; padding: 6px 12px; border-radius: 16px; font-weight: 800; font-size: 1.1rem; animation: jb-pop .3s ease-out; }
+    .jb-line.a { align-self: flex-start; background: var(--gn-surface-2); border-bottom-left-radius: 4px; }
+    .jb-line.b { align-self: flex-end; background: color-mix(in srgb, var(--gn-accent) 30%, var(--gn-surface-2)); border-bottom-right-radius: 4px; }
+    .jb-line.punch { font-family: var(--gn-display); font-size: 1.35rem; color: var(--gn-accent); }
+    .jb-line .who { display: block; font-size: .68rem; color: var(--gn-faint); text-transform: uppercase; letter-spacing: .06em; }
+    .jb-nav { display: grid; grid-template-columns: 1fr 1.3fr 1fr; gap: 8px; }
+    .jb-nav .gn-btn { padding: 8px 10px; }
+    .jb-fav { min-height: 44px; min-width: 44px; padding: 4px 12px; border-radius: 999px; border: 2px solid var(--gn-line); background: transparent; color: var(--gn-ink); font: 800 .9rem var(--gn-body); cursor: pointer; }
+    .jb-fav[aria-pressed="true"] { border-color: var(--gn-warn); color: var(--gn-warn); }
+    .jb-empty { color: var(--gn-muted); text-align: center; margin: auto 0; }
+    .jb-challenge { display: flex; flex-direction: column; gap: 8px; }
+    .jb-challenge h2 { margin: 0; font-family: var(--gn-display); font-size: 1.25rem; }
+    .jb-help { font-size: .82rem; color: var(--gn-faint); text-align: center; margin: 0; }
+    .jb-help kbd { font: 700 .78rem var(--gn-body); padding: 0 5px; border-radius: 5px; background: var(--gn-surface-2); border: 1px solid var(--gn-line); }
+
+    /* riddle challenge */
+    .rc-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .rc-top .gn-title { font-size: clamp(1.25rem, 5vw, 1.7rem); }
+    .rc-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .rc-chip { flex: 1 1 0; min-width: 80px; display: flex; justify-content: space-between; gap: 6px; padding: 6px 10px; border-radius: 12px; background: var(--gn-surface); border: 2px solid var(--gn-line); font-weight: 800; font-size: .92rem; }
+    .rc-chip .nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+    .rc-chip .pts { font-family: var(--gn-display); font-variant-numeric: tabular-nums; }
+    .rc-chip.is-me { border-color: var(--gn-accent); }
+    .rc-chip.is-win { background: color-mix(in srgb, var(--gn-good) 28%, var(--gn-surface)); border-color: var(--gn-good); }
+    .rc-chip.is-away { opacity: .5; }
+    .rc-q { font-family: var(--gn-display); font-weight: 600; font-size: clamp(1.3rem, 6vw, 1.8rem); line-height: 1.2; margin: 0; }
+    .rc-form { display: flex; gap: 8px; }
+    .rc-form .gn-input { flex: 1; }
+    .rc-mine { margin: 0; color: var(--gn-muted); font-size: .9rem; min-height: 1.3em; }
+    .rc-status { margin: 0; text-align: center; font-weight: 800; min-height: 1.4em; }
+    .rc-status[data-tone="good"] { color: var(--gn-good); }
+    .rc-status[data-tone="warn"] { color: var(--gn-warn); }
+    .rc-answer { font-family: var(--gn-display); font-weight: 700; font-size: clamp(1.6rem, 8vw, 2.6rem); color: var(--gn-accent); text-align: center; margin: 4px 0; }
+    @media (prefers-reduced-motion: reduce) { .jb-punch, .jb-line { animation: none; } }
+  </style>
+</head>
+<body class="gn" style="--gn-accent:#fde047">
+  <main class="gn-app" id="box">
+    <a class="jb-back" href="../index.html">&larr; Game Night</a>
+    <div class="jb-head"><h1 class="gn-title">Joke Box</h1><span class="gn-pill" id="jb-count"></span></div>
+    <div class="jb-cats" id="jb-cats" role="group" aria-label="Categories"></div>
+    <section class="gn-panel jb-card" id="jb-card" aria-live="polite"></section>
+    <div class="jb-nav">
+      <button class="gn-btn gn-btn-alt" type="button" id="jb-prev" aria-label="Previous">&lsaquo; Back</button>
+      <button class="gn-btn" type="button" id="jb-random">🎲 Random</button>
+      <button class="gn-btn gn-btn-alt" type="button" id="jb-next" aria-label="Next">Next &rsaquo;</button>
+    </div>
+    <p class="jb-help">Keyboard: <kbd>Space</kbd> reveal, <kbd>&larr;</kbd> <kbd>&rarr;</kbd> back and next, <kbd>R</kbd> random, <kbd>F</kbd> favourite.</p>
+    <section class="gn-panel jb-challenge">
+      <h2>Riddle challenge</h2>
+      <p class="gn-sub">Race your family to solve riddles on everyone's phone. The first close answer wins the point. Needs a connection.</p>
+      <button class="gn-btn gn-btn-alt" type="button" id="jb-rc">Start a riddle challenge</button>
+    </section>
+  </main>
+  <main class="gn-app" id="rc" hidden></main>
+
+  <script src="../../shared/room/room.js"></script>
+  <script src="jokes.js"></script>
+  <script>
+  (function () {
+    'use strict';
+    const J = window.JB_JOKES;
+    const CATS = [
+      ['all', 'All', '🎁'], ['jokes', 'Jokes', '😄'], ['riddles', 'Riddles', '🤔'], ['science', 'Science puns', '🔬'],
+      ['singapore', 'Singapore funnies', '🦁'], ['knock', 'Knock knock', '🚪'], ['fav', 'Favourites', '⭐'],
+    ];
+    const CAT = Object.fromEntries(CATS.map(c => [c[0], c]));
+    const FAV_KEY = 'gn.jokebox.favs', POS_KEY = 'gn.jokebox.pos';
+    const store = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } };
+
+    /* ---------- the box (one device, no network) ---------- */
+    const ALL = [];
+    Object.keys(J).forEach(cat => J[cat].forEach((j, i) => ALL.push({ id: cat + ':' + i, cat, j })));
+    const byId = Object.fromEntries(ALL.map(x => [x.id, x]));
+    const mixed = ALL.slice();
+    for (let i = mixed.length - 1; i > 0; i--) { const k = Math.floor(Math.random() * (i + 1)); [mixed[i], mixed[k]] = [mixed[k], mixed[i]]; }
+    let favs = [];
+    try { favs = JSON.parse(store(FAV_KEY) || '[]').filter(id => byId[id]); } catch (e) { favs = []; }
+    let cat = 'all', pos = 0, step = 0;
+    try { const p = JSON.parse(store(POS_KEY) || 'null'); if (p && CAT[p.cat]) { cat = p.cat; pos = p.pos | 0; } } catch (e) { /* first visit */ }
+
+    const $ = id => document.getElementById(id);
+    function h(tag, attrs, ...kids) {
+      const n = document.createElement(tag);
+      for (const [k, v] of Object.entries(attrs || {})) {
+        if (v == null || v === false) continue;
+        if (k === 'class') n.className = v; else if (k === 'text') n.textContent = v; else if (k.startsWith('on')) n.addEventListener(k.slice(2), v); else n.setAttribute(k, v);
+      }
+      kids.flat().forEach(c => c != null && n.append(c));
+      return n;
+    }
+    function list() {
+      if (cat === 'all') return mixed;
+      if (cat === 'fav') return favs.map(id => byId[id]);
+      return ALL.filter(x => x.cat === cat);
+    }
+    function maxSteps(item) { return item.cat === 'knock' ? 4 : 1; }
+    function save() { store(POS_KEY, JSON.stringify({ cat, pos })); }
+
+    function renderCats() {
+      const box = $('jb-cats');
+      box.textContent = '';
+      CATS.forEach(([id, name, em]) => {
+        const n = id === 'all' ? ALL.length : id === 'fav' ? favs.length : J[id].length;
+        box.append(h('button', { class: 'jb-cat', type: 'button', 'aria-pressed': String(id === cat), 'data-cat': id, 'aria-label': name + ', ' + n,
+          onclick: () => { cat = id; pos = 0; step = 0; save(); renderBox(); } }, em + ' ' + name));
+      });
+    }
+
+    function knockLines(j) {
+      return [['a', 'Knock knock!'], ['b', 'Who is there?'], ['a', j[0] + '.'], ['b', j[0] + ' who?'], ['a', j[1]]];
+    }
+
+    function renderBox() {
+      renderCats();
+      const L = list();
+      const card = $('jb-card');
+      card.textContent = '';
+      $('jb-count').textContent = ALL.length + ' in the box';
+      ['jb-prev', 'jb-next', 'jb-random'].forEach(id => { $(id).disabled = L.length === 0; });
+      if (!L.length) {
+        card.append(h('p', { class: 'jb-empty', text: 'No favourites yet. Tap the star on a joke you love and it will wait for you here.' }));
+        return;
+      }
+      if (pos >= L.length) pos = 0;
+      if (pos < 0) pos = L.length - 1;
+      const item = L[pos], c = CAT[item.cat], j = item.j;
+      const isFav = favs.includes(item.id);
+      const fav = h('button', { class: 'jb-fav', type: 'button', 'aria-pressed': String(isFav), 'data-act': 'fav', 'aria-label': isFav ? 'Saved to favourites. Tap to remove.' : 'Save to favourites', onclick: toggleFav }, isFav ? '★ Saved' : '☆ Save');
+      card.append(h('div', { class: 'jb-meta' }, h('span', { class: 'gn-pill' }, c[2] + ' ' + c[1] + ' · ' + (pos + 1) + ' of ' + L.length), fav));
+      const done = step >= maxSteps(item);
+      if (item.cat === 'knock') {
+        const lines = knockLines(j).slice(0, step + 1);
+        const ul = h('ul', { class: 'jb-lines' });
+        lines.forEach(([side, t], k) => ul.append(h('li', { class: 'jb-line ' + side + (k === 4 ? ' punch' : '') }, h('span', { class: 'who', text: side === 'a' ? 'Joke teller' : 'Everyone' }), t)));
+        card.append(ul);
+        if (!done) card.append(h('button', { class: 'gn-btn jb-reveal', type: 'button', 'data-act': 'reveal', onclick: reveal }, step % 2 === 0 ? 'Reply: ' + knockLines(j)[step + 1][1] : 'Next line'));
+      } else {
+        card.append(h('p', { class: 'jb-setup', text: j[0] }));
+        if (done) card.append(h('p', { class: 'jb-punch', 'data-punch': '', text: item.cat === 'riddles' ? j[1] + '.' : j[1] }));
+        else card.append(h('button', { class: 'gn-btn jb-reveal', type: 'button', 'data-act': 'reveal', onclick: reveal }, item.cat === 'riddles' ? 'Show the answer' : 'Tap to reveal'));
+      }
+      if (done) card.append(h('p', { class: 'jb-help', text: 'Tap Next for another.' }));
+    }
+    function reveal() {
+      const item = list()[pos];
+      if (!item || step >= maxSteps(item)) return;
+      step++;
+      renderBox();
+      const b = $('jb-card').querySelector('[data-act=reveal]');
+      (b || $('jb-next')).focus();
+    }
+    function go(d) { const n = list().length; if (!n) return; pos = (pos + d + n) % n; step = 0; save(); renderBox(); }
+    function random() {
+      const n = list().length;
+      if (!n) return;
+      let p = pos;
+      if (n > 1) while (p === pos) p = Math.floor(Math.random() * n);
+      pos = p; step = 0; save(); renderBox();
+    }
+    function toggleFav() {
+      const item = list()[pos];
+      if (!item) return;
+      const k = favs.indexOf(item.id);
+      if (k >= 0) favs.splice(k, 1); else favs.push(item.id);
+      store(FAV_KEY, JSON.stringify(favs));
+      if (cat === 'fav' && k >= 0 && pos >= favs.length) pos = Math.max(0, favs.length - 1);
+      renderBox();
+      const f = $('jb-card').querySelector('[data-act=fav]');
+      if (f) f.focus();
+    }
+    $('jb-prev').addEventListener('click', () => go(-1));
+    $('jb-next').addEventListener('click', () => go(1));
+    $('jb-random').addEventListener('click', random);
+    document.addEventListener('keydown', e => {
+      if ($('box').hidden || e.ctrlKey || e.metaKey || e.altKey) return;
+      if (e.target.closest && e.target.closest('input, select, textarea, .sg-overlay:not([hidden])')) return;
+      const onBtn = e.target.closest && e.target.closest('button, a');
+      if (e.key === 'ArrowRight') { e.preventDefault(); go(1); }
+      else if (e.key === 'ArrowLeft') { e.preventDefault(); go(-1); }
+      else if (e.key === 'r' || e.key === 'R') random();
+      else if (e.key === 'f' || e.key === 'F') toggleFav();
+      else if ((e.key === ' ' || e.key === 'Enter') && !onBtn) { e.preventDefault(); reveal(); }
+    });
+    renderBox();
+
+    /* ---------- riddle challenge (online) ---------- */
+    const RIDDLES = J.riddles;
+    const norm = s => (' ' + String(s || '').toLowerCase().replace(/[’']/g, '').replace(/[^a-z0-9]+/g, ' ') + ' ')
+      .replace(/ (a|an|the|your|its|it|is|my|i|think|maybe|answer) /g, ' ').replace(/ (a|an|the|your|its|it|is) /g, ' ').replace(/\s+/g, ' ').trim()
+      .split(' ').map(w => w.length > 3 && w.endsWith('s') ? w.slice(0, -1) : w).join(' ');
+    // edit distance where swapping two neighbouring letters counts as one slip ("candel")
+    function lev(a, b) {
+      if (a === b) return 0;
+      const m = a.length, n = b.length;
+      if (!m || !n) return m || n;
+      const d = Array.from({ length: m + 1 }, (_, i) => [i, ...Array(n).fill(0)]);
+      for (let j = 0; j <= n; j++) d[0][j] = j;
+      for (let i = 1; i <= m; i++) for (let j = 1; j <= n; j++) {
+        const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+        d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + cost);
+        if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) d[i][j] = Math.min(d[i][j], d[i - 2][j - 2] + 1);
+      }
+      return d[m][n];
+    }
+    // 'yes' for a close enough guess, 'near' for nearly there, '' otherwise
+    function judge(guess, r) {
+      const g = norm(guess);
+      if (!g) return '';
+      let near = false;
+      for (const raw of [r[1], ...r[2]]) {
+        const a = norm(raw);
+        if (!a) continue;
+        // the answer inside a short sentence counts ("is it a candle"), a long list of guesses does not
+        if (g === a || ((' ' + g + ' ').includes(' ' + a + ' ') && g.split(' ').length <= a.split(' ').length + 3)) return 'yes';
+        const tol = a.length <= 3 ? 0 : a.length <= 6 ? 1 : 2;
+        const d = Math.min(lev(g, a), lev(g.replace(/ /g, ''), a.replace(/ /g, '')));
+        if (d <= tol) return 'yes';
+        if (d <= tol + 2) near = true;
+      }
+      return near ? 'near' : '';
+    }
+    window.__jbJudge = (g, i) => judge(g, RIDDLES[i]);
+
+    let G = null, timer = null;
+    const publish = () => SGRoom.publish();
+    function clearTimer() { clearTimeout(timer); timer = null; }
+    function arm() {
+      clearTimer();
+      if (G && G.phase === 'ask') timer = setTimeout(() => { timer = null; doReveal(); }, Math.max(0, G.deadline - Date.now()));
+    }
+    function ask() {
+      G.phase = 'ask'; G.winner = null; G.winGuess = ''; G.guesses = {}; G.count = 0; G.seq++;
+      G.deadline = Date.now() + G.secs * 1000;
+      arm();
+    }
+    function doReveal() {
+      if (!G || G.phase !== 'ask') return;
+      clearTimer();
+      G.phase = 'reveal'; G.seq++;
+      publish();
+    }
+    function onStart(setup) {
+      clearTimer();
+      const n = Math.min(RIDDLES.length, Number(setup.options.count) || 8);
+      const order = RIDDLES.map((_, i) => i);
+      for (let i = order.length - 1; i > 0; i--) { const k = Math.floor(Math.random() * (i + 1)); [order[i], order[k]] = [order[k], order[i]]; }
+      G = { order: order.slice(0, n), qi: 0, secs: Number(setup.options.secs) || 45, seq: 0,
+        players: setup.seats.map((s, i) => s.human ? { seat: i, name: s.name, score: 0, connected: s.connected } : null).filter(Boolean) };
+      ask();
+      publish();
+    }
+    const lastGuessAt = {};
+    function onAction(seat, a) {
+      if (!G || !a) return;
+      const host = seat === SGRoom.mySeat;
+      if (a.type === 'guess') {
+        if (G.phase !== 'ask' || a.q !== G.qi) return;
+        const p = G.players.find(x => x.seat === seat);
+        if (!p) return;
+        const now = Date.now();
+        if (now - (lastGuessAt[seat] || 0) < 500) return;
+        lastGuessAt[seat] = now;
+        const text = String(a.text || '').replace(/\s+/g, ' ').trim().slice(0, 40);
+        if (!text) return;
+        const mine = G.guesses[seat] || (G.guesses[seat] = []);
+        if (mine.length >= 15) { SGRoom.notify(seat, 'That is plenty of guesses for this one!'); return; }
+        const verdict = judge(text, RIDDLES[G.order[G.qi]]);
+        mine.push({ t: text, ok: verdict === 'yes' });
+        G.count++; G.seq++;
+        if (verdict === 'yes') {
+          G.winner = seat; G.winGuess = text; p.score++;
+          clearTimer();
+          G.phase = 'reveal';
+        } else if (verdict === 'near') SGRoom.notify(seat, 'So close! Check your spelling or try another word.');
+        publish();
+        return;
+      }
+      if (!host) return;
+      if (a.type === 'reveal') { doReveal(); return; }
+      if (a.type === 'next' && G.phase === 'reveal') {
+        if (G.qi + 1 >= G.order.length) { G.phase = 'over'; G.seq++; publish(); SGRoom.markOver(); return; }
+        G.qi++; ask(); publish();
+      }
+    }
+    function onSeatStatus(seat, connected) { const p = G && G.players.find(x => x.seat === seat); if (p) { p.connected = connected; publish(); } }
+    function onPlayerJoined(seat, name) {
+      if (!G) return;
+      const p = G.players.find(x => x.seat === seat);
+      if (p) { p.name = name; p.connected = true; } else G.players.push({ seat, name, score: 0, connected: true });
+      publish();
+    }
+    function viewFor(seat) {
+      const r = RIDDLES[G.order[G.qi]];
+      const v = { phase: G.phase, qi: G.qi, total: G.order.length, secs: G.secs, q: r[0], seq: G.seq, count: G.count,
+        left: G.phase === 'ask' ? Math.max(0, G.deadline - Date.now()) : 0,
+        mine: (G.guesses[seat] || []).map(x => x.t),
+        players: G.players.map(p => ({ seat: p.seat, name: p.name, score: p.score, away: !p.connected })), me: seat };
+      if (G.phase !== 'ask') { v.answer = r[1]; v.winner = G.winner; v.winGuess = G.winGuess; }   // the answer only travels after the reveal
+      return v;
+    }
+
+    /* screen */
+    const rc = $('rc');
+    let RV = null, rcKey = '', localDeadline = 0, clockTimer = null, draftGuess = '';
+    function tick() {
+      const c = $('rc-clock'), bar = $('rc-bar');
+      if (!c || !RV || RV.phase !== 'ask') return;
+      const left = Math.max(0, localDeadline - Date.now());
+      c.textContent = Math.ceil(left / 1000) + 's';
+      bar.style.setProperty('--p', String(left / (RV.secs * 1000)));
+      bar.classList.toggle('is-low', left < 10000);
+    }
+    function nameOf(seat) { const p = RV.players.find(x => x.seat === seat); return seat === RV.me ? 'You' : p ? p.name : 'Someone'; }
+    function renderRC(view) {
+      RV = view;
+      window.__rcView = RV;
+      $('box').hidden = true;
+      rc.hidden = false;
+      const inp = $('rc-guess');
+      if (inp) draftGuess = inp.value;
+      const key = RV.phase + ':' + RV.qi;
+      const fresh = key !== rcKey;
+      rcKey = key;
+      if (fresh) draftGuess = '';
+      clearInterval(clockTimer);
+      rc.textContent = '';
+      const top = h('div', { class: 'rc-top' }, h('h1', { class: 'gn-title', text: 'Riddle challenge' }),
+        h('span', { class: 'gn-pill', text: RV.phase === 'over' ? 'Final scores' : 'Riddle ' + (RV.qi + 1) + ' of ' + RV.total }));
+      const chips = h('div', { class: 'rc-chips' });
+      RV.players.slice().sort((a, b) => b.score - a.score).forEach(p => chips.append(h('div', {
+        class: 'rc-chip' + (p.seat === RV.me ? ' is-me' : '') + (RV.winner === p.seat && RV.phase === 'reveal' ? ' is-win' : '') + (p.away ? ' is-away' : ''),
+        'aria-label': p.name + (p.seat === RV.me ? ' (you)' : '') + ', ' + p.score + ' points' },
+        h('span', { class: 'nm', text: p.seat === RV.me ? 'You' : p.name }), h('span', { class: 'pts', text: String(p.score) }))));
+      const status = h('p', { class: 'rc-status', id: 'rc-status', role: 'status', 'aria-live': 'polite' });
+      rc.append(top, chips);
+      if (RV.phase === 'over') {
+        const best = Math.max(...RV.players.map(p => p.score));
+        const w = RV.players.filter(p => p.score === best);
+        const line = best === 0 ? 'Those riddles were tough!' : w.length > 1 ? 'A tie between ' + w.map(p => p.name).join(' and ') + '!' : (w[0].seat === RV.me ? 'You are the riddle champion!' : w[0].name + ' is the riddle champion!');
+        rc.append(h('section', { class: 'gn-panel gn-stack gn-center' }, h('div', { class: 'gn-emoji', text: '🏆' }), h('p', { class: 'gn-big', style: 'font-size:clamp(1.5rem,7vw,2.4rem)', text: line }),
+          h('p', { class: 'gn-sub', text: SGRoom.isHost ? 'Press Play again at the top for new riddles.' : 'Waiting for the host.' })), status);
+        status.textContent = line;
+        return;
+      }
+      const card = h('section', { class: 'gn-panel gn-stack' }, h('p', { class: 'rc-q', text: RV.q }));
+      if (RV.phase === 'ask') {
+        const bar = h('div', { class: 'gn-timer', id: 'rc-bar', role: 'presentation' }, h('i'));
+        const clock = h('span', { class: 'gn-clock', id: 'rc-clock', 'aria-hidden': 'true' });
+        const field = h('input', { class: 'gn-input', id: 'rc-guess', maxlength: '40', autocomplete: 'off', placeholder: 'Your answer', 'aria-label': 'Your answer' });
+        field.value = draftGuess;
+        const send = () => { const t = field.value.trim(); if (!t) return; field.value = ''; draftGuess = ''; SGRoom.act({ type: 'guess', q: RV.qi, text: t }); };
+        field.addEventListener('keydown', e => { if (e.key === 'Enter') send(); });
+        card.append(h('div', { class: 'gn-row' }, h('div', { style: 'flex:1' }, bar), clock),
+          h('div', { class: 'rc-form' }, field, h('button', { class: 'gn-btn', type: 'button', 'data-act': 'guess', onclick: send }, 'Guess')),
+          h('p', { class: 'rc-mine', text: RV.mine.length ? 'Your tries: ' + RV.mine.join(', ') : 'Type as many guesses as you like. Close spelling counts!' }));
+        if (SGRoom.isHost) card.append(h('button', { class: 'gn-btn gn-btn-ghost', type: 'button', 'data-act': 'reveal', onclick: () => SGRoom.act({ type: 'reveal' }) }, 'Reveal the answer now'));
+        rc.append(card, status);
+        status.textContent = RV.count ? RV.count + (RV.count === 1 ? ' guess' : ' guesses') + ' so far. Nobody has it yet.' : 'New riddle! Think fast.';
+        localDeadline = Date.now() + RV.left;
+        tick();
+        clockTimer = setInterval(tick, 250);
+        if (fresh || document.activeElement === document.body || !document.activeElement) field.focus();
+        else if (inp && document.activeElement === inp) field.focus();
+      } else {
+        card.append(h('p', { class: 'gn-label', text: 'The answer' }), h('p', { class: 'rc-answer', text: RV.answer }));
+        const got = RV.winner != null;
+        card.append(h('p', { class: 'gn-sub gn-center', text: got ? nameOf(RV.winner) + ' got it first with "' + RV.winGuess + '". One point!' : 'Nobody got that one. Tricky!' }));
+        if (SGRoom.isHost) card.append(h('button', { class: 'gn-btn gn-btn-lg', type: 'button', 'data-act': 'next', onclick: () => SGRoom.act({ type: 'next' }) }, RV.qi + 1 >= RV.total ? 'See the final scores' : 'Next riddle'));
+        else card.append(h('p', { class: 'gn-sub gn-center', text: 'Waiting for the host to read the next riddle.' }));
+        rc.append(card, status);
+        status.textContent = got ? (RV.winner === RV.me ? 'You got it!' : nameOf(RV.winner) + ' got it!') + ' The answer was ' + RV.answer + '.' : 'Time is up. The answer was ' + RV.answer + '.';
+        status.dataset.tone = got ? 'good' : 'warn';
+        const b = card.querySelector('[data-act=next]'); if (b && fresh) b.focus();
+      }
+    }
+
+    let roomOn = false;
+    function startRoom() {
+      if (roomOn) return;
+      roomOn = true;
+      SGRoom.init({
+        gameId: 'gn-joke-box',
+        title: 'Riddle challenge',
+        tagline: 'One riddle on every phone. First close answer wins the point.',
+        accent: '#fde047',
+        backUrl: 'index.html?box=1',
+        backLabel: 'Joke Box',
+        options: [
+          { id: 'count', label: 'Riddles', value: '8', choices: [['5', '5 riddles'], ['8', '8 riddles'], ['12', '12 riddles']] },
+          { id: 'secs', label: 'Time for each', value: '45', choices: [['30', '30 seconds'], ['45', '45 seconds'], ['60', '60 seconds']] },
+        ],
+        seatCount: () => 10,
+        seatLabel: i => 'Player ' + (i + 1),
+        bots: false,
+        solo: false,
+        minPlayers: 2,
+        lateJoin: true,
+        roomHint: 'Host on one device, then everyone else opens Joke Box on their phone, taps Start a riddle challenge and joins with the code. For one phone, just use the box!',
+        onStart, onAction, onSeatStatus, onPlayerJoined, viewFor,
+        onView: renderRC,
+        onStop: () => { clearTimer(); clearInterval(clockTimer); },
+        snapshot: () => G,
+        onRestore: snap => { clearTimer(); G = snap; if (G.phase === 'ask' && G.deadline <= Date.now()) G.phase = 'reveal'; arm(); publish(); },
+      });
+    }
+    $('jb-rc').addEventListener('click', startRoom);
+
+    // Coming back from the challenge: forget the room. Reloading mid challenge, or a join link: go straight back in.
+    const qs = new URLSearchParams(location.search);
+    const keys = ['jgl.sg.host.gn-joke-box', 'jgl.sg.client.gn-joke-box'];
+    if (qs.get('box')) {
+      try { keys.forEach(k => sessionStorage.removeItem(k)); } catch (e) { /* storage blocked */ }
+      qs.delete('box');
+      history.replaceState(null, '', location.pathname + (qs.toString() ? '?' + qs : ''));
+    } else {
+      let saved = false;
+      try { saved = keys.some(k => sessionStorage.getItem(k)); } catch (e) { saved = false; }
+      if (saved || qs.get('join')) startRoom();
+    }
+  })();
+  </script>
+</body>
+</html>

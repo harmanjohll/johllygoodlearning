@@ -1,7 +1,9 @@
 # Game Night
 
 The compendium of party games: everything you play with other people, in one
-place. Static HTML, CSS and JavaScript; multiplayer through the shared room
+place, built for travelling too. Every game has a one phone or computer mode
+that works with no signal once saved with the hub's **Save for offline**
+button (see `/sw.js` and `shared/offline/`). Static HTML, CSS and JavaScript; multiplayer through the shared room
 layer at `/shared/room/` (room codes, PeerJS, reconnection, reload recovery).
 
 Live at `/gamenight/`.
@@ -14,6 +16,14 @@ Live at `/gamenight/`.
 | Four in a Row | `four-in-a-row/` | 2 | Against the computer | Minimax computer, Easy to Hard |
 | Dots and Boxes | `dots-and-boxes/` | 2 | Against the computer | 3x3 to 5x5; Hard handles chains and the double cross |
 | Sea Battle | `sea-battle/` | 2 | Against the computer | Hidden fleets never leave the owner's view; probability hunting computer |
+| Noughts and Crosses | `noughts-crosses/` | 1 to 2 | Against the computer or two on one phone | 3x3 (Hard never loses) or 4x4 |
+| Travel Bingo | `travel-bingo/` | 1 to 12 | Yes, your own card | Five themes of 51 to 53 things to spot; one line, two lines or blackout; live sightings feed |
+| Would You Rather | `would-you-rather/` | 1 to 12 | Yes | 165 family dilemmas in 7 packs; secret votes; predict the room |
+| Fact or Fib | `fact-or-fib/` | 1 to 10 | Quick play | Two truths and a fib about yourself online; 65 checked Singapore and world fact sets offline |
+| Letter Dash | `letter-dash/` | 1 to 10 | Yes, paper or pass the phone | Categories against the clock with challenges; plus Word Chain |
+| Memory Match | `memory-match/` | 1 to 4 | Yes | Emoji pairs in five themes; best scores saved |
+| Word Rescue | `word-rescue/` | 1 to 6 | Yes | Save the balloon basket; 242 words; set a word for a friend |
+| Joke Box | `joke-box/` | Any | Yes, it is the main mode | 146 jokes and riddles offline; riddle race online |
 
 The hub also links to GeoGames Live (`../geogames/live/`), GeoGames and
 Science Games.
@@ -51,6 +61,12 @@ node gamenight/test/charades.cjs
 node gamenight/test/draw-guess.cjs
 node gamenight/test/spot-the-spy.cjs
 node gamenight/test/board-classics.cjs
+node gamenight/test/travel-bingo.cjs
+node gamenight/test/would-you-rather.cjs
+node gamenight/test/fact-or-fib.cjs
+node gamenight/test/letter-dash.cjs
+node gamenight/test/pocket-games.cjs
+node gamenight/test/offline.cjs      # save for offline, then play with no network
 ```
 
 Each covers one device or solo play where it exists, a host with joiners,

@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Word Rescue | Game Night</title>
+  <meta name="description" content="Guess the letters and save the balloon basket before the balloons pop. Play alone, set a word for a friend, or play across phones.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../shared/room/room.css">
+  <link rel="stylesheet" href="../shared/gn.css">
+  <style>
+    .gn-app { gap: 8px; padding-top: 10px; padding-bottom: max(20px, env(safe-area-inset-bottom)); }
+    .wr-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .wr-top .gn-title { font-size: clamp(1.25rem, 5vw, 1.8rem); }
+    .wr-pills { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+    .wr-status { margin: 0; min-height: 2.2em; display: flex; align-items: center; justify-content: center; text-align: center; padding: 4px 10px;
+      border-radius: 12px; font-family: var(--gn-display); font-weight: 600; font-size: 1.08rem; line-height: 1.2; }
+    .wr-status[data-tone="me"] { background: color-mix(in srgb, var(--gn-accent) 24%, transparent); }
+    .wr-status[data-tone="good"] { color: var(--gn-good); }
+    .wr-status[data-tone="bad"] { color: var(--gn-warn); }
+    .wr-players { display: flex; gap: 6px; flex-wrap: wrap; }
+    .wr-pl { flex: 1 1 0; min-width: 76px; display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 5px 10px; border-radius: 12px;
+      background: var(--gn-surface); border: 2px solid var(--gn-line); font-weight: 800; font-size: .92rem; }
+    .wr-pl .nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+    .wr-pl .role { font-size: .7rem; color: var(--gn-faint); display: block; font-weight: 700; }
+    .wr-pl .pts { font-family: var(--gn-display); font-size: 1.2rem; font-variant-numeric: tabular-nums; }
+    .wr-pl.is-turn { border-color: var(--gn-accent); background: color-mix(in srgb, var(--gn-accent) 22%, var(--gn-surface)); }
+    .wr-pl.is-away { opacity: .5; }
+
+    /* the balloon scene */
+    .wr-scene { display: block; width: 100%; max-width: 420px; max-height: 27vh; margin: 0 auto; overflow: visible; }
+    .wr-balloon { transform-box: fill-box; transform-origin: center; transition: transform .3s, opacity .3s; }
+    .wr-balloon.is-popped { opacity: 0; transform: scale(1.6); }
+    .wr-string { stroke: rgba(255,255,255,.55); stroke-width: 1.5; transition: opacity .3s; }
+    .wr-string.is-popped { opacity: 0; }
+    .wr-burst { opacity: 0; transform-box: fill-box; transform-origin: center; }
+    .wr-burst.is-now { animation: wr-burst .6s ease-out; }
+    @keyframes wr-burst { 0% { opacity: 1; transform: scale(.4); } 100% { opacity: 0; transform: scale(1.5); } }
+    .wr-ride { transition: transform .6s cubic-bezier(.3, .7, .4, 1); }
+    .wr-scene.is-saved .wr-ride { animation: wr-float 1.6s ease-in-out infinite alternate; }
+    @keyframes wr-float { from { transform: translateY(0); } to { transform: translateY(-8px); } }
+
+    .wr-clue { margin: 0; text-align: center; color: var(--gn-muted); font-weight: 700; min-height: 1.4em; }
+    .wr-clue .em { font-size: 2.2rem; line-height: 1; vertical-align: middle; }
+    .wr-word { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 14px; margin: 2px 0; }
+    .wr-wordpart { display: flex; gap: 4px; }
+    .wr-slot { width: clamp(24px, 8vw, 38px); height: clamp(34px, 10vw, 48px); border-bottom: 4px solid var(--gn-ink); display: grid; place-items: center;
+      font-family: var(--gn-display); font-weight: 700; font-size: clamp(1.3rem, 6.5vw, 2rem); line-height: 1; }
+    .wr-slot.is-new { animation: wr-in .35s ease-out; }
+    .wr-slot.is-ghost { color: var(--gn-faint); }
+    .wr-slot.is-missed { color: var(--gn-warn); border-bottom-style: dashed; }
+    @keyframes wr-in { from { transform: translateY(-10px) scale(1.3); opacity: 0; } to { transform: none; opacity: 1; } }
+    .wr-misses { margin: 0; text-align: center; font-size: .9rem; color: var(--gn-muted); min-height: 1.3em; }
+
+    .wr-keys { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+    .wr-key { min-height: 46px; border-radius: 12px; border: 2px solid var(--gn-line); background: var(--gn-surface-2); color: var(--gn-ink);
+      font: 700 1.2rem var(--gn-display); cursor: pointer; position: relative; padding: 0; }
+    .wr-key:hover:not(:disabled) { border-color: var(--gn-accent); }
+    .wr-key:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+    .wr-key:disabled { cursor: default; }
+    .wr-key.is-hit { background: color-mix(in srgb, var(--gn-good) 35%, var(--gn-surface-2)); border-color: var(--gn-good); }
+    .wr-key.is-hit::after { content: '\2713'; position: absolute; top: 1px; right: 4px; font-size: .65rem; }
+    .wr-key.is-miss { opacity: .45; text-decoration: line-through; }
+    .wr-keys.is-off .wr-key:not(.is-hit):not(.is-miss) { opacity: .7; }
+    .wr-solve { display: flex; gap: 8px; }
+    .wr-solve .gn-input { flex: 1; text-transform: uppercase; }
+
+    .wr-hero { display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; padding: 20px 16px; }
+    .wr-hero .gn-btn { width: 100%; max-width: 420px; }
+    .wr-hero .gn-title { font-size: clamp(1.5rem, 7vw, 2.1rem); }
+    .wr-field { display: flex; flex-direction: column; gap: 6px; width: 100%; max-width: 420px; text-align: left; }
+    .wr-field .gn-row { flex-wrap: nowrap; }
+    .wr-field .gn-row .gn-input { flex: 1; width: auto; min-width: 0; }
+    .wr-field .gn-row .gn-btn { flex: 0 0 auto; width: auto; }
+    .wr-err { color: var(--gn-bad); font-weight: 700; margin: 0; min-height: 1.2em; }
+    .wr-reveal .gn-big { font-size: clamp(1.6rem, 9vw, 3rem); }
+    .wr-help { font-size: .85rem; color: var(--gn-muted); text-align: center; margin: 0; }
+    @media (prefers-reduced-motion: reduce) { .wr-balloon, .wr-ride, .wr-string { transition: none; } .wr-burst.is-now, .wr-slot.is-new, .wr-scene.is-saved .wr-ride { animation: none; } }
+  </style>
+</head>
+<body class="gn" style="--gn-accent:#fb7185">
+  <main class="gn-app" id="app" hidden></main>
+
+  <script src="../../shared/room/room.js"></script>
+  <script src="words.js"></script>
+  <script>
+  (function () {
+    'use strict';
+    const W = window.WR_WORDS;
+    const MAX_MISS = 6;
+    const LEVELS = { young: 'Young (picture clues)', family: 'Family', tricky: 'Tricky', singapore: 'Singapore' };
+    const ALPHA = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
+    const COLOURS = ['#f87171', '#fbbf24', '#34d399', '#60a5fa', '#c084fc', '#f472b6'];
+
+    // The host keeps the secret word lightly scrambled, so it is never plain text in memory dumps or saved sessions.
+    const enc = w => btoa(w.split('').reverse().join(''));
+    const dec = s => (s ? atob(s).split('').reverse().join('') : '');
+    const cleanWord = s => String(s || '').toUpperCase().replace(/\s+/g, ' ').trim();
+    const cleanName = s => String(s || '').replace(/\s+/g, ' ').trim().slice(0, 16);
+    const letters = w => new Set(w.replace(/ /g, '').split(''));
+    function checkWord(w) {
+      if (!w) return 'Type a word first.';
+      if (!/^[A-Z ]+$/.test(w)) return 'Letters A to Z and spaces only, please.';
+      const n = w.replace(/ /g, '').length;
+      if (n < 2) return 'At least 2 letters.';
+      if (n > 20 || w.length > 24) return 'That is a bit long. Up to 20 letters.';
+      return '';
+    }
+
+    /* ---------- HOST ---------- */
+    let G = null;
+    const publish = () => SGRoom.publish();
+
+    function pickWord() {
+      const pack = W[G.level] || W.family;
+      let pool = pack.filter(x => !G.used.includes(x[0]));
+      if (!pool.length) { G.used = []; pool = pack; }
+      const [w, clue] = pool[Math.floor(Math.random() * pool.length)];
+      G.used.push(w);
+      return { w, clue: G.level === 'young' ? '' : clue, emoji: G.level === 'young' ? clue : '' };
+    }
+
+    function beginWord(w, clue, emoji) {
+      G.enc = enc(w); G.clue = clue || ''; G.emoji = emoji || '';
+      G.guessed = []; G.wrong = []; G.wrongWords = []; G.misses = 0; G.result = null; G.last = null; G.seq++;
+      G.phase = G.local && G.source === 'player' ? 'pass' : 'guess';
+      G.turn = firstGuesser();
+    }
+
+    function guessers() { return G.players.map((p, i) => i).filter(i => i !== G.setter); }
+    function firstGuesser() {
+      const n = G.players.length;
+      const start = G.setter >= 0 ? G.setter : (G.round - 2 + n) % n;   // with no setter, the first guess rotates each round
+      for (let k = 1; k <= n; k++) { const i = (start + k) % n; if (i !== G.setter && (G.local || G.players[i].connected)) return i; }
+      return guessers()[0] || 0;
+    }
+    function nextGuesser() {
+      const n = G.players.length;
+      for (let k = 1; k <= n; k++) { const i = (G.turn + k) % n; if (i !== G.setter && (G.local || G.players[i].connected)) { G.turn = i; return; } }
+    }
+
+    function startRound() {
+      G.seq++;
+      if (G.source === 'player') {
+        G.phase = 'set'; G.enc = ''; G.clue = ''; G.emoji = ''; G.guessed = []; G.wrong = []; G.wrongWords = []; G.misses = 0; G.result = null; G.last = null;
+      } else {
+        const p = pickWord();
+        beginWord(p.w, p.clue, p.emoji);
+      }
+    }
+
+    function onStart(setup) {
+      const o = setup.options;
+      const local = SGRoom.mode === 'solo';
+      const prev = G;
+      G = {
+        local, source: o.source === 'player' ? 'player' : 'pack', level: W[o.level] ? o.level : 'family', guessMode: o.guess === 'free' ? 'free' : 'turns',
+        rounds: Number(o.rounds) || 3, round: 1, seq: prev ? prev.seq + 1 : 1, used: prev && prev.used ? prev.used : [], tally: { saved: 0, popped: 0, streak: 0 },
+        players: [], setter: -1, turn: 0, phase: 'guess', setupName: setup.seats[0].name,
+      };
+      if (local) {
+        if (G.source === 'player') {
+          const keep = prev && prev.local && prev.source === 'player' && prev.players.length >= 2;
+          G.players = keep ? prev.players.map(p => ({ ...p, score: 0 })) : [];
+          if (!keep) { G.phase = 'names'; publish(); return; }
+          G.setter = 0;
+        } else G.players = [{ name: setup.seats[0].name, seat: 0, score: 0, connected: true }];
+      } else {
+        G.players = setup.seats.map((s, i) => s.human ? { name: s.name, seat: i, score: 0, connected: s.connected } : null).filter(Boolean);
+        G.rounds = G.source === 'player' ? G.players.length * (Number(o.rounds) === 3 ? 1 : Number(o.rounds) === 6 ? 2 : 1) : Number(o.rounds) || 3;
+        if (G.source === 'player') G.setter = 0;
+      }
+      startRound();
+      publish();
+    }
+
+    function endWord(result) {
+      G.result = result; G.phase = 'reveal'; G.seq++;
+      const w = dec(G.enc);
+      if (result === 'saved') {
+        G.tally.saved++; G.tally.streak++;
+        if (G.local) { guessers().forEach(i => { G.players[i].score++; }); }
+        else if (G.last && G.last.by != null) G.players[G.last.by].score += 3;
+      } else {
+        G.tally.popped++; G.tally.streak = 0;
+        if (G.setter >= 0) G.players[G.setter].score += G.local ? 1 : 3;
+      }
+      G.revealed = w;
+    }
+
+    function isGuesser(idx) { return idx >= 0 && idx !== G.setter; }
+
+    function onAction(seat, a) {
+      if (!G || !a) return;
+      const idx = G.local ? -2 : G.players.findIndex(p => p.seat === seat);
+      const isHost = seat === SGRoom.mySeat;
+      switch (a.type) {
+        case 'names': {
+          if (!G.local || G.phase !== 'names' || !Array.isArray(a.names)) return;
+          const names = a.names.map(cleanName).filter(Boolean).slice(0, 4);
+          if (names.length < 2) { SGRoom.notify(seat, 'Add at least two players.'); return; }
+          G.players = names.map(name => ({ name, seat: 0, score: 0, connected: true }));
+          G.setter = 0; G.round = 1;
+          startRound(); publish(); return;
+        }
+        case 'set': {
+          if (G.phase !== 'set') return;
+          if (!G.local && idx !== G.setter) return;
+          const w = cleanWord(a.word);
+          const err = checkWord(w);
+          if (err) { SGRoom.notify(seat, err); return; }
+          beginWord(w, String(a.clue || '').replace(/\s+/g, ' ').trim().slice(0, 30), '');
+          publish(); return;
+        }
+        case 'go': if (G.local && G.phase === 'pass') { G.phase = 'guess'; G.seq++; publish(); } return;
+        case 'letter': case 'solve': {
+          if (G.phase !== 'guess') return;
+          const by = G.local ? G.turn : idx;
+          if (!G.local) {
+            if (!isGuesser(idx)) { SGRoom.notify(seat, 'You set this word, so sit back and watch!'); return; }
+            if (G.guessMode === 'turns' && G.turn !== idx) { SGRoom.notify(seat, 'Wait for your turn.'); return; }
+          }
+          const w = dec(G.enc);
+          if (a.type === 'letter') {
+            const l = String(a.l || '').toUpperCase();
+            if (!/^[A-Z]$/.test(l)) return;
+            if (G.guessed.includes(l) || G.wrong.includes(l)) { SGRoom.notify(seat, l + ' has been tried already.'); return; }
+            const hits = w.split('').filter(c => c === l).length;
+            G.seq++;
+            if (hits) {
+              G.guessed.push(l);
+              if (!G.local) G.players[by].score += hits;
+              G.last = { by, l, hits, seq: G.seq };
+            } else {
+              G.wrong.push(l); G.misses++;
+              G.last = { by, l, hits: 0, seq: G.seq };
+            }
+          } else {
+            const g = cleanWord(a.guess);
+            if (!g || checkWord(g)) { SGRoom.notify(seat, 'Type the whole word, letters only.'); return; }
+            G.seq++;
+            if (g === w) { letters(w).forEach(c => { if (!G.guessed.includes(c)) G.guessed.push(c); }); G.last = { by, word: true, hits: 1, seq: G.seq }; }
+            else { G.wrongWords.push(g); G.misses++; G.last = { by, word: true, hits: 0, seq: G.seq, guess: g }; }
+          }
+          if ([...letters(w)].every(c => G.guessed.includes(c))) endWord('saved');
+          else if (G.misses >= MAX_MISS) endWord('popped');
+          else if (!G.local && G.guessMode === 'turns') nextGuesser();
+          publish(); return;
+        }
+        case 'next': {
+          if (G.phase !== 'reveal' || !isHost) return;
+          if (!G.local && G.round >= G.rounds) { G.phase = 'over'; G.seq++; publish(); SGRoom.markOver(); return; }
+          G.round++;
+          if (G.source === 'player') {
+            const n = G.players.length;
+            let s = G.setter;
+            for (let k = 1; k <= n; k++) { const i = (G.setter + k) % n; if (G.local || G.players[i].connected) { s = i; break; } }
+            G.setter = s;
+          }
+          startRound(); publish(); return;
+        }
+        case 'renames': if (G.local && G.source === 'player' && G.phase === 'reveal') { G.phase = 'names'; publish(); } return;
+      }
+    }
+
+    function onSeatStatus(seat, connected) {
+      if (!G || G.local) return;
+      const k = G.players.findIndex(p => p.seat === seat);
+      if (k < 0) return;
+      G.players[k].connected = connected;
+      if (!connected) {
+        if (G.phase === 'set' && G.setter === k) {   // the setter has gone: the next person sets instead
+          const n = G.players.length;
+          for (let j = 1; j < n; j++) { const i = (k + j) % n; if (G.players[i].connected) { G.setter = i; break; } }
+          SGRoom.toast(G.players[k].name + ' left, so ' + G.players[G.setter].name + ' sets the word.');
+        }
+        if (G.phase === 'guess' && G.guessMode === 'turns' && G.turn === k) nextGuesser();
+      }
+      publish();
+    }
+
+    function viewFor(seat) {
+      const v = { phase: G.phase, local: G.local, source: G.source, level: G.level, guessMode: G.guessMode, round: G.round, rounds: G.rounds, seq: G.seq,
+        tally: G.tally, setter: G.setter, turn: G.turn, setupName: G.setupName,
+        players: G.players.map(p => ({ name: p.name, score: p.score, away: !G.local && !p.connected })) };
+      const me = G.local ? (G.phase === 'set' ? G.setter : G.turn) : G.players.findIndex(p => p.seat === seat);
+      v.me = me;
+      if (G.phase === 'names') return v;
+      v.clue = G.clue; v.emoji = G.emoji;
+      if (G.phase === 'guess' || G.phase === 'reveal' || G.phase === 'pass') {
+        const w = dec(G.enc);
+        const open = G.phase === 'reveal';
+        v.mask = w.split('').map(c => c === ' ' ? ' ' : (G.guessed.includes(c) ? c : '_')).join('');
+        v.guessed = G.guessed; v.wrong = G.wrong; v.wrongWords = G.wrongWords; v.misses = G.misses; v.last = G.last; v.result = G.result;
+        // only the setter (online) sees the word while others guess; everyone sees it at the end
+        if (open || (!G.local && me === G.setter && me >= 0)) v.word = w;
+        if (G.phase === 'pass') { v.mask = ''; }
+      }
+      return v;
+    }
+
+    /* ---------- SCREEN ---------- */
+    const app = document.getElementById('app');
+    let V = null, screenKey = '', lastSpoken = '', setUnlocked = false, solveOpen = false, poppedSeen = 0, revealedSeen = new Set(), draft = [];
+
+    function h(tag, attrs, ...kids) {
+      const n = document.createElement(tag);
+      for (const [k, val] of Object.entries(attrs || {})) {
+        if (val == null || val === false) continue;
+        if (k === 'class') n.className = val; else if (k === 'text') n.textContent = val; else if (k.startsWith('on')) n.addEventListener(k.slice(2), val); else n.setAttribute(k, val === true ? '' : val);
+      }
+      kids.flat().forEach(c => c != null && n.append(c));
+      return n;
+    }
+    const nameOf = i => (i === V.me && !V.local ? 'You' : V.players[i] ? V.players[i].name : '');
+
+    function sceneSVG() {
+      const xs = [62, 102, 136, 164, 198, 238], ys = [64, 42, 28, 28, 42, 64];
+      let s = '<svg class="wr-scene" id="wr-scene" viewBox="0 0 300 226" role="img" aria-label="Balloon basket">';
+      s += '<rect x="0" y="212" width="300" height="14" rx="7" fill="#166534" opacity=".55"/>';
+      s += '<g class="wr-ride" id="wr-ride">';
+      xs.forEach((x, i) => { s += '<line class="wr-string" data-b="' + i + '" x1="' + x + '" y1="' + (ys[i] + 26) + '" x2="' + (136 + i * 5.6) + '" y2="132"/>'; });
+      xs.forEach((x, i) => {
+        s += '<g class="wr-balloon" data-b="' + i + '"><ellipse cx="' + x + '" cy="' + ys[i] + '" rx="21" ry="25" fill="' + COLOURS[i] + '"/>' +
+          '<ellipse cx="' + (x - 7) + '" cy="' + (ys[i] - 9) + '" rx="5" ry="8" fill="#fff" opacity=".35"/>' +
+          '<path d="M' + (x - 4) + ' ' + (ys[i] + 27) + ' L' + (x + 4) + ' ' + (ys[i] + 27) + ' L' + x + ' ' + (ys[i] + 23) + 'z" fill="' + COLOURS[i] + '"/></g>';
+        s += '<g class="wr-burst" data-burst="' + i + '"><path d="M' + x + ' ' + (ys[i] - 26) + 'l5 16 16-6-10 14 14 9-17 2 2 17-10-13-10 13 2-17-17-2 14-9-10-14 16 6z" fill="#fde68a"/></g>';
+      });
+      s += '<rect x="128" y="130" width="44" height="6" rx="3" fill="#92400e"/>';
+      s += '<text x="150" y="152" text-anchor="middle" font-size="22">🐱</text>';
+      s += '<path d="M124 146 h52 l-6 32 h-40z" fill="#b45309"/><path d="M127 156 h46 M129 166 h42" stroke="#78350f" stroke-width="2"/>';
+      s += '</g></svg>';
+      return s;
+    }
+
+    function say(text, tone) {
+      const el = document.getElementById('wr-status');
+      if (!el) return;
+      el.dataset.tone = tone || '';
+      if (text !== lastSpoken) { lastSpoken = text; el.textContent = text; }
+    }
+
+    function topBar() {
+      const pills = h('div', { class: 'wr-pills' });
+      if (V.local && V.source === 'pack') pills.append(h('span', { class: 'gn-pill', text: 'Saved ' + V.tally.saved }), h('span', { class: 'gn-pill', text: 'Popped ' + V.tally.popped }));
+      else if (V.local) pills.append(h('span', { class: 'gn-pill', text: 'Round ' + V.round }));
+      else pills.append(h('span', { class: 'gn-pill', text: 'Round ' + Math.min(V.round, V.rounds) + ' of ' + V.rounds }));
+      if (V.level && V.source === 'pack') pills.append(h('span', { class: 'gn-pill', text: LEVELS[V.level].replace(/ \(.*\)/, '') }));
+      return h('div', { class: 'wr-top' }, h('h1', { class: 'gn-title', text: 'Word Rescue' }), pills);
+    }
+
+    function playersStrip() {
+      if (V.local && V.source === 'pack') return null;
+      const box = h('div', { class: 'wr-players' });
+      V.players.forEach((p, i) => {
+        const isTurn = V.phase === 'guess' && !V.local && V.guessMode === 'turns' && V.turn === i;
+        const role = i === V.setter ? 'Set the word' : isTurn ? 'Turn' : '';
+        box.append(h('div', { class: 'wr-pl' + (isTurn ? ' is-turn' : '') + (p.away ? ' is-away' : ''), 'aria-label': p.name + (i === V.me && !V.local ? ' (you)' : '') + ', ' + p.score + ' points' + (role ? ', ' + role : '') },
+          h('span', { class: 'nm' }, i === V.me && !V.local ? 'You' : p.name, role ? h('span', { class: 'role', text: role }) : null),
+          h('span', { class: 'pts', text: String(p.score) })));
+      });
+      return box;
+    }
+
+    function renderNames() {
+      const n = Math.max(2, draft.length || V.players.length || 2);
+      const names = draft.length ? draft : V.players.length ? V.players.map(p => p.name) : [V.setupName || 'Player 1', 'Friend'];
+      const box = h('div', { class: 'gn-panel wr-hero' }, h('h1', { class: 'gn-title', text: 'Set a word for a friend' }),
+        h('p', { class: 'gn-sub', text: 'Take turns: one person sets a secret word, the others guess it on the same phone.' }));
+      const f = h('div', { class: 'wr-field' });
+      for (let i = 0; i < n; i++) f.append(h('label', { class: 'gn-label', for: 'wr-n' + i, text: 'Player ' + (i + 1) }), h('input', { class: 'gn-input', id: 'wr-n' + i, 'data-name': i, maxlength: '16', value: names[i] || '' }));
+      const read = () => { draft = [...app.querySelectorAll('[data-name]')].map(x => x.value); };
+      const row = h('div', { class: 'gn-row' },
+        n < 4 ? h('button', { class: 'gn-btn gn-btn-ghost', type: 'button', onclick: () => { read(); draft.push(''); renderNames(); } }, 'Add a player') : null,
+        n > 2 ? h('button', { class: 'gn-btn gn-btn-ghost', type: 'button', onclick: () => { read(); draft.pop(); renderNames(); } }, 'Remove') : null);
+      box.append(f, row, h('button', { class: 'gn-btn gn-btn-lg', type: 'button', 'data-act': 'names', onclick: () => { read(); SGRoom.act({ type: 'names', names: draft.map((x, i) => x.trim() || 'Player ' + (i + 1)) }); } }, 'Start'));
+      app.textContent = ''; app.append(box);
+    }
+
+    function renderSet() {
+      const mineToSet = V.local || V.me === V.setter;
+      const setterName = V.players[V.setter] ? V.players[V.setter].name : '';
+      app.textContent = '';
+      app.append(topBar());
+      const strip = playersStrip(); if (strip) app.append(strip);
+      if (!mineToSet) {
+        app.append(h('div', { class: 'gn-panel wr-hero' }, h('div', { class: 'gn-emoji', text: '🤫' }), h('h2', { class: 'gn-title', text: setterName + ' is choosing a secret word' }),
+          h('p', { class: 'gn-sub', text: 'Get ready to guess letters. The basket needs you!' })));
+        app.append(h('p', { class: 'wr-status', id: 'wr-status', role: 'status', 'aria-live': 'polite' }));
+        say(setterName + ' is choosing a word.');
+        return;
+      }
+      if (V.local && !setUnlocked) {
+        app.append(h('div', { class: 'gn-panel wr-hero' }, h('div', { class: 'gn-emoji', text: '🙈' }), h('h2', { class: 'gn-title', text: 'Pass the phone to ' + setterName }),
+          h('p', { class: 'gn-sub', text: 'Everyone else, look away! ' + setterName + ', tap when only you can see the screen.' }),
+          h('button', { class: 'gn-btn gn-btn-lg', type: 'button', 'data-act': 'unlock', onclick: () => { setUnlocked = true; renderSet(); } }, 'I am ' + setterName + ', set a word')));
+        return;
+      }
+      const wordIn = h('input', { class: 'gn-input', id: 'wr-secret', type: 'password', maxlength: '24', autocomplete: 'off', autocapitalize: 'characters', spellcheck: 'false', placeholder: 'Secret word' });
+      const show = h('button', { class: 'gn-btn gn-btn-ghost', type: 'button', 'aria-pressed': 'false', onclick: () => {
+        const on = wordIn.type === 'password'; wordIn.type = on ? 'text' : 'password'; show.textContent = on ? 'Hide' : 'Show'; show.setAttribute('aria-pressed', String(on));
+      } }, 'Show');
+      const clueIn = h('input', { class: 'gn-input', id: 'wr-clue', maxlength: '30', autocomplete: 'off', placeholder: 'For example: an animal' });
+      const err = h('p', { class: 'wr-err', role: 'alert' });
+      const send = () => {
+        const w = cleanWord(wordIn.value);
+        const e = checkWord(w);
+        if (e) { err.textContent = e; wordIn.focus(); return; }
+        setUnlocked = false;
+        SGRoom.act({ type: 'set', word: w, clue: clueIn.value });
+      };
+      wordIn.addEventListener('keydown', e => { if (e.key === 'Enter') send(); });
+      const pick = h('button', { class: 'gn-btn gn-btn-alt', type: 'button', onclick: () => {
+        const all = [...W.family, ...W.tricky, ...W.singapore];
+        const [w, c] = all[Math.floor(Math.random() * all.length)];
+        wordIn.value = w; clueIn.value = c; err.textContent = '';
+      } }, 'Pick one for me');
+      app.append(h('div', { class: 'gn-panel wr-hero' },
+        h('h2', { class: 'gn-title', text: 'Your secret word' }),
+        h('p', { class: 'gn-sub', text: V.local ? 'Type it in, then hide it and pass the phone.' : 'Only you can see it. Others will guess the letters.' }),
+        h('div', { class: 'wr-field' }, h('label', { class: 'gn-label', for: 'wr-secret', text: 'Word or short phrase' }), h('div', { class: 'gn-row' }, wordIn, show),
+          h('label', { class: 'gn-label', for: 'wr-clue', text: 'Clue (optional)' }), clueIn, err),
+        pick,
+        h('button', { class: 'gn-btn gn-btn-lg', type: 'button', 'data-act': 'set', onclick: send }, V.local ? 'Hide it and pass the phone' : 'Send it')));
+      wordIn.focus();
+    }
+
+    function renderPass() {
+      const g = V.players.filter((p, i) => i !== V.setter).map(p => p.name);
+      const who = g.length === 1 ? g[0] : g.slice(0, -1).join(', ') + ' and ' + g[g.length - 1];
+      app.textContent = '';
+      app.append(topBar(), h('div', { class: 'gn-panel wr-hero' }, h('div', { class: 'gn-emoji', text: '🎈' }), h('h2', { class: 'gn-title', text: 'Pass the phone to ' + who }),
+        h('p', { class: 'gn-sub', text: 'The word is hidden. Guess letters to keep the balloons flying.' }),
+        h('button', { class: 'gn-btn gn-btn-lg', type: 'button', 'data-act': 'go', onclick: () => SGRoom.act({ type: 'go' }) }, 'Start guessing')));
+    }
+
+    function buildPlay() {
+      app.textContent = '';
+      app.append(topBar());
+      const strip = playersStrip(); if (strip) app.append(strip);
+      app.append(h('p', { class: 'wr-status', id: 'wr-status', role: 'status', 'aria-live': 'polite', 'aria-atomic': 'true' }));
+      const sc = h('div'); sc.innerHTML = sceneSVG(); app.append(sc.firstChild);
+      app.append(h('p', { class: 'wr-clue', id: 'wr-clue' }), h('div', { class: 'wr-word', id: 'wr-word', role: 'img' }), h('p', { class: 'wr-misses', id: 'wr-misses' }));
+      const keys = h('div', { class: 'wr-keys', id: 'wr-keys', role: 'group', 'aria-label': 'Letters' });
+      ALPHA.forEach(l => keys.append(h('button', { class: 'wr-key', type: 'button', 'data-key': l, 'aria-label': l, onclick: () => tryLetter(l) }, l)));
+      app.append(keys);
+      app.append(h('div', { id: 'wr-bottom' }));
+      poppedSeen = 0; revealedSeen = new Set(); solveOpen = false;
+    }
+
+    function canGuess() {
+      if (!V || V.phase !== 'guess') return false;
+      if (V.local) return true;
+      if (V.me === V.setter || V.me < 0) return false;
+      return V.guessMode === 'free' || V.turn === V.me;
+    }
+    function tryLetter(l) {
+      if (!V || V.phase !== 'guess') return;
+      if (!canGuess()) { SGRoom.toast(V.me === V.setter ? 'You set this word. Watch them guess!' : 'Wait for your turn.'); return; }
+      if (V.guessed.includes(l) || V.wrong.includes(l)) { SGRoom.toast(l + ' has been tried already.'); return; }
+      SGRoom.act({ type: 'letter', l });
+    }
+
+    document.addEventListener('keydown', e => {
+      if (!V || V.phase !== 'guess' || e.ctrlKey || e.metaKey || e.altKey) return;
+      if (e.target.closest && e.target.closest('input, select, textarea, .sg-overlay:not([hidden])')) return;
+      if (/^[a-zA-Z]$/.test(e.key)) { e.preventDefault(); tryLetter(e.key.toUpperCase()); }
+    });
+
+    function renderPlay() {
+      const key = 'play:' + V.round + ':' + (V.local ? V.source : 'o');
+      if (screenKey !== key || !document.getElementById('wr-scene')) { buildPlay(); screenKey = key; }
+      // pills and players can change any time
+      app.replaceChild(topBar(), app.querySelector('.wr-top'));
+      const oldStrip = app.querySelector('.wr-players');
+      if (oldStrip) oldStrip.replaceWith(playersStrip());
+      // balloons
+      const scene = document.getElementById('wr-scene');
+      for (let i = 0; i < MAX_MISS; i++) {
+        const gone = i < V.misses;
+        scene.querySelector('.wr-balloon[data-b="' + i + '"]').classList.toggle('is-popped', gone);
+        scene.querySelector('.wr-string[data-b="' + i + '"]').classList.toggle('is-popped', gone);
+        if (gone && i >= poppedSeen) { const b = scene.querySelector('[data-burst="' + i + '"]'); b.classList.remove('is-now'); void b.getBoundingClientRect(); b.classList.add('is-now'); }
+      }
+      poppedSeen = V.misses;
+      const landed = V.result === 'popped';
+      document.getElementById('wr-ride').style.transform = 'translateY(' + (landed ? 34 : V.misses * 3) + 'px)';
+      scene.classList.toggle('is-saved', V.result === 'saved');
+      const left = MAX_MISS - V.misses;
+      scene.setAttribute('aria-label', landed ? 'All the balloons popped. The basket made a soft landing on the grass.' : left + ' of ' + MAX_MISS + ' balloons left' + (V.result === 'saved' ? '. The basket is safe!' : ''));
+      // clue
+      const clue = document.getElementById('wr-clue');
+      clue.textContent = '';
+      if (V.emoji) clue.append(h('span', { class: 'em', 'aria-label': 'Picture clue', role: 'img', text: V.emoji }));
+      else if (V.clue) clue.append('Clue: ' + V.clue);
+      // word
+      const word = document.getElementById('wr-word');
+      word.textContent = '';
+      const shown = V.word || V.mask;
+      let part = h('span', { class: 'wr-wordpart' });
+      const readout = [];
+      shown.split('').forEach((c, i) => {
+        if (c === ' ') { word.append(part); part = h('span', { class: 'wr-wordpart' }); readout.push('gap'); return; }
+        const m = V.mask[i];
+        const open = m !== '_';
+        const cls = 'wr-slot' + (open ? '' : V.phase === 'reveal' ? ' is-missed' : ' is-ghost');
+        const slot = h('span', { class: cls, text: open || V.word ? c : '' });
+        if (open && !revealedSeen.has(i)) { slot.classList.add('is-new'); revealedSeen.add(i); }
+        part.append(slot);
+        readout.push(open ? c : 'blank');
+      });
+      word.append(part);
+      word.setAttribute('aria-label', 'Word: ' + readout.join(', '));
+      const ms = [...V.wrong, ...V.wrongWords];
+      document.getElementById('wr-misses').textContent = ms.length ? 'Not in the word: ' + ms.join(', ') : left + ' balloons. Every wrong guess pops one.';
+      // keys
+      const can = canGuess();
+      const keys = document.getElementById('wr-keys');
+      keys.classList.toggle('is-off', !can);
+      keys.querySelectorAll('.wr-key').forEach(b => {
+        const l = b.dataset.key, hit = V.guessed.includes(l), miss = V.wrong.includes(l);
+        b.classList.toggle('is-hit', hit); b.classList.toggle('is-miss', miss);
+        b.disabled = hit || miss;
+        b.setAttribute('aria-label', l + (hit ? ', in the word' : miss ? ', not in the word' : ''));
+        b.setAttribute('aria-disabled', String(!can));
+      });
+      // status
+      const L = V.last;
+      let msg = '', tone = '';
+      if (V.phase === 'guess') {
+        const lastTxt = !L ? '' : L.word ? (L.hits ? '' : nameOf(L.by) + ' guessed ' + L.guess + '. Not quite! ') : (L.hits ? (V.local ? '' : nameOf(L.by) + ': ') + L.l + ' is in it' + (L.hits > 1 ? ' ' + L.hits + ' times' : '') + '! ' : (V.local ? '' : nameOf(L.by) + ': ') + 'No ' + L.l + '. Pop! ');
+        let who;
+        if (V.local) who = 'Pick a letter.';
+        else if (V.me === V.setter) who = 'You set this word. ' + (V.guessMode === 'turns' ? nameOf(V.turn) + ' is guessing.' : 'Everyone is guessing.');
+        else if (V.guessMode === 'free') who = 'Anyone can guess. Be quick!';
+        else who = V.turn === V.me ? 'Your turn: pick a letter.' : 'Waiting for ' + nameOf(V.turn) + '.';
+        msg = lastTxt + who; tone = can ? 'me' : '';
+      } else if (V.phase === 'reveal') {
+        msg = V.result === 'saved' ? 'Saved! The word was ' + V.word + '.' : 'Bump! A soft landing. The word was ' + V.word + '.';
+        tone = V.result === 'saved' ? 'good' : 'bad';
+      }
+      say(msg, tone);
+      // bottom: whole word guess, or round controls
+      const bottom = document.getElementById('wr-bottom');
+      bottom.textContent = '';
+      if (V.phase === 'guess' && can) {
+        if (!solveOpen) bottom.append(h('button', { class: 'gn-btn gn-btn-ghost', type: 'button', style: 'width:100%', 'data-act': 'open-solve', onclick: () => { solveOpen = true; renderPlay(); document.getElementById('wr-guess').focus(); } }, 'I know the whole word'));
+        else {
+          const inp = h('input', { class: 'gn-input', id: 'wr-guess', maxlength: '24', autocomplete: 'off', autocapitalize: 'characters', 'aria-label': 'Your guess for the whole word', placeholder: 'Whole word' });
+          const go = () => { const g = cleanWord(inp.value); if (!g) return; solveOpen = false; SGRoom.act({ type: 'solve', guess: g }); };
+          inp.addEventListener('keydown', e => { if (e.key === 'Enter') go(); if (e.key === 'Escape') { solveOpen = false; renderPlay(); } });
+          bottom.append(h('div', { class: 'wr-solve' }, inp, h('button', { class: 'gn-btn', type: 'button', 'data-act': 'solve', onclick: go }, 'Guess')),
+            h('p', { class: 'wr-help', text: 'A wrong word pops a balloon.' }));
+        }
+      } else if (V.phase === 'reveal') {
+        const panel = h('div', { class: 'gn-panel gn-stack wr-reveal gn-center' });
+        if (!V.local) panel.append(h('p', { class: 'gn-sub', text: V.result === 'saved' ? (L && L.by != null ? nameOf(L.by) + ' finished the word: 3 bonus points.' : '') : V.setter >= 0 ? nameOf(V.setter) + ' stumped everyone: 3 points.' : 'Nobody scores a bonus this time.' }));
+        else if (V.source === 'player') panel.append(h('p', { class: 'gn-sub', text: V.result === 'saved' ? 'A point to everyone who guessed.' : 'A point to ' + V.players[V.setter].name + ' for a sneaky word.' }));
+        else panel.append(h('p', { class: 'gn-sub', text: V.tally.streak > 1 ? V.tally.streak + ' saved in a row!' : 'Ready for another?' }));
+        if (SGRoom.isHost) {
+          const last = !V.local && V.round >= V.rounds;
+          panel.append(h('button', { class: 'gn-btn gn-btn-lg', type: 'button', 'data-act': 'next', onclick: () => SGRoom.act({ type: 'next' }) },
+            last ? 'See the scores' : V.local && V.source === 'pack' ? 'Next word' : V.source === 'player' ? 'Next round: ' + V.players[nextSetterIdx()].name + ' sets' : 'Next word'));
+          if (V.local && V.source === 'player') panel.append(h('button', { class: 'gn-btn gn-btn-ghost', type: 'button', onclick: () => SGRoom.act({ type: 'renames' }) }, 'Change players'));
+        } else panel.append(h('p', { class: 'gn-sub', text: 'Waiting for the host to start the next round.' }));
+        bottom.append(panel);
+      }
+    }
+    function nextSetterIdx() {
+      const n = V.players.length;
+      for (let k = 1; k <= n; k++) { const i = (V.setter + k) % n; if (!V.players[i].away) return i; }
+      return V.setter;
+    }
+
+    function renderOver() {
+      screenKey = 'over';
+      app.textContent = '';
+      const top = Math.max(...V.players.map(p => p.score));
+      const winners = V.players.filter(p => p.score === top);
+      const line = winners.length > 1 ? 'A tie: ' + winners.map(p => p.name).join(' and ') + '!' : (V.players.indexOf(winners[0]) === V.me ? 'You win!' : winners[0].name + ' wins!');
+      const list = h('ul', { class: 'gn-scores' });
+      V.players.slice().sort((a, b) => b.score - a.score).forEach(p => list.append(h('li', { class: 'gn-score' }, h('span', { class: 'who', text: p.name }), h('span', { class: 'pts', text: p.score + ' pts' }))));
+      app.append(topBar(), h('div', { class: 'gn-panel wr-hero' }, h('div', { class: 'gn-emoji', text: '🎈' }), h('h2', { class: 'gn-title', text: line }),
+        h('p', { class: 'gn-sub', text: 'Baskets saved: ' + V.tally.saved + '. Soft landings: ' + V.tally.popped + '.' }), list,
+        h('p', { class: 'gn-sub', text: SGRoom.isHost ? 'Press Play again at the top for another game.' : 'Waiting for the host.' })),
+        h('p', { class: 'wr-status', id: 'wr-status', role: 'status', 'aria-live': 'polite' }));
+      say(line, 'good');
+    }
+
+    function render(view) {
+      V = view;
+      window.__wrView = V;
+      app.hidden = false;
+      if (V.phase !== 'set') setUnlocked = false;
+      if (V.phase === 'names') { screenKey = 'names'; renderNames(); return; }
+      draft = [];
+      if (V.phase === 'set') { const k = 'set:' + V.round + ':' + V.setter + ':' + setUnlocked; if (screenKey !== k || !(V.local || V.me === V.setter)) { screenKey = k; renderSet(); } else { app.replaceChild(topBar(), app.querySelector('.wr-top')); } return; }
+      if (V.phase === 'pass') { screenKey = 'pass'; renderPass(); return; }
+      if (V.phase === 'over') { renderOver(); return; }
+      renderPlay();
+    }
+
+    SGRoom.init({
+      gameId: 'gn-word-rescue',
+      title: 'Word Rescue',
+      tagline: 'Guess the letters. Save the basket before the balloons pop!',
+      accent: '#fb7185',
+      backLabel: 'Game Night',
+      options: o => [
+        { id: 'source', label: 'Words come from', value: 'pack', choices: [['pack', 'The word packs'], ['player', 'A player sets the word']],
+          hint: x => x.source === 'player' ? 'On one device, a friend types a secret word and passes the phone. Online, everyone takes a turn to set one.' : 'The game picks a word. Everyone guesses.' },
+        ...(o.source === 'player' ? [] : [{ id: 'level', label: 'Word pack', value: 'family', choices: Object.entries(LEVELS),
+          hint: x => ({ young: 'Short words with a picture clue for early readers.', family: 'Everyday words with a clue.', tricky: 'Long and sneaky words for older players.', singapore: 'Food, places and festivals from home.' }[x.level] || '') }]),
+        { id: 'guess', label: 'Online guessing', value: 'turns', choices: [['turns', 'Take turns'], ['free', 'Anyone, any time']],
+          hint: 'Online only. Points for every letter you find, and a bonus for finishing the word.' },
+        { id: 'rounds', label: 'Online game length', value: '3', choices: o.source === 'player' ? [['3', 'Everyone sets one word'], ['6', 'Everyone sets two words']] : [['3', '3 words'], ['5', '5 words'], ['8', '8 words']],
+          hint: 'On one device, play as many words as you like.' },
+      ],
+      seatCount: () => 6,
+      seatLabel: i => 'Player ' + (i + 1),
+      bots: false,
+      minPlayers: 2,
+      soloLabel: 'Play on one device',
+      soloHint: 'Guess a word from the packs, or set a word for a friend and pass the phone. No internet needed.',
+      roomHint: 'Host on one device, then everyone else opens Word Rescue on their phone and joins with the code.',
+      onStart, onAction, onSeatStatus, viewFor,
+      onView: render,
+      snapshot: () => G,
+      onRestore: snap => { G = snap; publish(); },
+    });
+  })();
+  </script>
+</body>
+</html>

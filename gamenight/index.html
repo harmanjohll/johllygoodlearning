@@ -11,6 +11,11 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="shared/gn.css">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Game Night">
+<script src="../shared/offline/offline.js" defer></script>
 <style>
   .hub { max-width: 1060px; margin: 0 auto; padding: 26px 16px 56px; }
   .home { color: var(--gn-muted); text-decoration: none; font-weight: 700; }
@@ -41,6 +46,11 @@
   .how { margin-top: 30px; }
   .how ol { margin: 8px 0 0; padding-left: 1.2em; display: grid; gap: 6px; color: var(--gn-muted); }
   .how p { color: var(--gn-faint); font-size: .9rem; margin: 10px 0 0; }
+  .take { margin-top: 4px; display: grid; gap: 10px; }
+  .take h2 { font-family: var(--gn-display); font-size: 1.15rem; margin: 0; }
+  .take p { margin: 0; color: var(--gn-muted); font-size: .92rem; }
+  .take .gn-row { margin-top: 2px; }
+  .take [data-status] { color: var(--gn-ink); font-weight: 700; }
   footer { text-align: center; margin-top: 30px; color: var(--gn-faint); font-weight: 600; font-size: .9rem; }
   @media (prefers-reduced-motion: reduce) { .tile { transition: none; } }
 </style>
@@ -52,6 +62,32 @@
       <h1>Game Night</h1>
       <p>Every party game in one place. One person hosts, everyone else joins on their own phone with a four letter code.</p>
     </header>
+
+    <section class="take gn-panel is-accent" id="take-it" aria-labelledby="take-title">
+      <h2 id="take-title">🧳 Take it with you</h2>
+      <p>Save every game on this phone so they work on planes, in tunnels and anywhere without signal. Playing on one phone, or against the computer, needs no internet at all.</p>
+      <p data-status role="status" aria-live="polite"></p>
+      <div class="gn-row">
+        <button class="gn-btn" type="button" data-save>Save for offline</button>
+        <button class="gn-btn gn-btn-alt" type="button" data-install hidden>Add to home screen</button>
+      </div>
+      <p data-ios hidden>On iPhone or iPad: tap Share, then Add to Home Screen.</p>
+      <p>Playing across phones needs a connection when people join. A phone's hotspot is enough, and data use is tiny.</p>
+    </section>
+
+    <section class="shelf" aria-labelledby="move">
+      <h2 id="move">On the move</h2>
+      <p>For the car, the plane and the queue. Every one works on a single phone with no signal; most also play across phones.</p>
+      <div class="tiles" id="move-tiles">
+        <a class="tile" style="--t:#a3e635" href="travel-bingo/index.html"><span class="who">1 to 12</span><span class="em" aria-hidden="true">🚗</span><h3>Travel Bingo</h3><p>Your own card of things to spot on the road, at the airport, in the city or the park. First to a line calls Bingo!</p></a>
+        <a class="tile" style="--t:#fb7185" href="would-you-rather/index.html"><span class="who">1 to 12</span><span class="em" aria-hidden="true">🤔</span><h3>Would You Rather</h3><p>Two choices, no right answer. Vote on your phones, see how the room splits, and predict the winning side.</p></a>
+        <a class="tile" style="--t:#c084fc" href="fact-or-fib/index.html"><span class="who">1 to 10</span><span class="em" aria-hidden="true">🤥</span><h3>Fact or Fib</h3><p>Two truths and a fib about yourself: who can you fool? Or quick play with facts about Singapore and the world.</p></a>
+        <a class="tile" style="--t:#e879f9" href="memory-match/index.html"><span class="who">1 to 4</span><span class="em" aria-hidden="true">🧠</span><h3>Memory Match</h3><p>Flip cards to find the pairs. Beat your best alone, take turns on one phone, or share a board across phones.</p></a>
+        <a class="tile" style="--t:#f97316" href="word-rescue/index.html"><span class="who">1 to 6</span><span class="em" aria-hidden="true">🎈</span><h3>Word Rescue</h3><p>Guess the letters to save the balloon basket before the balloons pop. Word packs, or set a secret word for a friend.</p></a>
+        <a class="tile" style="--t:#22d3ee" href="joke-box/index.html"><span class="who">Any</span><span class="em" aria-hidden="true">😂</span><h3>Joke Box</h3><p>140 jokes, riddles and knock knocks that work offline, plus a riddle race on everyone's phone.</p></a>
+        <a class="tile" style="--t:#facc15" href="letter-dash/index.html"><span class="who">1 to 10</span><span class="em" aria-hidden="true">🔤</span><h3>Letter Dash</h3><p>Roll a letter and race the clock to fill every category. Plus a quick Word Chain game.</p></a>
+      </div>
+    </section>
 
     <section class="shelf" aria-labelledby="party">
       <h2 id="party">Party games</h2>
@@ -78,6 +114,7 @@
       <div class="tiles">
         <a class="tile" style="--t:#fbbf24" href="four-in-a-row/index.html"><span class="who">2</span><span class="em" aria-hidden="true">🟡</span><h3>Four in a Row</h3><p>Drop counters, line up four before your opponent does.</p></a>
         <a class="tile" style="--t:#34d399" href="dots-and-boxes/index.html"><span class="who">2</span><span class="em" aria-hidden="true">✏️</span><h3>Dots and Boxes</h3><p>Draw lines, close boxes, and never hand over the third side.</p></a>
+        <a class="tile" style="--t:#818cf8" href="noughts-crosses/index.html"><span class="who">1 to 2</span><span class="em" aria-hidden="true">⭕</span><h3>Noughts and Crosses</h3><p>Three in a row, or four in a line on 4 by 4. Against the computer, on one phone, or across two.</p></a>
         <a class="tile" style="--t:#38bdf8" href="sea-battle/index.html"><span class="who">2</span><span class="em" aria-hidden="true">⚓</span><h3>Sea Battle</h3><p>Hide your fleet, then hunt theirs one shot at a time.</p></a>
       </div>
     </section>

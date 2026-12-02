@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Noughts and Crosses | Game Night</title>
+  <meta name="description" content="Three in a row on a 3 by 3 grid, or four in a line on 4 by 4. Play the computer, a friend on the same phone, or a friend on another phone.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../shared/room/room.css">
+  <link rel="stylesheet" href="../shared/gn.css">
+  <link rel="stylesheet" href="../board-shared/board.css">
+  <style>
+    body.gn { --p0: #fbbf24; --p1: #5eead4; }
+    .nc-wrap { display: flex; justify-content: center; }
+    .nc-board {
+      --n: 3; --gap: clamp(6px, 2vw, 10px);
+      width: min(100%, 460px, calc(100vh - 300px)); min-width: 280px; aspect-ratio: 1;
+      display: grid; grid-template-columns: repeat(var(--n), 1fr); gap: var(--gap); padding: var(--gap);
+      background: var(--gn-surface-2); border-radius: 22px; border: 1px solid var(--gn-line);
+    }
+    .nc-cell {
+      position: relative; border: 0; border-radius: 14px; background: var(--gn-surface); cursor: pointer; padding: 0;
+      display: grid; place-items: center; color: inherit; font: inherit; min-width: 44px; min-height: 44px;
+      box-shadow: inset 0 -4px 0 rgba(0,0,0,.25); transition: background .15s, transform .1s;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .nc-board.is-mine .nc-cell[aria-disabled="false"]:hover { background: color-mix(in srgb, var(--mine) 18%, var(--gn-surface)); }
+    .nc-cell[aria-disabled="true"] { cursor: default; }
+    .nc-cell:focus-visible { outline: 3px solid #fff; outline-offset: 2px; z-index: 1; }
+    .nc-cell svg { width: 70%; height: 70%; overflow: visible; }
+    .nc-cell .mk { fill: none; stroke-width: 13; stroke-linecap: round; }
+    .nc-cell .s0 { stroke: var(--p0); }
+    .nc-cell .s1 { stroke: var(--p1); }
+    .nc-cell.fresh .mk { stroke-dasharray: 101; stroke-dashoffset: 101; animation: nc-draw .32s ease-out forwards; }
+    .nc-cell.fresh .mk + .mk { animation-delay: .14s; }
+    @keyframes nc-draw { to { stroke-dashoffset: 0; } }
+    .nc-board.has-win .nc-cell:not(.win) { opacity: .45; }
+    .nc-cell.win { background: color-mix(in srgb, var(--wc) 30%, var(--gn-surface)); box-shadow: 0 0 0 3px #fff inset; animation: nc-pulse 1s ease-in-out infinite alternate; }
+    @keyframes nc-pulse { from { transform: scale(1); } to { transform: scale(1.05); } }
+    .nc-cell.last:not(.win)::after { content: ''; position: absolute; top: 7px; right: 7px; width: 9px; height: 9px; border-radius: 50%; background: #fff; }
+    .nc-last { margin: 0; font-size: .92rem; color: var(--gn-muted); text-align: center; min-height: 1.3em; }
+    .nc-pass { text-align: center; }
+    @media (prefers-reduced-motion: reduce) { .nc-cell.fresh .mk, .nc-cell.win { animation: none; stroke-dashoffset: 0; } }
+  </style>
+</head>
+<body class="gn" style="--gn-accent:#818cf8">
+  <main class="gn-app bd-app" id="app" hidden>
+    <div class="bd-head"><h1 class="gn-title">Noughts and Crosses</h1><span class="gn-pill" id="mode-pill"></span></div>
+    <div class="bd-players" id="players"></div>
+    <div role="status" aria-live="polite" aria-atomic="true">
+      <p class="bd-status" id="status"></p>
+      <p class="nc-last" id="last"></p>
+    </div>
+    <div class="nc-wrap"><div class="nc-board" id="board" role="grid" aria-label="Board"></div></div>
+    <div class="bd-result gn-panel" id="result" hidden>
+      <p class="gn-big" id="result-big"></p>
+      <p id="result-series"></p>
+      <p id="result-next"></p>
+    </div>
+    <p class="bd-help" id="help"></p>
+  </main>
+
+  <script src="../../shared/room/room.js"></script>
+  <script src="../board-shared/board.js"></script>
+  <script>
+  (function () {
+    'use strict';
+    const B = GNBoard;
+    const MARK = [
+      '<svg viewBox="0 0 100 100" aria-hidden="true"><path class="mk s0" pathLength="100" d="M18 18 L82 82"/><path class="mk s0" pathLength="100" d="M82 18 L18 82"/></svg>',
+      '<svg viewBox="0 0 100 100" aria-hidden="true"><circle class="mk s1" pathLength="100" cx="50" cy="50" r="33" transform="rotate(-90 50 50)"/></svg>',
+    ];
+    const tokenSVG = s => s === 0
+      ? '<svg viewBox="0 0 30 30"><path d="M7 7L23 23M23 7L7 23" stroke="var(--p0)" stroke-width="4.5" stroke-linecap="round" fill="none"/></svg>'
+      : '<svg viewBox="0 0 30 30"><circle cx="15" cy="15" r="9" stroke="var(--p1)" stroke-width="4.5" fill="none"/></svg>';
+    const PIECE = ['cross', 'nought'], PIECES = ['crosses', 'noughts'];
+
+    /* ---------- geometry ---------- */
+    const LINES = {};
+    function lines(n) {
+      if (LINES[n]) return LINES[n];
+      const L = [];
+      for (let r = 0; r < n; r++) L.push(Array.from({ length: n }, (_, c) => r * n + c));
+      for (let c = 0; c < n; c++) L.push(Array.from({ length: n }, (_, r) => r * n + c));
+      L.push(Array.from({ length: n }, (_, i) => i * n + i));
+      L.push(Array.from({ length: n }, (_, i) => i * n + (n - 1 - i)));
+      return (LINES[n] = L);
+    }
+    function winLine(cells, n) {
+      for (const l of lines(n)) { const v = cells[l[0]]; if (v !== -1 && l.every(i => cells[i] === v)) return l; }
+      return null;
+    }
+
+    /* ---------- the computer ---------- */
+    const rand = a => a[Math.floor(Math.random() * a.length)];
+    function empties(cells) { const e = []; cells.forEach((v, i) => { if (v === -1) e.push(i); }); return e; }
+    function winningMove(cells, n, p) {
+      for (const i of empties(cells)) { cells[i] = p; const w = winLine(cells, n); cells[i] = -1; if (w) return i; }
+      return -1;
+    }
+    function evaluate(cells, n, p) {
+      let s = 0;
+      for (const l of lines(n)) {
+        let m = 0, t = 0;
+        for (const i of l) { if (cells[i] === p) m++; else if (cells[i] === 1 - p) t++; }
+        if (m && t) continue;
+        s += m * m - t * t;
+      }
+      return s;
+    }
+    // Negamax with alpha beta and a memo. On 3 by 3 it searches to the end, so it never loses.
+    function bestMove(cellsIn, n, p, difficulty) {
+      const cells = cellsIn.slice();
+      const free = empties(cells);
+      if (difficulty === 'easy') return rand(free);
+      const win = winningMove(cells, n, p);
+      if (win >= 0) return win;
+      const block = winningMove(cells, n, 1 - p);
+      if (block >= 0) return block;
+      if (difficulty === 'medium') {
+        const centres = n === 3 ? [4] : [5, 6, 9, 10];
+        const c = centres.filter(i => cells[i] === -1);
+        return c.length && Math.random() < 0.6 ? rand(c) : rand(free);
+      }
+      const full = n === 3;
+      const maxDepth = full ? 9 : (free.length > 12 ? 4 : free.length > 9 ? 6 : 9);
+      const memo = new Map();
+      function negamax(who, depth, alpha, beta) {
+        const key = cells.join('') + who + depth;
+        if (memo.has(key)) return memo.get(key);
+        const e = empties(cells);
+        if (!e.length) return 0;
+        if (depth === 0) return evaluate(cells, n, who) / 10;
+        let best = -Infinity;
+        for (const i of e) {
+          cells[i] = who;
+          const s = winLine(cells, n) ? 100 + depth : -negamax(1 - who, depth - 1, -beta, -alpha);
+          cells[i] = -1;
+          if (s > best) best = s;
+          if (best > alpha) alpha = best;
+          if (alpha >= beta) break;
+        }
+        memo.set(key, best);
+        return best;
+      }
+      let bestS = -Infinity, choices = [];
+      for (const i of free) {
+        cells[i] = p;
+        const s = winLine(cells, n) ? 1000 : -negamax(1 - p, maxDepth - 1, -Infinity, Infinity);
+        cells[i] = -1;
+        if (s > bestS) { bestS = s; choices = [i]; } else if (s === bestS) choices.push(i);
+      }
+      return rand(choices);
+    }
+
+    /* ---------- HOST ---------- */
+    let G = null, botTimer = null;
+    const isBot = s => B.isBot(G, s);
+    const publish = () => SGRoom.publish();
+
+    function onStart(setup) {
+      B.clearTimers(); botTimer = null;
+      const n = setup.options.size === '4' ? 4 : 3;
+      const local = SGRoom.mode === 'solo' && setup.options.opp === 'friend';
+      const key = 'nc:' + SGRoom.mode + ':' + n + ':' + (local ? 'f' : 'c');
+      const base = B.startPlayers(setup, G, key);
+      if (local) {
+        base.players[1] = { name: base.players[0].name === 'Friend' ? 'Player 2' : 'Friend', human: true, connected: true };
+        const same = G && G.gameKey === key && G.series;
+        base.series = same ? { wins: G.series.wins.slice(), draws: G.series.draws, round: G.series.round + 1, lastFirst: G.series.lastFirst } : { wins: [0, 0], draws: 0, round: 1, lastFirst: null };
+        const opt = String(setup.options.first || 'swap');
+        base.first = opt === '0' || opt === '1' ? Number(opt) : opt === 'random' ? (Math.random() < 0.5 ? 0 : 1) : (base.series.lastFirst == null ? 0 : 1 - base.series.lastFirst);
+        base.series.lastFirst = base.first;
+      }
+      G = { ...base, local, n, turn: base.first, cells: Array(n * n).fill(-1), phase: 'play', winner: null, winLine: null, last: null, seq: 0, moves: 0 };
+      publish();
+      schedule();
+    }
+
+    function schedule() {
+      B.cancel(botTimer); botTimer = null;
+      if (!G || G.phase !== 'play' || G.local || !isBot(G.turn)) return;
+      botTimer = B.later(() => {
+        botTimer = null;
+        if (G.phase !== 'play' || !isBot(G.turn)) return;
+        place(bestMove(G.cells, G.n, G.turn, G.difficulty));
+      }, 550 + Math.random() * 400);
+    }
+
+    function place(i) {
+      const who = G.turn;
+      G.cells[i] = who; G.moves++; G.seq++;
+      G.last = { i, seat: who, seq: G.seq };
+      const line = winLine(G.cells, G.n);
+      if (line) { G.phase = 'over'; G.winner = who; G.winLine = line; G.series.wins[who]++; }
+      else if (G.moves === G.n * G.n) { G.phase = 'over'; G.winner = null; G.series.draws++; }
+      else G.turn = 1 - who;
+      publish();
+      if (G.phase === 'over') SGRoom.markOver(); else schedule();
+    }
+
+    function onAction(seat, a) {
+      if (!G || G.phase !== 'play' || !a || a.type !== 'place') return;
+      // on one device with a friend, the single screen plays both seats
+      const as = G.local ? G.turn : seat;
+      if (as !== G.turn) { SGRoom.notify(seat, 'It is not your turn yet.'); return; }
+      if (!G.local && isBot(as)) return;
+      const i = Number(a.i);
+      if (!Number.isInteger(i) || i < 0 || i >= G.n * G.n) return;
+      if (G.cells[i] !== -1) { SGRoom.notify(seat, 'That square is taken.'); return; }
+      place(i);
+    }
+
+    function onSeatStatus(seat, connected) {
+      if (!G || !G.players[seat]) return;
+      G.players[seat].connected = connected;
+      publish(); schedule();
+    }
+
+    function viewFor(seat) {
+      return {
+        me: G.local ? (G.phase === 'play' ? G.turn : 0) : seat, local: G.local, n: G.n, turn: G.turn,
+        players: B.playersView(G), series: { draws: G.series.draws, round: G.series.round }, difficulty: G.difficulty,
+        cells: G.cells, last: G.last, over: G.phase === 'over', winner: G.winner, winLine: G.winLine,
+      };
+    }
+
+    /* ---------- SCREEN ---------- */
+    const $ = id => document.getElementById(id);
+    const board = $('board');
+    let V = null, cellsEl = [], builtN = 0, drawnSeq = 0;
+
+    function build(n) {
+      builtN = n; board.textContent = ''; cellsEl = [];
+      board.style.setProperty('--n', n);
+      for (let r = 0; r < n; r++) {
+        const row = document.createElement('div');
+        row.setAttribute('role', 'row');
+        row.style.display = 'contents';
+        for (let c = 0; c < n; c++) {
+          const i = r * n + c;
+          const b = document.createElement('button');
+          b.type = 'button'; b.className = 'nc-cell'; b.setAttribute('role', 'gridcell');
+          b.addEventListener('click', () => tryPlace(i));
+          b.addEventListener('keydown', e => {
+            const m = { ArrowLeft: [0, -1], ArrowRight: [0, 1], ArrowUp: [-1, 0], ArrowDown: [1, 0] }[e.key];
+            if (!m) return;
+            e.preventDefault();
+            const rr = (r + m[0] + n) % n, cc = (c + m[1] + n) % n;
+            cellsEl[rr * n + cc].focus();
+          });
+          cellsEl.push(b); row.append(b);
+        }
+        board.append(row);
+      }
+      $('help').innerHTML = n === 3
+        ? 'Get three in a row across, down or corner to corner. Keyboard: arrows and <kbd>Enter</kbd>, or <kbd>1</kbd> to <kbd>9</kbd> (top left is 1).'
+        : 'Four by four: get all four in a line across, down or corner to corner. Keyboard: arrows and <kbd>Enter</kbd>.';
+    }
+    document.addEventListener('keydown', e => {
+      if (!V || V.n !== 3 || (e.target.closest && e.target.closest('input, select, textarea, .sg-overlay:not([hidden])'))) return;
+      const k = Number(e.key);
+      if (k >= 1 && k <= 9) { tryPlace(k - 1); cellsEl[k - 1].focus(); }
+    });
+
+    function tryPlace(i) {
+      if (!V || V.over) return;
+      if (V.turn !== V.me) { SGRoom.toast('Wait for your turn.'); return; }
+      if (V.cells[i] !== -1) { SGRoom.toast('That square is taken.'); return; }
+      SGRoom.act({ type: 'place', i });
+    }
+
+    function nameOf(s) { return V.local ? V.players[s].name : (s === V.me ? 'You' : V.players[s].name); }
+
+    function renderPlayers() {
+      const box = $('players');
+      box.textContent = '';
+      [0, 1].forEach(seat => {
+        const p = V.players[seat];
+        const card = B.h('div', 'bd-pl bd-p' + seat);
+        const myTurn = !V.over && V.turn === seat;
+        if (myTurn) card.classList.add('is-turn');
+        const tok = B.h('span', 'bd-token'); tok.innerHTML = tokenSVG(seat); tok.setAttribute('aria-hidden', 'true');
+        const who = B.h('span', 'bd-who');
+        who.append(B.h('span', 'bd-name', p.name));
+        const tag = (seat === 0 ? 'Crosses' : 'Noughts') + (!V.local && seat === V.me ? ' · You' : !p.human ? ' · ' + B.difficultyName(V.difficulty) : p.bot ? ' · Computer playing' : '');
+        who.append(B.h('span', 'bd-tag', tag));
+        if (myTurn) who.append(B.h('span', 'bd-turn', 'Turn'));
+        const wins = B.h('span', 'bd-wins');
+        wins.append(B.h('b', null, String(p.wins)), B.h('small', null, p.wins === 1 ? 'win' : 'wins'));
+        card.append(tok, who, wins);
+        card.setAttribute('aria-label', p.name + ', ' + PIECES[seat] + ', ' + p.wins + (p.wins === 1 ? ' win' : ' wins') + (myTurn ? ', their turn' : ''));
+        box.append(card);
+      });
+      const d = V.series.draws;
+      $('mode-pill').textContent = (V.local ? 'One phone' : SGRoom.mode === 'solo' ? 'Solo' : 'Online') + ' · Round ' + V.series.round + (d ? ' · ' + d + (d === 1 ? ' draw' : ' draws') : '');
+    }
+
+    function render(view) {
+      V = view;
+      if (builtN !== V.n) build(V.n);
+      $('app').hidden = false;
+      const mine = !V.over && V.turn === V.me && !(V.players[V.turn].bot && !V.local);
+      document.body.style.setProperty('--mine', 'var(--p' + V.turn + ')');
+      board.classList.toggle('is-mine', mine);
+      board.classList.toggle('has-win', !!V.winLine);
+      board.setAttribute('aria-label', (V.n === 3 ? '3 by 3' : '4 by 4') + ' board');
+      const win = new Set(V.winLine || []);
+      if (V.winner != null) board.style.setProperty('--wc', 'var(--p' + V.winner + ')');
+      const fresh = V.last && V.last.seq > drawnSeq ? V.last.i : -1;
+      if (V.last) drawnSeq = Math.max(drawnSeq, V.last.seq);
+      if (!V.last) drawnSeq = 0;
+      V.cells.forEach((v, i) => {
+        const b = cellsEl[i];
+        if (b.dataset.v !== String(v)) { b.dataset.v = v; b.innerHTML = v === -1 ? '' : MARK[v]; }
+        b.classList.toggle('fresh', i === fresh);
+        b.classList.toggle('win', win.has(i));
+        b.classList.toggle('last', !!(V.last && V.last.i === i));
+        b.setAttribute('aria-disabled', String(!mine || v !== -1));
+        const r = Math.floor(i / V.n) + 1, c = i % V.n + 1;
+        b.setAttribute('aria-label', 'Row ' + r + ', column ' + c + ', ' + (v === -1 ? 'empty' : PIECE[v]) + (win.has(i) ? ', winning line' : ''));
+      });
+      renderPlayers();
+      if (V.over) {
+        const txt = V.winner == null ? 'A draw!' : V.local ? V.players[V.winner].name + ' wins this round!' : B.resultText(V);
+        B.setStatus($('status'), txt, V.winner == null ? '' : (V.local || V.winner === V.me ? 'good' : 'bad'));
+        $('last').textContent = V.winner == null ? 'Every square is full and nobody made a line.' : nameOf(V.winner) + ' lined up the ' + PIECES[V.winner] + '.';
+        $('result').hidden = false;
+        $('result-big').textContent = V.winner == null ? 'Draw' : (V.local ? V.players[V.winner].name + ' wins' : V.winner === V.me ? 'You win!' : V.players[V.winner].name + ' wins');
+        $('result-series').textContent = B.seriesText(V);
+        $('result-next').textContent = B.nextText();
+      } else {
+        $('result').hidden = true;
+        const t = V.local ? V.players[V.turn].name + ', your turn (' + PIECES[V.turn] + ')' : B.turnText(V, 'pick a square') + (mine ? '' : '…');
+        B.setStatus($('status'), t, mine ? 'me' : '');
+        const L = V.last;
+        $('last').textContent = L ? nameOf(L.seat) + ' placed a ' + PIECE[L.seat] + ' at row ' + (Math.floor(L.i / V.n) + 1) + ', column ' + (L.i % V.n + 1) + '.'
+          : V.local ? 'Pass the phone between turns. ' + V.players[V.turn].name + ' starts.' : 'You are the ' + PIECES[V.me] + '. ' + (V.turn === V.me ? 'You go first.' : V.players[V.turn].name + ' goes first.');
+      }
+      window.__ncView = V;
+    }
+
+    SGRoom.init({
+      gameId: 'gn-noughts-crosses',
+      title: 'Noughts and Crosses',
+      tagline: 'Three in a row wins. Try four by four for a twist.',
+      accent: '#818cf8',
+      backLabel: 'Game Night',
+      options: [
+        { id: 'size', label: 'Board', value: '3', choices: [['3', 'Classic 3 by 3'], ['4', '4 by 4, four in a line']] },
+        { id: 'opp', label: 'On one device', value: 'computer', choices: [['computer', 'Play the computer'], ['friend', 'Two players, pass the phone']],
+          hint: 'Online, an empty seat is played by the computer.' },
+        ...B.options(),
+      ],
+      seatCount: () => 2,
+      seatLabel: i => (i === 0 ? 'Crosses' : 'Noughts') + ' (seat ' + (i + 1) + ')',
+      bots: true,
+      soloLabel: 'Play on one device',
+      soloHint: 'Against the computer, or two players taking turns on this phone. No internet needed.',
+      onStart, onAction, onSeatStatus, viewFor,
+      onView: render,
+      onStop: () => { B.clearTimers(); botTimer = null; },
+      snapshot: () => G,
+      onRestore: snap => { B.clearTimers(); botTimer = null; G = snap; publish(); schedule(); },
+    });
+  })();
+  </script>
+</body>
+</html>
