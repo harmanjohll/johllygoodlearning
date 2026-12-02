@@ -42,7 +42,7 @@
     ['world', 'Bananas are berries to scientists.', 'Strawberries are not true berries.', 'Scientists say tomatoes are vegetables.', 'Scientists call tomatoes fruits because they hold seeds.'],
     ['world', 'The blue whale is the biggest animal that has ever lived.', 'Blue whales eat tiny animals called krill.', 'Blue whales have hundreds of sharp teeth.', 'Blue whales have baleen plates, not teeth, to sieve krill from the water.'],
     ['world', 'Sunlight takes about 8 minutes to reach Earth.', 'The Sun is a star.', 'The Sun travels around the Earth.', 'The Earth travels around the Sun, once a year.'],
-    ['world', 'Penguins cannot fly.', 'Emperor penguin dads keep eggs warm on their feet.', 'Penguins live at the North Pole.', 'Wild penguins live in the southern half of the world.'],
+    ['world', 'Penguins cannot fly.', 'Emperor penguin dads keep eggs warm on their feet.', 'Penguins live at the North Pole.', 'Almost all wild penguins live in the southern half of the world; Galápagos penguins live right on the equator.'],
     ['world', 'Water boils at 100 degrees Celsius at sea level.', 'Ice floats on water.', 'Water is made of hydrogen and nitrogen.', 'Water is made of hydrogen and oxygen.'],
     ['world', 'The Great Wall of China is thousands of kilometres long.', 'The Great Wall was built over hundreds of years.', 'You can easily see the Great Wall from the Moon.', 'The wall is far too narrow to see from the Moon with your eyes.'],
     ['world', 'An adult human has 206 bones.', 'Babies are born with more bones than adults.', 'Your smallest bone is in your little toe.', 'Your smallest bone, the stirrup, is deep inside your ear.'],
