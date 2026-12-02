@@ -11,6 +11,11 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="shared/gn.css">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Game Night">
+<script src="../shared/offline/offline.js" defer></script>
 <style>
   .hub { max-width: 1060px; margin: 0 auto; padding: 26px 16px 56px; }
   .home { color: var(--gn-muted); text-decoration: none; font-weight: 700; }
@@ -41,6 +46,11 @@
   .how { margin-top: 30px; }
   .how ol { margin: 8px 0 0; padding-left: 1.2em; display: grid; gap: 6px; color: var(--gn-muted); }
   .how p { color: var(--gn-faint); font-size: .9rem; margin: 10px 0 0; }
+  .take { margin-top: 4px; display: grid; gap: 10px; }
+  .take h2 { font-family: var(--gn-display); font-size: 1.15rem; margin: 0; }
+  .take p { margin: 0; color: var(--gn-muted); font-size: .92rem; }
+  .take .gn-row { margin-top: 2px; }
+  .take [data-status] { color: var(--gn-ink); font-weight: 700; }
   footer { text-align: center; margin-top: 30px; color: var(--gn-faint); font-weight: 600; font-size: .9rem; }
   @media (prefers-reduced-motion: reduce) { .tile { transition: none; } }
 </style>
@@ -52,6 +62,18 @@
       <h1>Game Night</h1>
       <p>Every party game in one place. One person hosts, everyone else joins on their own phone with a four letter code.</p>
     </header>
+
+    <section class="take gn-panel is-accent" id="take-it" aria-labelledby="take-title">
+      <h2 id="take-title">🧳 Take it with you</h2>
+      <p>Save every game on this phone so they work on planes, in tunnels and anywhere without signal. Playing on one phone, or against the computer, needs no internet at all.</p>
+      <p data-status role="status" aria-live="polite"></p>
+      <div class="gn-row">
+        <button class="gn-btn" type="button" data-save>Save for offline</button>
+        <button class="gn-btn gn-btn-alt" type="button" data-install hidden>Add to home screen</button>
+      </div>
+      <p data-ios hidden>On iPhone or iPad: tap Share, then Add to Home Screen.</p>
+      <p>Playing across phones needs a connection when people join. A phone's hotspot is enough, and data use is tiny.</p>
+    </section>
 
     <section class="shelf" aria-labelledby="party">
       <h2 id="party">Party games</h2>
