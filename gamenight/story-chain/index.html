@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Story Chain | Game Night</title>
+  <meta name="description" content="Write a silly story together, one sentence at a time, seeing only the line before yours.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../shared/room/room.css">
+  <link rel="stylesheet" href="../shared/gn.css">
+  <style>
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+    .gn-app { gap: 10px; padding-top: 12px; padding-bottom: max(20px, env(safe-area-inset-bottom)); }
+    .sc-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 40px; flex-wrap: wrap; }
+    .sc-hero { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 22px 16px; text-align: center; }
+    .sc-hero .gn-btn { width: 100%; max-width: 420px; }
+    .sc-prev { font-size: 1.2rem; line-height: 1.4; font-weight: 600; margin: 6px 0 0; overflow-wrap: anywhere; }
+    .sc-prev::before { content: '\201C'; color: var(--gn-accent); font-family: var(--gn-display); font-size: 1.6rem; margin-right: 2px; }
+    .sc-prev::after { content: '\201D'; color: var(--gn-accent); font-family: var(--gn-display); font-size: 1.6rem; margin-left: 2px; }
+    .sc-twist { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-weight: 700; }
+    .sc-twist b { font-family: var(--gn-display); font-size: 1.25rem; color: var(--gn-accent); }
+    .sc-twist.is-done b::after { content: ' \2713'; color: var(--gn-good); }
+    textarea.gn-input { width: 100%; min-height: 110px; resize: vertical; font: inherit; font-size: 1.1rem; line-height: 1.4; box-sizing: border-box; }
+    .sc-count { color: var(--gn-faint); font-size: .85rem; text-align: right; margin: 0; }
+    .sc-form label { display: flex; flex-direction: column; gap: 4px; font-weight: 700; }
+    .sc-names { display: flex; flex-direction: column; gap: 8px; margin: 10px 0; }
+    .sc-name-row { display: flex; gap: 8px; }
+    .sc-name-row .gn-input { flex: 1; min-width: 0; }
+    .sc-name-row .gn-btn { min-width: 44px; padding: 0 12px; }
+    .sc-dots { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; margin: 6px 0 0; padding: 0; list-style: none; }
+    .sc-dots li { width: 14px; height: 14px; border-radius: 50%; background: var(--gn-surface-2); border: 2px solid var(--gn-line); }
+    .sc-dots li.is-done { background: var(--gn-accent); border-color: var(--gn-accent); }
+    .sc-pen { font-size: 3.4rem; line-height: 1; animation: sc-wiggle 1.2s ease-in-out infinite; }
+    @keyframes sc-wiggle { 0%, 100% { transform: rotate(-8deg); } 50% { transform: rotate(8deg); } }
+    @media (prefers-reduced-motion: reduce) { .sc-pen { animation: none; } }
+    .sc-story { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+    .sc-story li { background: var(--gn-surface-2); border-radius: 14px; padding: 10px 12px; }
+    .sc-story li.is-new { animation: sc-in .35s ease-out; }
+    .sc-story li .who { display: block; font-size: .8rem; font-weight: 800; color: var(--gn-faint); margin-bottom: 2px; }
+    .sc-story li .txt { font-size: 1.08rem; line-height: 1.4; overflow-wrap: anywhere; }
+    .sc-story li.is-starter { border: 2px dashed var(--gn-line); background: transparent; }
+    .sc-story mark { background: color-mix(in srgb, var(--gn-accent) 35%, transparent); color: inherit; border-radius: 4px; padding: 0 2px; }
+    @keyframes sc-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+    @media (prefers-reduced-motion: reduce) { .sc-story li.is-new { animation: none; } }
+    .sc-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .sc-actions .gn-btn { min-height: 48px; }
+    .sc-actions .sc-wide { grid-column: 1 / -1; }
+    .sc-clock-row { display: flex; align-items: center; gap: 10px; }
+    .sc-clock-row .gn-timer { flex: 1; }
+  </style>
+</head>
+<body class="gn" style="--gn-accent:#a78bfa">
+  <main id="app" class="gn-app" aria-label="Story Chain"></main>
+  <div id="live" class="sr-only" role="status" aria-live="polite"></div>
+
+  <script src="../../shared/room/room.js"></script>
+  <script src="words.js"></script>
+  <script>
+  (function () {
+    'use strict';
+    const DATA = window.STORY_CHAIN;
+    const MAXLEN = 160;
+    const NAMES_KEY = 'jgl.gn.storychain.local';
+    const esc = SGRoom.esc;
+    const $app = document.getElementById('app');
+    const $live = document.getElementById('live');
+
+    /* ================= host side: the rules ================= */
+    let G = null;
+    let tTurn = null;
+    const publish = () => SGRoom.publish();
+    const pick = a => a[Math.floor(Math.random() * a.length)];
+    const cleanName = s => String(s || '').replace(/\s+/g, ' ').trim().slice(0, 16);
+    const cleanLine = s => String(s || '').replace(/\s+/g, ' ').trim().slice(0, MAXLEN);
+    const hasWord = (text, w) => text.toLowerCase().includes(w.toLowerCase());
+    function clearTimers() { clearTimeout(tTurn); tTurn = null; }
+
+    function onStart(setup) {
+      clearTimers();
+      const o = setup.options;
+      const local = SGRoom.mode === 'solo';
+      G = {
+        gid: Math.random().toString(36).slice(2, 8), local,
+        rounds: [2, 3, 4].includes(Number(o.rounds)) ? Number(o.rounds) : 2,
+        twists: o.twists !== 'off',
+        secs: [45, 60].includes(Number(o.secs)) ? Number(o.secs) : 0,
+        phase: local ? 'setup' : 'write',
+        players: [], starter: pick(DATA.starters), lines: [], turn: 0, total: 0,
+        writerId: null, twist: null, usedTwists: [], endsAt: 0, shown: 1,
+      };
+      if (!local) {
+        setup.seats.forEach((s, i) => { if (s.human) G.players.push({ id: i, name: cleanName(s.name) || 'Player', present: s.connected !== false }); });
+        beginGame();
+        return;
+      }
+      publish();
+    }
+
+    function beginGame() {
+      G.total = G.players.length * G.rounds;
+      G.turn = -1;
+      nextTurn();
+    }
+
+    function nextTurn() {
+      clearTimers();
+      const n = G.players.length;
+      for (;;) {
+        G.turn++;
+        if (G.turn >= G.total) { startReveal(); return; }
+        const p = G.players[G.turn % n];
+        if (G.local || p.present) break;
+      }
+      const p = G.players[G.turn % n];
+      G.writerId = p.id;
+      G.twist = null;
+      if (G.twists) {
+        let pool = DATA.twists.filter(w => !G.usedTwists.includes(w));
+        if (!pool.length) { G.usedTwists = []; pool = DATA.twists.slice(); }
+        G.twist = pick(pool);
+        G.usedTwists.push(G.twist);
+      }
+      G.endsAt = 0;
+      if (!G.local) armTurn(G.secs * 1000);   // one device: the clock starts when the writer taps ready
+      publish();
+    }
+
+    function armTurn(ms) {
+      clearTimers();
+      if (!G.secs) return;
+      G.endsAt = Date.now() + ms;
+      // backup: if no line arrives a few seconds after time is up, a filler line keeps the story moving
+      tTurn = setTimeout(() => { if (G && G.phase === 'write') addLine(G.writerId, '', true); }, ms + 4000);
+    }
+
+    function addLine(by, text, auto) {
+      const t = cleanLine(text);
+      if (!t) {
+        if (!auto) return false;
+        G.lines.push({ by, text: pick(DATA.fillers), twist: null, filler: true });
+      } else {
+        G.lines.push({ by, text: t, twist: G.twist && hasWord(t, G.twist) ? G.twist : null });
+      }
+      nextTurn();
+      return true;
+    }
+
+    function startReveal() {
+      clearTimers();
+      G.phase = 'reveal';
+      G.writerId = null; G.twist = null; G.endsAt = 0;
+      G.shown = 1;
+      SGRoom.markOver();
+      publish();
+    }
+
+    function onAction(seat, a) {
+      if (!G || !a) return;
+      if (a.type === 'setup') {
+        if (!G.local || G.phase !== 'setup') return;
+        const names = [];
+        (Array.isArray(a.names) ? a.names : []).map(cleanName).forEach(n => { if (n && !names.some(m => m.toLowerCase() === n.toLowerCase())) names.push(n); });
+        if (names.length < 2) { SGRoom.toast('Add at least two players.'); return; }
+        G.players = names.slice(0, 10).map((name, i) => ({ id: i, name, present: true }));
+        try { localStorage.setItem(NAMES_KEY, JSON.stringify(G.players.map(p => p.name))); } catch (e) { /* storage blocked */ }
+        G.phase = 'write';
+        beginGame();
+        return;
+      }
+      if (a.type === 'ready') {
+        if (!G.local || G.phase !== 'write' || a.turn !== G.turn || G.endsAt || !G.secs) return;
+        armTurn(G.secs * 1000);
+        publish();
+        return;
+      }
+      if (a.type === 'line') {
+        if (G.phase !== 'write' || a.turn !== G.turn) return;
+        if (!G.local && seat !== G.writerId) return;
+        const t = cleanLine(a.text);
+        const late = G.secs && G.endsAt && Date.now() > G.endsAt - 1000;
+        const auto = !!a.auto && !!late;
+        if (!t && !auto) { SGRoom.notify(seat, 'Type a sentence first.'); return; }
+        if (t && G.twist && !hasWord(t, G.twist) && !auto) { SGRoom.notify(seat, 'Remember to use the twist word: <b>' + esc(G.twist) + '</b>'); return; }
+        addLine(G.writerId, t, auto);
+        return;
+      }
+      if (a.type === 'more' || a.type === 'all') {
+        if (G.phase !== 'reveal') return;
+        const max = G.lines.length + 1;
+        G.shown = a.type === 'all' ? max : Math.min(max, G.shown + 1);
+        publish();
+      }
+    }
+
+    function onSeatStatus(seat, on) {
+      if (!G || G.local) return;
+      const p = G.players.find(x => x.id === seat);
+      if (!p) return;
+      p.present = !!on;
+      if (!on && G.phase === 'write' && G.writerId === seat) { nextTurn(); return; }   // skip the missing writer
+      publish();
+    }
+
+    function viewFor(seat) {
+      const v = {
+        gid: G.gid, local: G.local, phase: G.phase, me: seat, rounds: G.rounds, twists: G.twists, secs: G.secs,
+        players: G.players.map(p => ({ id: p.id, name: p.name, present: p.present })),
+        turn: G.turn, total: G.total, count: G.lines.length,
+      };
+      if (G.phase === 'setup') { try { v.saved = JSON.parse(localStorage.getItem(NAMES_KEY) || 'null'); } catch (e) { v.saved = null; } }
+      if (G.phase === 'write') {
+        const w = G.players.find(p => p.id === G.writerId);
+        v.writer = { id: w.id, name: w.name };
+        v.msLeft = G.endsAt ? Math.max(0, G.endsAt - Date.now()) : 0;
+        v.clockOn = !!G.endsAt;
+        // only the writer (or the one shared phone) gets the latest line; earlier lines stay on the host
+        if (G.local || seat === G.writerId) {
+          v.prev = G.lines.length ? G.lines[G.lines.length - 1].text : G.starter;
+          v.twist = G.twist;
+        }
+      }
+      if (G.phase === 'reveal') {
+        v.starter = G.starter;
+        v.lines = G.lines.map(l => ({ name: (G.players.find(p => p.id === l.by) || {}).name || '', text: l.text, twist: l.twist, filler: !!l.filler }));
+        v.shown = G.shown;
+      }
+      return v;
+    }
+
+    function onRestore(snap) {
+      clearTimers();
+      G = snap;
+      if (G.phase === 'write' && G.endsAt) {
+        const left = G.endsAt - (snap.savedAt || Date.now());
+        armTurn(Math.max(5000, left));
+      }
+      delete G.savedAt;
+      publish();
+    }
+
+    /* ================= every screen: drawing ================= */
+    let V = null;
+    let readyKey = '';        // one device: the writer has taken the phone
+    let draft = { key: '', text: '' };
+    let autoSent = '';
+    let setupNames = null;
+    let lastSaid = '';
+    let clockEnd = 0;
+    let seen = { gid: '', n: 1 };   // reveal: lines already on screen do not animate again
+    const turnKey = () => V.gid + ':' + V.turn;
+    const amWriter = () => V.phase === 'write' && (V.local || V.writer.id === V.me);
+    function say(key, text) { if (key !== lastSaid) { lastSaid = key; $live.textContent = text; } }
+    const fmt = ms => { const s = Math.max(0, Math.ceil(ms / 1000)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+
+    function dots() {
+      return `<ol class="sc-dots" aria-label="${V.count} of ${V.total} lines written">${Array.from({ length: V.total }, (_, i) => `<li class="${i < V.count ? 'is-done' : ''}"></li>`).join('')}</ol>`;
+    }
+    function top() {
+      const r = Math.min(V.rounds, Math.floor(V.turn / Math.max(1, V.players.length)) + 1);
+      return `<div class="sc-top"><span class="gn-pill">Line ${Math.min(V.count + 1, V.total)} of ${V.total}</span><span class="gn-pill">Round ${r} of ${V.rounds}</span></div>`;
+    }
+    function clockRow() {
+      if (!V.secs || !V.clockOn) return '';
+      return `<div class="sc-clock-row"><div class="gn-timer" data-bar aria-hidden="true"><i></i></div><span class="gn-clock" data-clock aria-label="Time left">${fmt(V.msLeft)}</span></div>`;
+    }
+
+    function drawSetup() {
+      if (!setupNames) setupNames = (V.saved && V.saved.length >= 2) ? V.saved.slice(0, 10) : [localStorage.getItem('jgl.sg.name') || '', '', ''];
+      return `<section class="gn-panel sc-form" aria-labelledby="setup-h">
+        <h1 class="gn-title" id="setup-h">Who's writing?</h1>
+        <p class="gn-sub">Type everyone's name in the order you are sitting. Each person writes ${V.rounds} lines.</p>
+        <div class="sc-names">${setupNames.map((n, i) => `<div class="sc-name-row"><input class="gn-input" data-name data-k="n${i}" maxlength="16" value="${esc(n)}" placeholder="Player ${i + 1}" aria-label="Player ${i + 1} name" autocomplete="off">${setupNames.length > 2 ? `<button class="gn-btn gn-btn-ghost" type="button" data-act="removeName" data-i="${i}" aria-label="Remove player ${i + 1}">✕</button>` : ''}</div>`).join('')}</div>
+        <div class="gn-row">${setupNames.length < 10 ? '<button class="gn-btn gn-btn-alt" type="button" data-act="addName">Add player</button>' : ''}<button class="gn-btn gn-btn-lg" type="button" data-act="setup">Start the story</button></div>
+      </section>`;
+    }
+
+    function drawWrite() {
+      const w = V.writer;
+      if (!amWriter()) {
+        say('w' + turnKey(), w.name + ' is writing.');
+        return `${top()}<section class="gn-panel sc-hero" aria-labelledby="wait-h">
+          <div class="sc-pen" aria-hidden="true">✍️</div>
+          <h1 class="gn-title" id="wait-h">${esc(w.name)} is writing</h1>
+          <p class="gn-sub">${V.count === 0 ? 'The story is just beginning.' : V.count === 1 ? '1 line so far. No peeking!' : V.count + ' lines so far. No peeking!'}</p>
+          ${dots()}
+        </section>${clockRow()}`;
+      }
+      if (V.local && readyKey !== turnKey()) {
+        say('p' + turnKey(), 'Pass the phone to ' + w.name + '.');
+        return `${top()}<section class="gn-panel sc-hero is-accent" aria-labelledby="pass-h">
+          <div class="gn-emoji" aria-hidden="true">📱</div>
+          <p class="gn-label">Pass the phone to</p>
+          <h1 class="gn-big" id="pass-h">${esc(w.name)}</h1>
+          <p class="gn-sub">Only ${esc(w.name)} looks at the screen now.</p>
+          <button class="gn-btn gn-btn-lg" type="button" data-act="take" data-autofocus>I'm ${esc(w.name)}, show me</button>
+          ${dots()}
+        </section>`;
+      }
+      say('m' + turnKey(), 'Your turn to write, ' + w.name + '.');
+      const val = draft.key === turnKey() ? draft.text : '';
+      const twistDone = V.twist && hasWord(val, V.twist);
+      return `${top()}<section class="gn-panel" aria-labelledby="prev-h">
+          <p class="gn-label" id="prev-h">${V.count === 0 ? 'The story starts' : 'The line before yours'}</p>
+          <p class="sc-prev" data-prev>${esc(V.prev)}</p>
+        </section>
+        ${clockRow()}
+        <section class="gn-panel gn-stack" aria-labelledby="mine-h">
+          <h1 class="gn-title" id="mine-h" style="font-size:1.3rem">${esc(w.name)}, what happens next?</h1>
+          ${V.twist ? `<p class="sc-twist${twistDone ? ' is-done' : ''}" data-twistline>Twist word: <b>${esc(V.twist)}</b></p>` : ''}
+          <textarea class="gn-input" id="line" maxlength="${MAXLEN}" aria-label="Your sentence" placeholder="Write one sentence...">${esc(val)}</textarea>
+          <p class="sc-count" data-count>${val.length} / ${MAXLEN}</p>
+          <button class="gn-btn gn-btn-lg" type="button" data-act="send">${V.local ? 'Add my line and hide it' : 'Add my line'}</button>
+        </section>`;
+    }
+
+    function hl(text, w) {
+      const t = esc(text);
+      if (!w) return t;
+      const i = text.toLowerCase().indexOf(w.toLowerCase());
+      if (i < 0) return t;
+      return esc(text.slice(0, i)) + '<mark>' + esc(text.slice(i, i + w.length)) + '</mark>' + esc(text.slice(i + w.length));
+    }
+    function drawReveal() {
+      const all = V.lines.length + 1;
+      const shown = Math.min(V.shown, all);
+      const seenShown = seen.gid === V.gid ? seen.n : 1;
+      say('r' + V.gid + ':' + shown, shown === 1 ? 'The story is revealed. It starts: ' + V.starter : (V.lines[shown - 2].name + ' wrote: ' + V.lines[shown - 2].text));
+      const items = [`<li class="is-starter"><span class="who">The starter</span><span class="txt">${esc(V.starter)}</span></li>`]
+        .concat(V.lines.slice(0, shown - 1).map((l, i) => `<li class="${i + 1 >= seenShown ? 'is-new' : ''}"><span class="who">${esc(l.name)}${l.filler ? ' (ran out of time)' : ''}</span><span class="txt">${hl(l.text, l.twist)}</span></li>`));
+      const done = shown >= all;
+      seen = { gid: V.gid, n: shown };
+      return `<section class="gn-panel gn-stack" aria-labelledby="rev-h">
+          <h1 class="gn-title" id="rev-h">${done ? 'Our story' : 'The big reveal'}</h1>
+          <ol class="sc-story" data-story>${items.join('')}</ol>
+        </section>
+        <div class="sc-actions">
+          ${done ? '' : `<button class="gn-btn gn-btn-lg sc-wide" type="button" data-act="more" data-autofocus>Next line (${shown} of ${all})</button><button class="gn-btn gn-btn-ghost sc-wide" type="button" data-act="all">Show the whole story</button>`}
+          ${done ? `<button class="gn-btn" type="button" data-act="read">🔊 Read aloud</button><button class="gn-btn gn-btn-alt" type="button" data-act="copy">📋 Copy story</button>` : ''}
+        </div>`;
+    }
+
+    function render(view) {
+      // keep a half typed line when the screen redraws
+      const ta = document.getElementById('line');
+      if (ta && V && V.phase === 'write') draft = { key: turnKey(), text: ta.value };
+      if (V && V.phase === 'setup') readNames();
+      V = view;
+      window.__storyView = view;   // for tests; holds only what this seat may see
+      const focusKey = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.k : null;
+      const hadFocus = ta && document.activeElement === ta;
+      $app.dataset.phase = V.phase;
+      $app.dataset.role = V.phase === 'write' && amWriter() ? 'writer' : 'waiting';
+      $app.innerHTML = V.phase === 'setup' ? drawSetup() : V.phase === 'write' ? drawWrite() : V.phase === 'reveal' ? drawReveal() : '';
+      if (V.phase === 'write' && V.clockOn) clockEnd = performance.now() + V.msLeft;
+      tick();
+      const nta = document.getElementById('line');
+      if (nta && (hadFocus || !ta)) nta.focus({ preventScroll: true });
+      else if (focusKey) { const f = $app.querySelector(`[data-k="${focusKey}"]`); if (f) f.focus(); }
+      else { const a = $app.querySelector('[data-autofocus]'); if (a) a.focus({ preventScroll: true }); }
+    }
+
+    function tick() {
+      if (!V || V.phase !== 'write' || !V.clockOn) return;
+      const ms = Math.max(0, clockEnd - performance.now());
+      const c = $app.querySelector('[data-clock]');
+      if (c) c.textContent = fmt(ms);
+      const b = $app.querySelector('[data-bar]');
+      if (b) { b.style.setProperty('--p', (ms / (V.secs * 1000)).toFixed(3)); b.classList.toggle('is-low', ms <= 10000); }
+      if (ms <= 0 && amWriter() && (!V.local || readyKey === turnKey()) && autoSent !== turnKey()) {
+        autoSent = turnKey();
+        const ta = document.getElementById('line');
+        SGRoom.act({ type: 'line', turn: V.turn, text: ta ? ta.value : '', auto: true });
+      }
+    }
+    setInterval(tick, 250);
+
+    function readNames() { const ins = $app.querySelectorAll('[data-name]'); if (ins.length) setupNames = [...ins].map(i => i.value); }
+    function storyText() {
+      return [V.starter].concat(V.lines.map(l => l.text)).join(' ');
+    }
+    function storyWithNames() {
+      return 'Story Chain\n\n' + V.starter + '\n' + V.lines.map(l => l.name + ': ' + l.text).join('\n');
+    }
+
+    $app.addEventListener('input', e => {
+      if (e.target.id !== 'line') return;
+      const v = e.target.value;
+      draft = { key: turnKey(), text: v };
+      const c = $app.querySelector('[data-count]'); if (c) c.textContent = v.length + ' / ' + MAXLEN;
+      const t = $app.querySelector('[data-twistline]'); if (t && V.twist) t.classList.toggle('is-done', hasWord(v, V.twist));
+    });
+    $app.addEventListener('keydown', e => {
+      if (e.key === 'Enter' && !e.shiftKey && e.target.id === 'line') { e.preventDefault(); const s = $app.querySelector('[data-act="send"]'); if (s) s.click(); }
+      if (e.key === 'Enter' && e.target.matches('[data-name]')) { e.preventDefault(); $app.querySelector('[data-act="setup"]').click(); }
+    });
+    $app.addEventListener('click', e => {
+      const b = e.target.closest('[data-act]');
+      if (!b || b.disabled || !V) return;
+      switch (b.dataset.act) {
+        case 'addName': readNames(); setupNames.push(''); render(V); { const ins = $app.querySelectorAll('[data-name]'); ins[ins.length - 1].focus(); } return;
+        case 'removeName': readNames(); setupNames.splice(Number(b.dataset.i), 1); render(V); return;
+        case 'setup': readNames(); SGRoom.act({ type: 'setup', names: setupNames }); return;
+        case 'take': readyKey = turnKey(); render(V); SGRoom.act({ type: 'ready', turn: V.turn }); return;
+        case 'send': {
+          const ta = document.getElementById('line');
+          const t = cleanLine(ta && ta.value);
+          if (!t) { SGRoom.toast('Type a sentence first.'); return; }
+          if (V.twist && !hasWord(t, V.twist)) { SGRoom.toast('Remember to use the twist word: <b>' + esc(V.twist) + '</b>'); return; }
+          SGRoom.act({ type: 'line', turn: V.turn, text: t });
+          return;
+        }
+        case 'more': case 'all': SGRoom.act({ type: b.dataset.act }); return;
+        case 'read': {
+          if (!('speechSynthesis' in window)) { SGRoom.toast('Reading aloud is not available on this device.'); return; }
+          speechSynthesis.cancel();
+          const u = new SpeechSynthesisUtterance(storyText());
+          u.lang = 'en-GB'; u.rate = 0.95;
+          speechSynthesis.speak(u);
+          return;
+        }
+        case 'copy': {
+          const text = storyWithNames();
+          const done = () => SGRoom.toast('Story copied.');
+          const fallback = () => { const t = document.createElement('textarea'); t.value = text; document.body.appendChild(t); t.select(); try { document.execCommand('copy'); done(); } catch (err) { SGRoom.toast('Could not copy on this device.'); } t.remove(); };
+          if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fallback); else fallback();
+          return;
+        }
+      }
+    });
+
+    SGRoom.init({
+      gameId: 'story-chain',
+      title: 'Story Chain',
+      tagline: 'One line each. Nobody sees the whole story until the end!',
+      accent: '#a78bfa',
+      backUrl: '../index.html',
+      backLabel: 'Game Night',
+      options: [
+        { id: 'rounds', label: 'Lines each', value: '2', choices: [['2', '2 lines'], ['3', '3 lines'], ['4', '4 lines']] },
+        { id: 'twists', label: 'Twist words', value: 'on', choices: [['on', 'On'], ['off', 'Off']],
+          hint: o => o.twists === 'off' ? 'Write anything you like.' : 'Each writer gets a word they must sneak into their sentence.' },
+        { id: 'secs', label: 'Time per turn', value: '0', choices: [['0', 'No limit'], ['45', '45 seconds'], ['60', '60 seconds']] },
+      ],
+      seatCount: () => 10,
+      seatLabel: i => 'Writer ' + (i + 1),
+      bots: false,
+      minPlayers: 2,
+      soloLabel: 'Play on one device',
+      soloHint: 'Pass the phone round. No internet needed.',
+      roomHint: 'Host on one device, then everyone joins with the code on their own phone. You only ever see the line before yours.',
+      onStart, onAction, onSeatStatus, viewFor,
+      onView: render,
+      onStop: () => { clearTimers(); setupNames = null; },
+      snapshot: () => (G ? { ...G, savedAt: Date.now() } : null),
+      onRestore,
+    });
+  })();
+  </script>
+</body>
+</html>

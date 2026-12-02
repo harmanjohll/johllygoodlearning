@@ -1,5 +1,5 @@
 {
-"version": 1796203987,
+"version": 1796205281,
 "files": [
 "gamenight/icon-192.png",
 "gamenight/icon-512.png",
@@ -12,6 +12,8 @@
 "gamenight/dots-and-boxes/index.html",
 "gamenight/draw-guess/index.html",
 "gamenight/draw-guess/words.js",
+"gamenight/emoji-riddles/index.html",
+"gamenight/emoji-riddles/puzzles.js",
 "gamenight/fact-or-fib/facts.js",
 "gamenight/fact-or-fib/index.html",
 "gamenight/four-in-a-row/index.html",
@@ -25,6 +27,8 @@
 "gamenight/shared/gn.css",
 "gamenight/spot-the-spy/index.html",
 "gamenight/spot-the-spy/places.js",
+"gamenight/story-chain/index.html",
+"gamenight/story-chain/words.js",
 "gamenight/travel-bingo/index.html",
 "gamenight/travel-bingo/items.js",
 "gamenight/word-rescue/index.html",
