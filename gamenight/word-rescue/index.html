@@ -317,8 +317,8 @@
 
     function sceneSVG() {
       const xs = [62, 102, 136, 164, 198, 238], ys = [64, 42, 28, 28, 42, 64];
-      let s = '<svg class="wr-scene" id="wr-scene" viewBox="0 0 300 200" role="img" aria-label="Balloon basket">';
-      s += '<rect x="0" y="186" width="300" height="14" rx="7" fill="#166534" opacity=".55"/>';
+      let s = '<svg class="wr-scene" id="wr-scene" viewBox="0 0 300 226" role="img" aria-label="Balloon basket">';
+      s += '<rect x="0" y="212" width="300" height="14" rx="7" fill="#166534" opacity=".55"/>';
       s += '<g class="wr-ride" id="wr-ride">';
       xs.forEach((x, i) => { s += '<line class="wr-string" data-b="' + i + '" x1="' + x + '" y1="' + (ys[i] + 26) + '" x2="' + (136 + i * 5.6) + '" y2="132"/>'; });
       xs.forEach((x, i) => {
@@ -357,7 +357,7 @@
         const isTurn = V.phase === 'guess' && !V.local && V.guessMode === 'turns' && V.turn === i;
         const role = i === V.setter ? 'Set the word' : isTurn ? 'Turn' : '';
         box.append(h('div', { class: 'wr-pl' + (isTurn ? ' is-turn' : '') + (p.away ? ' is-away' : ''), 'aria-label': p.name + (i === V.me && !V.local ? ' (you)' : '') + ', ' + p.score + ' points' + (role ? ', ' + role : '') },
-          h('span', { class: 'nm' }, p.name + (i === V.me && !V.local ? ' (you)' : ''), role ? h('span', { class: 'role', text: role }) : null),
+          h('span', { class: 'nm' }, i === V.me && !V.local ? 'You' : p.name, role ? h('span', { class: 'role', text: role }) : null),
           h('span', { class: 'pts', text: String(p.score) })));
       });
       return box;
@@ -485,7 +485,7 @@
       }
       poppedSeen = V.misses;
       const landed = V.result === 'popped';
-      document.getElementById('wr-ride').style.transform = 'translateY(' + (landed ? 52 : V.misses * 3) + 'px)';
+      document.getElementById('wr-ride').style.transform = 'translateY(' + (landed ? 34 : V.misses * 3) + 'px)';
       scene.classList.toggle('is-saved', V.result === 'saved');
       const left = MAX_MISS - V.misses;
       scene.setAttribute('aria-label', landed ? 'All the balloons popped. The basket made a soft landing on the grass.' : left + ' of ' + MAX_MISS + ' balloons left' + (V.result === 'saved' ? '. The basket is safe!' : ''));

@@ -61,6 +61,7 @@
     .mm-result { text-align: center; display: flex; flex-direction: column; gap: 6px; align-items: center; }
     .mm-result .gn-big { font-size: clamp(1.6rem, 8vw, 2.6rem); margin: 0; }
     .mm-result p { margin: 0; color: var(--gn-muted); }
+    .mm-result[hidden], .mm-players[hidden] { display: none; }
     .mm-best { color: var(--gn-good) !important; font-weight: 800; }
     .mm-help { font-size: .85rem; color: var(--gn-muted); text-align: center; margin: 0; }
     @media (prefers-reduced-motion: reduce) { .mm-in { transition: none; } .mm-card.is-done.is-just .mm-in { animation: none; } }

@@ -158,7 +158,7 @@ async function testMemory(browser) {
       if (v.phase !== 'play') return v;
       if (v.miss) { const t = v.turn; await q.waitForFunction(() => !window.__mmView.miss); const nv = await mmView(q); if (nv.turn === t) missPasses = false; continue; }
       v.faces.forEach((f, i) => { if (f != null) seen[i] = f; });
-      if (s === 3) await shot(q, 'memory-local-flags', { fit: true });
+      if (s === 14) await shot(q, 'memory-local-flags', { fit: true });
       const open = v.faces.map((f, i) => i).filter(i => v.matched[i] === -1 && !v.up.includes(i));
       let pick;
       if (v.up.length === 1) pick = open.find(i => seen[i] === v.faces[v.up[0]]) ?? open.find(i => seen[i] == null) ?? open[0];
@@ -591,7 +591,9 @@ async function testJokes(browser) {
   let lines = 0;
   for (let k = 0; k < 4; k++) { await p.click('[data-act=reveal]'); }
   lines = await p.$$eval('.jb-line', l => l.length);
-  await shot(p, 'jokes-knock', { fit: true });
+  await shot(p, 'jokes-knock');
+  const navVisible = await p.evaluate(() => document.getElementById('jb-next').getBoundingClientRect().bottom <= innerHeight);
+  check(navVisible, 'jokes: knock knock pushes the buttons off screen');
   // favourite it, reload, find it under Favourites
   await p.click('[data-act=fav]');
   const favText = (await p.$$eval('.jb-line', l => l.map(x => x.textContent))).join('|');

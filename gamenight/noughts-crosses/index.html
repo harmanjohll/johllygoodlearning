@@ -33,7 +33,7 @@
     .nc-cell .mk { fill: none; stroke-width: 13; stroke-linecap: round; }
     .nc-cell .s0 { stroke: var(--p0); }
     .nc-cell .s1 { stroke: var(--p1); }
-    .nc-cell.fresh .mk { stroke-dasharray: 160; stroke-dashoffset: 160; animation: nc-draw .32s ease-out forwards; }
+    .nc-cell.fresh .mk { stroke-dasharray: 101; stroke-dashoffset: 101; animation: nc-draw .32s ease-out forwards; }
     .nc-cell.fresh .mk + .mk { animation-delay: .14s; }
     @keyframes nc-draw { to { stroke-dashoffset: 0; } }
     .nc-board.has-win .nc-cell:not(.win) { opacity: .45; }
@@ -69,8 +69,8 @@
     'use strict';
     const B = GNBoard;
     const MARK = [
-      '<svg viewBox="0 0 100 100" aria-hidden="true"><path class="mk s0" d="M18 18 L82 82"/><path class="mk s0" d="M82 18 L18 82"/></svg>',
-      '<svg viewBox="0 0 100 100" aria-hidden="true"><circle class="mk s1" cx="50" cy="50" r="33" transform="rotate(-90 50 50)"/></svg>',
+      '<svg viewBox="0 0 100 100" aria-hidden="true"><path class="mk s0" pathLength="100" d="M18 18 L82 82"/><path class="mk s0" pathLength="100" d="M82 18 L18 82"/></svg>',
+      '<svg viewBox="0 0 100 100" aria-hidden="true"><circle class="mk s1" pathLength="100" cx="50" cy="50" r="33" transform="rotate(-90 50 50)"/></svg>',
     ];
     const tokenSVG = s => s === 0
       ? '<svg viewBox="0 0 30 30"><path d="M7 7L23 23M23 7L7 23" stroke="var(--p0)" stroke-width="4.5" stroke-linecap="round" fill="none"/></svg>'
