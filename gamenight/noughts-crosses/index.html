@@ -75,7 +75,7 @@
     const tokenSVG = s => s === 0
       ? '<svg viewBox="0 0 30 30"><path d="M7 7L23 23M23 7L7 23" stroke="var(--p0)" stroke-width="4.5" stroke-linecap="round" fill="none"/></svg>'
       : '<svg viewBox="0 0 30 30"><circle cx="15" cy="15" r="9" stroke="var(--p1)" stroke-width="4.5" fill="none"/></svg>';
-    const PIECE = ['cross', 'nought'];
+    const PIECE = ['cross', 'nought'], PIECES = ['crosses', 'noughts'];
 
     /* ---------- geometry ---------- */
     const LINES = {};
@@ -291,7 +291,7 @@
         const wins = B.h('span', 'bd-wins');
         wins.append(B.h('b', null, String(p.wins)), B.h('small', null, p.wins === 1 ? 'win' : 'wins'));
         card.append(tok, who, wins);
-        card.setAttribute('aria-label', p.name + ', ' + PIECE[seat] + 's, ' + p.wins + (p.wins === 1 ? ' win' : ' wins') + (myTurn ? ', their turn' : ''));
+        card.setAttribute('aria-label', p.name + ', ' + PIECES[seat] + ', ' + p.wins + (p.wins === 1 ? ' win' : ' wins') + (myTurn ? ', their turn' : ''));
         box.append(card);
       });
       const d = V.series.draws;
@@ -326,18 +326,18 @@
       if (V.over) {
         const txt = V.winner == null ? 'A draw!' : V.local ? V.players[V.winner].name + ' wins this round!' : B.resultText(V);
         B.setStatus($('status'), txt, V.winner == null ? '' : (V.local || V.winner === V.me ? 'good' : 'bad'));
-        $('last').textContent = V.winner == null ? 'Every square is full and nobody made a line.' : nameOf(V.winner) + ' lined up the ' + PIECE[V.winner] + 's.';
+        $('last').textContent = V.winner == null ? 'Every square is full and nobody made a line.' : nameOf(V.winner) + ' lined up the ' + PIECES[V.winner] + '.';
         $('result').hidden = false;
         $('result-big').textContent = V.winner == null ? 'Draw' : (V.local ? V.players[V.winner].name + ' wins' : V.winner === V.me ? 'You win!' : V.players[V.winner].name + ' wins');
         $('result-series').textContent = B.seriesText(V);
         $('result-next').textContent = B.nextText();
       } else {
         $('result').hidden = true;
-        const t = V.local ? V.players[V.turn].name + ', your turn (' + PIECE[V.turn] + 's)' : B.turnText(V, 'pick a square') + (mine ? '' : '…');
+        const t = V.local ? V.players[V.turn].name + ', your turn (' + PIECES[V.turn] + ')' : B.turnText(V, 'pick a square') + (mine ? '' : '…');
         B.setStatus($('status'), t, mine ? 'me' : '');
         const L = V.last;
         $('last').textContent = L ? nameOf(L.seat) + ' placed a ' + PIECE[L.seat] + ' at row ' + (Math.floor(L.i / V.n) + 1) + ', column ' + (L.i % V.n + 1) + '.'
-          : V.local ? 'Pass the phone between turns. ' + V.players[V.turn].name + ' starts.' : 'You are the ' + PIECE[V.me] + 's. ' + (V.turn === V.me ? 'You go first.' : V.players[V.turn].name + ' goes first.');
+          : V.local ? 'Pass the phone between turns. ' + V.players[V.turn].name + ' starts.' : 'You are the ' + PIECES[V.me] + '. ' + (V.turn === V.me ? 'You go first.' : V.players[V.turn].name + ' goes first.');
       }
       window.__ncView = V;
     }

@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Fact or Fib | Game Night</title>
+  <meta name="description" content="Two truths and one fib. Write three things about yourself and see who you can fool, or play Quick play with facts about Singapore and the world.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../shared/room/room.css">
+  <link rel="stylesheet" href="../shared/gn.css">
+  <style>
+    .fof-sr { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+    #screen { display: flex; flex-direction: column; gap: 12px; }
+    #screen:focus { outline: none; }
+    .fof-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .fof-head .gn-title { font-size: clamp(1.3rem, 5.5vw, 1.8rem); }
+    .fof-h2 { font-family: var(--gn-display); font-weight: 700; font-size: clamp(1.25rem, 5.5vw, 1.6rem); line-height: 1.15; margin: 0 0 6px; }
+    .fof-h2:focus { outline: none; }
+    .fof-h2:focus-visible { outline: 3px solid #fff; outline-offset: 3px; border-radius: 6px; }
+    .fof-p { margin: 0 0 8px; color: var(--gn-muted); }
+    .fof-news { margin: 0; padding: 8px 12px; border-radius: 12px; background: var(--gn-surface); border: 1px solid var(--gn-line); text-align: center; font-weight: 700; }
+    .fof-news:empty { display: none; }
+    .fof-clock { display: flex; align-items: center; gap: 12px; }
+    .fof-clock .gn-timer { flex: 1; }
+    .fof-clock .gn-clock { min-width: 3ch; text-align: right; font-size: 1.3rem; }
+    .gn-btn-sm { min-height: 44px; padding: 6px 14px; font-size: .92rem; }
+
+    /* statements */
+    .fof-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+    .fof-st {
+      display: flex; align-items: flex-start; gap: 12px; width: 100%; text-align: left; padding: 12px 14px; min-height: 64px;
+      border-radius: 16px; border: 2px solid var(--gn-line); background: var(--gn-surface-2); color: #fff; font: 700 1.05rem/1.3 var(--gn-body); overflow-wrap: anywhere;
+    }
+    button.fof-st { cursor: pointer; transition: border-color .15s, background .15s; }
+    button.fof-st:hover { border-color: var(--gn-accent); }
+    button.fof-st:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+    .fof-st[aria-pressed="true"] { border-color: var(--gn-accent); background: color-mix(in srgb, var(--gn-accent) 28%, var(--gn-surface-2)); }
+    .fof-num { flex: 0 0 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: var(--gn-bg); font: 700 1.1rem var(--gn-display); color: var(--gn-accent); }
+    .fof-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+    .fof-tag { align-self: flex-start; font-size: .72rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; border-radius: 999px; padding: 2px 8px; }
+    .fof-st.is-fib { border-color: var(--gn-bad); background: color-mix(in srgb, var(--gn-bad) 22%, var(--gn-surface-2)); }
+    .fof-st.is-fib .fof-tag { background: var(--gn-bad); color: #3b0a0a; }
+    .fof-st.is-true .fof-tag { background: var(--gn-good); color: #062b1d; }
+    .fof-st.is-mine-fib { border-style: dashed; border-color: var(--gn-warn); }
+    .fof-st.is-mine-fib .fof-tag { background: var(--gn-warn); color: #3a2604; }
+    .fof-chips { display: flex; flex-wrap: wrap; gap: 4px; list-style: none; margin: 0; padding: 0; }
+    .fof-chips li { background: rgba(0,0,0,.3); border-radius: 999px; padding: 2px 8px; font-size: .82rem; font-weight: 700; }
+
+    /* writing */
+    .fof-field { display: flex; flex-direction: column; gap: 4px; }
+    .fof-field label { font-weight: 800; font-size: .92rem; }
+    .fof-field.is-fib .gn-input { border-color: color-mix(in srgb, var(--gn-warn) 70%, transparent); }
+    .fof-field.is-fib label { color: var(--gn-warn); }
+    .fof-ideas { display: flex; flex-wrap: wrap; gap: 6px; }
+    .fof-ideas .gn-btn { min-height: 44px; padding: 6px 12px; font-size: .9rem; font-weight: 700; }
+
+    .fof-who { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; list-style: none; margin: 0; padding: 0; }
+    .fof-who li { padding: 4px 10px; border-radius: 999px; background: var(--gn-surface-2); font-weight: 700; font-size: .88rem; color: var(--gn-muted); }
+    .fof-who li.on { background: color-mix(in srgb, var(--gn-good) 30%, var(--gn-surface-2)); color: #fff; }
+    .fof-line { margin: 0; padding: 10px 12px; border-radius: 12px; background: var(--gn-surface-2); }
+    .fof-line b { color: var(--gn-accent); }
+
+    .fof-name-row { display: flex; gap: 8px; align-items: center; }
+    .fof-name-row .gn-input { flex: 1; min-width: 0; }
+    .fof-name-row .gn-btn { flex: 0 0 48px; padding: 0; font-size: 1.3rem; }
+    .fof-choice h3 { font-family: var(--gn-display); margin: 0 0 4px; font-size: 1.25rem; }
+    .fof-turn { text-align: center; }
+    .fof-turn .fof-h2 { font-size: clamp(1.5rem, 7.5vw, 2.1rem); margin: 0; }
+    .gn-score .plus { font-weight: 800; color: var(--gn-good); }
+    .gn-score .tag { font-size: .78rem; color: var(--gn-faint); font-weight: 700; }
+
+    details.gn-panel > summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; font-weight: 800; list-style: none; gap: 8px; }
+    details.gn-panel > summary::-webkit-details-marker { display: none; }
+    details.gn-panel > summary::before { content: '▸'; color: var(--gn-accent); }
+    details.gn-panel[open] > summary::before { content: '▾'; }
+    details.gn-panel > summary:focus-visible { outline: 3px solid #fff; outline-offset: 3px; border-radius: 8px; }
+    .fof-rules { margin: 6px 0 0; padding-left: 1.2em; color: var(--gn-muted); }
+    .fof-rules li { margin: 4px 0; }
+    .fof-rules b { color: var(--gn-ink); }
+    @media (prefers-reduced-motion: reduce) { button.fof-st { transition: none; } }
+  </style>
+</head>
+<body class="gn" style="--gn-accent:#a3e635">
+  <main class="gn-app" id="app" hidden>
+    <p class="fof-news" id="news" role="status" aria-live="polite" aria-atomic="true"></p>
+    <div id="screen" tabindex="-1"></div>
+  </main>
+
+  <script src="../../shared/room/room.js"></script>
+  <script src="facts.js"></script>
+  <script>
+  (function () {
+    'use strict';
+
+    /* ================= DATA ================= */
+    const SETS = window.FOF_SETS;
+    const SET_BY_ID = Object.fromEntries(SETS.map(s => [s.id, s]));
+    const PROMPTS = window.FOF_PROMPTS;
+    const NAMES_KEY = 'jgl.gn.fact-or-fib.names';
+    const SEEN_KEY = 'jgl.gn.fact-or-fib.seen';
+    const DRAFT_KEY = 'jgl.gn.fact-or-fib.draft';
+    const MAX_LEN = 100;
+    const rnd = n => Math.floor(Math.random() * n);
+    const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+    const store = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } return null; };
+    const sess = (k, v) => { try { if (v === undefined) return sessionStorage.getItem(k); sessionStorage.setItem(k, v); } catch (e) { return null; } return null; };
+    const cleanName = s => String(s || '').replace(/\s+/g, ' ').trim().slice(0, 16);
+    const cleanLine = s => String(s || '').replace(/\s+/g, ' ').trim().slice(0, MAX_LEN);
+
+    /* ================= HOST: game state ================= */
+    let G = null;
+    let timer = null;
+    const publish = () => SGRoom.publish();
+    const pidOfSeat = seat => (G.solo ? -1 : G.players.findIndex(p => p.seat === seat));
+    const present = () => G.players.map((p, i) => i).filter(i => !G.players[i].away);
+    function news(text) { G.news = { n: ((G.news && G.news.n) || 0) + 1, text }; }
+    const author = () => G.queue[G.qi];
+
+    function clearTimer() { clearTimeout(timer); timer = null; }
+    function armTimer() {
+      clearTimer();
+      if (!G || G.phase !== 'vote') return;
+      const ms = G.endsAt - Date.now();
+      if (ms <= 0) { timeUp(); return; }
+      timer = setTimeout(timeUp, Math.min(ms + 50, 30000));
+    }
+    function timeUp() {
+      if (!G || G.phase !== 'vote') return;
+      if (Date.now() < G.endsAt - 200) { armTimer(); return; }
+      revealTurn(true);
+      publish();
+    }
+
+    function onStart(setup) {
+      clearTimer();
+      const o = setup.options;
+      const opts = { bank: o.bank || 'mixed', sets: Number(o.sets) || 10, rounds: Number(o.rounds) || 1, secs: Number(o.secs) || 45 };
+      G = { solo: SGRoom.mode === 'solo', hostSeat: setup.mySeat, opts, round: 0, phase: 'setup', players: [], news: { n: 0, text: '' } };
+      if (G.solo) {
+        let saved = [];
+        try { saved = JSON.parse(store(NAMES_KEY) || '[]'); } catch (e) { saved = []; }
+        const first = cleanName(setup.seats[setup.mySeat] && setup.seats[setup.mySeat].name);
+        const names = [first, ...saved.filter(n => n && n !== first)].filter(Boolean).slice(0, 10);
+        while (names.length < 2) names.push('');
+        G.draftNames = names;
+        G.deck = makeDeck(opts.bank);
+        G.setNo = 0;
+        publish();
+        return;
+      }
+      G.players = setup.seats.map((s, i) => (s && s.human ? { name: s.name, seat: i, away: !s.connected, score: 0 } : null)).filter(Boolean);
+      startWriting();
+      publish();
+    }
+
+    /* ----- online: write, then one hot seat turn per author ----- */
+    function startWriting() {
+      clearTimer();
+      G.round++;
+      G.phase = 'write';
+      G.entries = {};
+      G.queue = [];
+      G.qi = 0;
+      G.votes = {};
+      G.result = null;
+      news((G.opts.rounds > 1 ? 'Round ' + G.round + '. ' : '') + 'Everyone writes two true facts and one fib about themselves. Keep it secret!');
+    }
+    function readyIds() { return G.players.map((p, i) => i).filter(i => G.entries[i]); }
+    function checkWriteDone() {
+      const here = present();
+      if (here.length && here.every(i => G.entries[i]) && readyIds().length >= 2) beginVoting();
+    }
+    function beginVoting() {
+      G.queue = shuffle(readyIds());
+      G.qi = 0;
+      startTurn();
+    }
+    function startTurn() {
+      G.phase = 'vote';
+      G.votes = {};
+      G.result = null;
+      G.endsAt = Date.now() + G.opts.secs * 1000;
+      armTimer();
+      news('Turn ' + (G.qi + 1) + ' of ' + G.queue.length + '. Which of ' + G.players[author()].name + '\'s is the fib?');
+    }
+    const voters = () => present().filter(i => i !== author());
+    function checkVoteDone() {
+      const vs = voters();
+      if (vs.length && vs.every(i => G.votes[i] != null)) revealTurn(false);
+    }
+    function revealTurn(timedOut) {
+      clearTimer();
+      const au = author();
+      const fib = G.entries[au].fib;
+      const spotted = [], fooled = [], pts = {};
+      Object.keys(G.votes).map(Number).forEach(i => { (G.votes[i] === fib ? spotted : fooled).push(i); });
+      spotted.forEach(i => { G.players[i].score++; pts[i] = 1; });
+      if (fooled.length) { G.players[au].score += fooled.length; pts[au] = fooled.length; }
+      G.result = { author: au, fib, votes: { ...G.votes }, spotted, fooled, pts };
+      G.phase = 'reveal';
+      news((timedOut ? 'Time is up! ' : '') + 'The fib was number ' + (fib + 1) + '.');
+    }
+
+    /* ----- one device: Quick play with the built in bank ----- */
+    function makeDeck(bank) {
+      const pool = SETS.filter(s => bank === 'mixed' || s.region === bank).map(s => s.id);
+      let seen = [];
+      try { seen = JSON.parse(store(SEEN_KEY) || '[]'); } catch (e) { seen = []; }
+      const ss = new Set(seen);
+      return [...shuffle(pool.filter(id => !ss.has(id))), ...shuffle(pool.filter(id => ss.has(id)))];
+    }
+    function nextSet() {
+      if (!G.deck.length) G.deck = makeDeck(G.opts.bank);
+      const id = G.deck.shift();
+      let seen = [];
+      try { seen = JSON.parse(store(SEEN_KEY) || '[]'); } catch (e) { seen = []; }
+      store(SEEN_KEY, JSON.stringify([...seen.filter(x => x !== id), id].slice(-50)));
+      const s = SET_BY_ID[id];
+      const order = shuffle([0, 1, 2]);
+      G.q = { id, st: order.map(k => (k < 2 ? s.facts[k] : s.fib)), fib: order.indexOf(2) };
+      G.setNo++;
+      G.guesses = {};
+      G.turn = 0;
+      G.phase = 'guess';
+      G.result = null;
+      news(G.style === 'turns' ? 'Fact or fib ' + G.setNo + '. ' + G.players[0].name + ' goes first.' : 'Fact or fib ' + G.setNo + '. Which one is the fib?');
+    }
+    function soloReveal() {
+      const right = [], pts = {};
+      Object.keys(G.guesses).map(Number).forEach(i => { if (G.guesses[i] === G.q.fib) { right.push(i); pts[i] = 1; if (G.players[i]) G.players[i].score++; } });
+      if (G.style === 'together') { G.team.of++; if (right.length) G.team.right++; }
+      G.result = { fib: G.q.fib, votes: { ...G.guesses }, right, pts };
+      G.phase = 'reveal';
+      news(G.style === 'together' ? (right.length ? 'You spotted the fib!' : 'Fooled you!') + ' It was number ' + (G.q.fib + 1) + '.' : 'The fib was number ' + (G.q.fib + 1) + '.');
+    }
+
+    function finish() {
+      clearTimer();
+      G.phase = 'done';
+      news('Game over!');
+      publish();
+      SGRoom.markOver();
+    }
+
+    function onAction(seat, a) {
+      if (!G || !a || typeof a.type !== 'string') return;
+      const me = pidOfSeat(seat);
+      const isHost = G.solo || seat === G.hostSeat;
+      const idx = Number.isInteger(a.idx) && a.idx >= 0 && a.idx < 3 ? a.idx : null;
+      switch (a.type) {
+        case 'setup': {
+          if (!G.solo || G.phase !== 'setup') return;
+          if (a.style === 'together') { G.style = 'together'; G.players = []; G.team = { right: 0, of: 0 }; }
+          else if (a.style === 'turns' && Array.isArray(a.names)) {
+            const names = [];
+            a.names.slice(0, 10).forEach(n => { const c = cleanName(n); if (c && !names.some(x => x.toLowerCase() === c.toLowerCase())) names.push(c); });
+            if (names.length < 2) { SGRoom.notify(seat, 'Add at least 2 different names.'); return; }
+            store(NAMES_KEY, JSON.stringify(names));
+            G.style = 'turns';
+            G.players = names.map(n => ({ name: n, seat: null, away: false, score: 0 }));
+          } else return;
+          G.draftNames = null;
+          nextSet();
+          publish();
+          return;
+        }
+        case 'guess': {
+          if (!G.solo || G.phase !== 'guess' || idx == null) return;
+          if (G.style === 'together') { G.guesses[0] = idx; soloReveal(); }
+          else {
+            G.guesses[G.turn] = idx;
+            G.turn++;
+            if (G.turn >= G.players.length) soloReveal();
+            else news('Locked in. Now it is ' + G.players[G.turn].name + '\'s turn.');
+          }
+          publish();
+          return;
+        }
+        case 'submit': {
+          if (G.solo || G.phase !== 'write' || me < 0) return;
+          const facts = Array.isArray(a.facts) ? a.facts.slice(0, 2).map(cleanLine) : [];
+          const fib = cleanLine(a.fib);
+          const all = [...facts, fib];
+          if (facts.length !== 2 || all.some(t => t.length < 3)) { SGRoom.notify(seat, 'Fill in all three lines first.'); return; }
+          if (new Set(all.map(t => t.toLowerCase())).size !== 3) { SGRoom.notify(seat, 'Make each line different.'); return; }
+          const order = shuffle([0, 1, 2]);
+          G.entries[me] = { st: order.map(k => all[k]), fib: order.indexOf(2), raw: { facts, fib } };
+          news(G.players[me].name + ' is ready.');
+          checkWriteDone();
+          publish();
+          return;
+        }
+        case 'edit': {
+          if (G.solo || G.phase !== 'write' || me < 0 || !G.entries[me]) return;
+          delete G.entries[me];
+          publish();
+          return;
+        }
+        case 'startVotes': {
+          if (G.solo || !isHost || G.phase !== 'write') return;
+          if (readyIds().length < 2) { SGRoom.notify(seat, 'At least 2 players need to be ready.'); return; }
+          beginVoting();
+          publish();
+          return;
+        }
+        case 'vote': {
+          if (G.solo || G.phase !== 'vote' || me < 0 || me === author() || idx == null) return;
+          G.votes[me] = idx;
+          checkVoteDone();
+          publish();
+          return;
+        }
+        case 'next': {
+          if (!isHost || G.phase !== 'reveal') return;
+          if (G.solo) { if (G.setNo >= G.opts.sets) finish(); else { nextSet(); publish(); } return; }
+          G.qi++;
+          if (G.qi < G.queue.length) startTurn();
+          else if (G.round < G.opts.rounds) startWriting();
+          else { finish(); return; }
+          publish();
+          return;
+        }
+        case 'end': {
+          if (!isHost || G.phase === 'done' || G.phase === 'setup') return;
+          finish();
+          return;
+        }
+      }
+    }
+
+    function onSeatStatus(seat, connected) {
+      if (!G || G.solo) return;
+      const i = pidOfSeat(seat);
+      if (i < 0) return;
+      G.players[i].away = !connected;
+      if (!connected) {
+        news(G.players[i].name + ' has left. The game carries on without them.');
+        if (G.phase === 'write') checkWriteDone();
+        if (G.phase === 'vote') checkVoteDone();
+      } else news(G.players[i].name + ' is back.');
+    }
+    function onPlayerJoined(seat, name) {
+      if (!G || G.solo) return;
+      const i = pidOfSeat(seat);
+      if (i >= 0) { G.players[i].name = name; G.players[i].away = false; }
+      else G.players.push({ name, seat, away: false, score: 0 });
+      news(name + ' joined.' + (G.phase === 'write' ? ' Time to write!' : ' They can vote now and write next round.'));
+    }
+
+    /* What one seat may see. Before the reveal, the fib's position goes only to its author. */
+    function viewFor(seat) {
+      if (!G) return null;
+      const me = pidOfSeat(seat);
+      const v = {
+        solo: G.solo, phase: G.phase, round: G.round, rounds: G.opts.rounds, style: G.style || null,
+        isHost: G.solo || seat === G.hostSeat, me, news: G.news,
+        players: G.players.map((p, i) => ({ name: p.name, score: p.score, away: !!p.away })),
+      };
+      if (G.phase === 'setup') { v.draftNames = G.draftNames; return v; }
+      if (G.solo) {
+        v.setNo = G.setNo; v.sets = G.opts.sets; v.team = G.team || null;
+        if (G.q) v.q = { st: G.q.st.slice() };
+        if (G.phase === 'guess') v.turn = G.turn;
+        if (G.phase === 'reveal' || G.phase === 'done') {
+          if (G.q) { v.q.fib = G.q.fib; v.q.why = SET_BY_ID[G.q.id].why; }
+          v.result = G.result;
+        }
+        return v;
+      }
+      if (G.phase === 'write') {
+        v.ready = G.players.map((p, i) => !!G.entries[i]);
+        v.myEntry = me >= 0 && G.entries[me] ? { facts: G.entries[me].raw.facts.slice(), fib: G.entries[me].raw.fib } : null;
+      }
+      if (G.phase === 'vote' || G.phase === 'reveal') {
+        const au = author();
+        v.turnNo = G.qi + 1; v.turns = G.queue.length;
+        v.author = au;
+        v.st = G.entries[au].st.slice();
+        v.nextName = G.qi + 1 < G.queue.length ? G.players[G.queue[G.qi + 1]].name : null;
+      }
+      if (G.phase === 'vote') {
+        const au = author();
+        const vs = voters();
+        v.left = Math.max(0, G.endsAt - Date.now());
+        v.total = G.opts.secs * 1000;
+        v.voted = G.players.map((p, i) => G.votes[i] != null);
+        v.votes = vs.filter(i => G.votes[i] != null).length;
+        v.eligible = vs.length;
+        if (me === au) { v.fib = G.entries[au].fib; v.live = { ...G.votes }; }
+        else v.myVote = me >= 0 && G.votes[me] != null ? G.votes[me] : null;
+      }
+      if (G.phase === 'reveal') { v.fib = G.result.fib; v.result = G.result; }
+      return v;
+    }
+
+    /* ================= SCREEN ================= */
+    const app = document.getElementById('app');
+    const screen = document.getElementById('screen');
+    const newsEl = document.getElementById('news');
+    let V = null, recvAt = 0, lastNews = -1, viewKey = '';
+    let ui = { names: null, rulesOpen: false, pick: null, draft: null, field: 0, ideas: null };
+
+    function h(tag, attrs, ...kids) {
+      const n = document.createElement(tag);
+      if (attrs) for (const k in attrs) {
+        const val = attrs[k];
+        if (val == null || val === false) continue;
+        if (k === 'class') n.className = val;
+        else if (k === 'text') n.textContent = val;
+        else if (k.startsWith('on')) n.addEventListener(k.slice(2), val);
+        else n.setAttribute(k, val === true ? '' : val);
+      }
+      for (const kid of kids.flat()) if (kid != null && kid !== false) n.append(kid.nodeType ? kid : document.createTextNode(kid));
+      return n;
+    }
+    const btn = (label, onclick, cls, extra) => h('button', { type: 'button', class: 'gn-btn ' + (cls || ''), onclick, ...(extra || {}) }, label);
+    const act = a => SGRoom.act(a);
+    const pname = i => (V.players[i] ? V.players[i].name : '?');
+    const listNames = ids => (ids.length < 2 ? ids.join('') : ids.slice(0, -1).join(', ') + ' and ' + ids[ids.length - 1]);
+
+    function onView(view) {
+      if (!view) return;
+      V = view;
+      window.__fofView = view;   // this screen's own view, for the automated tests
+      recvAt = performance.now();
+      const key = [V.phase, V.round, V.turnNo || '', V.setNo || '', V.turn != null ? V.turn : '', V.myEntry ? 'r' : ''].join('|');
+      const changed = key !== viewKey;
+      if (changed) ui.pick = null;
+      if (V.phase !== 'write' && ui.draft !== false) { ui.draft = null; try { sessionStorage.removeItem(DRAFT_KEY); } catch (e) { /* ignore */ } }
+      viewKey = key;
+      if (V.news && V.news.n !== lastNews) { lastNews = V.news.n; newsEl.textContent = V.news.text || ''; }
+      // while someone is typing, only refresh the status: never rebuild their text boxes
+      if (!changed && V.phase === 'write' && !V.myEntry && document.getElementById('fof-form')) { patchWriteStatus(); return; }
+      render(changed);
+    }
+
+    function render(screenChanged) {
+      if (!V) return;
+      app.hidden = false;
+      app.dataset.phase = V.phase;
+      const active = document.activeElement;
+      const hadFocus = active && screen.contains(active);
+      const fk = hadFocus && active.dataset ? active.dataset.k : null;
+      screen.textContent = '';
+      screen.append(...build().filter(Boolean));
+      let target = fk && !screenChanged ? screen.querySelector('[data-k="' + CSS.escape(fk) + '"]') : null;
+      if (!target && hadFocus) target = screen.querySelector('.fof-h2');
+      if (target) target.focus({ preventScroll: !screenChanged });
+      tick();
+    }
+
+    function build() {
+      const out = [header()];
+      switch (V.phase) {
+        case 'setup': out.push(...setupScreen()); break;
+        case 'guess': out.push(...guessScreen()); break;
+        case 'write': out.push(...writeScreen()); break;
+        case 'vote': out.push(...voteScreen()); break;
+        case 'reveal': out.push(...(V.solo ? soloRevealScreen() : revealScreen())); break;
+        case 'done': out.push(...doneScreen()); break;
+      }
+      out.push(rulesPanel());
+      return out;
+    }
+
+    function header() {
+      let pill = null;
+      if (V.solo && V.setNo) pill = 'Fact or fib ' + V.setNo + ' of ' + V.sets;
+      else if (!V.solo && V.phase === 'write' && V.rounds > 1) pill = 'Round ' + V.round + ' of ' + V.rounds;
+      else if (!V.solo && V.turnNo && V.phase !== 'done') pill = 'Turn ' + V.turnNo + ' of ' + V.turns;
+      const box = h('div', { class: 'fof-head' }, h('h1', { class: 'gn-title' }, '🤥 Fact or Fib'), pill ? h('span', { class: 'gn-pill is-accent' }, pill) : null);
+      if (V.phase !== 'vote') return box;
+      return h('div', { class: 'gn-stack' }, box,
+        h('div', { class: 'fof-clock', role: 'timer', 'aria-label': 'Time left' }, h('div', { class: 'gn-timer', id: 'timerbar' }, h('i')), h('span', { class: 'gn-clock', id: 'clock' }, '')));
+    }
+    function tick() {
+      const c = document.getElementById('clock');
+      if (!c || !V || V.left == null) return;
+      const left = Math.max(0, V.left - (performance.now() - recvAt));
+      const txt = String(Math.ceil(left / 1000));
+      if (c.textContent !== txt) c.textContent = txt;
+      const bar = document.getElementById('timerbar');
+      bar.style.setProperty('--p', Math.max(0, Math.min(1, left / V.total)).toFixed(3));
+      bar.classList.toggle('is-low', left < 10000);
+    }
+    setInterval(tick, 250);
+
+    /* three statements: as buttons to pick, or as a reveal with names under each */
+    function statements(st, o) {
+      return h('ol', { class: 'fof-list', 'aria-label': 'Three statements' }, st.map((t, i) => {
+        let cls = 'fof-st', tag = null;
+        if (o.fib != null && o.reveal) { cls += i === o.fib ? ' is-fib' : ' is-true'; tag = i === o.fib ? 'Fib' : 'True'; }
+        else if (o.fib != null && o.mine) { if (i === o.fib) { cls += ' is-mine-fib'; tag = 'Your fib'; } }
+        const who = o.votes ? Object.keys(o.votes).map(Number).filter(p => o.votes[p] === i) : [];
+        const body = h('span', { class: 'fof-body' }, tag ? h('span', { class: 'fof-tag' }, tag) : null, h('span', null, t),
+          who.length ? h('ul', { class: 'fof-chips', 'aria-label': o.reveal ? 'Guessed this one' : 'Votes so far' }, who.map(p => h('li', null, pname(p) + (p === V.me ? ' (you)' : '')))) : null);
+        const kids = [h('span', { class: 'fof-num', 'aria-hidden': 'true' }, String(i + 1)), body];
+        if (o.onPick) return h('li', null, h('button', { type: 'button', class: cls, 'data-k': 'st-' + i, 'aria-pressed': String(o.picked === i), 'aria-label': 'Number ' + (i + 1) + ': ' + t, onclick: () => o.onPick(i) }, kids));
+        return h('li', null, h('div', { class: cls }, kids));
+      }));
+    }
+    function whoList(flags, skip) {
+      return h('ul', { class: 'fof-who' }, V.players.map((p, i) => (p.away || i === skip ? null : h('li', { class: flags[i] ? 'on' : '' }, (flags[i] ? '✓ ' : '… ') + p.name + (i === V.me ? ' (you)' : '')))).filter(Boolean));
+    }
+    function scoresPanel(pts) {
+      const order = V.players.map((p, i) => i);
+      if (V.phase === 'done') order.sort((a, b) => V.players[b].score - V.players[a].score);
+      return h('section', { class: 'gn-panel' },
+        h('p', { class: 'gn-label', style: 'margin-bottom:8px' }, V.phase === 'done' ? 'Final scores' : 'Scores'),
+        h('ul', { class: 'gn-scores' }, order.map(i => h('li', { class: 'gn-score' + (i === V.me ? ' is-me' : '') },
+          h('span', { class: 'who' }, pname(i) + (i === V.me ? ' (you)' : ''), V.players[i].away ? h('span', { class: 'tag' }, '  away') : null),
+          pts && pts[i] ? h('span', { class: 'plus' }, '+' + pts[i]) : null,
+          h('span', { class: 'pts' }, String(V.players[i].score))))));
+    }
+
+    /* ----- Quick play setup ----- */
+    function setupScreen() {
+      if (!ui.names) ui.names = (V.draftNames || ['', '']).slice();
+      const together = h('section', { class: 'gn-panel gn-stack fof-choice' },
+        h('h2', { class: 'fof-h2', tabindex: '-1' }, 'Quick play'),
+        h('p', { class: 'fof-p' }, 'Three statements about Singapore and the world. Two are true and one is a fib. Can you spot it?'),
+        h('h3', null, '👨‍👩‍👧 Play together'),
+        h('p', { class: 'fof-p' }, 'Read them out, argue it out, then tap your team\'s answer.'),
+        btn('Play together', () => act({ type: 'setup', style: 'together' }), 'gn-btn-lg', { 'data-k': 'style-together' }));
+      const turns = h('section', { class: 'gn-panel gn-stack fof-choice' },
+        h('h3', null, '📱 Take turns'),
+        h('p', { class: 'fof-p' }, 'Pass the phone. Each player picks the fib in secret, then everyone sees who was right.'));
+      ui.names.forEach((n, i) => {
+        const input = h('input', { class: 'gn-input', type: 'text', maxlength: '16', value: n, placeholder: 'Player ' + (i + 1), 'aria-label': 'Player ' + (i + 1) + ' name', 'data-k': 'name-' + i, autocomplete: 'off' });
+        input.addEventListener('input', () => { ui.names[i] = input.value; });
+        input.addEventListener('keydown', e => { if (e.key === 'Enter') { const nx = screen.querySelector('[data-k="name-' + (i + 1) + '"]'); if (nx) nx.focus(); else start(); } });
+        turns.append(h('div', { class: 'fof-name-row' }, input,
+          btn('×', () => { ui.names.splice(i, 1); render(); }, 'gn-btn-ghost', { 'aria-label': 'Remove player ' + (i + 1), disabled: ui.names.length <= 2, 'data-k': 'rm-' + i })));
+      });
+      const start = () => {
+        const names = ui.names.map(cleanName).filter(Boolean);
+        if (names.length < 2) { SGRoom.toast('Add at least 2 names.'); return; }
+        if (new Set(names.map(x => x.toLowerCase())).size !== names.length) { SGRoom.toast('Each player needs a different name.'); return; }
+        act({ type: 'setup', style: 'turns', names });
+      };
+      turns.append(
+        h('div', { class: 'gn-row' }, btn('Add a player', () => { if (ui.names.length < 10) { ui.names.push(''); render(); const x = screen.querySelector('[data-k="name-' + (ui.names.length - 1) + '"]'); if (x) x.focus(); } }, 'gn-btn-alt', { disabled: ui.names.length >= 10, 'data-k': 'add' })),
+        h('div', { class: 'gn-row' }, btn('Start taking turns', start, 'gn-btn-lg', { 'data-k': 'start' })));
+      const tip = h('p', { class: 'fof-line' }, h('b', null, 'Want to fib about yourselves? '), 'Go back to the lobby and host a room. Everyone writes two truths and a fib in secret on their own phone.');
+      return [together, turns, tip];
+    }
+
+    function guessScreen() {
+      const out = [];
+      const turns = V.style === 'turns';
+      if (turns) out.push(h('section', { class: 'gn-panel fof-turn' },
+        h('p', { class: 'gn-label' }, 'Player ' + (V.turn + 1) + ' of ' + V.players.length),
+        h('h2', { class: 'fof-h2', tabindex: '-1' }, pname(V.turn) + '\'s turn'),
+        h('p', { class: 'fof-p', style: 'margin:4px 0 0' }, 'Pick the fib in secret, then pass the phone on.')));
+      else out.push(h('h2', { class: 'fof-h2', tabindex: '-1' }, 'Which one is the fib?'));
+      out.push(h('section', { class: 'gn-panel gn-stack' },
+        turns ? h('p', { class: 'gn-label' }, 'Which one is the fib?') : h('p', { class: 'fof-p', style: 'margin:0' }, 'Two are true. Talk it over, then tap the fib.'),
+        statements(V.q.st, { onPick: i => { ui.pick = i; render(); }, picked: ui.pick })));
+      out.push(h('div', { class: 'gn-row' }, btn(ui.pick == null ? 'Tap the fib first' : 'Lock in number ' + (ui.pick + 1), () => { if (ui.pick != null) act({ type: 'guess', idx: ui.pick }); }, 'gn-btn-lg', { 'data-k': 'lock', disabled: ui.pick == null })));
+      out.push(h('div', { class: 'gn-row' }, btn('Finish here', () => act({ type: 'end' }), 'gn-btn-ghost gn-btn-sm', { 'data-k': 'end' })));
+      return out;
+    }
+
+    function soloRevealScreen() {
+      const r = V.result;
+      const turns = V.style === 'turns';
+      const ok = r.right.length > 0;
+      const title = turns ? 'The fib was number ' + (r.fib + 1) : ok ? 'You spotted the fib!' : 'Fooled you!';
+      const out = [h('section', { class: 'gn-panel is-accent gn-stack' },
+        h('h2', { class: 'fof-h2', tabindex: '-1' }, (turns ? '🤥 ' : ok ? '🎉 ' : '🤥 ') + title),
+        statements(V.q.st, { fib: r.fib, reveal: true, votes: turns ? r.votes : null }),
+        h('p', { class: 'fof-line' }, h('b', null, 'Why: '), V.q.why),
+        turns ? h('p', { class: 'fof-line' }, r.right.length ? listNames(r.right.map(pname)) + ' spotted it.' : 'Nobody spotted it!')
+          : h('p', { class: 'fof-line' }, h('b', null, 'Team score: '), V.team.right + ' out of ' + V.team.of))];
+      out.push(h('div', { class: 'gn-row' }, btn(V.setNo >= V.sets ? 'See how you did' : 'Next one', () => act({ type: 'next' }), 'gn-btn-lg', { 'data-k': 'next' })));
+      if (V.setNo < V.sets) out.push(h('div', { class: 'gn-row' }, btn('Finish here', () => act({ type: 'end' }), 'gn-btn-ghost gn-btn-sm', { 'data-k': 'end' })));
+      if (turns) out.push(scoresPanel(r.pts));
+      return out;
+    }
+
+    /* ----- online: write ----- */
+    function loadDraft() {
+      if (ui.draft) return ui.draft;
+      let d = null;
+      try { d = JSON.parse(sess(DRAFT_KEY) || 'null'); } catch (e) { d = null; }
+      ui.draft = d && Array.isArray(d.t) && d.t.length === 3 ? d : { t: ['', '', ''] };
+      return ui.draft;
+    }
+    const saveDraft = () => sess(DRAFT_KEY, JSON.stringify(ui.draft));
+    function writeStatus() {
+      const n = V.ready.filter((r, i) => r && !V.players[i].away).length;
+      const box = h('div', { class: 'gn-stack', id: 'fof-status' },
+        h('p', { class: 'gn-status' }, n + ' of ' + V.players.filter(p => !p.away).length + ' ready'),
+        whoList(V.ready));
+      if (V.isHost) box.append(h('div', { class: 'gn-row' }, btn(n >= 2 ? 'Start voting with ' + n + ' players' : 'Voting starts when everyone is ready', () => act({ type: 'startVotes' }), 'gn-btn-alt', { 'data-k': 'start-votes', disabled: n < 2 })),
+        h('p', { class: 'fof-p gn-center', style: 'margin:0;font-size:.88rem' }, 'Voting starts by itself once everyone is ready.'));
+      return box;
+    }
+    function patchWriteStatus() {
+      const old = document.getElementById('fof-status');
+      if (old) old.replaceWith(writeStatus());
+    }
+    function writeScreen() {
+      if (V.myEntry) {
+        const me = V.myEntry;
+        ui.draft = { t: [me.facts[0], me.facts[1], me.fib] };
+        saveDraft();
+        return [h('section', { class: 'gn-panel gn-stack' },
+          h('h2', { class: 'fof-h2', tabindex: '-1' }, 'You are ready!'),
+          h('p', { class: 'fof-p', style: 'margin:0' }, 'Only you can see this. Everyone else will see your three lines in a shuffled order.'),
+          h('ol', { class: 'fof-list' },
+            h('li', null, h('div', { class: 'fof-st' }, h('span', { class: 'fof-num', 'aria-hidden': 'true' }, '✓'), h('span', { class: 'fof-body' }, h('span', null, me.facts[0])))),
+            h('li', null, h('div', { class: 'fof-st' }, h('span', { class: 'fof-num', 'aria-hidden': 'true' }, '✓'), h('span', { class: 'fof-body' }, h('span', null, me.facts[1])))),
+            h('li', null, h('div', { class: 'fof-st is-mine-fib' }, h('span', { class: 'fof-num', 'aria-hidden': 'true' }, '🤫'), h('span', { class: 'fof-body' }, h('span', { class: 'fof-tag' }, 'Your fib'), h('span', null, me.fib))))),
+          h('div', { class: 'gn-row' }, btn('Change my answers', () => act({ type: 'edit' }), 'gn-btn-ghost', { 'data-k': 'edit' }))),
+          writeStatus()];
+      }
+      const d = loadDraft();
+      if (!ui.ideas) ui.ideas = shuffle(PROMPTS).slice(0, 6);
+      const labels = ['True fact 1', 'True fact 2', 'Your fib 🤫'];
+      const keys = ['fact-0', 'fact-1', 'fib'];
+      const fields = labels.map((lab, i) => {
+        const id = 'fof-in-' + i;
+        const input = h('input', { class: 'gn-input', id, type: 'text', maxlength: String(MAX_LEN), value: d.t[i], autocomplete: 'off', 'data-k': keys[i], placeholder: i < 2 ? 'Something true about you' : 'Something that sounds true, but is not' });
+        input.addEventListener('input', () => { d.t[i] = input.value; saveDraft(); });
+        input.addEventListener('focus', () => { ui.field = i; });
+        input.addEventListener('keydown', e => { if (e.key === 'Enter') { const nx = document.getElementById('fof-in-' + (i + 1)); if (nx) nx.focus(); else submit(); } });
+        return h('div', { class: 'fof-field' + (i === 2 ? ' is-fib' : '') }, h('label', { for: id }, lab), input);
+      });
+      const useIdea = text => {
+        let i = d.t[ui.field] && d.t[ui.field].trim() ? d.t.findIndex(t => !t.trim()) : ui.field;
+        if (i < 0) i = ui.field;
+        d.t[i] = text;
+        saveDraft();
+        const inp = document.getElementById('fof-in-' + i);
+        inp.value = text;
+        inp.focus();
+        inp.setSelectionRange(text.length, text.length);
+      };
+      const submit = () => {
+        const t = d.t.map(cleanLine);
+        if (t.some(x => x.length < 3)) { SGRoom.toast('Fill in all three lines first.'); return; }
+        if (new Set(t.map(x => x.toLowerCase())).size !== 3) { SGRoom.toast('Make each line different.'); return; }
+        act({ type: 'submit', facts: [t[0], t[1]], fib: t[2] });
+      };
+      return [h('section', { class: 'gn-panel gn-stack', id: 'fof-form' },
+        h('h2', { class: 'fof-h2', tabindex: '-1' }, 'Two truths and a fib'),
+        h('p', { class: 'fof-p', style: 'margin:0' }, 'Write three things about yourself. Make the fib sound believable and the truths sound surprising! Nobody else can see this.'),
+        ...fields,
+        h('p', { class: 'gn-label' }, 'Need an idea? Tap one to start a line'),
+        h('div', { class: 'fof-ideas' }, ui.ideas.map((p, i) => btn(p.trim() + '…', () => useIdea(p), 'gn-btn-ghost', { 'data-k': 'idea-' + i })),
+          btn('More ideas', () => { ui.ideas = shuffle(PROMPTS).slice(0, 6); render(); }, 'gn-btn-ghost', { 'data-k': 'more-ideas' })),
+        h('div', { class: 'gn-row' }, btn('Lock in my three', submit, 'gn-btn-lg', { 'data-k': 'submit' }))),
+        writeStatus()];
+    }
+
+    /* ----- online: vote ----- */
+    function voteScreen() {
+      const au = V.author;
+      const name = pname(au);
+      if (V.me === au) {
+        return [h('section', { class: 'gn-panel is-accent gn-stack' },
+          h('h2', { class: 'fof-h2', tabindex: '-1' }, 'You are in the hot seat!'),
+          h('p', { class: 'fof-p', style: 'margin:0' }, 'Keep a straight face. Watch the votes come in. Only you can see where they land.'),
+          statements(V.st, { fib: V.fib, mine: true, votes: V.live })),
+          h('p', { class: 'gn-status' }, V.votes + ' of ' + V.eligible + ' voted'),
+          whoList(V.voted, au), hostButtons()];
+      }
+      return [h('section', { class: 'gn-panel gn-stack' },
+        h('h2', { class: 'fof-h2', tabindex: '-1' }, 'Which one is ' + name + '\'s fib?'),
+        h('p', { class: 'fof-p', style: 'margin:0' }, V.me >= 0 ? 'Ask ' + name + ' a question or two, then tap the fib. You can change your mind until everyone has voted.' : 'Watch and listen.'),
+        statements(V.st, { onPick: i => act({ type: 'vote', idx: i }), picked: V.myVote })),
+        h('p', { class: 'gn-status' }, V.votes + ' of ' + V.eligible + ' voted'),
+        whoList(V.voted, au), hostButtons()];
+    }
+    function hostButtons() {
+      if (!V.isHost) return null;
+      return h('div', { class: 'gn-row' }, btn('Finish here', () => { if (confirm('End the game now and see the final scores?')) act({ type: 'end' }); }, 'gn-btn-ghost gn-btn-sm', { 'data-k': 'end' }));
+    }
+
+    function revealScreen() {
+      const r = V.result;
+      const name = pname(r.author);
+      const sp = r.spotted.map(pname), fo = r.fooled.map(pname);
+      const out = [h('section', { class: 'gn-panel is-accent gn-stack' },
+        h('h2', { class: 'fof-h2', tabindex: '-1' }, name + '\'s fib was number ' + (r.fib + 1) + '!'),
+        statements(V.st, { fib: r.fib, reveal: true, votes: r.votes }),
+        h('p', { class: 'fof-line' }, h('b', null, 'Spotted it: '), sp.length ? listNames(sp) + (sp.length === 1 ? ' (+1)' : ' (+1 each)') : 'nobody!'),
+        h('p', { class: 'fof-line' }, h('b', null, 'Fooled: '), fo.length ? listNames(fo) + '. ' + name + ' scores +' + fo.length + '.' : 'nobody this time.'))];
+      let label = 'See the final scores';
+      if (V.nextName) label = 'Next: ' + V.nextName;
+      else if (V.round < V.rounds) label = 'Start round ' + (V.round + 1);
+      out.push(V.isHost ? h('div', { class: 'gn-row' }, btn(label, () => act({ type: 'next' }), 'gn-btn-lg', { 'data-k': 'next' }))
+        : h('p', { class: 'gn-status' }, 'Waiting for the host…'));
+      out.push(scoresPanel(r.pts));
+      return out;
+    }
+
+    function doneScreen() {
+      const out = [];
+      if (V.solo && V.style === 'together') {
+        out.push(h('section', { class: 'gn-panel is-accent gn-stack gn-center' },
+          h('div', { class: 'gn-emoji', 'aria-hidden': 'true' }, '🏆'),
+          h('h2', { class: 'fof-h2', tabindex: '-1' }, 'You spotted ' + V.team.right + ' out of ' + V.team.of + ' fibs!'),
+          h('p', { class: 'fof-p', style: 'margin:0' }, 'Choose Play again at the top for a new batch.')));
+        return out;
+      }
+      const best = Math.max(0, ...V.players.map(p => p.score));
+      const w = V.players.filter(p => p.score === best).map(p => p.name);
+      out.push(h('section', { class: 'gn-panel is-accent gn-stack gn-center' },
+        h('div', { class: 'gn-emoji', 'aria-hidden': 'true' }, '🏆'),
+        h('h2', { class: 'fof-h2', tabindex: '-1' }, w.length === 1 ? w[0] + ' wins!' : 'A draw: ' + listNames(w) + '!'),
+        h('p', { class: 'fof-p', style: 'margin:0' }, V.isHost ? 'Choose Play again at the top for another game.' : 'Thanks for playing! The host can start another game.')));
+      out.push(scoresPanel());
+      return out;
+    }
+
+    function rulesPanel() {
+      const d = h('details', { class: 'gn-panel', open: ui.rulesOpen },
+        h('summary', { 'data-k': 'rules' }, 'How to play'),
+        h('ol', { class: 'fof-rules' },
+          h('li', null, h('b', null, 'Online:'), ' everyone writes two true things and one fib about themselves, in secret on their own phone.'),
+          h('li', null, 'Then each player takes the hot seat. Their three lines appear in a shuffled order and everyone else votes for the fib. You may ask them questions first!'),
+          h('li', null, h('b', null, 'Points:'), ' 1 point for each player who spots the fib, and 1 point to the writer for every player they fool.'),
+          h('li', null, h('b', null, 'Quick play'), ' on one phone uses facts about Singapore and the world. Play together as a team, or take turns and keep score.')));
+      d.addEventListener('toggle', () => { ui.rulesOpen = d.open; });
+      return d;
+    }
+
+    /* ================= ROOM ================= */
+    SGRoom.init({
+      gameId: 'fact-or-fib',
+      title: 'Fact or Fib',
+      tagline: 'Two truths and one fib. Who can you fool?',
+      accent: '#a3e635',
+      backLabel: 'Game Night',
+      options: [
+        { id: 'bank', label: 'Quick play facts', value: 'mixed', choices: [['mixed', 'Singapore and the world'], ['sg', 'Singapore'], ['world', 'The world']], hint: 'For one phone Quick play.' },
+        { id: 'sets', label: 'Quick play length', value: '10', choices: [['5', '5 sets'], ['10', '10 sets'], ['15', '15 sets']] },
+        { id: 'rounds', label: 'Online rounds', value: '1', choices: [['1', '1 round: one turn each'], ['2', '2 rounds'], ['3', '3 rounds']], hint: 'Online: write new lines each round.' },
+        { id: 'secs', label: 'Online vote timer', value: '45', choices: [['30', '30 seconds'], ['45', '45 seconds'], ['60', '60 seconds']] },
+      ],
+      seatCount: () => 10,
+      seatLabel: i => 'Player ' + (i + 1),
+      bots: false,
+      minPlayers: 2,
+      lateJoin: true,
+      soloLabel: 'Quick play on one phone',
+      soloHint: 'Spot the fib in facts about Singapore and the world. Works with no signal.',
+      roomHint: 'For the full game with your own fibs, host on one device, then everyone opens Fact or Fib on their own phone and joins with the code.',
+      onStart,
+      onAction,
+      onSeatStatus,
+      onPlayerJoined,
+      viewFor,
+      onView,
+      onStop: () => { clearTimer(); },
+      snapshot: () => G,
+      onRestore: snap => {
+        clearTimer();
+        G = snap;
+        G.solo = SGRoom.mode === 'solo';
+        if (G.phase === 'vote') armTimer();
+        publish();
+      },
+    });
+  })();
+  </script>
+</body>
+</html>

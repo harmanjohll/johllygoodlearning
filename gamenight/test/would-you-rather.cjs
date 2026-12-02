@@ -120,7 +120,7 @@ async function soloTurns(browser) {
   check(v.result.a === 2 && v.result.b === 1 && v.result.winner === 'a', 'turns: reveal counts 2 to 1');
   check(JSON.stringify(v.result.right) === '[0,2]' && v.players[0].score === 1 && v.players[1].score === 0 && v.players[2].score === 1, 'turns: right predictions score a point');
   const txt = await screenText(S);
-  check(/Dad/.test(txt) && /Gran guessed right|Dad, Gran guessed right/.test(txt), 'turns: reveal names who guessed right');
+  check(/Dad/.test(txt) && /Dad and Gran guessed right/.test(txt), 'turns: reveal names who guessed right');
   await shot(S, 'wyr-solo-reveal', true);
   await k(S, 'end');
   await waitView(S, () => window.__wyrView.phase === 'done');
@@ -154,7 +154,8 @@ async function netTest(browser) {
   const cvote = await view(C);
   const ctext = await screenText(C);
   check(!cvote.result && !/Picked by/.test(ctext) && cvote.myVote === null, 'net: a vote in progress shows only who is done');
-  check((await view(B)).myVote === 'b' && /Your pick/.test(await screenText(B)), 'net: the voter sees their own pick');
+  await B.waitForFunction(() => window.__wyrView.myVote === 'b');
+  check(/Your pick/.test(await screenText(B)), 'net: the voter sees their own pick');
   await k(B, 'pick-a');   // change of mind
   await shot(B, 'wyr-net-vote');
   await k(A, 'pick-a');

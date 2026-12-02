@@ -431,7 +431,7 @@
       const hadFocus = active && screen.contains(active);
       const fk = hadFocus && active.dataset ? active.dataset.k : null;
       screen.textContent = '';
-      screen.append(...build());
+      screen.append(...build().filter(Boolean));
       let target = fk && !screenChanged ? screen.querySelector('[data-k="' + CSS.escape(fk) + '"]') : null;
       if (!target && hadFocus) target = screen.querySelector('.wyr-h2');
       if (target) target.focus({ preventScroll: !screenChanged });
@@ -503,7 +503,7 @@
       if (!V.isHost) return null;
       return h('div', { class: 'gn-row' },
         btn('Skip this one', () => act({ type: 'skip' }), 'gn-btn-ghost gn-btn-sm', { 'data-k': 'skip' }),
-        btn('End game', () => { if (V.solo || confirm('End the game now and see the summary?')) act({ type: 'end' }); }, 'gn-btn-ghost gn-btn-sm', { 'data-k': 'end' }));
+        btn('Finish here', () => { if (V.solo || confirm('End the game now and see the summary?')) act({ type: 'end' }); }, 'gn-btn-ghost gn-btn-sm', { 'data-k': 'end' }));
     }
 
     /* ----- one device: choose how to play ----- */
@@ -585,14 +585,14 @@
       const out = [
         h('h2', { class: 'wyr-h2 wyr-sr', tabindex: '-1' }, 'Round ' + V.round + ': talk it over'),
         pair({ onPick: s => act({ type: 'tally', side: s }), counts: tl, key: 'hand', label: 'Add a hand for: ' }),
-        h('p', { class: 'gn-status' }, tot ? '' : 'Tap a side once for each person who picks it.'),
+        tot ? null : h('p', { class: 'gn-status' }, 'Tap a side once for each person who picks it.'),
       ];
       if (tot) out.push(splitBar(tl.a, tl.b));
       out.push(h('div', { class: 'gn-row' }, btn(V.round >= V.rounds ? 'Finish' : 'Next question', () => act({ type: 'next' }), 'gn-btn-lg', { 'data-k': 'next' })));
       out.push(h('div', { class: 'gn-row' },
         btn('Undo last tap', () => act({ type: 'tally', undo: true }), 'gn-btn-ghost gn-btn-sm', { 'data-k': 'undo', disabled: !tl.taps }),
         btn('Skip this one', () => act({ type: 'skip' }), 'gn-btn-ghost gn-btn-sm', { 'data-k': 'skip' }),
-        btn('End game', () => act({ type: 'end' }), 'gn-btn-ghost gn-btn-sm', { 'data-k': 'end' })));
+        btn('Finish here', () => act({ type: 'end' }), 'gn-btn-ghost gn-btn-sm', { 'data-k': 'end' })));
       return out;
     }
 
@@ -626,11 +626,11 @@
       if (V.predict && V.players.length) {
         const right = r.right.map(pname);
         out.push(h('p', { class: 'wyr-line', role: 'status' }, h('b', null, 'Predict the room: '),
-          r.winner === 'tie' ? 'a tie, so no points this time.' : right.length ? right.join(', ') + ' guessed right and ' + (right.length === 1 ? 'scores' : 'score') + ' a point.' : 'nobody guessed right!'));
+          r.winner === 'tie' ? 'a tie, so no points this time.' : right.length ? (right.length < 2 ? right[0] : right.slice(0, -1).join(', ') + ' and ' + right[right.length - 1]) + ' guessed right and ' + (right.length === 1 ? 'scores' : 'score') + ' a point.' : 'nobody guessed right!'));
       }
       if (V.isHost) {
         out.push(h('div', { class: 'gn-row' }, btn(V.round >= V.rounds ? 'See the summary' : 'Next question', () => act({ type: 'next' }), 'gn-btn-lg', { 'data-k': 'next' })));
-        if (V.round < V.rounds) out.push(h('div', { class: 'gn-row' }, btn('End game here', () => act({ type: 'end' }), 'gn-btn-ghost gn-btn-sm', { 'data-k': 'end' })));
+        if (V.round < V.rounds) out.push(h('div', { class: 'gn-row' }, btn('Finish here', () => act({ type: 'end' }), 'gn-btn-ghost gn-btn-sm', { 'data-k': 'end' })));
       } else out.push(h('p', { class: 'gn-status' }, 'Waiting for the host to show the next question…'));
       if (V.predict && V.players.length) out.push(scoresPanel(r.pts));
       return out;
