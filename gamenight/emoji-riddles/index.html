@@ -372,8 +372,7 @@
           <button class="gn-btn gn-btn-alt" type="button" data-act="reveal" ${done ? 'disabled' : ''}>👀 Reveal</button>
           <button class="gn-btn${done ? ' gn-btn-good' : ' gn-btn-ghost'}" type="button" data-act="next">${V.i + 1 >= V.count ? 'Finish' : 'Next ➜'}</button>
         </div>
-        ${scoresHTML()}
-        <button class="gn-btn gn-btn-ghost" type="button" data-act="finish">End game</button>`;
+        ${scoresHTML()}`;
     }
 
     function onlineHTML() {

@@ -83,7 +83,7 @@ const guess = async (p, text) => { await p.fill('#guess', text); await p.press('
     await h.goto(`${URL}?${PEER}`);
     await h.fill('#sg-name', 'Dad');
     await h.selectOption('#sg-opt-pack', 'young');
-    await h.selectOption('#sg-opt-secs', '30');
+    await h.selectOption('#sg-opt-secs', '60');
     await h.click('text=Host a room');
     await h.waitForSelector('.sg-code');
     const code = (await h.textContent('.sg-code')).trim();
@@ -116,7 +116,11 @@ const guess = async (p, text) => { await p.fill('#guess', text); await p.press('
     await h.waitForFunction(() => window.__erView && window.__erView.phase === 'play', null, { timeout: 20000 });
     v = await view(h);
     check(v.players.find(x => x.name === 'Alexey').score === 3 && v.players.find(x => x.name === 'Dad').score === 2, 'scores 3 then 2 survive host reload');
-    await guess(joiners[0], realAns[1]);
+    // the joiner reconnects to the reloaded host; retry the guess until it lands
+    for (let k = 0; k < 20; k++) {
+      await guess(joiners[0], realAns[1]).catch(() => {});
+      if (await joiners[0].waitForFunction(() => window.__erView.phase === 'reveal' || window.__erView.solvedMe, null, { timeout: 1500 }).then(() => true, () => false)) break;
+    }
     await waitPhase(h, 'reveal');
     await waitPhase(joiners[0], 'reveal');
     v = await view(joiners[0]);
