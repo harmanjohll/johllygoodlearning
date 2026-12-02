@@ -1,0 +1,972 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Spot the Spy | Game Night</title>
+  <meta name="description" content="A social deduction party game with a geography twist. Everyone knows the place except the spy.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../shared/room/room.css">
+  <link rel="stylesheet" href="../shared/gn.css">
+  <style>
+    .sts-sr { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+    #screen { display: flex; flex-direction: column; gap: 12px; }
+    #screen:focus { outline: none; }
+    .sts-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .sts-head .gn-title { font-size: clamp(1.3rem, 5.5vw, 1.8rem); }
+    .sts-h2 { font-family: var(--gn-display); font-weight: 700; font-size: clamp(1.25rem, 5.5vw, 1.6rem); line-height: 1.15; margin: 0 0 6px; }
+    .sts-h2:focus { outline: none; }
+    .sts-h2:focus-visible { outline: 3px solid #fff; outline-offset: 3px; border-radius: 6px; }
+    .sts-p { margin: 0 0 8px; color: var(--gn-muted); }
+    .sts-news { margin: 0; padding: 8px 12px; border-radius: 12px; background: var(--gn-surface); border: 1px solid var(--gn-line); color: var(--gn-ink); text-align: center; font-weight: 700; }
+    .sts-news:empty { display: none; }
+
+    /* clock */
+    .sts-clock { display: flex; align-items: center; gap: 12px; }
+    .sts-clock .gn-timer { flex: 1; }
+    .sts-clock .gn-clock { min-width: 4.2ch; text-align: right; }
+    .sts-clock.is-paused .gn-clock { color: var(--gn-warn); }
+    .sts-clock small { color: var(--gn-faint); font-weight: 800; font-size: .75rem; text-transform: uppercase; letter-spacing: .06em; }
+
+    /* the secret card */
+    .sts-card { text-align: center; }
+    .sts-card-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; text-align: left; margin-bottom: 4px; }
+    .sts-card .gn-btn.sts-hide { min-height: 44px; padding: 6px 14px; font-size: .92rem; }
+    .sts-place { font-family: var(--gn-display); font-weight: 700; font-size: clamp(1.7rem, 8.5vw, 3rem); line-height: 1.08; margin: 4px 0 6px; overflow-wrap: anywhere; }
+    .sts-place-emoji { font-size: clamp(2.6rem, 13vw, 3.6rem); line-height: 1; margin: 2px 0; }
+    .is-picture .sts-place-emoji { font-size: clamp(5rem, 30vw, 8rem); }
+    .is-picture .sts-place { font-size: clamp(1.5rem, 7vw, 2.4rem); }
+    .sts-role { font-size: 1.2rem; margin: 6px 0 2px; }
+    .sts-role b { color: var(--gn-accent); }
+    .sts-note { color: var(--gn-muted); font-size: .95rem; margin: 8px 0 0; }
+    .sts-spy-title { font-family: var(--gn-display); font-weight: 700; font-size: clamp(1.9rem, 10vw, 3rem); margin: 4px 0; }
+    .sts-covered { padding: 26px 8px; color: var(--gn-muted); font-weight: 700; }
+    .sts-covered span { display: block; font-size: 2.6rem; margin-bottom: 4px; }
+    .sts-card .sts-places { margin-top: 10px; text-align: left; }
+
+    /* lists of choices */
+    .sts-choices { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; }
+    .sts-choices .gn-btn { min-height: 48px; padding: 8px 10px; overflow-wrap: anywhere; }
+    .sts-confirm { margin-top: 10px; padding: 12px; border-radius: 14px; background: var(--gn-surface-2); }
+    .sts-confirm p { margin: 0 0 8px; font-weight: 700; }
+
+    .sts-places { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px; }
+    .sts-places li > span, .sts-places li > button {
+      width: 100%; display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 6px 10px; border-radius: 12px;
+      background: var(--gn-surface-2); color: var(--gn-ink); text-align: left; font: 600 .92rem var(--gn-body); border: 2px solid transparent; line-height: 1.2;
+    }
+    .sts-places li > button { cursor: pointer; border-color: var(--gn-line); }
+    .sts-places li > button:hover { border-color: var(--gn-accent); }
+    .sts-places li > button:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+    .sts-places li > button[aria-pressed="true"] { border-color: var(--gn-accent); background: color-mix(in srgb, var(--gn-accent) 25%, var(--gn-surface-2)); }
+    .sts-pe { font-size: 1.4rem; line-height: 1; flex: 0 0 auto; }
+    .is-picture .sts-places { grid-template-columns: repeat(auto-fill, minmax(98px, 1fr)); }
+    .is-picture .sts-places li > span, .is-picture .sts-places li > button { flex-direction: column; justify-content: center; text-align: center; padding: 8px 6px; font-size: .82rem; }
+    .is-picture .sts-pe { font-size: 2.6rem; }
+
+    details.gn-panel > summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; font-weight: 800; list-style: none; gap: 8px; }
+    details.gn-panel > summary::-webkit-details-marker { display: none; }
+    details.gn-panel > summary::before { content: '▸'; color: var(--gn-accent); transition: transform .15s; }
+    details.gn-panel[open] > summary::before { transform: rotate(90deg); }
+    details.gn-panel > summary:focus-visible { outline: 3px solid #fff; outline-offset: 3px; border-radius: 8px; }
+    .sts-rules { margin: 6px 0 0; padding-left: 1.2em; color: var(--gn-muted); }
+    .sts-rules li { margin: 4px 0; }
+    .sts-rules b { color: var(--gn-ink); }
+
+    /* scores and tallies */
+    .gn-score .tag { font-size: .78rem; color: var(--gn-faint); font-weight: 700; }
+    .gn-score .plus { font-weight: 800; color: var(--gn-good); }
+    .sts-tally { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+    .sts-tally li { display: flex; align-items: center; gap: 8px; padding: 6px 8px 6px 12px; border-radius: 12px; background: var(--gn-surface-2); }
+    .sts-tally .who { flex: 1; min-width: 0; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .sts-tally .gn-btn { min-height: 44px; min-width: 48px; padding: 4px 10px; font-size: 1.3rem; }
+    .sts-count { min-width: 2ch; text-align: center; font-family: var(--gn-display); font-weight: 700; font-size: 1.4rem; font-variant-numeric: tabular-nums; }
+
+    .sts-votebar { display: flex; gap: 6px; justify-content: center; margin: 8px 0; }
+    .sts-votebar i { width: 18px; height: 18px; border-radius: 50%; background: var(--gn-surface-2); border: 2px solid var(--gn-line); }
+    .sts-votebar i.on { background: var(--gn-accent); border-color: var(--gn-accent); }
+
+    /* names (pass the phone) */
+    .sts-name-row { display: flex; gap: 8px; align-items: center; }
+    .sts-name-row .gn-input { flex: 1; min-width: 0; }
+    .sts-name-row .gn-btn { flex: 0 0 48px; padding: 0; font-size: 1.3rem; }
+
+    .sts-pass { text-align: center; padding: 22px 14px; }
+    .sts-pass .gn-emoji { margin-bottom: 6px; }
+    .sts-pass .sts-h2 { font-size: clamp(1.8rem, 9vw, 2.6rem); }
+
+    .sts-result { text-align: center; }
+    .sts-result .gn-emoji { font-size: clamp(3rem, 16vw, 5rem); }
+    .sts-roles { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-direction: column; gap: 4px; text-align: left; }
+    .sts-roles li { display: flex; gap: 8px; padding: 6px 10px; border-radius: 10px; background: var(--gn-surface-2); }
+    .sts-roles li b { flex: 0 0 auto; }
+    .sts-roles li span { color: var(--gn-muted); min-width: 0; overflow-wrap: anywhere; }
+    .sts-roles li.is-spy { background: color-mix(in srgb, var(--gn-bad) 30%, var(--gn-surface-2)); }
+    .sts-roles li.is-spy span { color: var(--gn-ink); font-weight: 800; }
+    .sts-did { margin: 10px 0 0; padding: 10px 12px; border-radius: 12px; background: var(--gn-surface-2); text-align: left; }
+    .sts-did b { color: var(--gn-accent); }
+  </style>
+</head>
+<body class="gn" style="--gn-accent:#2dd4bf">
+  <main class="gn-app" id="app" hidden>
+    <p class="sts-news" id="news" role="status" aria-live="polite" aria-atomic="true"></p>
+    <div id="screen" tabindex="-1"></div>
+  </main>
+
+  <script src="../../shared/room/room.js"></script>
+  <script src="places.js"></script>
+  <script>
+  (function () {
+    'use strict';
+
+    /* ================= DATA ================= */
+    const PLACES = window.STS_PLACES;
+    const BY_ID = Object.fromEntries(PLACES.map(p => [p.id, p]));
+    const LIST_SIZE = 20;
+    const SPY_POINTS = 2;
+    const NAMES_KEY = 'jgl.gn.spot-the-spy.names';
+    const rnd = n => Math.floor(Math.random() * n);
+    const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+    const placeInfo = id => { const p = BY_ID[id]; return { id: p.id, name: p.name, emoji: p.emoji, note: p.note }; };
+    const store = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } };
+    const cleanName = s => String(s || '').replace(/\s+/g, ' ').trim().slice(0, 16);
+
+    /* ================= HOST: game state ================= */
+    let G = null;
+    let timer = null;
+
+    const nameOf = i => (G.players[i] ? G.players[i].name : '');
+    const inRound = () => G.players.map((p, i) => i).filter(i => G.players[i].inRound);
+    const present = () => inRound().filter(i => !G.players[i].away);
+    const pidOfSeat = seat => (G.solo ? -1 : G.players.findIndex(p => p.seat === seat));
+    const validPid = (i, list) => Number.isInteger(i) && list.includes(i);
+    function news(text) { G.news = { n: ((G.news && G.news.n) || 0) + 1, text }; }
+    const publish = () => SGRoom.publish();
+
+    function clearTimer() { clearTimeout(timer); timer = null; }
+    function armTimer() {
+      clearTimer();
+      if (!G || G.phase !== 'talk') return;
+      const ms = G.endsAt - Date.now();
+      if (ms <= 0) { timeUp(); return; }
+      timer = setTimeout(timeUp, Math.min(ms, 60000));   // re-checks at least once a minute, so a sleeping tab catches up
+    }
+    function timeUp(force) {
+      if (!G || G.phase !== 'talk') return;
+      if (!force && Date.now() < G.endsAt - 500) { armTimer(); return; }
+      clearTimer();
+      G.phase = 'final';
+      G.pausedLeft = 0;
+      G.finalVotes = {};
+      news('Time is up! Everyone votes for the player they think is the spy.');
+      if (!G.solo) checkFinal();
+      publish();
+    }
+
+    function onStart(setup) {
+      clearTimer();
+      const o = setup.options;
+      const opts = { places: o.places || 'mixed', minutes: Number(o.minutes) || 7, rounds: Number(o.rounds) || 5, picture: o.picture === 'on' };
+      let list;
+      if (opts.places === 'mixed') {
+        const half = LIST_SIZE / 2;
+        list = [...shuffle(PLACES.filter(p => p.region === 'world')).slice(0, half), ...shuffle(PLACES.filter(p => p.region === 'singapore')).slice(0, half)];
+      } else list = shuffle(PLACES.filter(p => p.region === opts.places)).slice(0, LIST_SIZE);
+      list = list.sort((a, b) => a.name.localeCompare(b.name)).map(p => p.id);
+      G = {
+        solo: SGRoom.mode === 'solo', hostSeat: setup.mySeat, opts, list, used: [], round: 0, lastSpy: null,
+        players: [], phase: 'names', news: { n: 0, text: '' },
+      };
+      if (G.solo) {
+        let saved = [];
+        try { saved = JSON.parse(store(NAMES_KEY) || '[]'); } catch (e) { saved = []; }
+        const first = cleanName(setup.seats[setup.mySeat] && setup.seats[setup.mySeat].name);
+        const names = [first, ...saved.filter(n => n && n !== first)].filter(Boolean).slice(0, 10);
+        while (names.length < 3) names.push('');
+        G.draftNames = names;
+        news('');
+        publish();
+        return;
+      }
+      G.players = setup.seats.map((s, i) => (s.human ? { name: s.name, seat: i, away: !s.connected, score: 0, inRound: false } : null)).filter(Boolean);
+      nextRound();
+    }
+
+    function nextRound() {
+      G.round++;
+      let ids = G.list.filter(id => !G.used.includes(id));
+      if (!ids.length) { G.used = []; ids = G.list.slice(); }
+      G.place = ids[rnd(ids.length)];
+      G.used.push(G.place);
+      G.players.forEach(p => { p.inRound = !p.away; });
+      const here = present();
+      const spyPool = here.length > 1 ? here.filter(i => i !== G.lastSpy) : here;
+      G.spy = spyPool[rnd(spyPool.length)];
+      G.lastSpy = G.spy;
+      const roles = shuffle(BY_ID[G.place].roles);
+      G.roles = {};
+      let k = 0;
+      here.forEach(i => { if (i !== G.spy) G.roles[i] = roles[k++ % roles.length]; });
+      G.asker = here[rnd(here.length)];
+      G.prevAsker = null;
+      G.asks = 0;
+      G.called = {};
+      G.vote = null;
+      G.finalVotes = {};
+      G.result = null;
+      G.pausedLeft = 0;
+      G.endsAt = 0;
+      if (G.solo) {
+        G.phase = 'pass';
+        G.pass = { idx: 0, peek: false };
+        news('Round ' + G.round + '. Pass the phone to ' + nameOf(0) + '.');
+      } else {
+        startTalk(G.opts.minutes * 60000);
+        news('Round ' + G.round + '. ' + nameOf(G.asker) + ' asks the first question.');
+      }
+      publish();
+    }
+
+    function startTalk(ms) {
+      G.phase = 'talk';
+      G.endsAt = Date.now() + ms;
+      armTimer();
+    }
+
+    function onAction(seat, a) {
+      if (!G || !a || typeof a.type !== 'string') return;
+      const me = pidOfSeat(seat);
+      const isHost = seat === G.hostSeat;
+      switch (a.type) {
+        case 'names': {
+          if (!G.solo || G.phase !== 'names' || !Array.isArray(a.names)) return;
+          const names = [];
+          a.names.slice(0, 10).forEach(n => { const c = cleanName(n); if (c && !names.some(x => x.toLowerCase() === c.toLowerCase())) names.push(c); });
+          if (names.length < 3) { SGRoom.notify(seat, 'You need at least 3 different names.'); return; }
+          store(NAMES_KEY, JSON.stringify(names));
+          G.players = names.map(n => ({ name: n, seat: null, away: false, score: 0, inRound: false }));
+          G.draftNames = null;
+          nextRound();
+          return;
+        }
+        case 'peek':
+          if (!G.solo || G.phase !== 'pass' || G.pass.peek) return;
+          G.pass.peek = true;
+          publish();
+          return;
+        case 'passOn':
+          if (!G.solo || G.phase !== 'pass' || !G.pass.peek) return;
+          G.pass.peek = false;
+          G.pass.idx++;
+          if (G.pass.idx >= G.players.length) {
+            startTalk(G.opts.minutes * 60000);
+            news('Everyone has seen their card. ' + nameOf(G.asker) + ' asks the first question.');
+          } else news('Pass the phone to ' + nameOf(G.pass.idx) + '.');
+          publish();
+          return;
+        case 'ask': {
+          if (G.phase !== 'talk') return;
+          const asker = G.players[G.asker];
+          if (!(G.solo || me === G.asker || (isHost && asker && asker.away))) return;
+          if (!validPid(a.target, present()) || a.target === G.asker) return;
+          G.prevAsker = G.asker;
+          G.asker = a.target;
+          G.asks++;
+          news(nameOf(G.prevAsker) + ' asked ' + nameOf(a.target) + '. ' + nameOf(a.target) + ' answers, then asks next.');
+          publish();
+          return;
+        }
+        case 'call': {
+          if (G.phase !== 'talk') return;
+          const by = G.solo ? a.by : me;
+          if (!validPid(by, present()) || G.called[by]) return;
+          if (!validPid(a.target, inRound()) || a.target === by) return;
+          G.called[by] = true;
+          G.pausedLeft = Math.max(0, G.endsAt - Date.now());
+          clearTimer();
+          G.phase = 'vote';
+          G.vote = { by, target: a.target, yes: { [by]: true }, no: {} };
+          news(nameOf(by) + ' calls a vote: is ' + nameOf(a.target) + ' the spy? The clock is paused.');
+          if (!G.solo) checkVote();
+          publish();
+          return;
+        }
+        case 'vote': {
+          if (G.solo || G.phase !== 'vote') return;
+          const v = G.vote;
+          const voters = present().filter(i => i !== v.target);
+          if (!validPid(me, voters) || v.yes[me] || v.no[me]) return;
+          (a.yes === true ? v.yes : v.no)[me] = true;
+          const done = Object.keys(v.yes).length + Object.keys(v.no).length;
+          news(done + ' of ' + voters.length + ' votes are in.');
+          checkVote();
+          publish();
+          return;
+        }
+        case 'soloVote':
+          if (!G.solo || G.phase !== 'vote') return;
+          resolveVote(a.agree === true);
+          publish();
+          return;
+        case 'guess': {
+          if (G.phase !== 'talk' && G.phase !== 'final') return;
+          if (!G.solo && (me !== G.spy || G.players[me].away)) return;
+          if (!G.list.includes(a.place)) return;
+          const right = a.place === G.place;
+          endRound(right, right ? 'guessRight' : 'guessWrong', { guess: a.place });
+          publish();
+          return;
+        }
+        case 'finalNow':
+          if (!(G.solo || isHost) || G.phase !== 'talk') return;
+          timeUp(true);
+          return;
+        case 'final': {
+          if (G.solo || G.phase !== 'final') return;
+          if (!validPid(me, present()) || G.finalVotes[me] != null) return;
+          if (!validPid(a.target, inRound()) || a.target === me) return;
+          G.finalVotes[me] = a.target;
+          news(Object.keys(G.finalVotes).length + ' of ' + present().length + ' players have voted.');
+          checkFinal();
+          publish();
+          return;
+        }
+        case 'tally': {
+          if (!G.solo || G.phase !== 'final' || !a.counts || typeof a.counts !== 'object') return;
+          const counts = {};
+          inRound().forEach(i => { const n = Math.floor(Number(a.counts[i]) || 0); if (n > 0) counts[i] = Math.min(n, 20); });
+          if (!Object.keys(counts).length) return;
+          resolveFinal(counts);
+          publish();
+          return;
+        }
+        case 'next':
+          if (!(G.solo || isHost) || G.phase !== 'reveal') return;
+          if (G.round >= G.opts.rounds) {
+            G.phase = 'done';
+            news('That was the last round. Here are the final scores.');
+            publish();
+            SGRoom.markOver();
+          } else nextRound();
+          return;
+      }
+    }
+
+    function checkVote() {
+      const v = G.vote;
+      if (!v) return;
+      if (Object.keys(v.no).length) { resolveVote(false); return; }
+      if (present().filter(i => i !== v.target).every(i => v.yes[i])) resolveVote(true);
+    }
+    function resolveVote(agree) {
+      const v = G.vote;
+      if (!agree) {
+        G.vote = null;
+        startTalk(Math.max(G.pausedLeft, 5000));
+        news('Not everyone agreed, so ' + nameOf(v.target) + ' is not accused. The clock is running again.');
+        return;
+      }
+      if (v.target === G.spy) endRound(false, 'caught', { caller: v.by, accused: v.target });
+      else endRound(true, 'wrong', { caller: v.by, accused: v.target });
+    }
+
+    function checkFinal() {
+      if (G.phase !== 'final') return;
+      if (!present().every(i => G.finalVotes[i] != null)) return;
+      const counts = {};
+      Object.values(G.finalVotes).forEach(t => { counts[t] = (counts[t] || 0) + 1; });
+      resolveFinal(counts);
+    }
+    function resolveFinal(counts) {
+      let max = 0, top = [];
+      for (const [t, n] of Object.entries(counts)) {
+        if (n > max) { max = n; top = [Number(t)]; } else if (n === max) top.push(Number(t));
+      }
+      if (top.length !== 1 || !max) { endRound(true, 'tie', { votes: counts }); return; }
+      const acc = top[0];
+      endRound(acc !== G.spy, acc === G.spy ? 'finalCaught' : 'finalWrong', { accused: acc, votes: counts });
+    }
+
+    function endRound(spyWins, how, info) {
+      clearTimer();
+      const pts = {};
+      if (spyWins) pts[G.spy] = SPY_POINTS;
+      else inRound().forEach(i => { if (i !== G.spy) pts[i] = 1; });
+      if (how === 'caught' && info.caller != null && info.caller !== G.spy) pts[info.caller] = (pts[info.caller] || 0) + 1;
+      Object.entries(pts).forEach(([i, n]) => { G.players[i].score += n; });
+      G.vote = null;
+      G.result = { spyWins, how, accused: info.accused != null ? info.accused : null, caller: info.caller != null ? info.caller : null, guess: info.guess || null, votes: info.votes || null, points: pts };
+      G.phase = 'reveal';
+      news(headline(G.result, G.spy) + ' ' + nameOf(G.spy) + ' was the spy. The place was ' + BY_ID[G.place].name + '.');
+    }
+
+    function onSeatStatus(seat, connected) {
+      if (!G || G.solo) return;
+      const i = pidOfSeat(seat);
+      if (i < 0) return;
+      G.players[i].away = !connected;
+      if (!connected) {
+        news(nameOf(i) + ' has left. The game carries on without them.');
+        if (G.phase === 'vote') checkVote();
+        else if (G.phase === 'final') checkFinal();
+      } else news(nameOf(i) + ' is back.' + (G.players[i].inRound ? '' : ' They get a card next round.'));
+      // the room layer publishes straight after this
+    }
+
+    function onPlayerJoined(seat, name) {
+      if (!G || G.solo) return;
+      const i = pidOfSeat(seat);
+      if (i >= 0) { G.players[i].name = name; G.players[i].away = false; }
+      else G.players.push({ name, seat, away: false, score: 0, inRound: false });
+      news(name + ' joined. They get a card from the next round.');
+    }
+
+    /* What one seat may see. The spy's identity and the place never travel to the wrong screen. */
+    function viewFor(seat) {
+      if (!G) return null;
+      const me = pidOfSeat(seat);
+      const v = {
+        solo: G.solo, phase: G.phase, round: G.round, rounds: G.opts.rounds, picture: G.opts.picture,
+        isHost: G.solo || seat === G.hostSeat, me, news: G.news,
+        players: G.players.map((p, i) => ({ name: p.name, score: p.score, away: !!p.away, inRound: !!p.inRound, called: !!(G.called && G.called[i]) })),
+        list: G.list.map(id => { const p = BY_ID[id]; return { id, name: p.name, emoji: p.emoji }; }),
+      };
+      if (G.phase === 'names') { v.draftNames = G.draftNames; return v; }
+      const secret = i => (i === G.spy ? { spy: true } : { spy: false, place: placeInfo(G.place), role: G.roles[i] });
+      const live = G.phase === 'pass' || G.phase === 'talk' || G.phase === 'vote' || G.phase === 'final';
+      if (live) {
+        if (G.solo) {
+          if (G.phase === 'pass') {
+            v.pass = { idx: G.pass.idx, peek: G.pass.peek, last: G.pass.idx === G.players.length - 1 };
+            if (G.pass.peek) v.secret = secret(G.pass.idx);
+          }
+        } else if (me >= 0 && G.players[me].inRound) v.secret = secret(me);
+      }
+      if (G.phase === 'talk' || G.phase === 'vote' || G.phase === 'final') {
+        v.asker = G.asker;
+        v.prevAsker = G.prevAsker;
+        v.asks = G.asks;
+        v.total = G.opts.minutes * 60000;
+        v.left = G.phase === 'talk' ? Math.max(0, G.endsAt - Date.now()) : G.pausedLeft;
+        v.paused = G.phase !== 'talk';
+      }
+      if (G.phase === 'vote') {
+        const vt = G.vote;
+        const voters = present().filter(i => i !== vt.target);
+        v.vote = {
+          by: vt.by, target: vt.target, eligible: voters.length,
+          votes: Object.keys(vt.yes).length + Object.keys(vt.no).length,
+          canVote: me >= 0 && voters.includes(me) && !vt.yes[me] && !vt.no[me],
+          mine: me >= 0 ? (vt.yes[me] ? 'yes' : vt.no[me] ? 'no' : null) : null,
+        };
+      }
+      if (G.phase === 'final') {
+        v.final = {
+          votes: Object.keys(G.finalVotes).length, eligible: present().length,
+          canVote: me >= 0 && present().includes(me) && G.finalVotes[me] == null,
+          mine: me >= 0 && G.finalVotes[me] != null ? G.finalVotes[me] : null,
+        };
+      }
+      if (G.phase === 'reveal' || G.phase === 'done') {
+        v.reveal = { spy: G.spy, place: placeInfo(G.place), roles: G.roles, result: G.result };
+      }
+      return v;
+    }
+
+    function headline(r) {
+      return {
+        caught: 'The spy was caught!', wrong: 'Wrong player! The spy wins.', guessRight: 'The spy named the place and wins!',
+        guessWrong: 'The spy guessed wrong!', finalCaught: 'The final vote caught the spy!', finalWrong: 'The final vote missed. The spy wins.',
+        tie: 'A tied vote! The spy slips away.',
+      }[r.how] || '';
+    }
+
+    /* ================= SCREEN: drawn from a view on every device ================= */
+    const app = document.getElementById('app');
+    const screen = document.getElementById('screen');
+    const newsEl = document.getElementById('news');
+    let V = null;
+    let recvAt = 0;
+    let lastNews = -1;
+    let viewKey = '';
+    let ui = { hide: false, mode: null, pick: null, place: null, by: null, tally: {}, names: null, placesOpen: false, rulesOpen: false };
+
+    function h(tag, attrs, ...kids) {
+      const n = document.createElement(tag);
+      if (attrs) for (const k in attrs) {
+        const val = attrs[k];
+        if (val == null || val === false) continue;
+        if (k === 'class') n.className = val;
+        else if (k === 'text') n.textContent = val;
+        else if (k.startsWith('on')) n.addEventListener(k.slice(2), val);
+        else n.setAttribute(k, val === true ? '' : val);
+      }
+      for (const kid of kids.flat()) if (kid != null && kid !== false) n.append(kid.nodeType ? kid : document.createTextNode(kid));
+      return n;
+    }
+    const btn = (label, onclick, cls, extra) => h('button', { type: 'button', class: 'gn-btn ' + (cls || ''), onclick, ...(extra || {}) }, label);
+    const pname = i => (V.players[i] ? V.players[i].name : '?');
+    const setUI = patch => { Object.assign(ui, patch); render(); };
+    const act = a => SGRoom.act(a);
+
+    function onView(view) {
+      if (!view) return;
+      V = view;
+      window.__stsView = view;   // this screen's own view, for the automated tests
+      recvAt = performance.now();
+      const key = [V.phase, V.round, V.vote ? V.vote.by + '>' + V.vote.target : '', V.pass ? V.pass.idx + ':' + V.pass.peek : '', V.final && V.final.mine != null ? 'v' : ''].join('|');
+      const changed = key !== viewKey;
+      if (changed) { ui.mode = null; ui.pick = null; ui.place = null; ui.by = null; ui.tally = {}; }
+      viewKey = key;
+      if (V.news && V.news.n !== lastNews) { lastNews = V.news.n; newsEl.textContent = V.news.text || ''; }
+      render(changed);
+    }
+
+    function render(screenChanged) {
+      if (!V) return;
+      app.hidden = false;
+      const active = document.activeElement;
+      const hadFocus = active && screen.contains(active);
+      const fk = hadFocus && active.dataset ? active.dataset.k : null;
+      screen.textContent = '';
+      screen.classList.toggle('is-picture', !!V.picture);
+      screen.append(...build());
+      let target = fk ? screen.querySelector('[data-k="' + CSS.escape(fk) + '"]') : null;
+      if (!target && hadFocus) target = screen.querySelector('.sts-h2');   // the pressed button is gone: land on the new heading
+      if (target) target.focus({ preventScroll: !screenChanged });
+      tick();
+    }
+
+    function build() {
+      const out = [header()];
+      switch (V.phase) {
+        case 'names': out.push(namesScreen()); break;
+        case 'pass': out.push(...passScreen()); break;
+        case 'talk': case 'vote': case 'final': out.push(...playScreen()); break;
+        case 'reveal': out.push(...revealScreen()); break;
+        case 'done': out.push(...doneScreen()); break;
+      }
+      out.push(rulesPanel());
+      return out;
+    }
+
+    function header() {
+      const box = h('div', { class: 'sts-head' },
+        h('h1', { class: 'gn-title' }, '🕵️ Spot the Spy'),
+        V.round ? h('span', { class: 'gn-pill is-accent' }, 'Round ' + V.round + ' of ' + V.rounds) : null);
+      if (V.phase !== 'talk' && V.phase !== 'vote' && V.phase !== 'final') return box;
+      const clock = h('div', { class: 'sts-clock' + (V.paused ? ' is-paused' : ''), role: 'timer', 'aria-label': 'Discussion time left' },
+        h('span', { class: 'gn-clock', id: 'clock' }, '0:00'),
+        h('div', { class: 'gn-timer', id: 'timerbar', style: '--p:' + Math.max(0, Math.min(1, V.left / V.total)).toFixed(3) }, h('i')),
+        V.phase === 'vote' ? h('small', null, 'Paused') : V.phase === 'final' ? h('small', null, 'Time up') : null);
+      return h('div', { class: 'gn-stack' }, box, clock);
+    }
+
+    function fmt(ms) { const s = Math.ceil(ms / 1000); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }
+    function tick() {
+      const c = document.getElementById('clock');
+      if (!c || !V || V.left == null) return;
+      const left = V.paused ? V.left : Math.max(0, V.left - (performance.now() - recvAt));
+      const txt = fmt(left);
+      if (c.textContent !== txt) c.textContent = txt;
+      const bar = document.getElementById('timerbar');
+      bar.style.setProperty('--p', Math.max(0, Math.min(1, left / V.total)).toFixed(3));
+      bar.classList.toggle('is-low', !V.paused && left < 60000);
+    }
+    setInterval(tick, 250);
+
+    /* ----- the secret card ----- */
+    function placesList(opts) {
+      const o = opts || {};
+      return h('ul', { class: 'sts-places', 'aria-label': 'Places in this game' }, V.list.map(p => h('li', null,
+        o.pick
+          ? h('button', { type: 'button', 'data-k': 'place-' + p.id, 'aria-pressed': ui.place === p.id ? 'true' : 'false', onclick: () => setUI({ place: p.id }) },
+            h('span', { class: 'sts-pe', 'aria-hidden': 'true' }, p.emoji), h('span', null, p.name))
+          : h('span', null, h('span', { class: 'sts-pe', 'aria-hidden': 'true' }, p.emoji), h('span', null, p.name)))));
+    }
+
+    function guessPicker(soloMode) {
+      const box = h('div', { class: 'gn-stack' },
+        h('p', { class: 'sts-p' }, soloMode ? 'Spy, which place is it? Tap it, then confirm. You only get one guess.' : 'Which place is it? Tap it, then confirm. You only get one guess.'),
+        placesList({ pick: true }));
+      if (ui.place) {
+        const p = V.list.find(x => x.id === ui.place);
+        box.append(h('div', { class: 'sts-confirm' },
+          h('p', null, 'Is it ' + p.emoji + ' ' + p.name + '?'),
+          h('div', { class: 'gn-row' },
+            btn('Yes, that is my guess', () => act({ type: 'guess', place: p.id }), 'gn-btn-good', { 'data-k': 'guess-yes' }),
+            btn('Cancel', () => setUI({ mode: null, place: null }), 'gn-btn-ghost', { 'data-k': 'guess-cancel' }))));
+      } else box.append(h('div', { class: 'gn-row' }, btn('Cancel', () => setUI({ mode: null, place: null }), 'gn-btn-ghost', { 'data-k': 'guess-cancel' })));
+      return box;
+    }
+
+    function secretCard(s, opts) {
+      const o = opts || {};
+      const card = h('section', { class: 'gn-panel is-accent sts-card ' + (s.spy ? 'is-spy' : 'is-agent'), 'aria-label': 'Your secret card' });
+      const top = h('div', { class: 'sts-card-top' }, h('p', { class: 'gn-label' }, o.label || 'Your secret card'));
+      if (o.hideToggle) top.append(btn(ui.hide ? 'Show' : 'Hide', () => setUI({ hide: !ui.hide, mode: ui.mode === 'guess' ? null : ui.mode, place: null }), 'gn-btn-ghost sts-hide', { 'aria-pressed': ui.hide ? 'true' : 'false', 'data-k': 'hide' }));
+      card.append(top);
+      if (o.hideToggle && ui.hide) {
+        card.append(h('div', { class: 'sts-covered' }, h('span', { 'aria-hidden': 'true' }, '🙈'), 'Card hidden. Tap Show when nobody is looking.'));
+        return card;
+      }
+      if (s.spy) {
+        card.append(
+          h('div', { class: 'sts-place-emoji', 'aria-hidden': 'true' }, '🕵️'),
+          h('p', { class: 'sts-spy-title' }, 'You are the spy'),
+          h('p', { class: 'sts-note' }, 'You do not know the place. Listen carefully, blend in, and work out where everyone is.'));
+        if (o.canGuess && ui.mode === 'guess') card.append(guessPicker(false));
+        else {
+          if (o.canGuess) card.append(h('div', { class: 'gn-row', style: 'margin-top:10px' }, btn('I know the place', () => setUI({ mode: 'guess', place: null }), '', { 'data-k': 'guess-open' })));
+          card.append(h('p', { class: 'gn-label', style: 'margin-top:12px;text-align:left' }, 'It is one of these'), placesList());
+        }
+        return card;
+      }
+      const pe = h('div', { class: 'sts-place-emoji', 'aria-hidden': 'true' }, s.place.emoji);
+      const pn = h('p', { class: 'sts-place' }, s.place.name);
+      card.append(pe, pn,
+        h('p', { class: 'sts-role' }, 'You are the ', h('b', null, s.role)),
+        h('p', { class: 'sts-note' }, s.place.note));
+      return card;
+    }
+
+    /* ----- pass the phone: names ----- */
+    function namesScreen() {
+      if (!ui.names) ui.names = (V.draftNames || ['', '', '']).slice();
+      const panel = h('section', { class: 'gn-panel gn-stack' },
+        h('h2', { class: 'sts-h2', tabindex: '-1' }, 'Who is playing?'),
+        h('p', { class: 'sts-p' }, 'Type 3 to 10 names. Then pass the phone round so each player can see their secret card.'));
+      ui.names.forEach((n, i) => {
+        const input = h('input', { class: 'gn-input', type: 'text', maxlength: '16', value: n, placeholder: 'Player ' + (i + 1), 'aria-label': 'Player ' + (i + 1) + ' name', 'data-k': 'name-' + i, autocomplete: 'off' });
+        input.addEventListener('input', () => { ui.names[i] = input.value; });
+        input.addEventListener('keydown', e => { if (e.key === 'Enter') { const nx = screen.querySelector('[data-k="name-' + (i + 1) + '"]'); if (nx) nx.focus(); else start(); } });
+        panel.append(h('div', { class: 'sts-name-row' }, input,
+          btn('×', () => { ui.names.splice(i, 1); render(); }, 'gn-btn-ghost', { 'aria-label': 'Remove player ' + (i + 1), disabled: ui.names.length <= 3, 'data-k': 'rm-' + i })));
+      });
+      const start = () => {
+        const names = ui.names.map(cleanName).filter(Boolean);
+        const uniq = new Set(names.map(n => n.toLowerCase()));
+        if (names.length < 3) { SGRoom.toast('Add at least 3 names.'); return; }
+        if (uniq.size !== names.length) { SGRoom.toast('Each player needs a different name.'); return; }
+        act({ type: 'names', names });
+      };
+      panel.append(
+        h('div', { class: 'gn-row' }, btn('Add a player', () => { if (ui.names.length < 10) { ui.names.push(''); render(); const n = screen.querySelector('[data-k="name-' + (ui.names.length - 1) + '"]'); if (n) n.focus(); } }, 'gn-btn-alt', { disabled: ui.names.length >= 10, 'data-k': 'add' })),
+        h('div', { class: 'gn-row' }, btn('Start round 1', start, 'gn-btn-lg', { 'data-k': 'start' })));
+      return panel;
+    }
+
+    /* ----- pass the phone: private peek ----- */
+    function passScreen() {
+      const p = V.pass;
+      const who = pname(p.idx);
+      if (!p.peek) {
+        return [h('section', { class: 'gn-panel sts-pass' },
+          h('div', { class: 'gn-emoji', 'aria-hidden': 'true' }, '📱'),
+          h('h2', { class: 'sts-h2', tabindex: '-1' }, 'Pass to ' + who),
+          h('p', { class: 'sts-p' }, 'Only ' + who + ' should look. Everyone else, look away!'),
+          h('p', { class: 'gn-label' }, 'Player ' + (p.idx + 1) + ' of ' + V.players.length),
+          h('div', { class: 'gn-row', style: 'margin-top:12px' }, btn('I am ' + who + ': show my card', () => act({ type: 'peek' }), 'gn-btn-lg', { 'data-k': 'peek' })))];
+      }
+      return [
+        h('h2', { class: 'sts-h2 sts-sr', tabindex: '-1' }, who + ', here is your card'),
+        secretCard(V.secret, { label: who + ', this is for you only' }),
+        h('div', { class: 'gn-row' }, btn(p.last ? 'Hide and start the clock' : 'Hide and pass on', () => act({ type: 'passOn' }), 'gn-btn-lg', { 'data-k': 'pass-on' })),
+      ];
+    }
+
+    /* ----- discussion, votes and the final vote ----- */
+    function playScreen() {
+      const out = [];
+      const meIn = V.me >= 0 && V.players[V.me] && V.players[V.me].inRound;
+      if (!V.solo) {
+        if (V.secret) out.push(secretCard(V.secret, { hideToggle: true, canGuess: V.secret.spy && (V.phase === 'talk' || V.phase === 'final') }));
+        else out.push(h('section', { class: 'gn-panel' }, h('p', { class: 'sts-p', style: 'margin:0' }, 'You joined part way through. Watch and listen; you get a card from the next round.')));
+      }
+      if (V.phase === 'talk') out.push(...talkPanels(meIn));
+      if (V.phase === 'vote') out.push(votePanel());
+      if (V.phase === 'final') out.push(finalPanel());
+      if (V.solo || !V.secret || !V.secret.spy) out.push(placesPanel());
+      out.push(scoresPanel());
+      return out;
+    }
+
+    function choiceGrid(ids, onPick, keyPrefix) {
+      return h('div', { class: 'sts-choices' }, ids.map(i => btn(pname(i), () => onPick(i), 'gn-btn-alt', { 'data-k': keyPrefix + i, 'aria-pressed': ui.pick === i ? 'true' : null })));
+    }
+    const presentIds = () => V.players.map((p, i) => i).filter(i => V.players[i].inRound && !V.players[i].away);
+    const roundIds = () => V.players.map((p, i) => i).filter(i => V.players[i].inRound);
+
+    function talkPanels(meIn) {
+      const out = [];
+      const asker = pname(V.asker);
+      const askerAway = V.players[V.asker] && V.players[V.asker].away;
+      const mine = V.asker === V.me;
+      const turn = h('section', { class: 'gn-panel gn-stack' },
+        h('h2', { class: 'sts-h2', tabindex: '-1' }, (mine ? 'You ask ' : asker + ' asks ') + (V.asks ? 'next' : 'first')),
+        h('p', { class: 'sts-p' }, mine ? 'Ask anyone one question about the place, out loud.' : asker + ' asks someone one question about the place, out loud.'));
+      const canPick = V.solo || mine || (V.isHost && askerAway);
+      if (canPick) {
+        let ids = presentIds().filter(i => i !== V.asker);
+        if (ids.length > 1 && V.prevAsker != null) ids = ids.filter(i => i !== V.prevAsker);
+        turn.append(h('p', { class: 'gn-label' }, mine ? 'Who are you asking?' : 'Who did ' + asker + ' ask?'),
+          choiceGrid(ids, i => act({ type: 'ask', target: i }), 'ask-'),
+          h('p', { class: 'sts-p', style: 'margin:0;font-size:.9rem' }, 'Whoever answers asks the next question.'));
+      } else if (askerAway) turn.append(h('p', { class: 'sts-p' }, asker + ' is away. The host can pick for them.'));
+      out.push(turn);
+
+      // calling a vote, guessing (pass the phone) and ending early
+      const tools = h('section', { class: 'gn-panel gn-stack', 'aria-label': 'Votes and guesses' });
+      if (V.solo) {
+        if (ui.mode === 'soloBy') {
+          const ids = presentIds().filter(i => !V.players[i].called);
+          tools.append(h('h2', { class: 'sts-h2', tabindex: '-1' }, 'Who is calling the vote?'),
+            h('p', { class: 'sts-p' }, 'Each player can call one vote per round.'),
+            choiceGrid(ids, i => setUI({ mode: 'soloTarget', by: i }), 'by-'),
+            h('div', { class: 'gn-row' }, btn('Cancel', () => setUI({ mode: null }), 'gn-btn-ghost', { 'data-k': 'cancel' })));
+        } else if (ui.mode === 'soloTarget') {
+          tools.append(h('h2', { class: 'sts-h2', tabindex: '-1' }, pname(ui.by) + ', who do you think is the spy?'),
+            choiceGrid(roundIds().filter(i => i !== ui.by), i => act({ type: 'call', by: ui.by, target: i }), 'sus-'),
+            h('div', { class: 'gn-row' }, btn('Cancel', () => setUI({ mode: null }), 'gn-btn-ghost', { 'data-k': 'cancel' })));
+        } else if (ui.mode === 'soloGuess') {
+          tools.append(h('h2', { class: 'sts-h2', tabindex: '-1' }, 'The spy makes a guess'), guessPicker(true));
+        } else if (ui.mode === 'finalNow') {
+          tools.append(confirmBox('End the discussion and go to the final vote now?', 'Yes, final vote', () => act({ type: 'finalNow' })));
+        } else {
+          const anyCalls = presentIds().some(i => !V.players[i].called);
+          tools.append(
+            h('div', { class: 'gn-row' }, btn('Call a vote', () => setUI({ mode: 'soloBy' }), '', { disabled: !anyCalls, 'data-k': 'call' })),
+            h('div', { class: 'gn-row' }, btn('Spy: I know the place', () => setUI({ mode: 'soloGuess', place: null }), 'gn-btn-alt', { 'data-k': 'solo-guess' })),
+            h('div', { class: 'gn-row' }, btn('Final vote now', () => setUI({ mode: 'finalNow' }), 'gn-btn-ghost', { 'data-k': 'final-now' })));
+        }
+        out.push(tools);
+        return out;
+      }
+      if (meIn) {
+        const used = V.players[V.me].called;
+        if (ui.mode === 'call') {
+          if (ui.pick == null) {
+            tools.append(h('h2', { class: 'sts-h2', tabindex: '-1' }, 'Who do you think is the spy?'),
+              choiceGrid(roundIds().filter(i => i !== V.me), i => setUI({ pick: i }), 'sus-'),
+              h('div', { class: 'gn-row' }, btn('Cancel', () => setUI({ mode: null, pick: null }), 'gn-btn-ghost', { 'data-k': 'cancel' })));
+          } else {
+            tools.append(confirmBox('Call a vote on ' + pname(ui.pick) + '? You can only call one vote per round.', 'Yes, call the vote', () => act({ type: 'call', target: ui.pick })));
+          }
+        } else {
+          tools.append(h('div', { class: 'gn-row' }, btn(used ? 'You have used your vote call' : 'Call a vote', () => setUI({ mode: 'call', pick: null }), '', { disabled: used, 'data-k': 'call' })));
+        }
+      }
+      if (V.isHost && ui.mode !== 'call') {
+        if (ui.mode === 'finalNow') tools.append(confirmBox('End the discussion and go to the final vote now?', 'Yes, final vote', () => act({ type: 'finalNow' })));
+        else tools.append(h('div', { class: 'gn-row' }, btn('Final vote now', () => setUI({ mode: 'finalNow' }), 'gn-btn-ghost', { 'data-k': 'final-now' })));
+      }
+      if (tools.childNodes.length) out.push(tools);
+      return out;
+    }
+
+    function confirmBox(text, yesLabel, onYes) {
+      return h('div', { class: 'sts-confirm' },
+        h('p', { class: 'sts-h2', tabindex: '-1', style: 'font-size:1.1rem' }, text),
+        h('div', { class: 'gn-row' },
+          btn(yesLabel, onYes, '', { 'data-k': 'confirm-yes' }),
+          btn('Cancel', () => setUI({ mode: null, pick: null }), 'gn-btn-ghost', { 'data-k': 'cancel' })));
+    }
+
+    function voteDots(n, of) {
+      return h('div', { class: 'sts-votebar', 'aria-hidden': 'true' }, Array.from({ length: of }, (_, i) => h('i', { class: i < n ? 'on' : '' })));
+    }
+
+    function votePanel() {
+      const vt = V.vote;
+      const target = pname(vt.target);
+      const panel = h('section', { class: 'gn-panel is-accent gn-stack sts-vote', 'aria-label': 'Vote in progress' },
+        h('h2', { class: 'sts-h2', tabindex: '-1' }, 'Is ' + target + ' the spy?'),
+        h('p', { class: 'sts-p' }, pname(vt.by) + ' called a vote. The clock is paused.'));
+      if (V.solo) {
+        panel.append(
+          h('p', { class: 'sts-p' }, 'Hands up if you agree. Everyone except ' + target + ' must agree for ' + target + ' to be accused.'),
+          h('div', { class: 'gn-row' },
+            btn('Yes, everyone agrees', () => act({ type: 'soloVote', agree: true }), 'gn-btn-good', { 'data-k': 'agree' }),
+            btn('No, not everyone', () => act({ type: 'soloVote', agree: false }), 'gn-btn-bad', { 'data-k': 'disagree' })));
+        return panel;
+      }
+      if (vt.target === V.me) panel.append(h('p', { class: 'sts-p', style: 'color:var(--gn-ink);font-weight:800' }, 'Everyone is voting on you. Tell them why you are not the spy!'));
+      else if (vt.canVote) {
+        panel.append(h('div', { class: 'gn-row' },
+          btn('Yes, accuse', () => act({ type: 'vote', yes: true }), 'gn-btn-good', { 'data-k': 'vote-yes' }),
+          btn('No', () => act({ type: 'vote', yes: false }), 'gn-btn-bad', { 'data-k': 'vote-no' })));
+      } else if (vt.mine) panel.append(h('p', { class: 'sts-p' }, 'You voted ' + (vt.mine === 'yes' ? 'Yes' : 'No') + '. Waiting for the others.'));
+      panel.append(voteDots(vt.votes, vt.eligible),
+        h('p', { class: 'gn-status sts-count-line' }, vt.votes + ' of ' + vt.eligible + ' votes in'),
+        h('p', { class: 'sts-p', style: 'margin:0;font-size:.9rem' }, 'Everyone except ' + target + ' must vote Yes. One No and the clock starts again.'));
+      return panel;
+    }
+
+    function finalPanel() {
+      const panel = h('section', { class: 'gn-panel is-accent gn-stack', 'aria-label': 'Final vote' },
+        h('h2', { class: 'sts-h2', tabindex: '-1' }, 'Time is up! Who is the spy?'),
+        h('p', { class: 'sts-p' }, 'Most votes is accused. A tie means the spy slips away.'));
+      if (V.solo) {
+        panel.append(h('p', { class: 'sts-p' }, 'Count hands for each player, or tap + once for each vote.'));
+        const list = h('ul', { class: 'sts-tally' });
+        let total = 0;
+        roundIds().forEach(i => {
+          const n = ui.tally[i] || 0;
+          total += n;
+          list.append(h('li', null, h('span', { class: 'who' }, pname(i)),
+            btn('−', () => { ui.tally[i] = Math.max(0, n - 1); render(); }, 'gn-btn-ghost', { 'aria-label': 'One vote fewer for ' + pname(i), disabled: !n, 'data-k': 'minus-' + i }),
+            h('span', { class: 'sts-count', 'aria-label': n + ' votes for ' + pname(i) }, String(n)),
+            btn('+', () => { ui.tally[i] = n + 1; render(); }, 'gn-btn-alt', { 'aria-label': 'One more vote for ' + pname(i), 'data-k': 'plus-' + i })));
+        });
+        panel.append(list,
+          h('div', { class: 'gn-row' }, btn(total ? 'Confirm the result (' + total + ' vote' + (total === 1 ? '' : 's') + ')' : 'Add the votes first', () => act({ type: 'tally', counts: ui.tally }), 'gn-btn-lg', { disabled: !total, 'data-k': 'tally' })));
+        if (ui.mode === 'soloGuess') panel.append(guessPicker(true));
+        else panel.append(h('div', { class: 'gn-row' }, btn('Spy: I know the place', () => setUI({ mode: 'soloGuess', place: null }), 'gn-btn-alt', { 'data-k': 'solo-guess' })));
+        return panel;
+      }
+      const f = V.final;
+      if (f.canVote) {
+        if (ui.pick == null) panel.append(h('p', { class: 'gn-label' }, 'Tap your suspect'), choiceGrid(roundIds().filter(i => i !== V.me), i => setUI({ pick: i }), 'fin-'));
+        else panel.append(confirmBox('Vote for ' + pname(ui.pick) + '?', 'Confirm vote', () => act({ type: 'final', target: ui.pick })));
+      } else if (f.mine != null) panel.append(h('p', { class: 'sts-p' }, 'You voted for ' + pname(f.mine) + '. Waiting for the others.'));
+      panel.append(voteDots(f.votes, f.eligible), h('p', { class: 'gn-status sts-count-line' }, f.votes + ' of ' + f.eligible + ' players have voted'));
+      return panel;
+    }
+
+    function placesPanel() {
+      const d = h('details', { class: 'gn-panel', open: ui.placesOpen },
+        h('summary', { 'data-k': 'places' }, 'Places in this game (' + V.list.length + ')'),
+        h('p', { class: 'sts-p', style: 'margin-top:6px' }, 'The spy sees this list too. Ask questions that prove you know the place without giving it away.'),
+        placesList());
+      d.addEventListener('toggle', () => { ui.placesOpen = d.open; });
+      return d;
+    }
+
+    function scoresPanel(points) {
+      const order = V.players.map((p, i) => i);
+      if (V.phase === 'done') order.sort((a, b) => V.players[b].score - V.players[a].score);
+      const live = V.phase === 'talk' || V.phase === 'vote' || V.phase === 'final';
+      return h('section', { class: 'gn-panel' },
+        h('p', { class: 'gn-label', style: 'margin-bottom:8px' }, V.phase === 'done' ? 'Final scores' : 'Scores'),
+        h('ul', { class: 'gn-scores' }, order.map(i => {
+          const p = V.players[i];
+          const tags = [];
+          if (p.away) tags.push('away');
+          else if (!p.inRound && V.phase !== 'done') tags.push('joins next round');
+          if (live && p.called) tags.push('called a vote');
+          return h('li', { class: 'gn-score' + (i === V.me ? ' is-me' : '') + (live && i === V.asker ? ' is-turn' : '') },
+            h('span', { class: 'who' }, p.name + (i === V.me ? ' (you)' : ''), tags.length ? h('span', { class: 'tag' }, '  ' + tags.join(', ')) : null),
+            points && points[i] ? h('span', { class: 'plus' }, '+' + points[i]) : null,
+            h('span', { class: 'pts' }, String(p.score)));
+        })));
+    }
+
+    /* ----- end of a round ----- */
+    function resultLine(r, spy, place) {
+      const S = pname(spy), A = r.accused != null ? pname(r.accused) : '', C = r.caller != null ? pname(r.caller) : '';
+      switch (r.how) {
+        case 'caught': return C + ' called the vote and everyone agreed. ' + S + ' was the spy!';
+        case 'wrong': return 'Everyone agreed to accuse ' + A + ', but ' + A + ' was not the spy. ' + S + ' was the spy all along.';
+        case 'guessRight': return S + ' was the spy and worked out the place: ' + place.name + '.';
+        case 'guessWrong': { const g = V.list.find(p => p.id === r.guess); return S + ' was the spy and guessed ' + (g ? g.name : 'a place') + ', but the place was ' + place.name + '.'; }
+        case 'finalCaught': return 'Most votes went to ' + S + ', who was the spy!';
+        case 'finalWrong': return 'Most votes went to ' + A + ', but the spy was ' + S + '.';
+        case 'tie': return 'The final vote was a tie, so nobody was accused. ' + S + ' was the spy.';
+      }
+      return '';
+    }
+
+    function revealScreen() {
+      const R = V.reveal, r = R.result;
+      const out = [];
+      out.push(h('section', { class: 'gn-panel is-accent sts-result', 'aria-label': 'Round result' },
+        h('div', { class: 'gn-emoji', 'aria-hidden': 'true' }, r.spyWins ? '🕵️' : '🎉'),
+        h('h2', { class: 'sts-h2', tabindex: '-1' }, headline(r)),
+        h('p', { class: 'sts-p' }, resultLine(r, R.spy, R.place)),
+        h('div', { class: 'sts-place-emoji', 'aria-hidden': 'true' }, R.place.emoji),
+        h('p', { class: 'sts-place' }, R.place.name),
+        h('p', { class: 'sts-did' }, h('b', null, 'Did you know? '), R.place.note),
+        h('ul', { class: 'sts-roles', 'aria-label': 'Everyone\'s cards' }, roundIds().map(i => i === R.spy
+          ? h('li', { class: 'is-spy' }, h('b', null, pname(i)), h('span', null, '🕵️ the spy'))
+          : h('li', null, h('b', null, pname(i)), h('span', null, R.roles[i] || ''))))));
+      if (V.isHost) {
+        out.push(h('div', { class: 'gn-row' }, btn(V.round >= V.rounds ? 'See the final scores' : 'Next round', () => act({ type: 'next' }), 'gn-btn-lg', { 'data-k': 'next' })));
+      } else out.push(h('p', { class: 'gn-status' }, 'Waiting for the host to start the next round…'));
+      out.push(scoresPanel(r.points));
+      return out;
+    }
+
+    function doneScreen() {
+      const best = Math.max(...V.players.map(p => p.score));
+      const winners = V.players.filter(p => p.score === best).map(p => p.name);
+      const title = winners.length === 1 ? winners[0] + ' wins!' : 'A draw between ' + winners.slice(0, -1).join(', ') + ' and ' + winners[winners.length - 1] + '!';
+      return [
+        h('section', { class: 'gn-panel is-accent sts-result' },
+          h('div', { class: 'gn-emoji', 'aria-hidden': 'true' }, '🏆'),
+          h('h2', { class: 'sts-h2', tabindex: '-1' }, title),
+          h('p', { class: 'sts-p' }, V.isHost ? 'Choose Play again at the top for another game, or Change options to try different places.' : 'Thanks for playing! The host can start another game.')),
+        scoresPanel(),
+      ];
+    }
+
+    function rulesPanel() {
+      const d = h('details', { class: 'gn-panel', open: ui.rulesOpen },
+        h('summary', { 'data-k': 'rules' }, 'How to play'),
+        h('ol', { class: 'sts-rules' },
+          h('li', null, 'Everyone gets a secret card with the ', h('b', null, 'same place'), ' and their own role there. One player is the ', h('b', null, 'spy'), ' and only sees the list of possible places.'),
+          h('li', null, 'Take turns asking one question out loud. Whoever answers asks the next question. Do not ask straight back the person who just asked you.'),
+          h('li', null, 'Answer so your team can tell you have seen the place, but not so clearly that the spy works it out.'),
+          h('li', null, h('b', null, 'Call a vote'), ' when you suspect someone (once per round). The clock pauses and everyone except the accused votes. The accused is only accused if ', h('b', null, 'every one of them votes Yes'), '. That way the spy cannot push out an innocent player with just a few votes.'),
+          h('li', null, 'Accuse the spy and everyone else wins the round. Accuse an innocent player and the spy wins.'),
+          h('li', null, 'The spy can say ', h('b', null, 'I know the place'), ' at any time except during a vote, and make one guess. Right: the spy wins. Wrong: everyone else wins.'),
+          h('li', null, 'When time runs out, everyone votes for a suspect. Most votes is accused. A tie means the spy slips away.'),
+          h('li', null, h('b', null, 'Points:'), ' a spy win is worth 2 points to the spy. When the spy loses, every other player scores 1 point, and whoever called the winning vote gets 1 bonus point.')));
+      d.addEventListener('toggle', () => { ui.rulesOpen = d.open; });
+      return d;
+    }
+
+    /* ================= ROOM ================= */
+    SGRoom.init({
+      gameId: 'spot-the-spy',
+      title: 'Spot the Spy',
+      tagline: 'Everyone knows the place except the spy. Ask, answer, and find them!',
+      accent: '#2dd4bf',
+      backLabel: 'Game Night',
+      options: [
+        { id: 'places', label: 'Places', value: 'mixed', choices: [['world', 'World'], ['singapore', 'Singapore'], ['mixed', 'Mixed']] },
+        { id: 'minutes', label: 'Timer', value: '7', choices: [['5', '5 minutes'], ['7', '7 minutes'], ['9', '9 minutes']] },
+        { id: 'rounds', label: 'Rounds', value: '5', choices: [['3', '3 rounds'], ['5', '5 rounds'], ['8', '8 rounds']] },
+        { id: 'picture', label: 'Picture mode', value: 'off', choices: [['off', 'Off'], ['on', 'On: big pictures']], hint: o => (o.picture === 'on' ? 'Big pictures first, for young players.' : '') },
+      ],
+      seatCount: () => 10,
+      seatLabel: i => 'Player ' + (i + 1),
+      bots: false,
+      minPlayers: 3,
+      lateJoin: true,
+      soloLabel: 'Pass the phone',
+      soloHint: 'One phone for everyone',
+      roomHint: 'Host on one device, then everyone else opens Spot the Spy on their own phone and joins with the code. You need at least 3 players.',
+      onStart,
+      onAction,
+      onSeatStatus,
+      onPlayerJoined,
+      viewFor,
+      onView,
+      onStop: () => { clearTimer(); },
+      snapshot: () => G,
+      onRestore: snap => {
+        clearTimer();
+        G = snap;
+        G.solo = SGRoom.mode === 'solo';
+        if (G.phase === 'talk') armTimer();   // the clock kept running while the page reloaded
+        if (G.phase === 'vote') checkVote();
+        if (G.phase === 'final' && !G.solo) checkFinal();
+        publish();
+      },
+    });
+  })();
+  </script>
+</body>
+</html>

@@ -14,6 +14,12 @@
  *   onSeatStatus(seat, on) host only: a player dropped (a computer covers) or came back
  *   snapshot()             host only: the game state as plain JSON, for recovery
  *   onRestore(snap, setup) host only: carry on from a snapshot after a reload
+ *   onPlayerJoined(seat, name)  host only, with lateJoin: someone joined mid game
+ *
+ * Optional settings: backUrl, backLabel, options (an array, or a function of the
+ * current options so one choice can change another), seatCount, seatLabel,
+ * fillOrder, bots (false: empty seats stay empty), minPlayers, lateJoin,
+ * solo (false hides it), soloLabel, soloHint and roomHint.
  *
  * Staying connected on phones:
  *   - A joiner who loses the connection (screen lock, app switch, wifi to
@@ -32,7 +38,6 @@
 
   const SCRIPT_URL = document.currentScript && document.currentScript.src;
   const PEER_SRC = new URL('vendor/peerjs.min.js', SCRIPT_URL || location.href).href;
-  const HUB_URL = new URL('../index.html', SCRIPT_URL || location.href).href;
   const ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
   const HEARTBEAT_MS = 3000;
   const TIMEOUT_MS = 15000;          // no message for this long: the link is treated as lost
@@ -220,7 +225,7 @@
   function put(...nodes) { card.append(...nodes.flat().filter(n => n != null && n !== false)); }
   function cardHeader(sub) {
     return [
-      el('a', { class: 'sg-back', href: HUB_URL, text: '← Science Games' }),
+      el('a', { class: 'sg-back', href: backUrl(), text: '\u2190 ' + backLabel() }),
       el('h1', { class: 'sg-title', text: cfg.title }),
       sub ? el('p', { class: 'sg-sub', text: sub }) : null,
     ];
@@ -241,20 +246,48 @@
     return base.filter(i => i < n);
   }
 
+  function backUrl() { return new URL(cfg.backUrl || '../index.html', location.href).href; }
+  function backLabel() { return cfg.backLabel || 'Back'; }
+  const humanCount = () => seats.filter(Boolean).length;
+
+  /* Options can depend on each other (a game's modes depend on which game is picked),
+     so the list is re-read and any value no longer offered falls back to a default. */
+  function optionList() { return (typeof cfg.options === 'function' ? cfg.options({ ...options }) : cfg.options) || []; }
+  function normalizeOptions() {
+    for (let pass = 0; pass < 3; pass++) {
+      let changed = false;
+      for (const o of optionList()) {
+        const offered = v => v != null && o.choices.some(ch => String(ch[0]) === String(v));
+        if (!offered(options[o.id])) {
+          const saved = store('jgl.sg.' + cfg.gameId + '.' + o.id);
+          options[o.id] = String(offered(saved) ? saved : offered(o.value) ? o.value : o.choices[0][0]);
+          changed = true;
+        }
+      }
+      if (!changed) break;
+    }
+  }
   function optionControls(editable) {
     const box = el('div', { class: 'sg-options' });
-    for (const o of cfg.options || []) {
-      const id = 'sg-opt-' + o.id;
-      const sel = el('select', { id, disabled: !editable });
-      for (const [v, label] of o.choices) sel.append(el('option', { value: v, text: label, selected: String(options[o.id]) === String(v) }));
-      sel.addEventListener('change', () => onOptionChange(o.id, sel.value, sel));
-      box.append(el('label', { for: id }, o.label), sel);
-    }
+    const fill = () => {
+      box.textContent = '';
+      for (const o of optionList()) {
+        const id = 'sg-opt-' + o.id;
+        const sel = el('select', { id, disabled: !editable });
+        for (const [v, label] of o.choices) sel.append(el('option', { value: v, text: label, selected: String(options[o.id]) === String(v) }));
+        sel.addEventListener('change', () => { onOptionChange(o.id, sel.value, sel); if (mode !== 'host') fill(); });
+        box.append(el('label', { for: id }, o.label), sel);
+        const hint = typeof o.hint === 'function' ? o.hint({ ...options }) : o.hint;
+        if (hint) box.append(el('p', { class: 'sg-opt-hint', text: hint }));
+      }
+    };
+    fill();
     return box;
   }
   function onOptionChange(id, value, sel) {
     const prev = options[id];
     options[id] = value;
+    normalizeOptions();
     if (mode === 'host') {
       const humans = seats.filter(Boolean).length;
       if (humans > seatCount()) {
@@ -287,7 +320,7 @@
       store('jgl.sg.name', myName);
       return true;
     };
-    const soloBtn = el('button', { class: 'sg-btn', type: 'button', onclick: () => { if (takeName()) startSolo(); } }, 'Play solo');
+    const soloBtn = cfg.solo === false ? null : el('button', { class: 'sg-btn', type: 'button', onclick: () => { if (takeName()) startSolo(); } }, cfg.soloLabel || 'Play solo');
     const hostBtn = el('button', { class: 'sg-btn sg-btn-alt', type: 'button', onclick: () => { if (takeName()) startHost(); } }, 'Host a room');
     const joinBtn = el('button', { class: 'sg-btn sg-btn-alt', type: 'button', onclick: () => {
       if (!takeName()) return;
@@ -295,7 +328,7 @@
       if (c.length !== 4) { codeIn.focus(); toast('Room codes are 4 characters.'); return; }
       startClient(c, false);
     } }, 'Join');
-    nameIn.addEventListener('keydown', e => { if (e.key === 'Enter') (codeIn.value.length === 4 ? joinBtn : soloBtn).click(); });
+    nameIn.addEventListener('keydown', e => { if (e.key === 'Enter') (codeIn.value.length === 4 || !soloBtn ? joinBtn : soloBtn).click(); });
     codeIn.addEventListener('keydown', e => { if (e.key === 'Enter') joinBtn.click(); });
 
     put(
@@ -304,11 +337,12 @@
       el('label', { for: 'sg-name', class: 'sg-label' }, 'Your name'),
       nameIn,
       optionControls(true),
-      el('div', { class: 'sg-row' }, soloBtn),
-      el('div', { class: 'sg-divider' }, el('span', { text: 'play with others' })),
+      soloBtn ? el('div', { class: 'sg-row' }, soloBtn) : null,
+      soloBtn && cfg.soloHint ? el('p', { class: 'sg-hint', text: cfg.soloHint }) : null,
+      soloBtn ? el('div', { class: 'sg-divider' }, el('span', { text: 'play with others' })) : null,
       el('div', { class: 'sg-row' }, hostBtn),
       el('div', { class: 'sg-row sg-join' }, codeIn, joinBtn),
-      el('p', { class: 'sg-hint', text: 'Host on one device, then everyone else opens this same game and joins with the code. Empty seats are played by the computer.' })
+      el('p', { class: 'sg-hint', text: cfg.roomHint || ('Host on one device, then everyone else opens this same game and joins with the code.' + (cfg.bots === false ? '' : ' Empty seats are played by the computer.')) })
     );
     showOverlay(true);
     (startCode && myName ? joinBtn : nameIn).focus();
@@ -479,7 +513,21 @@
         saveHost();
         return;
       }
-      if (started) { conn.send({ t: 'reject', reason: 'This game has already started. Ask the host to go back to the lobby, then join again.' }); setTimeout(() => conn.close(), 500); return; }
+      if (started && !cfg.lateJoin) { conn.send({ t: 'reject', reason: 'This game has already started. Ask the host to go back to the lobby, then join again.' }); setTimeout(() => conn.close(), 500); return; }
+      if (started) {
+        // a party game that welcomes late arrivals: seat them and tell the game
+        const free = fillOrder().find(i => !seats[i]);
+        if (free == null) { conn.send({ t: 'reject', reason: 'This room is full.' }); setTimeout(() => conn.close(), 500); return; }
+        seats[free] = { name, token: tok, connId: conn.connectionId, connected: true, away: false };
+        conn.send({ t: 'welcome', seat: free, code });
+        conn.send(lobbyState());
+        toast(esc(name) + ' joined.');
+        if (cfg.onPlayerJoined) cfg.onPlayerJoined(free, name);
+        if (over) conn.send({ t: 'over' });
+        publish();
+        saveHost();
+        return;
+      }
       idx = fillOrder().find(i => !seats[i]);
       if (idx == null) { conn.send({ t: 'reject', reason: 'This room is full.' }); setTimeout(() => conn.close(), 500); return; }
       seats[idx] = { name, token: tok, connId: conn.connectionId, connected: true, away: false };
@@ -535,7 +583,7 @@
     if (started) {
       if (s.connected) {
         s.connected = false;
-        toast(esc(s.name) + (leftOnPurpose ? ' left.' : ' is still away.') + ' The computer is playing for them until they rejoin.', 5000);
+        toast(esc(s.name) + (leftOnPurpose ? ' left.' : ' is still away.') + (cfg.bots === false ? ' They can rejoin with the same code.' : ' The computer is playing for them until they rejoin.'), 5000);
         cfg.onSeatStatus && cfg.onSeatStatus(idx, false);
         publish();
       }
@@ -581,7 +629,7 @@
     list.forEach((s, i) => {
       const li = el('li', { class: s.name ? 'sg-seat sg-taken' : 'sg-seat' });
       li.append(el('span', { class: 'sg-seat-label', text: s.label }));
-      li.append(el('span', { class: 'sg-seat-name', text: s.name ? s.name + (s.you ? ' (you)' : '') + (s.away ? ' (reconnecting)' : '') : 'Computer' }));
+      li.append(el('span', { class: 'sg-seat-name', text: s.name ? s.name + (s.you ? ' (you)' : '') + (s.away ? ' (reconnecting)' : '') : (cfg.bots === false ? 'Open' : 'Computer') }));
       if (editable && s.name) {
         const sel = el('select', { 'aria-label': 'Move ' + s.name + ' to another seat' });
         list.forEach((t, j) => sel.append(el('option', { value: j, text: 'Move to ' + t.label, selected: i === j })));
@@ -590,6 +638,14 @@
       }
       ul.append(li);
     });
+    return ul;
+  }
+
+  /* Party games: just the people in the room, not a grid of empty seats. */
+  function playerList(list, open) {
+    const ul = el('ul', { class: 'sg-seats sg-players' });
+    list.forEach(s => { if (s.name) ul.append(el('li', { class: 'sg-seat sg-taken' }, el('span', { class: 'sg-seat-name', text: s.name + (s.you ? ' (you)' : '') + (s.away ? ' (reconnecting)' : '') }))); });
+    if (open > 0) ul.append(el('li', { class: 'sg-seat' }, el('span', { class: 'sg-seat-name', text: open + ' more can join' })));
     return ul;
   }
 
@@ -602,7 +658,9 @@
       catch (e) { toast('Copy failed. Share the code instead.'); }
     } }, 'Copy invite link');
     const list = seats.map((s, i) => ({ label: seatLabel(i), name: s ? s.name : null, away: !!(s && s.away), you: i === mySeat }));
-    const humans = seats.filter(Boolean).length;
+    const humans = humanCount();
+    const need = (typeof cfg.minPlayers === 'function' ? cfg.minPlayers({ ...options }) : cfg.minPlayers) || 1;
+    const startLabel = humans < need ? `Waiting for players (${humans} of ${need})` : cfg.bots === false ? `Start with ${humans} player${humans === 1 ? '' : 's'}` : humans > 1 ? 'Start game' : 'Start (others can still join later rounds)';
     put(
       ...cardHeader(),
       el('p', { class: 'sg-label', text: 'Room code' }),
@@ -610,9 +668,9 @@
       el('div', { class: 'sg-row' }, copyBtn),
       el('p', { class: 'sg-hint', text: 'Others open ' + cfg.title + ' on their own device, choose Join and type this code.' }),
       optionControls(true),
-      seatList(list, true),
+      cfg.bots === false ? playerList(list, seats.length - humans) : seatList(list, true),
       el('div', { class: 'sg-row' },
-        el('button', { class: 'sg-btn', type: 'button', onclick: () => beginGame() }, humans > 1 ? 'Start game' : 'Start (others can still join later rounds)'),
+        el('button', { class: 'sg-btn', type: 'button', disabled: humans < need, onclick: () => beginGame() }, startLabel),
       ),
       el('div', { class: 'sg-row' }, el('button', { class: 'sg-btn sg-btn-ghost sg-small', type: 'button', onclick: () => teardown(true) }, 'Close room'))
     );
@@ -727,6 +785,7 @@
         cfg.onView(msg.v);
         break;
       case 'note': if (cfg.onNote) cfg.onNote(msg.text); else toast(msg.text); break;
+      case 'ev': if (started && cfg.onEvent) cfg.onEvent(msg.e); break;
       case 'over': over = true; updateBar(); break;
       case 'again': over = false; gotFirstView = false; updateBar(); break;
       case 'reject': { teardown(false); renderStart(msg.reason || 'The host could not seat you.'); break; }
@@ -741,7 +800,8 @@
     put(...cardHeader(), el('p', { class: 'sg-label', text: 'Room' }), el('div', { class: 'sg-code', text: code }));
     if (lob) {
       put(optionControls(false));
-      put(seatList(lob.seats.map((s, i) => ({ ...s, you: i === mySeat })), false));
+      const l = lob.seats.map((s, i) => ({ ...s, you: i === mySeat }));
+      put(cfg.bots === false ? playerList(l, l.filter(s => !s.name).length) : seatList(l, false));
     }
     put(el('p', { class: 'sg-busy', text: reconnecting ? 'Connection lost. Reconnecting…' : 'You are in. Waiting for the host to start…' }),
       el('div', { class: 'sg-row' }, el('button', { class: 'sg-btn sg-btn-ghost sg-small', type: 'button', onclick: () => teardown(true, true) }, 'Leave room')));
@@ -853,7 +913,7 @@
     if (!started) { bar.hidden = true; document.body.classList.remove('sg-has-bar'); return; }
     bar.hidden = false;
     document.body.classList.add('sg-has-bar');
-    bar.append(el('a', { class: 'sg-bar-home', href: HUB_URL, title: 'Back to Science Games', 'aria-label': 'Back to Science Games', text: '←' }));
+    bar.append(el('a', { class: 'sg-bar-home', href: backUrl(), title: 'Back to ' + backLabel(), 'aria-label': 'Back to ' + backLabel(), text: '\u2190' }));
     if (mode === 'client' && reconnecting) {
       bar.append(el('span', { class: 'sg-bar-room sg-bar-warn', role: 'status', text: 'Reconnecting to ' + code + '…' }));
       bar.append(el('button', { class: 'sg-btn sg-small', type: 'button', onclick: () => { attempt = 0; connectOnce(); } }, 'Retry'));
@@ -877,7 +937,7 @@
       } }, 'End game'));
     } else {
       bar.append(el('button', { class: 'sg-btn sg-btn-ghost sg-small', type: 'button', onclick: () => {
-        if (confirm('Leave this room? The computer will play your seat.')) teardown(true, true);
+        if (confirm(cfg.bots === false ? 'Leave this room? You can rejoin with the same code.' : 'Leave this room? The computer will play your seat.')) teardown(true, true);
       } }, 'Leave'));
     }
   }
@@ -894,16 +954,26 @@
     saveHost();
   }
 
-  function act(action) {
+  function act(action, quiet) {
     if (mode === 'client') {
       if (hostConn && hostConn.open) hostConn.send({ t: 'act', a: action });
-      else toast('Reconnecting. Try that again in a moment.');
+      else if (!quiet) toast('Reconnecting. Try that again in a moment.');
     } else if (started) cfg.onAction(mySeat, action);
   }
 
   function notify(seat, html) {
     if (seat === mySeat && mode !== 'client') { if (cfg.onNote) cfg.onNote(html); else toast(html); }
     else if (mode === 'host') sendTo(seat, { t: 'note', text: html });
+  }
+
+  /* Host only: a light, fire and forget message to every screen, for things that change many
+     times a second (pen strokes, a live cursor) and should not resend the whole view.
+     opts.except: a seat to skip (the one that sent it). opts.local: false to skip the host's own screen.
+     Anything a player must not miss belongs in the game state and the next publish() as well. */
+  function emit(e, opts = {}) {
+    if (!started || mode === 'client' || !mode) return;
+    seats.forEach((s, i) => { if (s && !s.isHost && s.connId && i !== opts.except) sendTo(i, { t: 'ev', e }); });
+    if (opts.local !== false && opts.except !== mySeat && cfg.onEvent) cfg.onEvent(e);
   }
 
   function markOver() {
@@ -917,10 +987,7 @@
   function init(c) {
     cfg = c;
     myName = store('jgl.sg.name') || '';
-    for (const o of cfg.options || []) {
-      const saved = store('jgl.sg.' + cfg.gameId + '.' + o.id);
-      options[o.id] = saved != null && o.choices.some(ch => String(ch[0]) === saved) ? saved : String(o.value);
-    }
+    normalizeOptions();
     buildShell();
     document.addEventListener('visibilitychange', onVisible);
     window.addEventListener('online', onVisible);
@@ -939,7 +1006,7 @@
   }
 
   window.SGRoom = {
-    init, publish, act, notify, markOver, toast, safeHTML, esc,
+    init, publish, act, notify, emit, markOver, toast, safeHTML, esc,
     get isHost() { return mode === 'host' || mode === 'solo'; },
     get mode() { return mode; },
     get mySeat() { return mySeat; },

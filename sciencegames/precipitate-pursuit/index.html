@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../shared/room.css">
+  <link rel="stylesheet" href="../../shared/room/room.css">
   <style>
     :root {
       --board-size: 500px;
@@ -164,7 +164,7 @@
       </div>
   </div>
 
-<script src="../shared/room.js"></script>
+<script src="../../shared/room/room.js"></script>
 <script>
 document.addEventListener('DOMContentLoaded', () => {
 
@@ -687,7 +687,7 @@ document.addEventListener('DOMContentLoaded', () => {
     modalCloseButton.addEventListener('click', () => { messageModal.classList.add('hidden'); messageModal.classList.remove('flex'); });
 
     SGRoom.init({
-        gameId: 'precipitate-pursuit',
+        gameId: 'precipitate-pursuit', backLabel: 'Science Games',
         title: 'Precipitate Pursuit',
         tagline: 'Form hydroxide precipitates. Sabotage with the right reagent.',
         accent: '#2563eb',

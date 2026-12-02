@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dots and Boxes · Game Night</title>
+  <meta name="description" content="Take turns joining dots. Close a box to claim it and go again. Play the computer or a friend on another device.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../shared/room/room.css">
+  <link rel="stylesheet" href="../shared/gn.css">
+  <link rel="stylesheet" href="../board-shared/board.css">
+  <style>
+    body.gn { --p0: #38bdf8; --p1: #fb923c; }
+    .db-wrap { display: flex; justify-content: center; }
+    .db-board {
+      width: min(100%, 560px, calc(100vh - 250px)); min-width: 300px; display: block; touch-action: manipulation;
+      background: var(--gn-surface); border: 1px solid var(--gn-line); border-radius: 20px; -webkit-tap-highlight-color: transparent;
+    }
+    .db-board:focus { outline: none; }
+    .db-guide { stroke: rgba(255,255,255,.13); stroke-width: 4; stroke-linecap: round; stroke-dasharray: 2 12; }
+    .db-ln { stroke: transparent; stroke-width: 13; stroke-linecap: round; transition: stroke .15s; }
+    .db-ln2 { stroke: transparent; stroke-width: 4; stroke-linecap: round; stroke-dasharray: 3 11; }
+    .edge { cursor: pointer; outline: none; }
+    .edge .hit { fill: transparent; }
+    .edge.o0 .db-ln { stroke: var(--p0); }
+    .edge.o1 .db-ln { stroke: var(--p1); }
+    .edge.o1 .db-ln2 { stroke: rgba(40, 16, 0, .55); }
+    .edge.is-last .db-glow { stroke: #fff; stroke-width: 22; stroke-linecap: round; opacity: .35; }
+    .db-glow { stroke: transparent; }
+    .db-board.is-mine .edge.free:hover .db-ln { stroke: color-mix(in srgb, var(--mine) 55%, transparent); }
+    .edge.free { cursor: pointer; }
+    .edge:not(.free) { cursor: default; }
+    .edge:focus-visible .hit { fill: rgba(255,255,255,.08); stroke: #fff; stroke-width: 3; stroke-dasharray: 6 5; }
+    .db-board.is-mine .edge.free:focus-visible .db-ln { stroke: color-mix(in srgb, var(--mine) 70%, transparent); }
+    .db-dot { fill: #fff; pointer-events: none; }
+    .db-box { pointer-events: none; }
+    .db-box rect { opacity: 0; transition: opacity .25s; }
+    .db-box text { font: 700 44px var(--gn-display); text-anchor: middle; dominant-baseline: central; fill: #fff; opacity: 0; }
+    .db-box.o0 rect { fill: var(--p0); opacity: .5; }
+    .db-box.o1 rect { fill: var(--p1); opacity: .5; }
+    .db-box.o0 text, .db-box.o1 text { opacity: 1; }
+    .db-box.is-new text { animation: bd-pop .4s ease-out; transform-box: fill-box; transform-origin: center; }
+    .db-last { margin: 0; font-size: .92rem; color: var(--gn-muted); text-align: center; min-height: 1.3em; }
+    @media (prefers-reduced-motion: reduce) { .db-box.is-new text { animation: none; } .db-ln, .db-box rect { transition: none; } }
+  </style>
+</head>
+<body class="gn" style="--gn-accent:#34d399">
+  <main class="gn-app bd-app" id="app" hidden>
+    <div class="bd-head"><h1 class="gn-title">Dots and Boxes</h1><span class="gn-pill" id="mode-pill"></span></div>
+    <div class="bd-players" id="players"></div>
+    <div role="status" aria-live="polite" aria-atomic="true">
+      <p class="bd-status" id="status"></p>
+      <p class="db-last" id="last"></p>
+    </div>
+    <div class="db-wrap"><svg class="db-board" id="board" role="group" aria-label="Dots and boxes board" xmlns="http://www.w3.org/2000/svg"></svg></div>
+    <div class="bd-result gn-panel" id="result" hidden>
+      <p class="gn-big" id="result-big"></p>
+      <p id="result-score"></p>
+      <p id="result-series"></p>
+      <p id="result-next"></p>
+    </div>
+    <p class="bd-help">Tap between two dots to draw a line. Close the fourth side of a box to win it and have another go. Keyboard: arrows to move, <kbd>Enter</kbd> to draw.</p>
+  </main>
+
+  <script src="../../shared/room/room.js"></script>
+  <script src="../board-shared/board.js"></script>
+  <script>
+  (function () {
+    'use strict';
+    const B = GNBoard;
+    const tokenSVG = s => '<svg viewBox="0 0 30 30"><rect x="3" y="3" width="24" height="24" rx="5" fill="var(--p' + s + ')" opacity=".9"/>' +
+      (s === 1 ? '<line x1="7" y1="15" x2="23" y2="15" stroke="rgba(40,16,0,.55)" stroke-width="3" stroke-dasharray="2 4" stroke-linecap="round"/>' : '') + '</svg>';
+
+    /* ---------- geometry ---------- */
+    // Boxes per side n. Horizontal edges: (n+1) rows of n; vertical edges: n rows of (n+1).
+    function geometry(n) {
+      const HN = (n + 1) * n, E = 2 * n * (n + 1);
+      const H = (r, c) => r * n + c, Vt = (r, c) => HN + r * (n + 1) + c;
+      const boxEdges = [], edgeBoxes = Array.from({ length: E }, () => []);
+      for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) {
+        const b = r * n + c, es = [H(r, c), H(r + 1, c), Vt(r, c), Vt(r, c + 1)];
+        boxEdges.push(es);
+        es.forEach(e => edgeBoxes[e].push(b));
+      }
+      // end points in dot coordinates, for drawing
+      const ends = [];
+      for (let e = 0; e < E; e++) {
+        if (e < HN) { const r = Math.floor(e / n), c = e % n; ends.push([r, c, r, c + 1]); }
+        else { const k = e - HN, r = Math.floor(k / (n + 1)), c = k % (n + 1); ends.push([r, c, r + 1, c]); }
+      }
+      return { n, E, HN, boxEdges, edgeBoxes, ends };
+    }
+    const GEO = {};
+    const geo = n => GEO[n] || (GEO[n] = geometry(n));
+
+    /* ---------- the computer ---------- */
+    function brain(lines, n, difficulty) {
+      const g = geo(n);
+      const L = lines.slice();
+      const sides = b => g.boxEdges[b].reduce((k, e) => k + (L[e] !== -1 ? 1 : 0), 0);
+      const free = () => { const f = []; for (let e = 0; e < g.E; e++) if (L[e] === -1) f.push(e); return f; };
+      const completes = e => g.edgeBoxes[e].some(b => sides(b) === 3);
+      const safe = e => !completes(e) && g.edgeBoxes[e].every(b => sides(b) < 2);
+      const pick = a => a[Math.floor(Math.random() * a.length)];
+      const missing = b => g.boxEdges[b].filter(e => L[e] === -1);
+      const across = (b, e) => g.edgeBoxes[e].find(x => x !== b);
+      // how many boxes the other player takes if they grab everything after this line
+      function giveaway(e) {
+        const saved = L.slice();
+        L[e] = 9;
+        let taken = 0, again = true;
+        while (again) {
+          again = false;
+          for (let f = 0; f < g.E; f++) if (L[f] === -1 && completes(f)) { taken += g.edgeBoxes[f].filter(b => sides(b) === 3).length; L[f] = 9; again = true; }
+        }
+        for (let i = 0; i < L.length; i++) L[i] = saved[i];
+        return taken;
+      }
+      // boxes not yet won, split into regions joined by undrawn lines
+      function regions(skip) {
+        const seen = new Set(skip), out = [];
+        for (let b = 0; b < n * n; b++) {
+          if (seen.has(b) || sides(b) === 4) continue;
+          const stack = [b], reg = [];
+          seen.add(b);
+          while (stack.length) {
+            const x = stack.pop(); reg.push(x);
+            for (const e of missing(x)) { const y = across(x, e); if (y != null && !seen.has(y) && sides(y) < 4) { seen.add(y); stack.push(y); } }
+          }
+          out.push(reg);
+        }
+        return out;
+      }
+
+      const all = free();
+      const caps = all.filter(completes);
+      const safes = all.filter(safe);
+      if (difficulty === 'easy') {
+        if (caps.length && Math.random() < 0.45) return pick(caps);
+        return pick(all);
+      }
+      if (caps.length) {
+        if (difficulty === 'hard' && !safes.length) {
+          // Endgame: think about keeping control with a double cross.
+          const threes = []; for (let b = 0; b < n * n; b++) if (sides(b) === 3) threes.push(b);
+          if (threes.length === 1) {
+            const b0 = threes[0], e1 = missing(b0)[0], b1 = across(b0, e1);
+            if (b1 != null && sides(b1) === 2) {
+              const e2 = missing(b1).find(e => e !== e1);
+              const b2 = across(b1, e2);
+              const closed = b2 == null || sides(b2) <= 1;
+              if (closed) {
+                // Only worth it when another long chain (3 or more) or a loop is still to come.
+                const rest = regions([b0, b1]);
+                const worth = rest.some(reg => reg.length >= 3);
+                if (worth) return e2;
+              }
+            }
+          }
+        }
+        // take a box; prefer one that closes two at once
+        return caps.sort((a, b) => g.edgeBoxes[b].filter(x => sides(x) === 3).length - g.edgeBoxes[a].filter(x => sides(x) === 3).length)[0];
+      }
+      if (safes.length) {
+        if (difficulty === 'hard' && safes.length <= 14) {
+          // Near the end of the quiet lines, try to leave an even number of them, so the other player runs out first.
+          const even = safes.filter(e => { L[e] = 9; const k = free().filter(safe).length; L[e] = -1; return k % 2 === 0; });
+          if (even.length) return pick(even);
+        }
+        return pick(safes);
+      }
+      // No safe line left: give away as little as possible.
+      let best = Infinity, list = [];
+      for (const e of all) {
+        const k = giveaway(e);
+        if (k < best) { best = k; list = [e]; } else if (k === best) list.push(e);
+      }
+      if (difficulty === 'hard' && best === 2) {
+        // hand over a pair with the middle line, so it cannot be turned back on us
+        const middle = list.filter(e => g.edgeBoxes[e].length === 2 && g.edgeBoxes[e].every(b => sides(b) === 2));
+        if (middle.length) return pick(middle);
+      }
+      return pick(list);
+    }
+
+    /* ---------- HOST: state and rules ---------- */
+    let G = null, botTimer = null;
+    const isBot = s => B.isBot(G, s);
+    const publish = () => SGRoom.publish();
+
+    function onStart(setup) {
+      B.clearTimers(); botTimer = null;
+      const n = [3, 4, 5].includes(Number(setup.options.size)) ? Number(setup.options.size) : 4;
+      const base = B.startPlayers(setup, G, 'db:' + SGRoom.mode + ':' + n);
+      const g = geo(n);
+      G = { ...base, n, turn: base.first, lines: Array(g.E).fill(-1), boxes: Array(n * n).fill(-1), score: [0, 0],
+        phase: 'play', winner: null, last: null, lastBoxes: [], seq: 0, streak: 0 };
+      publish();
+      schedule();
+    }
+
+    function schedule() {
+      B.cancel(botTimer); botTimer = null;
+      if (!G || G.phase !== 'play' || !isBot(G.turn)) return;
+      const quick = G.last && G.last.seat === G.turn && G.lastBoxes.length;   // another go after a box
+      botTimer = B.later(() => {
+        botTimer = null;
+        if (G.phase !== 'play' || !isBot(G.turn)) return;
+        draw(brain(G.lines, G.n, G.difficulty));
+      }, quick ? 480 : (G.seq === 0 ? 900 : 700 + Math.random() * 400));
+    }
+
+    function draw(e) {
+      const g = geo(G.n), who = G.turn;
+      if (!(e >= 0 && e < g.E) || G.lines[e] !== -1) return false;
+      G.lines[e] = who;
+      G.seq++;
+      const won = g.edgeBoxes[e].filter(b => G.boxes[b] === -1 && g.boxEdges[b].every(x => G.lines[x] !== -1));
+      won.forEach(b => { G.boxes[b] = who; G.score[who]++; });
+      G.last = { e, seat: who, seq: G.seq, boxes: won.length };
+      G.lastBoxes = won;
+      if (!won.length) G.turn = 1 - who;
+      if (G.score[0] + G.score[1] === G.n * G.n) {
+        G.phase = 'over';
+        G.winner = G.score[0] === G.score[1] ? null : (G.score[0] > G.score[1] ? 0 : 1);
+        if (G.winner == null) G.series.draws++; else G.series.wins[G.winner]++;
+      }
+      publish();
+      if (G.phase === 'over') SGRoom.markOver(); else schedule();
+      return true;
+    }
+
+    function onAction(seat, a) {
+      if (!G || G.phase !== 'play' || !a || a.type !== 'line') return;
+      if (seat !== G.turn) { SGRoom.notify(seat, 'It is not your turn yet.'); return; }
+      if (isBot(seat)) return;
+      const e = Number(a.e);
+      if (!Number.isInteger(e) || e < 0 || e >= G.lines.length) return;
+      if (G.lines[e] !== -1) { SGRoom.notify(seat, 'That line is already drawn.'); return; }
+      draw(e);
+    }
+
+    function onSeatStatus(seat, connected) {
+      if (!G || !G.players[seat]) return;
+      G.players[seat].connected = connected;
+      publish();
+      schedule();
+    }
+
+    function viewFor(seat) {
+      return {
+        me: seat, turn: G.turn, players: B.playersView(G), series: { draws: G.series.draws, round: G.series.round }, difficulty: G.difficulty,
+        n: G.n, lines: G.lines, boxes: G.boxes, score: G.score, last: G.last, lastBoxes: G.lastBoxes, seq: G.seq,
+        over: G.phase === 'over', winner: G.winner,
+      };
+    }
+
+    /* ---------- SCREEN ---------- */
+    const $ = id => document.getElementById(id);
+    const svg = $('board');
+    const NS = 'http://www.w3.org/2000/svg';
+    const S = 100, M = 34;
+    let V = null, builtN = 0, edges = [], boxEls = [], focusE = 0, mids = [], popSeq = 0;
+    const mk = (tag, attrs) => { const n = document.createElementNS(NS, tag); for (const k in attrs) n.setAttribute(k, attrs[k]); return n; };
+    const ordinal = k => k + 1;
+
+    function build(n) {
+      builtN = n;
+      const g = geo(n);
+      svg.textContent = '';
+      const W = n * S + 2 * M;
+      svg.setAttribute('viewBox', '0 0 ' + W + ' ' + W);
+      edges = []; boxEls = []; mids = [];
+      const gBoxes = mk('g', {}), gEdges = mk('g', {}), gDots = mk('g', {});
+      for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) {
+        const gb = mk('g', { class: 'db-box' });
+        gb.append(mk('rect', { x: M + c * S + 9, y: M + r * S + 9, width: S - 18, height: S - 18, rx: 10 }));
+        const t = mk('text', { x: M + c * S + S / 2, y: M + r * S + S / 2 + 2 });
+        gb.append(t);
+        boxEls.push(gb);
+        gBoxes.append(gb);
+      }
+      for (let e = 0; e < g.E; e++) {
+        const [r1, c1, r2, c2] = g.ends[e];
+        const x1 = M + c1 * S, y1 = M + r1 * S, x2 = M + c2 * S, y2 = M + r2 * S;
+        const mx = (x1 + x2) / 2, my = (y1 + y2) / 2, h = S / 2;
+        const horiz = r1 === r2;
+        const pts = horiz ? [[x1, y1], [mx, my - h], [x2, y2], [mx, my + h]] : [[x1, y1], [mx + h, my], [x2, y2], [mx - h, my]];
+        const ge = mk('g', { class: 'edge free', tabindex: e === focusE ? 0 : -1, role: 'button', 'data-e': e });
+        ge.append(mk('polygon', { class: 'hit', points: pts.map(p => p.join(',')).join(' ') }));
+        ge.append(mk('line', { class: 'db-guide', x1, y1, x2, y2 }));
+        ge.append(mk('line', { class: 'db-glow', x1, y1, x2, y2 }));
+        ge.append(mk('line', { class: 'db-ln', x1: x1 + (horiz ? 6 : 0), y1: y1 + (horiz ? 0 : 6), x2: x2 - (horiz ? 6 : 0), y2: y2 - (horiz ? 0 : 6) }));
+        ge.append(mk('line', { class: 'db-ln2', x1: x1 + (horiz ? 10 : 0), y1: y1 + (horiz ? 0 : 10), x2: x2 - (horiz ? 10 : 0), y2: y2 - (horiz ? 0 : 10) }));
+        edges.push(ge);
+        mids.push([mx, my]);
+        gEdges.append(ge);
+      }
+      for (let r = 0; r <= n; r++) for (let c = 0; c <= n; c++) gDots.append(mk('circle', { class: 'db-dot', cx: M + c * S, cy: M + r * S, r: 8 }));
+      svg.append(gBoxes, gEdges, gDots);
+    }
+
+    svg.addEventListener('click', ev => {
+      const ge = ev.target.closest && ev.target.closest('.edge');
+      if (!ge) return;
+      const e = Number(ge.dataset.e);
+      setFocus(e, false);
+      tryDraw(e);
+    });
+    svg.addEventListener('keydown', ev => {
+      const ge = ev.target.closest && ev.target.closest('.edge');
+      if (!ge) return;
+      const e = Number(ge.dataset.e);
+      if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); tryDraw(e); return; }
+      const dir = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[ev.key];
+      if (!dir) return;
+      ev.preventDefault();
+      const [x0, y0] = mids[e];
+      let best = -1, bestD = Infinity;
+      mids.forEach(([x, y], i) => {
+        const dx = x - x0, dy = y - y0;
+        const along = dx * dir[0] + dy * dir[1];
+        if (along <= 1) return;
+        const across = Math.abs(dx * dir[1]) + Math.abs(dy * dir[0]);
+        const d = along + across * 2;
+        if (d < bestD) { bestD = d; best = i; }
+      });
+      if (best >= 0) setFocus(best, true);
+    });
+    function setFocus(e, move) {
+      if (edges[focusE]) edges[focusE].setAttribute('tabindex', -1);
+      focusE = e;
+      edges[e].setAttribute('tabindex', 0);
+      if (move) edges[e].focus();
+    }
+
+    function tryDraw(e) {
+      if (!V || V.over) return;
+      if (V.turn !== V.me) { SGRoom.toast('Wait for your turn.'); return; }
+      if (V.lines[e] !== -1) return;
+      SGRoom.act({ type: 'line', e });
+    }
+
+    function edgeLabel(e) {
+      const [r1, c1, r2, c2] = geo(V.n).ends[e];
+      const own = V.lines[e];
+      return (r1 === r2 ? 'Across' : 'Down') + ' line from row ' + ordinal(r1) + ' dot ' + ordinal(c1) + ' to row ' + ordinal(r2) + ' dot ' + ordinal(c2) +
+        (own === -1 ? ', empty' : ', drawn by ' + (own === V.me ? 'you' : V.players[own].name));
+    }
+
+    function render(view) {
+      V = view;
+      if (builtN !== V.n) { focusE = 0; build(V.n); }
+      $('app').hidden = false;
+      const mine = !V.over && V.turn === V.me;
+      document.body.style.setProperty('--mine', 'var(--p' + V.me + ')');
+      svg.classList.toggle('is-mine', mine);
+      const ini = B.initials(V.players.map(p => p.name));
+      const fresh = V.seq > popSeq ? new Set(V.lastBoxes || []) : new Set();
+      popSeq = V.seq;
+      edges.forEach((ge, e) => {
+        const o = V.lines[e];
+        ge.classList.toggle('free', o === -1);
+        ge.classList.toggle('o0', o === 0);
+        ge.classList.toggle('o1', o === 1);
+        ge.classList.toggle('is-last', !!(V.last && V.last.e === e));
+        ge.setAttribute('aria-label', edgeLabel(e));
+        ge.setAttribute('aria-disabled', String(o !== -1 || !mine));
+      });
+      boxEls.forEach((gb, b) => {
+        const o = V.boxes[b];
+        gb.classList.toggle('o0', o === 0);
+        gb.classList.toggle('o1', o === 1);
+        gb.classList.toggle('is-new', fresh.has(b));
+        gb.lastChild.textContent = o === -1 ? '' : ini[o];
+      });
+      svg.setAttribute('aria-label', 'Board of ' + V.n + ' by ' + V.n + ' boxes. ' + V.score[0] + ' to ' + V.score[1] + '.');
+      B.renderPlayers($('players'), V, tokenSVG, $('mode-pill'), s => V.score[s] + (V.score[s] === 1 ? ' box' : ' boxes'));
+      const name = s => s === V.me ? 'You' : V.players[s].name;
+      if (V.over) {
+        B.setStatus($('status'), B.resultText(V), V.winner === V.me ? 'good' : (V.winner == null ? '' : 'bad'));
+        $('last').textContent = 'Every box is taken.';
+        $('result').hidden = false;
+        $('result-big').textContent = V.winner == null ? 'Draw' : (V.winner === V.me ? 'You win!' : V.players[V.winner].name + ' wins');
+        $('result-score').textContent = 'Boxes: ' + V.players[0].name + ' ' + V.score[0] + ', ' + V.players[1].name + ' ' + V.score[1] + '.';
+        $('result-series').textContent = B.seriesText(V);
+        $('result-next').textContent = B.nextText();
+      } else {
+        $('result').hidden = true;
+        const again = V.last && V.last.boxes && V.last.seat === V.turn;
+        B.setStatus($('status'), (again && mine ? 'Box! ' : '') + B.turnText(V, again ? 'go again' : 'draw a line') + (mine ? '' : '…'), mine ? 'me' : '');
+        const L = V.last;
+        $('last').textContent = !L ? (V.turn === V.me ? 'You go first.' : V.players[V.turn].name + ' goes first.') :
+          L.boxes ? name(L.seat) + (L.boxes === 2 ? ' closed two boxes and goes again.' : ' closed a box and goes again.') : name(L.seat) + ' drew a line.';
+      }
+    }
+
+    SGRoom.init({
+      gameId: 'gn-dots-and-boxes',
+      title: 'Dots and Boxes',
+      tagline: 'Join the dots. Close a box, claim it, go again.',
+      accent: '#34d399',
+      backLabel: 'Game Night',
+      options: B.options([{ id: 'size', label: 'Board', value: '4', choices: [['3', 'Small (3 by 3 boxes)'], ['4', 'Medium (4 by 4 boxes)'], ['5', 'Large (5 by 5 boxes)']] }]),
+      seatCount: () => 2,
+      seatLabel: i => (i === 0 ? 'Blue' : 'Orange') + ' (seat ' + (i + 1) + ')',
+      bots: true,
+      soloLabel: 'Play the computer',
+      soloHint: 'You draw in blue. The computer draws in orange.',
+      onStart, onAction, onSeatStatus, viewFor,
+      onView: render,
+      onStop: () => { B.clearTimers(); botTimer = null; },
+      snapshot: () => G,
+      onRestore: snap => { B.clearTimers(); botTimer = null; G = snap; publish(); schedule(); },
+    });
+  })();
+  </script>
+</body>
+</html>

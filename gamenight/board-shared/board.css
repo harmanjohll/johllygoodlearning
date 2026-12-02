@@ -1,0 +1,57 @@
+/* Game Night board games: shared layout for the two player strip, status and result.
+   Each page sets --p0 and --p1 (seat colours) on <body>. */
+body.gn { --p0: #facc15; --p1: #fb7185; }
+.bd-app { padding: 10px 8px 28px; gap: 10px; max-width: 980px; }
+@media (min-width: 641px) { .bd-app { padding: 16px 20px 40px; } }
+
+.bd-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; padding: 0 4px; }
+.bd-head .gn-title { font-size: clamp(1.25rem, 5vw, 1.8rem); }
+
+/* two player strip */
+.bd-players { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; align-items: stretch; }
+.bd-pl {
+  position: relative; display: flex; align-items: center; gap: 8px; min-width: 0; padding: 8px 10px; border-radius: 14px;
+  background: var(--gn-surface); border: 2px solid var(--gn-line); transition: border-color .2s, background .2s;
+}
+.bd-pl.is-turn { border-color: var(--pc); background: color-mix(in srgb, var(--pc) 16%, var(--gn-surface)); box-shadow: 0 0 0 3px color-mix(in srgb, var(--pc) 25%, transparent); }
+.bd-p0 { --pc: var(--p0); }
+.bd-p1 { --pc: var(--p1); }
+.bd-token { flex: 0 0 auto; width: 30px; height: 30px; display: grid; place-items: center; }
+.bd-token svg { width: 100%; height: 100%; display: block; }
+.bd-who { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.15; }
+.bd-name { font-weight: 800; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bd-tag { font-size: .72rem; font-weight: 700; color: var(--gn-faint); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bd-sub { font-size: .82rem; font-weight: 800; color: var(--pc); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bd-turn {
+  position: absolute; top: -9px; left: 10px; padding: 0 7px; border-radius: 999px; font-size: .66rem; font-weight: 800;
+  letter-spacing: .06em; text-transform: uppercase; background: var(--pc); color: #160f33; line-height: 1.5;
+}
+.bd-wins { display: flex; flex-direction: column; align-items: center; line-height: 1; }
+.bd-wins b { font-family: var(--gn-display); font-size: 1.45rem; font-variant-numeric: tabular-nums; }
+.bd-wins small { font-size: .62rem; font-weight: 800; color: var(--gn-faint); text-transform: uppercase; letter-spacing: .05em; }
+@media (max-width: 380px) {
+  .bd-pl { padding: 7px 8px; gap: 6px; }
+  .bd-token { width: 24px; height: 24px; }
+}
+
+/* status line */
+.bd-status {
+  margin: 0; min-height: 2.4em; display: flex; align-items: center; justify-content: center; text-align: center; padding: 6px 10px;
+  border-radius: 12px; font-family: var(--gn-display); font-weight: 600; font-size: 1.15rem; line-height: 1.2; color: var(--gn-ink);
+}
+.bd-status[data-tone="me"] { background: color-mix(in srgb, var(--gn-accent) 22%, transparent); }
+.bd-status[data-tone="good"] { color: var(--gn-good); }
+.bd-status[data-tone="bad"] { color: var(--gn-bad); }
+
+/* end of round */
+.bd-result { text-align: center; display: flex; flex-direction: column; gap: 4px; align-items: center; }
+.bd-result[hidden] { display: none; }
+.bd-result .gn-big { font-size: clamp(1.6rem, 8vw, 2.6rem); color: var(--gn-ink); }
+.bd-result p { margin: 0; color: var(--gn-muted); }
+
+.bd-help { font-size: .88rem; color: var(--gn-muted); margin: 0; text-align: center; }
+.bd-help kbd { font: 700 .8rem var(--gn-body); padding: 1px 6px; border-radius: 6px; background: var(--gn-surface-2); border: 1px solid var(--gn-line); }
+.bd-visually-hidden { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+@keyframes bd-pop { 0% { transform: scale(.6); opacity: 0; } 70% { transform: scale(1.08); opacity: 1; } 100% { transform: scale(1); } }
+@media (prefers-reduced-motion: reduce) { .bd-pl { transition: none; } }

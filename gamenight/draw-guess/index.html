@@ -1,0 +1,941 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Draw and Guess · Game Night</title>
+<meta name="description" content="One player draws a secret word, everyone else guesses on their own phone.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../shared/room/room.css">
+<link rel="stylesheet" href="../shared/gn.css">
+<style>
+  .dg { gap: 10px; padding-top: 10px; }
+  .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+
+  /* top strip: round, who is drawing, clock */
+  .dg-top { display: flex; align-items: center; gap: 8px; min-height: 36px; }
+  .dg-turn { flex: 1; min-width: 0; font-weight: 800; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .dg-top .gn-clock { font-size: 1.4rem; min-width: 2.4ch; text-align: right; }
+  .dg-top .gn-clock.is-low { color: var(--gn-bad); }
+
+  /* the word: blanks for guessers, the word itself for the drawer */
+  .dg-word { display: flex; align-items: flex-end; justify-content: center; flex-wrap: wrap; gap: 4px 6px; min-height: 40px;
+    font-family: var(--gn-display); font-weight: 700; font-size: 1.5rem; line-height: 1.1; text-align: center; }
+  .dg-word .ch { display: inline-block; min-width: .8em; border-bottom: 3px solid var(--gn-muted); text-transform: uppercase; }
+  .dg-word .ch.is-blank { color: transparent; }
+  .dg-word .gap { display: inline-block; width: .7em; }
+  .dg-word .len { font-family: var(--gn-body); font-size: .85rem; font-weight: 800; color: var(--gn-faint); margin-left: 6px; line-height: 1.6; }
+  @media (max-width: 400px) { .dg-word { font-size: 1.25rem; gap: 4px; } .dg-word .ch { min-width: .75em; } }
+  @media (max-width: 380px) { .dg.gn-app { padding-left: 12px; padding-right: 12px; } .dg-tools .dg-toolrow { gap: 4px; } }
+  .dg-word .lead { font-family: var(--gn-body); font-size: .95rem; font-weight: 800; color: var(--gn-muted); margin-right: 4px; }
+  .dg-word .secret { color: var(--gn-accent); overflow-wrap: anywhere; }
+
+  .dg-main { display: flex; flex-direction: column; gap: 10px; }
+  .dg-stage { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+
+  /* canvas: fixed 4:3, white paper */
+  .dg-paper { position: relative; width: 100%; aspect-ratio: 4 / 3; border-radius: 14px; overflow: hidden; background: #fff;
+    box-shadow: 0 10px 30px -14px rgba(0,0,0,.6); }
+  .dg-paper canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+  .dg-paper.can-draw canvas { cursor: crosshair; }
+  .dg-cover { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
+    padding: 12px; text-align: center; background: rgba(18, 12, 43, .88); color: #fff; overflow-y: auto; }
+  .dg-cover[hidden] { display: none; }
+  .dg-cover h2 { font-family: var(--gn-display); font-weight: 700; font-size: 1.3rem; margin: 0; }
+  .dg-cover p { margin: 0; color: var(--gn-muted); }
+  .dg-cover .gn-big { font-size: clamp(1.8rem, 9vw, 3rem); color: var(--gn-accent); margin: 0; }
+  .dg-choices { display: flex; flex-direction: column; gap: 8px; width: min(100%, 320px); }
+  .dg-choices .gn-btn { min-height: 48px; font-family: var(--gn-display); font-size: 1.15rem; }
+  .dg-gains { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+  .dg-gains li { padding: 3px 10px; border-radius: 999px; background: var(--gn-surface-2); font-weight: 700; font-size: .9rem; }
+  .dg-gains li b { color: var(--gn-good); }
+  .dg-finals { list-style: none; margin: 0; padding: 0; width: min(100%, 320px); display: flex; flex-direction: column; gap: 4px; }
+  .dg-finals li { display: flex; gap: 8px; padding: 4px 10px; border-radius: 10px; background: var(--gn-surface-2); font-weight: 700; }
+  .dg-finals li span:first-child { flex: 1; text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+  /* drawing tools */
+  .dg-tools { display: flex; flex-direction: column; gap: 8px; }
+  .dg-tools[hidden] { display: none; }
+  .dg-toolrow { display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; }
+  .dg-tool { width: 44px; height: 44px; border-radius: 12px; border: 2px solid var(--gn-line); background: var(--gn-surface-2); color: var(--gn-ink);
+    display: inline-flex; align-items: center; justify-content: center; cursor: pointer; padding: 0; font: 800 .8rem var(--gn-body); }
+  .dg-tool[aria-pressed="true"] { border-color: #fff; box-shadow: 0 0 0 3px var(--gn-accent); }
+  .dg-tool:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+  .dg-tool:disabled { opacity: .45; cursor: not-allowed; }
+  .dg-swatch i { width: 26px; height: 26px; border-radius: 50%; display: block; border: 2px solid rgba(255,255,255,.7); }
+  .dg-size i { display: block; border-radius: 50%; background: var(--gn-ink); }
+  .dg-wide { width: auto; min-width: 64px; padding: 0 12px; font-size: .9rem; }
+  .dg-eraser svg, .dg-wide svg { width: 22px; height: 22px; }
+
+  /* guessing */
+  .dg-guess { display: flex; gap: 8px; }
+  .dg-guess[hidden] { display: none; }
+  .dg-guess .gn-input { flex: 1; min-width: 0; }
+  .dg-guess .gn-btn { flex: 0 0 auto; padding: 10px 16px; }
+  .dg-guess .gn-input:disabled { opacity: .7; }
+  .dg-note { min-height: 1.3em; margin: -4px 0 0; text-align: center; font-weight: 800; color: var(--gn-warn); }
+  .dg-note:empty { min-height: 0; margin: 0; }
+
+  /* guess feed: compact on phones, newest at the bottom */
+  .dg-side { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+  .dg-feed { list-style: none; margin: 0; padding: 8px 10px; border-radius: 14px; background: var(--gn-surface); border: 1px solid var(--gn-line);
+    max-height: 6.4em; min-height: 3.2em; overflow-y: auto; font-size: .92rem; line-height: 1.35; display: flex; flex-direction: column; gap: 2px; }
+  .dg-feed li { overflow-wrap: anywhere; }
+  .dg-feed .who { font-weight: 800; }
+  .dg-feed .ok { color: var(--gn-good); font-weight: 800; }
+  .dg-feed .close { color: var(--gn-warn); }
+  .dg-feed .sys { color: var(--gn-faint); font-style: italic; }
+  .dg-feed:empty::before { content: 'Guesses appear here.'; color: var(--gn-faint); }
+  .dg-scores { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .dg-scores .gn-score { padding: 6px 10px; min-height: 40px; }
+  .dg-scores .tag { font-size: .8rem; }
+  .dg-scores .is-away { opacity: .55; }
+
+  @media (min-width: 900px) {
+    .dg.gn-app { max-width: 1180px; }
+    .dg-main { display: grid; grid-template-columns: minmax(0, 1fr) 300px; align-items: start; gap: 16px; }
+    .dg-stage { width: 100%; max-width: calc((100vh - 290px) * 4 / 3); min-width: 480px; justify-self: center; }
+    .dg-feed { max-height: 320px; min-height: 160px; }
+    .dg-scores { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body class="gn" style="--gn-accent:#f472b6">
+<main class="gn-app dg" id="app" hidden>
+  <div class="dg-top">
+    <span class="gn-pill is-accent" id="roundPill">Round 1</span>
+    <span class="dg-turn" id="turnInfo"></span>
+    <span class="gn-clock" id="clock" aria-hidden="true"></span>
+  </div>
+  <div class="dg-word" id="word"></div>
+  <div class="gn-timer" id="timer" aria-hidden="true"><i></i></div>
+  <div class="dg-main">
+    <div class="dg-stage">
+      <div class="dg-paper" id="paper">
+        <canvas id="cv" role="img" aria-label="Drawing"></canvas>
+        <div class="dg-cover" id="cover" hidden></div>
+      </div>
+      <div class="dg-tools" id="tools" hidden role="toolbar" aria-label="Drawing tools">
+        <div class="dg-toolrow" id="colourRow"></div>
+        <div class="dg-toolrow" id="sizeRow"></div>
+      </div>
+      <form class="dg-guess" id="guessForm" hidden autocomplete="off">
+        <label for="guess" class="sr-only">Your guess</label>
+        <input class="gn-input" id="guess" type="text" maxlength="40" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="send" placeholder="Type your guess">
+        <button class="gn-btn" id="guessBtn" type="submit">Guess</button>
+      </form>
+      <p class="dg-note" id="note" role="status" aria-live="polite"></p>
+    </div>
+    <aside class="dg-side" aria-label="Guesses and scores">
+      <ol class="dg-feed" id="feed" aria-live="polite" aria-relevant="additions" aria-label="Guesses"></ol>
+      <ul class="gn-scores dg-scores" id="scores" aria-label="Scores"></ul>
+    </aside>
+  </div>
+  <div class="sr-only" id="live" aria-live="assertive"></div>
+</main>
+
+<script src="../../shared/room/room.js"></script>
+<script src="words.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  /* ---------- constants shared by every screen ---------- */
+  const W = 1000, H = 750;                       // logical canvas: every device draws in these units
+  const COLOURS = [['#111827', 'Black'], ['#ef4444', 'Red'], ['#facc15', 'Yellow'], ['#22c55e', 'Green'], ['#3b82f6', 'Blue'], ['#92400e', 'Brown']];
+  const ERASER = COLOURS.length;                 // colour index 6 paints white
+  const PAPER = '#ffffff';
+  const SIZES = [[5, 'Small'], [12, 'Medium'], [28, 'Large']];
+  const CHOOSE_MS = 15000, REVEAL_MS = 5000, DRAWER_BONUS = 50;
+  const MAX_STROKES = 800, MAX_TOTAL = 40000, MAX_BATCH = 600;   // points
+  const FLUSH_MS = 60;
+  const $ = id => document.getElementById(id);
+  const colourOf = c => c === ERASER ? PAPER : (COLOURS[c] || COLOURS[0])[0];
+
+  /* =====================================================================
+     HOST: the game state and rules. Only the host's browser runs this.
+     ===================================================================== */
+  let G = null;
+  let tick = null;
+  let lastGuessAt = {};
+
+  const display = entry => String(entry).split('|')[0];
+  function norm(s) {
+    return String(s || '').toLowerCase().normalize('NFKD').replace(/^\s*(a|an|the)\s+/, '').replace(/[^a-z0-9]/g, '');
+  }
+  function lev(a, b) {
+    if (Math.abs(a.length - b.length) > 2) return 99;
+    let prev = Array.from({ length: b.length + 1 }, (_, j) => j);
+    for (let i = 1; i <= a.length; i++) {
+      const cur = [i];
+      for (let j = 1; j <= b.length; j++) cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+      prev = cur;
+    }
+    return prev[b.length];
+  }
+  function sameWord(g, f) {
+    if (g === f) return true;
+    if (g === f + 's' || g === f + 'es') return true;                                    // plural of the word
+    if (f.length > 3 && /[^s]s$/.test(f) && g === f.slice(0, -1)) return true;          // singular of a plural word
+    if (f.length > 4 && f.endsWith('es') && g === f.slice(0, -2)) return true;
+    if (f.endsWith('y') && g === f.slice(0, -1) + 'ies') return true;
+    if (f.endsWith('ies') && g === f.slice(0, -3) + 'y') return true;
+    return false;
+  }
+  /* 'yes' | 'close' | 'contains' | 'no' */
+  function checkGuess(text, entry) {
+    const g = norm(text);
+    if (!g) return 'no';
+    const forms = String(entry).split('|').map(norm).filter(Boolean);
+    if (forms.some(f => sameWord(g, f))) return 'yes';
+    if (forms.some(f => f.length >= 3 && g.includes(f))) return 'contains';
+    for (const f of forms) {
+      const limit = f.length >= 8 ? 2 : f.length >= 4 ? 1 : 0;
+      if (limit && lev(g, f) <= limit) return 'close';
+      if (g.length >= 4 && f.includes(g) && g.length * 2 >= f.length) return 'close';   // half of a two word answer
+    }
+    return 'no';
+  }
+
+  const present = s => !!(G.players[s] && G.players[s].present);
+  const presentSeats = () => G.order.filter(present);
+  const guessers = () => presentSeats().filter(s => s !== G.drawer);
+  const allGuessed = () => { const gs = guessers(); return gs.length > 0 && gs.every(s => G.guessed[s] != null); };
+
+  function addFeed(k, n, t, only) {
+    G.feed.push({ id: ++G.feedId, k, n: n || '', t: t || '', only: only == null ? undefined : only });
+    if (G.feed.length > 40) G.feed.splice(0, G.feed.length - 40);
+  }
+
+  function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+  function pickWords(n) {
+    const bank = (window.DG_WORDS && window.DG_WORDS[G.level]) || window.DG_WORDS.family;
+    let pool = bank.filter(w => !G.used.includes(display(w)));
+    if (pool.length < n) { G.used = []; pool = bank.slice(); }
+    return shuffle(pool.slice()).slice(0, n);
+  }
+
+  function newGame(setup) {
+    const o = setup.options || {};
+    G = {
+      level: ['young', 'family', 'tricky'].includes(o.level) ? o.level : 'family',
+      time: [60, 80, 120].includes(Number(o.time)) ? Number(o.time) : 80,
+      rounds: [1, 2, 3].includes(Number(o.rounds)) ? Number(o.rounds) : 2,
+      players: {}, order: [], round: 1, drawn: [], drawer: null,
+      phase: 'choose', choices: [], word: null, hints: [], hintsGiven: 0,
+      strokes: [], guessed: {}, gains: {}, feed: [], feedId: 0,
+      deadline: 0, total: 0, turnNo: 0, used: [], last: null, why: '',
+      game: Math.random().toString(36).slice(2, 8),
+    };
+    setup.seats.forEach((s, i) => { if (s.human) { G.players[i] = { name: s.name || 'Player', score: 0, present: s.connected !== false }; G.order.push(i); } });
+    lastGuessAt = {};
+    nextTurn();
+  }
+
+  function nextTurn() {
+    if (presentSeats().length < 2) {
+      G.phase = 'wait'; G.drawer = null; G.word = null; G.choices = []; G.strokes = []; G.guessed = {}; G.gains = {};
+      return;
+    }
+    let pool = G.order.filter(s => present(s) && !G.drawn.includes(s));
+    if (!pool.length) {
+      if (G.round >= G.rounds) { gameOver(); return; }
+      G.round++;
+      G.drawn = [];
+      addFeed('sys', '', 'Round ' + G.round + ' of ' + G.rounds + '.');
+      pool = G.order.filter(present);
+    }
+    G.drawer = pool[0];
+    G.drawn.push(G.drawer);
+    G.turnNo++;
+    G.phase = 'choose';
+    G.choices = pickWords(3);
+    G.word = null; G.hints = []; G.hintsGiven = 0; G.strokes = []; G.guessed = {}; G.gains = {}; G.why = '';
+    G.total = CHOOSE_MS;
+    G.deadline = Date.now() + CHOOSE_MS;
+    addFeed('sys', '', G.players[G.drawer].name + ' is up to draw.');
+  }
+
+  function chooseWord(i) {
+    const entry = G.choices[i];
+    if (!entry) return;
+    G.word = entry;
+    G.used.push(display(entry));
+    G.choices = [];
+    G.phase = 'draw';
+    G.total = G.time * 1000;
+    G.deadline = Date.now() + G.total;
+  }
+
+  function letterSpots() { return [...display(G.word)].map((ch, i) => /[a-z0-9]/i.test(ch) ? i : -1).filter(i => i >= 0); }
+  /* Reveal letters as the clock runs down: at half and three quarter time, or once on Tricky. */
+  function maybeHint(now) {
+    const plan = G.level === 'tricky' ? [0.6] : [0.5, 0.75];
+    const done = 1 - Math.max(0, G.deadline - now) / G.total;
+    if (G.hintsGiven >= plan.length || done < plan[G.hintsGiven]) return false;
+    G.hintsGiven++;
+    const spots = letterSpots();
+    const cap = Math.floor(spots.length / 2);
+    const per = spots.length >= 9 ? 2 : 1;
+    const hidden = shuffle(spots.filter(i => !G.hints.includes(i)));
+    for (let k = 0; k < per && G.hints.length < cap && hidden.length; k++) G.hints.push(hidden.pop());
+    return true;
+  }
+
+  function endTurn(why) {
+    G.why = why;
+    G.phase = 'reveal';
+    G.total = REVEAL_MS;
+    G.deadline = Date.now() + REVEAL_MS;
+    const d = G.drawer;
+    G.last = {
+      word: G.word ? display(G.word) : null,
+      drawer: d,
+      gains: Object.keys(G.gains).map(Number).filter(s => G.gains[s] > 0)
+        .map(s => ({ name: G.players[s] ? G.players[s].name : 'Player', pts: G.gains[s] })).sort((a, b) => b.pts - a.pts),
+    };
+    if (G.word) addFeed('sys', '', 'The word was ' + display(G.word) + '.');
+    G.choices = [];
+  }
+
+  function gameOver() {
+    G.phase = 'over';
+    G.drawer = null;
+    G.word = null;
+    G.choices = [];
+    addFeed('sys', '', 'Game over. Thanks for playing!');
+    stopTick();
+    setTimeout(() => SGRoom.markOver(), 0);
+  }
+
+  function hostTick() {
+    if (!G) return;
+    const now = Date.now();
+    if (G.phase === 'choose' && now >= G.deadline) { chooseWord(Math.floor(Math.random() * G.choices.length)); SGRoom.publish(); }
+    else if (G.phase === 'draw') {
+      if (now >= G.deadline) { endTurn('time'); SGRoom.publish(); }
+      else if (maybeHint(now)) SGRoom.publish();
+    } else if (G.phase === 'reveal' && now >= G.deadline) { nextTurn(); SGRoom.publish(); }
+  }
+  function startTick() { stopTick(); tick = setInterval(hostTick, 250); }
+  function stopTick() { clearInterval(tick); tick = null; }
+
+  /* ----- strokes: validate everything a drawer sends ----- */
+  const totalPoints = () => G.strokes.reduce((n, s) => n + s.p.length / 2, 0);
+  function cleanPoints(p, maxPts) {
+    if (!Array.isArray(p) || p.length < 2 || p.length % 2 || p.length > maxPts * 2) return null;
+    const out = new Array(p.length);
+    for (let i = 0; i < p.length; i++) {
+      const v = Number(p[i]);
+      if (!Number.isFinite(v)) return null;
+      out[i] = Math.max(0, Math.min(i % 2 ? H : W, Math.round(v)));
+    }
+    return out;
+  }
+  const okId = id => Number.isInteger(id) && id >= 0 && id < 1e6;
+  const okColour = c => Number.isInteger(c) && c >= 0 && c <= ERASER;
+  const okSize = w => Number.isInteger(w) && w >= 0 && w < SIZES.length;
+
+  function onStrokeAction(seat, a) {
+    if (G.phase !== 'draw' || seat !== G.drawer || a.turn !== G.turnNo) return;
+    const t = G.turnNo;
+    if (a.t === 's') {
+      if (!okId(a.id) || !okColour(a.c) || !okSize(a.w) || G.strokes.length >= MAX_STROKES || G.strokes.some(s => s.id === a.id)) return;
+      const p = cleanPoints(a.p, MAX_BATCH);
+      if (!p || totalPoints() + p.length / 2 > MAX_TOTAL) return;
+      G.strokes.push({ id: a.id, c: a.c, w: a.w, p });
+      SGRoom.emit({ k: 's', t, id: a.id, c: a.c, w: a.w, p }, { except: seat });
+    } else if (a.t === 'p') {
+      const s = G.strokes.find(x => x.id === a.id);
+      const p = s && cleanPoints(a.p, MAX_BATCH);
+      if (!p || !Number.isInteger(a.f) || totalPoints() + p.length / 2 > MAX_TOTAL) return;
+      if (a.f > s.p.length) return;                       // a gap: the drawer's next sync repairs it
+      const fresh = p.slice(s.p.length - a.f);            // drop anything already held
+      if (!fresh.length) return;
+      const f = s.p.length;
+      for (const v of fresh) s.p.push(v);
+      SGRoom.emit({ k: 'p', t, id: a.id, f, p: fresh }, { except: seat });
+    } else if (a.t === 'u') {
+      const i = G.strokes.findIndex(x => x.id === a.id);
+      if (i < 0) return;
+      G.strokes.splice(i, 1);
+      SGRoom.emit({ k: 'u', t, id: a.id }, { except: seat });
+    } else if (a.t === 'c') {
+      G.strokes = [];
+      SGRoom.emit({ k: 'c', t }, { except: seat });
+    } else if (a.t === 'sync') {
+      // the drawer's own copy is the truth for its strokes (repairs anything lost in a reconnect or host reload)
+      if (!Array.isArray(a.strokes) || a.strokes.length > MAX_STROKES) return;
+      const list = [];
+      let n = 0;
+      for (const s of a.strokes) {
+        if (!s || !okId(s.id) || !okColour(s.c) || !okSize(s.w)) return;
+        const p = cleanPoints(s.p, MAX_TOTAL);
+        if (!p) return;
+        n += p.length / 2;
+        if (n > MAX_TOTAL) return;
+        list.push({ id: s.id, c: s.c, w: s.w, p });
+      }
+      G.strokes = list;
+      SGRoom.emit({ k: 'all', t, strokes: list }, { except: seat });
+    }
+  }
+
+  function onGuess(seat, raw) {
+    if (G.phase !== 'draw' || seat === G.drawer || G.guessed[seat] != null || !G.players[seat]) return;
+    const text = String(raw == null ? '' : raw).replace(/\s+/g, ' ').trim().slice(0, 40);
+    if (!text) return;
+    const now = Date.now();
+    if (now - (lastGuessAt[seat] || 0) < 300) return;
+    lastGuessAt[seat] = now;
+    const name = G.players[seat].name;
+    const r = checkGuess(text, G.word);
+    if (r === 'yes') {
+      const left = Math.max(0, Math.min(1, (G.deadline - now) / G.total));
+      const pts = 100 + Math.round(left * 20) * 10;           // 100 to 300: earlier is better
+      G.guessed[seat] = pts;
+      G.gains[seat] = (G.gains[seat] || 0) + pts;
+      G.players[seat].score += pts;
+      if (G.players[G.drawer]) { G.players[G.drawer].score += DRAWER_BONUS; G.gains[G.drawer] = (G.gains[G.drawer] || 0) + DRAWER_BONUS; }
+      addFeed('ok', name, '');
+      SGRoom.notify(seat, '<b>You got it!</b> +' + pts + ' points.');
+      if (allGuessed()) endTurn('all');
+    } else if (r === 'close') {
+      addFeed('close', name, text, seat);
+      SGRoom.notify(seat, '<b>So close!</b> Check the spelling.');
+    } else if (r === 'contains') {
+      SGRoom.notify(seat, 'Nearly. Type just the word on its own.');
+    } else {
+      addFeed('g', name, text);
+    }
+    SGRoom.publish();
+  }
+
+  function onAction(seat, a) {
+    if (!G || !a || typeof a !== 'object') return;
+    if (a.t === 's' || a.t === 'p' || a.t === 'u' || a.t === 'c' || a.t === 'sync') { onStrokeAction(seat, a); return; }
+    if (a.t === 'choose') {
+      if (G.phase !== 'choose' || seat !== G.drawer || a.turn !== G.turnNo) return;
+      const i = Number(a.i);
+      if (!Number.isInteger(i) || i < 0 || i >= G.choices.length) return;
+      chooseWord(i);
+      SGRoom.publish();
+      return;
+    }
+    if (a.t === 'guess') onGuess(seat, a.text);
+  }
+
+  function onSeatStatus(seat, on) {
+    if (!G || !G.players[seat]) return;
+    G.players[seat].present = !!on;
+    const name = G.players[seat].name;
+    if (!on) {
+      if ((G.phase === 'choose' || G.phase === 'draw') && seat === G.drawer) {
+        addFeed('sys', '', name + ' has gone, so we move on.');
+        endTurn('left');
+      } else if ((G.phase === 'choose' || G.phase === 'draw') && presentSeats().length < 2) {
+        endTurn('few');
+      } else if (G.phase === 'draw' && allGuessed()) endTurn('all');
+    } else if (G.phase === 'wait' && presentSeats().length >= 2) nextTurn();
+    SGRoom.publish();
+  }
+
+  function onPlayerJoined(seat, name) {
+    if (!G) return;
+    if (!G.players[seat]) { G.players[seat] = { name: name || 'Player', score: 0, present: true }; G.order.push(seat); }
+    else { G.players[seat].present = true; G.players[seat].name = name || G.players[seat].name; }
+    addFeed('sys', '', (name || 'Someone') + ' joined.');
+    if (G.phase === 'wait' && presentSeats().length >= 2) nextTurn();
+  }
+
+  function mask() {
+    return [...display(G.word)].map((ch, i) => /[a-z0-9]/i.test(ch) ? (G.hints.includes(i) ? ch : '_') : ch).join('');
+  }
+
+  /* What one seat may see. The word goes only to the drawer until the turn is over;
+     the three choices go only to the drawer. */
+  function viewFor(seat) {
+    const me = G.players[seat];
+    const isDrawer = seat === G.drawer;
+    const live = G.phase === 'choose' || G.phase === 'draw' || G.phase === 'reveal';
+    const v = {
+      game: G.game, phase: G.phase, round: G.round, rounds: G.rounds, turnNo: G.turnNo, level: G.level,
+      you: seat, isDrawer, drawer: G.drawer, drawerName: G.drawer != null && G.players[G.drawer] ? G.players[G.drawer].name : '',
+      endsIn: live ? Math.max(0, G.deadline - Date.now()) : null, total: live ? G.total : null,
+      gotIt: G.guessed[seat] != null,
+      players: G.order.map(s => ({ seat: s, name: G.players[s].name, score: G.players[s].score, present: G.players[s].present, guessed: G.phase !== 'over' && G.guessed[s] != null })),
+      feed: G.feed.filter(f => f.only == null || f.only === seat).slice(-24).map(f => ({ id: f.id, k: f.k, n: f.n, t: f.t })),
+      strokes: G.phase === 'draw' || G.phase === 'reveal' ? G.strokes : [],
+      why: G.why,
+      spectator: !me,
+    };
+    if (G.phase === 'choose' && isDrawer) v.choices = G.choices.map(display);
+    if (G.phase === 'draw') {
+      if (isDrawer) v.word = display(G.word);
+      else v.mask = mask();
+    }
+    if (G.phase === 'reveal' && G.last) { v.word = G.last.word; v.gains = G.last.gains; }
+    if (G.phase === 'over') v.final = G.order.map(s => ({ name: G.players[s].name, score: G.players[s].score })).sort((a, b) => b.score - a.score);
+    return v;
+  }
+
+  /* =====================================================================
+     EVERY SCREEN: canvas, tools, guess box and the view.
+     ===================================================================== */
+  const cv = $('cv'), ctx = cv.getContext('2d'), paper = $('paper');
+  let V = null;                       // the latest view
+  let C = { turn: -1, strokes: [], mine: false, nextId: 1 };   // what this canvas shows
+  let tool = { c: 0, w: 1 };
+  let pen = null;                     // { pid, stroke } while the drawer's pen is down
+  let flushTimer = null, lastSentAt = 0;
+  let localDeadline = 0, localTotal = 1;
+  let shownFeedId = 0, feedGame = null, lastAnnounce = '';
+
+  const scale = () => cv.width / W;
+  function blank() { ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = PAPER; ctx.fillRect(0, 0, cv.width, cv.height); }
+  /* Strokes are a dot at the first point, then straight segments, in order:
+     the picture depends only on the points, never on how they were batched. */
+  function drawFrom(s, from) {
+    const k = scale(), p = s.p, col = colourOf(s.c), lw = SIZES[s.w][0] * k;
+    ctx.strokeStyle = col; ctx.fillStyle = col; ctx.lineWidth = lw; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    let i = from;
+    if (i === 0) { ctx.beginPath(); ctx.arc(p[0] * k, p[1] * k, lw / 2, 0, Math.PI * 2); ctx.fill(); i = 2; }
+    for (; i + 1 < p.length; i += 2) {
+      ctx.beginPath(); ctx.moveTo(p[i - 2] * k, p[i - 1] * k); ctx.lineTo(p[i] * k, p[i + 1] * k); ctx.stroke();
+    }
+  }
+  function redraw() { blank(); for (const s of C.strokes) drawFrom(s, 0); }
+  function fitCanvas() {
+    const r = paper.getBoundingClientRect();
+    if (!r.width) return;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = Math.round(r.width * dpr), h = Math.round(w * H / W);
+    if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; redraw(); }
+  }
+  new ResizeObserver(fitCanvas).observe(paper);
+
+  const copyStrokes = list => (list || []).map(s => ({ id: s.id, c: s.c, w: s.w, p: s.p.slice() }));
+  const sig = list => list.map(s => s.id + ':' + s.p.length + ':' + s.c + ':' + s.w).join(',');
+  const maxId = list => list.reduce((m, s) => Math.max(m, s.id), 0);
+
+  /* live events from the host (guessers' screens) */
+  function onEvent(e) {
+    if (!e || e.t !== C.turn || C.mine) return;
+    if (e.k === 's') {
+      if (C.strokes.some(s => s.id === e.id)) return;
+      const s = { id: e.id, c: e.c, w: e.w, p: e.p.slice() };
+      C.strokes.push(s); drawFrom(s, 0);
+    } else if (e.k === 'p') {
+      const s = C.strokes.find(x => x.id === e.id);
+      if (!s || e.f > s.p.length) return;
+      const fresh = e.p.slice(s.p.length - e.f);
+      if (!fresh.length) return;
+      const from = s.p.length;
+      for (const v of fresh) s.p.push(v);
+      drawFrom(s, from);
+    } else if (e.k === 'u') { C.strokes = C.strokes.filter(s => s.id !== e.id); redraw(); }
+    else if (e.k === 'c') { C.strokes = []; redraw(); }
+    else if (e.k === 'all') { C.strokes = copyStrokes(e.strokes); redraw(); }
+  }
+
+  /* ----- the drawer's pen ----- */
+  const canDraw = () => !!(V && V.isDrawer && V.phase === 'draw' && C.mine);
+  function toLogical(ev) {
+    const r = cv.getBoundingClientRect();
+    return [
+      Math.max(0, Math.min(W, Math.round((ev.clientX - r.left) / r.width * W))),
+      Math.max(0, Math.min(H, Math.round((ev.clientY - r.top) / r.height * H))),
+    ];
+  }
+  function send(a) { lastSentAt = Date.now(); SGRoom.act(a, true); }
+  /* Send whatever the pen has added since last time, in batches of at most MAX_BATCH points. */
+  function flush() {
+    const s = pen && pen.stroke;
+    if (!s || !V) return;
+    if (!s.sent) {
+      const n = Math.min(s.p.length, MAX_BATCH * 2);
+      send({ t: 's', turn: C.turn, id: s.id, c: s.c, w: s.w, p: s.p.slice(0, n) });
+      s.sent = n;
+    }
+    while (s.p.length > s.sent) {
+      const n = Math.min(s.p.length - s.sent, MAX_BATCH * 2);
+      send({ t: 'p', turn: C.turn, id: s.id, f: s.sent, p: s.p.slice(s.sent, s.sent + n) });
+      s.sent += n;
+    }
+  }
+  function penDown(ev) {
+    if (!canDraw() || pen || (ev.pointerType === 'mouse' && ev.button !== 0)) return;
+    ev.preventDefault();
+    try { cv.setPointerCapture(ev.pointerId); } catch (e) { /* older browsers */ }
+    const [x, y] = toLogical(ev);
+    const s = { id: C.nextId++, c: tool.c, w: tool.w, p: [x, y], sent: 0 };
+    C.strokes.push(s);
+    drawFrom(s, 0);
+    pen = { pid: ev.pointerId, stroke: s };
+    flush();
+    clearInterval(flushTimer);
+    flushTimer = setInterval(flush, FLUSH_MS);
+  }
+  function penMove(ev) {
+    if (!pen || ev.pointerId !== pen.pid) return;
+    ev.preventDefault();
+    const s = pen.stroke;
+    const list = ev.getCoalescedEvents ? ev.getCoalescedEvents() : [];
+    for (const e of (list.length ? list : [ev])) {
+      if (s.p.length >= MAX_BATCH * 8) break;
+      const [x, y] = toLogical(e);
+      const n = s.p.length;
+      if (Math.abs(x - s.p[n - 2]) + Math.abs(y - s.p[n - 1]) < 3) continue;
+      s.p.push(x, y);
+      drawFrom(s, n);
+    }
+  }
+  function penUp(ev) {
+    if (!pen || (ev && ev.pointerId !== pen.pid)) return;
+    flush();
+    clearInterval(flushTimer);
+    delete pen.stroke.sent;
+    pen = null;
+    renderTools();
+  }
+  cv.addEventListener('pointerdown', penDown);
+  cv.addEventListener('pointermove', penMove);
+  cv.addEventListener('pointerup', penUp);
+  cv.addEventListener('pointercancel', penUp);
+  cv.addEventListener('lostpointercapture', penUp);
+  // no page scroll, zoom or long press menu while drawing on a touch screen
+  cv.addEventListener('touchstart', e => { if (canDraw()) e.preventDefault(); }, { passive: false });
+  cv.addEventListener('touchmove', e => { if (canDraw()) e.preventDefault(); }, { passive: false });
+  cv.addEventListener('contextmenu', e => e.preventDefault());
+
+  function undo() {
+    if (!canDraw() || pen || !C.strokes.length) return;
+    const s = C.strokes.pop();
+    redraw();
+    send({ t: 'u', turn: C.turn, id: s.id });
+    renderTools();
+  }
+  function clearAll() {
+    if (!canDraw() || pen || !C.strokes.length) return;
+    C.strokes = [];
+    redraw();
+    send({ t: 'c', turn: C.turn });
+    renderTools();
+  }
+
+  /* ----- tools ----- */
+  const ICON_ERASER = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 21-4.3-4.3a1 1 0 0 1 0-1.4l10-10a1 1 0 0 1 1.4 0l5.6 5.6a1 1 0 0 1 0 1.4L11 21"/><path d="M22 21H7"/><path d="m5 11 9 9"/></svg>';
+  const ICON_UNDO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>';
+  const ICON_BIN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>';
+  function buildTools() {
+    const cr = $('colourRow'), sr = $('sizeRow');
+    COLOURS.forEach(([hex, name], i) => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'dg-tool dg-swatch'; b.dataset.c = i; b.setAttribute('aria-label', name); b.title = name;
+      b.innerHTML = '<i style="background:' + hex + '"></i>';
+      b.addEventListener('click', () => { tool.c = i; renderTools(); });
+      cr.append(b);
+    });
+    const er = document.createElement('button');
+    er.type = 'button'; er.className = 'dg-tool dg-eraser'; er.dataset.c = ERASER; er.setAttribute('aria-label', 'Eraser'); er.title = 'Eraser';
+    er.innerHTML = ICON_ERASER;
+    er.addEventListener('click', () => { tool.c = ERASER; renderTools(); });
+    cr.append(er);
+    SIZES.forEach(([px, name], i) => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'dg-tool dg-size'; b.dataset.w = i; b.setAttribute('aria-label', name + ' brush'); b.title = name + ' brush';
+      const d = Math.round(6 + i * 8);
+      b.innerHTML = '<i style="width:' + d + 'px;height:' + d + 'px"></i>';
+      b.addEventListener('click', () => { tool.w = i; renderTools(); });
+      sr.append(b);
+    });
+    const ub = document.createElement('button');
+    ub.type = 'button'; ub.className = 'dg-tool dg-wide'; ub.id = 'undoBtn'; ub.innerHTML = ICON_UNDO + '<span>Undo</span>';
+    ub.addEventListener('click', undo);
+    const cb = document.createElement('button');
+    cb.type = 'button'; cb.className = 'dg-tool dg-wide'; cb.id = 'clearBtn'; cb.innerHTML = ICON_BIN + '<span>Clear</span>';
+    cb.addEventListener('click', clearAll);
+    sr.append(ub, cb);
+  }
+  function renderTools() {
+    document.querySelectorAll('#colourRow .dg-tool').forEach(b => b.setAttribute('aria-pressed', String(Number(b.dataset.c) === tool.c)));
+    document.querySelectorAll('#sizeRow .dg-size').forEach(b => b.setAttribute('aria-pressed', String(Number(b.dataset.w) === tool.w)));
+    $('undoBtn').disabled = !C.strokes.length;
+    $('clearBtn').disabled = !C.strokes.length;
+  }
+  buildTools();
+
+  /* ----- guessing ----- */
+  $('guessForm').addEventListener('submit', e => {
+    e.preventDefault();
+    const inp = $('guess');
+    const text = inp.value.trim();
+    if (!text || !V || V.phase !== 'draw' || V.isDrawer || V.gotIt) return;
+    SGRoom.act({ t: 'guess', text: text.slice(0, 40) });
+    inp.value = '';
+    inp.focus();
+  });
+
+  let noteTimer = null;
+  function onNote(html) {
+    const n = $('note');
+    SGRoom.safeHTML(n, html);
+    clearTimeout(noteTimer);
+    noteTimer = setTimeout(() => { n.textContent = ''; }, 3500);
+  }
+
+  /* ----- the clock runs locally from the host's "ends in" ----- */
+  function clockTick() {
+    if (!V) return;
+    const live = V.endsIn != null && (V.phase === 'choose' || V.phase === 'draw' || V.phase === 'reveal');
+    const clock = $('clock'), timer = $('timer');
+    if (!live) { clock.textContent = ''; timer.hidden = true; return; }
+    const left = Math.max(0, localDeadline - Date.now());
+    const secs = Math.ceil(left / 1000);
+    clock.textContent = V.phase === 'reveal' ? '' : String(secs);
+    const low = V.phase === 'draw' && secs <= 10;
+    clock.classList.toggle('is-low', low);
+    timer.hidden = V.phase === 'reveal';
+    timer.classList.toggle('is-low', low);
+    timer.style.setProperty('--p', String(Math.max(0, Math.min(1, left / localTotal))));
+  }
+  setInterval(clockTick, 250);
+
+  function el(tag, cls, text) { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; }
+  function announce(text) { if (text && text !== lastAnnounce) { lastAnnounce = text; $('live').textContent = text; } }
+
+  /* ----- draw a view ----- */
+  function onView(v) {
+    $('app').hidden = false;
+    fitCanvas();
+    const fresh = !V || v.game !== C.game || v.turnNo !== C.turn;
+    V = v;
+    localDeadline = Date.now() + (v.endsIn || 0);
+    localTotal = Math.max(1, v.total || 1);
+
+    // the canvas
+    if (fresh) {
+      if (pen) { clearInterval(flushTimer); pen = null; }
+      C = { game: v.game, turn: v.turnNo, strokes: copyStrokes(v.strokes), mine: false, nextId: 1 };
+      C.nextId = maxId(C.strokes) + 1;
+      redraw();
+    }
+    if (v.isDrawer && v.phase === 'draw') {
+      if (!C.mine) { C.mine = true; C.strokes = copyStrokes(v.strokes); C.nextId = maxId(C.strokes) + 1; redraw(); }
+      else if (!pen && Date.now() - lastSentAt > 1500 && sig(v.strokes) !== sig(C.strokes)) {
+        // something I drew never reached the host (a dropped link, a host reload): send my whole drawing
+        send({ t: 'sync', turn: C.turn, strokes: C.strokes.map(s => ({ id: s.id, c: s.c, w: s.w, p: s.p })) });
+      }
+    } else {
+      C.mine = false;
+      if (sig(v.strokes || []) !== sig(C.strokes)) { C.strokes = copyStrokes(v.strokes); redraw(); }
+    }
+
+    renderTop(v);
+    renderCover(v);
+    renderControls(v);
+    renderFeed(v.feed);
+    renderScores(v);
+    clockTick();
+  }
+
+  function renderTop(v) {
+    $('roundPill').textContent = v.phase === 'over' ? 'Final' : 'Round ' + v.round + ' of ' + v.rounds;
+    const d = v.drawerName;
+    let info = '', say = '';
+    if (v.phase === 'choose') { info = v.isDrawer ? 'Your turn to draw!' : d + ' is choosing a word'; say = v.isDrawer ? 'Your turn to draw. Pick a word.' : d + ' is choosing a word.'; }
+    else if (v.phase === 'draw') {
+      info = v.isDrawer ? 'You are drawing' : v.gotIt ? 'You got it!' : d + ' is drawing';
+      say = v.isDrawer ? 'You are drawing ' + v.word + '.' : d + ' is drawing. Start guessing.';
+    }
+    else if (v.phase === 'reveal') { info = v.why === 'all' ? 'Everyone got it!' : v.why === 'time' ? 'Time is up!' : 'On to the next turn'; say = info + (v.word ? ' The word was ' + v.word + '.' : ''); }
+    else if (v.phase === 'wait') { info = 'Waiting for players'; say = 'Waiting for more players.'; }
+    else if (v.phase === 'over') { info = 'Game over'; say = 'Game over.'; }
+    $('turnInfo').textContent = info;
+    announce(say);
+
+    const w = $('word');
+    w.textContent = '';
+    if (v.phase === 'draw' && v.isDrawer) {
+      w.append(el('span', 'lead', 'Draw:'), el('span', 'secret', v.word));
+    } else if (v.phase === 'draw' && v.mask) {
+      const chars = [...v.mask];
+      const isLetter = ch => ch === '_' || /[a-z0-9]/i.test(ch);
+      const known = [];
+      let n = 0;
+      const vis = el('span');
+      vis.setAttribute('aria-hidden', 'true');
+      vis.style.display = 'contents';
+      chars.forEach(ch => {
+        if (isLetter(ch)) n++;
+        if (ch === ' ') vis.append(el('span', 'gap'));
+        else if (ch === '_') vis.append(el('span', 'ch is-blank', '\u00a0'));
+        else { if (isLetter(ch)) known.push('letter ' + n + ' is ' + ch.toUpperCase()); vis.append(el('span', 'ch', ch)); }
+      });
+      const parts = v.mask.split(' ').filter(Boolean);
+      vis.append(el('span', 'len', '(' + parts.map(p => p.length).join(' ') + ')'));
+      w.append(vis, el('span', 'sr-only', 'The word has ' + n + ' letters' + (parts.length > 1 ? ' in ' + parts.length + ' words' : '') + (known.length ? '. Hint: ' + known.join(', ') : '') + '.'));
+    } else if (v.phase === 'reveal' && v.word) {
+      w.append(el('span', 'lead', 'It was'), el('span', 'secret', v.word));
+    } else if (v.phase === 'choose') {
+      w.append(el('span', 'lead', v.isDrawer ? 'Pick one of the words below' : 'Get ready to guess'));
+    } else if (v.phase === 'over') {
+      const top = v.final && v.final[0];
+      const tie = v.final && v.final[1] && v.final[1].score === top.score;
+      w.append(el('span', 'secret', top ? (tie ? 'It is a tie!' : top.name + ' wins!') : 'Game over'));
+    } else {
+      w.append(el('span', 'lead', 'Hang on a moment'));
+    }
+  }
+
+  function renderCover(v) {
+    const c = $('cover');
+    c.textContent = '';
+    let show = true;
+    if (v.phase === 'choose') {
+      if (v.isDrawer && v.choices) {
+        c.append(el('h2', '', 'Choose a word to draw'));
+        const box = el('div', 'dg-choices');
+        v.choices.forEach((word, i) => {
+          const b = el('button', 'gn-btn', word);
+          b.type = 'button';
+          b.addEventListener('click', () => SGRoom.act({ t: 'choose', turn: v.turnNo, i }));
+          box.append(b);
+        });
+        c.append(box, el('p', '', 'Only you can see these.'));
+      } else {
+        c.append(el('h2', '', v.drawerName + ' is picking a word'), el('p', '', 'Watch this space. The drawing appears here.'));
+      }
+    } else if (v.phase === 'reveal') {
+      if (v.word) c.append(el('p', '', v.why === 'left' ? v.drawerName + ' has gone. The word was' : 'The word was'), el('p', 'gn-big', v.word));
+      else c.append(el('h2', '', v.why === 'left' ? v.drawerName + ' has gone' : 'Turn skipped'), el('p', '', 'On to the next turn.'));
+      if (v.gains && v.gains.length) {
+        const ul = el('ul', 'dg-gains');
+        v.gains.forEach(g => { const li = el('li', '', g.name + ' '); li.append(el('b', '', '+' + g.pts)); ul.append(li); });
+        c.append(ul);
+      } else c.append(el('p', '', 'Nobody got it this time.'));
+      c.style.background = 'rgba(18, 12, 43, .72)';
+    } else if (v.phase === 'wait') {
+      c.append(el('h2', '', 'Waiting for players'), el('p', '', 'We need at least two people here. Ask someone to join with the room code.'));
+    } else if (v.phase === 'over') {
+      c.append(el('h2', '', 'Final scores'));
+      const ol = el('ol', 'dg-finals');
+      let rank = 0;
+      (v.final || []).forEach((f, i) => {
+        if (i === 0 || f.score !== v.final[i - 1].score) rank = i + 1;     // tied players share a place
+        const li = el('li');
+        li.append(el('span', '', rank + '. ' + f.name), el('span', '', String(f.score)));
+        ol.append(li);
+      });
+      c.append(ol, el('p', '', SGRoom.isHost ? 'Play again from the bar at the top.' : 'The host can start another game.'));
+    } else show = false;
+    if (v.phase !== 'reveal') c.style.background = '';
+    c.hidden = !show;
+  }
+
+  function renderControls(v) {
+    const drawing = v.isDrawer && v.phase === 'draw';
+    $('tools').hidden = !drawing;
+    paper.classList.toggle('can-draw', drawing);
+    if (drawing) renderTools();
+    const form = $('guessForm'), inp = $('guess'), btn = $('guessBtn');
+    const canGuess = !v.isDrawer && v.phase === 'draw' && !v.gotIt && !v.spectator;
+    form.hidden = v.isDrawer || v.phase === 'over' || v.phase === 'wait';
+    const wasDisabled = inp.disabled;
+    inp.disabled = !canGuess;
+    btn.disabled = !canGuess;
+    inp.placeholder = canGuess ? 'Type your guess' : v.gotIt && v.phase === 'draw' ? 'You got it! Wait for the others' : v.phase === 'choose' ? 'Wait for the word…' : 'Next turn coming up…';
+    if (!canGuess) inp.value = '';
+    if (canGuess && wasDisabled && matchMedia('(pointer: fine)').matches && (document.activeElement === document.body || !document.activeElement)) inp.focus();
+    $('cv').setAttribute('aria-label', drawing ? 'Drawing canvas. Draw with your finger, a pen or the mouse.' : (v.drawerName ? v.drawerName + '’s drawing' : 'Drawing'));
+  }
+
+  function renderFeed(feed) {
+    const ol = $('feed');
+    feed = feed || [];
+    const known = feedGame === V.game && feed.some(f => f.id === shownFeedId);
+    if (!known || (feed.length && feed[0].id > shownFeedId)) { ol.textContent = ''; shownFeedId = 0; }
+    feedGame = V.game;
+    for (const f of feed) {
+      if (f.id <= shownFeedId) continue;
+      const li = el('li');
+      if (f.k === 'g') { li.append(el('span', 'who', f.n + ': '), document.createTextNode(f.t)); }
+      else if (f.k === 'ok') { li.className = 'ok'; li.textContent = f.n + ' got it!'; }
+      else if (f.k === 'close') { li.className = 'close'; li.append(el('span', 'who', 'You: '), document.createTextNode(f.t + ' (so close!)')); }
+      else { li.className = 'sys'; li.textContent = f.t; }
+      ol.append(li);
+      shownFeedId = f.id;
+    }
+    while (ol.children.length > 30) ol.firstChild.remove();
+    ol.scrollTop = ol.scrollHeight;
+  }
+
+  function renderScores(v) {
+    const ul = $('scores');
+    ul.textContent = '';
+    [...v.players].sort((a, b) => b.score - a.score).forEach(p => {
+      const li = el('li', 'gn-score');
+      if (p.seat === v.you) li.classList.add('is-me');
+      if (p.seat === v.drawer && v.phase !== 'over') li.classList.add('is-turn');
+      if (!p.present) li.classList.add('is-away');
+      const who = el('span', 'who', p.name);
+      const tag = p.seat === v.drawer && v.phase !== 'over' ? ' ✏️' : p.guessed ? ' ✅' : !p.present ? ' (away)' : '';
+      if (tag) who.append(el('span', 'tag', tag));
+      if (p.seat === v.drawer && v.phase !== 'over') li.setAttribute('aria-label', p.name + ', drawing, ' + p.score + ' points');
+      else if (p.guessed) li.setAttribute('aria-label', p.name + ', got it, ' + p.score + ' points');
+      li.append(who, el('span', 'pts', String(p.score)));
+      ul.append(li);
+    });
+  }
+
+  // test hook: what this screen's canvas holds
+  window.DG_debug = () => ({ turn: C.turn, strokes: C.strokes.length, points: C.strokes.reduce((n, s) => n + s.p.length / 2, 0), sig: sig(C.strokes), phase: V && V.phase });
+
+  SGRoom.init({
+    gameId: 'draw-guess',
+    title: 'Draw and Guess',
+    tagline: 'One person draws, everyone else races to guess.',
+    accent: '#f472b6',
+    backUrl: '../index.html',
+    backLabel: 'Game Night',
+    options: [
+      { id: 'level', label: 'Words', value: 'family', choices: [['young', 'Young'], ['family', 'Family'], ['tricky', 'Tricky']],
+        hint: o => o.level === 'young' ? 'Simple things and animals. Great for little ones.' : o.level === 'tricky' ? 'Ideas and actions. Only one letter hint.' : 'Everyday things, with a taste of Singapore.' },
+      { id: 'time', label: 'Round length', value: '80', choices: [['60', '60 seconds'], ['80', '80 seconds'], ['120', '120 seconds']] },
+      { id: 'rounds', label: 'Rounds', value: '2', choices: [['1', 'Everyone draws once'], ['2', 'Everyone draws twice'], ['3', 'Everyone draws three times']] },
+    ],
+    seatCount: () => 10,
+    seatLabel: i => 'Player ' + (i + 1),
+    bots: false,
+    minPlayers: 2,
+    lateJoin: true,
+    solo: false,
+    roomHint: 'You need at least two phones, tablets or laptops. Host on one, then everyone else opens Draw and Guess and joins with the code.',
+
+    onStart(setup) { stopTick(); newGame(setup); startTick(); SGRoom.publish(); },
+    onAction,
+    onSeatStatus,
+    onPlayerJoined,
+    viewFor,
+    onView,
+    onEvent,
+    onNote,
+    onStop() { stopTick(); },
+    snapshot() { return G; },
+    onRestore(snap) {
+      G = snap;
+      lastGuessAt = {};
+      const now = Date.now();
+      // the clock kept running while the host was away: give everyone a few seconds to settle back in
+      if (G.phase === 'choose' || G.phase === 'draw') G.deadline = Math.max(G.deadline, now + 10000);
+      else if (G.phase === 'reveal') G.deadline = Math.max(G.deadline, now + 2000);
+      if (G.phase !== 'over') startTick();
+      SGRoom.publish();
+    },
+  });
+})();
+</script>
+</body>
+</html>

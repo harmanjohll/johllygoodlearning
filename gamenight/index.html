@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#120c2b">
+<meta name="description" content="Game Night: every party game in Jolly Good Learning in one place. Charades, draw and guess, spot the spy, board games for two, quiz night and chemistry card games, played across phones with a room code.">
+<title>Game Night · Jolly Good Learning</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎲</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shared/gn.css">
+<style>
+  .hub { max-width: 1060px; margin: 0 auto; padding: 26px 16px 56px; }
+  .home { color: var(--gn-muted); text-decoration: none; font-weight: 700; }
+  .home:hover, .home:focus-visible { color: #fff; text-decoration: underline; }
+  .hub-head { text-align: center; margin: 14px 0 26px; }
+  .hub-head h1 { font-family: var(--gn-display); font-weight: 700; font-size: clamp(2.4rem, 8vw, 4rem); line-height: 1; margin: 0;
+    background: linear-gradient(100deg, #fde68a, #f9a8d4 45%, #a5b4fc 80%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .hub-head p { color: var(--gn-muted); font-weight: 600; margin: 10px auto 0; max-width: 46ch; }
+
+  .shelf { margin-top: 26px; }
+  .shelf h2 { font-family: var(--gn-display); font-size: 1.25rem; margin: 0 0 4px; }
+  .shelf > p { margin: 0 0 12px; color: var(--gn-muted); font-size: .95rem; }
+  .tiles { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); }
+  .tile {
+    --t: var(--gn-accent);
+    position: relative; display: flex; flex-direction: column; gap: 6px; min-height: 150px; padding: 16px; border-radius: 20px;
+    text-decoration: none; color: #fff; overflow: hidden; border: 1px solid rgba(255,255,255,.14);
+    background: linear-gradient(150deg, color-mix(in srgb, var(--t) 70%, #1d1540), color-mix(in srgb, var(--t) 25%, #120c2b));
+    box-shadow: 0 16px 36px -18px rgba(0,0,0,.7); transition: transform .16s ease, box-shadow .16s;
+  }
+  .tile:hover { transform: translateY(-4px); box-shadow: 0 24px 46px -18px rgba(0,0,0,.8); }
+  .tile:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+  .tile .em { font-size: 2.4rem; line-height: 1; }
+  .tile h3 { font-family: var(--gn-display); font-size: 1.3rem; margin: auto 0 0; }
+  .tile p { margin: 0; font-size: .92rem; font-weight: 600; color: rgba(255,255,255,.9); line-height: 1.35; }
+  .tile .who { position: absolute; top: 12px; right: 12px; font-size: .7rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; padding: 4px 9px; border-radius: 999px; background: rgba(0,0,0,.28); }
+
+  .how { margin-top: 30px; }
+  .how ol { margin: 8px 0 0; padding-left: 1.2em; display: grid; gap: 6px; color: var(--gn-muted); }
+  .how p { color: var(--gn-faint); font-size: .9rem; margin: 10px 0 0; }
+  footer { text-align: center; margin-top: 30px; color: var(--gn-faint); font-weight: 600; font-size: .9rem; }
+  @media (prefers-reduced-motion: reduce) { .tile { transition: none; } }
+</style>
+</head>
+<body class="gn" style="--gn-accent:#f472b6">
+  <div class="hub">
+    <a class="home" href="../index.html">← Jolly Good Learning</a>
+    <header class="hub-head">
+      <h1>Game Night</h1>
+      <p>Every party game in one place. One person hosts, everyone else joins on their own phone with a four letter code.</p>
+    </header>
+
+    <section class="shelf" aria-labelledby="party">
+      <h2 id="party">Party games</h2>
+      <p>For a room full of people. Most also work on one phone passed around.</p>
+      <div class="tiles">
+        <a class="tile" style="--t:#fb923c" href="charades/index.html"><span class="who">2 to 16</span><span class="em" aria-hidden="true">🎭</span><h3>Charades</h3><p>Act it out, no talking. Picture prompts for young players; teams or everyone for themselves, on one phone or everyone's.</p></a>
+        <a class="tile" style="--t:#f472b6" href="draw-guess/index.html"><span class="who">2 to 10</span><span class="em" aria-hidden="true">🎨</span><h3>Draw and Guess</h3><p>One draws on their phone, everyone watches it appear on theirs and races to guess the word.</p></a>
+        <a class="tile" style="--t:#2dd4bf" href="spot-the-spy/index.html"><span class="who">3 to 10</span><span class="em" aria-hidden="true">🕵️</span><h3>Spot the Spy</h3><p>Everyone knows the secret place except the spy. Ask clever questions, then vote. Places from Singapore and the world.</p></a>
+      </div>
+    </section>
+
+    <section class="shelf" aria-labelledby="quiz">
+      <h2 id="quiz">Quiz night</h2>
+      <p>Geography on everyone's phone, with game show modes and a big screen view for the TV.</p>
+      <div class="tiles">
+        <a class="tile" style="--t:#4cc9f0" href="../geogames/live/index.html"><span class="who">2 to 12</span><span class="em" aria-hidden="true">📡</span><h3>GeoGames Live</h3><p>Flags, capitals, outlines, borders and Globe Drop. Everyone answers, fastest finger, buzzer rounds or hot seat.</p></a>
+        <a class="tile" style="--t:#7c3aed" href="../geogames/index.html"><span class="who">1 device</span><span class="em" aria-hidden="true">🌍</span><h3>GeoGames</h3><p>The same eight games on one device: solo, pass and play, or teams with steals.</p></a>
+      </div>
+    </section>
+
+    <section class="shelf" aria-labelledby="board">
+      <h2 id="board">Board games for two</h2>
+      <p>Play each other across two phones, or take on the computer.</p>
+      <div class="tiles">
+        <a class="tile" style="--t:#fbbf24" href="four-in-a-row/index.html"><span class="who">2</span><span class="em" aria-hidden="true">🟡</span><h3>Four in a Row</h3><p>Drop counters, line up four before your opponent does.</p></a>
+        <a class="tile" style="--t:#34d399" href="dots-and-boxes/index.html"><span class="who">2</span><span class="em" aria-hidden="true">✏️</span><h3>Dots and Boxes</h3><p>Draw lines, close boxes, and never hand over the third side.</p></a>
+        <a class="tile" style="--t:#38bdf8" href="sea-battle/index.html"><span class="who">2</span><span class="em" aria-hidden="true">⚓</span><h3>Sea Battle</h3><p>Hide your fleet, then hunt theirs one shot at a time.</p></a>
+      </div>
+    </section>
+
+    <section class="shelf" aria-labelledby="cards">
+      <h2 id="cards">Card games</h2>
+      <p>Chemistry you can play.</p>
+      <div class="tiles">
+        <a class="tile" style="--t:#14b8a6" href="../sciencegames/index.html"><span class="who">4 games</span><span class="em" aria-hidden="true">🧪</span><h3>Science Games</h3><p>Happy Family with elements and homologous series, Precipitate Pursuit and Reactivity Bridge.</p></a>
+      </div>
+    </section>
+
+    <section class="how gn-panel" aria-labelledby="how-title">
+      <h2 id="how-title" class="gn-title" style="font-size:1.2rem">How rooms work</h2>
+      <ol>
+        <li>One person opens a game and chooses <b>Host a room</b>. A four letter code appears.</li>
+        <li>Everyone else opens the same game on their own phone, types their name and the code, and chooses <b>Join</b>.</li>
+        <li>The host presses <b>Start</b>.</li>
+      </ol>
+      <p>Phones can be on different wifi or mobile data. If a phone locks or drops out, it reconnects by itself and keeps its seat. The host's device runs the game, so keep it open with the screen on. Nothing is saved online.</p>
+    </section>
+
+    <footer>Non Vi Sed Arte</footer>
+  </div>
+</body>
+</html>

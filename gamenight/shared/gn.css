@@ -1,0 +1,96 @@
+/* Game Night: shared look for every game in /gamenight/.
+   Phone first. Each game sets --gn-accent on <body> (style="--gn-accent:#f59e0b") and adds its own rules. */
+:root {
+  --gn-bg: #120c2b;
+  --gn-surface: #1d1540;
+  --gn-surface-2: #2a2058;
+  --gn-ink: #ffffff;
+  --gn-muted: rgba(255, 255, 255, .74);
+  --gn-faint: rgba(255, 255, 255, .5);
+  --gn-line: rgba(255, 255, 255, .14);
+  --gn-good: #34d399;
+  --gn-bad: #f87171;
+  --gn-warn: #fbbf24;
+  --gn-accent: #a78bfa;
+  --gn-radius: 18px;
+  --gn-display: 'Fredoka', system-ui, sans-serif;
+  --gn-body: 'Nunito', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+}
+* { box-sizing: border-box; }
+html { background: var(--gn-bg); }
+body.gn {
+  margin: 0; min-height: 100vh; color: var(--gn-ink); font-family: var(--gn-body); font-size: 16px; line-height: 1.45;
+  background:
+    radial-gradient(60% 45% at 10% 0%, color-mix(in srgb, var(--gn-accent) 35%, transparent), transparent 65%),
+    radial-gradient(50% 40% at 100% 100%, rgba(56, 189, 248, .18), transparent 60%),
+    var(--gn-bg);
+  background-attachment: fixed;
+}
+body.gn.sg-has-bar { padding-top: 48px; }
+@media (min-width: 641px) { body.gn.sg-has-bar { padding-top: 56px; } }
+
+.gn-app { max-width: 760px; margin: 0 auto; padding: 14px 16px 32px; display: flex; flex-direction: column; gap: 12px; }
+.gn-app[hidden] { display: none; }
+.gn-title { font-family: var(--gn-display); font-weight: 700; font-size: clamp(1.4rem, 5vw, 2rem); line-height: 1.1; margin: 0; }
+.gn-sub { color: var(--gn-muted); margin: 0; }
+.gn-label { font-size: .75rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--gn-faint); margin: 0; }
+
+.gn-panel { background: var(--gn-surface); border: 1px solid var(--gn-line); border-radius: var(--gn-radius); padding: 14px; }
+.gn-panel.is-accent { border-color: var(--gn-accent); box-shadow: 0 0 0 1px var(--gn-accent) inset; }
+.gn-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.gn-row > .gn-btn { flex: 1 1 0; }
+.gn-stack { display: flex; flex-direction: column; gap: 8px; }
+.gn-center { text-align: center; }
+
+.gn-btn {
+  font: 700 1rem var(--gn-body); min-height: 48px; padding: 10px 18px; border-radius: 14px; cursor: pointer;
+  border: 2px solid var(--gn-accent); background: var(--gn-accent); color: #160f33;
+  transition: transform .12s, filter .15s;
+}
+.gn-btn:hover { filter: brightness(1.08); }
+.gn-btn:active { transform: translateY(1px); }
+.gn-btn:disabled { opacity: .45; cursor: not-allowed; filter: none; transform: none; }
+.gn-btn-alt { background: transparent; color: var(--gn-ink); }
+.gn-btn-ghost { background: transparent; color: var(--gn-muted); border-color: var(--gn-line); }
+.gn-btn-good { background: var(--gn-good); border-color: var(--gn-good); color: #062b1d; }
+.gn-btn-bad { background: var(--gn-bad); border-color: var(--gn-bad); color: #3b0a0a; }
+.gn-btn-lg { min-height: 60px; font-size: 1.15rem; border-radius: 16px; }
+.gn-btn:focus-visible, .gn-input:focus-visible, .gn-tap:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+
+.gn-input {
+  font: 600 1.05rem var(--gn-body); width: 100%; min-height: 48px; padding: 10px 14px; border-radius: 12px;
+  border: 2px solid var(--gn-line); background: var(--gn-surface-2); color: var(--gn-ink);
+}
+.gn-input::placeholder { color: var(--gn-faint); }
+
+/* the secret word, the big prompt */
+.gn-big { font-family: var(--gn-display); font-weight: 700; font-size: clamp(2rem, 11vw, 4rem); line-height: 1.05; text-align: center; margin: 6px 0; overflow-wrap: anywhere; }
+.gn-emoji { font-size: clamp(3rem, 18vw, 6rem); line-height: 1; text-align: center; }
+
+/* countdown bar: set --p from 0 to 1 */
+.gn-timer { position: relative; height: 12px; border-radius: 999px; background: var(--gn-surface-2); overflow: hidden; }
+.gn-timer > i { position: absolute; inset: 0; transform-origin: left; transform: scaleX(var(--p, 1)); background: var(--gn-accent); transition: transform .25s linear; }
+.gn-timer.is-low > i { background: var(--gn-bad); }
+.gn-clock { font-family: var(--gn-display); font-weight: 700; font-size: 1.6rem; font-variant-numeric: tabular-nums; }
+
+/* scoreboards */
+.gn-scores { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.gn-score { display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-radius: 12px; background: var(--gn-surface-2); }
+.gn-score .who { flex: 1; min-width: 0; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gn-score .pts { font-family: var(--gn-display); font-weight: 700; font-variant-numeric: tabular-nums; }
+.gn-score.is-me { outline: 2px solid var(--gn-accent); }
+.gn-score.is-turn { background: color-mix(in srgb, var(--gn-accent) 30%, var(--gn-surface-2)); }
+
+.gn-pill { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; font-size: .8rem; font-weight: 800; background: var(--gn-surface-2); color: var(--gn-muted); }
+.gn-pill.is-accent { background: var(--gn-accent); color: #160f33; }
+.gn-status { min-height: 1.4em; color: var(--gn-muted); text-align: center; font-weight: 600; }
+.gn-tap { cursor: pointer; }
+
+@media (prefers-reduced-motion: reduce) { .gn-btn, .gn-timer > i { transition: none; } }
+
+/* The shared lobby and room bar draw buttons in the game's accent. Game Night accents are light,
+   so their text is dark for contrast. */
+body.gn .sg-btn { color: #160f33; }
+body.gn .sg-btn-alt { color: #160f33; background: #fff; }
+body.gn .sg-btn-ghost { color: var(--sg-muted); }
+body.gn .sg-bar .sg-btn-ghost { color: #e2e8f0; }

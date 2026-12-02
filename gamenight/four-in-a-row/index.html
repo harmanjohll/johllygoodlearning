@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Four in a Row · Game Night</title>
+  <meta name="description" content="Drop your counters and line up four before the other player does. Play the computer or a friend on another device.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../shared/room/room.css">
+  <link rel="stylesheet" href="../shared/gn.css">
+  <link rel="stylesheet" href="../board-shared/board.css">
+  <style>
+    body.gn { --p0: #facc15; --p1: #fb7185; --c4-board: #3f37c9; --c4-hole: #17113a; }
+    .c4-wrap { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+    .c4-board {
+      --gap: clamp(3px, 1vw, 6px);
+      width: min(100%, 540px, calc((100vh - 250px) * 7 / 6));
+      min-width: 300px;
+      display: grid; grid-template-columns: repeat(7, 1fr); gap: var(--gap); padding: var(--gap);
+      background: linear-gradient(180deg, #4c44d8, var(--c4-board)); border-radius: 18px;
+      box-shadow: 0 10px 0 #2b2592, 0 18px 30px rgba(0,0,0,.35); position: relative;
+    }
+    .c4-col {
+      display: flex; flex-direction: column-reverse; gap: var(--gap); padding: 0; margin: 0; border: 0; background: transparent;
+      border-radius: 999px; cursor: pointer; font: inherit; color: inherit; position: relative; -webkit-tap-highlight-color: transparent;
+    }
+    .c4-col[aria-disabled="true"] { cursor: default; }
+    .c4-col:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+    .c4-board.is-mine .c4-col[aria-disabled="false"]:hover { background: rgba(255,255,255,.12); }
+    .c4-slot { position: relative; aspect-ratio: 1; border-radius: 50%; background: var(--c4-hole); box-shadow: inset 0 3px 6px rgba(0,0,0,.55); }
+    .c4-board.is-mine .c4-col[aria-disabled="false"]:hover .c4-next,
+    .c4-board.is-mine .c4-col:focus-visible .c4-next { box-shadow: inset 0 0 0 3px var(--mine), inset 0 3px 6px rgba(0,0,0,.55); }
+    .c4-disc {
+      position: absolute; inset: 7%; border-radius: 50%; display: grid; place-items: center; z-index: 1;
+      box-shadow: inset 0 -4px 0 rgba(0,0,0,.18), inset 0 3px 0 rgba(255,255,255,.35);
+    }
+    .c4-disc.s0 { background: var(--p0); }
+    .c4-disc.s1 { background: var(--p1); }
+    .c4-disc svg { width: 58%; height: 58%; fill: rgba(40, 20, 60, .38); }
+    .c4-disc.falling { animation: c4-fall var(--dur, 420ms) cubic-bezier(.45, 0, .9, .55) both, c4-bounce 220ms ease-out var(--dur, 420ms); }
+    @keyframes c4-fall { from { transform: translateY(calc(var(--fall) * -1 * (100% + 14%))); } to { transform: translateY(0); } }
+    @keyframes c4-bounce { 0% { transform: translateY(0); } 40% { transform: translateY(-9%); } 100% { transform: translateY(0); } }
+    .c4-board.has-win .c4-disc:not(.win) { opacity: .4; }
+    .c4-disc.win { box-shadow: 0 0 0 3px #fff, 0 0 18px 4px rgba(255,255,255,.55); animation: c4-glow 1.1s ease-in-out infinite alternate; }
+    .c4-disc.win::after { content: ''; position: absolute; inset: 9%; border-radius: 50%; border: 2px dashed rgba(255,255,255,.9); }
+    @keyframes c4-glow { from { transform: scale(1); } to { transform: scale(1.08); } }
+    .c4-disc.last:not(.win)::after { content: ''; position: absolute; width: 22%; height: 22%; border-radius: 50%; background: #fff; box-shadow: 0 0 0 2px rgba(0,0,0,.35); top: -4%; right: -4%; }
+    .c4-nums { width: min(100%, 540px, calc((100vh - 250px) * 7 / 6)); min-width: 300px; display: grid; grid-template-columns: repeat(7, 1fr); text-align: center; font-weight: 800; font-size: .8rem; color: var(--gn-faint); padding: 0 6px; }
+    .c4-last { margin: 0; font-size: .92rem; color: var(--gn-muted); text-align: center; min-height: 1.3em; }
+    @media (prefers-reduced-motion: reduce) { .c4-disc.falling, .c4-disc.win { animation: none; } }
+  </style>
+</head>
+<body class="gn" style="--gn-accent:#fbbf24">
+  <main class="gn-app bd-app" id="app" hidden>
+    <div class="bd-head"><h1 class="gn-title">Four in a Row</h1><span class="gn-pill" id="mode-pill"></span></div>
+    <div class="bd-players" id="players"></div>
+    <div role="status" aria-live="polite" aria-atomic="true">
+      <p class="bd-status" id="status"></p>
+      <p class="c4-last" id="last"></p>
+    </div>
+    <div class="c4-wrap">
+      <div class="c4-board" id="board" role="group" aria-label="Board, 7 columns. Choose a column to drop a counter."></div>
+      <div class="c4-nums" aria-hidden="true"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span></div>
+    </div>
+    <div class="bd-result gn-panel" id="result" hidden>
+      <p class="gn-big" id="result-big"></p>
+      <p id="result-series"></p>
+      <p id="result-next"></p>
+    </div>
+    <p class="bd-help">Tap a column to drop a counter. Line up four across, up and down or slanting to win. Keyboard: <kbd>1</kbd> to <kbd>7</kbd>, or arrows and <kbd>Enter</kbd>.</p>
+  </main>
+
+  <script src="../../shared/room/room.js"></script>
+  <script src="../board-shared/board.js"></script>
+  <script>
+  (function () {
+    'use strict';
+    const B = GNBoard;
+    const COLS = 7, ROWS = 6, N = COLS * ROWS;
+    const ORDER = [3, 2, 4, 1, 5, 0, 6];
+    const SYMBOL = [
+      '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2l2.6 5.4 5.9.8-4.3 4.1 1.1 5.9L12 16.6l-5.3 2.8 1.1-5.9-4.3-4.1 5.9-.8z"/></svg>',
+      '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.3s-7.6-4.7-7.6-10.2A4.2 4.2 0 0 1 12 7.6a4.2 4.2 0 0 1 7.6 2.5c0 5.5-7.6 10.2-7.6 10.2z"/></svg>',
+    ];
+    const tokenSVG = s => '<svg viewBox="0 0 30 30"><circle cx="15" cy="15" r="14" fill="var(--p' + s + ')"/><g transform="translate(5 5) scale(.84)" fill="rgba(40,20,60,.42)">' + SYMBOL[s].replace(/<\/?svg[^>]*>/g, '') + '</g></svg>';
+    const PIECE = ['star', 'heart'];
+
+    /* ---------- geometry: every line of four ---------- */
+    const WINDOWS = [];
+    for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
+      for (const [dr, dc] of [[0, 1], [1, 0], [1, 1], [1, -1]]) {
+        const w = [];
+        for (let k = 0; k < 4; k++) { const rr = r + dr * k, cc = c + dc * k; if (rr < 0 || rr >= ROWS || cc < 0 || cc >= COLS) break; w.push(rr * COLS + cc); }
+        if (w.length === 4) WINDOWS.push(w);
+      }
+    }
+    const WIN_BY_CELL = Array.from({ length: N }, () => []);
+    WINDOWS.forEach(w => w.forEach(i => WIN_BY_CELL[i].push(w)));
+    function lineAt(cells, idx, p) { for (const w of WIN_BY_CELL[idx]) if (w.every(i => cells[i] === p)) return w; return null; }
+
+    /* ---------- the computer: negamax with alpha beta ---------- */
+    function evaluate(cells, p) {
+      const o = 1 - p;
+      let s = 0;
+      for (let r = 0; r < ROWS; r++) { const v = cells[r * COLS + 3]; if (v === p) s += 3; else if (v === o) s -= 3; }
+      for (const w of WINDOWS) {
+        let mine = 0, theirs = 0;
+        for (const i of w) { const v = cells[i]; if (v === p) mine++; else if (v === o) theirs++; }
+        if (mine && theirs) continue;
+        if (mine === 3) s += 6; else if (mine === 2) s += 2;
+        else if (theirs === 3) s -= 7; else if (theirs === 2) s -= 2;
+      }
+      return s;
+    }
+    function bestMove(cellsIn, p, difficulty) {
+      const cells = cellsIn.slice();
+      const heights = Array(COLS).fill(0);
+      let filled = 0;
+      for (let c = 0; c < COLS; c++) for (let r = 0; r < ROWS; r++) if (cells[r * COLS + c] !== -1) { heights[c] = r + 1; filled++; }
+      const legal = ORDER.filter(c => heights[c] < ROWS);
+      if (difficulty === 'easy' && Math.random() < 0.4) return legal[Math.floor(Math.random() * legal.length)];
+      const depth = difficulty === 'easy' ? 2 : difficulty === 'hard' ? 7 : 4;
+      function negamax(d, alpha, beta, who, count) {
+        let best = -Infinity, any = false;
+        for (const c of ORDER) {
+          if (heights[c] >= ROWS) continue;
+          any = true;
+          const idx = heights[c] * COLS + c;
+          cells[idx] = who; heights[c]++;
+          let score;
+          if (lineAt(cells, idx, who)) score = 100000 + d;
+          else if (count + 1 === N) score = 0;
+          else if (d === 1) score = evaluate(cells, who);
+          else score = -negamax(d - 1, -beta, -alpha, 1 - who, count + 1);
+          heights[c]--; cells[idx] = -1;
+          if (score > best) best = score;
+          if (best > alpha) alpha = best;
+          if (alpha >= beta) break;
+        }
+        return any ? best : 0;
+      }
+      let bestC = legal[0], bestS = -Infinity;
+      for (const c of legal) {
+        const idx = heights[c] * COLS + c;
+        cells[idx] = p; heights[c]++;
+        let score = lineAt(cells, idx, p) ? 1e6 : (filled + 1 === N ? 0 : -negamax(depth - 1 || 1, -Infinity, Infinity, 1 - p, filled + 1));
+        heights[c]--; cells[idx] = -1;
+        if (difficulty !== 'hard') score += Math.random() * 1.5;   // a little variety between equal moves
+        if (score > bestS) { bestS = score; bestC = c; }
+      }
+      return bestC;
+    }
+
+    /* ---------- HOST: state and rules ---------- */
+    let G = null;
+    let botTimer = null;
+    const isBot = s => B.isBot(G, s);
+    const publish = () => SGRoom.publish();
+
+    function onStart(setup) {
+      B.clearTimers(); botTimer = null;
+      const base = B.startPlayers(setup, G, 'c4:' + SGRoom.mode);
+      G = { ...base, turn: base.first, cells: Array(N).fill(-1), phase: 'play', winner: null, winLine: null, last: null, seq: 0, moves: 0 };
+      publish();
+      schedule();
+    }
+
+    function schedule() {
+      B.cancel(botTimer); botTimer = null;
+      if (!G || G.phase !== 'play' || !isBot(G.turn)) return;
+      botTimer = B.later(() => {
+        botTimer = null;
+        if (G.phase !== 'play' || !isBot(G.turn)) return;
+        drop(bestMove(G.cells, G.turn, G.difficulty));
+      }, G.moves === 0 ? 900 : 750 + Math.random() * 450);
+    }
+
+    function colHeight(c) { let r = 0; while (r < ROWS && G.cells[r * COLS + c] !== -1) r++; return r; }
+
+    function drop(c) {
+      const r = colHeight(c);
+      if (r >= ROWS) return false;
+      const idx = r * COLS + c, who = G.turn;
+      G.cells[idx] = who;
+      G.moves++; G.seq++;
+      G.last = { c, r, seat: who, seq: G.seq };
+      const line = lineAt(G.cells, idx, who);
+      if (line) {
+        G.phase = 'over'; G.winner = who; G.winLine = line; G.series.wins[who]++;
+      } else if (G.moves === N) {
+        G.phase = 'over'; G.winner = null; G.series.draws++;
+      } else G.turn = 1 - who;
+      publish();
+      if (G.phase === 'over') SGRoom.markOver(); else schedule();
+      return true;
+    }
+
+    function onAction(seat, a) {
+      if (!G || G.phase !== 'play' || !a || a.type !== 'drop') return;
+      if (seat !== G.turn) { SGRoom.notify(seat, 'It is not your turn yet.'); return; }
+      if (isBot(seat)) return;
+      const c = Number(a.col);
+      if (!Number.isInteger(c) || c < 0 || c >= COLS) return;
+      if (colHeight(c) >= ROWS) { SGRoom.notify(seat, 'That column is full. Pick another.'); return; }
+      drop(c);
+    }
+
+    function onSeatStatus(seat, connected) {
+      if (!G || !G.players[seat]) return;
+      G.players[seat].connected = connected;
+      publish();
+      schedule();
+    }
+
+    function viewFor(seat) {
+      return {
+        me: seat, turn: G.turn, players: B.playersView(G), series: { draws: G.series.draws, round: G.series.round }, difficulty: G.difficulty,
+        cells: G.cells, last: G.last, seq: G.seq, over: G.phase === 'over', winner: G.winner, winLine: G.winLine,
+      };
+    }
+
+    /* ---------- SCREEN ---------- */
+    const $ = id => document.getElementById(id);
+    const board = $('board');
+    let V = null, cols = [], slots = [], animatedSeq = 0, built = false;
+
+    function build() {
+      built = true;
+      for (let c = 0; c < COLS; c++) {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'c4-col';
+        b.dataset.col = c;
+        for (let r = 0; r < ROWS; r++) {
+          const s = document.createElement('span');
+          s.className = 'c4-slot';
+          b.append(s);
+          slots[r * COLS + c] = s;
+        }
+        b.addEventListener('click', () => tryDrop(c));
+        b.addEventListener('keydown', e => {
+          if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+            e.preventDefault();
+            const step = e.key === 'ArrowLeft' ? -1 : 1;
+            let n = c;
+            n = (n + step + COLS) % COLS;
+            cols[n].focus();
+          }
+        });
+        cols.push(b);
+        board.append(b);
+      }
+      document.addEventListener('keydown', e => {
+        if (e.target.closest && e.target.closest('input, select, textarea, .sg-overlay:not([hidden])')) return;
+        const k = Number(e.key);
+        if (k >= 1 && k <= 7) { tryDrop(k - 1); cols[k - 1].focus(); }
+      });
+    }
+
+    function tryDrop(c) {
+      if (!V || V.over) return;
+      if (V.turn !== V.me) { SGRoom.toast('Wait for your turn.'); return; }
+      if (!V.cells.some((v, i) => i % COLS === c && v === -1)) { SGRoom.toast('That column is full. Pick another.'); return; }
+      SGRoom.act({ type: 'drop', col: c });
+    }
+
+    function render(view) {
+      V = view;
+      if (!built) build();
+      $('app').hidden = false;
+      const mine = !V.over && V.turn === V.me;
+      document.body.style.setProperty('--mine', 'var(--p' + V.me + ')');
+      board.classList.toggle('is-mine', mine);
+      board.classList.toggle('has-win', !!V.winLine);
+      const win = new Set(V.winLine || []);
+      for (let i = 0; i < N; i++) {
+        const v = V.cells[i], s = slots[i];
+        let d = s.firstChild;
+        if (v === -1) { if (d) d.remove(); continue; }
+        if (!d || d.dataset.s !== String(v)) {
+          if (d) d.remove();
+          d = document.createElement('span');
+          d.className = 'c4-disc s' + v;
+          d.dataset.s = v;
+          d.innerHTML = SYMBOL[v];
+          s.append(d);
+        }
+        d.classList.toggle('win', win.has(i));
+        d.classList.toggle('last', !!(V.last && V.last.r * COLS + V.last.c === i));
+      }
+      // drop animation for a new counter
+      if (V.last && V.last.seq > animatedSeq) {
+        animatedSeq = V.last.seq;
+        const d = slots[V.last.r * COLS + V.last.c].firstChild;
+        if (d) {
+          const fall = ROWS - V.last.r;
+          d.style.setProperty('--fall', fall);
+          d.style.setProperty('--dur', (180 + fall * 45) + 'ms');
+          d.classList.remove('falling'); void d.offsetWidth; d.classList.add('falling');
+        }
+      }
+      for (let c = 0; c < COLS; c++) {
+        const free = V.cells.filter((v, i) => i % COLS === c && v === -1).length;
+        cols[c].setAttribute('aria-disabled', String(!mine || free === 0));
+        const parts = [];
+        for (let r = 0; r < ROWS; r++) { const v = V.cells[r * COLS + c]; if (v !== -1) parts.push(PIECE[v]); }
+        cols[c].setAttribute('aria-label', 'Column ' + (c + 1) + (free ? ', ' + free + ' space' + (free === 1 ? '' : 's') + ' left' : ', full') + (parts.length ? '. From the bottom: ' + parts.join(', ') : ''));
+        slots.forEach((s, i) => { if (i % COLS === c) s.classList.toggle('c4-next', Math.floor(i / COLS) === ROWS - free); });
+      }
+      B.renderPlayers($('players'), V, tokenSVG, $('mode-pill'));
+      if (V.over) {
+        B.setStatus($('status'), B.resultText(V), V.winner === V.me ? 'good' : (V.winner == null ? '' : 'bad'));
+        $('last').textContent = V.winner == null ? 'The board is full.' : (V.winner === V.me ? 'You' : V.players[V.winner].name) + ' lined up four ' + PIECE[V.winner] + 's.';
+        $('result').hidden = false;
+        $('result-big').textContent = V.winner == null ? 'Draw' : (V.winner === V.me ? 'You win!' : V.players[V.winner].name + ' wins');
+        $('result-series').textContent = B.seriesText(V);
+        $('result-next').textContent = B.nextText();
+      } else {
+        $('result').hidden = true;
+        B.setStatus($('status'), B.turnText(V, 'pick a column') + (mine ? '' : '…'), mine ? 'me' : '');
+        const L = V.last;
+        $('last').textContent = L ? (L.seat === V.me ? 'You' : V.players[L.seat].name) + ' dropped a ' + PIECE[L.seat] + ' in column ' + (L.c + 1) + '.' :
+          'You are the ' + PIECE[V.me] + 's. ' + (V.turn === V.me ? 'You go first.' : V.players[V.turn].name + ' goes first.');
+      }
+    }
+
+    SGRoom.init({
+      gameId: 'gn-four-in-a-row',
+      title: 'Four in a Row',
+      tagline: 'Drop your counters. Line up four to win.',
+      accent: '#fbbf24',
+      backLabel: 'Game Night',
+      options: B.options(),
+      seatCount: () => 2,
+      seatLabel: i => (i === 0 ? 'Stars' : 'Hearts') + ' (seat ' + (i + 1) + ')',
+      bots: true,
+      soloLabel: 'Play the computer',
+      soloHint: 'You are the stars. The computer plays the hearts.',
+      onStart, onAction, onSeatStatus, viewFor,
+      onView: render,
+      onStop: () => { B.clearTimers(); botTimer = null; },
+      snapshot: () => G,
+      onRestore: snap => { B.clearTimers(); botTimer = null; G = snap; publish(); schedule(); },
+    });
+  })();
+  </script>
+</body>
+</html>
