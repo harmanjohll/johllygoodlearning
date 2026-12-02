@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Happy Family: Periodic Table Edition</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../shared/room.css">
+    <style>
+        :root {
+            --primary-color: #6a11cb;
+            --secondary-color: #2575fc;
+            --background-color: #f4f7f6;
+            --font-color: #333;
+            --light-font-color: #f8f9fa;
+            --container-bg: #ffffff;
+            --shadow-color: rgba(0, 0, 0, 0.1);
+            --active-glow: rgba(37, 117, 252, 0.7);
+        }
+        *, *::before, *::after { box-sizing: border-box; }
+        html, body {
+            margin: 0;
+            padding: 0;
+            height: 100%;
+            font-family: 'Poppins', sans-serif;
+            color: var(--font-color);
+        }
+        body {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 10px;
+        }
+        .game-container {
+            background: var(--container-bg);
+            width: 100%;
+            max-width: 1000px;
+            min-height: 850px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px var(--shadow-color);
+            padding: 20px;
+            text-align: center;
+        }
+        header h1 {
+            font-size: 2.2rem;
+            font-weight: 700;
+            margin-bottom: 5px;
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        header p { font-size: 1rem; margin-bottom: 20px; color: #666; }
+        #name-entry, #human-controls {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        #name-entry label, #controls label { font-weight: 600; }
+        #name-entry input, #name-entry select, #controls input, #controls select {
+            font-size: 1rem;
+            margin: 5px;
+            padding: 8px 12px;
+            border-radius: 8px;
+            border: 1px solid #ccc;
+            height: 42px;
+        }
+        #name-entry button, #controls button {
+            background-color: var(--secondary-color);
+            color: var(--light-font-color);
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+            transition: transform 0.2s ease, background-color 0.2s ease;
+            height: 42px;
+            padding: 10px 20px;
+            font-size: 1.1rem;
+            border-radius: 8px;
+        }
+        #name-entry button:hover, #controls button:hover {
+            background-color: var(--primary-color);
+            transform: translateY(-2px);
+        }
+        #table {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        .player-seat {
+            background: #fdfdfd;
+            border: 1px solid #eee;
+            border-radius: 12px;
+            padding: 10px;
+            flex: 1 1 250px;
+            max-width: 300px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            transition: box-shadow 0.3s, border-color 0.3s;
+        }
+        .player-seat.active {
+            box-shadow: 0 0 15px var(--active-glow);
+            border-color: var(--secondary-color);
+        }
+        .player-seat.my-seat {
+            flex: 1 1 100%;
+            max-width: 100%;
+            background-color: var(--background-color);
+            order: 2;
+        }
+        .computer-players-container {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 10px;
+            width: 100%;
+            order: 1;
+        }
+        .player-name { font-weight: 600; font-size: 1.1rem; margin-bottom: 5px; }
+        .hand {
+            width: 100%;
+            background: #f0f2f5;
+            border-radius: 5px;
+            padding: 5px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            min-height: 60px;
+            margin-bottom: 5px;
+        }
+        .player-seat.my-seat .hand .card { width: 80px; height: 120px; margin: 5px; transition: transform 0.2s ease; }
+        .player-seat.my-seat .hand .card:hover { transform: scale(1.05); }
+        
+        .hand.computer {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 0 28px; 
+        }
+        .hand .card { width: 40px; height: 60px; margin: 2px; }
+        .hand.computer .card {
+            /* --- UPDATE: Reduced overlap from -28px to -20px --- */
+            margin-left: -20px; 
+            border: 1px solid #fff;
+            transition: transform 0.2s ease;
+        }
+        .hand.computer .card:first-child {
+            margin-left: 0;
+        }
+        .hand.computer .card:hover {
+            transform: translateY(-10px);
+            z-index: 10;
+        }
+
+        .hand .card img { width: 100%; height: 100%; border-radius: 6px; box-shadow: 0 2px 4px var(--shadow-color); }
+        .completed-families { width: 100%; display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; min-height: 64px; }
+        .completed-families img { width: 40px; height: 60px; border-radius: 4px; }
+        #log {
+            margin-top: 20px; padding: 15px; background: var(--background-color); border: 1px solid #e0e0e0;
+            border-radius: 8px; font-size: 0.9rem; height: 150px; overflow-y: auto; text-align: left;
+        }
+        #log p { margin: 0 0 8px 0; padding-bottom: 8px; border-bottom: 1px solid #e0e0e0; }
+        #log p:last-child { border-bottom: none; }
+        
+        @media (max-width: 600px) {
+            .game-container { min-height: auto; }
+            header h1 { font-size: 1.5rem; }
+            .player-seat { flex-basis: 45%; max-width: 45%; }
+            .player-seat.my-seat .hand .card { width: 60px; height: 90px; }
+        }
+        /* Science Games additions */
+        body.sg-has-bar { padding-top: 54px; }
+        .player-seat.my-seat .player-name::after { content: ' (you)'; font-weight: 400; color: #666; }
+        #ask-button:disabled { opacity: .55; cursor: wait; transform: none; }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <header>
+            <h1>Happy Family: Periodic Table Edition</h1>
+            <p>Collect all 4 elements of the same group to form a family!</p>
+        </header>
+        <div id="table" style="display: none;">
+            <div class="computer-players-container" id="computer-players-container"></div>
+        </div>
+        <div id="controls" style="display: none;"><div id="human-controls"></div></div>
+        <div id="log"><p><em>Game log...</em></p></div>
+    </div>
+
+    <script src="../shared/room.js"></script>
+    <script src="../shared/happy-family.js"></script>
+    <script>
+        const baseURL = 'images/';
+        const fullCardList = [
+            { group: 'Group 1', element: 'Lithium', img: baseURL + 'Li.png' }, { group: 'Group 1', element: 'Sodium', img: baseURL + 'Na.png' },
+            { group: 'Group 1', element: 'Potassium', img: baseURL + 'K.png' }, { group: 'Group 1', element: 'Rubidium', img: baseURL + 'Rb.png' },
+            { group: 'Group 2', element: 'Beryllium', img: baseURL + 'Be.png' }, { group: 'Group 2', element: 'Magnesium', img: baseURL + 'Mg.png' },
+            { group: 'Group 2', element: 'Calcium', img: baseURL + 'Ca.png' }, { group: 'Group 2', element: 'Strontium', img: baseURL + 'Sr.png' },
+            { group: 'Group 13', element: 'Boron', img: baseURL + 'B.png' }, { group: 'Group 13', element: 'Aluminium', img: baseURL + 'Al.png' },
+            { group: 'Group 13', element: 'Gallium', img: baseURL + 'Ga.png' }, { group: 'Group 13', element: 'Indium', img: baseURL + 'In.png' },
+            { group: 'Group 14', element: 'Carbon', img: baseURL + 'C.png' }, { group: 'Group 14', element: 'Silicon', img: baseURL + 'Si.png' },
+            { group: 'Group 14', element: 'Germanium', img: baseURL + 'Ge.png' }, { group: 'Group 14', element: 'Tin', img: baseURL + 'Sn.png' },
+            { group: 'Group 15', element: 'Nitrogen', img: baseURL + 'N.PNG' }, { group: 'Group 15', element: 'Phosphorus', img: baseURL + 'P.PNG' },
+            { group: 'Group 15', element: 'Arsenic', img: baseURL + 'As.PNG' }, { group: 'Group 15', element: 'Antimony', img: baseURL + 'Sb.PNG' },
+            { group: 'Group 16', element: 'Oxygen', img: baseURL + 'O.PNG' }, { group: 'Group 16', element: 'Sulfur', img: baseURL + 'S.PNG' },
+            { group: 'Group 16', element: 'Selenium', img: baseURL + 'Se.PNG' }, { group: 'Group 16', element: 'Tellurium', img: baseURL + 'Te.PNG' },
+            { group: 'Group 17', element: 'Fluorine', img: baseURL + 'F.PNG' }, { group: 'Group 17', element: 'Chlorine', img: baseURL + 'Cl.PNG' },
+            { group: 'Group 17', element: 'Bromine', img: baseURL + 'Br.PNG' }, { group: 'Group 17', element: 'Iodine', img: baseURL + 'I.PNG' },
+            { group: 'Group 18', element: 'Neon', img: baseURL + 'Ne.PNG' }, { group: 'Group 18', element: 'Argon', img: baseURL + 'Ar.PNG' },
+            { group: 'Group 18', element: 'Krypton', img: baseURL + 'Kr.PNG' }, { group: 'Group 18', element: 'Xenon', img: baseURL + 'Xe.PNG' }
+        ];
+        const groupNumber = card => card.group.replace('Group ', '');
+        HappyFamily.start({
+            gameId: 'happy-elements',
+            title: 'Happy Family: Periodic Table Edition',
+            tagline: 'Collect all 4 elements of the same group to form a family!',
+            accent: '#2575fc',
+            cards: fullCardList,
+            repImages: {
+                'Group 1': baseURL + 'Li.png', 'Group 2': baseURL + 'Be.png', 'Group 13': baseURL + 'B.png', 'Group 14': baseURL + 'C.png',
+                'Group 15': baseURL + 'N.PNG', 'Group 16': baseURL + 'O.PNG', 'Group 17': baseURL + 'F.PNG', 'Group 18': baseURL + 'Ne.PNG'
+            },
+            cardBack: baseURL + 'back-of-card.png',
+            sortHand: (a, b) => parseInt(groupNumber(a)) - parseInt(groupNumber(b)) || a.element.localeCompare(b.element),
+            totalFamilies: 8,
+            advanced: { groupOf: groupNumber },
+            playerCounts: [4],
+            botNames: ['Alice', 'Beth', 'Charlie', 'David'],
+            completedFirst: true,
+            familyLog: (who, group) => `🎉 <b>${who} completed ${group}!</b> 🎉`,
+        });
+    </script>
+</body>
+</html>

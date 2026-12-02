@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Happy Family: Organic Chemistry Edition</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../shared/room.css">
+    <style>
+        :root {
+            --primary-color: #6a11cb;
+            --secondary-color: #2575fc;
+            --background-color: #f4f7f6;
+            --font-color: #333;
+            --light-font-color: #f8f9fa;
+            --container-bg: #ffffff;
+            --shadow-color: rgba(0, 0, 0, 0.1);
+            --active-glow: rgba(37, 117, 252, 0.7);
+        }
+        *, *::before, *::after { box-sizing: border-box; }
+        html, body {
+            margin: 0;
+            padding: 0;
+            height: 100%;
+            font-family: 'Poppins', sans-serif;
+            color: var(--font-color);
+        }
+        body {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 10px;
+        }
+        .game-container {
+            background: var(--container-bg);
+            width: 100%;
+            max-width: 1000px;
+            min-height: 850px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px var(--shadow-color);
+            padding: 20px;
+            text-align: center;
+        }
+        header h1 {
+            font-size: 2.2rem;
+            font-weight: 700;
+            margin-bottom: 5px;
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        header p { font-size: 1rem; margin-bottom: 20px; color: #666; }
+        #name-entry, #human-controls {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        #name-entry label, #controls label { font-weight: 600; }
+        #name-entry input, #name-entry select, #controls input, #controls select {
+            font-size: 1rem;
+            margin: 5px;
+            padding: 8px 12px;
+            border-radius: 8px;
+            border: 1px solid #ccc;
+            height: 42px;
+        }
+        #name-entry button, #controls button {
+            background-color: var(--secondary-color);
+            color: var(--light-font-color);
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+            transition: transform 0.2s ease, background-color 0.2s ease;
+            height: 42px;
+            padding: 10px 20px;
+            font-size: 1.1rem;
+            border-radius: 8px;
+        }
+        #name-entry button:hover, #controls button:hover {
+            background-color: var(--primary-color);
+            transform: translateY(-2px);
+        }
+        #table {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        .player-seat {
+            background: #fdfdfd;
+            border: 1px solid #eee;
+            border-radius: 12px;
+            padding: 10px;
+            flex: 1 1 180px;
+            max-width: 220px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            transition: box-shadow 0.3s, border-color 0.3s;
+        }
+        .player-seat.active { box-shadow: 0 0 15px var(--active-glow); border-color: var(--secondary-color); }
+        .player-seat.my-seat {
+            flex: 1 1 100%;
+            max-width: 100%;
+            background-color: var(--background-color);
+            order: 2;
+        }
+        .computer-players-container {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 10px;
+            width: 100%;
+            order: 1;
+        }
+        .player-name { font-weight: 600; font-size: 1.1rem; margin-bottom: 5px; }
+        .hand {
+            width: 100%;
+            background: #f0f2f5;
+            border-radius: 5px;
+            padding: 5px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            /* UPDATE: Removed min-height to allow the box to shrink */
+            margin-bottom: 5px;
+        }
+        .player-seat.my-seat .hand .card { width: 80px; height: 120px; margin: 5px; transition: transform 0.2s ease; }
+        .player-seat.my-seat .hand .card:hover { transform: scale(1.05); }
+        .hand.computer {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 0 20px;
+            min-height: 62px; /* Set min-height on computer hand specifically for card alignment */
+        }
+        .hand .card { width: 40px; height: 60px; margin: 2px; }
+        .hand.computer .card {
+            margin-left: -25px; 
+            border: 1px solid #fff;
+            transition: transform 0.2s ease;
+        }
+        .hand.computer .card:first-child { margin-left: 0; }
+        .hand.computer .card:hover { transform: translateY(-10px); z-index: 10; }
+        .hand .card img { width: 100%; height: 100%; border-radius: 6px; box-shadow: 0 2px 4px var(--shadow-color); }
+        .completed-families {
+            width: 100%;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 4px;
+            padding-top: 5px;
+            /* UPDATE: Removed min-height to allow the box to shrink */
+        }
+        .completed-families img { width: 40px; height: 60px; border-radius: 4px; }
+        #log {
+            margin-top: 20px; padding: 15px; background: var(--background-color); border: 1px solid #e0e0e0;
+            border-radius: 8px; font-size: 0.9rem; height: 150px; overflow-y: auto; text-align: left;
+        }
+        #log p { margin: 0 0 8px 0; padding-bottom: 8px; border-bottom: 1px solid #e0e0e0; }
+        #log p:last-child { border-bottom: none; }
+        @media (max-width: 768px) {
+            .player-seat { flex-basis: 30%; max-width: 180px; }
+        }
+        @media (max-width: 600px) {
+            .game-container { min-height: auto; }
+            header h1 { font-size: 1.5rem; }
+            .player-seat { flex-basis: 45%; max-width: 45%; }
+            .player-seat.my-seat .hand .card { width: 60px; height: 90px; }
+        }
+        /* Science Games additions */
+        body.sg-has-bar { padding-top: 54px; }
+        .player-seat.my-seat .player-name::after { content: ' (you)'; font-weight: 400; color: #666; }
+        #ask-button:disabled { opacity: .55; cursor: wait; transform: none; }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <header>
+            <h1>Happy Family: Organic Chemistry Edition</h1>
+            <p>Collect 4 compounds from the same homologous series to form a family!</p>
+        </header>
+        <div id="table" style="display: none;">
+            <div class="computer-players-container" id="computer-players-container"></div>
+        </div>
+        <div id="controls" style="display: none;"><div id="human-controls"></div></div>
+        <div id="log"><p><em>Game log...</em></p></div>
+    </div>
+
+    <script src="../shared/room.js"></script>
+    <script src="../shared/happy-family.js"></script>
+    <script>
+        const baseURL = 'images/';
+        const fullCardList = [
+            { group: 'Alkane', element: 'Methane', img: baseURL + 'methane.PNG' }, { group: 'Alkane', element: 'Ethane', img: baseURL + 'ethane.PNG' },
+            { group: 'Alkane', element: 'Propane', img: baseURL + 'propane.PNG' }, { group: 'Alkane', element: 'Butane', img: baseURL + 'butane.PNG' },
+            { group: 'Alkane', element: 'Pentane', img: baseURL + 'pentane.PNG' }, { group: 'Alkane', element: 'Hexane', img: baseURL + 'hexane.PNG' },
+            { group: 'Alkene', element: 'Ethene', img: baseURL + 'ethene.PNG' }, { group: 'Alkene', element: 'Propene', img: baseURL + 'propene.PNG' },
+            { group: 'Alkene', element: 'Butene', img: baseURL + 'butene.PNG' }, { group: 'Alkene', element: 'Pentene', img: baseURL + 'pentene.PNG' },
+            { group: 'Alkene', element: 'Hexene', img: baseURL + 'hexene.PNG' }, { group: 'Alkene', element: 'Heptene', img: baseURL + 'heptene.PNG' },
+            { group: 'Alcohol', element: 'Methanol', img: baseURL + 'methanol.PNG' }, { group: 'Alcohol', element: 'Ethanol', img: baseURL + 'ethanol.PNG' },
+            { group: 'Alcohol', element: 'Propanol', img: baseURL + 'propanol.PNG' }, { group: 'Alcohol', element: 'Butanol', img: baseURL + 'butanol.PNG' },
+            { group: 'Alcohol', element: 'Pentanol', img: baseURL + 'pentanol.PNG' }, { group: 'Alcohol', element: 'Hexanol', img: baseURL + 'hexanol.PNG' },
+            { group: 'Acid', element: 'Methanoic Acid', img: baseURL + 'methanoic%20acid.PNG' }, { group: 'Acid', element: 'Ethanoic Acid', img: baseURL + 'ethanoic%20acid.PNG' },
+            { group: 'Acid', element: 'Propanoic Acid', img: baseURL + 'propanoic%20acid.PNG' }, { group: 'Acid', element: 'Butanoic Acid', img: baseURL + 'butanoic%20acid.PNG' },
+            { group: 'Acid', element: 'Pentanoic Acid', img: baseURL + 'pentanoic%20acid.PNG' }, { group: 'Acid', element: 'Hexanoic Acid', img: baseURL + 'hexanoic%20acid.PNG' }
+        ];
+        HappyFamily.start({
+            gameId: 'happy-organic',
+            title: 'Happy Family: Organic Chemistry Edition',
+            tagline: 'Collect 4 compounds from the same homologous series to form a family!',
+            accent: '#2575fc',
+            cards: fullCardList,
+            repImages: {
+                'Alkane': baseURL + 'hexane.PNG', 'Alkene': baseURL + 'heptene.PNG',
+                'Alcohol': baseURL + 'hexanol.PNG', 'Acid': baseURL + 'hexanoic%20acid.PNG'
+            },
+            cardBack: baseURL + 'back-of-card.png',
+            sortHand: (a, b) => a.group.localeCompare(b.group) || a.element.localeCompare(b.element),
+            totalFamilies: 4,
+            advanced: null,
+            playerCounts: [4, 6],
+            botNames: ['Alice', 'Bob', 'Cathy', 'David', 'Edward'],
+            completedFirst: false,
+            familyLog: (who, group) => `🎉 <b>${who} completed the ${group} family!</b> 🎉`,
+        });
+    </script>
+</body>
+</html>
