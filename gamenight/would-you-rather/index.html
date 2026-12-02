@@ -1,0 +1,722 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Would You Rather | Game Night</title>
+  <meta name="description" content="A party voting game of tricky choices. Pick a side, see how the room splits, and guess what everyone else will choose.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../shared/room/room.css">
+  <link rel="stylesheet" href="../shared/gn.css">
+  <style>
+    :root { --wyr-a: #fb7185; --wyr-b: #38bdf8; }
+    .wyr-sr { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+    #screen { display: flex; flex-direction: column; gap: 12px; }
+    #screen:focus { outline: none; }
+    .wyr-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .wyr-head .gn-title { font-size: clamp(1.3rem, 5.5vw, 1.8rem); }
+    .wyr-h2 { font-family: var(--gn-display); font-weight: 700; font-size: clamp(1.25rem, 5.5vw, 1.6rem); line-height: 1.15; margin: 0 0 6px; }
+    .wyr-h2:focus { outline: none; }
+    .wyr-h2:focus-visible { outline: 3px solid #fff; outline-offset: 3px; border-radius: 6px; }
+    .wyr-p { margin: 0 0 8px; color: var(--gn-muted); }
+    .wyr-news { margin: 0; padding: 8px 12px; border-radius: 12px; background: var(--gn-surface); border: 1px solid var(--gn-line); text-align: center; font-weight: 700; }
+    .wyr-news:empty { display: none; }
+
+    .wyr-clock { display: flex; align-items: center; gap: 12px; }
+    .wyr-clock .gn-timer { flex: 1; }
+    .wyr-clock .gn-clock { min-width: 3ch; text-align: right; font-size: 1.3rem; }
+
+    /* the dilemma */
+    .wyr-ask { font-family: var(--gn-display); font-weight: 600; font-size: 1.15rem; text-align: center; margin: 0 0 8px; color: var(--gn-muted); }
+    .wyr-pair { position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .wyr-or {
+      position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 1; pointer-events: none;
+      width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center;
+      background: var(--gn-bg); border: 2px solid var(--gn-line); font: 700 .95rem var(--gn-display); color: #fff;
+    }
+    .wyr-opt {
+      position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; text-align: center;
+      min-height: 170px; padding: 14px 10px 16px; border-radius: 18px; color: #fff; font: 700 1.08rem/1.25 var(--gn-body);
+      border: 3px solid var(--side); background: color-mix(in srgb, var(--side) 22%, var(--gn-surface));
+      overflow-wrap: anywhere; width: 100%;
+    }
+    .wyr-opt.is-a { --side: var(--wyr-a); }
+    .wyr-opt.is-b { --side: var(--wyr-b); }
+    button.wyr-opt { cursor: pointer; transition: transform .12s, background .15s; }
+    button.wyr-opt:hover { background: color-mix(in srgb, var(--side) 34%, var(--gn-surface)); }
+    button.wyr-opt:active { transform: scale(.98); }
+    button.wyr-opt:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+    button.wyr-opt:disabled { cursor: default; opacity: .6; }
+    .wyr-opt[aria-pressed="true"] { background: color-mix(in srgb, var(--side) 55%, var(--gn-surface)); box-shadow: 0 0 0 3px #fff inset; }
+    .wyr-opt .em { font-size: clamp(2.6rem, 13vw, 3.6rem); line-height: 1; }
+    .wyr-opt .tick { position: absolute; top: 8px; right: 10px; font-size: .78rem; font-weight: 800; background: #fff; color: #160f33; border-radius: 999px; padding: 2px 8px; }
+    .wyr-opt .count { position: absolute; top: 8px; left: 10px; font: 700 1.05rem var(--gn-display); background: rgba(0,0,0,.35); border-radius: 999px; padding: 2px 10px; }
+    .wyr-pair.is-small .wyr-opt { min-height: 96px; font-size: .95rem; padding: 10px 8px; }
+    .wyr-pair.is-small .wyr-opt .em { font-size: 2rem; }
+    @media (min-width: 641px) { .wyr-opt { min-height: 200px; font-size: 1.2rem; } }
+
+    /* who has answered */
+    .wyr-who { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; list-style: none; margin: 0; padding: 0; }
+    .wyr-who li { padding: 4px 10px; border-radius: 999px; background: var(--gn-surface-2); font-weight: 700; font-size: .88rem; color: var(--gn-muted); }
+    .wyr-who li.on { background: color-mix(in srgb, var(--gn-good) 30%, var(--gn-surface-2)); color: #fff; }
+
+    /* prediction buttons */
+    .wyr-preds { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .wyr-preds .gn-btn { min-height: 56px; padding: 8px; line-height: 1.2; overflow-wrap: anywhere; }
+    .wyr-preds .gn-btn.is-a { border-color: var(--wyr-a); }
+    .wyr-preds .gn-btn.is-b { border-color: var(--wyr-b); }
+    .wyr-preds .gn-btn[aria-pressed="true"] { background: #fff; color: #160f33; }
+
+    /* the split */
+    .wyr-bar { display: flex; height: 40px; border-radius: 12px; overflow: hidden; background: var(--gn-surface-2); font: 700 1rem var(--gn-display); }
+    .wyr-bar span { display: flex; align-items: center; justify-content: center; min-width: 0; white-space: nowrap; color: #160f33; transition: flex-basis .4s; }
+    .wyr-bar .a { background: var(--wyr-a); }
+    .wyr-bar .b { background: var(--wyr-b); }
+    .wyr-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .wyr-col { border-radius: 14px; padding: 10px; background: color-mix(in srgb, var(--side) 16%, var(--gn-surface-2)); border: 2px solid var(--side); min-width: 0; }
+    .wyr-col.is-a { --side: var(--wyr-a); }
+    .wyr-col.is-b { --side: var(--wyr-b); }
+    .wyr-col.is-win { box-shadow: 0 0 0 3px #fff inset; }
+    .wyr-col h3 { margin: 0; font: 700 1rem/1.2 var(--gn-body); overflow-wrap: anywhere; }
+    .wyr-col .em { font-size: 1.8rem; line-height: 1; }
+    .wyr-col .n { font: 700 1.6rem var(--gn-display); margin: 4px 0 2px; }
+    .wyr-col ul { list-style: none; margin: 4px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px; }
+    .wyr-col li { background: rgba(0,0,0,.3); border-radius: 999px; padding: 2px 8px; font-size: .85rem; font-weight: 700; overflow-wrap: anywhere; }
+    .wyr-col .win { display: inline-block; font-size: .72rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; background: #fff; color: #160f33; border-radius: 999px; padding: 2px 8px; margin-bottom: 4px; }
+    .wyr-line { margin: 0; padding: 10px 12px; border-radius: 12px; background: var(--gn-surface-2); }
+    .wyr-line b { color: var(--gn-accent); }
+
+    /* names */
+    .wyr-name-row { display: flex; gap: 8px; align-items: center; }
+    .wyr-name-row .gn-input { flex: 1; min-width: 0; }
+    .wyr-name-row .gn-btn { flex: 0 0 48px; padding: 0; font-size: 1.3rem; }
+    .wyr-choice h3 { font-family: var(--gn-display); margin: 0 0 4px; font-size: 1.25rem; }
+
+    .wyr-turn { text-align: center; }
+    .wyr-turn .wyr-h2 { font-size: clamp(1.6rem, 8vw, 2.2rem); margin: 0; }
+
+    .gn-score .plus { font-weight: 800; color: var(--gn-good); }
+    .gn-score .tag { font-size: .78rem; color: var(--gn-faint); font-weight: 700; }
+    .gn-btn-sm { min-height: 44px; padding: 6px 14px; font-size: .92rem; }
+
+    details.gn-panel > summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; font-weight: 800; list-style: none; gap: 8px; }
+    details.gn-panel > summary::-webkit-details-marker { display: none; }
+    details.gn-panel > summary::before { content: '▸'; color: var(--gn-accent); }
+    details.gn-panel[open] > summary::before { content: '▾'; }
+    details.gn-panel > summary:focus-visible { outline: 3px solid #fff; outline-offset: 3px; border-radius: 8px; }
+    .wyr-rules { margin: 6px 0 0; padding-left: 1.2em; color: var(--gn-muted); }
+    .wyr-rules li { margin: 4px 0; }
+    .wyr-rules b { color: var(--gn-ink); }
+    @media (prefers-reduced-motion: reduce) { button.wyr-opt, .wyr-bar span { transition: none; } }
+  </style>
+</head>
+<body class="gn" style="--gn-accent:#fb7185">
+  <main class="gn-app" id="app" hidden>
+    <p class="wyr-news" id="news" role="status" aria-live="polite" aria-atomic="true"></p>
+    <div id="screen" tabindex="-1"></div>
+  </main>
+
+  <script src="../../shared/room/room.js"></script>
+  <script src="dilemmas.js"></script>
+  <script>
+  (function () {
+    'use strict';
+
+    /* ================= DATA ================= */
+    const ALL = window.WYR_DILEMMAS;
+    const PACKS = window.WYR_PACKS;
+    const BY_ID = Object.fromEntries(ALL.map(d => [d.id, d]));
+    const NAMES_KEY = 'jgl.gn.would-you-rather.names';
+    const SEEN_KEY = 'jgl.gn.would-you-rather.seen';
+    const rnd = n => Math.floor(Math.random() * n);
+    const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+    const store = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } return null; };
+    const cleanName = s => String(s || '').replace(/\s+/g, ' ').trim().slice(0, 16);
+    const SIDES = ['a', 'b'];
+
+    /* ================= HOST: game state ================= */
+    let G = null;
+    let timer = null;
+    const publish = () => SGRoom.publish();
+    const pidOfSeat = seat => (G.solo ? -1 : G.players.findIndex(p => p.seat === seat));
+    const present = () => G.players.map((p, i) => i).filter(i => !G.players[i].away);
+    function news(text) { G.news = { n: ((G.news && G.news.n) || 0) + 1, text }; }
+
+    function seenList() { try { return JSON.parse(store(SEEN_KEY) || '[]'); } catch (e) { return []; } }
+    function makeDeck(pack) {
+      const pool = (pack === 'mixed' ? ALL : ALL.filter(d => d.pack === pack)).map(d => d.id);
+      const seen = new Set(seenList());
+      return [...shuffle(pool.filter(id => !seen.has(id))), ...shuffle(pool.filter(id => seen.has(id)))];
+    }
+    function drawNext() {
+      if (!G.deck.length) G.deck = makeDeck(G.opts.pack).filter(id => id !== G.cur);
+      G.cur = G.deck.shift();
+      const seen = seenList().filter(id => id !== G.cur);
+      seen.push(G.cur);
+      store(SEEN_KEY, JSON.stringify(seen.slice(-120)));
+    }
+
+    function clearTimer() { clearTimeout(timer); timer = null; }
+    function armTimer() {
+      clearTimer();
+      if (!G || (G.phase !== 'predict' && G.phase !== 'vote')) return;
+      const ms = G.endsAt - Date.now();
+      if (ms <= 0) { timeUp(); return; }
+      timer = setTimeout(timeUp, Math.min(ms + 50, 30000));
+    }
+    function timeUp() {
+      if (!G || (G.phase !== 'predict' && G.phase !== 'vote')) return;
+      if (Date.now() < G.endsAt - 200) { armTimer(); return; }
+      if (G.phase === 'predict') toVote(true);
+      else reveal(true);
+      publish();
+    }
+
+    function onStart(setup) {
+      clearTimer();
+      const o = setup.options;
+      const opts = { pack: o.pack || 'mixed', rounds: Number(o.rounds) || 10, secs: Number(o.secs) || 20, secret: o.secret === 'on', predict: o.predict === 'on' };
+      G = { solo: SGRoom.mode === 'solo', hostSeat: setup.mySeat, opts, deck: makeDeck(opts.pack), cur: null, round: 0, phase: 'setup', players: [], votes: {}, preds: {}, hist: [], news: { n: 0, text: '' } };
+      if (G.solo) {
+        let saved = [];
+        try { saved = JSON.parse(store(NAMES_KEY) || '[]'); } catch (e) { saved = []; }
+        const first = cleanName(setup.seats[setup.mySeat] && setup.seats[setup.mySeat].name);
+        const names = [first, ...saved.filter(n => n && n !== first)].filter(Boolean).slice(0, 12);
+        while (names.length < 2) names.push('');
+        G.draftNames = names;
+        publish();
+        return;
+      }
+      G.players = setup.seats.map((s, i) => (s && s.human ? { name: s.name, seat: i, away: !s.connected, score: 0 } : null)).filter(Boolean);
+      nextRound();
+    }
+
+    function nextRound() {
+      G.round++;
+      drawNext();
+      startDilemma();
+      publish();
+    }
+    function startDilemma() {
+      G.votes = {};
+      G.preds = {};
+      G.result = null;
+      if (G.solo) {
+        if (G.style === 'talk') { G.phase = 'talk'; G.tally = { a: 0, b: 0 }; G.taps = []; news('Round ' + G.round + '. Read it out and pick a side!'); }
+        else { G.phase = 'turn'; G.turn = { idx: 0, step: G.opts.predict ? 'pred' : 'vote' }; news('Round ' + G.round + '. ' + G.players[0].name + ' goes first.'); }
+        return;
+      }
+      G.phase = G.opts.predict ? 'predict' : 'vote';
+      G.endsAt = Date.now() + G.opts.secs * 1000;
+      armTimer();
+      news('Round ' + G.round + '. ' + (G.opts.predict ? 'First, guess which side the room will pick.' : 'Pick a side!'));
+    }
+    function toVote(timedOut) {
+      G.phase = 'vote';
+      G.endsAt = Date.now() + G.opts.secs * 1000;
+      armTimer();
+      news((timedOut ? 'Time is up for guesses. ' : 'Guesses are in. ') + 'Now pick your side!');
+    }
+    function reveal(timedOut) {
+      clearTimer();
+      const vals = Object.values(G.votes);
+      const a = vals.filter(v => v === 'a').length, b = vals.filter(v => v === 'b').length;
+      const winner = a > b ? 'a' : b > a ? 'b' : 'tie';
+      const pts = {};
+      if (G.opts.predict && winner !== 'tie') {
+        Object.keys(G.preds).forEach(i => { if (G.preds[i] === winner) { pts[i] = 1; G.players[i].score++; } });
+      }
+      G.result = { a, b, winner, pts };
+      G.hist.push({ id: G.cur, votes: { ...G.votes } });
+      G.phase = 'reveal';
+      const d = BY_ID[G.cur];
+      news((timedOut ? 'Time is up! ' : '') + (winner === 'tie' ? 'A perfect split!' : 'Most would rather ' + d[winner].t + '.'));
+    }
+    function checkDone() {
+      if (G.solo) return;
+      const here = present();
+      if (!here.length) return;
+      if (G.phase === 'predict' && here.every(i => G.preds[i])) toVote(false);
+      else if (G.phase === 'vote' && here.every(i => G.votes[i])) reveal(false);
+    }
+    function finish() {
+      clearTimer();
+      G.phase = 'done';
+      news('That is a wrap!');
+      publish();
+      SGRoom.markOver();
+    }
+
+    function onAction(seat, a) {
+      if (!G || !a || typeof a.type !== 'string') return;
+      const me = pidOfSeat(seat);
+      const isHost = G.solo || seat === G.hostSeat;
+      const side = SIDES.includes(a.side) ? a.side : null;
+      switch (a.type) {
+        case 'setup': {
+          if (!G.solo || G.phase !== 'setup') return;
+          if (a.style === 'talk') { G.style = 'talk'; G.players = []; }
+          else if (a.style === 'turns' && Array.isArray(a.names)) {
+            const names = [];
+            a.names.slice(0, 12).forEach(n => { const c = cleanName(n); if (c && !names.some(x => x.toLowerCase() === c.toLowerCase())) names.push(c); });
+            if (names.length < 2) { SGRoom.notify(seat, 'Add at least 2 different names.'); return; }
+            store(NAMES_KEY, JSON.stringify(names));
+            G.style = 'turns';
+            G.players = names.map(n => ({ name: n, seat: null, away: false, score: 0 }));
+          } else return;
+          G.draftNames = null;
+          nextRound();
+          return;
+        }
+        case 'pred': {
+          if (!side) return;
+          if (G.solo) {
+            if (G.phase !== 'turn' || G.turn.step !== 'pred') return;
+            G.preds[G.turn.idx] = side;
+            G.turn.step = 'vote';
+          } else {
+            if (G.phase !== 'predict' || me < 0) return;
+            G.preds[me] = side;
+            checkDone();
+          }
+          publish();
+          return;
+        }
+        case 'vote': {
+          if (!side) return;
+          if (G.solo) {
+            if (G.phase !== 'turn' || G.turn.step !== 'vote') return;
+            G.votes[G.turn.idx] = side;
+            G.turn.idx++;
+            G.turn.step = G.opts.predict ? 'pred' : 'vote';
+            if (G.turn.idx >= G.players.length) reveal(false);
+            else news('Thanks! Now it is ' + G.players[G.turn.idx].name + '\'s turn.');
+          } else {
+            if (G.phase !== 'vote' || me < 0) return;
+            G.votes[me] = side;
+            checkDone();
+          }
+          publish();
+          return;
+        }
+        case 'tally': {
+          if (!G.solo || G.phase !== 'talk') return;
+          if (a.undo) { const last = G.taps.pop(); if (last) G.tally[last] = Math.max(0, G.tally[last] - 1); }
+          else if (side) { G.tally[side] = Math.min(99, G.tally[side] + 1); G.taps.push(side); }
+          publish();
+          return;
+        }
+        case 'skip': {
+          if (!isHost || !['predict', 'vote', 'turn', 'talk'].includes(G.phase)) return;
+          drawNext();
+          startDilemma();
+          news('Skipped. Here is another one.');
+          publish();
+          return;
+        }
+        case 'next': {
+          if (!isHost || (G.phase !== 'reveal' && G.phase !== 'talk')) return;
+          if (G.round >= G.opts.rounds) { finish(); return; }
+          nextRound();
+          return;
+        }
+        case 'end': {
+          if (!isHost || G.phase === 'done' || G.phase === 'setup') return;
+          finish();
+          return;
+        }
+      }
+    }
+
+    function onSeatStatus(seat, connected) {
+      if (!G || G.solo) return;
+      const i = pidOfSeat(seat);
+      if (i < 0) return;
+      G.players[i].away = !connected;
+      if (!connected) { news(G.players[i].name + ' has left. The game carries on without them.'); checkDone(); }
+      else news(G.players[i].name + ' is back.');
+    }
+    function onPlayerJoined(seat, name) {
+      if (!G || G.solo) return;
+      const i = pidOfSeat(seat);
+      if (i >= 0) { G.players[i].name = name; G.players[i].away = false; }
+      else G.players.push({ name, seat, away: false, score: 0 });
+      news(name + ' joined the game.');
+    }
+
+    function twins() {
+      if (G.opts.secret || G.players.length < 2) return null;
+      let best = null;
+      for (let i = 0; i < G.players.length; i++) for (let j = i + 1; j < G.players.length; j++) {
+        let both = 0, same = 0;
+        G.hist.forEach(h => { if (h.votes[i] && h.votes[j]) { both++; if (h.votes[i] === h.votes[j]) same++; } });
+        if (both >= 2 && (!best || same / both > best.same / best.both || (same / both === best.same / best.both && both > best.both))) best = { i, j, same, both };
+      }
+      return best;
+    }
+
+    /* What one seat may see: nobody's choice travels before the reveal, and with Secret votes only the counts do. */
+    function viewFor(seat) {
+      if (!G) return null;
+      const me = pidOfSeat(seat);
+      const live = G.phase === 'predict' || G.phase === 'vote';
+      const v = {
+        solo: G.solo, phase: G.phase, round: G.round, rounds: G.opts.rounds, style: G.style || null,
+        secret: G.opts.secret, predict: G.opts.predict, isHost: G.solo || seat === G.hostSeat, me, news: G.news,
+        players: G.players.map((p, i) => ({ name: p.name, score: p.score, away: !!p.away, done: G.phase === 'predict' ? !!G.preds[i] : G.phase === 'vote' ? !!G.votes[i] : false })),
+      };
+      if (G.phase === 'setup') { v.draftNames = G.draftNames; return v; }
+      if (G.cur) { const d = BY_ID[G.cur]; v.d = { id: d.id, pack: d.pack, a: d.a, b: d.b }; }
+      if (live) {
+        v.left = Math.max(0, G.endsAt - Date.now());
+        v.total = G.opts.secs * 1000;
+        v.myPred = me >= 0 ? G.preds[me] || null : null;
+        v.myVote = me >= 0 ? G.votes[me] || null : null;
+      }
+      if (G.phase === 'turn') v.turn = { idx: G.turn.idx, step: G.turn.step };
+      if (G.phase === 'talk') v.tally = { a: G.tally.a, b: G.tally.b, taps: G.taps.length };
+      if (G.phase === 'reveal') {
+        const r = G.result;
+        v.result = { a: r.a, b: r.b, winner: r.winner, pts: r.pts, right: Object.keys(r.pts).map(Number), mine: me >= 0 ? G.votes[me] || null : null };
+        if (!G.opts.secret) { v.result.votes = { ...G.votes }; v.result.preds = { ...G.preds }; }
+      }
+      if (G.phase === 'done') v.summary = { played: G.hist.length || G.round, twins: twins() };
+      return v;
+    }
+
+    /* ================= SCREEN ================= */
+    const app = document.getElementById('app');
+    const screen = document.getElementById('screen');
+    const newsEl = document.getElementById('news');
+    let V = null, recvAt = 0, lastNews = -1, viewKey = '';
+    let ui = { names: null, rulesOpen: false };
+
+    function h(tag, attrs, ...kids) {
+      const n = document.createElement(tag);
+      if (attrs) for (const k in attrs) {
+        const val = attrs[k];
+        if (val == null || val === false) continue;
+        if (k === 'class') n.className = val;
+        else if (k === 'text') n.textContent = val;
+        else if (k.startsWith('on')) n.addEventListener(k.slice(2), val);
+        else n.setAttribute(k, val === true ? '' : val);
+      }
+      for (const kid of kids.flat()) if (kid != null && kid !== false) n.append(kid.nodeType ? kid : document.createTextNode(kid));
+      return n;
+    }
+    const btn = (label, onclick, cls, extra) => h('button', { type: 'button', class: 'gn-btn ' + (cls || ''), onclick, ...(extra || {}) }, label);
+    const act = a => SGRoom.act(a);
+    const pname = i => (V.players[i] ? V.players[i].name : '?');
+    const sideName = s => (s === 'a' ? 'the first option' : 'the second option');
+
+    function onView(view) {
+      if (!view) return;
+      V = view;
+      window.__wyrView = view;   // this screen's own view, for the automated tests
+      recvAt = performance.now();
+      const key = [V.phase, V.round, V.d ? V.d.id : '', V.turn ? V.turn.idx + V.turn.step : ''].join('|');
+      const changed = key !== viewKey;
+      viewKey = key;
+      if (V.news && V.news.n !== lastNews) { lastNews = V.news.n; newsEl.textContent = V.news.text || ''; }
+      render(changed);
+    }
+
+    function render(screenChanged) {
+      if (!V) return;
+      app.hidden = false;
+      app.dataset.phase = V.phase;
+      const active = document.activeElement;
+      const hadFocus = active && screen.contains(active);
+      const fk = hadFocus && active.dataset ? active.dataset.k : null;
+      screen.textContent = '';
+      screen.append(...build());
+      let target = fk && !screenChanged ? screen.querySelector('[data-k="' + CSS.escape(fk) + '"]') : null;
+      if (!target && hadFocus) target = screen.querySelector('.wyr-h2');
+      if (target) target.focus({ preventScroll: !screenChanged });
+      tick();
+    }
+
+    function build() {
+      const out = [header()];
+      switch (V.phase) {
+        case 'setup': out.push(...setupScreen()); break;
+        case 'predict': out.push(...predictScreen()); break;
+        case 'vote': out.push(...voteScreen()); break;
+        case 'turn': out.push(...turnScreen()); break;
+        case 'talk': out.push(...talkScreen()); break;
+        case 'reveal': out.push(...revealScreen()); break;
+        case 'done': out.push(...doneScreen()); break;
+      }
+      out.push(rulesPanel());
+      return out;
+    }
+
+    function header() {
+      const box = h('div', { class: 'wyr-head' },
+        h('h1', { class: 'gn-title' }, '🤔 Would You Rather'),
+        V.round ? h('span', { class: 'gn-pill is-accent' }, 'Round ' + V.round + ' of ' + V.rounds) : null);
+      if (V.phase !== 'predict' && V.phase !== 'vote') return box;
+      return h('div', { class: 'gn-stack' }, box,
+        h('div', { class: 'wyr-clock', role: 'timer', 'aria-label': 'Time left' },
+          h('div', { class: 'gn-timer', id: 'timerbar' }, h('i')),
+          h('span', { class: 'gn-clock', id: 'clock' }, '')));
+    }
+    function tick() {
+      const c = document.getElementById('clock');
+      if (!c || !V || V.left == null) return;
+      const left = Math.max(0, V.left - (performance.now() - recvAt));
+      const txt = String(Math.ceil(left / 1000));
+      if (c.textContent !== txt) c.textContent = txt;
+      const bar = document.getElementById('timerbar');
+      bar.style.setProperty('--p', Math.max(0, Math.min(1, left / V.total)).toFixed(3));
+      bar.classList.toggle('is-low', left < 5000);
+    }
+    setInterval(tick, 250);
+
+    /* the two options, as buttons or as plain cards */
+    function pair(opts) {
+      const o = opts || {};
+      const d = V.d;
+      const card = s => {
+        const inner = [h('span', { class: 'em', 'aria-hidden': 'true' }, d[s].e), h('span', null, d[s].t)];
+        if (o.counts) inner.unshift(h('span', { class: 'count', 'aria-label': o.counts[s] + ' hands' }, '✋ ' + o.counts[s]));
+        if (o.mine === s) inner.push(h('span', { class: 'tick' }, 'Your pick'));
+        if (o.onPick) return h('button', { type: 'button', class: 'wyr-opt is-' + s, 'data-k': o.key + '-' + s, 'aria-pressed': o.mine ? String(o.mine === s) : null, onclick: () => o.onPick(s), 'aria-label': (o.label || '') + d[s].t + (o.counts ? ', ' + o.counts[s] + ' so far' : '') }, inner);
+        return h('div', { class: 'wyr-opt is-' + s }, inner);
+      };
+      return h('section', { class: 'gn-panel', 'aria-label': 'The question' },
+        h('p', { class: 'wyr-ask' }, 'Would you rather…'),
+        h('div', { class: 'wyr-pair' + (o.small ? ' is-small' : '') }, card('a'), h('span', { class: 'wyr-or', 'aria-hidden': 'true' }, 'OR'), card('b')));
+    }
+    function whoList() {
+      const ids = V.players.map((p, i) => i).filter(i => !V.players[i].away);
+      return h('ul', { class: 'wyr-who', 'aria-label': 'Who is done' }, ids.map(i => h('li', { class: V.players[i].done ? 'on' : '' }, (V.players[i].done ? '✓ ' : '… ') + pname(i) + (i === V.me ? ' (you)' : ''))));
+    }
+    function countLine(word) {
+      const ids = V.players.map((p, i) => i).filter(i => !V.players[i].away);
+      const n = ids.filter(i => V.players[i].done).length;
+      return h('p', { class: 'gn-status', id: 'count' }, n + ' of ' + ids.length + ' ' + word);
+    }
+    function hostBar() {
+      if (!V.isHost) return null;
+      return h('div', { class: 'gn-row' },
+        btn('Skip this one', () => act({ type: 'skip' }), 'gn-btn-ghost gn-btn-sm', { 'data-k': 'skip' }),
+        btn('End game', () => { if (V.solo || confirm('End the game now and see the summary?')) act({ type: 'end' }); }, 'gn-btn-ghost gn-btn-sm', { 'data-k': 'end' }));
+    }
+
+    /* ----- one device: choose how to play ----- */
+    function setupScreen() {
+      if (!ui.names) ui.names = (V.draftNames || ['', '']).slice();
+      const talk = h('section', { class: 'gn-panel gn-stack wyr-choice' },
+        h('h2', { class: 'wyr-h2', tabindex: '-1' }, 'How do you want to play?'),
+        h('h3', null, '🗣️ Just talk'),
+        h('p', { class: 'wyr-p' }, 'Read the question out loud. Everyone picks a side and says why. Tap a side for each hand to keep a quick tally, then go to the next one.'),
+        btn('Start talking', () => act({ type: 'setup', style: 'talk' }), 'gn-btn-lg', { 'data-k': 'style-talk' }));
+      const turns = h('section', { class: 'gn-panel gn-stack wyr-choice' },
+        h('h3', null, '👆 Take turns'),
+        h('p', { class: 'wyr-p' }, 'Pass the phone. Each player taps their side in secret, then everyone sees the split.' + (V.predict ? ' Predict the room is on: guess the winning side first.' : '')));
+      ui.names.forEach((n, i) => {
+        const input = h('input', { class: 'gn-input', type: 'text', maxlength: '16', value: n, placeholder: 'Player ' + (i + 1), 'aria-label': 'Player ' + (i + 1) + ' name', 'data-k': 'name-' + i, autocomplete: 'off' });
+        input.addEventListener('input', () => { ui.names[i] = input.value; });
+        input.addEventListener('keydown', e => { if (e.key === 'Enter') { const nx = screen.querySelector('[data-k="name-' + (i + 1) + '"]'); if (nx) nx.focus(); else start(); } });
+        turns.append(h('div', { class: 'wyr-name-row' }, input,
+          btn('×', () => { ui.names.splice(i, 1); render(); }, 'gn-btn-ghost', { 'aria-label': 'Remove player ' + (i + 1), disabled: ui.names.length <= 2, 'data-k': 'rm-' + i })));
+      });
+      const start = () => {
+        const names = ui.names.map(cleanName).filter(Boolean);
+        if (names.length < 2) { SGRoom.toast('Add at least 2 names.'); return; }
+        if (new Set(names.map(x => x.toLowerCase())).size !== names.length) { SGRoom.toast('Each player needs a different name.'); return; }
+        act({ type: 'setup', style: 'turns', names });
+      };
+      turns.append(
+        h('div', { class: 'gn-row' }, btn('Add a player', () => { if (ui.names.length < 12) { ui.names.push(''); render(); const x = screen.querySelector('[data-k="name-' + (ui.names.length - 1) + '"]'); if (x) x.focus(); } }, 'gn-btn-alt', { disabled: ui.names.length >= 12, 'data-k': 'add' })),
+        h('div', { class: 'gn-row' }, btn('Start taking turns', start, 'gn-btn-lg', { 'data-k': 'start' })));
+      return [talk, turns];
+    }
+
+    /* ----- online ----- */
+    function predButtons(mine, onPick) {
+      return h('div', { class: 'wyr-preds' }, SIDES.map(s => btn([V.d[s].e + ' ', V.d[s].t], () => onPick(s), 'gn-btn-alt is-' + s, { 'data-k': 'pred-' + s, 'aria-pressed': String(mine === s), 'aria-label': 'The room will pick: ' + V.d[s].t })));
+    }
+    function predictScreen() {
+      return [
+        h('h2', { class: 'wyr-h2 wyr-sr', tabindex: '-1' }, 'Predict the room'),
+        pair({ small: true }),
+        h('section', { class: 'gn-panel gn-stack' },
+          h('p', { class: 'gn-label' }, 'Predict the room'),
+          h('p', { class: 'wyr-p', style: 'margin:0' }, 'Which side will most people pick? Guess right for a point.'),
+          predButtons(V.myPred, s => act({ type: 'pred', side: s })),
+          countLine('have guessed'), whoList()),
+        hostBar(),
+      ];
+    }
+    function voteScreen() {
+      return [
+        h('h2', { class: 'wyr-h2 wyr-sr', tabindex: '-1' }, 'Pick a side'),
+        pair({ onPick: s => act({ type: 'vote', side: s }), mine: V.myVote, key: 'pick', label: 'I would rather ' }),
+        h('div', { class: 'gn-stack' },
+          h('p', { class: 'gn-status' }, V.myVote ? 'Locked in. You can still change your mind until everyone is done.' : 'Tap the side you would choose.' + (V.secret ? ' Votes are secret: only the totals are shown.' : '')),
+          countLine('have picked'), whoList()),
+        hostBar(),
+      ];
+    }
+
+    /* ----- one device: take turns ----- */
+    function turnScreen() {
+      const t = V.turn;
+      const who = pname(t.idx);
+      const head = h('section', { class: 'gn-panel wyr-turn' },
+        h('p', { class: 'gn-label' }, 'Player ' + (t.idx + 1) + ' of ' + V.players.length),
+        h('h2', { class: 'wyr-h2', tabindex: '-1' }, who + '\'s turn'),
+        h('p', { class: 'wyr-p', style: 'margin:4px 0 0' }, t.step === 'pred' ? 'First, guess which side most people will pick.' : 'Tap the side you would choose. Nobody else should peek!'));
+      const out = [head];
+      if (t.step === 'pred') out.push(pair({ small: true }), h('section', { class: 'gn-panel gn-stack' }, h('p', { class: 'gn-label' }, 'Predict the room'), predButtons(null, s => act({ type: 'pred', side: s }))));
+      else out.push(pair({ onPick: s => act({ type: 'vote', side: s }), key: 'pick', label: who + ' would rather ' }));
+      out.push(hostBar());
+      return out;
+    }
+
+    /* ----- one device: just talk ----- */
+    function talkScreen() {
+      const tl = V.tally;
+      const tot = tl.a + tl.b;
+      const out = [
+        h('h2', { class: 'wyr-h2 wyr-sr', tabindex: '-1' }, 'Round ' + V.round + ': talk it over'),
+        pair({ onPick: s => act({ type: 'tally', side: s }), counts: tl, key: 'hand', label: 'Add a hand for: ' }),
+        h('p', { class: 'gn-status' }, tot ? '' : 'Tap a side once for each person who picks it.'),
+      ];
+      if (tot) out.push(splitBar(tl.a, tl.b));
+      out.push(h('div', { class: 'gn-row' }, btn(V.round >= V.rounds ? 'Finish' : 'Next question', () => act({ type: 'next' }), 'gn-btn-lg', { 'data-k': 'next' })));
+      out.push(h('div', { class: 'gn-row' },
+        btn('Undo last tap', () => act({ type: 'tally', undo: true }), 'gn-btn-ghost gn-btn-sm', { 'data-k': 'undo', disabled: !tl.taps }),
+        btn('Skip this one', () => act({ type: 'skip' }), 'gn-btn-ghost gn-btn-sm', { 'data-k': 'skip' }),
+        btn('End game', () => act({ type: 'end' }), 'gn-btn-ghost gn-btn-sm', { 'data-k': 'end' })));
+      return out;
+    }
+
+    function splitBar(a, b) {
+      const tot = a + b;
+      const pa = tot ? Math.round(a * 100 / tot) : 50;
+      const pb = tot ? 100 - pa : 50;
+      return h('div', { class: 'wyr-bar', role: 'img', 'aria-label': a + ' for the first option, ' + b + ' for the second' },
+        h('span', { class: 'a', style: 'flex:0 0 ' + pa + '%' }, pa >= 12 ? pa + '%' : ''),
+        h('span', { class: 'b', style: 'flex:0 0 ' + pb + '%' }, pb >= 12 ? pb + '%' : ''));
+    }
+
+    function revealScreen() {
+      const r = V.result, d = V.d;
+      const head = r.winner === 'tie' ? (r.a + r.b ? 'A perfect split!' : 'Nobody picked a side!') : 'Most would rather ' + d[r.winner].t;
+      const col = s => {
+        const ids = r.votes ? Object.keys(r.votes).map(Number).filter(i => r.votes[i] === s) : null;
+        return h('div', { class: 'wyr-col is-' + s + (r.winner === s ? ' is-win' : '') },
+          r.winner === s ? h('span', { class: 'win' }, 'Most picked') : null,
+          h('div', { class: 'em', 'aria-hidden': 'true' }, d[s].e),
+          h('h3', null, d[s].t),
+          h('p', { class: 'n' }, String(r[s]), h('span', { class: 'wyr-sr' }, r[s] === 1 ? ' vote' : ' votes')),
+          ids ? (ids.length ? h('ul', { 'aria-label': 'Picked by' }, ids.map(i => h('li', null, pname(i) + (i === V.me ? ' (you)' : '')))) : null) : h('p', { class: 'wyr-p', style: 'margin:0;font-size:.85rem' }, 'Secret votes'));
+      };
+      const out = [h('section', { class: 'gn-panel is-accent gn-stack' },
+        h('p', { class: 'wyr-ask', style: 'margin:0' }, 'Would you rather…'),
+        h('h2', { class: 'wyr-h2', tabindex: '-1', style: 'text-align:center' }, head),
+        splitBar(r.a, r.b),
+        h('div', { class: 'wyr-cols' }, col('a'), col('b')),
+        r.mine && V.secret ? h('p', { class: 'wyr-line' }, 'You picked ' + d[r.mine].e + ' ' + d[r.mine].t + '.') : null)];
+      if (V.predict && V.players.length) {
+        const right = r.right.map(pname);
+        out.push(h('p', { class: 'wyr-line', role: 'status' }, h('b', null, 'Predict the room: '),
+          r.winner === 'tie' ? 'a tie, so no points this time.' : right.length ? right.join(', ') + ' guessed right and ' + (right.length === 1 ? 'scores' : 'score') + ' a point.' : 'nobody guessed right!'));
+      }
+      if (V.isHost) {
+        out.push(h('div', { class: 'gn-row' }, btn(V.round >= V.rounds ? 'See the summary' : 'Next question', () => act({ type: 'next' }), 'gn-btn-lg', { 'data-k': 'next' })));
+        if (V.round < V.rounds) out.push(h('div', { class: 'gn-row' }, btn('End game here', () => act({ type: 'end' }), 'gn-btn-ghost gn-btn-sm', { 'data-k': 'end' })));
+      } else out.push(h('p', { class: 'gn-status' }, 'Waiting for the host to show the next question…'));
+      if (V.predict && V.players.length) out.push(scoresPanel(r.pts));
+      return out;
+    }
+
+    function scoresPanel(pts) {
+      const order = V.players.map((p, i) => i);
+      if (V.phase === 'done') order.sort((a, b) => V.players[b].score - V.players[a].score);
+      return h('section', { class: 'gn-panel' },
+        h('p', { class: 'gn-label', style: 'margin-bottom:8px' }, V.phase === 'done' ? 'Final scores' : 'Prediction points'),
+        h('ul', { class: 'gn-scores' }, order.map(i => h('li', { class: 'gn-score' + (i === V.me ? ' is-me' : '') },
+          h('span', { class: 'who' }, pname(i) + (i === V.me ? ' (you)' : ''), V.players[i].away ? h('span', { class: 'tag' }, '  away') : null),
+          pts && pts[i] ? h('span', { class: 'plus' }, '+' + pts[i]) : null,
+          h('span', { class: 'pts' }, String(V.players[i].score))))));
+    }
+
+    function doneScreen() {
+      const s = V.summary;
+      const out = [];
+      let title = 'That is a wrap!';
+      if (V.predict && V.players.length) {
+        const best = Math.max(...V.players.map(p => p.score));
+        const w = V.players.filter(p => p.score === best).map(p => p.name);
+        title = best === 0 ? 'Nobody predicted the room!' : w.length === 1 ? w[0] + ' reads the room best!' : 'A draw: ' + w.join(' and ') + '!';
+      }
+      out.push(h('section', { class: 'gn-panel is-accent gn-stack gn-center' },
+        h('div', { class: 'gn-emoji', 'aria-hidden': 'true' }, '🎉'),
+        h('h2', { class: 'wyr-h2', tabindex: '-1' }, title),
+        h('p', { class: 'wyr-p' }, 'You talked through ' + s.played + ' question' + (s.played === 1 ? '' : 's') + '.'),
+        s.twins ? h('p', { class: 'wyr-line' }, h('b', null, 'Mind twins: '), pname(s.twins.i) + ' and ' + pname(s.twins.j) + ' picked the same side ' + s.twins.same + ' out of ' + s.twins.both + ' times.') : null,
+        h('p', { class: 'wyr-p', style: 'margin:0' }, V.isHost ? 'Choose Play again at the top for more, or Change options to try another pack.' : 'Thanks for playing! The host can start another game.')));
+      if (V.predict && V.players.length) out.push(scoresPanel());
+      return out;
+    }
+
+    function rulesPanel() {
+      const d = h('details', { class: 'gn-panel', open: ui.rulesOpen },
+        h('summary', { 'data-k': 'rules' }, 'How to play'),
+        h('ol', { class: 'wyr-rules' },
+          h('li', null, 'Each round shows two choices. There is no right answer: pick the one ', h('b', null, 'you'), ' would choose and say why!'),
+          h('li', null, h('b', null, 'On everyone\'s phones:'), ' everyone taps a side before the timer runs out. Then the split appears with names under each side. With ', h('b', null, 'Secret votes'), ' only the totals are shown.'),
+          h('li', null, h('b', null, 'Predict the room:'), ' before picking, guess which side most people will choose. A right guess scores a point. A tie scores nothing.'),
+          h('li', null, h('b', null, 'On one phone:'), ' either just talk and tap a side for each hand, or take turns tapping your side in secret.')));
+      d.addEventListener('toggle', () => { ui.rulesOpen = d.open; });
+      return d;
+    }
+
+    /* ================= ROOM ================= */
+    SGRoom.init({
+      gameId: 'would-you-rather',
+      title: 'Would You Rather',
+      tagline: 'Two choices, no right answer. Which side are you on?',
+      accent: '#fb7185',
+      backLabel: 'Game Night',
+      options: [
+        { id: 'pack', label: 'Questions', value: 'mixed', choices: [['mixed', '🎲 Mix of everything'], ...PACKS.map(p => [p.id, p.emoji + ' ' + p.name])] },
+        { id: 'rounds', label: 'Rounds', value: '10', choices: [['5', '5 questions'], ['10', '10 questions'], ['15', '15 questions'], ['25', '25 questions']] },
+        { id: 'secs', label: 'Timer (online)', value: '20', choices: [['15', '15 seconds'], ['20', '20 seconds'], ['30', '30 seconds']] },
+        { id: 'predict', label: 'Predict the room', value: 'off', choices: [['off', 'Off'], ['on', 'On: guess the winning side for points']] },
+        { id: 'secret', label: 'Secret votes', value: 'off', choices: [['off', 'Off: show names'], ['on', 'On: totals only']] },
+      ],
+      seatCount: () => 12,
+      seatLabel: i => 'Player ' + (i + 1),
+      bots: false,
+      minPlayers: 2,
+      lateJoin: true,
+      soloLabel: 'Play on one phone',
+      soloHint: 'Just talk it over, or pass the phone and take turns. Works with no signal.',
+      roomHint: 'Host on one device, then everyone opens Would You Rather on their own phone and joins with the code.',
+      onStart,
+      onAction,
+      onSeatStatus,
+      onPlayerJoined,
+      viewFor,
+      onView,
+      onStop: () => { clearTimer(); },
+      snapshot: () => G,
+      onRestore: snap => {
+        clearTimer();
+        G = snap;
+        G.solo = SGRoom.mode === 'solo';
+        if (G.phase === 'predict' || G.phase === 'vote') armTimer();   // the clock kept running while the page reloaded
+        publish();
+      },
+    });
+  })();
+  </script>
+</body>
+</html>

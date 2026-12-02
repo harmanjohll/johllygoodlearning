@@ -316,8 +316,8 @@
       app.hidden = false;
       if (V.phase === 'setup') { clearInterval(clockTimer); renderSetup(); return; }
       setupCount = null; draftNames = [];
-      const key = V.seq && V.cols + 'x' + V.rows + V.theme + V.faces.length;
-      if (!document.getElementById('mm-grid') || gridSeq !== key || V.moves === 0 && V.up.length === 0 && !V.matched.some(m => m !== -1)) { if (gridSeq !== key || !document.getElementById('mm-grid')) buildGame(); gridSeq = key; }
+      const key = V.cols + 'x' + V.rows + ':' + V.theme;
+      if (!document.getElementById('mm-grid') || gridSeq !== key) { buildGame(); gridSeq = key; }
       const T = THEMES[V.theme];
       const myTurn = V.phase === 'play' && (V.local || V.turn === V.me);
       const solo1 = V.local && V.players.length === 1;
