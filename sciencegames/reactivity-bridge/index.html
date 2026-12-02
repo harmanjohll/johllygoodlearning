@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Reactivity Bridge Game</title>
+  <link rel="stylesheet" href="../shared/room.css">
+  <style>
+    /* ---------- Reset ---------- */
+    * { margin:0; padding:0; box-sizing:border-box; }
+    html, body { height:100%; font-family:Arial, sans-serif; background:#f0f2f5; overflow:hidden; }
+
+    /* ---------- Header ---------- */
+    .header {
+      display:flex; flex-wrap:wrap;
+      align-items:center; justify-content:space-between;
+      background:#4a5568; color:#fff;
+      padding:10px 20px;
+    }
+    .title { font-size:clamp(1.2rem,3vw,1.5rem); font-weight:600; }
+    .controls { display:flex; flex-wrap:wrap; gap:15px; }
+    .controls label { font-weight:500; font-size:clamp(0.8rem,2vw,1rem); }
+    .controls input, .controls select, .controls button {
+      padding:8px 12px; font-size:clamp(0.8rem,2vw,1rem);
+      border-radius:6px; border:1px solid transparent;
+    }
+    .controls input, .controls select { background:#2d3748; color:#fff; }
+    .controls button {
+      background:#4299e1; color:#fff; cursor:pointer; font-weight:600;
+    }
+    .controls button:hover { background:#3182ce; }
+
+    /* ---------- Game Info ---------- */
+    #game-info {
+      padding:10px; text-align:center;
+      background:#e2e8f0; color:#2d3748;
+      font-size:clamp(1rem,2.5vw,1.2rem); font-weight:500;
+    }
+    #contract-display { font-style:italic; margin-top:5px; font-size:clamp(0.8rem,2vw,1rem); }
+
+    /* ---------- Layout ---------- */
+    #game-container { display:flex; height:calc(100vh - 145px); overflow:hidden; }
+    .play-area { flex:1; display:flex; justify-content:center; align-items:center; position:relative; }
+    #trick-summary {
+      width:300px; background:#edf2f7; border-left:1px solid #cbd5e0;
+      padding:20px; overflow-y:auto; flex-shrink:0;
+    }
+    #trick-summary h3 {
+      margin-bottom:15px; color:#2d3748; border-bottom:2px solid #cbd5e0; padding-bottom:10px;
+    }
+    #trick-history div {
+      margin-bottom:8px; padding:8px; border-radius:4px;
+      background:#fff; border:1px solid #e2e8f0; font-size:0.9rem;
+    }
+
+    /* ---------- Responsive shift ---------- */
+    @media(max-width:992px) {
+      #game-container { flex-direction:column; height:calc(100vh - 100px); }
+      .play-area { height:70%; }
+      #trick-summary {
+        width:100%; height:30%; border-left:none; border-top:1px solid #ccc;
+      }
+    }
+
+    /* ---------- BOARD & SIZING ---------- */
+    :root { --bs:500px; }
+    #game-board {
+      width: clamp(250px,80%,650px);
+      aspect-ratio:1/1;
+      position:relative; margin:0 auto;
+      --bs:500px;
+    }
+
+    /* Table = 60% of board */
+    .table {
+      position:absolute;
+      width: calc(var(--bs) * 0.6);
+      height: calc(var(--bs) * 0.6);
+      top:50%; left:50%; transform:translate(-50%,-50%);
+      background:#2c5282; border-radius:50%;
+      border: clamp(5px,1.5vmin,10px) solid #2a4365;
+      box-shadow:0 0 20px rgba(0,0,0,0.3), inset 0 0 25px rgba(0,0,0,0.5);
+      display:flex; justify-content:center; align-items:center;
+    }
+    #table-text {
+      pointer-events:none;
+      font-size:clamp(1rem,6vmin,2.5rem);
+      font-weight:bold; color:rgba(255,255,255,0.4);
+      text-shadow:1px 1px 2px rgba(0,0,0,0.5); text-align:center;
+    }
+
+    /* Trick slots =12% of board */
+    .trick-slot {
+      position:absolute;
+      width: calc(var(--bs) * 0.12);
+      aspect-ratio:80/112;
+      border:2px dashed rgba(255,255,255,0.3);
+      border-radius:8px; background:rgba(0,0,0,0.2);
+      display:flex; align-items:center; justify-content:center;
+      font-size:clamp(0.7rem,2.5vmin,1rem); color:#fff; font-weight:bold;
+    }
+    #slot-north { top:20%; left:50%; transform:translateX(-50%); }
+    #slot-south { bottom:20%; left:50%; transform:translateX(-50%); }
+    #slot-west  { left:20%; top:50%; transform:translateY(-50%); }
+    #slot-east  { right:20%; top:50%; transform:translateY(-50%); }
+
+    /* Benches: gap=2% of board */
+    .bench {
+      position:absolute; display:flex; gap: calc(var(--bs)*0.02);
+    }
+    .bench.north { top:0; left:50%; transform:translate(-50%,-50%); flex-direction:row; }
+    .bench.south { bottom:0; left:50%; transform:translate(-50%,50%); flex-direction:row; }
+    .bench.west  { left:0; top:50%; transform:translate(-50%,-50%); flex-direction:column; }
+    .bench.east  { right:0; top:50%; transform:translate(50%,-50%); flex-direction:column; }
+
+    /* Cards=15% of board height */
+    .card {
+      height: calc(var(--bs)*0.15);
+      aspect-ratio:80/112;
+      display:block; border-radius:6px;
+      box-shadow:0 2px 5px rgba(0,0,0,0.2);
+      transition:transform 0.2s, box-shadow 0.2s; background:#fff;
+    }
+    .bench.west .card, .bench.east .card { transform:rotate(90deg); }
+    .bench.south .card:hover { transform:translateY(-15px) scale(1.05); }
+
+    /* ---------- Bidding Modal ---------- */
+    #bidding-modal-overlay {
+        position: fixed; top: 0; left: 0;
+        width: 100%; height: 100%;
+        background: rgba(0,0,0,0.6); z-index: 100;
+        display: none; /* Hidden by default */
+        justify-content: center; align-items: center;
+    }
+    #bidding-modal {
+        background: white; padding: 25px; border-radius: 12px;
+        box-shadow: 0 5px 20px rgba(0,0,0,0.3); width: 90%;
+        max-width: 500px; text-align: center;
+    }
+    #bidding-modal h2 { margin-bottom: 20px; color: #2d3748; }
+    #bid-history { max-height: 120px; overflow-y: auto; border: 1px solid #ddd; padding: 10px; margin-bottom: 20px; border-radius: 6px; }
+    #player-bid-controls button {
+        padding: 10px 15px; margin: 5px; font-size: 1rem;
+        cursor: pointer; border: none; border-radius: 5px;
+        transition: background-color 0.2s;
+    }
+    .bid-btn { background-color: #63b3ed; color: white; }
+    .bid-btn:hover { background-color: #4299e1; }
+    .pass-btn { background-color: #f56565; color: white; }
+    .pass-btn:hover { background-color: #e53e3e; }
+
+    /* ---------- Science Games additions ---------- */
+    #game-container { height:calc(100vh - 110px); }
+    @media(max-width:992px) { #game-container { height:calc(100vh - 100px); } }
+    .header { padding-right: 230px; min-height: 48px; }
+    .trick-slot { flex-direction:column; gap:2px; overflow:hidden; }
+    .trick-slot .slot-name { font-size:clamp(0.5rem,1.6vmin,0.7rem); font-weight:600; max-width:100%; padding:0 2px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; opacity:.85; }
+    .trick-slot.turn { border:2px solid #f6e05e; box-shadow:0 0 12px rgba(246,224,94,.6); }
+    .card:focus-visible { outline:3px solid #f6e05e; outline-offset:2px; }
+  </style>
+</head>
+<body>
+  <!-- HEADER -->
+  <div class="header">
+    <div class="title">Reactivity Bridge</div>
+  </div>
+
+  <!-- GAME INFO -->
+  <div id="game-info">
+    <div id="scoreboard">Team NS: 0 | Team WE: 0</div>
+    <div id="contract-display">No contract</div>
+  </div>
+
+  <!-- MAIN -->
+  <div id="game-container">
+    <div class="play-area">
+      <div id="game-board">
+        <div class="table">
+          <div id="table-text">Table</div>
+        </div>
+        <!-- Slots and benches are screen positions; your own seat is always at the bottom -->
+        <div class="trick-slot" id="slot-north">N</div>
+        <div class="trick-slot" id="slot-east">E</div>
+        <div class="trick-slot" id="slot-south">S</div>
+        <div class="trick-slot" id="slot-west">W</div>
+        <div class="bench north" id="bench-north"></div>
+        <div class="bench west"  id="bench-west"></div>
+        <div class="bench east"  id="bench-east"></div>
+        <div class="bench south" id="bench-south"></div>
+      </div>
+    </div>
+    <div id="trick-summary">
+      <h3>Trick Summary</h3>
+      <div id="trick-history"></div>
+    </div>
+  </div>
+
+  <!-- Bidding Modal -->
+  <div id="bidding-modal-overlay">
+    <div id="bidding-modal" role="dialog" aria-modal="true" aria-labelledby="bidding-title">
+        <h2 id="bidding-title">Bidding</h2>
+        <div id="bid-history"></div>
+        <p id="current-bid-text" style="margin-bottom: 20px; font-weight: bold;"></p>
+        <p id="bid-wait" style="margin-bottom: 10px; color: #4a5568;"></p>
+        <div id="player-bid-controls">
+            <!-- Bidding buttons will be generated by JS -->
+        </div>
+    </div>
+  </div>
+
+  <script src="../shared/room.js"></script>
+  <script>
+    // ---- Sync CSS variable --bs to board width ----
+    const board = document.getElementById('game-board');
+    function updateBoardSize() {
+      const w = board.clientWidth;
+      board.style.setProperty('--bs', `${w}px`);
+    }
+    window.addEventListener('load', updateBoardSize);
+    window.addEventListener('resize', updateBoardSize);
+
+    const esc = SGRoom.esc;
+    const SIDES = ["south","west","north","east"];   // seat index -> side, clockwise
+    const baseURL = 'images/';
+    const deck = [
+      {element:'Potassium',symbol:'K',state:'neutral',filename:'K.PNG'},
+      {element:'Potassium',symbol:'K',state:'ionic', filename:'K+.PNG'},
+      {element:'Sodium',   symbol:'Na',state:'neutral',filename:'Na.PNG'},
+      {element:'Sodium',   symbol:'Na',state:'ionic', filename:'Na+.PNG'},
+      {element:'Calcium',  symbol:'Ca',state:'neutral',filename:'Ca.PNG'},
+      {element:'Calcium',  symbol:'Ca',state:'ionic', filename:'Ca2+.PNG'},
+      {element:'Magnesium',symbol:'Mg',state:'neutral',filename:'Mg.PNG'},
+      {element:'Magnesium',symbol:'Mg',state:'ionic', filename:'Mg2+.PNG'},
+      {element:'Aluminium',symbol:'Al',state:'neutral',filename:'Al.PNG'},
+      {element:'Aluminium',symbol:'Al',state:'ionic', filename:'Al3+.PNG'},
+      {element:'Zinc',     symbol:'Zn',state:'neutral',filename:'Zn.PNG'},
+      {element:'Zinc',     symbol:'Zn',state:'ionic', filename:'Zn2+.PNG'},
+      {element:'Iron',     symbol:'Fe',state:'neutral',filename:'Fe.PNG'},
+      {element:'Iron',     symbol:'Fe',state:'ionic', filename:'Fe2+.PNG'},
+      {element:'Tin',      symbol:'Sn',state:'neutral',filename:'Sn.PNG'},
+      {element:'Tin',      symbol:'Sn',state:'ionic', filename:'Sn2+.PNG'},
+      {element:'Lead',     symbol:'Pb',state:'neutral',filename:'Pb.PNG'},
+      {element:'Lead',     symbol:'Pb',state:'ionic', filename:'Pb2+.PNG'},
+      {element:'Copper',   symbol:'Cu',state:'neutral',filename:'Cu.PNG'},
+      {element:'Copper',   symbol:'Cu',state:'ionic', filename:'Cu2+.PNG'},
+      {element:'Silver',   symbol:'Ag',state:'neutral',filename:'Ag.PNG'},
+      {element:'Silver',   symbol:'Ag',state:'ionic', filename:'Ag+.PNG'},
+      {element:'Gold',     symbol:'Au',state:'neutral',filename:'Au.PNG'},
+      {element:'Gold',     symbol:'Au',state:'ionic', filename:'Au+.PNG'}
+    ];
+    const reactivityOrder = {K:12,Na:11,Ca:10,Mg:9,Al:8,Zn:7,Fe:6,Sn:5,Pb:4,Cu:3,Ag:2,Au:1};
+    function shuffle(a){for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+    const filePath = f => baseURL + encodeURIComponent(f);
+
+    // ================= HOST: game state and rules =================
+    let seatingOrder = ["south","west","north","east"];
+    let game = null;
+    let people = {};      // side -> { name, human, connected }
+    let timers = [];
+    function later(fn, ms){ timers.push(setTimeout(fn, ms)); }
+    function clearTimers(){ timers.forEach(clearTimeout); timers = []; }
+    const isBot = side => !people[side].human || !people[side].connected;
+    const who = side => side.toUpperCase() + (people[side].human ? ` (${people[side].name})` : '');
+    const publish = () => SGRoom.publish();
+
+    function newGame(setup){
+      people = {};
+      SIDES.forEach((side, i) => {
+        const s = setup.seats[i];
+        people[side] = { name: s.human ? s.name : 'Computer', human: s.human, connected: s.human ? s.connected : false };
+      });
+      game = { difficulty: setup.options.difficulty };
+      initializeGame();
+    }
+
+    function initializeGame(){
+      clearTimers();
+      seatingOrder=["south","west","north","east"];
+      const d=shuffle([...deck]);
+      const diff=game.difficulty;
+      game = {
+        hands:{south:d.slice(0,6),west:d.slice(6,12),north:d.slice(12,18),east:d.slice(18,24)},
+        currentTrickPlays:[], currentTurnIndex:0,
+        trickCount:{NS:0,WE:0}, trickNumber:1, totalTricks:6,
+        stateRequired:null, difficulty:diff,
+        bidding:false, bids:[], contract:null, trumpState:null, declarer:null,
+        resolving:false, over:false, dealing:diff!=="beginner",   // no plays between the deal and the first bid
+        tableText:"Table", contractText:"No contract", trickHistory:[]
+      };
+      if(diff==="intermediate"||diff==="advanced"){
+        publish();
+        later(startBidding, 500);
+      } else {
+        game.tableText=`${who('south')} leads`;
+        publish();
+        promptNextPlayer(1000);
+      }
+    }
+
+    function promptNextPlayer(delay){
+      if(game.bidding || game.over) return;
+      const nxt=seatingOrder[game.currentTurnIndex];
+      if(isBot(nxt)) later(()=>{ if(!game.bidding && !game.resolving && seatingOrder[game.currentTurnIndex]===nxt && isBot(nxt)) computerPlay(nxt); }, delay);
+    }
+
+    function endGame(){
+      let msg="";
+      if(game.difficulty!=="beginner" && game.declarer){
+        const team=(game.declarer==="south"||game.declarer==="north")?"NS":"WE";
+        const won= game.trickCount[team];
+        msg= won>=game.contract.level
+          ? `Team ${team} made their contract (${won} tricks)!`
+          : `Team ${team} failed their contract (${won} tricks).`;
+      } else {
+        msg= game.trickCount.NS>game.trickCount.WE
+          ? `Team NS wins! (${game.trickCount.NS}-${game.trickCount.WE})`
+          : game.trickCount.WE>game.trickCount.NS
+            ? `Team WE wins! (${game.trickCount.WE}-${game.trickCount.NS})`
+            : "It's a tie!";
+      }
+      game.tableText=msg;
+      game.over=true;
+      publish();
+      SGRoom.markOver();
+    }
+
+    // Bidding Logic
+    function startBidding() {
+      game.dealing = false;
+      game.bidding = true;
+      game.bids = [];
+      game.contract = { level: 0, state: null, player: null };
+      game.currentTurnIndex = 0;
+      promptNextBidder();
+    }
+    function promptNextBidder() {
+      if (!game.bidding) return;
+      publish();
+      const bidder = seatingOrder[game.currentTurnIndex];
+      if (isBot(bidder)) later(() => { if (game.bidding && seatingOrder[game.currentTurnIndex]===bidder && isBot(bidder)) computerBid(bidder); }, 1500);
+    }
+    function handleBid(player, bid) {
+      if (!game.bidding) return;
+      game.bids.push({ player, bid });
+      if (typeof bid !== 'string') game.contract = { ...bid, player };
+      const lastThreeBids = game.bids.slice(-3);
+      if (game.bids.length >= 4 && lastThreeBids.every(b => b.bid === 'pass')) {
+        endBidding();
+        return;
+      }
+      game.currentTurnIndex = (game.currentTurnIndex + 1) % 4;
+      promptNextBidder();
+    }
+    function computerBid(player) {
+      const hand = game.hands[player];
+      const neutralCount = hand.filter(c => c.state === 'neutral').length;
+      const ionicCount = hand.filter(c => c.state === 'ionic').length;
+      let potentialBid = { level: 0, state: null };
+      if (neutralCount >= 4) potentialBid = { level: neutralCount - 2, state: 'neutral' };
+      else if (ionicCount >= 4) potentialBid = { level: ionicCount - 2, state: 'ionic' };
+      if (potentialBid.level > game.contract.level) handleBid(player, potentialBid);
+      else handleBid(player, 'pass');
+    }
+    function endBidding() {
+      game.bidding = false;
+      if (!game.contract.player) {
+        game.dealing = true;
+        game.tableText = 'All players passed. Redealing...';
+        publish();
+        later(initializeGame, 2000);
+        return;
+      }
+      game.trumpState = game.contract.state;
+      game.declarer = game.contract.player;
+      game.contractText = `Contract: ${game.contract.level} ${game.contract.state} by ${game.declarer.toUpperCase()}`;
+      const declarerIndex = seatingOrder.indexOf(game.declarer);
+      game.currentTurnIndex = (declarerIndex + 1) % 4;
+      game.tableText = `${who(seatingOrder[game.currentTurnIndex])} leads`;
+      publish();
+      promptNextPlayer(1000);
+    }
+
+    // Core functions
+    function playCard(player,card){
+      if(seatingOrder[game.currentTurnIndex]!==player || game.bidding || game.dealing || game.resolving || game.over) return;
+      game.hands[player].splice(game.hands[player].findIndex(c=>c.filename===card.filename),1);
+      game.currentTrickPlays.push({player,card});
+      if(game.currentTrickPlays.length===1) game.stateRequired=card.state;
+      game.currentTurnIndex=(game.currentTurnIndex+1)%4;
+      if(game.currentTrickPlays.length===4){ game.resolving=true; publish(); later(processTrick,1000); }
+      else{ publish(); promptNextPlayer(800); }
+    }
+    function computerPlay(side){
+      const hand=game.hands[side], led=game.stateRequired;
+      const follow= led?hand.filter(c=>c.state===led):[];
+      let choice;
+      if(follow.length){
+        follow.sort((a,b)=> led==="neutral"
+          ? reactivityOrder[b.symbol]-reactivityOrder[a.symbol]
+          : reactivityOrder[a.symbol]-reactivityOrder[b.symbol]
+        );
+        choice=follow[0];
+      } else if(game.trumpState && game.trumpState!==led){
+        const tr=hand.filter(c=>c.state===game.trumpState);
+        if(tr.length){
+          tr.sort((a,b)=> game.trumpState==="neutral"
+            ?reactivityOrder[b.symbol]-reactivityOrder[a.symbol]
+            :reactivityOrder[a.symbol]-reactivityOrder[b.symbol]
+          );
+          choice=tr[0];
+        } else {
+          hand.sort((a,b)=>reactivityOrder[a.symbol]-reactivityOrder[b.symbol]);
+          choice=hand[0];
+        }
+      } else {
+        hand.sort((a,b)=>reactivityOrder[a.symbol]-reactivityOrder[b.symbol]);
+        choice=hand[0];
+      }
+      playCard(side,choice);
+    }
+    function processTrick(){
+      const led=game.stateRequired;
+      const trumps= game.trumpState?game.currentTrickPlays.filter(p=>p.card.state===game.trumpState):[];
+      const pool= trumps.length? trumps : game.currentTrickPlays.filter(p=>p.card.state===led);
+      let winner=pool[0];
+      pool.forEach(p=>{
+        if((p.card.state==="neutral" && reactivityOrder[p.card.symbol]>reactivityOrder[winner.card.symbol]) ||
+           (p.card.state==="ionic"  && reactivityOrder[p.card.symbol]<reactivityOrder[winner.card.symbol])){
+          winner=p;
+        }
+      });
+      if(winner.player==="south"||winner.player==="north") game.trickCount.NS++;
+      else game.trickCount.WE++;
+      game.trickHistory.push(`Trick ${game.trickNumber}: ${who(winner.player)} wins with ${winner.card.symbol} (${winner.card.state})`);
+      publish();
+      later(()=>{
+        const idx=seatingOrder.indexOf(winner.player);
+        seatingOrder.push(...seatingOrder.splice(0,idx));
+        game.currentTurnIndex=0;
+        game.currentTrickPlays=[]; game.stateRequired=null;
+        game.resolving=false;
+        if(game.trickNumber===game.totalTricks) endGame();
+        else{
+          game.trickNumber++;
+          game.tableText=`${who(seatingOrder[0])} leads`;
+          publish();
+          promptNextPlayer(1000);
+        }
+      },1000);
+    }
+
+    // ---- actions from people ----
+    function onAction(seat, a){
+      if(!game || game.over) return;
+      const side = SIDES[seat];
+      if(a.type==='play'){
+        if(seatingOrder[game.currentTurnIndex]!==side || game.bidding || game.dealing || game.resolving) return;
+        const card = game.hands[side].find(c=>c.filename===a.filename);
+        if(!card) return;
+        if(game.currentTrickPlays.length>0 && game.stateRequired){
+          const must=game.hands[side].some(c=>c.state===game.stateRequired);
+          if(must && card.state!==game.stateRequired){ SGRoom.notify(seat, `Must follow ${game.stateRequired}`); return; }
+        }
+        playCard(side, card);
+      } else if(a.type==='bid'){
+        if(!game.bidding || seatingOrder[game.currentTurnIndex]!==side) return;
+        if(a.bid==='pass') { handleBid(side,'pass'); return; }
+        const level = Number(a.bid && a.bid.level), state = a.bid && a.bid.state;
+        if(!Number.isInteger(level) || level<=game.contract.level || level>game.totalTricks || (state!=='neutral' && state!=='ionic')) return;
+        handleBid(side, { level, state });
+      }
+    }
+    function onSeatStatus(seat, connected){
+      if(!game) return;
+      const side = SIDES[seat];
+      people[side].connected = connected;
+      if(!connected && seatingOrder[game.currentTurnIndex]===side && !game.over){
+        if(game.bidding) promptNextBidder(); else if(!game.resolving) promptNextPlayer(1000);
+      }
+    }
+
+    function viewFor(seat){
+      const me = SIDES[seat];
+      const hide = game.difficulty==="advanced";
+      const hands = {}, counts = {};
+      SIDES.forEach(s => { counts[s]=game.hands[s].length; hands[s] = (!hide || s===me) ? game.hands[s] : null; });
+      return {
+        me, difficulty: game.difficulty, hands, counts,
+        turn: seatingOrder[game.currentTurnIndex], bidding: game.bidding, resolving: game.resolving || game.dealing, over: game.over,
+        bids: game.bidding ? game.bids : [], contract: game.contract, totalTricks: game.totalTricks,
+        trick: game.currentTrickPlays, trickCount: game.trickCount,
+        tableText: game.tableText, contractText: game.contractText, trickHistory: game.trickHistory,
+        people: Object.fromEntries(SIDES.map(s => [s, { name: people[s].name, human: people[s].human, bot: isBot(s) }])),
+      };
+    }
+
+    // ================= SCREEN: drawn from a view on every device =================
+    let V = null;
+    const biddingModalOverlay = document.getElementById('bidding-modal-overlay');
+    const bidHistoryEl = document.getElementById('bid-history');
+    const playerBidControlsEl = document.getElementById('player-bid-controls');
+    const currentBidTextEl = document.getElementById('current-bid-text');
+    const bidWaitEl = document.getElementById('bid-wait');
+    let bidControlsKey = '';
+
+    // Screen position of a side: your own side is drawn at the bottom ("south" position).
+    const posOf = side => SIDES[(SIDES.indexOf(side) - SIDES.indexOf(V.me) + 4) % 4];
+    const sideLabel = side => side.toUpperCase() + (V.people[side].human ? ` (${V.people[side].name})` : '');
+
+    function createCardElement(card, side, clickable=false, forceShow=false){
+      const img=document.createElement("img");
+      const hide=!forceShow && side!==V.me && V.difficulty==="advanced";
+      img.src= hide? baseURL+"back-of-card.png" : filePath(card.filename);
+      img.alt= hide? "back" : `${card.symbol} (${card.state})`;
+      img.classList.add("card");
+      if(clickable){
+        img.style.cursor="pointer";
+        img.tabIndex=0;
+        img.setAttribute('role','button');
+        const go=()=>{ if(V.turn===V.me && !V.bidding && !V.resolving && !V.over) SGRoom.act({type:'play', filename:card.filename}); };
+        img.addEventListener("click",go);
+        img.addEventListener("keydown",e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); go(); } });
+      }
+      return img;
+    }
+
+    function render(view){
+      V = view;
+      updateBoardSize();
+      SIDES.forEach(side => {
+        const bench=document.getElementById(`bench-${posOf(side)}`);
+        bench.innerHTML="";
+        if(V.hands[side]) V.hands[side].forEach(c=> bench.appendChild(createCardElement(c,side,side===V.me)));
+        else for(let k=0;k<V.counts[side];k++) bench.appendChild(createCardElement({symbol:'',state:'',filename:'back-of-card.png'},side));
+      });
+      SIDES.forEach(side => {
+        const slot=document.getElementById(`slot-${posOf(side)}`);
+        slot.innerHTML="";
+        const play=V.trick.find(p=>p.player===side);
+        if(play) slot.appendChild(createCardElement(play.card,side,false,true));
+        else {
+          slot.append(side.charAt(0).toUpperCase());
+          const nm=document.createElement('small');
+          nm.className='slot-name';
+          nm.textContent = side===V.me ? 'You' : (V.people[side].bot ? 'Computer' : V.people[side].name);
+          slot.append(nm);
+        }
+        slot.classList.toggle('turn', !V.over && !V.resolving && V.turn===side);
+      });
+      document.getElementById("scoreboard").innerText=`Team NS: ${V.trickCount.NS} | Team WE: ${V.trickCount.WE}`;
+      document.getElementById("contract-display").innerText=V.contractText;
+      document.getElementById("table-text").innerText=V.tableText;
+      const hist=document.getElementById("trick-history");
+      hist.innerHTML="";
+      V.trickHistory.forEach(t=>{ const d=document.createElement("div"); d.innerText=t; hist.appendChild(d); });
+      renderBidding();
+    }
+
+    function renderBidding(){
+      if(!V.bidding){ biddingModalOverlay.style.display='none'; bidControlsKey=''; return; }
+      biddingModalOverlay.style.display='flex';
+      bidHistoryEl.innerHTML='';
+      V.bids.forEach(b=>{
+        const d=document.createElement('div');
+        const s=document.createElement('strong'); s.textContent=sideLabel(b.player)+':';
+        d.append(s, ' ', typeof b.bid==='string' ? 'Pass' : `${b.bid.level} ${b.bid.state}`);
+        bidHistoryEl.appendChild(d);
+      });
+      bidHistoryEl.scrollTop = bidHistoryEl.scrollHeight;
+      currentBidTextEl.textContent = V.contract.level === 0 ? 'No bids yet.' : `Current Bid: ${V.contract.level} ${V.contract.state} by ${V.contract.player.toUpperCase()}`;
+      const mine = V.turn===V.me;
+      playerBidControlsEl.style.display = mine ? 'block' : 'none';
+      bidWaitEl.textContent = mine ? 'Your bid.' : `Waiting for ${sideLabel(V.turn)}…`;
+      const key = mine + ':' + V.contract.level + ':' + V.bids.length;
+      if(key===bidControlsKey) return;
+      bidControlsKey = key;
+      playerBidControlsEl.innerHTML = '';
+      if(!mine) return;
+      for (let level = V.contract.level + 1; level <= V.totalTricks; level++) {
+        for (const state of ['neutral','ionic']) {
+          const btn = document.createElement('button');
+          btn.textContent = `${level} ${state==='neutral'?'Neutral':'Ionic'}`;
+          btn.className = 'bid-btn';
+          btn.onclick = () => SGRoom.act({ type:'bid', bid:{ level, state } });
+          playerBidControlsEl.appendChild(btn);
+        }
+      }
+      const passBtn = document.createElement('button');
+      passBtn.textContent = 'Pass';
+      passBtn.className = 'pass-btn';
+      passBtn.onclick = () => SGRoom.act({ type:'bid', bid:'pass' });
+      playerBidControlsEl.appendChild(passBtn);
+    }
+
+    SGRoom.init({
+      gameId: 'reactivity-bridge',
+      title: 'Reactivity Bridge',
+      tagline: 'Bridge on the reactivity series. Neutral metals: most reactive wins. Ions: least reactive wins.',
+      accent: '#4299e1',
+      options: [{ id:'difficulty', label:'Difficulty', value:'beginner', choices:[['beginner','Beginner'],['intermediate','Intermediate'],['advanced','Advanced']] }],
+      seatCount: () => 4,
+      seatLabel: i => ['South','West','North','East'][i] + (i % 2 === 0 ? ' (NS)' : ' (WE)'),
+      fillOrder: () => [0, 2, 1, 3],
+      onStart: newGame,
+      onAction,
+      onSeatStatus,
+      onStop: () => clearTimers(),
+      viewFor,
+      onView: render,
+    });
+  </script>
+</body>
+</html>

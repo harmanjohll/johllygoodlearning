@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Precipitate Pursuit – Gameplay Edition</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../shared/room.css">
+  <style>
+    :root {
+      --board-size: 500px;
+    }
+    body { font-family: 'Inter', sans-serif; background-color: #1f2937; }
+    .game-log::-webkit-scrollbar { width: 8px; }
+    .game-log::-webkit-scrollbar-track { background: #374151; border-radius: 10px; }
+    .game-log::-webkit-scrollbar-thumb { background: #6b7280; border-radius: 10px; }
+    .game-log::-webkit-scrollbar-thumb:hover { background: #9ca3af; }
+
+    .card {
+        transition: transform 0.2s ease-out, box-shadow 0.2s ease-out;
+        height: calc(var(--board-size) * 0.13);
+        aspect-ratio: 80/112;
+    }
+
+    #slot-0-hand .card:hover {
+        transform: translateY(-16px) scale(1.05);
+        z-index: 50;
+    }
+
+    .card.selected {
+        transform: translateY(-24px) scale(1.05) !important;
+        box-shadow: 0 0 20px 5px rgba(74, 222, 128, 0.6);
+    }
+    /* Science Games additions */
+    body.sg-has-bar #game-container { padding-top: 40px; }
+  </style>
+</head>
+<body class="text-gray-200 flex flex-col items-center justify-center min-h-screen p-2 md:p-4 overflow-hidden">
+
+  <!-- Main Game Board (Hidden until the game starts) -->
+  <div id="game-container" class="hidden w-full h-full flex-grow flex flex-col">
+    <div id="game-board-wrapper" class="flex-grow relative flex items-center justify-center">
+        <div id="game-board" class="relative w-[90vmin] h-[90vmin] max-w-xl max-h-xl">
+            <!-- Central Table Area -->
+            <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[70%] h-[70%] rounded-3xl bg-yellow-700 shadow-2xl flex items-center justify-center p-[25px] md:p-[35px]">
+                <div class="w-full h-full bg-green-800 rounded-2xl flex flex-col items-center justify-center gap-1 p-4 overflow-hidden">
+                    <!-- Top 40%: Pending Set & Deck -->
+                    <div class="w-full h-[40%] flex justify-center items-center text-center text-white">
+                        <div class="w-3/4 h-full p-1 flex flex-col items-center">
+                           <h3 class="font-bold text-sm md:text-base">Pending Set</h3>
+                           <div id="pending-set" class="flex flex-wrap justify-center items-center gap-2 mt-1 flex-grow"></div>
+                           <div id="countdown" class="font-mono text-xs md:text-sm font-bold" aria-live="polite"></div>
+                        </div>
+                         <div class="w-px h-3/4 bg-white/30"></div>
+                        <div id="deck-pile" class="w-1/4 h-full flex flex-col items-center justify-center">
+                            <img id="deck-image" src="images/back-of-card.png" alt="Deck" class="h-16 shadow-lg rounded-md">
+                            <div id="deck-counter" class="font-bold text-sm mt-1">Deck: 0</div>
+                        </div>
+                    </div>
+                    <!-- Divider -->
+                    <div class="h-px w-3/4 bg-white/30"></div>
+                    <!-- Middle 40%: Game Log -->
+                    <div class="w-full h-[40%] p-1 flex flex-col text-white">
+                        <h3 class="font-bold text-sm md:text-base text-center">Game Log</h3>
+                        <div id="log" class="game-log flex-grow h-full overflow-y-auto space-y-1 text-xs pr-2 text-center"></div>
+                    </div>
+                    <!-- Bottom 20%: Controls -->
+                    <div id="controls-area" class="w-full h-[20%] pt-2 flex justify-center items-center gap-2 md:gap-4 border-t border-white/30">
+                         <button id="form-set-button" class="px-3 py-1.5 md:px-4 md:py-2 text-xs md:text-sm bg-green-600 text-white font-semibold rounded-lg shadow-md hover:bg-green-700 disabled:bg-gray-400 disabled:cursor-not-allowed transition-all duration-300">Form Set</button>
+                         <button id="skip-turn-button" class="px-3 py-1.5 md:px-4 md:py-2 text-xs md:text-sm bg-yellow-500 text-white font-semibold rounded-lg shadow-md hover:bg-yellow-600 disabled:bg-gray-400 disabled:cursor-not-allowed transition-all duration-300">Draw &amp; Skip</button>
+                         <button id="sabotage-button" class="px-3 py-1.5 md:px-4 md:py-2 text-xs md:text-sm bg-red-600 text-white font-semibold rounded-lg shadow-md hover:bg-red-700 disabled:bg-gray-400 disabled:cursor-not-allowed transition-all duration-300">Sabotage</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Name tags and benches by screen position: 0 bottom (you), 1 top, 2 left, 3 right -->
+            <div id="slot-0-name" class="player-name-tag absolute"></div>
+            <div id="slot-1-name" class="player-name-tag absolute"></div>
+            <div id="slot-2-name" class="player-name-tag absolute"></div>
+            <div id="slot-3-name" class="player-name-tag absolute"></div>
+
+            <div id="slot-0-bench" class="absolute bottom-0 left-1/2 -translate-x-1/2"></div>
+            <div id="slot-1-bench" class="absolute top-0 left-1/2 -translate-x-1/2"></div>
+            <div id="slot-2-bench" class="absolute top-1/2 left-0 -translate-y-1/2"></div>
+            <div id="slot-3-bench" class="absolute top-1/2 right-0 -translate-y-1/2"></div>
+        </div>
+    </div>
+  </div>
+
+  <!-- Message Modal -->
+  <div id="message-modal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex justify-center items-center z-50 p-4" role="alertdialog" aria-modal="true" aria-labelledby="modal-text">
+      <div class="bg-gray-800 rounded-lg shadow-xl p-6 text-center max-w-sm w-full">
+          <p id="modal-text" class="mb-4 text-lg text-white"></p>
+          <button id="modal-close-button" class="px-6 py-2 bg-blue-600 text-white font-semibold rounded-lg hover:bg-blue-700">OK</button>
+      </div>
+  </div>
+
+<script src="../shared/room.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+
+    // --- DOM ELEMENT REFERENCES ---
+    const get = (id) => document.getElementById(id);
+    const gameContainer = get('game-container');
+    const gameBoard = get('game-board');
+    const controlsArea = get('controls-area');
+    const formSetButton = get('form-set-button');
+    const skipTurnButton = get('skip-turn-button');
+    const sabotageButton = get('sabotage-button');
+    const logDiv = get('log');
+    const pendingSetDiv = get('pending-set');
+    const countdownDiv = get('countdown');
+    const deckCounter = get('deck-counter');
+    const deckImage = get('deck-image');
+    const messageModal = get('message-modal');
+    const modalText = get('modal-text');
+    const modalCloseButton = get('modal-close-button');
+    const esc = SGRoom.esc;
+
+    // --- ASSETS & CONFIGURATION ---
+    const assetBaseURL = "images/";
+    const cardBackURL = "images/back-of-card.png";
+    const cationImages = {
+        "Ca2+": assetBaseURL + "Ca2%2B.PNG", "Zn2+": assetBaseURL + "Zn2%2B.PNG", "Pb2+": assetBaseURL + "Pb2%2B.PNG",
+        "Al3+": assetBaseURL + "Al3%2B.PNG", "Fe2+": assetBaseURL + "Fe2%2B.PNG", "Fe3+": assetBaseURL + "Fe3%2B.PNG", "Cu2+": assetBaseURL + "Cu2%2B.PNG"
+    };
+    const ohImage = assetBaseURL + "OH-.PNG";
+    const reagentImages = { "NaOH(aq)": assetBaseURL + "NaOH.PNG", "NH3(aq)": assetBaseURL + "NH3.PNG" };
+
+    const cationData = {
+        "Ca2+": { requiredOH: 2, soluble: { NaOH: false, NH3: false } }, "Zn2+": { requiredOH: 2, soluble: { NaOH: true, NH3: true } },
+        "Pb2+": { requiredOH: 2, soluble: { NaOH: true, NH3: false } }, "Al3+": { requiredOH: 3, soluble: { NaOH: true, NH3: false } },
+        "Fe2+": { requiredOH: 2, soluble: { NaOH: false, NH3: false } }, "Fe3+": { requiredOH: 3, soluble: { NaOH: false, NH3: false } },
+        "Cu2+": { requiredOH: 2, soluble: { NaOH: false, NH3: true } }
+    };
+
+    const turnOrder = [0, 2, 1, 3];   // seats go clockwise: bottom, left, top, right
+    const SLOT_OF_STEP = [0, 2, 1, 3]; // steps after you in turn order -> screen slot
+    const startingHandSize = 6;
+    const BOT_NAMES = ["Alice", "Beth", "Cathy"];
+
+    // ================= HOST: game state and rules =================
+    let G = null;
+    let pendingSetInterval = null;
+    let sabotageTimers = [];
+    let botTimers = [];
+
+    function clearAllTimers() {
+        clearInterval(pendingSetInterval); pendingSetInterval = null;
+        sabotageTimers.forEach(clearTimeout); sabotageTimers = [];
+        botTimers.forEach(clearTimeout); botTimers = [];
+    }
+    function later(fn, ms) { const id = setTimeout(fn, ms); botTimers.push(id); return id; }
+    const P = (id) => G.players[id];
+    const isBot = (id) => !P(id).human || !P(id).connected;
+    const nm = (id) => esc(P(id).name);
+    const logMessage = (msg) => { G.log.push(msg); if (G.log.length > 160) G.log.splice(0, G.log.length - 160); };
+    const publish = () => SGRoom.publish();
+
+    function initializeGame(setup) {
+        clearAllTimers();
+        const humanNames = setup.seats.filter(s => s.human).map(s => s.name.toLowerCase());
+        const bots = BOT_NAMES.filter(b => !humanNames.includes(b.toLowerCase()));
+        let uid = 0;
+        G = {
+            deck: [], discardPile: [], difficulty: setup.options.difficulty, active: true,
+            turnIndex: 0, currentPlayerId: turnOrder[0], pendingSet: null, pendingSetPlayer: null, pendingSetCountdown: 0,
+            log: [], modal: null,
+            players: setup.seats.map((s, i) => ({ id: i, name: s.human ? s.name : (bots.shift() || 'Computer'), human: s.human, connected: s.human ? s.connected : false, hand: [] })),
+        };
+        createDeck();
+        G.deck.forEach(c => c.uid = ++uid);
+        shuffleDeck(G.deck);
+        G.players.forEach(p => p.hand = G.deck.splice(0, startingHandSize));
+        logMessage(`<strong>Game started!</strong> Difficulty: ${esc(G.difficulty)}.`);
+        logMessage(`It's <strong>${nm(G.currentPlayerId)}'s</strong> turn.`);
+        publish();
+        if (isBot(G.currentPlayerId)) later(processComputerTurn, 2000);
+    }
+
+    // --- UTILITY & HELPER FUNCTIONS ---
+    const createDeck = () => { const deck = []; Object.keys(cationData).forEach(ion => { for (let i=0; i<2; i++) deck.push({ type: "cation", ion, requiredOH: cationData[ion].requiredOH, img: cationImages[ion] }); }); for (let i=0; i<20; i++) deck.push({ type: "OH", img: ohImage }); for (let i=0; i<4; i++) { deck.push({ type: "reagent", reagent: "NaOH(aq)", img: reagentImages["NaOH(aq)"] }); deck.push({ type: "reagent", reagent: "NH3(aq)", img: reagentImages["NH3(aq)"] }); } G.deck = deck; };
+    const shuffleDeck = (array) => { for (let i = array.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [array[i], array[j]] = [array[j], array[i]]; } };
+    const isValidSet = (cards) => { if (!cards || cards.length === 0) return false; const cationCards = cards.filter(c => c.type === "cation"); const ohCards = cards.filter(c => c.type === "OH"); if(cationCards.length !== 1) return false; const requiredOH = cationCards[0].requiredOH; return cards.length === (1 + requiredOH) && ohCards.length === requiredOH; };
+    const tell = (id, msg) => { if (!isBot(id)) SGRoom.notify(id, msg); };
+
+    // --- ACTIONS FROM PEOPLE ---
+    function onAction(seat, a) {
+        if (!G || !G.active) return;
+        if (a.type === 'form') formSet(seat, Array.isArray(a.uids) ? a.uids.map(Number) : []);
+        else if (a.type === 'draw') { if (seat === G.currentPlayerId && !G.pendingSet) drawCardAndSkip(); }
+        else if (a.type === 'sabotage') sabotageAttempt(seat);
+    }
+
+    function formSet(seat, uids) {
+        if (seat !== G.currentPlayerId || G.pendingSet) return;
+        const player = P(seat);
+        const cards = player.hand.filter(c => uids.includes(c.uid));
+        if (cards.length !== uids.length || !isValidSet(cards)) { tell(seat, "The selected cards do not form a valid precipitate set."); return; }
+        G.pendingSet = cards;
+        G.pendingSetPlayer = seat;
+        player.hand = player.hand.filter(c => !uids.includes(c.uid));
+        logMessage(`<strong>${nm(seat)}</strong> formed a pending set.`);
+        startCountdown(7);
+    }
+
+    function drawCardAndSkip() {
+        const player = P(G.currentPlayerId);
+        if (G.deck.length > 0) {
+            player.hand.push(G.deck.pop());
+            logMessage(`<strong>${nm(player.id)}</strong> drew a card.`);
+            if (G.deck.length === 0) {
+                endGame();
+                return;
+            }
+        } else {
+            logMessage("Deck is empty.");
+        }
+        logMessage(`<strong>${nm(player.id)}</strong> skipped their turn.`);
+        endTurn();
+    }
+
+    function sabotageAttempt(saboteurId) {
+        if (!G.pendingSet) return false;
+        const saboteur = P(saboteurId);
+        if (G.pendingSetPlayer === saboteur.id) {
+            tell(saboteur.id, "You cannot sabotage your own set.");
+            return false;
+        }
+
+        const cationCard = G.pendingSet.find(card => card.type === "cation"); if (!cationCard) return false;
+        const cationInfo = cationData[cationCard.ion];
+
+        const reagentCard = saboteur.hand.find(card =>
+            (cationInfo.soluble.NaOH && card.reagent === 'NaOH(aq)') ||
+            (cationInfo.soluble.NH3 && card.reagent === 'NH3(aq)')
+        );
+
+        if (!reagentCard) {
+            tell(saboteur.id, "You don't have the correct reagent to sabotage this set.");
+            return false;
+        }
+
+        // --- Sabotage is successful ---
+        const opponent = P(G.pendingSetPlayer);
+        const setThatWasSabotaged = [...G.pendingSet];
+
+        clearPendingSet(); // Clear timers and set info immediately
+
+        saboteur.hand.splice(saboteur.hand.indexOf(reagentCard), 1);
+
+        logMessage(`<strong>${nm(saboteur.id)}</strong> sabotaged <strong>${nm(opponent.id)}'s</strong> set!`);
+
+        opponent.hand.push(...setThatWasSabotaged);
+        G.discardPile.push(reagentCard, ...setThatWasSabotaged);
+
+        // The saboteur gets the next turn
+        G.turnIndex = turnOrder.indexOf(saboteur.id);
+        G.currentPlayerId = saboteur.id;
+        logMessage(`The turn now passes to <strong>${nm(saboteur.id)}</strong>.`);
+        publish();
+        if (isBot(G.currentPlayerId)) later(processComputerTurn, 2000);
+        return true;
+    }
+
+    function startCountdown(seconds) {
+        G.pendingSetCountdown = seconds;
+        clearInterval(pendingSetInterval);
+        sabotageTimers.forEach(clearTimeout);
+        sabotageTimers = [];
+
+        publish();
+
+        pendingSetInterval = setInterval(() => {
+            G.pendingSetCountdown--;
+            if (G.pendingSetCountdown <= 0) {
+                finalizePendingSet();
+                return;
+            }
+            publish();
+        }, 1000);
+
+        G.players.forEach(p => {
+            if (p.id !== G.pendingSetPlayer && isBot(p.id)) { // computer players who didn't form the set
+                let delay;
+                switch(G.difficulty) {
+                    case 'beginner': delay = 3000 + Math.random() * 3000; break;
+                    case 'intermediate': delay = 2000 + Math.random() * 2000; break;
+                    default: delay = 1000 + Math.random() * 1500; break;
+                }
+                sabotageTimers.push(setTimeout(() => { if (isBot(p.id)) sabotageAttempt(p.id); }, delay));
+            }
+        });
+    }
+
+    function clearPendingSet() {
+        clearInterval(pendingSetInterval);
+        pendingSetInterval = null;
+        sabotageTimers.forEach(clearTimeout);
+        sabotageTimers = [];
+        G.pendingSet = null;
+        G.pendingSetPlayer = null;
+    }
+
+    function finalizePendingSet() {
+        if (!G.pendingSet) return;
+        const playerWhoSet = P(G.pendingSetPlayer);
+        logMessage(`<strong class="text-green-400">${nm(playerWhoSet.id)}'s</strong> set is confirmed!`);
+        G.discardPile.push(...G.pendingSet);
+
+        if (playerWhoSet.hand.length === 0) { endGame(playerWhoSet); return; }
+
+        G.turnIndex = (turnOrder.indexOf(playerWhoSet.id) + 1) % turnOrder.length;
+        G.currentPlayerId = turnOrder[G.turnIndex];
+
+        clearPendingSet();
+
+        logMessage(`It's now <strong>${nm(G.currentPlayerId)}'s</strong> turn.`);
+        publish();
+        if (isBot(G.currentPlayerId)) later(processComputerTurn, 2000);
+    }
+
+    function endTurn() {
+        G.turnIndex = (G.turnIndex + 1) % turnOrder.length;
+        G.currentPlayerId = turnOrder[G.turnIndex];
+        logMessage(`It's now <strong>${nm(G.currentPlayerId)}'s</strong> turn.`);
+        publish();
+        if (isBot(G.currentPlayerId)) later(processComputerTurn, 2000);
+    }
+
+    function endGame(winner = null) {
+        G.active = false;
+        clearPendingSet();
+        clearAllTimers();
+
+        if (winner) {
+            G.modal = { id: Date.now(), text: `${winner.name} won by discarding all their cards!` };
+            logMessage(`<strong>GAME OVER! Winner: ${nm(winner.id)}</strong>`);
+        } else {
+            logMessage(`The deck is empty! The game is over.`);
+            let minCards = Infinity;
+            let winners = [];
+            G.players.forEach(p => {
+                if (p.hand.length < minCards) { minCards = p.hand.length; winners = [p]; }
+                else if (p.hand.length === minCards) winners.push(p);
+            });
+            G.modal = { id: Date.now(), text: `${winners.map(w => w.name).join(' & ')} won with the fewest cards! (${minCards})` };
+            logMessage(`<strong>GAME OVER! Winner: ${winners.map(w => esc(w.name)).join(' &amp; ')}</strong>`);
+        }
+        publish();
+        SGRoom.markOver();
+    }
+
+    function processComputerTurn() {
+        if (!G.active || !isBot(G.currentPlayerId) || G.pendingSet) return;
+        const computer = P(G.currentPlayerId);
+        logMessage(`<strong>${nm(computer.id)}</strong> is thinking...`);
+
+        let actionProbability;
+        switch(G.difficulty) {
+            case 'beginner': actionProbability = 0.5; break;
+            case 'intermediate': actionProbability = 0.8; break;
+            default: actionProbability = 1.0; break;
+        }
+        if (Math.random() <= actionProbability && computerAttemptFormSet(computer)) {
+            return;
+        }
+
+        drawCardAndSkip();
+    }
+
+    function computerAttemptFormSet(computer) {
+        let cationCardInSet = null, ohCardsForSet = [], setCardIndices = [];
+        for (let i = 0; i < computer.hand.length; i++) {
+            const potentialCation = computer.hand[i];
+            if (potentialCation.type === 'cation') {
+                const requiredOH = potentialCation.requiredOH, availableOHIndices = [];
+                for(let j = 0; j < computer.hand.length; j++) { if (i === j) continue; if (computer.hand[j].type === 'OH') availableOHIndices.push(j); }
+                if (availableOHIndices.length >= requiredOH) {
+                    cationCardInSet = potentialCation; setCardIndices.push(i);
+                    const ohIndicesForSet = availableOHIndices.slice(0, requiredOH); setCardIndices.push(...ohIndicesForSet);
+                    ohCardsForSet = ohIndicesForSet.map(idx => computer.hand[idx]); break;
+                }
+            }
+        }
+        if (cationCardInSet) {
+            G.pendingSet = [cationCardInSet, ...ohCardsForSet]; G.pendingSetPlayer = computer.id;
+            setCardIndices.sort((a, b) => b - a).forEach(index => computer.hand.splice(index, 1));
+            logMessage(`<strong>${nm(computer.id)}</strong> formed a pending set.`);
+            startCountdown(7);
+            return true;
+        } return false;
+    }
+
+    function onSeatStatus(seat, connected) {
+        if (!G) return;
+        P(seat).connected = connected;
+        if (!connected && G.active && G.currentPlayerId === seat && !G.pendingSet) later(processComputerTurn, 2000);
+    }
+
+    // Everyone sees every hand face up, as in the original (spectator mode).
+    function viewFor(seat) {
+        return {
+            me: seat, active: G.active, current: G.currentPlayerId, deckCount: G.deck.length,
+            pendingSet: G.pendingSet, pendingSetPlayer: G.pendingSetPlayer, countdown: G.pendingSetCountdown,
+            log: G.log.slice(-120), modal: G.modal,
+            players: G.players.map(p => ({ id: p.id, name: p.name, bot: isBot(p.id), hand: p.hand })),
+        };
+    }
+
+    // ================= SCREEN: drawn from a view on every device =================
+    let V = null;
+    let selected = new Set();
+    let lastModalId = null;
+    const spectatorMode = true;
+
+    const updateBoardSize = () => {
+        const size = gameBoard.clientWidth;
+        gameBoard.style.setProperty('--board-size', `${size}px`);
+    };
+    window.addEventListener('resize', updateBoardSize);
+
+    function slotOf(seat) {
+        const steps = (turnOrder.indexOf(seat) - turnOrder.indexOf(V.me) + 4) % 4;
+        return SLOT_OF_STEP[steps];
+    }
+
+    function render(view) {
+        V = view;
+        gameContainer.classList.remove('hidden');
+        const mine = new Set(V.players[V.me].hand.map(c => c.uid));
+        selected.forEach(u => { if (!mine.has(u)) selected.delete(u); });
+        updateBoardSize();
+        V.players.forEach(p => updatePlayerDisplay(p));
+        updateCommonTable();
+        updateControls();
+        deckCounter.textContent = `Deck: ${V.deckCount}`;
+        deckImage.style.display = V.deckCount > 0 ? 'block' : 'none';
+        logDiv.textContent = '';
+        V.log.forEach(line => logDiv.append(SGRoom.safeHTML(document.createElement('p'), line)));
+        logDiv.scrollTop = logDiv.scrollHeight;
+        if (V.modal && V.modal.id !== lastModalId) { lastModalId = V.modal.id; showMessage(V.modal.text); }
+    }
+
+    function updatePlayerDisplay(player) {
+        const slot = slotOf(player.id);
+        const benchDiv = get(`slot-${slot}-bench`);
+        const nameDiv = get(`slot-${slot}-name`);
+
+        benchDiv.innerHTML = '';
+        benchDiv.className = 'absolute flex items-center justify-center';
+        nameDiv.className = 'player-name-tag absolute p-1 px-3 rounded-full bg-black/70 text-white text-xs md:text-sm font-bold z-20 whitespace-nowrap';
+        const you = player.id === V.me ? ' (you)' : '';
+        nameDiv.textContent = `${player.name}${you} (${player.hand.length})`;
+        if (player.id === V.current && !V.pendingSet) nameDiv.classList.add('ring-2', 'ring-green-400');
+        else if (V.pendingSet && V.pendingSetPlayer === player.id) nameDiv.classList.add('ring-2', 'ring-blue-400');
+
+        const handDiv = document.createElement('div');
+        handDiv.className = 'player-hand flex items-center relative';
+        handDiv.id = `slot-${slot}-hand`;
+        if (slot === 2 || slot === 3) {
+            handDiv.classList.add('flex-col');
+            handDiv.style.gap = `calc(var(--board-size) * -0.11)`;
+        } else {
+            handDiv.classList.add('flex-row');
+            handDiv.style.gap = `calc(var(--board-size) * 0.01)`;
+        }
+
+        player.hand.forEach(card => {
+            const cardEl = document.createElement('div');
+            cardEl.className = 'card rounded-lg overflow-hidden shadow-lg bg-gray-500';
+            const showFront = spectatorMode || player.id === V.me;
+            const img = document.createElement('img');
+            img.src = showFront ? card.img : cardBackURL;
+            img.className = 'w-full h-full object-cover';
+            img.alt = showFront ? cardLabel(card) : 'card back';
+            cardEl.append(img);
+            if (player.id === V.me && V.active) {
+                cardEl.classList.add('cursor-pointer');
+                cardEl.tabIndex = 0;
+                cardEl.setAttribute('role', 'button');
+                cardEl.setAttribute('aria-pressed', selected.has(card.uid) ? 'true' : 'false');
+                const toggle = () => toggleCard(card.uid, cardEl);
+                cardEl.onclick = toggle;
+                cardEl.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); } };
+                if (selected.has(card.uid)) cardEl.classList.add('selected');
+            }
+            if (slot === 2) cardEl.style.transform = 'rotate(90deg)';
+            if (slot === 3) cardEl.style.transform = 'rotate(-90deg)';
+            handDiv.appendChild(cardEl);
+        });
+
+        if (slot === 0) { benchDiv.style.cssText = 'bottom: 0; left: 50%; transform: translateX(-50%) translateY(48%);'; nameDiv.style.cssText = 'bottom: 13.5%; left: 50%; transform: translateX(-50%);'; }
+        else if (slot === 1) { benchDiv.style.cssText = 'top: 0; left: 50%; transform: translateX(-50%) translateY(-48%);'; nameDiv.style.cssText = 'top: 13.5%; left: 50%; transform: translateX(-50%);'; }
+        else if (slot === 2) { benchDiv.style.cssText = 'top: 50%; left: 0; transform: translateY(-50%) translateX(-48%);'; nameDiv.style.cssText = 'left: 13.5%; top: 50%; transform: translateY(-50%) rotate(-90deg);'; }
+        else if (slot === 3) { benchDiv.style.cssText = 'top: 50%; right: 0; transform: translateY(-50%) translateX(48%);'; nameDiv.style.cssText = 'right: 13.5%; top: 50%; transform: translateY(-50%) rotate(90deg);'; }
+
+        benchDiv.appendChild(handDiv);
+    }
+
+    function cardLabel(c) { return c.type === 'cation' ? c.ion : c.type === 'OH' ? 'OH-' : c.reagent; }
+
+    function updateCommonTable() {
+        pendingSetDiv.innerHTML = "";
+        if (V.pendingSet) {
+            pendingSetDiv.classList.remove('items-center');
+            const who = V.players[V.pendingSetPlayer];
+            countdownDiv.innerHTML = `Set by <span class="text-yellow-300">${esc(who.name)}</span><br>Confirming: <span class="text-red-400">${V.countdown}</span>s`;
+            V.pendingSet.forEach(card => {
+                const miniCard = document.createElement('div');
+                miniCard.className = 'w-10 h-16 rounded-md overflow-hidden shadow-sm flex-shrink-0';
+                const img = document.createElement('img');
+                img.src = card.img; img.alt = cardLabel(card); img.className = 'w-full h-full object-cover';
+                miniCard.append(img);
+                pendingSetDiv.appendChild(miniCard);
+            });
+        } else {
+            pendingSetDiv.classList.add('items-center');
+            countdownDiv.textContent = "";
+            pendingSetDiv.innerHTML = `<span class="text-white/70">Table is clear</span>`;
+        }
+    }
+
+    function updateControls() {
+        const myTurn = V.active && V.current === V.me;
+        formSetButton.disabled = !myTurn || V.pendingSet !== null;
+        skipTurnButton.disabled = !myTurn || V.pendingSet !== null;
+        sabotageButton.disabled = !V.active || V.pendingSet === null || V.pendingSetPlayer === V.me;
+        controlsArea.style.display = V.active ? '' : 'none';
+    }
+
+    function toggleCard(uid, cardEl) {
+        if (!V || !V.active) return;
+        if (selected.has(uid)) { selected.delete(uid); cardEl.classList.remove('selected'); cardEl.setAttribute('aria-pressed', 'false'); }
+        else { selected.add(uid); cardEl.classList.add('selected'); cardEl.setAttribute('aria-pressed', 'true'); }
+    }
+
+    const showMessage = (msg) => { modalText.textContent = msg; messageModal.classList.remove('hidden'); messageModal.classList.add('flex'); modalCloseButton.focus(); };
+
+    // --- EVENT LISTENERS ---
+    formSetButton.addEventListener('click', () => {
+        if (!selected.size) { showMessage("The selected cards do not form a valid precipitate set."); return; }
+        SGRoom.act({ type: 'form', uids: [...selected] });
+        selected.clear();
+    });
+    skipTurnButton.addEventListener('click', () => SGRoom.act({ type: 'draw' }));
+    sabotageButton.addEventListener('click', () => SGRoom.act({ type: 'sabotage' }));
+    modalCloseButton.addEventListener('click', () => { messageModal.classList.add('hidden'); messageModal.classList.remove('flex'); });
+
+    SGRoom.init({
+        gameId: 'precipitate-pursuit',
+        title: 'Precipitate Pursuit',
+        tagline: 'Form hydroxide precipitates. Sabotage with the right reagent.',
+        accent: '#2563eb',
+        options: [{ id: 'difficulty', label: 'Difficulty', value: 'advanced', choices: [['beginner', 'Beginner'], ['intermediate', 'Intermediate'], ['advanced', 'Advanced']] }],
+        seatCount: () => 4,
+        seatLabel: i => 'Seat ' + (i + 1),
+        fillOrder: () => [0, 1, 2, 3],
+        onStart: initializeGame,
+        onAction,
+        onSeatStatus,
+        onStop: () => { clearAllTimers(); },
+        viewFor,
+        onView: render,
+        onNote: (html) => { const d = document.createElement('div'); SGRoom.safeHTML(d, html); showMessage(d.textContent); },
+    });
+});
+</script>
+</body>
+</html>
