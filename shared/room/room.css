@@ -93,3 +93,5 @@
   .sg-code { font-size: 2.2rem; }
 }
 .sg-bar-warn { color: #fde68a; }
+.sg-opt-hint { grid-column: 1 / -1; margin: -2px 0 2px; font-size: .8rem; color: var(--sg-muted); line-height: 1.35; }
+.sg-btn:disabled { opacity: .55; cursor: not-allowed; filter: none; }

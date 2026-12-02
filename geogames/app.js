@@ -111,12 +111,16 @@ function homeScreen() {
             class: 'btn btn-primary btn-lg', type: 'button',
             onclick: () => { sound.click(); go('setup/grand-tour'); },
           }, [el('span', { text: '🎪 Start a Grand Tour' })]),
+          el('a', {
+            class: 'btn btn-ghost btn-lg', href: 'live/index.html',
+            onclick: () => sound.click(),
+          }, [el('span', { text: '📡 Play together online' })]),
           el('button', {
             class: 'btn btn-ghost btn-lg', type: 'button', text: '🌍 Explore the world',
             onclick: () => { sound.click(); go('explore'); },
           }),
         ]),
-        el('p', { class: 'hero-note', text: 'One device, any number of players. Nothing is uploaded anywhere.' }),
+        el('p', { class: 'hero-note', text: 'One device for any number of players, or everyone on their own phone with GeoGames Live: Kahoot style, fastest finger, buzzer rounds and hot seat. Nothing is saved online.' }),
       ]),
     ]),
 

@@ -24,7 +24,36 @@ Live at `/geogames/`.
 map, a country dossier, and a timeline that repaints the world at seven moments
 between 1279 and today.
 
-## Playing with other people
+## GeoGames Live: everyone on their own phone
+
+`live/` plays the same games across devices through the shared room layer
+(`/shared/room/`). The host chooses a game and one of four modes, each offered
+only where it suits the game:
+
+| Mode | How it plays |
+| --- | --- |
+| Everyone answers | Kahoot style: everyone answers every question; right and fast scores most |
+| Fastest finger | A race: first right answer scores most, then second and third; a miss locks you out |
+| Buzzer round | Game show: buzz first to win the floor; a miss reopens the buzzers, and the wrong option is greyed out |
+| Hot seat | One player per question; the next player can steal a miss for half points |
+
+Globe Drop is scored by distance, so it offers Everyone answers and Hot seat;
+inside a Grand Tour its rounds are answered by everyone whatever the mode.
+
+The host's screen can play, or be a **big screen** for the TV that shows the
+questions and the leaderboard while everyone answers on their phones.
+
+How it stays in sync: every device builds the questions itself from the same
+seed and options (the daily challenge already depends on that being identical),
+and draws them with the game's own `render()`. Only answers, timing and scores
+travel. The host checks each multiple choice answer against its own copy of the
+question. Players can join mid game, drops are held for 25 seconds, and a
+reloaded host tab restores the game (see `/shared/room/README.md`).
+
+Test: `node test/live.cjs` (needs the local servers described in
+`sciencegames/README.md`).
+
+## Playing with other people (one device)
 
 Add players on the home screen, then pick them on any game's setup. Three modes:
 

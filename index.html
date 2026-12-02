@@ -52,7 +52,7 @@
       "geo   geo   nas   math"
       "atlas atlas malay music"
       "eng   eng   chem  chem"
-      "young young play  play"; }
+      "night night young play"; }
 
   .tile {
     position: relative; border-radius: 24px; padding: 22px; text-decoration: none; color: #fff; overflow: hidden;
@@ -78,6 +78,7 @@
   .t-atlas { grid-area: atlas; --g: linear-gradient(150deg, #22d3ee, #6366f1 70%); }
   .t-sci   { grid-area: sci;   --g: linear-gradient(150deg, #10b981, #0ea5e9); }
   .t-chem  { grid-area: chem;  --g: linear-gradient(150deg, #8b5cf6, #14b8a6); }
+  .t-night { grid-area: night; --g: linear-gradient(150deg, #f472b6, #7c3aed 55%, #1e1b4b); }
   .t-nas   { grid-area: nas;   --g: linear-gradient(150deg, #a855f7, #ec4899); }
   .t-math  { grid-area: math;  --g: linear-gradient(150deg, #3b82f6, #6366f1); }
   .t-malay { grid-area: malay; --g: linear-gradient(150deg, #ef4444, #f59e0b); }
@@ -86,18 +87,18 @@
   .t-young { grid-area: young; --g: linear-gradient(150deg, #f59e0b, #84cc16); }
   .t-play  { grid-area: play;  --g: linear-gradient(150deg, #15803d, #0f3d2e); }
 
-  .tile:nth-child(1){animation-delay:.02s}.tile:nth-child(2){animation-delay:.08s}.tile:nth-child(3){animation-delay:.14s}.tile:nth-child(4){animation-delay:.2s}.tile:nth-child(5){animation-delay:.26s}.tile:nth-child(6){animation-delay:.32s}.tile:nth-child(7){animation-delay:.38s}.tile:nth-child(8){animation-delay:.44s}.tile:nth-child(9){animation-delay:.5s}.tile:nth-child(10){animation-delay:.56s}.tile:nth-child(11){animation-delay:.62s}
+  .tile:nth-child(1){animation-delay:.02s}.tile:nth-child(2){animation-delay:.08s}.tile:nth-child(3){animation-delay:.14s}.tile:nth-child(4){animation-delay:.2s}.tile:nth-child(5){animation-delay:.26s}.tile:nth-child(6){animation-delay:.32s}.tile:nth-child(7){animation-delay:.38s}.tile:nth-child(8){animation-delay:.44s}.tile:nth-child(9){animation-delay:.5s}.tile:nth-child(10){animation-delay:.56s}.tile:nth-child(11){animation-delay:.62s}.tile:nth-child(12){animation-delay:.68s}
 
   footer { text-align: center; margin-top: 34px; color: rgba(255,255,255,.6); font-weight: 600; font-size: .9rem; }
 
   @media (max-width: 880px) {
     .bento { grid-template-columns: repeat(2, 1fr); grid-template-rows: none; grid-auto-rows: minmax(170px, auto);
-      grid-template-areas: "geo geo" "sci sci" "chem chem" "atlas atlas" "nas math" "malay music" "eng young" "play play"; }
+      grid-template-areas: "geo geo" "night night" "sci sci" "chem chem" "atlas atlas" "nas math" "malay music" "eng young" "play play"; }
     .tile { min-height: 170px; }
     .t-geo { min-height: 230px; }
   }
   @media (max-width: 540px) {
-    .bento { grid-template-columns: 1fr; grid-auto-rows: minmax(140px, auto); grid-template-areas: "geo" "sci" "chem" "atlas" "nas" "math" "malay" "music" "eng" "young" "play"; }
+    .bento { grid-template-columns: 1fr; grid-auto-rows: minmax(140px, auto); grid-template-areas: "geo" "night" "sci" "chem" "atlas" "nas" "math" "malay" "music" "eng" "young" "play"; }
     .tile { min-height: 150px; }
   }
   @media (prefers-reduced-motion: reduce) {
@@ -132,6 +133,12 @@
         <span class="emoji">🔬</span>
         <h2>Science Studio</h2>
         <p>24 topics, Answer Trainer, Question Types &amp; Signposts, Process Skills, mega map, Compass &amp; Mirror.</p>
+      </a>
+      <a class="tile t-night" href="gamenight/index.html">
+        <span class="tag">New</span>
+        <span class="emoji">🎲</span>
+        <h2>Game Night</h2>
+        <p>Every party game in one place: charades, draw and guess, spot the spy, board games for two and quiz night, across everyone's phones.</p>
       </a>
       <a class="tile t-chem" href="sciencegames/index.html">
         <span class="tag">New</span>

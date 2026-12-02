@@ -23,16 +23,17 @@ longer depend on the old repositories.
 sciencegames/
   index.html               hub: the four games and how to play together
   shared/
-    room.js                lobby, room codes, connections, seats, rejoin
-    room.css               lobby, room bar and toasts (all classes prefixed sg-)
     happy-family.js        one engine for both Happy Family editions
-    vendor/peerjs.min.js   PeerJS 1.5.4, MIT, loaded only when hosting or joining
+    happy-family.css       Happy Family phone layout
   happy-elements/          edition settings + original styles
   happy-organic/           edition settings + original styles
   precipitate-pursuit/     self contained
   reactivity-bridge/       self contained
   test/                    browser tests (see below)
 ```
+
+The multiplayer layer (lobby, room codes, reconnection, PeerJS) is shared with
+Game Night and GeoGames Live and lives at `/shared/room/`; see its README.
 
 ## Playing together
 
@@ -77,7 +78,7 @@ sciencegames/
 
 ### Adding a game
 
-Call `SGRoom.init({...})` with `gameId`, `title`, `options`, `seatCount`,
+Call `SGRoom.init({...})` (full reference in `/shared/room/README.md`) with `gameId`, `title`, `options`, `seatCount`,
 `seatLabel`, optional `fillOrder`, and the hooks: `onStart`, `onAction`,
 `onSeatStatus`, `viewFor`, `onView`, plus `snapshot` and `onRestore` for
 surviving a reload (and optionally `onStop`, `onNote`). Keep game state on

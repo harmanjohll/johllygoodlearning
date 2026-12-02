@@ -310,7 +310,7 @@
     }
 
     SGRoom.init({
-      gameId: ed.gameId, title: ed.title, tagline: ed.tagline, accent: ed.accent,
+      gameId: ed.gameId, title: ed.title, tagline: ed.tagline, accent: ed.accent, backLabel: 'Science Games',
       options: [
         ...(ed.playerCounts.length > 1 ? [{ id: 'players', label: 'Players', value: String(ed.playerCounts[0]), choices: ed.playerCounts.map(n => [String(n), n === 4 ? '4 Players (Standard)' : n + ' Players (Party)']) }] : []),
         { id: 'difficulty', label: 'Difficulty', value: 'beginner', choices: [['beginner', 'Beginner'], ['intermediate', 'Intermediate'], ...(ed.advanced ? [['advanced', 'Advanced']] : [])] },

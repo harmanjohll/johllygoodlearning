@@ -4,7 +4,8 @@
    than one screen needs. No framework, no virtual DOM, no build step.
    =========================================================================== */
 
-const FLAG_DIR = '../atlas/assets/flags/';
+// Resolved from this file, not the page, so it works from geogames/ and geogames/live/ alike.
+const FLAG_DIR = new URL('../../atlas/assets/flags/', import.meta.url).href;
 
 /* el('div', {class, text, html, ...attrs, on*: handler, style: {}}, children) */
 export function el(tag, props = {}, children = []) {
