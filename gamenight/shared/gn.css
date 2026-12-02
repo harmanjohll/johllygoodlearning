@@ -87,3 +87,10 @@ body.gn.sg-has-bar { padding-top: 48px; }
 .gn-tap { cursor: pointer; }
 
 @media (prefers-reduced-motion: reduce) { .gn-btn, .gn-timer > i { transition: none; } }
+
+/* The shared lobby and room bar draw buttons in the game's accent. Game Night accents are light,
+   so their text is dark for contrast. */
+body.gn .sg-btn { color: #160f33; }
+body.gn .sg-btn-alt { color: #160f33; background: #fff; }
+body.gn .sg-btn-ghost { color: var(--sg-muted); }
+body.gn .sg-bar .sg-btn-ghost { color: #e2e8f0; }

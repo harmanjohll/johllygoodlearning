@@ -583,7 +583,7 @@
     if (started) {
       if (s.connected) {
         s.connected = false;
-        toast(esc(s.name) + (leftOnPurpose ? ' left.' : ' is still away.') + ' The computer is playing for them until they rejoin.', 5000);
+        toast(esc(s.name) + (leftOnPurpose ? ' left.' : ' is still away.') + (cfg.bots === false ? ' They can rejoin with the same code.' : ' The computer is playing for them until they rejoin.'), 5000);
         cfg.onSeatStatus && cfg.onSeatStatus(idx, false);
         publish();
       }
@@ -937,7 +937,7 @@
       } }, 'End game'));
     } else {
       bar.append(el('button', { class: 'sg-btn sg-btn-ghost sg-small', type: 'button', onclick: () => {
-        if (confirm('Leave this room? The computer will play your seat.')) teardown(true, true);
+        if (confirm(cfg.bots === false ? 'Leave this room? You can rejoin with the same code.' : 'Leave this room? The computer will play your seat.')) teardown(true, true);
       } }, 'Leave'));
     }
   }
