@@ -1,0 +1,73 @@
+/* Travel Bingo: things to spot, by theme. Each entry is "emoji|Label" or "emoji|Label|phrase",
+   where the phrase finishes "Tun spotted ..." when "a label" would read oddly. Short words, emoji first. */
+window.TRAVEL_BINGO = {
+  road: {
+    name: 'Road trip', icon: '🚗',
+    hint: 'Singapore and Malaysia roads: lorries, toll gantries, palm oil trees and durian stalls.',
+    items: [
+      '🏍️|Motorbike', '🚚|Lorry', '🍈|Durian stall', '⛽|Petrol station', '💳|Toll gantry', '🌴|Palm oil trees|palm oil trees',
+      '🐄|Cow', '🕌|Mosque dome', '🌉|Bridge', '🌧️|Rain|rain', '🚌|Coach bus', '🚕|Taxi', '🚓|Police car', '🚑|Ambulance',
+      '🚒|Fire engine', '🛣️|Highway sign', '🚦|Traffic light', '🐐|Goat', '🐒|Monkey', '🐔|Chicken', '🐕|Dog',
+      '🚜|Tractor', '🌈|Rainbow', '⛰️|Hills|hills', '🌊|The sea|the sea', '🛖|Kampung house', '🛕|Temple', '⛪|Church',
+      '🍉|Fruit stall', '🥥|Coconut tree', '🍌|Banana tree', '🌾|Paddy field', '🚲|Bicycle', '🚐|Van', '🏪|Rest stop',
+      '🚻|Toilet sign', '🐃|Buffalo', '⚡|Lightning|lightning', '🚧|Roadworks|roadworks', '🛻|Pickup truck', '🚗|Red car',
+      '🏨|Hotel', '📡|Phone tower', '🕳️|Tunnel', '🐦|Bird on a wire', '🚩|Flag', '🚛|Car carrier', '🏭|Factory',
+      '🛞|Spare tyre', '🔢|Number 8 plate', '🌅|Sunset|a sunset', '🏞️|River', '🪁|Kite flying|someone flying a kite',
+    ],
+  },
+  air: {
+    name: 'Airport and flight', icon: '✈️',
+    hint: 'From check in to clouds below: trolleys, pilots, duty free and the seatbelt sign.',
+    items: [
+      '🚪|Boarding gate', '🛒|Trolley', '👨‍✈️|Pilot', '🎁|Wrapped bag', '🛍️|Duty free|the duty free shops', '☁️|Clouds below|clouds below',
+      '🔔|Seatbelt sign', '🛂|Passport check', '🎫|Boarding pass', '🍱|Plane meal', '🥤|Drinks cart', '🎧|Headphones',
+      '📺|Seat screen', '🪟|Window seat', '🙋|Cabin crew|the cabin crew', '🛫|Take off|a take off', '🛬|Landing|a landing',
+      '🚁|Helicopter', '🛄|Baggage belt', '🚶|Travelator', '🛗|Lift', '📋|Departures board', '☕|Coffee', '🧸|Soft toy',
+      '👶|Baby', '😴|Sleeping person', '🌅|Sunrise|a sunrise', '🌃|City lights|city lights', '🏔️|Mountains below|mountains below',
+      '🌊|Sea below|the sea below', '🛩️|Small plane', '🚌|Airport bus', '🚖|Taxi queue', '📕|Passport', '🪴|Big plant',
+      '🦋|Butterfly', '💧|Water fountain', '🚻|Toilet sign', '🎒|Backpack', '🧳|Big suitcase', '🌈|Rainbow', '🍜|Noodles|noodles',
+      '👋|Waving goodbye|someone waving goodbye', '🖥️|Check in desk', '🏷️|Bag tag', '🔍|Bag scanner', '🧑‍🔧|Ground crew|the ground crew',
+      '🚒|Fire truck', '🧃|Juice box', '🍿|Snacks|some snacks', '🌙|The moon|the moon',
+    ],
+  },
+  city: {
+    name: 'City walk', icon: '🏙️',
+    hint: 'MRT trains, hawker centres, delivery riders and cats in the void deck.',
+    items: [
+      '🚇|MRT train|an MRT train', '🍜|Hawker centre', '🛵|Delivery rider', '☂️|Umbrella', '🐈|Cat', '🏗️|Crane|a construction crane', '🚌|Double decker',
+      '🚕|Taxi', '🚲|Bicycle', '🛴|Scooter', '🚦|Traffic light', '🦓|Zebra crossing', '🕊️|Pigeon', '🐦|Mynah bird', '🌳|Big tree',
+      '🏢|Tall building', '🏧|Cash machine', '📮|Post box', '🚮|Rubbish bin', '🧋|Bubble tea', '🍦|Ice cream', '🥤|Drink in a bag',
+      '🍞|Bakery', '🐕|Dog on a lead', '👶|Baby in a pram', '🏃|Jogger', '🚧|Roadworks|roadworks', '🚒|Fire engine', '🚓|Police car',
+      '🚑|Ambulance', '⛲|Fountain', '🎨|Wall mural', '🕰️|Big clock', '🌸|Flowers|flowers', '🦎|Lizard', '🏬|Shopping mall',
+      '🕌|Mosque', '🛕|Temple', '⛪|Church', '👕|Laundry pole', '🌉|Bridge', '🛗|Lift', '🚏|Bus stop', '🅿️|Car park', '🎈|Balloon',
+      '🐿️|Squirrel', '🏸|Badminton|people playing badminton', '🎠|Playground', '🚴|Shared bike', '🧹|Street sweeper',
+      '📸|Selfie|someone taking a selfie', '🐟|Fish pond',
+    ],
+  },
+  nature: {
+    name: 'Nature and park', icon: '🌳',
+    hint: 'Butterflies, monitor lizards, mushrooms and puddles. Look up, look down.',
+    items: [
+      '🦋|Butterfly', '🐿️|Squirrel', '🐒|Monkey', '🦎|Monitor lizard', '🐌|Snail', '🐜|Ants|ants', '🐝|Bee', '🐞|Ladybird',
+      '🕸️|Spider web', '🐦|Bird', '🦆|Duck', '🐢|Tortoise', '🐟|Fish', '🐸|Frog', '🍄|Mushroom', '🌺|Hibiscus', '🌻|Sunflower',
+      '🌳|Huge tree', '🌴|Palm tree', '🍂|Dry leaves|dry leaves', '🌿|Fern', '🪨|Big rock', '🏞️|Stream', '🌈|Rainbow',
+      '☁️|Funny cloud', '☀️|Sunshine|sunshine', '🌧️|Rain|rain', '🪵|Fallen log', '🐛|Caterpillar', '🦗|Grasshopper', '🐓|Rooster',
+      '🚲|Cyclist', '🧺|Picnic', '🪁|Kite', '🛶|Kayak', '🎣|Fishing rod', '🌉|Footbridge', '🪑|Bench', '🗺️|Map board',
+      '🦚|Peacock', '🦢|Swan', '🦉|Owl', '🍃|Green leaf', '💧|Puddle', '🌙|Moon in the day|the moon in the day', '✈️|Plane in the sky',
+      '🐕|Dog walker', '🌼|Yellow flower', '🌰|Seed pod', '🦀|Crab', '🐚|Shell', '🪺|Bird nest',
+    ],
+  },
+  easy: {
+    name: 'Anywhere (young players)', icon: '👀',
+    hint: 'Easy things for young spotters: colours, shapes, animals and wheels.',
+    items: [
+      '🚗|Car', '🚌|Bus', '🐕|Dog', '🐈|Cat', '🌳|Tree', '🌸|Flower', '☁️|Cloud', '☀️|Sun|the sun', '🐦|Bird', '🚲|Bike',
+      '🛑|Stop sign', '🚦|Traffic light', '🏠|House', '🎈|Balloon', '👓|Glasses|glasses', '🧢|Cap', '👟|Shoes|shoes',
+      '☂️|Umbrella', '🍎|Fruit|fruit', '🍦|Ice cream', '👶|Baby', '🔴|Something red|something red', '🔵|Something blue|something blue',
+      '🟡|Something yellow|something yellow', '🟢|Something green|something green', '⭐|Star shape', '❤️|Heart shape',
+      '8️⃣|Number 8', '🅰️|Letter A', '🐟|Fish', '🛒|Trolley', '🚚|Truck', '✈️|Plane', '🚂|Train', '🛵|Scooter', '🏍️|Motorbike',
+      '🐜|Ant', '🦋|Butterfly', '💧|Water|water', '🪑|Chair', '🚪|Door', '🕐|Clock', '📱|Phone', '🎒|School bag', '🧸|Teddy',
+      '🌙|Moon|the moon', '🌈|Rainbow', '🐄|Cow', '🚒|Fire engine', '🍌|Banana', '🐒|Monkey', '🎵|Music|some music',
+    ],
+  },
+};
