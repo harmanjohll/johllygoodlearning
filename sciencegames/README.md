@@ -56,9 +56,21 @@ sciencegames/
 - **Transport.** PeerJS (WebRTC). The free public PeerJS server introduces the
   browsers; after that, data goes device to device, with PeerJS's public TURN
   relays as a fallback for strict networks. Nothing is stored online.
-- **Drops.** If a player disconnects, the computer plays their seat. Rejoining
-  from the same browser tab with the same code takes the seat back. If the host
-  leaves, the room ends.
+- **Staying connected.** Built for phones on the move:
+  - A joiner who loses the link (screen lock, app switch, wifi to mobile data)
+    reconnects automatically, with backoff, for up to 5 minutes. No retyping.
+  - A dropped seat is held for 25 seconds before the computer covers it, so a
+    short blip never hands someone's cards to the computer. After that the
+    computer plays until they return, and returning gives the seat back.
+  - If the browser reloads a tab, it picks up where it was: joiners rejoin by
+    themselves, and the host's room (same code) and game state are restored from
+    sessionStorage. Players reconnect to the restored room on their own. Solo
+    games survive a reload too.
+  - While in a room the screen is kept awake (Screen Wake Lock) where the browser
+    allows it.
+  - A tab that was asleep does not count its own sleep against other players.
+  - The one thing that still ends a room is the host closing it, or the host's
+    tab being gone for good.
 - **Safety.** Log lines from the host are rendered through a whitelist of simple
   tags (`b`, `strong`, `em`, `sup`, `span` and a few more), so a modified host
   cannot inject script into other players' pages. Names are escaped.
@@ -66,8 +78,9 @@ sciencegames/
 ### Adding a game
 
 Call `SGRoom.init({...})` with `gameId`, `title`, `options`, `seatCount`,
-`seatLabel`, optional `fillOrder`, and the five hooks: `onStart`, `onAction`,
-`onSeatStatus`, `viewFor`, `onView` (plus `onStop`, `onNote`). Keep game state on
+`seatLabel`, optional `fillOrder`, and the hooks: `onStart`, `onAction`,
+`onSeatStatus`, `viewFor`, `onView`, plus `snapshot` and `onRestore` for
+surviving a reload (and optionally `onStop`, `onNote`). Keep game state on
 the host, call `SGRoom.publish()` after each change, `SGRoom.act(move)` from the
 UI, `SGRoom.notify(seat, text)` for private messages and `SGRoom.markOver()` at
 the end. `precipitate-pursuit/index.html` is the clearest worked example.
@@ -90,6 +103,12 @@ The rules are unchanged. These are the deliberate differences:
   played into a finished trick while it was being scored.
 - Reactivity Bridge shows who sits where (name or Computer) in each trick slot
   and outlines whose turn it is.
+- Phones (640px and below) get their own layout so a whole game fits one screen:
+  opponents as compact tiles or strips, your hand large, and the action buttons
+  in reach at the bottom. Happy Family does this in `shared/happy-family.css`;
+  Precipitate Pursuit (`renderCompact`) and Reactivity Bridge
+  (`renderCompactSeats`) draw a stacked view from the same game state. Desktop
+  and tablet layouts are unchanged.
 
 ## Tests
 
@@ -101,6 +120,7 @@ python3 -m http.server 8765
 npm i peer@1.0.2 && node sciencegames/test/peer-server.cjs .   # local PeerJS server on 127.0.0.1:9000
 node sciencegames/test/solo.cjs    # all four games played to the end against the computer
 node sciencegames/test/mp.cjs      # host + joiners: hidden hands, turns, sabotage, bidding, drop and rejoin, play again
+node sciencegames/test/resilience.cjs  # network blip, joiner reload, host reload, long absence, solo reload
 node sciencegames/test/phone.cjs   # 390px and 1280px screenshots, horizontal overflow check
 ```
 

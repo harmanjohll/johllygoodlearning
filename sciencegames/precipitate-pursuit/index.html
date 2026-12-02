@@ -36,6 +36,48 @@
     }
     /* Science Games additions */
     body.sg-has-bar #game-container { padding-top: 40px; }
+
+    /* ---------- Phone layout (stacked), drawn by renderCompact() ---------- */
+    #compact { display: none; }
+    @media (max-width: 640px) {
+      body.compact { display: block; padding: 0; overflow: auto; min-height: 100vh; }
+      body.compact #game-container { display: none !important; }
+      body.compact #compact:not(.hidden) { display: flex; }
+    }
+    #compact { flex-direction: column; gap: 10px; padding: 52px 10px 0; max-width: 640px; margin: 0 auto; min-height: 100vh; color: #fff; }
+    .c-opps { display: flex; gap: 6px; }
+    .c-opp { flex: 1 1 0; min-width: 0; background: #374151; border-radius: 12px; padding: 6px 6px 8px; border: 2px solid transparent; }
+    .c-opp.turn { border-color: #4ade80; }
+    .c-opp.pending { border-color: #60a5fa; }
+    .c-opp-name { font-weight: 700; font-size: .85rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .c-opp-name small { font-weight: 500; color: #d1d5db; }
+    .c-mini { display: flex; flex-wrap: wrap; gap: 3px; margin-top: 5px; }
+    .c-mini img { width: 22px; height: 31px; border-radius: 3px; object-fit: cover; }
+    .c-table { background: #166534; border: 6px solid #a16207; border-radius: 16px; padding: 10px; display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: center; }
+    .c-table h3 { font-weight: 700; font-size: .9rem; margin-bottom: 4px; }
+    .c-pending { display: flex; gap: 6px; flex-wrap: wrap; min-height: 64px; align-items: center; }
+    .c-pending img { width: 44px; height: 62px; border-radius: 6px; object-fit: cover; }
+    .c-pending .clear { color: rgba(255,255,255,.7); font-size: .9rem; }
+    .c-countdown { font-family: ui-monospace, monospace; font-size: .85rem; font-weight: 700; margin-top: 6px; }
+    .c-countdown .n { color: #f87171; font-size: 1.1rem; }
+    .c-deck { text-align: center; font-weight: 700; font-size: .85rem; }
+    .c-deck img { width: 40px; height: 56px; border-radius: 5px; margin: 0 auto 4px; }
+    .c-log { background: #111827; border-radius: 12px; padding: 8px 10px; height: 104px; overflow-y: auto; font-size: .78rem; line-height: 1.35; color: #e5e7eb; }
+    .c-log p { margin: 0 0 3px; }
+    .c-me { background: #1f2937; border-radius: 14px; padding: 8px 6px 10px; border: 2px solid #374151; }
+    .c-me.turn { border-color: #4ade80; }
+    .c-me-name { font-weight: 700; font-size: .95rem; text-align: center; margin-bottom: 6px; }
+    .c-hand { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+    .c-card { width: min(62px, calc((100vw - 90px) / 6)); aspect-ratio: 80/112; border-radius: 8px; overflow: hidden; box-shadow: 0 3px 8px rgba(0,0,0,.4); transition: transform .15s; border: 2px solid transparent; }
+    .c-card img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .c-card.selected { transform: translateY(-8px); border-color: #4ade80; box-shadow: 0 0 14px 3px rgba(74,222,128,.6); }
+    .c-card:focus-visible { outline: 3px solid #facc15; outline-offset: 2px; }
+    .c-hint { text-align: center; font-size: .8rem; color: #9ca3af; margin-top: 6px; min-height: 1em; }
+    .c-controls { position: sticky; bottom: 0; display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; padding: 10px 0 max(10px, env(safe-area-inset-bottom)); background: linear-gradient(to top, #1f2937 75%, rgba(31,41,55,0)); }
+    .c-controls button { min-height: 48px; border-radius: 10px; font-weight: 700; font-size: .9rem; color: #fff; }
+    .c-controls button:disabled { background: #6b7280 !important; color: #d1d5db; cursor: not-allowed; }
+    .c-controls .form { background: #16a34a; } .c-controls .draw { background: #eab308; } .c-controls .sab { background: #dc2626; }
+    .c-controls .sab.live:not(:disabled) { box-shadow: 0 0 0 3px #fca5a5; }
   </style>
 </head>
 <body class="text-gray-200 flex flex-col items-center justify-center min-h-screen p-2 md:p-4 overflow-hidden">
@@ -87,6 +129,30 @@
             <div id="slot-2-bench" class="absolute top-1/2 left-0 -translate-y-1/2"></div>
             <div id="slot-3-bench" class="absolute top-1/2 right-0 -translate-y-1/2"></div>
         </div>
+    </div>
+  </div>
+
+  <!-- Phone layout (stacked), drawn by renderCompact() -->
+  <div id="compact" class="hidden">
+    <div class="c-opps" id="c-opps"></div>
+    <div class="c-table">
+      <div>
+        <h3>Pending Set</h3>
+        <div class="c-pending" id="c-pending"></div>
+        <div class="c-countdown" id="c-countdown" aria-live="polite"></div>
+      </div>
+      <div class="c-deck"><img id="c-deck-img" src="images/back-of-card.png" alt="Deck"><div id="c-deck-count">Deck: 0</div></div>
+    </div>
+    <div class="c-log game-log" id="c-log"></div>
+    <div class="c-me" id="c-me">
+      <div class="c-me-name" id="c-me-name"></div>
+      <div class="c-hand" id="c-hand"></div>
+      <div class="c-hint" id="c-hint"></div>
+    </div>
+    <div class="c-controls" id="c-controls">
+      <button type="button" class="form" id="c-form">Form Set</button>
+      <button type="button" class="draw" id="c-draw">Draw &amp; Skip</button>
+      <button type="button" class="sab" id="c-sab">Sabotage</button>
     </div>
   </div>
 
@@ -428,11 +494,17 @@ document.addEventListener('DOMContentLoaded', () => {
         return SLOT_OF_STEP[steps];
     }
 
+    const phone = window.matchMedia('(max-width: 640px)');
+    phone.addEventListener('change', () => { if (V) render(V); });
+
     function render(view) {
         V = view;
-        gameContainer.classList.remove('hidden');
         const mine = new Set(V.players[V.me].hand.map(c => c.uid));
         selected.forEach(u => { if (!mine.has(u)) selected.delete(u); });
+        if (V.modal && V.modal.id !== lastModalId) { lastModalId = V.modal.id; showMessage(V.modal.text); }
+        document.body.classList.toggle('compact', phone.matches);
+        if (phone.matches) { get('compact').classList.remove('hidden'); renderCompact(); return; }
+        gameContainer.classList.remove('hidden');
         updateBoardSize();
         V.players.forEach(p => updatePlayerDisplay(p));
         updateCommonTable();
@@ -442,7 +514,65 @@ document.addEventListener('DOMContentLoaded', () => {
         logDiv.textContent = '';
         V.log.forEach(line => logDiv.append(SGRoom.safeHTML(document.createElement('p'), line)));
         logDiv.scrollTop = logDiv.scrollHeight;
-        if (V.modal && V.modal.id !== lastModalId) { lastModalId = V.modal.id; showMessage(V.modal.text); }
+    }
+
+    // Phone: opponents in turn order across the top, then the table, the log, your hand and the buttons.
+    function renderCompact() {
+        const opps = get('c-opps');
+        opps.textContent = '';
+        for (let step = 1; step < 4; step++) {
+            const p = V.players[turnOrder[(turnOrder.indexOf(V.me) + step) % 4]];
+            const box = document.createElement('div');
+            box.className = 'c-opp' + (p.id === V.current && !V.pendingSet ? ' turn' : '') + (V.pendingSet && V.pendingSetPlayer === p.id ? ' pending' : '');
+            const nm = document.createElement('div'); nm.className = 'c-opp-name';
+            nm.textContent = p.name + ' ';
+            const n = document.createElement('small'); n.textContent = '(' + p.hand.length + ')'; nm.append(n);
+            const mini = document.createElement('div'); mini.className = 'c-mini';
+            p.hand.forEach(card => { const img = document.createElement('img'); img.src = spectatorMode ? card.img : cardBackURL; img.alt = spectatorMode ? cardLabel(card) : 'card back'; mini.append(img); });
+            box.append(nm, mini);
+            opps.append(box);
+        }
+        const pend = get('c-pending');
+        pend.textContent = '';
+        if (V.pendingSet) {
+            V.pendingSet.forEach(card => { const img = document.createElement('img'); img.src = card.img; img.alt = cardLabel(card); pend.append(img); });
+            const who = V.players[V.pendingSetPlayer];
+            get('c-countdown').innerHTML = `Set by <span class="text-yellow-300">${esc(who.id === V.me ? 'you' : who.name)}</span>, confirming in <span class="n">${V.countdown}</span>s`;
+        } else {
+            const sp = document.createElement('span'); sp.className = 'clear'; sp.textContent = 'Table is clear'; pend.append(sp);
+            get('c-countdown').textContent = '';
+        }
+        get('c-deck-count').textContent = `Deck: ${V.deckCount}`;
+        get('c-deck-img').style.visibility = V.deckCount > 0 ? 'visible' : 'hidden';
+        const lg = get('c-log');
+        lg.textContent = '';
+        V.log.forEach(line => lg.append(SGRoom.safeHTML(document.createElement('p'), line)));
+        lg.scrollTop = lg.scrollHeight;
+
+        const me = V.players[V.me];
+        const myTurn = V.active && V.current === V.me;
+        get('c-me').classList.toggle('turn', myTurn && !V.pendingSet);
+        get('c-me-name').textContent = `${me.name} (you) · ${me.hand.length} card${me.hand.length === 1 ? '' : 's'}`;
+        const hand = get('c-hand');
+        hand.textContent = '';
+        me.hand.forEach(card => {
+            const el = document.createElement('div');
+            el.className = 'c-card' + (selected.has(card.uid) ? ' selected' : '');
+            const img = document.createElement('img'); img.src = card.img; img.alt = cardLabel(card); el.append(img);
+            if (V.active) {
+                el.tabIndex = 0; el.setAttribute('role', 'button'); el.setAttribute('aria-pressed', selected.has(card.uid) ? 'true' : 'false');
+                const toggle = () => toggleCard(card.uid, el);
+                el.onclick = toggle;
+                el.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); } };
+            }
+            hand.append(el);
+        });
+        get('c-hint').textContent = !V.active ? 'Game over' : V.pendingSet ? (V.pendingSetPlayer === V.me ? 'Hold on, others may sabotage your set' : 'Got the right reagent? Sabotage now') : myTurn ? 'Your turn: tap cards to select a set, or draw' : `Waiting for ${V.players[V.current].name}`;
+        get('c-form').disabled = formSetButton.disabled = !myTurn || V.pendingSet !== null;
+        get('c-draw').disabled = skipTurnButton.disabled = !myTurn || V.pendingSet !== null;
+        get('c-sab').disabled = sabotageButton.disabled = !V.active || V.pendingSet === null || V.pendingSetPlayer === V.me;
+        get('c-sab').classList.toggle('live', !!V.pendingSet);
+        get('c-controls').style.display = V.active ? '' : 'none';
     }
 
     function updatePlayerDisplay(player) {
@@ -541,13 +671,19 @@ document.addEventListener('DOMContentLoaded', () => {
     const showMessage = (msg) => { modalText.textContent = msg; messageModal.classList.remove('hidden'); messageModal.classList.add('flex'); modalCloseButton.focus(); };
 
     // --- EVENT LISTENERS ---
-    formSetButton.addEventListener('click', () => {
+    const doForm = () => {
         if (!selected.size) { showMessage("The selected cards do not form a valid precipitate set."); return; }
         SGRoom.act({ type: 'form', uids: [...selected] });
         selected.clear();
-    });
-    skipTurnButton.addEventListener('click', () => SGRoom.act({ type: 'draw' }));
-    sabotageButton.addEventListener('click', () => SGRoom.act({ type: 'sabotage' }));
+    };
+    const doDraw = () => SGRoom.act({ type: 'draw' });
+    const doSabotage = () => SGRoom.act({ type: 'sabotage' });
+    formSetButton.addEventListener('click', doForm);
+    skipTurnButton.addEventListener('click', doDraw);
+    sabotageButton.addEventListener('click', doSabotage);
+    get('c-form').addEventListener('click', doForm);
+    get('c-draw').addEventListener('click', doDraw);
+    get('c-sab').addEventListener('click', doSabotage);
     modalCloseButton.addEventListener('click', () => { messageModal.classList.add('hidden'); messageModal.classList.remove('flex'); });
 
     SGRoom.init({
@@ -563,6 +699,14 @@ document.addEventListener('DOMContentLoaded', () => {
         onAction,
         onSeatStatus,
         onStop: () => { clearAllTimers(); },
+        snapshot: () => G,
+        onRestore: (snap) => {
+            clearAllTimers();
+            G = snap;
+            if (!G.active) { publish(); return; }
+            if (G.pendingSet) startCountdown(Math.max(2, G.pendingSetCountdown));   // the set's sabotage window carries on
+            else { publish(); if (isBot(G.currentPlayerId)) later(processComputerTurn, 2000); }
+        },
         viewFor,
         onView: render,
         onNote: (html) => { const d = document.createElement('div'); SGRoom.safeHTML(d, html); showMessage(d.textContent); },
