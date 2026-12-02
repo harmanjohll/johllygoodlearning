@@ -24,6 +24,10 @@ Live at `/gamenight/`.
 | Memory Match | `memory-match/` | 1 to 4 | Yes | Emoji pairs in five themes; best scores saved |
 | Word Rescue | `word-rescue/` | 1 to 6 | Yes | Save the balloon basket; 242 words; set a word for a friend |
 | Joke Box | `joke-box/` | Any | Yes, it is the main mode | 146 jokes and riddles offline; riddle race online |
+| Emoji Riddles | `emoji-riddles/` | 1 to 12 | Yes, alone or pass the phone | 144 puzzles in six packs; hints; online race scored 3, 2, 1 |
+| Story Chain | `story-chain/` | 2 to 10 | Yes, pass the phone | One line each, seeing only the line before; twist words; read the story aloud |
+
+The hub opens with **What shall we play?**: pick where you are, how many are playing and whether young children are in, and it suggests four games (the list lives in the hub page as `GN_PICKER_GAMES`; add new games there too).
 
 The hub also links to GeoGames Live (`../geogames/live/`), GeoGames and
 Science Games.
@@ -66,6 +70,8 @@ node gamenight/test/would-you-rather.cjs
 node gamenight/test/fact-or-fib.cjs
 node gamenight/test/letter-dash.cjs
 node gamenight/test/pocket-games.cjs
+node gamenight/test/story-chain.cjs
+node gamenight/test/emoji-riddles.cjs
 node gamenight/test/offline.cjs      # save for offline, then play with no network
 ```
 

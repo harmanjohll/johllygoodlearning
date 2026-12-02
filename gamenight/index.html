@@ -51,6 +51,20 @@
   .take p { margin: 0; color: var(--gn-muted); font-size: .92rem; }
   .take .gn-row { margin-top: 2px; }
   .take [data-status] { color: var(--gn-ink); font-weight: 700; }
+  .pick { display: grid; gap: 10px; margin-top: 12px; }
+  .pick h2 { font-family: var(--gn-display); font-size: 1.15rem; margin: 0; }
+  .pick fieldset { border: 0; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .pick legend { font-size: .75rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--gn-faint); margin-bottom: 4px; width: 100%; }
+  .chip { font: 700 .92rem var(--gn-body); min-height: 40px; padding: 6px 12px; border-radius: 999px; border: 2px solid var(--gn-line); background: var(--gn-surface-2); color: var(--gn-ink); cursor: pointer; }
+  .chip[aria-pressed="true"] { border-color: var(--gn-accent); background: color-mix(in srgb, var(--gn-accent) 30%, var(--gn-surface-2)); }
+  .chip:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+  .picks { display: grid; gap: 8px; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); }
+  .picked { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border-radius: 14px; text-decoration: none; color: #fff; background: color-mix(in srgb, var(--t) 35%, var(--gn-surface)); border: 1px solid color-mix(in srgb, var(--t) 60%, transparent); }
+  .picked:hover { filter: brightness(1.1); }
+  .picked:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+  .picked .em { font-size: 1.8rem; line-height: 1; }
+  .picked b { display: block; font-family: var(--gn-display); font-size: 1.05rem; }
+  .picked span.why { font-size: .85rem; color: rgba(255,255,255,.88); }
   footer { text-align: center; margin-top: 30px; color: var(--gn-faint); font-weight: 600; font-size: .9rem; }
   @media (prefers-reduced-motion: reduce) { .tile { transition: none; } }
 </style>
@@ -75,6 +89,27 @@
       <p>Playing across phones needs a connection when people join. A phone's hotspot is enough, and data use is tiny.</p>
     </section>
 
+    <section class="pick gn-panel" aria-labelledby="pick-title">
+      <h2 id="pick-title">🎯 What shall we play?</h2>
+      <fieldset data-group="where"><legend>Where are you?</legend>
+        <button class="chip" type="button" data-v="car" aria-pressed="true">🚗 In the car</button>
+        <button class="chip" type="button" data-v="nosignal" aria-pressed="false">✈️ Plane, no signal</button>
+        <button class="chip" type="button" data-v="queue" aria-pressed="false">⏳ In a queue</button>
+        <button class="chip" type="button" data-v="room" aria-pressed="false">🏨 Hotel or home</button>
+      </fieldset>
+      <fieldset data-group="players"><legend>How many playing?</legend>
+        <button class="chip" type="button" data-v="1" aria-pressed="false">Just me</button>
+        <button class="chip" type="button" data-v="2" aria-pressed="false">2</button>
+        <button class="chip" type="button" data-v="4" aria-pressed="true">3 to 5</button>
+        <button class="chip" type="button" data-v="6" aria-pressed="false">6 or more</button>
+      </fieldset>
+      <fieldset data-group="young"><legend>Anyone aged 6 to 8?</legend>
+        <button class="chip" type="button" data-v="yes" aria-pressed="true">Yes</button>
+        <button class="chip" type="button" data-v="no" aria-pressed="false">No</button>
+      </fieldset>
+      <div class="picks" id="picks" aria-live="polite"></div>
+    </section>
+
     <section class="shelf" aria-labelledby="move">
       <h2 id="move">On the move</h2>
       <p>For the car, the plane and the queue. Every one works on a single phone with no signal; most also play across phones.</p>
@@ -82,6 +117,8 @@
         <a class="tile" style="--t:#a3e635" href="travel-bingo/index.html"><span class="who">1 to 12</span><span class="em" aria-hidden="true">🚗</span><h3>Travel Bingo</h3><p>Your own card of things to spot on the road, at the airport, in the city or the park. First to a line calls Bingo!</p></a>
         <a class="tile" style="--t:#fb7185" href="would-you-rather/index.html"><span class="who">1 to 12</span><span class="em" aria-hidden="true">🤔</span><h3>Would You Rather</h3><p>Two choices, no right answer. Vote on your phones, see how the room splits, and predict the winning side.</p></a>
         <a class="tile" style="--t:#c084fc" href="fact-or-fib/index.html"><span class="who">1 to 10</span><span class="em" aria-hidden="true">🤥</span><h3>Fact or Fib</h3><p>Two truths and a fib about yourself: who can you fool? Or quick play with facts about Singapore and the world.</p></a>
+        <a class="tile" style="--t:#fde047" href="emoji-riddles/index.html"><span class="who">1 to 12</span><span class="em" aria-hidden="true">🧩</span><h3>Emoji Riddles</h3><p>What phrase is hiding in the emoji? Singapore food, places, animals and sayings.</p></a>
+        <a class="tile" style="--t:#a78bfa" href="story-chain/index.html"><span class="who">2 to 10</span><span class="em" aria-hidden="true">📜</span><h3>Story Chain</h3><p>One line each, and you only see the line before yours. Then read the whole silly story aloud!</p></a>
         <a class="tile" style="--t:#e879f9" href="memory-match/index.html"><span class="who">1 to 4</span><span class="em" aria-hidden="true">🧠</span><h3>Memory Match</h3><p>Flip cards to find the pairs. Beat your best alone, take turns on one phone, or share a board across phones.</p></a>
         <a class="tile" style="--t:#f97316" href="word-rescue/index.html"><span class="who">1 to 6</span><span class="em" aria-hidden="true">🎈</span><h3>Word Rescue</h3><p>Guess the letters to save the balloon basket before the balloons pop. Word packs, or set a secret word for a friend.</p></a>
         <a class="tile" style="--t:#22d3ee" href="joke-box/index.html"><span class="who">Any</span><span class="em" aria-hidden="true">😂</span><h3>Joke Box</h3><p>140 jokes, riddles and knock knocks that work offline, plus a riddle race on everyone's phone.</p></a>
@@ -139,5 +176,61 @@
 
     <footer>Non Vi Sed Arte</footer>
   </div>
+<script>
+/* What shall we play? A tiny recommender over the games on this page.
+   where: car (talk and spot, phones mostly down), nosignal (offline only), queue (short, one phone), room (space and wifi).
+   offline: playable on one phone or against the computer with no network. */
+(function () {
+  const G = [
+    { href: 'travel-bingo/index.html', em: '🚗', name: 'Travel Bingo', t: '#a3e635', min: 1, max: 12, young: true, offline: true, where: { car: 3, queue: 1, room: 0, nosignal: 1 }, why: 'Spot things out of the window' },
+    { href: 'would-you-rather/index.html', em: '🤔', name: 'Would You Rather', t: '#fb7185', min: 2, max: 12, young: true, offline: true, where: { car: 3, queue: 2, room: 2, nosignal: 2 }, why: 'One phone read aloud, everyone argues' },
+    { href: 'spot-the-spy/index.html', em: '🕵️', name: 'Spot the Spy', t: '#2dd4bf', min: 3, max: 10, young: true, offline: true, where: { car: 2, queue: 1, room: 3, nosignal: 2 }, why: 'Pass the phone once, then it is all talk' },
+    { href: 'fact-or-fib/index.html', em: '🤥', name: 'Fact or Fib', t: '#c084fc', min: 2, max: 10, young: false, offline: true, where: { car: 2, queue: 2, room: 2, nosignal: 2 }, why: 'Quick play facts to read out' },
+    { href: 'joke-box/index.html', em: '😂', name: 'Joke Box', t: '#22d3ee', min: 1, max: 99, young: true, offline: true, where: { car: 3, queue: 3, room: 1, nosignal: 2 }, why: 'Read one out, groan together' },
+    { href: 'letter-dash/index.html', em: '🔤', name: 'Letter Dash', t: '#facc15', min: 1, max: 10, young: true, offline: true, where: { car: 1, queue: 1, room: 3, nosignal: 3 }, why: 'Word Chain works out loud in the car' },
+    { href: 'word-rescue/index.html', em: '🎈', name: 'Word Rescue', t: '#f97316', min: 1, max: 6, young: true, offline: true, where: { car: 1, queue: 3, room: 1, nosignal: 3 }, why: 'Quick rounds, set a word for a friend' },
+    { href: 'memory-match/index.html', em: '🧠', name: 'Memory Match', t: '#e879f9', min: 1, max: 4, young: true, offline: true, where: { car: 0, queue: 3, room: 1, nosignal: 3 }, why: 'Beat your best while you wait' },
+    { href: 'noughts-crosses/index.html', em: '⭕', name: 'Noughts and Crosses', t: '#818cf8', min: 1, max: 2, young: true, offline: true, where: { car: 0, queue: 3, room: 1, nosignal: 3 }, why: 'Quick, and the computer is tough' },
+    { href: 'four-in-a-row/index.html', em: '🟡', name: 'Four in a Row', t: '#fbbf24', min: 1, max: 2, young: true, offline: true, where: { car: 0, queue: 2, room: 2, nosignal: 3 }, why: 'Two phones or the computer' },
+    { href: 'dots-and-boxes/index.html', em: '✏️', name: 'Dots and Boxes', t: '#34d399', min: 1, max: 2, young: false, offline: true, where: { car: 0, queue: 2, room: 2, nosignal: 3 }, why: 'A thinking game for two' },
+    { href: 'sea-battle/index.html', em: '⚓', name: 'Sea Battle', t: '#38bdf8', min: 1, max: 2, young: false, offline: true, where: { car: 0, queue: 1, room: 2, nosignal: 3 }, why: 'Long flight? Hunt the fleet' },
+    { href: 'emoji-riddles/index.html', em: '🧩', name: 'Emoji Riddles', t: '#fde047', min: 1, max: 12, young: true, offline: true, where: { car: 2, queue: 3, room: 2, nosignal: 3 }, why: 'Guess the phrase hiding in the emoji' },
+    { href: 'story-chain/index.html', em: '📜', name: 'Story Chain', t: '#a78bfa', min: 2, max: 10, young: true, offline: true, where: { car: 2, queue: 1, room: 2, nosignal: 3 }, why: 'Pass the phone, then read the silly story aloud' },
+    { href: 'charades/index.html', em: '🎭', name: 'Charades', t: '#fb923c', min: 3, max: 16, young: true, offline: true, where: { car: 0, queue: 0, room: 3, nosignal: 1 }, why: 'Needs room to act it out' },
+    { href: 'draw-guess/index.html', em: '🎨', name: 'Draw and Guess', t: '#f472b6', min: 2, max: 10, young: true, offline: false, where: { car: 0, queue: 0, room: 3, nosignal: 0 }, why: 'Everyone on their own phone, with wifi' },
+    { href: '../geogames/live/index.html', em: '📡', name: 'GeoGames Live', t: '#4cc9f0', min: 2, max: 12, young: false, offline: false, where: { car: 0, queue: 0, room: 3, nosignal: 0 }, why: 'Quiz night on the hotel TV' },
+    { href: '../geogames/index.html', em: '🌍', name: 'GeoGames', t: '#7c3aed', min: 1, max: 8, young: false, offline: true, where: { car: 1, queue: 2, room: 2, nosignal: 3 }, why: 'Flags and capitals, pass and play' },
+    { href: '../sciencegames/index.html', em: '🧪', name: 'Science Games', t: '#14b8a6', min: 1, max: 4, young: false, offline: true, where: { car: 0, queue: 1, room: 2, nosignal: 3 }, why: 'Chemistry card games against the computer' },
+  ];
+  window.GN_PICKER_GAMES = G;   // the newest games add themselves here
+  const state = { where: 'car', players: '4', young: 'yes' };
+  try { Object.assign(state, JSON.parse(localStorage.getItem('jgl.gn.pick') || '{}')); } catch (e) { /* first visit */ }
+  const box = document.getElementById('picks');
+  function render() {
+    document.querySelectorAll('.pick fieldset').forEach(fs => fs.querySelectorAll('.chip').forEach(c => c.setAttribute('aria-pressed', String(c.dataset.v === state[fs.dataset.group]))));
+    const n = Number(state.players);
+    const list = G.filter(g => n >= g.min && n <= g.max && (state.where !== 'nosignal' || g.offline) && (g.where[state.where] || 0) > 0)
+      .map(g => ({ g, score: (g.where[state.where] || 0) * 2 + (state.young === 'yes' && g.young ? 2 : 0) - (state.young === 'yes' && !g.young ? 3 : 0) + (n === 1 && g.min === 1 ? 1 : 0) }))
+      .sort((a, b) => b.score - a.score).slice(0, 4);
+    box.textContent = '';
+    if (!list.length) { box.textContent = 'Nothing fits exactly. Try another number of players.'; return; }
+    for (const { g } of list) {
+      const a = document.createElement('a');
+      a.className = 'picked'; a.href = g.href; a.style.setProperty('--t', g.t);
+      const em = document.createElement('span'); em.className = 'em'; em.setAttribute('aria-hidden', 'true'); em.textContent = g.em;
+      const txt = document.createElement('span'); const b = document.createElement('b'); b.textContent = g.name;
+      const why = document.createElement('span'); why.className = 'why'; why.textContent = g.why + (state.where === 'nosignal' ? '. Works offline once saved.' : '');
+      txt.append(b, why); a.append(em, txt); box.append(a);
+    }
+  }
+  document.querySelectorAll('.pick fieldset').forEach(fs => fs.addEventListener('click', e => {
+    const c = e.target.closest('.chip'); if (!c) return;
+    state[fs.dataset.group] = c.dataset.v;
+    try { localStorage.setItem('jgl.gn.pick', JSON.stringify(state)); } catch (err) { /* private mode */ }
+    render();
+  }));
+  render();
+})();
+</script>
 </body>
 </html>

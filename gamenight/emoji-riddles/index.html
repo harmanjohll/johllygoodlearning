@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Emoji Riddles | Game Night</title>
+  <meta name="description" content="Guess the phrase hiding in the emoji. Singapore food, places, animals, sayings and more, on one phone or everyone's.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../shared/room/room.css">
+  <link rel="stylesheet" href="../shared/gn.css">
+  <style>
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+    .gn-app { gap: 10px; padding-top: 12px; padding-bottom: max(20px, env(safe-area-inset-bottom)); }
+    .er-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; min-height: 36px; }
+    .er-top .gn-pill { font-size: .85rem; padding: 6px 12px; }
+    .er-turn { font-family: var(--gn-display); font-weight: 600; font-size: 1.15rem; text-align: center; margin: 0; }
+    .er-card { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; min-height: 170px; text-align: center; padding: 14px 10px; }
+    .er-emoji { font-size: clamp(3.2rem, 17vw, 5.5rem); line-height: 1.1; letter-spacing: .06em; overflow-wrap: anywhere; }
+    .er-emoji.is-long { font-size: clamp(2.6rem, 13vw, 4.5rem); }
+    .er-hint { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 14px; margin: 4px 0 0; padding: 0; list-style: none; }
+    .er-hint li { display: flex; gap: 2px; }
+    .er-hint span { display: inline-flex; align-items: center; justify-content: center; width: 1.25em; height: 1.6em; border-bottom: 2px solid var(--gn-faint); font-family: var(--gn-display); font-weight: 700; font-size: 1.15rem; text-transform: uppercase; }
+    .er-hint span.is-shown { border-bottom-color: var(--gn-accent); }
+    .er-answer { font-family: var(--gn-display); font-weight: 700; font-size: clamp(1.5rem, 7vw, 2.2rem); line-height: 1.1; margin: 4px 0 0; text-transform: capitalize; }
+    .er-form { display: flex; gap: 8px; }
+    .er-form .gn-input { flex: 1; min-width: 0; min-height: 52px; font-size: 1.1rem; }
+    .er-form .gn-btn { min-height: 52px; min-width: 96px; }
+    .er-fb { min-height: 1.5em; margin: 0; text-align: center; font-weight: 800; }
+    .er-fb.is-good { color: var(--gn-good); }
+    .er-fb.is-close { color: var(--gn-warn, #fbbf24); }
+    .er-fb.is-no { color: var(--gn-muted); }
+    .er-btns { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .er-btns .gn-btn { min-height: 48px; }
+    .er-solvers { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; text-align: left; width: 100%; max-width: 340px; }
+    .er-solvers li { display: flex; justify-content: space-between; gap: 8px; padding: 6px 10px; border-radius: 10px; background: var(--gn-surface-2); font-weight: 700; }
+    .er-hero { display: flex; flex-direction: column; gap: 10px; text-align: center; align-items: center; }
+    .er-hero .gn-btn { width: 100%; max-width: 420px; }
+    .er-names { display: flex; flex-direction: column; gap: 8px; width: 100%; max-width: 420px; }
+    .er-names .er-name-row { display: flex; gap: 8px; }
+    .er-names .gn-input { flex: 1; min-width: 0; min-height: 48px; }
+    .er-names .gn-btn { min-width: 48px; }
+    .gn-scores .gn-score { padding: 6px 12px; }
+    @media (max-height: 760px) { .er-card { min-height: 140px; } }
+  </style>
+</head>
+<body class="gn" style="--gn-accent:#facc15">
+  <main id="app" class="gn-app" aria-label="Emoji Riddles"></main>
+  <div id="live" class="sr-only" role="status" aria-live="polite"></div>
+
+  <script src="../../shared/room/room.js"></script>
+  <script src="puzzles.js"></script>
+  <script>
+  (function () {
+    'use strict';
+    const DATA = window.EMOJI_RIDDLES;
+    const PACKS = DATA.packs;
+    const REVEAL_MS = 6000;
+    const POINTS = [3, 2, 1];   // online race: first, second, third; anyone later who gets it scores 1
+    const MAX_LOCAL = 4;
+    const NAMES_KEY = 'jgl.gn.emoji-riddles.local';
+    const esc = SGRoom.esc;
+    const $app = document.getElementById('app');
+    const $live = document.getElementById('live');
+
+    /* ================= checking guesses (host only) ================= */
+
+    const STOP = new Set(['a', 'an', 'the']);
+    function norm(s) {
+      return String(s || '').toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g, '')
+        .replace(/['’`]/g, '').replace(/&/g, ' and ').replace(/[^a-z0-9]+/g, ' ').trim()
+        .split(' ').filter(w => w && !STOP.has(w)).join('');
+    }
+    function lev(a, b) {
+      if (a === b) return 0;
+      let prev = Array.from({ length: b.length + 1 }, (_, i) => i);
+      for (let i = 1; i <= a.length; i++) {
+        const cur = [i];
+        for (let j = 1; j <= b.length; j++) cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+        prev = cur;
+      }
+      return prev[b.length];
+    }
+    const tolFor = n => n <= 3 ? 0 : n <= 6 ? 1 : n <= 12 ? 2 : 3;
+    /* 'yes', 'close' or 'no' */
+    function check(guess, answers) {
+      const g = norm(guess);
+      if (!g) return 'no';
+      let close = false;
+      for (const ans of answers) {
+        const a = norm(ans);
+        const d = lev(g, a);
+        if (d <= tolFor(a.length)) return 'yes';
+        if (g.length > a.length && g.includes(a) && g.length - a.length <= 3) return 'yes';
+        if (d <= tolFor(a.length) + Math.max(2, Math.round(a.length * 0.3))) close = true;
+        else if (g.length >= 3 && (a.includes(g) || g.includes(a))) close = true;
+      }
+      return close ? 'close' : 'no';
+    }
+    window.__erCheck = check;   // for tests
+
+    function hintFor(answer, level) {
+      if (!level) return null;
+      return answer.split(' ').map(w => [...w].map((ch, i) => (i < level ? ch : '')));
+    }
+
+    /* ================= host side: the rules ================= */
+
+    let G = null;
+    let tEnd = null, tHalf = null, tReveal = null;
+    const publish = () => SGRoom.publish();
+    const cleanName = s => String(s || '').replace(/\s+/g, ' ').trim().slice(0, 16);
+    function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+    function clearTimers() { clearTimeout(tEnd); clearTimeout(tHalf); clearTimeout(tReveal); tEnd = tHalf = tReveal = null; }
+    const puzzle = () => { const [p, i] = G.deck[G.i]; return DATA.puzzles[p][i]; };
+    const byId = id => G.players.find(p => p.id === id);
+
+    function buildDeck(pack, n) {
+      const packs = pack === 'mixed' ? Object.keys(PACKS).filter(k => k !== 'young') : [pack];
+      const all = [];
+      packs.forEach(p => DATA.puzzles[p].forEach((_, i) => all.push([p, i])));
+      return shuffle(all).slice(0, n);
+    }
+    function newPlayer(id, name) { return { id, name: cleanName(name) || 'Player', score: 0, got: 0, present: true }; }
+
+    function onStart(setup) {
+      clearTimers();
+      const o = setup.options;
+      const local = SGRoom.mode === 'solo';
+      const count = Math.max(5, Math.min(30, Number(o.count) || 10));
+      G = {
+        gid: Math.random().toString(36).slice(2, 8),
+        local, pack: PACKS[o.pack] ? o.pack : 'mixed', count, secs: Math.max(15, Math.min(90, Number(o.secs) || 45)),
+        deck: [], i: 0, phase: local ? 'setup' : 'play',
+        players: [], hints: 0, solved: false, revealed: false, streak: 0, best: 0,
+        solvers: [], fb: {}, endsAt: 0, guesses: {},
+      };
+      G.deck = buildDeck(G.pack, G.count);
+      G.count = G.deck.length;
+      if (local) {
+        let saved = null;
+        try { saved = JSON.parse(localStorage.getItem(NAMES_KEY) || 'null'); } catch (e) { /* private mode */ }
+        G.setupNames = Array.isArray(saved) && saved.length ? saved.slice(0, MAX_LOCAL) : [setup.seats[0] ? setup.seats[0].name : 'Player'];
+      } else {
+        setup.seats.forEach((s, id) => { if (s && s.human !== false) G.players.push(newPlayer(id, s.name)); });
+        beginQuestion();
+      }
+      publish();
+    }
+
+    function beginQuestion() {
+      G.hints = 0; G.solved = false; G.revealed = false; G.solvers = []; G.fb = {}; G.guesses = {};
+      G.phase = 'play';
+      if (!G.local) { G.endsAt = Date.now() + G.secs * 1000; armQuestion(); }
+    }
+    function armQuestion() {
+      clearTimeout(tEnd); clearTimeout(tHalf);
+      const left = G.endsAt - Date.now();
+      tEnd = setTimeout(() => { if (G && G.phase === 'play') toReveal(); }, Math.max(0, left));
+      const half = left - G.secs * 500;
+      if (G.hints < 1) tHalf = setTimeout(() => { if (G && G.phase === 'play' && G.hints < 1) { G.hints = 1; publish(); } }, Math.max(0, half));
+    }
+    function toReveal() {
+      clearTimers();
+      G.phase = 'reveal';
+      armReveal(REVEAL_MS);
+      publish();
+    }
+    function armReveal(ms) { clearTimeout(tReveal); tReveal = setTimeout(() => { if (G && G.phase === 'reveal') next(); }, ms); }
+    function next() {
+      clearTimers();
+      if (G.i + 1 >= G.count) { G.phase = 'over'; publish(); SGRoom.markOver(); return; }
+      G.i++;
+      beginQuestion();
+      publish();
+    }
+    const localTurn = () => G.players[G.i % G.players.length];
+
+    function onAction(seat, a) {
+      if (!G || !a || typeof a !== 'object') return;
+      if (a.q != null && a.q !== G.i) return;   // stale tap from an earlier puzzle
+      if (G.local) {
+        if (seat !== 0) return;
+        if (a.type === 'setup' && G.phase === 'setup') {
+          const names = (Array.isArray(a.names) ? a.names : []).map(cleanName).filter(Boolean).slice(0, MAX_LOCAL);
+          if (!names.length) names.push('Player');
+          try { localStorage.setItem(NAMES_KEY, JSON.stringify(names)); } catch (e) { /* ignore */ }
+          G.players = names.map((n, i) => newPlayer(i, n));
+          delete G.setupNames;
+          beginQuestion();
+          return publish();
+        }
+        if (G.phase !== 'play') return;
+        const done = G.solved || G.revealed;
+        if (a.type === 'guess' && !done) {
+          const r = check(String(a.text || '').slice(0, 80), puzzle().slice(1));
+          if (r === 'yes') {
+            const p = localTurn();
+            const pts = G.hints ? 1 : 2;
+            p.score += pts; p.got++;
+            G.solved = true; G.streak++; G.best = Math.max(G.best, G.streak);
+            G.fb[0] = { kind: 'good', text: (G.players.length > 1 ? p.name + ' got it! ' : 'Yes! ') + '+' + pts + (pts === 1 ? ' point' : ' points') };
+          } else G.fb[0] = r === 'close' ? { kind: 'close', text: 'So close! Check your spelling or try a nearby word.' } : { kind: 'no', text: 'Not quite. Have another go.' };
+          G.fb[0].n = (G.fb[0].n || 0) + Math.random();
+        } else if (a.type === 'hint' && !done && G.hints < 2) { G.hints++; G.fb[0] = { kind: 'no', text: G.hints === 1 ? 'First letters shown. A right answer now scores 1.' : 'Two letters each now.' }; }
+        else if (a.type === 'reveal' && !done) { G.revealed = true; G.streak = 0; G.fb[0] = { kind: 'no', text: 'No points this time. Streak reset.' }; }
+        else if (a.type === 'next') { if (G.i + 1 >= G.count) { G.phase = 'over'; publish(); SGRoom.markOver(); return; } G.i++; beginQuestion(); }
+        else if (a.type === 'finish') { G.phase = 'over'; publish(); SGRoom.markOver(); return; }
+        else return;
+        return publish();
+      }
+      // online race
+      if (a.type === 'skipReveal' && seat === SGRoom.mySeat && G.phase === 'reveal') return next();
+      if (a.type === 'endNow' && seat === SGRoom.mySeat && G.phase === 'play') return toReveal();
+      if (a.type !== 'guess' || G.phase !== 'play') return;
+      const p = byId(seat);
+      if (!p || G.solvers.includes(seat)) return;
+      G.guesses[seat] = (G.guesses[seat] || 0) + 1;
+      if (G.guesses[seat] > 40) { G.fb[seat] = { kind: 'no', text: 'That is a lot of guesses! Wait for the reveal.' }; return publish(); }
+      const r = check(String(a.text || '').slice(0, 80), puzzle().slice(1));
+      if (r === 'yes') {
+        const pts = POINTS[G.solvers.length] || 1;
+        G.solvers.push(seat); p.score += pts; p.got++;
+        G.fb[seat] = { kind: 'good', text: 'Correct! +' + pts + (pts === 1 ? ' point' : ' points') + (G.solvers.length === 1 ? '. You were first!' : '') };
+        const present = G.players.filter(x => x.present);
+        if (present.every(x => G.solvers.includes(x.id))) return toReveal();
+      } else G.fb[seat] = { kind: r === 'close' ? 'close' : 'no', text: r === 'close' ? 'So close! Check your spelling.' : 'Not quite. Keep trying!', n: Math.random() };
+      publish();
+    }
+
+    function onSeatStatus(seat, connected) {
+      const p = G && byId(seat);
+      if (!p) return;
+      p.present = connected;
+      if (!connected && G.phase === 'play' && !G.local) {
+        const present = G.players.filter(x => x.present);
+        if (present.length && present.every(x => G.solvers.includes(x.id))) return toReveal();
+      }
+      publish();
+    }
+    function onPlayerJoined(seat, name) {
+      if (!G || G.local) return;
+      const p = byId(seat);
+      if (p) { p.present = true; p.name = cleanName(name) || p.name; } else G.players.push(newPlayer(seat, name));
+      publish();
+    }
+
+    function viewFor(seat) {
+      if (!G) return null;
+      const v = { gid: G.gid, local: G.local, phase: G.phase, me: seat, pack: G.pack, i: G.i, count: G.count, secs: G.secs,
+        players: G.players.map(p => ({ id: p.id, name: p.name, score: p.score, got: p.got, present: p.present })) };
+      if (G.phase === 'setup') { v.setupNames = G.setupNames; return v; }
+      const pz = puzzle();
+      v.emoji = pz[0];
+      v.words = pz[1].split(' ').map(w => w.length);
+      const open = G.phase === 'reveal' || G.phase === 'over' || (G.local && (G.solved || G.revealed));
+      if (open) v.answer = pz[1];
+      else v.hint = hintFor(pz[1], G.hints);
+      v.fb = G.fb[seat] || null;
+      if (G.local) {
+        Object.assign(v, { solved: G.solved, revealed: G.revealed, hints: G.hints, streak: G.streak, best: G.best });
+        if (G.players.length && G.phase === 'play') v.turn = localTurn().id;
+      } else {
+        v.solvers = G.solvers.map((id, k) => ({ id, pts: POINTS[k] || 1 }));
+        v.solvedMe = G.solvers.includes(seat);
+        v.left = G.phase === 'play' ? Math.max(0, G.endsAt - Date.now()) : 0;
+        v.isHost = seat === SGRoom.mySeat;
+      }
+      return v;
+    }
+
+    function onRestore(snap) {
+      clearTimers();
+      G = snap;
+      if (!G.local && G.phase === 'play') {
+        const left = G.endsAt - (snap.savedAt || Date.now());
+        G.endsAt = Date.now() + Math.max(5000, left);
+        armQuestion();
+      } else if (G.phase === 'reveal') armReveal(3000);
+      delete G.savedAt;
+      publish();
+    }
+
+    /* ================= every screen: drawing ================= */
+
+    let V = null;
+    let draft = '', draftKey = '';
+    let clockEnd = 0, clockTotal = 1;
+    let lastSaid = '';
+    const nameOf = id => { const p = V.players.find(p => p.id === id); return p ? p.name : ''; };
+    const qKey = () => V.gid + ':' + V.i;
+    const fmt = ms => { const s = Math.max(0, Math.ceil(ms / 1000)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+    const say = t => { if (t && t !== lastSaid) { lastSaid = t; $live.textContent = t; } };
+    const packPill = () => `<span class="gn-pill">${PACKS[V.pack] ? PACKS[V.pack].icon + ' ' + esc(PACKS[V.pack].name) : '🎲 Mixed'}</span>`;
+    const ranked = () => V.players.slice().sort((a, b) => b.score - a.score || a.id - b.id);
+    const plural = (n, w) => n + ' ' + w + (n === 1 ? '' : 's');
+
+    function hintHTML() {
+      if (V.answer) return `<p class="er-answer" data-answer>${esc(V.answer)}</p>`;
+      const words = V.hint || V.words.map(n => Array(n).fill(''));
+      const label = V.hint ? 'Hint: ' + V.hint.map(w => w.filter(Boolean).join('').toUpperCase() + ' then ' + (w.length - w.filter(Boolean).length) + ' more').join(', ') : 'Answer has ' + V.words.map(n => n + ' letters').join(', then ');
+      return `<ul class="er-hint" aria-label="${esc(label)}">${words.map(w => `<li>${w.map(c => `<span class="${c ? 'is-shown' : ''}" aria-hidden="true">${esc(c)}</span>`).join('')}</li>`).join('')}</ul>`;
+    }
+    function scoresHTML() {
+      if (V.players.length < 2) return '';
+      return `<ol class="gn-scores" aria-label="Scores">${ranked().map(p => `<li class="gn-score${p.id === V.me && !V.local ? ' is-me' : ''}${V.turn === p.id ? ' is-turn' : ''}"><span class="who">${esc(p.name)}${p.present ? '' : ' (away)'}${V.turn === p.id ? ' · turn' : ''}</span><span class="pts">${p.score}</span></li>`).join('')}</ol>`;
+    }
+    function fbHTML() {
+      const f = V.fb;
+      return `<p class="er-fb ${f ? 'is-' + f.kind : ''}" data-fb>${f ? (f.kind === 'good' ? '✅ ' : f.kind === 'close' ? '🤏 ' : '') + esc(f.text) : '&nbsp;'}</p>`;
+    }
+    function formHTML(disabled) {
+      return `<form class="er-form" data-form autocomplete="off">
+        <label class="sr-only" for="guess">Your guess</label>
+        <input id="guess" class="gn-input" type="text" maxlength="60" placeholder="Type your guess" enterkeyhint="go" autocapitalize="off" spellcheck="false" ${disabled ? 'disabled' : ''}>
+        <button class="gn-btn" type="submit" ${disabled ? 'disabled' : ''}>Check</button>
+      </form>`;
+    }
+
+    function render(view) {
+      V = view;
+      if (!V) { $app.innerHTML = ''; return; }
+      const active = document.activeElement && document.activeElement.id === 'guess';
+      const inp = document.getElementById('guess');
+      if (inp && draftKey === qKey()) draft = inp.value;
+      if (draftKey !== qKey()) { draft = ''; draftKey = qKey(); }
+      window.__erView = V;
+      $app.dataset.phase = V.phase;
+      $app.dataset.mode = V.local ? 'local' : 'online';
+      let html = '';
+      if (V.phase === 'setup') html = setupHTML();
+      else if (V.phase === 'over') html = overHTML();
+      else if (V.local) html = localHTML();
+      else html = onlineHTML();
+      $app.innerHTML = html;
+      const g = document.getElementById('guess');
+      if (g && !g.disabled) { g.value = draft; if (active) g.focus(); }
+      if (!V.local && V.phase === 'play') { clockTotal = V.secs * 1000; clockEnd = performance.now() + V.left; }
+      tick();
+      announce();
+    }
+
+    function setupHTML() {
+      const names = V.setupNames || ['Player'];
+      return `<section class="gn-panel er-hero">
+        <h1 class="gn-title">Who is playing?</h1>
+        <p class="gn-sub">Play alone for a streak, or add up to four players and pass the phone. Each player gets their own puzzle in turn.</p>
+        <div class="er-names">${names.map((n, i) => `<div class="er-name-row"><label class="sr-only" for="nm${i}">Player ${i + 1}</label><input id="nm${i}" class="gn-input" data-name maxlength="16" value="${esc(n)}" placeholder="Player ${i + 1}">${names.length > 1 ? `<button class="gn-btn gn-btn-ghost" type="button" data-act="removeName" data-i="${i}" aria-label="Remove player ${i + 1}">✕</button>` : ''}</div>`).join('')}</div>
+        ${names.length < MAX_LOCAL ? '<button class="gn-btn gn-btn-alt" type="button" data-act="addName">➕ Add a player</button>' : ''}
+        <button class="gn-btn gn-btn-lg" type="button" data-act="setup">Start ${plural(V.count, 'puzzle')}</button>
+      </section>`;
+    }
+
+    function localHTML() {
+      const done = V.solved || V.revealed;
+      const multi = V.players.length > 1;
+      return `<div class="er-top">
+          <span class="gn-pill is-accent">Puzzle ${V.i + 1} of ${V.count}</span>
+          ${packPill()}
+          <span class="gn-pill" data-streak>🔥 Streak ${V.streak}</span>
+        </div>
+        ${multi ? `<p class="er-turn" data-turn>${esc(nameOf(V.turn))}'s turn</p>` : ''}
+        <section class="gn-panel er-card${done ? ' is-accent' : ''}" aria-label="Puzzle">
+          <div class="er-emoji${[...V.emoji].length > 6 ? ' is-long' : ''}" role="img" aria-label="Emoji puzzle">${V.emoji}</div>
+          ${hintHTML()}
+        </section>
+        ${fbHTML()}
+        ${done ? '' : formHTML(false)}
+        <div class="er-btns">
+          <button class="gn-btn gn-btn-alt" type="button" data-act="hint" ${done || V.hints >= 2 ? 'disabled' : ''}>💡 Hint</button>
+          <button class="gn-btn gn-btn-alt" type="button" data-act="reveal" ${done ? 'disabled' : ''}>👀 Reveal</button>
+          <button class="gn-btn${done ? ' gn-btn-good' : ' gn-btn-ghost'}" type="button" data-act="next">${V.i + 1 >= V.count ? 'Finish' : 'Next ➜'}</button>
+        </div>
+        ${scoresHTML()}`;
+    }
+
+    function onlineHTML() {
+      const play = V.phase === 'play';
+      let body;
+      if (play) {
+        body = `${fbHTML()}${V.solvedMe ? '<p class="gn-status">You got it! Waiting for the others.</p>' : formHTML(false)}
+          <p class="gn-status" data-count>${V.solvers.length ? plural(V.solvers.length, 'player') + ' got it so far' : 'First right answer scores 3, then 2, then 1.'}</p>
+          ${V.isHost ? '<button class="gn-btn gn-btn-ghost" type="button" data-act="endNow">Reveal now</button>' : ''}`;
+      } else {
+        body = `<section class="gn-panel"><p class="gn-label">Who got it</p>
+          ${V.solvers.length ? `<ol class="er-solvers">${V.solvers.map((s, k) => `<li><span>${k + 1}. ${esc(nameOf(s.id))}</span><span>+${s.pts}</span></li>`).join('')}</ol>` : '<p class="gn-sub">Nobody this time. Tricky one!</p>'}
+          </section>
+          ${V.isHost ? `<button class="gn-btn" type="button" data-act="skipReveal">${V.i + 1 >= V.count ? 'See results' : 'Next puzzle ➜'}</button>` : '<p class="gn-status">Next puzzle coming up…</p>'}`;
+      }
+      return `<div class="er-top">
+          <span class="gn-pill is-accent">Puzzle ${V.i + 1} of ${V.count}</span>
+          ${packPill()}
+          <span class="gn-clock" data-clock aria-hidden="true">${play ? '' : '0:00'}</span>
+        </div>
+        <div class="gn-timer" data-bar aria-hidden="true"><i></i></div>
+        <section class="gn-panel er-card${play ? '' : ' is-accent'}" aria-label="Puzzle">
+          <div class="er-emoji${[...V.emoji].length > 6 ? ' is-long' : ''}" role="img" aria-label="Emoji puzzle">${V.emoji}</div>
+          ${hintHTML()}
+        </section>
+        ${body}
+        ${scoresHTML()}`;
+    }
+
+    function overHTML() {
+      const r = ranked();
+      const top = r[0];
+      const tie = r.length > 1 && r[1].score === top.score;
+      const head = r.length === 1 ? 'All done!' : tie ? "It's a draw!" : esc(top.name) + ' wins!';
+      const sub = r.length === 1 ? `You scored ${top.score} and solved ${plural(top.got, 'puzzle')}.` : `Top score: ${top.score}.`;
+      return `<section class="gn-panel er-hero is-accent" data-over>
+          <div class="gn-emoji" aria-hidden="true">🏆</div>
+          <h1 class="gn-title">${head}</h1>
+          <p class="gn-sub">${sub}${V.local ? ' Best streak: ' + V.best + '.' : ''}</p>
+          <p class="gn-sub">Last puzzle: <span aria-hidden="true">${V.emoji}</span> was <b>${esc(V.answer || '')}</b></p>
+        </section>
+        ${r.length > 1 ? `<ol class="gn-scores" aria-label="Final scores">${r.map((p, k) => `<li class="gn-score"><span class="who">${k + 1}. ${esc(p.name)}</span><span class="pts">${p.score}</span></li>`).join('')}</ol>` : ''}
+        ${V.local ? '<p class="gn-status">Tap Play again for a fresh set of puzzles.</p>' : ''}`;
+    }
+
+    function announce() {
+      if (V.phase === 'setup') return;
+      if (V.phase === 'over') return say('Game over. ' + (V.players.length > 1 ? ranked()[0].name + ' has the top score.' : 'You scored ' + V.players[0].score + '.'));
+      if (V.fb && (V.fb.kind === 'good' || V.fb.kind === 'close')) return say(V.fb.text);
+      if (V.answer) return say('The answer was ' + V.answer + '.');
+      say('Puzzle ' + (V.i + 1) + ' of ' + V.count + (V.local && V.players.length > 1 ? ', ' + nameOf(V.turn) + "'s turn" : '') + (V.hint ? ', hint shown' : ''));
+    }
+
+    function tick() {
+      if (!V || V.local) return;
+      const ms = V.phase === 'play' ? Math.max(0, clockEnd - performance.now()) : 0;
+      const c = $app.querySelector('[data-clock]');
+      if (c) c.textContent = fmt(ms);
+      const b = $app.querySelector('[data-bar]');
+      if (b) { b.style.setProperty('--p', Math.max(0, Math.min(1, ms / clockTotal)).toFixed(3)); b.classList.toggle('is-low', V.phase === 'play' && ms <= 8000); }
+    }
+    setInterval(tick, 200);
+
+    function readNames() { return [...$app.querySelectorAll('[data-name]')].map(i => i.value); }
+
+    $app.addEventListener('submit', e => {
+      e.preventDefault();
+      const g = document.getElementById('guess');
+      if (!g || !V || !g.value.trim()) return;
+      const text = g.value;
+      g.value = ''; draft = '';
+      SGRoom.act({ type: 'guess', text, q: V.i });
+    });
+    $app.addEventListener('click', e => {
+      const b = e.target.closest('[data-act]');
+      if (!b || b.disabled || !V) return;
+      const act = b.dataset.act;
+      if (act === 'addName') { const n = readNames(); n.push(''); V.setupNames = n; render(V); const ins = $app.querySelectorAll('[data-name]'); ins[ins.length - 1].focus(); return; }
+      if (act === 'removeName') { const n = readNames(); n.splice(Number(b.dataset.i), 1); V.setupNames = n; render(V); return; }
+      if (act === 'setup') { SGRoom.act({ type: 'setup', names: readNames() }); return; }
+      SGRoom.act({ type: act, q: V.i });
+      if (act === 'next' || act === 'hint') { const g = document.getElementById('guess'); if (g && act === 'next') g.focus(); }
+    });
+    $app.addEventListener('keydown', e => {
+      if (e.key === 'Enter' && e.target.matches('[data-name]')) { e.preventDefault(); $app.querySelector('[data-act="setup"]').click(); }
+    });
+
+    const total = Object.values(DATA.puzzles).reduce((s, a) => s + a.length, 0);
+    SGRoom.init({
+      gameId: 'emoji-riddles',
+      title: 'Emoji Riddles',
+      tagline: 'What phrase is hiding in the emoji?',
+      accent: '#facc15',
+      backUrl: '../index.html',
+      backLabel: 'Game Night',
+      options: [
+        { id: 'pack', label: 'Puzzle pack', value: 'mixed', choices: [['mixed', 'Mixed (all but Young)'], ...Object.entries(PACKS).map(([k, p]) => [k, p.name])],
+          hint: o => o.pack === 'young' ? 'Two picture puzzles, great for early readers.' : total + ' puzzles in all. Typos are fine; the game checks for close spellings.' },
+        { id: 'count', label: 'Puzzles', value: '10', choices: [['10', '10'], ['15', '15'], ['20', '20']] },
+        { id: 'secs', label: 'Time per puzzle (online)', value: '45', choices: [['30', '30 seconds'], ['45', '45 seconds'], ['60', '60 seconds']],
+          hint: 'Online race only. First letters appear halfway through.' },
+      ],
+      seatCount: () => 12,
+      seatLabel: i => 'Player ' + (i + 1),
+      bots: false,
+      minPlayers: 2,
+      lateJoin: true,
+      soloLabel: 'Play on one device',
+      soloHint: 'Solo streaks or pass the phone for 2 to 4 players. No internet needed.',
+      roomHint: 'Everyone sees the same puzzle on their own phone. First right answer scores 3, then 2, then 1.',
+      onStart, onAction, onSeatStatus, onPlayerJoined, viewFor,
+      onView: render,
+      onStop: () => { clearTimers(); },
+      snapshot: () => (G ? { ...G, savedAt: Date.now() } : null),
+      onRestore,
+    });
+  })();
+  </script>
+</body>
+</html>
