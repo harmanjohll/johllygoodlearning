@@ -1,0 +1,63 @@
+/* The climb: a floor check in a quiet sheet. */
+dialog.climb{border:1px solid var(--line2);border-radius:6px;background:var(--paper);color:var(--ink);padding:0;width:min(640px,calc(100vw - 24px));max-height:calc(100svh - 24px);overflow:auto}
+dialog.climb::backdrop{background:rgba(20,18,15,.42)}
+.cl-in{position:relative;padding:clamp(20px,4vw,36px);display:grid;gap:22px}
+.cl-x{position:absolute;right:12px;top:12px}
+.cl-head{display:grid;gap:8px;padding-right:64px}
+.cl-head h2{font-family:var(--display);font-weight:600;font-size:clamp(24px,3.2vw,30px);line-height:1.2}
+.cl-head .lede{font-size:16px}
+.cl-items{list-style:none;margin:0;padding:0;display:grid;gap:18px;counter-reset:cl}
+.cl-item{display:grid;gap:8px;padding-top:16px;border-top:1px solid var(--line);counter-increment:cl}
+.cl-q{font:600 19px/1.3 var(--display);color:var(--ink);display:flex;gap:10px;align-items:baseline}
+.cl-q::before{content:counter(cl);font:500 14px var(--mono);color:var(--subj)}
+.cl-row{display:flex;gap:8px;align-items:flex-start}
+.cl-row textarea{min-height:80px}
+.cl-row textarea[readonly]{background:var(--bg);color:var(--ink2)}
+.cl-fb{display:grid;gap:8px}
+.cl-verdict{font-size:15px;color:var(--ink2);border-left:2px solid var(--line2);padding-left:10px}
+.cl-verdict b{font-weight:600;color:var(--ink);margin-right:4px}
+.v-secure .cl-verdict{border-left-color:var(--subj)}
+.v-secure .cl-verdict b{color:var(--subj)}
+.v-not_yet .cl-verdict{border-left-color:var(--shu)}
+.v-not_yet .cl-verdict b{color:var(--shu)}
+.cl-ref summary{cursor:pointer;font-size:14px;color:var(--ink2);text-decoration:underline;text-decoration-color:var(--line2);text-underline-offset:3px;width:max-content;padding:4px 0}
+.cl-ref p,.cl-refp{font-size:15px;color:var(--ink);background:var(--bg);border-radius:var(--radius);padding:10px 12px;margin-top:6px}
+.cl-refp span{display:block;font-size:13px;color:var(--ink3);margin-bottom:2px}
+.cl-self button[aria-pressed=true]{background:var(--subj);color:var(--bg)}
+.cl-foot{display:grid;gap:12px;padding-top:16px;border-top:1px solid var(--line)}
+.cl-foot .row{justify-content:flex-end}
+.cl-notyet{font-size:16px;color:var(--ink)}
+.cl-notyet b{font-weight:600;color:var(--shu)}
+.cl-pass{display:flex;gap:18px;align-items:center}
+.cl-pass h3{font:600 22px/1.25 var(--display)}
+.cl-stamp{width:76px;height:76px;flex:none;color:var(--shu);transform:rotate(-6deg)}
+.cl-stamp svg{width:100%;height:100%}
+.cl-stamp.in{animation:clStamp .5s cubic-bezier(.2,1.4,.4,1) both}
+@keyframes clStamp{0%{opacity:0;transform:rotate(-6deg) scale(1.6)}60%{opacity:1}100%{opacity:1;transform:rotate(-6deg) scale(1)}}
+
+/* floor rows used by the map panel, the hub and locked rooms */
+.fl-list{display:grid;gap:14px}
+.fl{display:grid;gap:6px}
+.fl-h{display:flex;align-items:center;gap:8px;font:600 14px var(--text);color:var(--ink2)}
+.fl-h em{margin-left:auto;font-style:normal;font-weight:500;font-size:13px;color:var(--ink3)}
+.fl-h svg,.lk svg{width:14px;height:14px;flex:none}
+.fl.locked .fl-h{color:var(--ink3)}
+.fl-climb{display:grid;gap:8px;border:1px dashed var(--line2);border-radius:var(--radius);padding:12px}
+.fl-climb p{font-size:14px;color:var(--ink2)}
+.fl-climb .row{justify-content:flex-start}
+.lk{display:inline-flex;align-items:center;gap:6px;color:var(--ink3)}
+.mp-item.locked{color:var(--ink3)}
+.mp-item.locked .mp-dot{background:transparent;box-shadow:inset 0 0 0 1.4px var(--subj)}
+
+/* a room that has not opened yet */
+.room-locked{display:grid;gap:18px;max-width:640px}
+.room-locked .sheet{padding:clamp(18px,3vw,28px);display:grid;gap:12px}
+.room-locked h2{font:600 22px/1.25 var(--display)}
+.mode-link .lk{font-size:13px}
+.climb-note{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.setting-check{display:flex;gap:10px;align-items:flex-start;font-size:15px}
+.setting-check input{width:18px;height:18px;margin-top:2px;accent-color:var(--ink)}
+@media(prefers-reduced-motion:reduce){.cl-stamp.in{animation:none}}
+hr.rule{border:0;border-top:1px solid var(--line);margin:4px 0}
+.mode-link .lkline{color:var(--ink3)}
+.viewas{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:8px}

@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en-SG">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Secondary Test Bench</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;600;700&family=Inter+Tight:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=STIX+Two+Text:ital@0;1&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="bench.css">
+<link rel="stylesheet" href="modes/predict.css">
+<link rel="stylesheet" href="modes/link.css">
+<link rel="stylesheet" href="modes/fade.css">
+<link rel="stylesheet" href="modes/coach.css">
+<link rel="stylesheet" href="modes/map.css">
+<link rel="stylesheet" href="modes/focus.css">
+<link rel="stylesheet" href="climb.css">
+</head>
+<body>
+<header class="top">
+  <div class="top-in">
+    <a class="mark" href="#" aria-label="Secondary Studio test bench, home">
+      <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-linecap="round" aria-hidden="true"><path d="M23.5 7.2A11 11 0 1 0 27 16.5" stroke-width="2.6"/><path d="M27 16.5c0-1.6-.3-3.1-.9-4.4" stroke-width="1.4" opacity=".55"/></svg>
+      <b>Secondary Studio</b><span>Test bench</span>
+    </a>
+    <nav>
+      <a class="btn quiet small" href="#" data-when="mode" hidden>All prototypes</a>
+      <button class="btn small ai-btn" type="button" aria-haspopup="dialog"><span class="dot"></span>Coach</button>
+    </nav>
+  </div>
+</header>
+<main id="view"></main>
+<dialog class="settings" id="settings" aria-label="Coach settings"></dialog>
+<script src="core.js"></script>
+<script src="hub.js"></script>
+<script src="modes/predict.js"></script>
+<script src="modes/link.js"></script>
+<script src="modes/fade.js"></script>
+<script src="modes/coach.js"></script>
+<script src="modes/map-data.js"></script>
+<script src="modes/map-floors.js"></script>
+<script src="climb.js"></script>
+<script src="modes/map.js"></script>
+<script src="modes/focus.js"></script>
+<script>Bench.start();</script>
+</body>
+</html>
