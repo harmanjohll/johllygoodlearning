@@ -49,7 +49,7 @@ Rules:
 ## 5. Architecture
 
 - Static HTML, CSS and JS. No build step and no framework. Served by GitHub Pages from `main`.
-- The prototype is at `bench/`: a single page with hash routing. `core.js` holds the router, storage, AI adapter, Coach voice, mic and verdicts. `hub.js` holds the mode metadata and the hub. `climb.js` is the floor engine and the check dialog. `modes/*` holds the rooms and the map. The map data is `modes/map-data.js` (topics, ideas, bridges, phenomena) plus `modes/map-floors.js` (floors, the ground floor ideas and `needs`).
+- The prototype is at `bench/`: a single page with hash routing. `core.js` holds the router, storage, AI adapter, Coach voice, mic and verdicts. `hub.js` holds the mode metadata and the hub. `climb.js` is the floor engine and the check dialog. `modes/*` holds the rooms and the map: `modes/focus.js` is the map (one thing in the centre, its neighbours labelled round it; studio, subject, syllabus section, topic, the ideas on each floor, then the threads into other subjects and the everyday observations), and `modes/map.js` is the whole radial sheet, kept at `#sheet` for large screens. The map data is `modes/map-data.js` (topics, ideas, bridges, phenomena) plus `modes/map-floors.js` (floors, the ground floor ideas and `needs`).
 - Storage: one localStorage key, `jgl.sec.bench`, namespaced per mode. The climb uses the namespace `climb`.
 - AI, in this order:
   1. Claude through `claude.use('sample')` when the page runs as a claude.ai artifact.
@@ -76,6 +76,7 @@ No dark patterns: no fake urgency, no guilt, no variable rewards. No surveillanc
 - 3 Dec 2026. One ladder per subject, with floors he unlocks (section 3). The same applies to Maths: Sec 1 and 2, then Sec 3 and 4, then Additional Mathematics.
 - 3 Dec 2026. Harman agreed with the first proposal: build the whole building, using the Sec 3/4 topic graph as the design and giving every topic a Lower Sec ground floor, so the studio is useful from Sec 1.
 - 3 Dec 2026. The test bench has four rooms (Predict, Link, Fade, Coach) and the map. Verdicts on the rooms are still to come.
+- 3 Dec 2026. Harman found the radial map hard to read on a phone. The map is now a focus map: one thing in the centre, every neighbour labelled, tap to move it to the centre, about 15 labels at most. Sections follow Table 2.1 of each MOE science syllabus and the Mathematics strands. The radial sheet stays as a secondary view.
 
 ## 10. Open items
 

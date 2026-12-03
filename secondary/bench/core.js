@@ -303,7 +303,7 @@
       inner.innerHTML = `<p class="lede">This prototype failed to start: ${Bench.esc(e.message)}</p>`;
       console.error(e);
     }
-    view.appendChild(verdictStrip(m));
+    if (!m.noVerdict) view.appendChild(verdictStrip(m));
     global.scrollTo(0, 0);
   }
   Bench.go = (id) => { location.hash = id ? id : ''; };

@@ -150,8 +150,8 @@
   /* ---------- the full map ---------- */
   function mount(root) {
     const X = indexData();
-    const M = B.META.map;
-    if (!X) { root.innerHTML = B.modeHead({ kicker: M.topic, title: 'The map', lede: 'The map data did not load.' }); return null; }
+    const M = B.META.sheet || B.META.map;
+    if (!X) { root.innerHTML = B.modeHead({ kicker: M.topic, title: 'The whole sheet', lede: 'The map data did not load.' }); return null; }
     const A = angles(X);
     const store = B.store.mode('map');
     const st = { mode: store.get('mode', 'down'), subject: null, topic: null, idea: null, phen: null, hover: null };
@@ -169,6 +169,7 @@
         </div>
         <aside class="mp-panel">
           ${B.modeHead({ kicker: M.topic, title: 'Everything, and the threads between', lede: `${counts.topics} topics and ${counts.ideas} ideas. Each thread across the middle is a place where one subject explains another.` })}
+          <p class="small"><a href="#map">Back to the focus map</a>, which is easier to read.</p>
           <div class="seg mp-modes" role="group" aria-label="Way in">
             <button type="button" data-m="down">Top down</button>
             <button type="button" data-m="world">From the world</button>
@@ -593,5 +594,5 @@
     return () => { alive = false; ro.disconnect(); offTheme(); offClimb(); };
   }
 
-  B.register({ id: 'map', mount });
+  B.register({ id: 'sheet', mount, noVerdict: true });
 })();

@@ -30,8 +30,12 @@
     },
     map: {
       id: 'map', name: 'The map', subject: 'all', topic: 'All four subjects',
-      line: 'Every topic across Mathematics, Physics, Chemistry and Biology on one sheet, with the threads that run between them.',
-      tests: 'Testing: does seeing the bridges between subjects help ideas transfer?',
+      line: 'Start from a subject, a topic or something you have noticed. Whatever you tap moves to the centre with its neighbours labelled round it, down to single ideas and the threads that lead into other subjects.',
+      tests: 'Testing: does following the threads between subjects help ideas transfer?',
+    },
+    sheet: {
+      id: 'sheet', name: 'The whole sheet', subject: 'all', topic: 'All four subjects',
+      line: 'Every topic and thread on one radial sheet. Best on a large screen.',
     },
   };
 
@@ -93,13 +97,13 @@
           </div>
         </div>
         <aside class="mapcard s-all">
-          <a class="fig" href="#map" aria-label="Open the map">${'<svg id="mapPreview" role="img" aria-label="Preview of the map: four subjects arranged in a ring, with threads crossing the centre between them"></svg>'}</a>
+          <a class="fig" href="#map" aria-label="Open the map">${'<svg id="mapPreview" role="img" aria-label="Preview of the map"></svg>'}</a>
           <div class="cap">
             <div><h2>${B.esc(map.name)}</h2><p class="small">${counts ? `${counts.topics} topics, ${counts.ideas} ideas, ${counts.bridges} bridges between subjects` : B.esc(map.line)}</p></div>
             <span class="small">${status('map')}</span>
           </div>
           <p class="small" style="max-width:52ch">${B.esc(map.line)} ${B.esc(map.tests)}</p>
-          ${climb ? `<p class="small climb-note">${climb.climbed ? `${climb.climbed} of ${climb.upper} upper floors climbed.` : `Ground floors open. ${climb.upper} upper floors to climb.`}${B.climb.parent() ? ' Parent view: every floor is open.' : ''}</p>` : ''}
+          ${climb ? `<p class="small climb-note">${B.climb.parent() ? 'Parent view: every floor is open.' : climb.climbed ? `${climb.climbed} of ${climb.upper} upper floors climbed.` : `Ground floors open. ${climb.upper} upper floors to climb.`}</p>` : ''}
           <div><a class="btn primary" href="#map">Open the map</a></div>
         </aside>
       </div>
@@ -122,7 +126,7 @@
     });
     let stop = null;
     const svg = view.querySelector('#mapPreview');
-    if (B.mapPreview && svg) stop = B.mapPreview(svg);
+    if (svg) stop = B.focusPreview ? B.focusPreview(svg) : B.mapPreview ? B.mapPreview(svg) : null;
     return () => { if (typeof stop === 'function') stop(); };
   };
 })();
