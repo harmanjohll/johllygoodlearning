@@ -1,0 +1,110 @@
+/* =========================================================
+   Secondary Studio test bench: hub
+   Mode metadata (single source for names and copy), icons,
+   and the hub view.
+   ========================================================= */
+(function () {
+  'use strict';
+  const B = window.Bench;
+
+  B.META = {
+    predict: {
+      id: 'predict', name: 'Predict', subject: 'physics', topic: 'Physics, motion graphs',
+      line: 'Sketch the graph you expect, then watch the run and see exactly where your picture of motion parted from the real one.',
+      tests: 'Testing: does committing to a prediction first make the correction stick?',
+    },
+    link: {
+      id: 'link', name: 'Link', subject: 'chemistry', topic: 'Chemistry, reacting amounts',
+      line: 'One reaction shown three ways at once: the particles, the equation and the masses. Change one and the other two follow.',
+      tests: 'Testing: does seeing all three views move together build fluency between them?',
+    },
+    fade: {
+      id: 'fade', name: 'Fade', subject: 'maths', topic: 'Mathematics, completing the square',
+      line: 'A fully worked example first, then the steps hand over to you one at a time, with the geometry drawn beside the algebra.',
+      tests: 'Testing: does handing over the steps gradually beat practising from cold?',
+    },
+    coach: {
+      id: 'coach', name: 'Coach', subject: 'biology', topic: 'Biology, osmosis',
+      line: 'Explain a real observation in your own words, typed or spoken. The Coach questions the weakest link in your chain, one question at a time.',
+      tests: 'Testing: does being questioned, rather than marked, close the causal gaps?',
+    },
+    map: {
+      id: 'map', name: 'The map', subject: 'all', topic: 'All four subjects',
+      line: 'Every topic across Mathematics, Physics, Chemistry and Biology on one sheet, with the threads that run between them.',
+      tests: 'Testing: does seeing the bridges between subjects help ideas transfer?',
+    },
+  };
+
+  /* Line icons, 40 by 40, drawn in the subject colour. */
+  B.ICONS = {
+    predict: '<svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 35V5M5 35h30"/><path d="M8 31c6-1 9-8 13-14s8-8 13-8" stroke-dasharray="2.5 3.5" opacity=".6"/><path d="M8 31l9-12h17"/></svg>',
+    link: '<svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="20" cy="9" r="5"/><circle cx="9" cy="29" r="5"/><circle cx="31" cy="29" r="5"/><path d="M17.5 13.3 11.6 24.7M22.5 13.3l5.9 11.4M14 29h12" opacity=".6"/></svg>',
+    fade: '<svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M6 10h28"/><path d="M6 18h20" opacity=".7"/><path d="M6 26h12" opacity=".45"/><path d="M6 34h5" opacity=".25"/></svg>',
+    coach: '<svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 8h26v18H18l-7 6v-6H7z"/><path d="M17 14.5a3 3 0 1 1 4 2.8c-.7.3-1 .9-1 1.6v.6"/><circle cx="20" cy="22.4" r=".6" fill="currentColor"/></svg>',
+    map: '<svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="20" cy="20" r="15"/><circle cx="20" cy="20" r="8" opacity=".5"/><path d="M9 11c6 4 16 14 22 18M31 11c-5 6-14 13-22 18" opacity=".5"/></svg>',
+  };
+
+  const VWORD = { keep: 'Keep', rework: 'Rework', drop: 'Drop' };
+  function status(id) {
+    const v = B.store.get('verdicts', id, { v: '' });
+    return v.v ? `<span class="stamp ${v.v}">${VWORD[v.v]}</span>` : 'Not tried';
+  }
+
+  B.renderHub = (view) => {
+    const list = ['predict', 'link', 'fade', 'coach'].map((id) => {
+      const m = B.META[id];
+      return `<li class="s-${m.subject}"><a class="mode-link" href="#${id}">
+        <span class="ico" aria-hidden="true">${B.ICONS[id]}</span>
+        <span class="nm"><b>${B.esc(m.name)}</b><span>${B.esc(m.topic)}</span></span>
+        <span class="ln">${B.esc(m.line)}</span>
+        <span class="ts">${B.esc(m.tests)}</span>
+        <span class="st">${status(id)}</span>
+      </a></li>`;
+    }).join('');
+    const map = B.META.map;
+    const counts = B.mapCounts ? B.mapCounts() : null;
+    view.innerHTML = `<div class="wrap hub">
+      <div class="hub-grid">
+        <div class="hub-left">
+          <div class="hub-title">
+            <h1>Test bench</h1>
+            <p class="lede">Four ways of learning and one giant map, each built properly on a real Sec 3/4 topic. Try them in any order, then leave a verdict at the bottom of each one.</p>
+          </div>
+          <ul class="modes">${list}</ul>
+          <div class="notes-box">
+            <div class="row" style="justify-content:space-between">
+              <h3>Your verdicts so far</h3>
+              <button class="btn small" type="button" id="copyNotes">Copy for Claude</button>
+            </div>
+            <pre id="notesText"></pre>
+            <p class="small">Prototype. Topics and content are a first draft for this test run, to be checked line by line against the SEAB syllabuses before anything is built for real.</p>
+          </div>
+        </div>
+        <aside class="mapcard s-all">
+          <a class="fig" href="#map" aria-label="Open the map">${'<svg id="mapPreview" role="img" aria-label="Preview of the map: four subjects arranged in a ring, with threads crossing the centre between them"></svg>'}</a>
+          <div class="cap">
+            <div><h2>${B.esc(map.name)}</h2><p class="small">${counts ? `${counts.topics} topics, ${counts.ideas} ideas, ${counts.bridges} bridges between subjects` : B.esc(map.line)}</p></div>
+            <span class="small">${status('map')}</span>
+          </div>
+          <p class="small" style="max-width:52ch">${B.esc(map.line)} ${B.esc(map.tests)}</p>
+          <div><a class="btn primary" href="#map">Open the map</a></div>
+        </aside>
+      </div>
+    </div>`;
+    const pre = view.querySelector('#notesText');
+    pre.textContent = B.verdictText();
+    view.querySelector('#copyNotes').addEventListener('click', async () => {
+      const text = B.verdictText();
+      try { await navigator.clipboard.writeText(text); B.toast('Copied. Paste it into the chat with Claude.'); }
+      catch (_) {
+        const r = document.createRange(); r.selectNodeContents(pre);
+        const s = getSelection(); s.removeAllRanges(); s.addRange(r);
+        B.toast('Selected. Copy it, then paste it to Claude.');
+      }
+    });
+    let stop = null;
+    const svg = view.querySelector('#mapPreview');
+    if (B.mapPreview && svg) stop = B.mapPreview(svg);
+    return () => { if (typeof stop === 'function') stop(); };
+  };
+})();
