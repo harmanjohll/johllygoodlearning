@@ -24,9 +24,10 @@
     topics.forEach((t) => { byId[t.id] = Object.assign({ kind: 'topic', ideas: [] }, t); });
     ideas.forEach((i) => {
       const t = byId[i.topic];
-      byId[i.id] = Object.assign({ kind: 'idea', subject: t.subject, bridges: [], phen: [] }, i);
+      byId[i.id] = Object.assign({ kind: 'idea', subject: t.subject, bridges: [], phen: [] }, i, { floor: i.floor || 2 });
       t.ideas.push(i.id);
     });
+    topics.forEach((t) => { byId[t.id].ideas.sort((p, q) => byId[p].floor - byId[q].floor); });
     const bridges = D.bridges.filter((b) => byId[b.a] && byId[b.b]).map((b, k) => Object.assign({ k }, b));
     bridges.forEach((b) => { byId[b.a].bridges.push(b.k); byId[b.b].bridges.push(b.k); });
     const phen = (D.phenomena || []).map((p) => Object.assign({ kind: 'phen' }, p, { ideas: p.ideas.filter((x) => byId[x]) }));
@@ -153,6 +154,7 @@
     const store = B.store.mode('map');
     const st = { mode: store.get('mode', 'down'), subject: null, topic: null, idea: null, phen: null, hover: null };
     const counts = B.mapCounts();
+    const C = B.climb || null;
 
     root.innerHTML = `<div class="mp-grid">
         <div class="mp-stage sheet">
@@ -189,6 +191,19 @@
       return Math.ceil(mx) || 150;
     }
 
+    /* ----- floors: each topic arc is cut into its floors, ground floor first ----- */
+    function floorSegs(t) {
+      const T = X.byId[t.id]; const half = A.slot / 2; const out = [];
+      T.ideas.forEach((id) => {
+        const n = X.byId[id].floor; const a = A.idea[id];
+        const last = out[out.length - 1];
+        if (last && last.n === n) last.a1 = a + half;
+        else out.push({ n, a0: a - half, a1: a + half, open: !C || C.isOpen(t.id, n) });
+      });
+      return out;
+    }
+    const floorName = (subject, n) => (C ? C.floorName(subject, n) : '');
+
     /* ----- static layers, rebuilt on resize ----- */
     function build() {
       W = stage.clientWidth; H = stage.clientHeight;
@@ -211,10 +226,11 @@
       s += `</defs><g class="mp-world">`;
       s += `<g class="mp-wash">${SUBJ.map((id) => { const S = A.subject[id]; return S ? `<path class="s-${id}" data-id="${id}" d="${bandPath(R - 40, R + 4, S.a0 - 0.03, S.a1 + 0.03)}"/>` : ''; }).join('')}</g>`;
       s += `<circle class="mp-ring" r="${f(R)}"/><circle class="mp-ring faint" r="${f(R * 0.5)}"/>`;
-      s += `<g class="mp-threads">${X.bridges.map((b) => `<path data-b="${b.k}" d="${chord(R - 4, A.idea[b.a], A.idea[b.b])}" stroke="url(#mpg${b.k})"/>`).join('')}</g>`;
+      const shut = (id) => C && !C.ideaOpen(id);
+      s += `<g class="mp-threads">${X.bridges.map((b) => `<path data-b="${b.k}"${shut(b.a) || shut(b.b) ? ' class="locked"' : ''} d="${chord(R - 4, A.idea[b.a], A.idea[b.b])}" stroke="url(#mpg${b.k})"/>`).join('')}</g>`;
       s += `<g class="mp-seed"></g>`;
-      s += `<g class="mp-arcs">${X.topics.map((t) => { const T = A.topic[t.id]; return `<path class="s-${t.subject}" data-id="${t.id}" d="${arcPath(R + 8, T.a0 + 0.004, T.a1 - 0.004, 1)}"/>`; }).join('')}</g>`;
-      s += `<g class="mp-dots">${X.ideas.map((i) => { const [x, y] = pol(R, A.idea[i.id]); return `<circle class="s-${X.byId[i.id].subject}" data-id="${i.id}" cx="${f(x)}" cy="${f(y)}" r="3.4"/>`; }).join('')}</g>`;
+      s += `<g class="mp-arcs">${X.topics.map((t) => floorSegs(t).map((g) => `<path class="s-${t.subject}${g.open ? '' : ' locked'}" data-id="${t.id}" data-f="${g.n}" d="${arcPath(R + 8, g.a0 + 0.004, g.a1 - 0.004, 1)}"/>`).join('')).join('')}</g>`;
+      s += `<g class="mp-dots">${X.ideas.map((i) => { const [x, y] = pol(R, A.idea[i.id]); return `<circle class="s-${X.byId[i.id].subject}${shut(i.id) ? ' locked' : ''}" data-id="${i.id}" cx="${f(x)}" cy="${f(y)}" r="3.4"/>`; }).join('')}</g>`;
       s += `<g class="mp-hits">${X.ideas.map((i) => { const [x, y] = pol(R, A.idea[i.id]); return `<circle data-id="${i.id}" cx="${f(x)}" cy="${f(y)}" r="9"/>`; }).join('')}</g>`;
       s += `<g class="mp-snames">${SUBJ.map((id) => A.subject[id] ? `<text class="s-${id}" data-id="${id}"><textPath href="#mpsp-${id}" startOffset="50%" text-anchor="middle">${B.esc(X.byId[id].name)}</textPath></text>` : '').join('')}</g>`;
       s += `<g class="mp-labels"></g><g class="mp-trace"></g>`;
@@ -303,7 +319,7 @@
           placed.push(norm(it.la)); ownTopics.add(I.topic);
           const [x0, y0] = pol(inward ? R - 4 : R + 4, it.a), [x1, y1] = pol(inward ? lr + 4 : lr - 4, it.la);
           s += `<path class="mp-lead" d="M${f(x0)} ${f(y0)}L${f(x1)} ${f(y1)}"/>`;
-          s += radialLabel(lr, it.la, I.name, `mp-il s-${I.subject}${it.strong ? ' strong' : ''}${it.id === st.idea ? ' on' : ''}`, ` data-id="${it.id}"`, inward);
+          s += radialLabel(lr, it.la, I.name, `mp-il s-${I.subject}${it.strong ? ' strong' : ''}${it.id === st.idea ? ' on' : ''}${C && !C.ideaOpen(it.id) ? ' locked' : ''}`, ` data-id="${it.id}"`, inward);
         });
       }
       const clear = (16 / view.k) / tr;
@@ -355,7 +371,30 @@
 
     /* ----- the panel ----- */
     const subjName = (id) => X.byId[id].name;
-    const chip = (id) => { const n = X.byId[id]; return `<button type="button" class="mp-item s-${n.kind === 'subject' ? n.id : n.subject}" data-go="${n.id}"><span class="mp-dot"></span>${B.esc(n.name)}</button>`; };
+    const chip = (id, em) => { const n = X.byId[id]; const shut = n.kind === 'idea' && C && !C.ideaOpen(id); return `<button type="button" class="mp-item s-${n.kind === 'subject' ? n.id : n.subject}${shut ? ' locked' : ''}" data-go="${n.id}"><span class="mp-dot"></span>${B.esc(n.name)}${em ? `<em>${em}</em>` : shut ? `<em class="lk">${C.LOCK}</em>` : ''}</button>`; };
+    /** The floors of a topic, each with its ideas, and the climb to the next one. */
+    function floorsHTML(T) {
+      if (!C) return `<div class="mp-list">${T.ideas.map((id) => chip(id)).join('')}</div>`;
+      const groups = [];
+      T.ideas.forEach((id) => { const n = X.byId[id].floor; let g = groups.find((x) => x.n === n); if (!g) groups.push(g = { n, ids: [] }); g.ids.push(id); });
+      const next = C.nextFloor(T.id);
+      return `<div class="fl-list">${groups.map((g) => {
+        const open = C.isOpen(T.id, g.n);
+        let h = `<div class="fl${open ? '' : ' locked'}"><div class="fl-h">${open ? '' : C.LOCK}${B.esc(floorName(T.subject, g.n))}<em>${open ? 'Open' : 'Locked'}</em></div>`;
+        if (!open && g.n === next) h += climbBox(T, g.n);
+        else if (!open) h += `<p class="small mp-none">Opens after the floor below.</p>`;
+        h += `<div class="mp-list">${g.ids.map((id) => chip(id)).join('')}</div></div>`;
+        return h;
+      }).join('')}</div>`;
+    }
+    function climbBox(T, n) {
+      const src = C.source(T.id, n);
+      if (!src.ideas.length) return '';
+      const k = Math.min(3, src.ideas.length);
+      const from = src.own ? `${floorName(T.subject, src.fromFloor)} in ${T.name}` : `${floorName(X.byId[src.ideas[0].topic].subject, src.fromFloor)} in ${src.from.join(' and ')}`;
+      const word = ['', 'one idea', 'two ideas', 'three ideas'][k];
+      return `<div class="fl-climb"><p>Say what ${word} from ${B.esc(from)} mean${k === 1 ? 's' : ''}, in your own words. Secure ${k === 1 ? 'it' : 'them'} and this floor opens for good.</p><div class="row"><button class="btn subj small" type="button" data-climb="${T.id}:${n}">Climb to ${B.esc(floorName(T.subject, n))}</button></div></div>`;
+    }
     function crumbs() {
       const out = [];
       if (st.mode === 'world') { out.push(`<button type="button" data-go="">Observations</button>`); if (st.phen) out.push(`<span>${B.esc(X.byId[st.phen].name)}</span>`); }
@@ -379,10 +418,16 @@
         h += `<h2>${B.esc(P.name)}</h2><p>${B.esc(P.explain)}</p>
           <h3 class="mp-h">The ideas behind it</h3><div class="mp-list">${P.ideas.map((id) => chip(id)).join('')}</div>
           <div class="mp-coach"></div><div class="row"><button class="btn small" type="button" data-ask>Ask me a question</button></div>`;
+      } else if (st.idea && C && !C.ideaOpen(st.idea)) {
+        const I = X.byId[st.idea]; const T = X.byId[I.topic];
+        const next = C.nextFloor(T.id);
+        h += `<h2>${B.esc(I.name)}</h2><p class="lk">${C.LOCK}${B.esc(floorName(I.subject, I.floor))}, ${B.esc(T.name)}</p><p>This idea is on a floor you have not opened yet. ${I.floor === next ? 'Climb from the floor below to open it.' : 'Open the floors below it first.'}</p>`;
+        if (I.floor === next) h += climbBox(T, I.floor);
+        if (I.bridges.length) h += `<h3 class="mp-h">Threads to other subjects</h3><div class="mp-list">${I.bridges.map((k) => { const b = X.bridges[k]; const o = b.a === I.id ? b.b : b.a; return chip(o, B.esc(subjName(X.byId[o].subject))); }).join('')}</div>`;
       } else if (st.idea) {
         const I = X.byId[st.idea];
         const mode = X.modes[I.id];
-        h += `<h2>${B.esc(I.name)}</h2><p>${B.esc(I.note || '')}</p>`;
+        h += `<h2>${B.esc(I.name)}</h2>${C ? `<p class="small">${B.esc(floorName(I.subject, I.floor))}, ${B.esc(X.byId[I.topic].name)}</p>` : ''}<p>${B.esc(I.note || '')}</p>`;
         if (I.bridges.length) {
           h += `<h3 class="mp-h">Threads to other subjects</h3><ul class="mp-bridges">${I.bridges.map((k) => { const b = X.bridges[k]; const o = b.a === I.id ? b.b : b.a; const O = X.byId[o]; return `<li class="s-${O.subject}"><button type="button" class="mp-item" data-go="${o}"><span class="mp-dot"></span>${B.esc(O.name)}<em>${B.esc(subjName(O.subject))}</em></button><p>${B.esc(b.why)}</p></li>`; }).join('')}</ul>`;
         } else h += `<p class="small mp-none">No thread to another subject yet. That may be a gap worth finding.</p>`;
@@ -392,11 +437,11 @@
       } else if (st.topic) {
         const T = X.byId[st.topic];
         const nb = new Set(); T.ideas.forEach((id) => X.byId[id].bridges.forEach((k) => nb.add(k)));
-        h += `<h2>${B.esc(T.name)}</h2>${T.note ? `<p>${B.esc(T.note)}</p>` : ''}<p class="small">${T.ideas.length} ideas, ${nb.size} ${nb.size === 1 ? 'thread' : 'threads'} to other subjects.</p><div class="mp-list">${T.ideas.map((id) => chip(id)).join('')}</div>`;
+        h += `<h2>${B.esc(T.name)}</h2>${T.note ? `<p>${B.esc(T.note)}</p>` : ''}<p class="small">${T.ideas.length} ideas, ${nb.size} ${nb.size === 1 ? 'thread' : 'threads'} to other subjects.</p>${floorsHTML(T)}`;
       } else if (st.subject) {
         const ts = X.topics.filter((t) => t.subject === st.subject);
         const S = X.byId[st.subject];
-        h += `<h2>${B.esc(S.name)}</h2>${S.note ? `<p>${B.esc(S.note)}</p>` : ''}<div class="mp-list">${ts.map((t) => chip(t.id)).join('')}</div>`;
+        h += `<h2>${B.esc(S.name)}</h2>${S.note ? `<p>${B.esc(S.note)}</p>` : ''}<div class="mp-list">${ts.map((t) => { if (!C) return chip(t.id); const p = C.progress(t.id); return chip(t.id, `${p.open} of ${p.total} ${p.total === 1 ? 'floor' : 'floors'}`); }).join('')}</div>`;
       } else {
         h += `<h2>Four subjects, one sheet</h2><p class="small">Tap a subject, then a topic, then an idea. Each thread through the middle is a place where one subject explains another.</p>
           <div class="mp-list">${SUBJ.map((id) => { const n = X.topics.filter((t) => t.subject === id).length; return `<button type="button" class="mp-item s-${id}" data-go="${id}"><span class="mp-dot"></span>${B.esc(subjName(id))}<em>${n} topics</em></button>`; }).join('')}</div>`;
@@ -441,6 +486,8 @@
 
     /* ----- events ----- */
     const onPanel = (ev) => {
+      const cb = ev.target.closest('[data-climb]');
+      if (cb && C) { const [tid, n] = cb.dataset.climb.split(':'); C.open(tid, +n); return; }
       const w = ev.target.closest('[data-world]');
       if (w) { st.mode = 'world'; go(w.dataset.world); return; }
       const g = ev.target.closest('[data-go]');
@@ -465,7 +512,7 @@
     function showTip(id, ev) {
       if (!id) { tip.hidden = true; return; }
       const I = X.byId[id];
-      tip.innerHTML = `<b class="s-${I.subject}">${B.esc(I.name)}</b><span>${B.esc(X.byId[I.topic].name)}, ${B.esc(subjName(I.subject))}${I.bridges.length ? `, ${I.bridges.length} ${I.bridges.length === 1 ? 'thread' : 'threads'}` : ''}</span>`;
+      tip.innerHTML = `<b class="s-${I.subject}">${B.esc(I.name)}</b><span>${B.esc(X.byId[I.topic].name)}, ${B.esc(subjName(I.subject))}${I.bridges.length ? `, ${I.bridges.length} ${I.bridges.length === 1 ? 'thread' : 'threads'}` : ''}</span>${C ? `<span>${B.esc(floorName(I.subject, I.floor))}${C.ideaOpen(I.id) ? '' : ', locked'}</span>` : ''}`;
       tip.hidden = false; moveTip(ev);
     }
     function moveTip(ev) {
@@ -537,10 +584,11 @@
     const ro = new ResizeObserver(() => { if (Math.abs(stage.clientWidth - W) > 2 || Math.abs(stage.clientHeight - H) > 2) build(); });
     ro.observe(stage);
     const offTheme = B.onTheme(() => build());
+    const offClimb = C ? C.onChange(() => { build(); panel(); }) : () => {};
     build(); panel();
     let alive = true;
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (!alive) return; labelW = 0; build(); });
-    return () => { alive = false; ro.disconnect(); offTheme(); };
+    return () => { alive = false; ro.disconnect(); offTheme(); offClimb(); };
   }
 
   B.register({ id: 'map', mount });

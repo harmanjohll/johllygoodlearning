@@ -94,3 +94,18 @@
   .mp-stage{order:-1}
   .mp-stage{height:auto;aspect-ratio:1/1;min-height:0;max-height:78svh}
 }
+
+/* floors and locks */
+.mp-svg .mp-dots circle.locked{fill:var(--paper);stroke:var(--subj);stroke-width:1.2;vector-effect:non-scaling-stroke;opacity:.6}
+.mp-svg.focused .mp-dots circle.locked{opacity:.2}
+.mp-svg .mp-dots circle.locked.lit{opacity:.9}
+.mp-arcs path.locked{stroke-dasharray:1 5;stroke-width:1.6}
+.mp-svg .mp-arcs path.locked.lit{stroke-width:2.2}
+.mp-threads path.locked{stroke-dasharray:2 4}
+.mp-svg .mp-threads path.locked{opacity:.14}
+.mp-svg.focused .mp-threads path.locked{opacity:.05}
+.mp-svg .mp-threads path.locked.lit{opacity:.55;stroke-width:1.2}
+.mp-il.locked{fill:var(--ink3)}
+.mp-il.locked.on{fill:var(--ink2)}
+.mp-tip span+span{opacity:.75}
+.mp-body .lk{font-size:14px}

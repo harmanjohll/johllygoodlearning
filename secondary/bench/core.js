@@ -297,7 +297,9 @@
     inner.className = 'wrap';
     sec.appendChild(inner);
     view.appendChild(sec);
-    try { cleanup = m.mount(inner) || null; } catch (e) {
+    const C = Bench.climb; const o = m.opens;
+    const shut = C && o && !C.isOpen(o.topic, o.floor);
+    try { cleanup = shut ? lockedRoom(inner, m) : (m.mount(inner) || null); } catch (e) {
       inner.innerHTML = `<p class="lede">This prototype failed to start: ${Bench.esc(e.message)}</p>`;
       console.error(e);
     }
@@ -305,6 +307,29 @@
     global.scrollTo(0, 0);
   }
   Bench.go = (id) => { location.hash = id ? id : ''; };
+
+  /** A room whose floor is not open yet: say where it is and offer the climb. */
+  function lockedRoom(root, m) {
+    const C = Bench.climb; const o = m.opens;
+    const T = (Bench.MAP.topics || []).find((t) => t.id === o.topic) || { name: o.topic, subject: m.subject };
+    const floor = C.floorName(T.subject, o.floor);
+    const next = C.nextFloor(o.topic);
+    const src = C.source(o.topic, next || o.floor);
+    const from = src.fromFloor ? `${C.floorName(T.subject, src.fromFloor)} in ${src.own ? T.name : src.from.join(' and ')}` : '';
+    root.innerHTML = `${Bench.modeHead({ kicker: m.topic, title: m.name, lede: m.line })}
+      <div class="room-locked">
+        <div class="sheet">
+          <p class="lk">${C.LOCK}${Bench.esc(T.name)}, ${Bench.esc(floor)}</p>
+          <h2>This room is one floor up</h2>
+          <p>It opens with the ${Bench.esc(floor)} floor of ${Bench.esc(T.name)}. ${next === o.floor ? (from ? `To climb there, say what a few ideas from ${Bench.esc(from)} mean, in your own words.` : '') : `Open the floors of ${Bench.esc(T.name)} below it first.`}</p>
+          <div class="row">${next === o.floor ? `<button class="btn subj" type="button" data-climb>Climb to ${Bench.esc(floor)}</button>` : ''}<a class="btn quiet" href="#map">See it on the map</a></div>
+        </div>
+        <p class="small">Testing as a parent? Settings has a switch that opens every floor.</p>
+      </div>`;
+    const b = root.querySelector('[data-climb]');
+    if (b) b.addEventListener('click', () => C.open(o.topic, o.floor, { onDone: (pass) => { if (pass) route(); } }));
+    return null;
+  }
 
   /* ---------- verdicts ---------- */
   const VERDICTS = [['keep', 'Keep'], ['rework', 'Rework'], ['drop', 'Drop']];
@@ -363,11 +388,19 @@
       ${inPreview ? '<p class="small">In this preview the Coach uses Claude. On the live site it uses the Gemini key below, the same key the Science Studio uses.</p>' : '<p class="small">Your key stays in this browser. It is shared with the primary Science Studio, so setting it once works everywhere.</p>'}
       <div><label class="lab" for="gkey">Gemini API key</label><input class="field" id="gkey" type="password" autocomplete="off" spellcheck="false" placeholder="Paste your key" value="${Bench.esc(AI.geminiKey())}"></div>
       <div><label class="lab" for="gmodel">Model</label><input class="field" id="gmodel" type="text" spellcheck="false" value="${Bench.esc(AI.geminiModel())}"></div>
+      ${Bench.climb ? `<hr class="rule">
+      <h2>Floors</h2>
+      <label class="setting-check"><input type="checkbox" id="parentView" ${Bench.climb.parent() ? 'checked' : ''}><span>Parent view: open every floor. For testing; the climb is the real experience.</span></label>
+      <div><button class="btn quiet small" type="button" id="relock">Lock the floors again</button></div>` : ''}
       <div class="row" style="justify-content:flex-end">
         <button class="btn quiet" value="clear" type="submit">Remove key</button>
         <button class="btn primary" value="save" type="submit">Save</button>
       </div>
     </form>`;
+    const pv = dlg.querySelector('#parentView');
+    if (pv) pv.addEventListener('change', () => { Bench.climb.setParent(pv.checked); Bench.toast(pv.checked ? 'Every floor is open' : 'Floors follow the climb again'); route(); });
+    const rl = dlg.querySelector('#relock');
+    if (rl) rl.addEventListener('click', () => { Bench.climb.reset(); Bench.climb.setParent(false); if (pv) pv.checked = false; Bench.toast('Floors locked again. Ground floors stay open.'); route(); });
     dlg.querySelector('form').addEventListener('submit', (ev) => {
       const act = ev.submitter && ev.submitter.value;
       try {

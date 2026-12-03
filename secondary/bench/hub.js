@@ -9,22 +9,22 @@
 
   B.META = {
     predict: {
-      id: 'predict', name: 'Predict', subject: 'physics', topic: 'Physics, motion graphs',
+      id: 'predict', opens: { topic: 'p-kin', floor: 2 }, name: 'Predict', subject: 'physics', topic: 'Physics, motion graphs',
       line: 'Sketch the graph you expect, then watch the run and see exactly where your picture of motion parted from the real one.',
       tests: 'Testing: does committing to a prediction first make the correction stick?',
     },
     link: {
-      id: 'link', name: 'Link', subject: 'chemistry', topic: 'Chemistry, reacting amounts',
+      id: 'link', opens: { topic: 'c-calc', floor: 2 }, name: 'Link', subject: 'chemistry', topic: 'Chemistry, reacting amounts',
       line: 'One reaction shown three ways at once: the particles, the equation and the masses. Change one and the other two follow.',
       tests: 'Testing: does seeing all three views move together build fluency between them?',
     },
     fade: {
-      id: 'fade', name: 'Fade', subject: 'maths', topic: 'Mathematics, completing the square',
+      id: 'fade', opens: { topic: 'm-quad', floor: 2 }, name: 'Fade', subject: 'maths', topic: 'Mathematics, completing the square',
       line: 'A fully worked example first, then the steps hand over to you one at a time, with the geometry drawn beside the algebra.',
       tests: 'Testing: does handing over the steps gradually beat practising from cold?',
     },
     coach: {
-      id: 'coach', name: 'Coach', subject: 'biology', topic: 'Biology, osmosis',
+      id: 'coach', opens: { topic: 'b-move', floor: 2 }, name: 'Coach', subject: 'biology', topic: 'Biology, osmosis',
       line: 'Explain a real observation in your own words, typed or spoken. The Coach questions the weakest link in your chain, one question at a time.',
       tests: 'Testing: does being questioned, rather than marked, close the causal gaps?',
     },
@@ -50,6 +50,15 @@
     return v.v ? `<span class="stamp ${v.v}">${VWORD[v.v]}</span>` : 'Not tried';
   }
 
+  /** Where a room sits in the building, if its floor is not open yet. */
+  function lockLine(m) {
+    const C = B.climb; const o = m.opens;
+    if (!C || !o || C.isOpen(o.topic, o.floor)) return '';
+    const T = (B.MAP.topics || []).find((t) => t.id === o.topic);
+    return T ? `<span class="lk">${C.LOCK}${B.esc(T.name)}, ${B.esc(C.floorName(T.subject, o.floor))}</span>` : '';
+  }
+  B.lockLine = lockLine;
+
   B.renderHub = (view) => {
     const list = ['predict', 'link', 'fade', 'coach'].map((id) => {
       const m = B.META[id];
@@ -58,17 +67,18 @@
         <span class="nm"><b>${B.esc(m.name)}</b><span>${B.esc(m.topic)}</span></span>
         <span class="ln">${B.esc(m.line)}</span>
         <span class="ts">${B.esc(m.tests)}</span>
-        <span class="st">${status(id)}</span>
+        <span class="st">${lockLine(m) || status(id)}</span>
       </a></li>`;
     }).join('');
     const map = B.META.map;
     const counts = B.mapCounts ? B.mapCounts() : null;
+    const climb = B.climb ? B.climb.totals() : null;
     view.innerHTML = `<div class="wrap hub">
       <div class="hub-grid">
         <div class="hub-left">
           <div class="hub-title">
             <h1>Test bench</h1>
-            <p class="lede">Four ways of learning and one giant map, each built properly on a real Sec 3/4 topic. Try them in any order, then leave a verdict at the bottom of each one.</p>
+            <p class="lede">Four ways of learning and one giant map. Each topic is now a building: the ground floor is open, and each floor above opens after a short recall check on the floor below. Leave a verdict at the bottom of each room.</p>
           </div>
           <ul class="modes">${list}</ul>
           <div class="notes-box">
@@ -77,7 +87,7 @@
               <button class="btn small" type="button" id="copyNotes">Copy for Claude</button>
             </div>
             <pre id="notesText"></pre>
-            <p class="small">Prototype. Topics and content are a first draft for this test run, to be checked line by line against the SEAB syllabuses before anything is built for real.</p>
+            <p class="small">Prototype. Topics follow the MOE teaching syllabuses that the SEC (formerly O Level) examinations are built on; the SEAB examination syllabuses are still to be read line by line. Testing as a parent? Settings has a switch that opens every floor.</p>
           </div>
         </div>
         <aside class="mapcard s-all">
@@ -87,6 +97,7 @@
             <span class="small">${status('map')}</span>
           </div>
           <p class="small" style="max-width:52ch">${B.esc(map.line)} ${B.esc(map.tests)}</p>
+          ${climb ? `<p class="small climb-note">${climb.climbed ? `${climb.climbed} of ${climb.upper} upper floors climbed.` : `Ground floors open. ${climb.upper} upper floors to climb.`}${B.climb.parent() ? ' Parent view: every floor is open.' : ''}</p>` : ''}
           <div><a class="btn primary" href="#map">Open the map</a></div>
         </aside>
       </div>
