@@ -17,6 +17,7 @@ Live at `/gamenight/`.
 | Dots and Boxes | `dots-and-boxes/` | 2 | Against the computer | 3x3 to 5x5; Hard handles chains and the double cross |
 | Sea Battle | `sea-battle/` | 2 | Against the computer | Hidden fleets never leave the owner's view; probability hunting computer |
 | Noughts and Crosses | `noughts-crosses/` | 1 to 2 | Against the computer or two on one phone | 3x3 (Hard never loses) or 4x4 |
+| Forehead Frenzy | `forehead/` | 2 to 12 | Yes, it is a one phone game | Tilt to answer (taps as fallback); 540 words in 12 categories and three age levels; optional no-go words |
 | Travel Bingo | `travel-bingo/` | 1 to 12 | Yes, your own card | Five themes of 51 to 53 things to spot; one line, two lines or blackout; live sightings feed |
 | Would You Rather | `would-you-rather/` | 1 to 12 | Yes | 165 family dilemmas in 7 packs; secret votes; predict the room |
 | Fact or Fib | `fact-or-fib/` | 1 to 10 | Quick play | Two truths and a fib about yourself online; 65 checked Singapore and world fact sets offline |
@@ -72,6 +73,7 @@ node gamenight/test/letter-dash.cjs
 node gamenight/test/pocket-games.cjs
 node gamenight/test/story-chain.cjs
 node gamenight/test/emoji-riddles.cjs
+node gamenight/test/forehead.cjs
 node gamenight/test/offline.cjs      # save for offline, then play with no network
 ```
 

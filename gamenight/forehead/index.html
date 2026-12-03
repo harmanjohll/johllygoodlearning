@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Forehead Frenzy | Game Night</title>
+  <meta name="description" content="Phone on your forehead, everyone else gives clues. Tilt down when you get it, tilt up to pass. Works offline on one phone.">
+  <meta name="theme-color" content="#120c2b">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../shared/gn.css">
+  <style>
+    [hidden] { display: none !important; }
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+    .gn-app { gap: 12px; padding-bottom: max(24px, env(safe-area-inset-bottom)); }
+    .ff-back { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; color: var(--gn-muted); font-weight: 800; text-decoration: none; align-self: flex-start; padding: 0 4px; border-radius: 10px; }
+    .ff-back:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+    .ff-hero { text-align: center; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 18px 14px; }
+    .ff-hero .em { font-size: 3rem; line-height: 1; }
+    .ff-hero .gn-sub { max-width: 34ch; }
+    .ff-field { display: flex; flex-direction: column; gap: 6px; }
+    .ff-field > span, .ff-legend { font-weight: 800; font-size: .95rem; }
+    fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+    select.gn-input { appearance: auto; }
+    .ff-seg { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: 6px; }
+    .ff-seg label { position: relative; }
+    .ff-seg input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+    .ff-seg span { display: flex; align-items: center; justify-content: center; min-height: 46px; padding: 6px 8px; border-radius: 12px; border: 2px solid var(--gn-line); background: var(--gn-surface-2); font-weight: 800; text-align: center; line-height: 1.15; font-size: .95rem; }
+    .ff-seg span small { display: block; font-size: .75rem; font-weight: 700; color: var(--gn-muted); }
+    .ff-seg span { flex-direction: column; }
+    .ff-seg input:checked + span { border-color: var(--gn-accent); background: color-mix(in srgb, var(--gn-accent) 28%, var(--gn-surface-2)); }
+    .ff-seg input:checked + span::after { content: '✓'; position: absolute; top: 3px; right: 8px; font-size: .8rem; }
+    .ff-seg input:focus-visible + span { outline: 3px solid #fff; outline-offset: 2px; }
+    .ff-toggle { display: flex; align-items: center; gap: 12px; min-height: 48px; cursor: pointer; font-weight: 700; }
+    .ff-toggle input { width: 26px; height: 26px; accent-color: var(--gn-accent); flex: none; }
+    .ff-toggle small { display: block; color: var(--gn-faint); font-weight: 600; }
+    .ff-names { display: flex; flex-direction: column; gap: 6px; }
+    .ff-name-row { display: flex; gap: 6px; }
+    .ff-name-row .gn-btn { min-width: 48px; padding: 0 12px; }
+    .ff-grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    @media (max-width: 380px) { .ff-grid2 { grid-template-columns: 1fr; } }
+    .ff-note { color: var(--gn-faint); font-size: .85rem; margin: 0; }
+
+    .ff-ready-name { font-family: var(--gn-display); font-weight: 700; font-size: clamp(2rem, 9vw, 3rem); line-height: 1.1; margin: 0; overflow-wrap: anywhere; }
+    .ff-steps { margin: 0; padding-left: 1.3em; display: flex; flex-direction: column; gap: 4px; color: var(--gn-muted); text-align: left; }
+    .ff-steps b { color: var(--gn-ink); }
+    .ff-start { min-height: 76px; font-size: 1.5rem; font-family: var(--gn-display); width: 100%; }
+
+    /* the play screen: fills the phone, landscape */
+    .ff-play { position: fixed; inset: 0; z-index: 50; background: var(--gn-bg); display: flex; flex-direction: column; overflow: hidden; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+    .ff-play[hidden] { display: none; }
+    .ff-play.is-got { background: #0f7a4f; }
+    .ff-play.is-pass { background: #b45309; }
+    .ff-play.is-buzz { background: #9f1239; }
+    .ff-zone { position: absolute; top: 0; bottom: 0; width: 50%; z-index: 1; border: 0; background: transparent; color: rgba(255,255,255,.55); font: 800 .95rem var(--gn-body); cursor: pointer; display: flex; align-items: flex-end; padding: 0 16px max(12px, env(safe-area-inset-bottom)); }
+    .ff-zone:focus-visible { outline: 4px solid #fff; outline-offset: -6px; }
+    .ff-zone-pass { left: 0; justify-content: flex-start; }
+    .ff-zone-got { right: 0; justify-content: flex-end; }
+    .ff-zone .lbl { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; background: rgba(0,0,0,.28); }
+    .ff-bar { position: relative; z-index: 2; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: max(8px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) 4px max(12px, env(safe-area-inset-left)); pointer-events: none; }
+    .ff-bar > * { pointer-events: auto; }
+    .ff-bar .gn-clock { min-width: 3ch; font-size: clamp(1.4rem, 7vh, 2.2rem); line-height: 1; pointer-events: none; }
+    .ff-bar .gn-clock.is-low { color: #fecaca; }
+    .ff-bar .gn-btn { min-height: 44px; padding: 6px 14px; font-size: .95rem; }
+    .ff-bar-right { display: flex; align-items: center; gap: 8px; }
+    .ff-tally { font-family: var(--gn-display); font-weight: 700; font-size: 1.15rem; pointer-events: none; }
+    .ff-progress { position: relative; z-index: 2; height: 6px; margin: 0 14px; pointer-events: none; }
+    .ff-stage { position: relative; z-index: 0; flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 0 max(18px, env(safe-area-inset-right)) 34px max(18px, env(safe-area-inset-left)); text-align: center; pointer-events: none; }
+    .ff-emoji { font-size: 22vh; line-height: 1; margin-bottom: 1vh; }
+    .ff-word { font-family: var(--gn-display); font-weight: 700; line-height: 1.02; max-width: 100%; overflow-wrap: normal; word-break: normal; text-wrap: balance; text-shadow: 0 3px 0 rgba(0,0,0,.25); }
+    .ff-nogo { margin-top: 1.5vh; display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 10px; align-items: center; font-weight: 800; font-size: clamp(1rem, 5.2vh, 1.6rem); }
+    .ff-nogo .t { color: #fecaca; font-size: .7em; letter-spacing: .04em; text-transform: uppercase; }
+    .ff-nogo .w { padding: 2px 12px; border-radius: 999px; background: rgba(0,0,0,.3); border: 2px solid rgba(254, 202, 202, .55); text-decoration: line-through; text-decoration-thickness: 2px; }
+    .ff-count { font-family: var(--gn-display); font-weight: 700; font-size: 55vh; line-height: 1; }
+    .ff-flash { font-family: var(--gn-display); font-weight: 700; font-size: 26vh; line-height: 1; }
+    .ff-msg { font-weight: 700; color: var(--gn-muted); font-size: clamp(1rem, 4.6vh, 1.3rem); max-width: 40ch; }
+    .ff-fallback { position: absolute; left: 50%; transform: translateX(-50%); bottom: max(10px, env(safe-area-inset-bottom)); z-index: 2; pointer-events: none; font-size: .85rem; font-weight: 800; padding: 6px 12px; border-radius: 999px; background: rgba(251, 191, 36, .2); color: #fde68a; white-space: nowrap; max-width: 52%; overflow: hidden; text-overflow: ellipsis; }
+
+    .ff-rotate { position: fixed; inset: 0; z-index: 80; background: rgba(18, 12, 43, .97); display: none; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 24px; text-align: center; }
+    .ff-rotate .em { font-size: 5rem; line-height: 1; animation: ff-turn 1.6s ease-in-out infinite; }
+    @keyframes ff-turn { 0%, 30% { transform: rotate(0); } 60%, 100% { transform: rotate(-90deg); } }
+    @media (orientation: portrait) { body.is-playing:not(.allow-portrait) .ff-rotate { display: flex; } }
+
+    .ff-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; max-height: 42vh; overflow: auto; }
+    .ff-list li { display: flex; align-items: center; gap: 10px; padding: 6px 10px; border-radius: 10px; background: var(--gn-surface-2); font-weight: 700; }
+    .ff-list .mark { flex: none; width: 4.8em; font-size: .8rem; font-weight: 800; padding: 2px 6px; border-radius: 999px; text-align: center; }
+    .ff-list .is-got .mark { background: var(--gn-good); color: #062b1d; }
+    .ff-list .is-pass .mark { background: #fb923c; color: #3b1703; }
+    .ff-list .is-buzz .mark { background: var(--gn-bad); color: #3b0a0a; }
+    .ff-list .is-pass .w, .ff-list .is-buzz .w { color: var(--gn-muted); }
+    .ff-turn-score { font-family: var(--gn-display); font-weight: 700; font-size: 2.6rem; line-height: 1; margin: 0; }
+    @media (orientation: landscape) and (max-height: 520px) {
+      #results:not([hidden]) { display: grid; grid-template-columns: 1fr 1fr; grid-auto-flow: row dense; align-items: start; gap: 10px; }
+      #results > .ff-res-list { grid-column: 2; grid-row: 1 / span 4; }
+      #results > :not(.ff-res-list) { grid-column: 1; }
+      #results .ff-list { max-height: calc(100vh - 110px); }
+    }
+    @media (prefers-reduced-motion: reduce) { .ff-rotate .em { animation: none; } }
+  </style>
+</head>
+<body class="gn" style="--gn-accent:#60a5fa">
+  <div id="live" class="sr-only" aria-live="polite"></div>
+
+  <!-- set up -->
+  <main id="app" class="gn-app" data-phase="setup">
+    <section id="setup" class="gn-stack" style="gap:12px">
+      <a class="ff-back" href="../index.html">‹ Game Night</a>
+      <div class="gn-panel ff-hero">
+        <div class="em" aria-hidden="true">🤳</div>
+        <h1 class="gn-title">Forehead Frenzy</h1>
+        <p class="gn-sub">Hold the phone on your forehead, screen out. Everyone else gives clues. Tilt down when you get it, tilt up to pass.</p>
+      </div>
+
+      <div id="resume" class="gn-panel is-accent gn-stack" hidden>
+        <p class="gn-label">Game in progress</p>
+        <ol id="resumeScores" class="gn-scores"></ol>
+        <div class="gn-row">
+          <button class="gn-btn" id="resumeBtn" type="button">Carry on</button>
+          <button class="gn-btn gn-btn-ghost" id="resetBtn" type="button">New game</button>
+        </div>
+      </div>
+
+      <div class="gn-panel gn-stack" style="gap:14px">
+        <fieldset class="ff-field">
+          <legend class="ff-legend">Who is playing?</legend>
+          <div class="ff-seg" role="radiogroup">
+            <label><input type="radio" name="mode" value="players" checked><span>Players</span></label>
+            <label><input type="radio" name="mode" value="teams"><span>Two teams</span></label>
+          </div>
+        </fieldset>
+        <div class="ff-names" id="names"></div>
+        <button class="gn-btn gn-btn-alt" id="addName" type="button">+ Add player</button>
+        <p class="ff-note">Names are optional. Scores stay on this phone.</p>
+      </div>
+
+      <div class="gn-panel gn-stack" style="gap:14px">
+        <label class="ff-field"><span>Category</span>
+          <select class="gn-input" id="category"></select>
+        </label>
+        <fieldset class="ff-field">
+          <legend class="ff-legend">Level</legend>
+          <div class="ff-seg" role="radiogroup">
+            <label><input type="radio" name="level" value="young"><span>Young<small>with pictures</small></span></label>
+            <label><input type="radio" name="level" value="family" checked><span>Family</span></label>
+            <label><input type="radio" name="level" value="teen"><span>Teens and adults</span></label>
+          </div>
+        </fieldset>
+        <fieldset class="ff-field">
+          <legend class="ff-legend">Turn length</legend>
+          <div class="ff-seg" role="radiogroup">
+            <label><input type="radio" name="secs" value="30"><span>30 s</span></label>
+            <label><input type="radio" name="secs" value="60" checked><span>60 s</span></label>
+            <label><input type="radio" name="secs" value="90"><span>90 s</span></label>
+          </div>
+        </fieldset>
+        <label class="ff-toggle"><input type="checkbox" id="optTilt" checked><span>Use tilt<small>Off means tap: left half Pass, right half Got it</small></span></label>
+        <label class="ff-toggle"><input type="checkbox" id="optTaboo"><span>Taboo twist<small>Clue givers see 3 no-go words they must not say</small></span></label>
+        <label class="ff-toggle"><input type="checkbox" id="optSound" checked><span>Sound and buzz</span></label>
+      </div>
+      <button class="gn-btn gn-btn-lg" id="toReady" type="button">Let's play</button>
+      <p class="ff-note gn-center" id="poolNote"></p>
+    </section>
+
+    <!-- whose turn -->
+    <section id="ready" class="gn-stack" hidden>
+      <div class="gn-panel ff-hero is-accent">
+        <p class="gn-label">Up next</p>
+        <h2 class="ff-ready-name" id="readyName">Player 1</h2>
+        <p class="gn-sub" id="readyMeta"></p>
+      </div>
+      <div class="gn-panel">
+        <ol class="ff-steps">
+          <li>Tap <b>Start</b>, turn the phone sideways and hold it on your forehead, <b>screen facing out</b>.</li>
+          <li id="howTilt">Tilt <b>down</b> to the floor for <b>Got it</b>. Tilt <b>up</b> to the ceiling to <b>Pass</b>.</li>
+          <li>Or tap: <b>left half</b> Pass, <b>right half</b> Got it. Keys: arrows and Space.</li>
+          <li id="howTaboo" hidden>Clue givers: do not say the no-go words. Tap <b>Buzz</b> if someone does.</li>
+        </ol>
+      </div>
+      <button class="gn-btn ff-start" id="startBtn" type="button">Start</button>
+      <ol id="readyScores" class="gn-scores" aria-label="Scores"></ol>
+      <div class="gn-row">
+        <button class="gn-btn gn-btn-ghost" id="backSetup" type="button">Settings</button>
+        <button class="gn-btn gn-btn-ghost" id="finishBtn" type="button">Finish game</button>
+      </div>
+    </section>
+
+    <!-- turn results -->
+    <section id="results" class="gn-stack" hidden>
+      <div class="gn-panel gn-center gn-stack" style="align-items:center">
+        <p class="gn-label" id="resWho">Time's up</p>
+        <p class="ff-turn-score" id="resScore">0</p>
+        <p class="gn-sub" id="resDetail"></p>
+      </div>
+      <div class="gn-panel gn-stack ff-res-list">
+        <p class="gn-label">This turn</p>
+        <ul class="ff-list" id="resList"></ul>
+      </div>
+      <ol id="resScores" class="gn-scores" aria-label="Scores"></ol>
+      <button class="gn-btn gn-btn-lg" id="nextBtn" type="button">Next player</button>
+      <button class="gn-btn gn-btn-ghost" id="finishBtn2" type="button">Finish game</button>
+    </section>
+
+    <!-- final -->
+    <section id="final" class="gn-stack" hidden>
+      <div class="gn-panel ff-hero is-accent">
+        <div class="em" aria-hidden="true">🏆</div>
+        <h2 class="gn-title" id="finalTitle">Well played!</h2>
+        <p class="gn-sub" id="finalSub"></p>
+      </div>
+      <ol id="finalScores" class="gn-scores" aria-label="Final scores"></ol>
+      <button class="gn-btn gn-btn-lg" id="againBtn" type="button">Play again, same players</button>
+      <button class="gn-btn gn-btn-ghost" id="newBtn" type="button">Change players or settings</button>
+    </section>
+  </main>
+
+  <!-- play screen -->
+  <div id="play" class="ff-play" hidden aria-label="Turn in progress">
+    <button class="ff-zone ff-zone-pass" id="zonePass" type="button" aria-label="Pass"><span class="lbl">↑ Pass</span></button>
+    <button class="ff-zone ff-zone-got" id="zoneGot" type="button" aria-label="Got it"><span class="lbl">Got it ↓</span></button>
+    <div class="ff-bar">
+      <span class="gn-clock" id="clock" aria-hidden="true">60</span>
+      <button class="gn-btn gn-btn-bad" id="buzzBtn" type="button" hidden>Buzz! Said a no-go word</button>
+      <div class="ff-bar-right">
+        <span class="ff-tally" id="tally" aria-label="Got so far">✓ 0</span>
+        <button class="gn-btn gn-btn-ghost" id="endBtn" type="button" style="color:#fff">End</button>
+      </div>
+    </div>
+    <div class="gn-timer ff-progress" id="timerBar"><i></i></div>
+    <div class="ff-stage" id="stage"></div>
+    <div class="ff-fallback" id="fallbackNote" hidden></div>
+  </div>
+
+  <div class="ff-rotate" id="rotate" role="dialog" aria-label="Turn your phone sideways">
+    <div class="em" aria-hidden="true">📱</div>
+    <h2 class="gn-title">Turn your phone sideways</h2>
+    <p class="gn-sub">Hold it on your forehead in landscape, screen facing your friends.</p>
+    <div class="gn-row" style="justify-content:center"><button class="gn-btn gn-btn-ghost" id="portraitOk" type="button">Play upright anyway</button>
+    <button class="gn-btn gn-btn-ghost" id="portraitCancel" type="button">Cancel turn</button></div>
+  </div>
+
+  <script src="words.js"></script>
+  <script>
+  (function () {
+    'use strict';
+    const $ = id => document.getElementById(id);
+    const DATA = window.FOREHEAD_WORDS;
+    const params = new URLSearchParams(location.search);
+    const SPEED = Math.max(0.1, +params.get('speed') || 1);   // tests run the turn clock faster
+    const LEVEL_NAMES = { young: 'Young', family: 'Family', teen: 'Teens and adults' };
+    const store = {
+      get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
+      set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* private mode */ } },
+      sget(k, d) { try { const v = sessionStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
+      sset(k, v) { try { sessionStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* ignore */ } },
+    };
+    const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const say = msg => { const l = $('live'); l.textContent = ''; setTimeout(() => { l.textContent = msg; }, 30); };
+
+    /* ---------- settings and players ---------- */
+    const settings = Object.assign({ mode: 'players', category: 'mix', level: 'family', secs: 60, tilt: true, taboo: false, sound: true }, store.get('ff.settings', {}));
+    let game = store.get('ff.game', null);   // { mode, players: [{ name, score }], turn, turns }
+    let names = store.get('ff.names', { players: ['', ''], teams: ['', ''] });
+    const saveAll = () => { store.set('ff.settings', settings); store.set('ff.game', game); store.set('ff.names', names); };
+    const defName = (mode, i) => mode === 'teams' ? ['Team Sun', 'Team Moon'][i] : 'Player ' + (i + 1);
+
+    function poolFor(cat, level) {
+      const levels = level === 'teen' ? ['teen', 'family'] : [level];
+      const seen = new Set();
+      return DATA.words.filter(w => levels.includes(w.l) && (cat === 'mix' || w.c === cat) && !seen.has(w.w.toLowerCase()) && seen.add(w.w.toLowerCase()));
+    }
+
+    function renderCategory() {
+      const sel = $('category');
+      const opts = [`<option value="mix">🎲 Mix of everything (${poolFor('mix', settings.level).length})</option>`];
+      for (const c of DATA.categories) {
+        const n = poolFor(c.id, settings.level).length;
+        opts.push(`<option value="${c.id}"${n < 6 ? ' disabled' : ''}>${c.emoji} ${esc(c.name)}${n < 6 ? ' (not at this level)' : ` (${n})`}</option>`);
+      }
+      sel.innerHTML = opts.join('');
+      if (poolFor(settings.category, settings.level).length < 6) settings.category = 'mix';
+      sel.value = settings.category;
+      const n = poolFor(settings.category, settings.level).length;
+      $('poolNote').textContent = `${n} words ready. ${settings.taboo && settings.level === 'young' ? 'Young words have no no-go words, so the Taboo twist only shows on Family and Teens.' : ''}`;
+    }
+
+    function renderNames() {
+      const list = names[settings.mode];
+      $('names').innerHTML = list.map((n, i) => `<div class="ff-name-row">
+        <input class="gn-input" data-i="${i}" maxlength="18" value="${esc(n)}" placeholder="${defName(settings.mode, i)}" aria-label="${settings.mode === 'teams' ? 'Team' : 'Player'} ${i + 1} name">
+        ${settings.mode === 'players' && list.length > 1 ? `<button class="gn-btn gn-btn-ghost" type="button" data-rm="${i}" aria-label="Remove ${esc(n || defName('players', i))}">✕</button>` : ''}
+      </div>`).join('');
+      $('addName').hidden = settings.mode === 'teams' || list.length >= 10;
+    }
+
+    function syncSetupUI() {
+      document.querySelectorAll('input[name=mode]').forEach(r => { r.checked = r.value === settings.mode; });
+      document.querySelectorAll('input[name=level]').forEach(r => { r.checked = r.value === settings.level; });
+      document.querySelectorAll('input[name=secs]').forEach(r => { r.checked = +r.value === +settings.secs; });
+      $('optTilt').checked = settings.tilt; $('optTaboo').checked = settings.taboo; $('optSound').checked = settings.sound;
+      renderNames(); renderCategory();
+      const inProgress = game && game.turns > 0;
+      $('resume').hidden = !inProgress;
+      if (inProgress) $('resumeScores').innerHTML = scoresHTML();
+    }
+
+    document.addEventListener('change', e => {
+      const t = e.target;
+      if (t.name === 'mode') { settings.mode = t.value; renderNames(); }
+      else if (t.name === 'level') { settings.level = t.value; renderCategory(); }
+      else if (t.name === 'secs') settings.secs = +t.value;
+      else if (t.id === 'category') { settings.category = t.value; renderCategory(); }
+      else if (t.id === 'optTilt') settings.tilt = t.checked;
+      else if (t.id === 'optTaboo') { settings.taboo = t.checked; renderCategory(); }
+      else if (t.id === 'optSound') settings.sound = t.checked;
+      saveAll();
+    });
+    $('names').addEventListener('input', e => { if (e.target.dataset.i != null) { names[settings.mode][+e.target.dataset.i] = e.target.value; saveAll(); } });
+    $('names').addEventListener('click', e => {
+      const b = e.target.closest('[data-rm]'); if (!b) return;
+      names.players.splice(+b.dataset.rm, 1); renderNames(); saveAll();
+    });
+    $('addName').addEventListener('click', () => {
+      names.players.push(''); renderNames(); saveAll();
+      const inputs = $('names').querySelectorAll('input'); inputs[inputs.length - 1].focus();
+    });
+
+    function newGame() {
+      const list = names[settings.mode];
+      game = { mode: settings.mode, players: list.map((n, i) => ({ name: n.trim() || defName(settings.mode, i), score: 0, turns: 0 })), turn: 0, turns: 0 };
+      saveAll();
+    }
+
+    /* ---------- screens ---------- */
+    function show(phase) {
+      $('app').dataset.phase = phase;
+      for (const id of ['setup', 'ready', 'results', 'final']) $(id).hidden = id !== phase;
+      $('play').hidden = !['countdown', 'play', 'flash'].includes(phase);
+      document.body.classList.toggle('is-playing', !$('play').hidden);
+      if (!$('play').hidden) $('app').dataset.phase = phase;
+      window.scrollTo(0, 0);
+    }
+    const current = () => game.players[game.turn % game.players.length];
+
+    function scoresHTML(final) {
+      const rows = game.players.map((p, i) => ({ p, i }));
+      if (final) rows.sort((a, b) => b.p.score - a.p.score);
+      return rows.map(({ p, i }) => `<li class="gn-score${!final && i === game.turn % game.players.length ? ' is-turn' : ''}"><span class="who">${esc(p.name)}${!final && i === game.turn % game.players.length ? ' (up next)' : ''}</span><span class="pts">${p.score}</span></li>`).join('');
+    }
+
+    function showReady() {
+      const p = current();
+      $('readyName').textContent = p.name;
+      const cat = settings.category === 'mix' ? 'Mix' : DATA.categories.find(c => c.id === settings.category).name;
+      $('readyMeta').textContent = `${cat}, ${LEVEL_NAMES[settings.level]}, ${settings.secs} seconds${settings.taboo ? ', Taboo twist' : ''}`;
+      $('howTilt').hidden = !settings.tilt;
+      $('howTaboo').hidden = !settings.taboo;
+      $('readyScores').innerHTML = game.players.length > 1 || game.turns ? scoresHTML() : '';
+      show('ready');
+      say(`${p.name}, you are up next. Press Start.`);
+      $('startBtn').focus();
+    }
+
+    $('toReady').addEventListener('click', () => {
+      if (!game || game.turns === 0 || game.mode !== settings.mode) newGame();
+      else {   // keep scores, pick up renamed players
+        const list = names[settings.mode];
+        if (list.length !== game.players.length) newGame();
+        else game.players.forEach((p, i) => { p.name = list[i].trim() || defName(settings.mode, i); });
+      }
+      saveAll(); showReady();
+    });
+    $('resumeBtn').addEventListener('click', () => showReady());
+    $('resetBtn').addEventListener('click', () => { game = null; saveAll(); syncSetupUI(); say('New game. Scores cleared.'); });
+    $('backSetup').addEventListener('click', () => { syncSetupUI(); show('setup'); });
+    const finish = () => {
+      const sorted = [...game.players].sort((a, b) => b.score - a.score);
+      const tie = sorted.length > 1 && sorted[0].score === sorted[1].score;
+      $('finalTitle').textContent = sorted.length === 1 ? `${sorted[0].name}: ${sorted[0].score}` : tie ? "It's a tie!" : `${sorted[0].name} wins!`;
+      $('finalSub').textContent = `${game.turns} turn${game.turns === 1 ? '' : 's'} played.`;
+      $('finalScores').innerHTML = scoresHTML(true);
+      show('final');
+      say($('finalTitle').textContent);
+    };
+    $('finishBtn').addEventListener('click', finish);
+    $('finishBtn2').addEventListener('click', finish);
+    $('againBtn').addEventListener('click', () => { game.players.forEach(p => { p.score = 0; p.turns = 0; }); game.turn = 0; game.turns = 0; saveAll(); showReady(); });
+    $('newBtn').addEventListener('click', () => { game = null; saveAll(); syncSetupUI(); show('setup'); });
+    $('nextBtn').addEventListener('click', showReady);
+
+    /* ---------- word deck: no repeats in a session until the pool runs out ---------- */
+    let used = new Set(store.sget('ff.used', []));
+    let deckNote = '';
+    function draw(pool) {
+      let left = pool.filter(w => !used.has(w.w));
+      if (!left.length) { pool.forEach(w => used.delete(w.w)); left = pool.slice(); deckNote = 'Every word used, shuffling the pile again.'; }
+      const w = left[Math.floor(Math.random() * left.length)];
+      used.add(w.w); store.sset('ff.used', [...used]);
+      return w;
+    }
+
+    /* ---------- sound, buzz, wake lock, landscape ---------- */
+    let ac = null;
+    function audioInit() {
+      try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume(); } catch (e) { ac = null; }
+    }
+    function tone(freq, dur, type = 'sine', vol = 0.18, delay = 0) {
+      if (!settings.sound || !ac) return;
+      try {
+        const t0 = ac.currentTime + delay, o = ac.createOscillator(), g = ac.createGain();
+        o.type = type; o.frequency.value = freq;
+        g.gain.setValueAtTime(vol, t0); g.gain.exponentialRampToValueAtTime(0.001, t0 + dur);
+        o.connect(g).connect(ac.destination); o.start(t0); o.stop(t0 + dur + 0.02);
+      } catch (e) { /* no audio */ }
+    }
+    const buzz = p => { if (settings.sound && navigator.vibrate) try { navigator.vibrate(p); } catch (e) { /* ignore */ } };
+    const sfx = {
+      got() { tone(880, 0.12, 'triangle'); tone(1320, 0.18, 'triangle', 0.18, 0.1); buzz(60); },
+      pass() { tone(330, 0.22, 'sawtooth', 0.1); buzz([30, 40, 30]); },
+      bad() { tone(160, 0.35, 'square', 0.12); buzz(200); },
+      tick() { tone(1000, 0.04, 'square', 0.06); },
+      go() { tone(660, 0.25, 'triangle'); },
+      count() { tone(440, 0.1, 'triangle', 0.12); },
+      end() { tone(523, 0.18, 'triangle'); tone(392, 0.18, 'triangle', 0.18, 0.18); tone(262, 0.4, 'triangle', 0.18, 0.36); buzz([120, 60, 220]); },
+    };
+    let wake = null;
+    async function wakeOn() { try { if (navigator.wakeLock) { wake = await navigator.wakeLock.request('screen'); } } catch (e) { wake = null; } }
+    function wakeOff() { try { if (wake) wake.release(); } catch (e) { /* ignore */ } wake = null; }
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && document.body.classList.contains('is-playing')) wakeOn(); });
+    const touchy = matchMedia('(pointer: coarse)').matches;
+    function goLandscape() {
+      if (!touchy) return;
+      try {
+        const el = document.documentElement;
+        const p = el.requestFullscreen ? el.requestFullscreen({ navigationUI: 'hide' }) : null;
+        Promise.resolve(p).then(() => screen.orientation && screen.orientation.lock && screen.orientation.lock('landscape')).catch(() => {});
+      } catch (e) { /* not allowed here */ }
+    }
+    function leaveLandscape() {
+      try { if (screen.orientation && screen.orientation.unlock) screen.orientation.unlock(); } catch (e) { /* ignore */ }
+      try { if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(() => {}); } catch (e) { /* ignore */ }
+    }
+    const isPortrait = () => matchMedia('(orientation: portrait)').matches && !document.body.classList.contains('allow-portrait');
+    $('portraitOk').addEventListener('click', () => document.body.classList.add('allow-portrait'));
+    $('portraitCancel').addEventListener('click', () => endTurn());
+
+    /* ---------- tilt ----------
+       up = how much the screen faces the ceiling: cos(beta) * cos(gamma). 1 face up, -1 face down, 0 upright.
+       It does not depend on which way round the phone is held, so landscape either way works.
+       Hysteresis: fire past 0.55 (about 33 degrees), re-arm only back inside 0.3 (about 17 degrees). */
+    const FIRE = 0.55, REARM = 0.3;
+    const tilt = { sensor: false, active: false, armed: false, last: null };
+    function onOrient(e) {
+      if (e.beta == null || e.gamma == null) return;
+      tilt.sensor = true;
+      const r = Math.PI / 180;
+      const up = Math.cos(e.beta * r) * Math.cos(e.gamma * r);
+      tilt.last = up;
+      if (Math.abs(up) < REARM) { tilt.armed = true; return; }
+      if (!tilt.active || !tilt.armed || turn.phase !== 'play' || turn.locked) return;
+      if (up <= -FIRE) { tilt.armed = false; answer('got'); }
+      else if (up >= FIRE) { tilt.armed = false; answer('pass'); }
+    }
+    window.addEventListener('deviceorientation', onOrient);
+    async function askTiltPermission() {
+      // iOS 13+: must be called straight from the tap
+      try {
+        if (window.DeviceOrientationEvent && typeof DeviceOrientationEvent.requestPermission === 'function') {
+          // only a clear "denied" stops us; anything else, listen and let the 2 s check decide
+          return (await DeviceOrientationEvent.requestPermission()) !== 'denied';
+        }
+      } catch (e) { return true; }
+      return true;
+    }
+
+    /* ---------- a turn ---------- */
+    const turn = { phase: 'idle', pool: [], word: null, log: [], start: 0, timers: [], interval: 0, locked: false, lastTick: -1 };
+    const later = (fn, ms) => { const t = setTimeout(fn, ms); turn.timers.push(t); return t; };
+    function clearTimers() { turn.timers.forEach(clearTimeout); turn.timers = []; clearInterval(turn.interval); }
+    function setFallback(msg) { const n = $('fallbackNote'); n.textContent = msg || ''; n.hidden = !msg; }
+
+    $('startBtn').addEventListener('click', () => {
+      const perm = settings.tilt ? askTiltPermission() : Promise.resolve(false);
+      audioInit(); goLandscape(); wakeOn();
+      turn.pool = poolFor(settings.category, settings.level);
+      turn.log = []; turn.locked = false; turn.word = null; deckNote = '';
+      tilt.active = false; tilt.armed = false; tilt.sensor = false;
+      $('play').className = 'ff-play';
+      $('buzzBtn').hidden = !settings.taboo;
+      $('tally').textContent = '✓ 0';
+      $('clock').textContent = settings.secs; $('clock').classList.remove('is-low');
+      $('timerBar').style.setProperty('--p', 1); $('timerBar').classList.remove('is-low');
+      setFallback('');
+      const startedAt = Date.now();
+      perm.then(ok => {
+        if (!settings.tilt) { setFallback('Tap mode: left half Pass, right half Got it'); return; }
+        tilt.active = true;
+        // no orientation readings within 2 s: fall back to taps and say so
+        later(() => {
+          if (!tilt.sensor) { tilt.active = false; setFallback(ok ? 'No tilt sensor found, so tap: left Pass, right Got it' : 'Tilt not allowed, so tap: left Pass, right Got it'); say('No tilt sensor found. Tap the left half to pass and the right half for got it.'); }
+        }, Math.max(0, 2000 - (Date.now() - startedAt)));
+      });
+      countdown(3);
+    });
+
+    function countdown(n) {
+      turn.phase = 'countdown'; show('countdown');
+      if (isPortrait()) {   // wait for the phone to be turned sideways
+        $('stage').innerHTML = `<div class="ff-msg">Turn your phone sideways to begin</div>`;
+        later(() => countdown(n), 300);
+        return;
+      }
+      $('stage').innerHTML = `<div class="ff-count" aria-hidden="true">${n}</div><div class="ff-msg">Phone on your forehead, screen facing out</div>`;
+      say(String(n)); sfx.count();
+      later(() => n > 1 ? countdown(n - 1) : startPlay(), 1000);
+    }
+
+    function startPlay() {
+      turn.phase = 'play'; show('play');
+      turn.start = Date.now(); turn.lastTick = -1;
+      sfx.go();
+      nextWord();
+      turn.interval = setInterval(tick, 100);
+    }
+    const remaining = () => Math.max(0, settings.secs - (Date.now() - turn.start) / 1000 * SPEED);
+    function tick() {
+      const left = remaining(), whole = Math.ceil(left);
+      $('clock').textContent = whole;
+      $('timerBar').style.setProperty('--p', left / settings.secs);
+      const low = left <= 10;
+      $('clock').classList.toggle('is-low', low); $('timerBar').classList.toggle('is-low', low);
+      if (low && whole !== turn.lastTick && whole > 0) { turn.lastTick = whole; sfx.tick(); if (whole === 10) say('10 seconds left'); }
+      if (left <= 0) endTurn();
+    }
+
+    function nextWord() {
+      turn.word = draw(turn.pool);
+      const w = turn.word, young = w.l === 'young';
+      const nogo = settings.taboo && w.nogo.length ? `<div class="ff-nogo" aria-label="No-go words"><span class="t">No-go:</span>${w.nogo.map(x => `<span class="w">${esc(x)}</span>`).join('')}</div>` : '';
+      $('stage').innerHTML = `${young && w.e ? `<div class="ff-emoji" aria-hidden="true">${w.e}</div>` : ''}<div class="ff-word" id="word">${esc(w.w)}</div>${nogo}`;
+      fitWord();
+      say(w.w);
+    }
+    function fitWord() {
+      const el = $('word'); if (!el) return;
+      const stage = $('stage');
+      const maxW = stage.clientWidth - 36;
+      const others = [...stage.children].filter(c => c !== el).reduce((s, c) => s + c.offsetHeight, 0);
+      const maxH = Math.max(60, stage.clientHeight - 40 - others);
+      let size = Math.min(maxH * 0.95, 240);
+      el.style.fontSize = size + 'px';
+      for (let i = 0; i < 40 && (el.scrollWidth > maxW || el.offsetHeight > maxH) && size > 28; i++) { size *= 0.93; el.style.fontSize = size + 'px'; }
+    }
+    window.addEventListener('resize', () => { if (turn.phase === 'play' && !turn.locked) fitWord(); });
+
+    function answer(kind) {
+      if (turn.phase !== 'play' || turn.locked || !turn.word) return;
+      turn.locked = true;
+      turn.log.push({ w: turn.word.w, r: kind });
+      const got = turn.log.filter(x => x.r === 'got').length;
+      $('tally').textContent = '✓ ' + got;
+      const label = { got: '✓ Got it!', pass: 'Pass ↷', buzz: 'Buzz! 1 off' }[kind];
+      $('play').classList.add('is-' + kind);
+      $('stage').innerHTML = `<div class="ff-flash">${label}</div>`;
+      sfx[kind === 'got' ? 'got' : kind === 'pass' ? 'pass' : 'bad']();
+      say(kind === 'got' ? 'Got it' : kind === 'pass' ? 'Pass' : 'Buzz, a no-go word. One point off.');
+      window.__ffLast = kind;
+      later(() => {
+        $('play').className = 'ff-play';
+        turn.locked = false;
+        if (turn.phase === 'play') nextWord();
+      }, 650);
+    }
+    $('zoneGot').addEventListener('click', () => answer('got'));
+    $('zonePass').addEventListener('click', () => answer('pass'));
+    $('buzzBtn').addEventListener('click', () => answer('buzz'));
+    $('endBtn').addEventListener('click', () => endTurn());
+    document.addEventListener('keydown', e => {
+      if (turn.phase !== 'play') return;
+      const k = e.key;
+      if (k === 'ArrowDown' || k === 'ArrowRight' || k === ' ' || k === 'Enter') { e.preventDefault(); answer('got'); }
+      else if (k === 'ArrowUp' || k === 'ArrowLeft') { e.preventDefault(); answer('pass'); }
+      else if ((k === 'b' || k === 'B') && settings.taboo) { e.preventDefault(); answer('buzz'); }
+      else if (k === 'Escape') { e.preventDefault(); endTurn(); }
+    });
+
+    function endTurn() {
+      if (turn.phase !== 'play' && turn.phase !== 'countdown') return;
+      const wasPlaying = turn.phase === 'play';
+      clearTimers();
+      turn.phase = 'done'; turn.locked = false;
+      tilt.active = false;
+      wakeOff(); leaveLandscape();
+      document.body.classList.remove('allow-portrait');
+      if (!wasPlaying) { showReady(); return; }
+      sfx.end();
+      const got = turn.log.filter(x => x.r === 'got').length;
+      const passes = turn.log.filter(x => x.r === 'pass').length;
+      const buzzes = turn.log.filter(x => x.r === 'buzz').length;
+      const pts = Math.max(0, got - buzzes);
+      const p = current();
+      p.score += pts; p.turns += 1;
+      game.turns += 1; game.turn += 1;
+      saveAll();
+      $('resWho').textContent = `${p.name}: time's up`;
+      $('resScore').textContent = `${pts} point${pts === 1 ? '' : 's'}`;
+      $('resDetail').textContent = `${got} got, ${passes} passed${settings.taboo ? `, ${buzzes} buzzed` : ''}.${deckNote ? ' ' + deckNote : ''}`;
+      const word = r => ({ got: '✓ Got it', pass: '↷ Pass', buzz: '✕ Buzz' }[r]);
+      $('resList').innerHTML = turn.log.length ? turn.log.map(x => `<li class="is-${x.r}"><span class="mark">${word(x.r)}</span><span class="w">${esc(x.w)}</span></li>`).join('')
+        : '<li><span class="w">No words this time. Next turn!</span></li>';
+      $('resScores').innerHTML = game.players.length > 1 ? scoresHTML() : '';
+      $('nextBtn').textContent = game.players.length > 1 ? `Next: ${current().name}` : 'Go again';
+      show('results');
+      say(`Time's up. ${p.name} scored ${pts}.`);
+      $('nextBtn').focus();
+    }
+
+    // test hooks
+    window.__ff = { tilt, turn, settings, get game() { return game; }, poolFor, used: () => used };
+
+    syncSetupUI();
+    show('setup');
+  })();
+  </script>
+</body>
+</html>
