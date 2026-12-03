@@ -81,6 +81,7 @@
             <h1>Test bench</h1>
             <p class="lede">Four ways of learning and one giant map. Each topic is now a building: the ground floor is open, and each floor above opens after a short recall check on the floor below. Leave a verdict at the bottom of each room.</p>
           </div>
+          ${B.climb ? `<div class="viewas"><span class="small">See it as</span><div class="seg" role="group" aria-label="See it as"><button type="button" data-as="parent" aria-pressed="${B.climb.parent()}">Parent, all open</button><button type="button" data-as="alexey" aria-pressed="${!B.climb.parent()}">Alexey, floors to climb</button></div></div>` : ''}
           <ul class="modes">${list}</ul>
           <div class="notes-box">
             <div class="row" style="justify-content:space-between">
@@ -88,7 +89,7 @@
               <button class="btn small" type="button" id="copyNotes">Copy for Claude</button>
             </div>
             <pre id="notesText"></pre>
-            <p class="small">Prototype. Topics follow the MOE teaching syllabuses that the SEC (formerly O Level) examinations are built on; the SEAB examination syllabuses are still to be read line by line. Testing as a parent? Settings has a switch that opens every floor.</p>
+            <p class="small">Prototype. Topics follow the MOE teaching syllabuses that the SEC (formerly O Level) examinations are built on; the SEAB examination syllabuses are still to be read line by line. </p>
           </div>
         </div>
         <aside class="mapcard s-all">
@@ -103,6 +104,11 @@
         </aside>
       </div>
     </div>`;
+    view.querySelectorAll('[data-as]').forEach((b) => b.addEventListener('click', () => {
+      B.climb.setParent(b.dataset.as === 'parent');
+      B.toast(b.dataset.as === 'parent' ? 'Every floor is open' : 'Alexey\u2019s view: floors to climb');
+      B.rerender();
+    }));
     const pre = view.querySelector('#notesText');
     pre.textContent = B.verdictText();
     view.querySelector('#copyNotes').addEventListener('click', async () => {

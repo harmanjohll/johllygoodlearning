@@ -60,3 +60,4 @@ dialog.climb::backdrop{background:rgba(20,18,15,.42)}
 @media(prefers-reduced-motion:reduce){.cl-stamp.in{animation:none}}
 hr.rule{border:0;border-top:1px solid var(--line);margin:4px 0}
 .mode-link .lkline{color:var(--ink3)}
+.viewas{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:8px}

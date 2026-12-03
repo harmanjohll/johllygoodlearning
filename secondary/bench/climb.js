@@ -5,7 +5,8 @@
    Science, then the Sec 3 and 4 pure science. The ground floor
    is open; each floor above opens after a short recall check on
    the floor below. Opened floors stay open: no timers, no streak
-   conditions, nothing taken away. A parent switch opens all.
+   conditions, nothing taken away. On the test bench every floor
+   is open by default (parent view); Alexey's view shows the locks.
    ========================================================= */
 (function () {
   'use strict';
@@ -27,12 +28,12 @@
     return X;
   }
 
-  const get = () => ({ open: S.get('open', {}), tries: S.get('tries', {}), secure: S.get('secure', {}), parent: S.get('parent', false) });
+  const get = () => ({ open: S.get('open', {}), tries: S.get('tries', {}), secure: S.get('secure', {}), parent: S.get('parent', true) });
   const fire = () => subs.forEach((fn) => { try { fn(); } catch (_) {} });
 
   const C = {
     onChange(fn) { subs.add(fn); return () => subs.delete(fn); },
-    parent() { return !!S.get('parent', false); },
+    parent() { return !!S.get('parent', true); },
     setParent(v) { S.set('parent', !!v); fire(); },
     reset() { S.set('open', {}); S.set('tries', {}); S.set('secure', {}); fire(); },
 

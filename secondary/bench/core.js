@@ -307,6 +307,7 @@
     global.scrollTo(0, 0);
   }
   Bench.go = (id) => { location.hash = id ? id : ''; };
+  Bench.rerender = () => route();
 
   /** A room whose floor is not open yet: say where it is and offer the climb. */
   function lockedRoom(root, m) {
@@ -325,7 +326,7 @@
           <p>It opens with the ${Bench.esc(floor)} floor of ${Bench.esc(T.name)}. ${next === o.floor ? (from ? `To climb there, say what a few ideas from ${Bench.esc(from)} mean, in your own words.` : '') : `Open the floors of ${Bench.esc(T.name)} below it first.`}</p>
           <div class="row">${next === o.floor ? `<button class="btn subj" type="button" data-climb>Climb to ${Bench.esc(floor)}</button>` : ''}<a class="btn quiet" href="#map">See it on the map</a></div>
         </div>
-        <p class="small">Testing as a parent? Settings has a switch that opens every floor.</p>
+        <p class="small">You are seeing it as Alexey will. Switch to the parent view on the hub to open every floor.</p>
       </div>`;
     const b = root.querySelector('[data-climb]');
     if (b) b.addEventListener('click', () => C.open(o.topic, o.floor, { onDone: (pass) => { if (pass) route(); } }));
@@ -391,7 +392,7 @@
       <div><label class="lab" for="gmodel">Model</label><input class="field" id="gmodel" type="text" spellcheck="false" value="${Bench.esc(AI.geminiModel())}"></div>
       ${Bench.climb ? `<hr class="rule">
       <h2>Floors</h2>
-      <label class="setting-check"><input type="checkbox" id="parentView" ${Bench.climb.parent() ? 'checked' : ''}><span>Parent view: open every floor. For testing; the climb is the real experience.</span></label>
+      <label class="setting-check"><input type="checkbox" id="parentView" ${Bench.climb.parent() ? 'checked' : ''}><span>Parent view: every floor open. Turn it off to see the studio as Alexey will, with floors to climb.</span></label>
       <div><button class="btn quiet small" type="button" id="relock">Lock the floors again</button></div>` : ''}
       <div class="row" style="justify-content:flex-end">
         <button class="btn quiet" value="clear" type="submit">Remove key</button>
