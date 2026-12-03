@@ -16,7 +16,7 @@ Live at `/gamenight/`.
 | Four in a Row | `four-in-a-row/` | 2 | Against the computer | Minimax computer, Easy to Hard |
 | Dots and Boxes | `dots-and-boxes/` | 2 | Against the computer | 3x3 to 5x5; Hard handles chains and the double cross |
 | Sea Battle | `sea-battle/` | 2 | Against the computer | Hidden fleets never leave the owner's view; probability hunting computer |
-| Noughts and Crosses | `noughts-crosses/` | 1 to 2 | Against the computer or two on one phone | 3x3 (Hard never loses) or 4x4 |
+| Noughts and Crosses | `noughts-crosses/` | 1 to 4 | Against the computer, or pass the phone | 3x3 to 7x7, 3 to 5 in a row, 2 to 4 players with crosses, noughts, triangles and squares |
 | Forehead Frenzy | `forehead/` | 2 to 12 | Yes, it is a one phone game | Tilt to answer (taps as fallback); 540 words in 12 categories and three age levels; optional no-go words |
 | Travel Bingo | `travel-bingo/` | 1 to 12 | Yes, your own card | Five themes of 51 to 53 things to spot; one line, two lines or blackout; live sightings feed |
 | Would You Rather | `would-you-rather/` | 1 to 12 | Yes | 165 family dilemmas in 7 packs; secret votes; predict the room |
@@ -74,6 +74,7 @@ node gamenight/test/pocket-games.cjs
 node gamenight/test/story-chain.cjs
 node gamenight/test/emoji-riddles.cjs
 node gamenight/test/forehead.cjs
+node gamenight/test/noughts-crosses.cjs
 node gamenight/test/offline.cjs      # save for offline, then play with no network
 ```
 
