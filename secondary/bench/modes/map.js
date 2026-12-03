@@ -121,7 +121,7 @@
     const A = angles(X);
     const draw = () => {
       const W = svg.clientWidth || 400, H = svg.clientHeight || 400;
-      const R = Math.min(W, H) / 2 - Math.max(28, Math.min(W, H) * 0.11);
+      const R = Math.max(60, Math.min(W / 2 - 84, H / 2 - Math.max(30, H * 0.08)));
       svg.setAttribute('viewBox', `${-W / 2} ${-H / 2} ${W} ${H}`);
       let s = `<g class="mp-wash">`;
       SUBJ.forEach((id) => { const S = A.subject[id]; if (S) s += `<path class="s-${id}" d="${bandPath(R * 0.8, R + 10, S.a0 - 0.02, S.a1 + 0.02)}"/>`; });
@@ -134,8 +134,10 @@
       SUBJ.forEach((id) => {
         const S = A.subject[id]; if (!S) return;
         const name = X.byId[id].name;
-        const [x, y] = pol(R + Math.max(18, R * 0.12), S.mid);
-        s += `<text class="mp-name s-${id}" x="${f(x)}" y="${f(y)}" text-anchor="middle" dominant-baseline="middle">${B.esc(name)}</text>`;
+        const c = Math.cos(S.mid);
+        const anchor = c > 0.35 ? 'start' : c < -0.35 ? 'end' : 'middle';
+        const [x, y] = pol(R + (anchor === 'middle' ? 22 : 16), S.mid);
+        s += `<text class="mp-name s-${id}" x="${f(x)}" y="${f(y)}" text-anchor="${anchor}" dominant-baseline="middle">${B.esc(name)}</text>`;
       });
       svg.innerHTML = s;
     };

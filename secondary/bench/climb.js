@@ -137,7 +137,8 @@
     const d = dialog();
     const subj = T.subject;
     const toName = C.floorName(subj, n);
-    const fromName = src.fromFloor ? C.floorName(subj, src.fromFloor) : '';
+    const fromSubj = src.ideas.length && I.byId[src.ideas[0].topic] ? I.byId[src.ideas[0].topic].subject : subj;
+    const fromName = src.fromFloor ? C.floorName(fromSubj, src.fromFloor) : '';
     const need = C.needed(items.length);
     let busy = false, ctl = null;
 
@@ -262,6 +263,7 @@
       if (pass) {
         foot.innerHTML = `<div class="cl-pass"><span class="cl-stamp">${STAMP}</span><div><h3>${B.esc(toName)} is open</h3><p class="small">${B.esc(T.name)}, ${B.esc(toName)}. It stays open. ${B.esc(note)}</p></div></div>
           <div class="row"><button class="btn primary subj" type="button" data-close>Go up</button></div>`;
+        foot.scrollIntoView({ block: 'end', behavior: B.reducedMotion() ? 'auto' : 'smooth' });
         if (!B.reducedMotion()) requestAnimationFrame(() => foot.querySelector('.cl-stamp').classList.add('in'));
         fire();
       } else {
@@ -269,6 +271,7 @@
         foot.innerHTML = `<p class="cl-notyet"><b>Not yet.</b> ${missed ? `${missed === 1 ? 'One idea needs' : `${missed} ideas need`} another look first.` : `${short === 1 ? 'One more secure answer' : `${short} more secure answers`} would open it.`} It often lands better after a short break and a second read of the floor below.</p>
           <p class="small">${B.esc(note)}</p>
           <div class="row"><button class="btn quiet" type="button" data-close>Close</button><button class="btn subj" type="button" data-again>Try again</button></div>`;
+        foot.scrollIntoView({ block: 'end' });
         foot.querySelector('[data-again]').addEventListener('click', () => C.open(topicId, n, o));
       }
       if (typeof o.onDone === 'function') { const once = () => { d.removeEventListener('close', once); o.onDone(pass); }; d.addEventListener('close', once); }

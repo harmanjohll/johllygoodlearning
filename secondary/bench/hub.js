@@ -55,7 +55,7 @@
     const C = B.climb; const o = m.opens;
     if (!C || !o || C.isOpen(o.topic, o.floor)) return '';
     const T = (B.MAP.topics || []).find((t) => t.id === o.topic);
-    return T ? `<span class="lk">${C.LOCK}${B.esc(T.name)}, ${B.esc(C.floorName(T.subject, o.floor))}</span>` : '';
+    return T ? `Opens with ${B.esc(T.name)}, ${B.esc(C.floorName(T.subject, o.floor))}` : '';
   }
   B.lockLine = lockLine;
 
@@ -67,7 +67,8 @@
         <span class="nm"><b>${B.esc(m.name)}</b><span>${B.esc(m.topic)}</span></span>
         <span class="ln">${B.esc(m.line)}</span>
         <span class="ts">${B.esc(m.tests)}</span>
-        <span class="st">${lockLine(m) || status(id)}</span>
+        ${lockLine(m) ? `<span class="ts lkline">${lockLine(m)}</span>` : ''}
+        <span class="st">${lockLine(m) ? `<span class="lk">${B.climb.LOCK}Locked</span>` : status(id)}</span>
       </a></li>`;
     }).join('');
     const map = B.META.map;

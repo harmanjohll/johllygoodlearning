@@ -59,3 +59,4 @@ dialog.climb::backdrop{background:rgba(20,18,15,.42)}
 .setting-check input{width:18px;height:18px;margin-top:2px;accent-color:var(--ink)}
 @media(prefers-reduced-motion:reduce){.cl-stamp.in{animation:none}}
 hr.rule{border:0;border-top:1px solid var(--line);margin:4px 0}
+.mode-link .lkline{color:var(--ink3)}

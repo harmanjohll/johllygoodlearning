@@ -315,7 +315,8 @@
     const floor = C.floorName(T.subject, o.floor);
     const next = C.nextFloor(o.topic);
     const src = C.source(o.topic, next || o.floor);
-    const from = src.fromFloor ? `${C.floorName(T.subject, src.fromFloor)} in ${src.own ? T.name : src.from.join(' and ')}` : '';
+    const fromT = src.ideas.length ? (Bench.MAP.topics || []).find((t) => t.id === src.ideas[0].topic) : null;
+    const from = src.fromFloor ? `${C.floorName(fromT ? fromT.subject : T.subject, src.fromFloor)} in ${src.own ? T.name : src.from.join(' and ')}` : '';
     root.innerHTML = `${Bench.modeHead({ kicker: m.topic, title: m.name, lede: m.line })}
       <div class="room-locked">
         <div class="sheet">
