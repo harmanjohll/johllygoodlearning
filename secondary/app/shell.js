@@ -75,6 +75,21 @@
     } else if (Object.keys(S.TOPICS).length) {
       nextCard = `<div class="sheet" style="padding:22px"><h2>Every lesson so far is done</h2><p class="small" style="margin-top:6px">More are being written. Until then, the quizzes, the key ideas and the map are the best use of your time.</p></div>`;
     }
+    let qCard = '';
+    if (S.inq) {
+      const list = S.inq.all();
+      const draft = list.find((e) => S.inq.status(e) === 'draft');
+      const fresh = list.filter((e) => S.inq.status(e) === 'new');
+      const day = Math.floor(Date.now() / 864e5);
+      const e = draft || (fresh.length ? fresh[day % fresh.length] : null);
+      if (e) {
+        const t = cat.topic(e.tid);
+        qCard = `<a class="sheet hm-q s-${e.subject}" href="#/i/${e.tid}/${e.inv.id}"><span class="k">${draft ? 'Your investigation in progress' : 'A question to investigate'} · ${esc(cat.subject(e.subject).name)}, ${esc(t ? t.name : '')}</span><q>${e.inv.question}</q><span class="meta">${esc(e.inv.title)} · about ${e.inv.mins || 10} minutes · you take the readings</span></a>`;
+      } else if (list.length) {
+        const book = S.store.get('notebook', 'list', []);
+        if (book.length) { const b = book[day % book.length], t = cat.topic(b.t); qCard = `<a class="sheet hm-q s-${t ? t.subject : 'all'}" href="#/t/${b.t}/simulate"><span class="k">From your lab book</span><q>${esc(b.text)}</q><span class="meta">Your own question. Could the simulations in ${esc(t ? t.name : 'this topic')} help you answer it?</span></a>`; }
+      }
+    }
     const subjects = cat.subjects.map((s) => {
       const ready = cat.ready(s.id);
       const total = ready.reduce((a, t) => a + S.TOPICS[t.id].lessons.length, 0);
@@ -84,6 +99,7 @@
     view.innerHTML = `<div class="wrap page">
       <div class="hm-hello"><h1>${hello}, ${esc(name)}.</h1><p>${up ? 'One short lesson is enough for today.' : 'Welcome back.'}</p></div>
       ${nextCard}
+      ${qCard}
       <div class="hm-week"><div class="hm-days" role="img" aria-label="${plural(shown, 'day')} studied in the last seven">${week.map((d) => `<span class="${d.on ? 'on' : ''}${d.today ? ' today' : ''}">${d.l}</span>`).join('')}</div><span class="small">${shown ? `${plural(shown, 'day')} this week. Showing up is the habit.` : 'Your week starts with the first lesson.'}</span></div>
       <div><h2 style="margin-bottom:12px">Subjects</h2><div class="hm-subjects">${subjects}</div></div>
       <a class="sheet hm-map s-all" href="#/map"><div><h3>The map</h3><p class="small">${D.topics.length} topics, ${D.ideas.length} ideas and the threads that tie the four subjects together. Start from a subject, or from something you have noticed.</p></div><svg viewBox="0 0 120 84" fill="none" aria-hidden="true"><path d="M60 42C40 42 44 16 26 16M60 42C40 42 42 42 22 42M60 42C40 42 44 68 26 68M60 42c20 0 16-18 34-18M60 42c20 0 16 18 34 18" stroke="var(--line2)" stroke-width="1.4"/><circle cx="26" cy="16" r="5" fill="var(--maths)"/><circle cx="22" cy="42" r="5" fill="var(--physics)"/><circle cx="26" cy="68" r="5" fill="var(--chemistry)"/><circle cx="94" cy="24" r="5" fill="var(--biology)"/><circle cx="94" cy="60" r="5" fill="var(--ink)"/><rect x="44" y="30" width="32" height="24" rx="6" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.5"/></svg></a>

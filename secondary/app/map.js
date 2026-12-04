@@ -163,7 +163,7 @@
           </div>
         </div>
         ${col('r', cols[1])}
-        ${empty ? `<p class="fm-none small">${n.kind === 'idea' ? 'No thread from here to another subject yet. That may be a gap worth finding.' : 'Nothing below this yet.'}</p>` : ''}`;
+        ${empty ? `<p class="fm-none small">${n.kind === 'idea' ? (S.inq && S.inq.about(n.id).some((e) => e.subject !== n.subject) ? 'No thread is drawn from here yet, but the investigations below reach it from other subjects.' : 'No thread from here to another subject yet. That may be a gap worth finding.') : 'Nothing below this yet.'}</p>` : ''}`;
       crumbs(n);
       panel(n);
       requestAnimationFrame(() => { lines(); animate(); });
@@ -252,6 +252,16 @@
         h += at ? `<p class="small">Taught from lesson ${at.k + 1} of ${esc(T.name)}: ${esc(at.L.title)}.</p><div class="row"><a class="btn subj" href="#/l/${n.topic}/${at.L.id}">${P.done(n.topic, at.L.id) ? 'Go through it again' : 'Learn it'}</a><a class="btn small" href="#/t/${n.topic}">Open the topic</a></div>` : `<div class="row"><a class="btn small" href="#/t/${n.topic}/ideas">Key ideas in this topic</a></div>`;
         if (n.bridges.length) h += `<h3>Why the threads hold</h3><ul class="fm-why">${n.bridges.map((x) => `<li class="s-${N[x.o].subject}"><b>${esc(N[x.o].name)}</b>, ${esc(subjName(N[x.o].subject))}. ${esc(x.b.why)}</li>`).join('')}</ul>`;
         h += coachBox();
+      }
+      if ((n.kind === 'topic' || n.kind === 'idea') && S.inq) {
+        const inv = S.inq.about(n.id);
+        if (inv.length) {
+          const tname = (tid) => (N[tid] ? N[tid].name : '');
+          const items = inv.map((e) => `<li class="s-${e.subject}"><a href="#/i/${e.tid}/${e.inv.id}"><b>${esc(e.inv.title)}</b><span>${e.own ? '' : `${esc(subjName(e.subject))}, ${esc(tname(e.tid))}. `}${e.inv.question}</span></a></li>`).join('');
+          const block = `<h3>${inv.every((e) => e.own) ? 'Investigate it' : 'Investigations that meet it'}</h3><ul class="fm-inv">${items}</ul>`;
+          const at = h.indexOf('<div class="fm-coach">');
+          h = at === -1 ? h + block : h.slice(0, at) + block + h.slice(at);
+        }
       }
       panelEl.className = `fm-panel s-${subjOf(n)}`;
       panelEl.innerHTML = h;

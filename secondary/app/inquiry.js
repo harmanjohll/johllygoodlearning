@@ -82,6 +82,16 @@
 .iq-book{list-style:none;margin:0;padding:0;display:grid;gap:8px}
 .iq-book li{padding:10px 14px;background:var(--paper);border:1px solid var(--line);border-radius:8px;font-size:16px}
 .iq-book li span{display:block;font-size:13px;color:var(--ink3)}
+.hm-q{display:grid;gap:8px;padding:18px 20px;text-decoration:none;color:var(--ink);border-left:4px solid var(--subj)}
+.hm-q:hover{border-color:var(--subj)}
+.hm-q .k{font-size:14px;font-weight:600;color:var(--subj)}
+.hm-q q{font:500 clamp(21px,3.4vw,26px)/1.25 var(--display);quotes:none;max-width:30ch}
+.hm-q .meta{font-size:14.5px;color:var(--ink3)}
+.fm-inv{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.fm-inv a{display:grid;gap:2px;padding:10px 12px;border:1px solid var(--line);border-left:3px solid var(--subj);border-radius:8px;text-decoration:none;color:var(--ink);background:var(--paper)}
+.fm-inv a:hover{border-color:var(--subj)}
+.fm-inv b{font:600 16.5px/1.25 var(--display)}
+.fm-inv span{font-size:14px;color:var(--ink2)}
 .iq-links{list-style:none;margin:0;padding:0;display:grid;gap:8px}
 .iq-links a{display:grid;gap:2px;padding:10px 14px;border-radius:8px;background:var(--paper);border:1px solid var(--line);text-decoration:none}
 .iq-links a:hover{border-color:var(--subj)}
@@ -155,7 +165,11 @@
     const { X, Y } = axes(V);
     return `<svg class="iq-svg" viewBox="0 0 ${GW} ${GH}" role="img" aria-label="${esc(opt.aria || `A graph of ${V.y.label} against ${V.x.label}`)}">${paper(V)}${opt.fit ? fitPath(V, opt.fit, opt.anim ? 'in' : '') : ''}${pts.map((p) => cross(X(p.x), Y(p.y))).join('')}${opt.extra || ''}</svg>`;
   }
-  S.inq = { tableHTML, graphSVG, sorted, mid, fx, head, rid };
+  /* every investigation, in subject order; and those that belong to, or link to, a map node */
+  const all = () => Object.values(S.TOPICS || {}).flatMap((T) => (T.investigations || []).map((inv) => ({ tid: T.id, subject: T.subject, inv })));
+  const about = (id) => all().filter((e) => e.tid === id || (e.inv.links || []).some((l) => l.to === id)).map((e) => Object.assign({ own: e.tid === id }, e));
+  const status = (e) => { const k = `${e.tid}/${e.inv.id}`; return S.store.get('inquiry', 'draft:' + k, null) ? 'draft' : S.store.get('inquiry', k, null) ? 'done' : 'new'; };
+  S.inq = { tableHTML, graphSVG, sorted, mid, fx, head, rid, all, about, status };
 
   /* ---------- figures: his own table and his own graph ---------- */
   S.widget('iqtable', (host, cfg, ctx) => {
