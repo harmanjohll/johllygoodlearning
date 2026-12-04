@@ -13,6 +13,7 @@
 (function () {
   'use strict';
   const term = (s) => `<span class="term">${s}</span>`;
+  const m = (s) => `<span class="m">${s}</span>`;
   // Cooling stearic acid (the coolrig in widgets/rigs.js uses the same curve): it freezes at 69 °C from 2 to 7 minutes.
   const thLine = (lab) => lab.fit || { m: 0.25, c: 1 }; // his line of best fit, or the model's if he has none
   const K1 = Math.log(55 / 39) / 2;
@@ -928,6 +929,113 @@
           { type: 'next', title: 'Your next question',
             ask: 'What would you investigate next?',
             ideas: ['What does the graph look like when solid stearic acid is heated until it melts?', 'Does a bigger tube of stearic acid stay at 69 °C for longer?', 'Does salty water freeze at a lower temperature than pure water?', 'Would the level part be shorter if the tube cooled in cold water instead of air?'] },
+        ] },
+      { id: 'squash', shape: 'inverse', title: 'Squash the air', mins: 13,
+        question: 'What happens to the pressure of the air sealed in a syringe as you squash it into less space?',
+        finding: 'Halving the volume of the trapped air doubled its pressure. Volume × pressure stayed at about 5000 for every reading, so the pressure is inversely proportional to the volume. The same particles, crowded into less space, hit each part of the wall more often.',
+        vars: {
+          x: { label: 'volume of the air', unit: 'cm³', min: 0, max: 60, major: 10, minor: 5, dp: 0 },
+          y: { label: 'pressure', unit: 'kPa', min: 0, max: 300, major: 50, minor: 10, dp: 0 },
+        },
+        model: (x) => 5000 / x, fitFrom: 17,
+        links: [
+          { to: 'lc-parts', text: 'The particle model explains it: the same particles in less space hit the walls more often. The particles themselves do not change.' },
+          { to: 'm-prop', text: 'Volume × pressure stays the same: inverse proportion, the same shape as the shadow and the mirrors on a hinge.' },
+          { to: 'p-gasp', text: 'Gas pressure comes back in upper secondary Physics, where heating a gas in a closed container raises its pressure too.' },
+          { to: 'lp-press', text: 'Pressure is the force on each unit of area. The air around you presses at about 100 kPa: about 10 newtons on every square centimetre.' },
+        ],
+        screens: [
+          { type: 'choice', title: 'Wonder',
+            text: 'Draw 50 cm³ of air into a syringe, put your thumb over the nozzle, and push the plunger in.',
+            ask: 'What do you feel as you push it further and further in?',
+            options: ['It gets easier, because the air is used up', 'It stays just as hard', 'It gets harder and harder: the air pushes back more', 'It stops dead at once, like a solid'],
+            answer: 2,
+            wrong: { 0: 'The nozzle is sealed, so none of the air can escape. What does squashed air do to the plunger?', 1: 'Try it with a real syringe if you have one. Does the trapped air push back the same however far you push?', 3: 'Air can be squashed, unlike a solid. But does it push back?' },
+            why: 'The trapped air pushes back on the plunger, harder the more you squash it. A pressure gauge measures how hard the air pushes on each square centimetre of the wall: its pressure, in kilopascals (kPa). The air around you is at about 100 kPa.' },
+
+          { type: 'sort', title: 'Plan a fair test',
+            ask: 'Sort each variable.',
+            bins: ['I change it', 'I measure it', 'I keep it the same'],
+            items: [['Volume of the trapped air', 0], ['Pressure on the gauge', 1], ['The amount of air: the nozzle stays sealed', 2], ['The temperature of the air', 2]],
+            hint: 'One thing you set with the plunger, one thing you read off the gauge. Everything else must stay as it is.',
+            why: 'Change the volume, read the pressure, and keep the same air at the same temperature. Pushing warms the air a little, and warmer air pushes harder, so wait for the gauge to settle before you read it.' },
+
+          { type: 'predict', title: 'Predict',
+            ask: 'If you squash the air into half the space, its pressure will:',
+            options: ['Stay the same', 'Go up a little', 'Double', 'Go up four times'] },
+
+          { type: 'run', title: 'Run the experiment',
+            ask: 'Take at least six readings, from the air squashed small to the plunger pulled out. After each move, wait for the gauge to settle, then record.',
+            rig: { type: 'syringerig', v: 50 }, need: 6, max: 9, spread: 30,
+            start: 'Read the gauge at 50 cm³, then record.', more: 'Move the plunger, wait for the gauge to settle, and record again.',
+            auto: [20, 25, 30, 35, 40, 50, 60],
+            why: 'Six or more volumes, from squashed to pulled out: enough to see the shape of the pattern.' },
+
+          { type: 'plot', title: 'Plot your graph',
+            ask: 'Plot each reading as a cross: across to the volume, then up to the pressure.' },
+
+          { type: 'trend', title: 'Find the pattern',
+            ask: 'Which description fits your graph?',
+            options: ['A straight line sloping down', 'A curve: steep at small volumes, flattening out at large volumes', 'A straight line through the origin', 'No clear pattern'],
+            answer: 1,
+            wrong: { 0: 'Check the steps: from 30 cm³ to 20 cm³ the pressure rises by over 80 kPa, but from 60 cm³ to 50 cm³ by under 20 kPa. Equal steps, unequal changes: is that a straight line?', 2: 'A line through the origin would mean a higher pressure for more volume. Which way do your crosses go?', 3: 'Cover any one cross. Do the rest still lie along a smooth path?' },
+            why: 'Squeezing out the last 10 cm³ raises the pressure far more than the first 10 cm³ did. That makes a curve, steep at small volumes.' },
+
+          { type: 'verdict', ask: 'Do your readings support your prediction?', truth: [2],
+            no: 'Find two of your readings where one volume is half the other, such as 50 cm³ and 25 cm³, or 60 cm³ and 30 cm³. What happened to the pressure?' },
+
+          { type: 'number', title: 'Look for a hidden rule',
+            fig: { type: 'iqtable' },
+            ask: (lab) => { const r = Studio.inq.mid(lab); return `Take your reading at ${r.x} cm³. Multiply the volume by the pressure.`; },
+            answer: (lab) => { const r = Studio.inq.mid(lab); return r.x * r.y; }, tol: 1,
+            hint: 'Volume × pressure, using the two numbers in that row of your table.',
+            why: (lab) => { const r = Studio.inq.mid(lab); return `${r.x} × ${r.y} = ${r.x * r.y}.`; } },
+
+          { type: 'choice',
+            fig: { type: 'iqtable', extra: { label: 'volume × pressure', dp: 0, fn: (r) => r.x * r.y } },
+            ask: 'The last column is volume × pressure for every reading. What do you notice?',
+            options: ['It is about 5000 every time: the pressure is inversely proportional to the volume', 'It grows as the volume grows', 'It falls as the volume grows', 'It changes with no pattern'],
+            answer: 0,
+            wrong: { 1: 'Read down the last column. Do the numbers grow, or do they stay close to one value?', 2: 'Read down the last column. Do the numbers fall, or do they stay close to one value?', 3: 'Read down the last column. Which number do they all stay close to?' },
+            why: `The product stays close to 5000; the small differences come from reading the gauge. So halving the volume doubles the pressure: inverse proportion, ${m('xy = k')}, the same shape as the shadow and the mirrors on a hinge. This exact rule goes beyond Lower Secondary.` },
+
+          { type: 'choice', title: 'Explain it',
+            text: 'The particles of air move fast in all directions and keep hitting the walls. Each hit is a tiny push; the pressure is the push of all those hits on each square centimetre of wall. Below, the same particles at 50 cm³, then squashed into 25 cm³.',
+            fig: { type: 'syrfig' },
+            ask: 'Why does squashing the air into half the space double its pressure?',
+            options: ['The same particles are crowded into half the space, so each part of the wall is hit twice as often', 'The particles are squashed to half their size', 'Squashing the air makes more particles', 'The particles stop moving, so they press harder'],
+            answer: 0,
+            wrong: { 1: 'Particles never change size. What changes is the space between them.', 2: 'The nozzle is sealed, so no particles get in or out. What changes is how crowded they are.', 3: 'Particles that stopped would not hit the walls at all. Think about how often they hit.' },
+            why: 'The number of particles and their speed stay the same: the same air, at the same temperature. In half the space, each square centimetre of wall is hit twice as often, so the pressure doubles. The particles themselves do not change.' },
+
+          { type: 'write', title: 'Write your conclusion',
+            ask: 'Claim, evidence from your own readings, then the reason.',
+            starters: ['As the volume of the air got smaller, its pressure', 'For example, at', 'This is because the particles'],
+            points: ['Claim: the smaller the volume, the higher the pressure, rising faster and faster as the air is squashed.', 'Evidence: two readings where one volume is about half the other, with units.', 'Pattern: volume × pressure stays at about 5000, so the pressure is inversely proportional to the volume.', 'Reason: the same particles in less space hit each part of the wall more often. They do not change size or number.'],
+            model: (lab) => { const d = Studio.inq.sorted(lab); const a = d[0], b = d[d.length - 1]; return `As the volume of the air got smaller, its pressure went up, faster and faster. ${a && b ? `At ${b.x} cm³ the pressure was ${b.y} kPa; at ${a.x} cm³ it was ${a.y} kPa. ` : ''}Volume × pressure stayed at about 5000 for every reading, so the pressure is inversely proportional to the volume: halving the volume doubles the pressure. This is because the same particles, moving just as fast, are crowded into less space, so they hit each part of the wall more often. The particles themselves do not change size or number.`; } },
+
+          { type: 'aim', title: 'Use it, then test it',
+            text: 'Your rule: volume × pressure stays at about 5000.',
+            ask: 'To what volume must you squash the air for the gauge to read 160 kPa? Work it out, then test it on the syringe.',
+            rig: { type: 'syringerig', v: 50 }, range: [20, 60], unit: 'cm³',
+            outside: (v) => `The plunger moves between 20 cm³ and 60 cm³, and ${v} cm³ is outside that. Check your working.`,
+            answer: 31.25,
+            goal: (r) => (Math.abs(r.y - 160) <= 4 ? '' : `At ${r.x} cm³ the gauge reads ${r.y} kPa: ${r.y > 160 ? 'too high, so the air is squashed too much. Give it more room.' : 'too low, so the air has too much room. Squash it more.'}`),
+            hint: 'Volume × 160 = 5000. What volume makes that true?',
+            hint2: 'Divide 5000 by 160.',
+            why: '5000 ÷ 160 = 31.25, so about 31 cm³. A pressure between 125 kPa at 40 cm³ and about 167 kPa at 30 cm³ needs a volume between the two, nearer 30.' },
+
+          { type: 'choice', title: 'Use it again',
+            text: 'Fill the syringe with water instead of air, seal the nozzle and push.',
+            ask: 'The plunger hardly moves, however hard you push. Why?',
+            options: ['The water particles are already close together, so there is almost no space to squash them into', 'Water is heavier than air', 'Water particles are fixed in place', 'Water has no particles to push back'],
+            answer: 0,
+            wrong: { 1: 'Heavy things can still be squashed if there is space between their particles. Think about that space.', 2: 'In a liquid the particles slide past one another; it is in a solid that they are fixed. Think about the space between them.', 3: 'Everything is made of particles. Think about how close together they are in a liquid.' },
+            why: 'In a gas the particles are far apart, with plenty of empty space, so a gas is easy to squash. In a liquid they are already close together, so a liquid hardly squashes at all. That is why the brakes in a car pass the push from the pedal along a pipe of liquid.' },
+
+          { type: 'next', title: 'Your next question',
+            ask: 'What would you investigate next?',
+            ideas: ['What happens to the pressure if you warm the sealed syringe instead of squashing it?', 'Why does a bicycle pump get warm as you pump?', 'Why do your ears pop when an aeroplane climbs?', 'How hard would you have to push to squash the air into a quarter of the space?'] },
         ] },
     ],
 

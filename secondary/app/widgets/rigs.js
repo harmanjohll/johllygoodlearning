@@ -13,6 +13,7 @@
    paxrig     find the image of a candle in a sheet of glass by no parallax (Physics)
    measrig    measure onion cells one by one against an eyepiece scale at ×400 (Biology)
    decrig     1 ÷ n by long division, digit by digit, with every remainder shown (Mathematics)
+   syringerig air sealed in a syringe with a pressure gauge, squashed or let out (Chemistry)
    A rig shows the apparatus and its controls and gives a reading
    when asked: read() for the current setting (or null while a run
    is going), at(x) for a setting chosen by code. See inquiry.js.
@@ -81,6 +82,14 @@
 .rg-svg .ring{fill:none;stroke:var(--shu);stroke-width:1.8}
 .rg-svg .ring.z{stroke:var(--subj)}
 .rg-svg .back{fill:none;stroke:var(--shu);stroke-width:1.6;stroke-dasharray:5 3}
+.rg-svg .barrel{fill:color-mix(in srgb,var(--paper) 70%,transparent);stroke:var(--ink2);stroke-width:1.6}
+.rg-svg .plg{fill:var(--ink2)}
+.rg-svg .rod{stroke:var(--ink3);stroke-width:5;stroke-linecap:round}
+.rg-svg .pipe{fill:none;stroke:var(--ink3);stroke-width:4;stroke-linecap:round}
+.rg-svg .dial{fill:var(--paper);stroke:var(--ink2);stroke-width:1.6}
+.rg-svg .needle{stroke:var(--shu);stroke-width:2.2;stroke-linecap:round}
+.rg-svg .pt{fill:var(--subj)}
+.rg-svg .hit{stroke:var(--shu);stroke-width:2;stroke-linecap:round}
 .rg-note{font-size:15px;color:var(--ink2);text-align:center;min-height:22px;max-width:46ch}
 .rg-small{font-size:13.5px;color:var(--ink3);text-align:center;max-width:52ch}
 .rg-pairs{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
@@ -470,6 +479,88 @@
   S.widget('decfig', (host, cfg) => {
     const d = decSVG(cfg.n || 7);
     host.appendChild(el('div', 'rg', `<div class="rg-eq"><span class="m">1 ÷ ${cfg.n || 7}</span> = ${decHTML(cfg.n || 7)}</div><div class="rg-stage"><svg class="rg-svg" viewBox="0 0 ${DW} ${DH}" role="img" aria-label="${d.aria}">${d.g}</svg></div>`));
+    return { ready: () => true, check: () => ({ ok: true }) };
+  });
+
+  /* ---------- syringerig: squash the air in a sealed syringe ---------- */
+  // 50 cm³ of air drawn in at 100 kPa and sealed, so volume × pressure = 5000 at room temperature. A push warms the air a
+  // little (a pull cools it), so the gauge overshoots and settles back as the air returns to room temperature; a reading
+  // can be taken only once it has settled. The gauge is read to the nearest kPa, with a small fixed error at each mark.
+  const SY_K = 5000, SY_N = 26;
+  const SYN = { 20: 2, 25: -2, 30: 1, 35: -1, 40: 2, 45: -2, 50: 0, 55: 1, 60: -1 };
+  const syP = (v) => Math.round(SY_K / v + (SYN[v] || 0));
+  const syRow = (v) => ({ x: v, y: syP(v) });
+  const SX0 = 76, SPX = 4, SYT = 128, SYB = 166; // the barrel: 4 px to each cm³, from the nozzle at SX0
+  const seeded = (k) => { let z = k * 9301 + 49297; return () => { z = (z * 9301 + 49297) % 233280; return z / 233280; }; };
+  function gaugeSVG(p, cx, cy, r) {
+    const at = (q, rr) => { const a = (-135 + 270 * Math.min(q, 300) / 300) * Math.PI / 180; return [f1(cx + rr * Math.sin(a)), f1(cy - rr * Math.cos(a))]; };
+    let g = `<circle class="dial" cx="${cx}" cy="${cy}" r="${r}"/>`;
+    for (let q = 0; q <= 300; q += 25) { const [x1, y1] = at(q, r - 3), [x2, y2] = at(q, r - (q % 100 ? 8 : 12)); g += `<line class="tick" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`; if (q % 100 === 0) { const [tx, ty] = at(q, r - 23); g += `<text class="num" x="${tx}" y="${f1(+ty + 4)}" text-anchor="middle">${q}</text>`; } }
+    const [nx, ny] = at(p, r - 9);
+    g += `<line class="needle" x1="${cx}" y1="${cy}" x2="${nx}" y2="${ny}"/><circle class="plg" cx="${cx}" cy="${cy}" r="3.5"/><text class="halo" x="${cx}" y="${cy + r - 12}" text-anchor="middle">kPa</text>`;
+    return g;
+  }
+  /** The syringe on its side, nozzle at the left, with the particles of air at their places u, v (0 to 1) in the space. */
+  function syringeSVG(v, pts, o = {}) {
+    const y0 = o.y0 || 0, xf = SX0 + SPX * v, T = SYT + y0, B = SYB + y0;
+    let g = `<rect class="barrel" x="${SX0}" y="${T}" width="${SPX * 60 + 6}" height="${B - T}" rx="3"/>`;
+    for (let c = 0; c <= 60; c += 5) { const x = SX0 + SPX * c; g += `<line class="tick" x1="${x}" y1="${T}" x2="${x}" y2="${T - (c % 10 ? 4 : 8)}"/>`; if (c % 10 === 0 && c && !o.bare) g += `<text class="num" x="${x}" y="${T - 12}" text-anchor="middle">${c}</text>`; }
+    if (!o.bare) g += `<text x="${SX0 + SPX * 60 + 6}" y="${T - 26}" text-anchor="end">cm³</text>`;
+    g += pts.map((q) => `<circle class="pt" cx="${f1(SX0 + 3 + q.u * (xf - SX0 - 6))}" cy="${f1(T + 4 + q.v * (B - T - 8))}" r="2.6"/>`).join('');
+    (o.hits || []).forEach((h) => { const y = T + 4 + h * (B - T - 8); g += `<line class="hit" x1="${f1(xf - 5)}" y1="${f1(y - 3)}" x2="${f1(xf - 5)}" y2="${f1(y + 3)}"/>`; });
+    g += `<rect class="plg" x="${xf}" y="${T + 2}" width="6" height="${B - T - 4}" rx="1.5"/><line class="rod" x1="${xf + 6}" y1="${(T + B) / 2}" x2="${o.bare ? xf + 40 : 336}" y2="${(T + B) / 2}"/>`;
+    g += `<rect class="barrel" x="${SX0 - 12}" y="${(T + B) / 2 - 5}" width="12" height="10" rx="2"/>`;
+    return g;
+  }
+  S.rig('syringerig', (host, cfg, api) => {
+    const W = 340, H = 186, still = S.reducedMotion(), rnd = seeded(7);
+    let v = cfg.v || 50, off = false, raf = 0, last = 0, settle = null, hits = [];
+    const pts = Array.from({ length: SY_N }, () => { const a = rnd() * Math.PI * 2; return { u: rnd(), v: rnd(), a }; });
+    const w = el('div', 'rg'); host.appendChild(w);
+    w.innerHTML = `<div class="rg-stage"><svg class="rg-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="A syringe of air with its nozzle sealed and joined to a pressure gauge. Dots stand for the particles of air."></svg></div>`;
+    const svg = w.querySelector('svg');
+    const note = el('div', 'rg-note'); w.appendChild(note);
+    const read = el('div', 'rg-read'); w.appendChild(read);
+    const st = stepper(w, { label: 'Volume of the trapped air', fmt: (x) => `${x} cm³`, min: 20, max: 60, step: 5, value: v, minus: 'Push the plunger in', plus: 'Pull the plunger out', onChange: (x) => { const was = v; v = x; if (!still) settle = { t0: performance.now(), sign: x < was ? 1 : -1 }; draw(); api.changed(); } });
+    w.appendChild(el('div', 'rg-small', '50 cm³ of air was drawn in at room pressure, 100 kPa, and the nozzle sealed. The gauge reads the pressure of the trapped air itself, to the nearest kPa. A real syringe leaks a little and its plunger sticks; this one does not.'));
+    const shown = (t) => { const p = SY_K / v + (SYN[v] || 0); if (!settle) return p; const e = (t - settle.t0) / 1000; return p * (1 + 0.07 * settle.sign * Math.exp(-e / 0.45)); };
+    function draw(t = performance.now()) {
+      if (settle && t - settle.t0 > 1500) { settle = null; api.changed(); }
+      const p = shown(t);
+      svg.innerHTML = `<path class="pipe" d="M${SX0 - 12} ${(SYT + SYB) / 2}H58V${114}"/>` + gaugeSVG(p, 58, 60, 54) + syringeSVG(v, pts, { hits: hits.map((h) => h.y) });
+      read.innerHTML = `<span>Volume of the air</span><b>${v} cm³</b><span>Pressure</span><b>${settle ? 'settling' : `${Math.round(p)} kPa`}</b>`;
+      note.textContent = settle ? (settle.sign > 0 ? 'Pushing warmed the air a little. Wait for it to cool back to room temperature.' : 'Letting it out cooled the air a little. Wait for it to warm back to room temperature.')
+        : off ? 'The gauge has settled.' : 'The gauge has settled. Each dot hitting the plunger is a tiny push.';
+    }
+    function frame(t) {
+      const dt = Math.min(0.05, (t - (last || t)) / 1000); last = t;
+      const L = SPX * v - 6, Hh = SYB - SYT - 8, sp = 90;
+      pts.forEach((q) => {
+        q.u += Math.cos(q.a) * sp * dt / L; q.v += Math.sin(q.a) * sp * dt / Hh;
+        if (q.u > 1) { q.u = 2 - q.u; q.a = Math.PI - q.a; hits.push({ y: q.v, t }); }
+        if (q.u < 0) { q.u = -q.u; q.a = Math.PI - q.a; }
+        if (q.v > 1) { q.v = 2 - q.v; q.a = -q.a; }
+        if (q.v < 0) { q.v = -q.v; q.a = -q.a; }
+      });
+      hits = hits.filter((h) => t - h.t < 160);
+      draw(t);
+      raf = requestAnimationFrame(frame);
+    }
+    draw();
+    if (!still) raf = requestAnimationFrame(frame);
+    return {
+      read: () => (settle ? null : syRow(v)),
+      at: (x) => syRow(x),
+      set(x) { if (!(x >= 20 && x <= 60)) return null; v = Math.round(x * 100) / 100; settle = null; st.set(v); draw(); return { x: v, y: syP(v) }; },
+      lock(on) { off = on; st.lock(on); draw(); },
+      destroy() { cancelAnimationFrame(raf); },
+    };
+  });
+  S.widget('syrfig', (host, cfg) => {
+    const rnd = seeded(11), pts = Array.from({ length: SY_N }, () => ({ u: rnd(), v: rnd() }));
+    const g = syringeSVG(50, pts, { y0: -96, bare: true, hits: [0.2, 0.55, 0.85] }) + syringeSVG(25, pts, { y0: -6, bare: true, hits: [0.1, 0.3, 0.45, 0.6, 0.75, 0.95] })
+      + `<text class="key" x="2" y="${(SYT + SYB) / 2 - 98}">50 cm³</text><text class="num" x="2" y="${(SYT + SYB) / 2 - 82}">100 kPa</text><text class="key" x="2" y="${(SYT + SYB) / 2 - 8}">25 cm³</text><text class="num" x="2" y="${(SYT + SYB) / 2 + 8}">200 kPa</text>`;
+    host.appendChild(el('div', 'rg', `<div class="rg-stage"><svg class="rg-svg" viewBox="0 0 340 176" role="img" aria-label="The same ${SY_N} particles of air in a syringe at 50 cm³, then squashed into 25 cm³, where they are twice as crowded and hit the plunger twice as often">${g}</svg></div>`));
     return { ready: () => true, check: () => ({ ok: true }) };
   });
 
