@@ -101,11 +101,13 @@ No framework. Before a change is called done: walk every lesson and quiz it touc
 - 4 Dec 2026. The studio is rebuilt at `secondary/index.html` on that direction (sections 3 to 5). First slice: one complete Sec 1 topic in each subject. Maths: Number and indices (primes, HCF and LCM, roots). Physics: Light. Chemistry: the particulate nature of matter. Biology: Cells.
 - 4 Dec 2026. The mind map concept is kept in two forms: the big map across all four subjects, and a per topic map that he builds himself and that the Coach questions.
 - 4 Dec 2026. Locks are used only for lesson order inside a topic. The map has no locks. The climb is deferred.
+- 4 Dec 2026. The Sec 1 science topics are in: Physics, Light (LSS 5); Chemistry, the particulate nature of matter (LSS 7); Biology, Cells (LSS 6). Five lessons each, with a quiz, Explain it questions, simulations, key ideas and a mind map seed. Harman asked for all three in one merge, to test the first slice at one go.
 
 ## 11. Open items
 
 - Read the SEAB SEC examination syllabuses once Harman supplies them.
 - Should the primary studio stop greeting Alexey by name now that other children will use it? The greeting is in `studio/index.html`, `studio/shared/jarvis.js` and `studio/compass/index.html`. Not decided.
+- Harman's verdict on the first slice (four topics) is pending. Build no further topics until he has tested it.
 - Next topics for Sec 1, in each subject. Suggested order follows the school's scheme of work once Harman has it.
 - Spaced review of finished lessons, a daily mix across subjects, and an error log are proposed but not built.
 - The live Coach paths (say it back, Explain it, Check my map, the map's questions) have only been exercised offline in this environment. They need one pass with a real key or in the artifact preview.

@@ -26,10 +26,28 @@
       const nodes = [{ id: 'n0', t: rootText, x: 0.5, y: 0.5, root: true }];
       const starters = [];
       (seed.links || []).forEach(([a, b]) => [a, b].forEach((t) => { if (!same(t, rootText) && !starters.some((s) => same(s, t))) starters.push(t); }));
-      starters.forEach((t, i) => {
-        const ang = -Math.PI / 2 + (i - (starters.length - 1) / 2) * 1.2;
-        nodes.push({ id: 'n' + (i + 1), t, x: 0.5 + 0.3 * Math.cos(ang), y: 0.5 + 0.3 * Math.sin(ang) });
+      // Lay the starters out in rows, so that every link is mostly vertical and its words have room:
+      // ideas linked to the root go above and below it, a chain carries on outwards, and a separate
+      // group goes into the emptier half. Rows are then spread evenly down the stage.
+      const nb = (t) => (seed.links || []).filter(([a, b]) => same(a, t) || same(b, t)).map(([a, b]) => (same(a, t) ? b : a));
+      const row = new Map([[rootText.toLowerCase(), 0]]), key = (t) => String(t).trim().toLowerCase();
+      const grow = (from, dir) => { nb(from).forEach((t) => { if (row.has(key(t))) return; row.set(key(t), row.get(key(from)) + dir); grow(t, dir); }); };
+      nb(rootText).forEach((t, i) => { if (row.has(key(t))) return; const dir = i % 2 ? 1 : -1; row.set(key(t), dir); grow(t, dir); });
+      starters.forEach((t) => {
+        if (row.has(key(t))) return;
+        const rows = [...row.values()], up = rows.filter((r) => r < 0).length, down = rows.filter((r) => r > 0).length;
+        const dir = up > down ? 1 : -1, edge = dir > 0 ? Math.max(0, ...rows) : Math.min(0, ...rows);
+        row.set(key(t), edge + dir); grow(t, dir);
       });
+      const rs = [...row.values()], lo = Math.min(...rs), hi = Math.max(...rs);
+      const step = Math.min(0.24, 0.8 / Math.max(1, hi - lo)), top = 0.5 - ((hi + lo) / 2) * step;
+      const perRow = {};
+      starters.forEach((t) => { const r = row.get(key(t)); (perRow[r] = perRow[r] || []).push(t); });
+      starters.forEach((t, i) => {
+        const r = row.get(key(t)), same_ = perRow[r], j = same_.indexOf(t);
+        nodes.push({ id: 'n' + (i + 1), t, x: 0.5 + (j - (same_.length - 1) / 2) * 0.36, y: top + r * step });
+      });
+      nodes[0].y = top;
       const idOf = (t) => nodes.find((n) => same(n.t, t)).id;
       return { nodes, links: (seed.links || []).map(([a, b, l]) => ({ a: idOf(a), b: idOf(b), l: l || '' })), seq: nodes.length };
     }
