@@ -126,6 +126,20 @@ fs.mkdirSync(out, { recursive: true });
     if (wrong && d.length) { await tap(d[0].x, Math.min(V.y.max, d[0].y + 3 * V.y.minor)); const note = await p.$eval('.iq-plot .iq-status', (e) => e.className + ' ' + e.textContent); log.push('wrong plot note: ' + note); if (!/bad/.test(note)) issues.push('plot: a wrong tap was accepted'); }
     for (const pt of d) await tap(pt.x, pt.y);
   }
+  async function doFit() {
+    // drag each end of the ruler, with the mouse, to the least squares line
+    const d = await p.evaluate(([t, i]) => { const inv = Studio.TOPICS[t].investigations.find((x) => x.id === i); const pts = Studio.inq.sorted(Studio._now.lab); const xs = pts.map((q) => q.x); return { V: inv.vars, b: Studio.inq.lsq(pts), xa: Math.min(...xs), xb: Math.max(...xs) }; }, [topic, inv]);
+    const GH = 262, GT = 30, GB = 42;
+    const Y = (v) => GH - GB - (v - d.V.y.min) / (d.V.y.max - d.V.y.min) * (GH - GT - GB);
+    for (const [k, x] of [['a', d.xa], ['b', d.xb]]) {
+      const bb = await (await p.$(`.iq-fit [data-h="${k}"] .dot`)).boundingBox();
+      const box = await (await p.$('.iq-fit .stage svg')).boundingBox();
+      const ty = box.y + Y(d.b.m * x + d.b.c) / GH * box.height;
+      await p.mouse.move(bb.x + bb.width / 2, bb.y + bb.height / 2); await p.mouse.down();
+      await p.mouse.move(bb.x + bb.width / 2, ty, { steps: 8 }); await p.mouse.up(); await p.waitForTimeout(40);
+    }
+    log.push('fit note: ' + await p.$eval('.iq-fit .iq-status', (e) => e.textContent));
+  }
   for (let i = 0; i < n; i++) {
     await p.waitForFunction((k) => document.querySelector('.ls-count') && document.querySelector('.ls-count').textContent.startsWith(String(k + 1) + ' '), i, { timeout: 8000 });
     await p.waitForTimeout(100);
@@ -134,7 +148,7 @@ fs.mkdirSync(out, { recursive: true });
     let label = await (await main()).textContent();
     if (label === 'Continue' || label === 'Finish') { await (await main()).click(); continue; }
     const info = await cur();
-    const tryWrong = WRONG && i % WRONG === 1 && ['choice', 'number', 'sort', 'fill', 'trend', 'verdict', 'run', 'multi', 'pick'].includes(info.type);
+    const tryWrong = WRONG && i % WRONG === 1 && ['choice', 'number', 'sort', 'fill', 'trend', 'verdict', 'run', 'multi', 'pick', 'fitline'].includes(info.type);
     const solve = async (wrong) => {
       const c = '.ls-ctl';
       if (info.type === 'choice' || info.type === 'trend' || info.type === 'predict') { const k = info.type === 'predict' ? (wrong ? 0 : 1) : wrong ? (info.answer + 1) % info.options : info.answer; await p.click(`${c} .q-opt:nth-child(${k + 1})`); return; }
@@ -145,6 +159,7 @@ fs.mkdirSync(out, { recursive: true });
       if (info.type === 'multi' || info.type === 'pick') { await p.evaluate(([wrong]) => { const sc = Studio._now.sc; const lab = Studio._now.lab; const c = document.querySelector('.ls-ctl'); c.querySelectorAll('.q-opt[aria-pressed=true]').forEach((x) => x.click()); let ans = sc.answers; if (sc.type === 'pick') { const rows = Studio.inq.sorted(lab); ans = rows.map((r, k) => (sc.rule(r) ? k : -1)).filter((k) => k !== -1); } (wrong ? ans.slice(0, 1) : ans).forEach((k) => c.querySelectorAll('.q-opt')[k].click()); }, [wrong]); return; }
       if (info.type === 'run') { await doRun(info, wrong); return; }
       if (info.type === 'plot') { await doPlot(wrong); return; }
+      if (info.type === 'fitline') { if (!wrong) await doFit(); return; } // wrong: leave the ruler flat, as it starts
       if (info.type === 'write') { await p.fill(`${c} textarea`, 'As the card moves away the shadow gets smaller, because light travels in straight lines and the card blocks fewer rays.'); return; }
       if (info.type === 'next') { await p.click(`${c} .iq-chip`); return; }
     };

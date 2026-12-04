@@ -78,7 +78,7 @@ Common fields on every screen: `type`, `title` (small heading, mostly for `say`)
 | `say` | none | No question. Continue only. |
 | `choice` | `options`, `answer` (index), `wrong: { index: 'why that one fails' }`, `cols: true` | `cols` gives a two column grid for short options. |
 | `multi` | `options`, `answers: [indices]` | Choose every one that fits. |
-| `number` | `answer`, `tol`, `unit`, `negative: true` | Typed number. Fractions such as 3/4 are accepted. |
+| `number` | `answer`, `tol`, `unit`, `negative: true` | Typed number. Fractions such as 3/4 are accepted. `answer` and `tol` may be functions of the lab state, so a question can be answered from his own readings or his own line. |
 | `fill` | `template` with `{0}` `{1}` gaps, `bank`, `answers` (a string, or an array of acceptable strings, per gap), `mathy`, `reuse`, `unordered`, `keepOrder` | Gaps are filled by tapping chips. Give two or three distractors in the bank. |
 | `order` | `items` in the correct order | Shown shuffled. |
 | `sort` | `bins: ['A','B']`, `items: [['label', binIndex]]` | Two or three bins, four to six items. |
@@ -157,13 +157,14 @@ Screen types added by the engine (the lesson types in section 4 also work):
 | `predict` | `options`, `after` | Never marked. The choice is kept for the verdict. |
 | `run` | `rig: { type, ...cfg }`, `need`, `max`, `spread`, `enough(lab)`, `auto`, `start`, `more`, `caption` | He records readings into the table. Marked only on whether they can show a pattern: `spread` (range of x) or `enough(lab)` returning a message. `auto` lists the settings a reveal fills in. |
 | `plot` | `after` | He taps each point onto graph paper; a point lands only within tolerance. Keyboard: arrows and Enter. After two misses he may ask for it to be placed. |
-| `trend` | as `choice` | His graph above a choice; a correct answer draws the fit. |
+| `fitline` | `tol?` | He drags the two ends of a ruler (or uses the arrow keys) to draw his own line of best fit; each end must lie within `tol` of the least squares line (default: three quarters of a minor division, or 3.5% of the y range). Only for straight line graphs. His line is kept as `lab.fit = { m, c }`, and the trend, the verdict, `iqgraph` figures and the end screen then draw his line instead of the model; questions about the graph should read from `lab.fit` (see `thLine` in `c-part.js`). |
+| `trend` | as `choice` | His graph above a choice; a correct answer draws the fit (his own line, if he drew one). |
 | `verdict` | `truth: [prediction indices]`, `yes`, `no` | Marked against his own prediction, so either answer can be right. |
 | `pick` | `label(row)`, `rule(row)` | A `multi` built from his rows. |
 | `write` | `starters`, `points`, `model` | Claim, Evidence, Reasoning. The Coach reads it with his own readings; offline he sees the points. Never marked. |
 | `next` | `ideas` | His next question, saved to his lab book. |
 
-Figures: `{ type: 'iqtable', extra? }` (his table; `extra` adds computed columns `{ label, unit, dp, fn(row) }`), `{ type: 'iqgraph', fit? }` (his graph).
+Figures: `{ type: 'iqtable', extra? }` (his table; `extra` adds computed columns `{ label, unit, dp, fn(row) }`), `{ type: 'iqgraph', fit? }` (his graph; `fit` draws his line of best fit if he drew one, otherwise the model).
 
 A rig registers with `Studio.rig(name, (host, cfg, api) => ({ read(), at(x), lock(on), destroy() }))`. `api` is `{ lab, changed(), free }`. `read()` returns the current reading as a row `{ x, y, ... }`, or `null` when there is nothing to record. A row may carry `key` (its identity, when two rows can share an x), `list`, extra fields for `cols`, and `bad`: a reason to refuse the reading (a miscount), shown in the status line and not recorded. `at(setting)` returns the row a reveal records for one entry of `auto`. Call `api.changed()` whenever the reading changes. Rigs follow the widget rules in section 5.
 

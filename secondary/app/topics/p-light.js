@@ -15,6 +15,7 @@
   'use strict';
   const m = (s) => `<span class="m">${s}</span>`;
   const term = (s) => `<span class="term">${s}</span>`;
+  const ghLine = (lab) => lab.fit || { m: 1, c: 0 }; // his line of best fit, or the model's if he has none
   /** The middle one of his readings with the mirror turned: used when a question asks about one of them. */
   const turned = (lab) => { const d = Studio.inq.sorted(lab).filter((r) => r.x > 0); return d[Math.floor((d.length - 1) / 2)] || { x: 10, y: 20 }; };
 
@@ -699,7 +700,7 @@
             ideas: ['Does the rule change if the ray starts at a different angle to the mirror?', 'What happens if the ray box turns instead of the mirror?', 'With two mirrors at right angles, where does the light go?', 'How many images appear between two mirrors as the angle between them closes?'] },
         ] },
 
-      { id: 'ghost', title: 'The candle behind the glass', mins: 12,
+      { id: 'ghost', title: 'The candle behind the glass', mins: 14,
         question: 'How far behind a mirror is the image, compared with how far in front the object is?',
         finding: 'Every time, the image was as far behind the glass as the candle was in front, so the graph is the straight line image distance = object distance. The rays from the candle reflect with equal angles, and traced back they meet at a point the same distance behind the mirror.',
         vars: {
@@ -742,6 +743,11 @@
 
           { type: 'plot', title: 'Plot your readings' },
 
+          { type: 'fitline', title: 'Draw the line of best fit',
+            ask: 'Your crosses lie roughly along a straight line. Drag the two ends of the line until it runs through the middle of them.',
+            tol: 0.8,
+            why: 'About as many crosses lie above your line as below it, and it passes close to them all. A line of best fit need not pass through any one cross: it shows the trend, and smooths out the small error in each reading.' },
+
           { type: 'trend', title: 'The pattern',
             ask: 'Describe your graph.',
             options: ['A straight line through the origin: the image is as far behind the glass as the candle is in front', 'A straight line, with the image always twice as far behind', 'A curve that levels off', 'There is no pattern'],
@@ -751,6 +757,13 @@
 
           { type: 'verdict', ask: 'Do your readings support your prediction?', truth: [1],
             no: 'Your readings overturned your prediction. The image keeps step with the candle: move it 4 cm away, and the image moves 4 cm further back.' },
+
+          { type: 'number', title: 'The gradient',
+            fig: { type: 'iqgraph', fit: true },
+            ask: 'Find the gradient of your line: pick two points far apart on it, then divide the rise by the run.',
+            answer: (lab) => +ghLine(lab).m.toFixed(2), tol: 0.12,
+            hint: 'Read your line at 4 cm and at 20 cm along the bottom. The run is 16 cm; divide the rise by 16.',
+            why: (lab) => { const L = ghLine(lab), a = L.m * 4 + L.c, b = L.m * 20 + L.c; return `Your line rises from ${a.toFixed(1)} cm to ${b.toFixed(1)} cm over a run of 16 cm: a gradient of about ${L.m.toFixed(1)}. A gradient of 1 through the origin is the line y = x: every centimetre the candle moves back, the image moves back the same.`; } },
 
           { type: 'number', title: 'Set up the trick',
             ask: 'The candle stands 25 cm in front of the glass. How far behind the glass must the glass of water stand?',

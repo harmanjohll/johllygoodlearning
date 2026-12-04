@@ -123,7 +123,7 @@
       const parse = (v) => { const t = v.replace(/\s/g, '').replace('−', '-').replace(',', ''); const f = t.match(/^(-?\d+(?:\.\d+)?)\/(\d+(?:\.\d+)?)$/); return f ? +f[1] / +f[2] : (t === '' ? NaN : Number(t)); };
       return {
         ready: () => inp.value.trim() !== '',
-        check() { const v = parse(inp.value); const ok = Number.isFinite(v) && Math.abs(v - want()) <= (sc.tol || 0) + 1e-9; box.classList.add(ok ? 'right' : 'wrong'); return { ok, msg: Number.isFinite(v) ? '' : 'Type a number.' }; },
+        check() { const v = parse(inp.value); const tol = typeof sc.tol === 'function' ? sc.tol(ctx.lab || {}) : sc.tol || 0; const ok = Number.isFinite(v) && Math.abs(v - want()) <= tol + 1e-9; box.classList.add(ok ? 'right' : 'wrong'); return { ok, msg: Number.isFinite(v) ? '' : 'Type a number.' }; },
         retry() { box.classList.remove('wrong'); inp.focus(); },
         reveal() { inp.value = String(want()); box.classList.remove('wrong'); box.classList.add('right'); },
         lock(on) { inp.readOnly = on; },

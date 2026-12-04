@@ -14,6 +14,7 @@
   'use strict';
   const term = (s) => `<span class="term">${s}</span>`;
   // Cooling stearic acid (the coolrig in widgets/rigs.js uses the same curve): it freezes at 69 °C from 2 to 7 minutes.
+  const thLine = (lab) => lab.fit || { m: 0.25, c: 1 }; // his line of best fit, or the model's if he has none
   const K1 = Math.log(55 / 39) / 2;
   const coolT = (t) => (t <= 2 ? 30 + 55 * Math.exp(-K1 * t) : t <= 7 ? 69 : 30 + 39 * Math.exp(-0.2 * (t - 7)));
   const mixT = (t) => { const ta = Math.log(55 / 36) / K1; return t <= ta ? 30 + 55 * Math.exp(-K1 * t) : t <= 7.5 ? 66 - 5 * (t - ta) / (7.5 - ta) : 30 + 31 * Math.exp(-0.2 * (t - 7.5)); };
@@ -599,7 +600,7 @@
             ask: 'What would you investigate next?',
             ideas: ['Does a bigger drop of dye take longer to spread evenly?', 'Does dye spread faster in a narrow tube than in a wide beaker?', 'Does a smell spread faster through warm air than through cold air?', 'Do heavier particles spread more slowly than lighter ones?'] },
         ] },
-      { id: 'thermo', title: 'Make a thermometer', mins: 12,
+      { id: 'thermo', title: 'Make a thermometer', mins: 13,
         question: 'How does the height of the liquid in a narrow tube depend on its temperature?',
         finding: 'The height rises by the same amount for each degree, about 2.5 cm for every 10 °C, so the graph is a straight line. It does not pass through the origin, because there is liquid in the tube even at 0 °C. A straight line gives an even scale: that is how a thermometer is marked.',
         vars: {
@@ -650,6 +651,10 @@
           { type: 'plot', title: 'Plot your graph',
             ask: 'Plot each reading as a cross: across to the temperature, then up to the height.' },
 
+          { type: 'fitline', title: 'Draw the line of best fit',
+            ask: 'Your crosses lie roughly along a straight line. Drag the two ends of the line until it runs through the middle of them.',
+            why: 'About as many crosses lie above your line as below it, and it passes close to them all. A line of best fit need not pass through any one cross: it shows the trend, and smooths out the small error in each reading.' },
+
           { type: 'trend', title: 'Find the pattern',
             ask: 'Which description fits your graph?',
             options: ['A straight line that does not pass through the origin', 'A straight line through the origin', 'A curve that flattens out', 'No clear pattern'],
@@ -661,10 +666,10 @@
 
           { type: 'number', title: 'Find the gradient',
             fig: { type: 'iqgraph', fit: true },
-            ask: 'Using the line, by how much does the height rise for every 10 °C?',
-            answer: 2.5, tol: 0.3, unit: 'cm',
-            hint: 'Read the line at 10 °C and at 70 °C. That is six steps of 10 °C, so divide the rise in height by 6.',
-            why: 'The line rises from 3.5 cm at 10 °C to 18.5 cm at 70 °C: 15 cm in six steps of 10 °C, so 2.5 cm for every 10 °C. That steady rate is the gradient of the line.' },
+            ask: 'Using your line, by how much does the height rise for every 10 °C?',
+            answer: (lab) => +(10 * thLine(lab).m).toFixed(2), tol: 0.3, unit: 'cm',
+            hint: 'Read your line at 10 °C and at 70 °C. That is six steps of 10 °C, so divide the rise in height by 6.',
+            why: (lab) => { const L = thLine(lab), a = L.m * 10 + L.c, b = L.m * 70 + L.c; return `Your line rises from ${a.toFixed(1)} cm at 10 °C to ${b.toFixed(1)} cm at 70 °C: ${(b - a).toFixed(1)} cm in six steps of 10 °C, so about ${(10 * L.m).toFixed(1)} cm for every 10 °C. That steady rate is the gradient of the line.`; } },
 
           { type: 'choice', title: 'Explain it',
             ask: 'Why does the liquid climb the tube as it is heated?',
@@ -690,10 +695,10 @@
           { type: 'number', title: 'Use it',
             fig: { type: 'iqgraph', fit: true },
             text: 'Your thermometer is put into a cup of tea. The liquid settles at 17.0 cm.',
-            ask: 'Using the line, what is the temperature of the tea?',
-            answer: 64, tol: 2, unit: '°C',
-            hint: 'Find 17 cm on the side scale, go across to the line, then down to the temperature.',
-            why: '17 cm meets the line at 64 °C. You have used your own graph as the scale of a thermometer. Making a scale from measured readings like this is called calibration.' },
+            ask: 'Using your line, what is the temperature of the tea?',
+            answer: (lab) => { const L = thLine(lab); return Math.round((17 - L.c) / L.m); }, tol: 2, unit: '°C',
+            hint: 'Find 17 cm on the side scale, go across to your line, then down to the temperature.',
+            why: (lab) => { const L = thLine(lab); return `17 cm meets your line at about ${Math.round((17 - L.c) / L.m)} °C. You have used your own graph as the scale of a thermometer. Making a scale from measured readings like this is called calibration.`; } },
 
           { type: 'choice', title: 'Change the design',
             text: 'A classmate builds the same thermometer, with the same flask and the same alcohol, but with a tube whose opening has twice the area of yours.',

@@ -56,6 +56,13 @@
 .iq-svg .tap{fill:transparent;cursor:crosshair}
 .iq-svg:focus{outline:none}
 .iq-plot{display:grid;gap:10px;width:100%}
+.iq-fit svg{touch-action:none}
+.iq-svg .mine{stroke:var(--ink);stroke-width:2;opacity:.9}
+.iq-svg .hd{cursor:ns-resize}
+.iq-svg .hd .hit{fill:transparent}
+.iq-svg .hd .dot{fill:var(--paper);stroke:var(--subj);stroke-width:2.6}
+.iq-svg .hd:focus{outline:none}
+.iq-svg .hd:focus .dot,.iq-svg .hd.on .dot{fill:var(--subj)}
 .iq-plot .stage{position:relative;border-radius:8px}
 .iq-plot .stage:focus-within{box-shadow:0 0 0 2px var(--subj)}
 .iq-todo{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
@@ -165,11 +172,20 @@
     const { X, Y } = axes(V);
     return `<svg class="iq-svg" viewBox="0 0 ${GW} ${GH}" role="img" aria-label="${esc(opt.aria || `A graph of ${V.y.label} against ${V.x.label}`)}">${paper(V)}${opt.fit ? fitPath(V, opt.fit, opt.anim ? 'in' : '') : ''}${pts.map((p) => cross(X(p.x), Y(p.y))).join('')}${opt.extra || ''}</svg>`;
   }
+  /** The line to draw through his points: his own line of best fit once he has drawn one, otherwise the investigation's model. */
+  const lineOf = (lab, inv) => (lab && lab.fit ? (x) => lab.fit.m * x + lab.fit.c : inv && inv.model);
+  /** Least squares: the straight line closest to the points. */
+  function lsq(pts) {
+    const n = pts.length, sx = pts.reduce((a, p) => a + p.x, 0), sy = pts.reduce((a, p) => a + p.y, 0);
+    const sxx = pts.reduce((a, p) => a + p.x * p.x, 0), sxy = pts.reduce((a, p) => a + p.x * p.y, 0), d = n * sxx - sx * sx;
+    const m = d ? (n * sxy - sx * sy) / d : 0;
+    return { m, c: (sy - m * sx) / (n || 1) };
+  }
   /* every investigation, in subject order; and those that belong to, or link to, a map node */
   const all = () => Object.values(S.TOPICS || {}).flatMap((T) => (T.investigations || []).map((inv) => ({ tid: T.id, subject: T.subject, inv })));
   const about = (id) => all().filter((e) => e.tid === id || (e.inv.links || []).some((l) => l.to === id)).map((e) => Object.assign({ own: e.tid === id }, e));
   const status = (e) => { const k = `${e.tid}/${e.inv.id}`; return S.store.get('inquiry', 'draft:' + k, null) ? 'draft' : S.store.get('inquiry', k, null) ? 'done' : 'new'; };
-  S.inq = { tableHTML, graphSVG, sorted, mid, fx, head, rid, all, about, status };
+  S.inq = { tableHTML, graphSVG, sorted, mid, fx, head, rid, all, about, status, lineOf, lsq };
 
   /* ---------- figures: his own table and his own graph ---------- */
   S.widget('iqtable', (host, cfg, ctx) => {
@@ -179,7 +195,7 @@
   });
   S.widget('iqgraph', (host, cfg, ctx) => {
     const inv = ctx.inv, lab = ctx.lab || {};
-    host.innerHTML = inv ? graphSVG(inv.vars, sorted(lab), { fit: cfg.fit ? inv.model : null }) : '';
+    host.innerHTML = inv ? graphSVG(inv.vars, sorted(lab), { fit: cfg.fit ? lineOf(lab, inv) : null }) : '';
     return { ready: () => true, check: () => ({ ok: true }) };
   });
 
@@ -319,16 +335,86 @@
     };
   };
 
+  /*
+   * Draw the line of best fit. A ruler lies across his graph; he drags its two ends (or uses the arrow keys) until the
+   * line runs through the middle of his crosses. Marked: each end must lie within tol of the least squares line.
+   * His line is kept (lab.fit), and later screens and figures draw it and can ask questions about it.
+   */
+  TYPES.fitline = (host, sc, ctx) => {
+    const inv = ctx.inv, V = inv.vars, lab = ctx.lab, pts = sorted(lab);
+    const { X, Y, toY } = axes(V);
+    const best = lsq(pts), yr = V.y.max - V.y.min;
+    const tol = sc.tol != null ? sc.tol : Math.max(V.y.minor * 0.75, yr * 0.035);
+    const xs = pts.map((p) => p.x), xa = Math.min(...xs), xb = Math.max(...xs);
+    const yAt = (x) => best.m * x + best.c;
+    const mean = pts.reduce((a, p) => a + p.y, 0) / (pts.length || 1);
+    const snap = (v) => Math.round(v / (V.y.minor / 4)) * (V.y.minor / 4);
+    let ya = lab.fit ? lab.fit.m * xa + lab.fit.c : snap(mean), yb = lab.fit ? lab.fit.m * xb + lab.fit.c : snap(mean);
+    let locked = false, drag = null;
+    const w = el('div', 'iq-plot iq-fit'); host.appendChild(w);
+    const stage = el('div', 'stage'), note = el('div', 'iq-status'); w.appendChild(stage); w.appendChild(note);
+    const line = () => { const m = (yb - ya) / (xb - xa); return { m, c: ya - m * xa }; };
+    const clampY = (v) => Math.min(V.y.max, Math.max(V.y.min, v));
+    const fv = (v) => fx(v, (V.y.dp || 0) + 1);
+    function paint(msg) {
+      const L = line(), fn = (x) => L.m * x + L.c;
+      const above = pts.filter((p) => p.y > fn(p.x) + 1e-9).length, below = pts.filter((p) => p.y < fn(p.x) - 1e-9).length;
+      const hd = (k, x, y) => `<g class="hd${drag === k ? ' on' : ''}" data-h="${k}" tabindex="${locked ? -1 : 0}" role="slider" aria-label="${k === 'a' ? 'Left' : 'Right'} end of your line" aria-valuemin="${V.y.min}" aria-valuemax="${V.y.max}" aria-valuenow="${fv(y)}" aria-valuetext="${fv(y)}${un(V.y)} at ${fx(x, V.x.dp)}${un(V.x)}"><circle class="hit" cx="${X(x)}" cy="${Y(y)}" r="22"/><circle class="dot" cx="${X(x)}" cy="${Y(y)}" r="7.5"/></g>`;
+      stage.innerHTML = `<svg class="iq-svg" viewBox="0 0 ${GW} ${GH}" role="group" aria-label="Your graph, with a ruler line across it. Drag either end, or focus it and use the arrow keys.">${paper(V)}${fitPath(V, fn, 'mine')}${pts.map((p) => cross(X(p.x), Y(p.y))).join('')}${hd('a', xa, ya)}${hd('b', xb, yb)}</svg>`;
+      note.classList.remove('bad');
+      const on = pts.length - above - below;
+      note.textContent = msg || `Crosses above your line: ${above}. Below it: ${below}.${on ? ` On it: ${on}.` : ''}`;
+    }
+    const svgY = (ev) => { const svg = stage.querySelector('svg'), r = svg.getBoundingClientRect(); return (ev.clientY - r.top) / r.height * GH; };
+    stage.addEventListener('pointerdown', (ev) => {
+      const g = ev.target.closest('[data-h]'); if (!g || locked) return;
+      ev.preventDefault(); drag = g.dataset.h; stage.setPointerCapture(ev.pointerId); paint(); ctx.changed();
+    });
+    stage.addEventListener('pointermove', (ev) => {
+      if (!drag || locked) return;
+      const v = snap(clampY(toY(svgY(ev))));
+      if (drag === 'a') ya = v; else yb = v;
+      paint();
+    });
+    const end = (ev) => { if (!drag) return; drag = null; try { stage.releasePointerCapture(ev.pointerId); } catch (_) {} paint(); ctx.changed(); };
+    stage.addEventListener('pointerup', end); stage.addEventListener('pointercancel', end);
+    stage.addEventListener('keydown', (ev) => {
+      const g = ev.target.closest('[data-h]'); if (!g || locked) return;
+      const d = { ArrowUp: 1, ArrowRight: 1, ArrowDown: -1, ArrowLeft: -1, PageUp: 4, PageDown: -4 }[ev.key]; if (!d) return;
+      ev.preventDefault();
+      const k = g.dataset.h, step = V.y.minor / 4 * d;
+      if (k === 'a') ya = clampY(snap(ya + step)); else yb = clampY(snap(yb + step));
+      paint(); const ng = stage.querySelector(`[data-h="${k}"]`); if (ng) ng.focus(); ctx.changed();
+    });
+    paint(pts.length ? 'Drag each end of the line until it runs through the middle of your crosses.' : 'There are no readings to draw a line through.');
+    return {
+      ready: () => pts.length >= 2 && !drag,
+      check() {
+        const ea = ya - yAt(xa), eb = yb - yAt(xb);
+        if (Math.abs(ea) <= tol && Math.abs(eb) <= tol) { lab.fit = line(); return { ok: true }; }
+        const L = line(), fn = (x) => L.m * x + L.c;
+        const above = pts.filter((p) => p.y > fn(p.x)).length, below = pts.length - above;
+        const hint = Math.sign(ea) === Math.sign(eb) && Math.abs(ea) > tol && Math.abs(eb) > tol
+          ? `Most of your crosses lie ${ea > 0 ? 'below' : 'above'} your line (${ea > 0 ? below : above} of ${pts.length}). Move the whole line ${ea > 0 ? 'down' : 'up'}.`
+          : `Your line is ${(eb - ea) > 0 ? 'too steep' : 'not steep enough'}. Look at the crosses near the ${Math.abs(eb) > Math.abs(ea) ? 'right' : 'left'} end: move that end ${(Math.abs(eb) > Math.abs(ea) ? eb : ea) > 0 ? 'down' : 'up'}.`;
+        return { ok: false, msg: hint };
+      },
+      retry() { note.classList.remove('bad'); },
+      reveal() { ya = yAt(xa); yb = yAt(xb); lab.fit = line(); paint('This is the line of best fit for your readings.'); },
+      lock(on) { locked = on; drag = null; paint(on && lab.fit ? 'Your line of best fit.' : undefined); },
+    };
+  };
+
   /* The pattern: his graph above a choice of descriptions. A correct answer draws the line of best fit. */
   TYPES.trend = (host, sc, ctx) => {
     const inv = ctx.inv, V = inv.vars, lab = ctx.lab;
     const g = el('div'); host.appendChild(g);
-    const draw = (fit) => { g.innerHTML = graphSVG(V, sorted(lab), { fit: fit ? inv.model : null, anim: fit && !S.reducedMotion() }); };
-    draw(false);
+    const draw = (fit, anim) => { g.innerHTML = graphSVG(V, sorted(lab), { fit: fit ? lineOf(lab, inv) : null, anim: anim && !S.reducedMotion() }); };
+    draw(!!lab.fit, false); // a line he drew himself stays on his graph
     const c = TYPES.choice(host, sc, ctx);
     return Object.assign({}, c, {
-      check() { const r = c.check(); if (r.ok) draw(true); return r; },
-      reveal() { c.reveal(); draw(true); },
+      check() { const r = c.check(); if (r.ok) draw(true, !lab.fit); return r; },
+      reveal() { c.reveal(); draw(true, !lab.fit); },
     });
   };
 
@@ -338,7 +424,7 @@
     const has = lab.predict != null && lab.predict >= 0;
     const truth = has && (sc.truth || []).includes(lab.predict);
     const inv = ctx.inv;
-    if (inv && inv.vars && !inv.noGraph && (lab.data || []).length) host.appendChild(el('div', '', graphSVG(inv.vars, sorted(lab), { fit: inv.model })));
+    if (inv && inv.vars && !inv.noGraph && (lab.data || []).length) host.appendChild(el('div', '', graphSVG(inv.vars, sorted(lab), { fit: lineOf(lab, inv) })));
     else if (inv && inv.noGraph && (lab.data || []).length) host.appendChild(el('div', '', tableHTML(inv.vars, sorted(lab), { caption: 'Your results' })));
     host.appendChild(el('div', 'iq-you', `<span>You predicted</span>${has ? esc(lab.predictText || '') : 'No prediction was saved for this run.'}`));
     const s2 = Object.assign({}, sc, { options: sc.options || ['Yes, my readings support my prediction', 'No, my readings do not support it'], answer: has ? (truth ? 0 : 1) : 0 });
@@ -460,7 +546,7 @@
           <div class="iq-you"><span>Your question</span>${inv.question}</div>
           ${lab.predictText ? `<div class="iq-you"><span>You predicted</span>${esc(lab.predictText)}</div>` : ''}
           ${inv.finding ? `<div class="iq-you"><span>What the readings showed</span>${inv.finding}</div>` : ''}
-          ${pts.length && !inv.noGraph ? graphSVG(V, pts, { fit: inv.model }) : ''}
+          ${pts.length && !inv.noGraph ? graphSVG(V, pts, { fit: lineOf(lab, inv) }) : ''}
           ${pts.length ? tableHTML(V, pts, { caption: 'Your results', hi: inv.hi }) : ''}
           ${lab.written ? `<div class="iq-you"><span>Your conclusion</span>${esc(lab.written)}</div>` : ''}
           ${inv.links && inv.links.length ? `<div><div class="lab">Where this idea shows up again</div><ul class="iq-links">${inv.links.map((l) => `<li><a href="#/map/${encodeURIComponent(l.to)}"><b>${esc(nameOf(l.to))}</b><span>${esc(subjOf(l.to))}${subjOf(l.to) ? '. ' : ''}${l.text}</span></a></li>`).join('')}</ul></div>` : ''}

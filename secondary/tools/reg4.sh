@@ -9,4 +9,5 @@ node rigtap.cjs | grep -c PASS
 node rigtap.cjs | grep FAIL
 for v in list steps kinds; do node planwalk.cjs $v 390 | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>{const r=JSON.parse(s);console.log('plan/'+r.variant, r.issues.length||r.errs.length ? 'ISSUES '+JSON.stringify(r.issues)+JSON.stringify(r.errs) : 'OK')})"; done
 node finishdraft.cjs
+node fitkeys.cjs
 echo done
