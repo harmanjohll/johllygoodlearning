@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en-SG">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Secondary Studio</title>
+<meta name="description" content="Short lessons in Secondary Mathematics, Physics, Chemistry and Biology, with a map that ties them together.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;600;700&family=Inter+Tight:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&family=STIX+Two+Text:ital@0;1&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="app/studio.css">
+<link rel="stylesheet" href="app/map.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap top-in">
+    <a class="mark" href="#/" aria-label="Secondary Studio, home">
+      <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-linecap="round" aria-hidden="true"><path d="M23.5 7.2A11 11 0 1 0 27 16.5" stroke-width="2.6"/><path d="M27 16.5c0-1.6-.3-3.1-.9-4.4" stroke-width="1.4" opacity=".55"/></svg>
+      <b>Secondary Studio</b>
+    </a>
+    <nav aria-label="Studio">
+      <a href="#/map">Map</a>
+      <button class="btn small quiet ai-btn" type="button" aria-haspopup="dialog"><span class="dot"></span>Coach</button>
+    </nav>
+  </div>
+</header>
+<main id="view"></main>
+<dialog class="settings" id="settings" aria-label="Coach and settings"></dialog>
+
+<script src="app/core.js"></script>
+<script src="bench/modes/map-data.js"></script>
+<script src="bench/modes/map-floors.js"></script>
+<script src="app/lesson.js"></script>
+<script src="app/widgets/number.js"></script>
+<script src="app/topics/m-num.js"></script>
+<script src="app/mindmap.js"></script>
+<script src="app/map.js"></script>
+<script src="app/shell.js"></script>
+<script>Studio.start();</script>
+</body>
+</html>
