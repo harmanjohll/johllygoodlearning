@@ -9,6 +9,7 @@
   'use strict';
   const m = (s) => `<span class="m">${s}</span>`;
   const term = (s) => `<span class="term">${s}</span>`;
+  const fr = (a, b) => `<span class="fr"><span>${a}</span><span>${b}</span></span>`;
   /** A pair from his table that shares a prime, from the middle of the table. */
   const shared = (lab) => { const d = Studio.inq.sorted(lab).filter((r) => r.hcf > 1); return d[Math.floor((d.length - 1) / 2)] || Studio.inq.mid(lab); };
 
@@ -750,6 +751,120 @@
           { type: 'next', title: 'Your next question',
             ask: 'What would you investigate next?',
             ideas: ['What happens to the area of the top of the stack with each fold?', 'How many folds would it take to pass the top of Mount Everest?', 'If you cut the sheet into three each time instead of folding it in half, what is the rule?', 'How large a sheet would you need to fold it eight times?'] },
+        ] },
+      { id: 'decimals', title: 'Which fractions stop?', mins: 12,
+        question: 'Which fractions give a decimal that stops, and why?',
+        finding: 'A fraction in its simplest form gives a decimal that stops exactly when the only prime factors of its denominator are 2 and 5. Any other prime makes the decimal repeat, because in long division a remainder must come back.',
+        vars: {
+          x: { label: 'n', unit: '', dp: 0 },
+          y: { label: 'decimal places', unit: '', dp: 0 },
+          cols: [
+            { k: 'x', label: 'n', dp: 0 },
+            { k: 'pf', label: 'prime factors of n', text: true },
+            { k: 'dec', label: '1 ÷ n', text: true, html: (r) => Studio.decHTML(r.x, 8) },
+            { k: 'how', label: 'stops or repeats?', text: true },
+          ],
+        },
+        noGraph: true,
+        hi: (r) => r.stops,
+        links: [
+          { to: 'lm-prime', text: `Prime factorisation decides it: ${m('40 = 2<sup>3</sup> × 5')}, so 1 ÷ 40 stops; ${m('12 = 2<sup>2</sup> × 3')}, so 1 ÷ 12 repeats.` },
+          { to: 'lm-real', text: 'Every fraction is a decimal that stops or repeats. A decimal that does neither, such as π or √2, cannot be written as a fraction: it is irrational.' },
+          { to: 'lm-sf', text: `A repeating decimal never ends, so in a calculation it is rounded: ${fr(1, 3)} is 0.33 to 2 decimal places.` },
+        ],
+        screens: [
+          { type: 'predict', title: 'Wonder',
+            text: [`Some fractions give a decimal that stops: ${m('1 ÷ 4 = 0.25')}. Others never stop: ${m('1 ÷ 3 = 0.333…')}, with 3s for ever.`, 'Change the number you divide by, and sometimes the decimal stops and sometimes it does not.'],
+            ask: 'What do you think decides whether 1 ÷ n stops?',
+            options: ['Whether n is odd or even', 'How big n is', 'Something about the factors of n', 'Nothing: it is random'],
+            after: 'Your prediction is saved. Now collect some evidence.' },
+
+          { type: 'run', title: 'Collect evidence',
+            ask: 'Divide 1 by at least ten different numbers. Watch the remainders in the long division, and record each one.',
+            rig: { type: 'decrig', n: 4 }, need: 10, max: 16,
+            start: 'Choose n, then record it.', more: 'Choose another n and record it.',
+            auto: [2, 3, 4, 5, 6, 7, 8, 10, 12, 16, 20, 25],
+            enough: (lab) => {
+              const d = lab.data || [], st = d.filter((r) => r.stops).length, xs = d.map((r) => r.x);
+              if (Math.max(...xs) < 20) return `Your numbers only go up to ${Math.max(...xs)}. Try some larger ones as well, above 20, so you can tell whether the size of n matters.`;
+              return st >= 4 && d.length - st >= 3 ? '' : st < 4 ? `Only ${st} of your numbers give${st === 1 ? 's' : ''} a decimal that stops. Find more that stop, so you can see what they share. Small numbers are a good place to look.` : 'Most of your numbers stop. Find a few that repeat as well, so you can compare.';
+            },
+            hint: 'Try every number from 2 to 12, then a few larger ones such as 16, 20 and 25.',
+            why: 'Enough evidence, with decimals that stop and decimals that repeat.' },
+
+          { type: 'verdict', ask: 'Does your evidence support your prediction?', truth: [2],
+            yes: 'Your evidence supports it. Now pin down which factors matter.',
+            no: 'Your evidence points somewhere else. 1 ÷ 5 stops but 1 ÷ 3 does not; 1 ÷ 4 stops but 1 ÷ 6 does not; and the same n gives the same decimal every time. Look at the factors.' },
+
+          { type: 'pick', title: 'Look closely',
+            ask: 'Which numbers in your table give a decimal that stops?',
+            label: (r) => `${m(`1 ÷ ${r.x}`)} = ${Studio.decHTML(r.x, 10)}`, rule: (r) => r.stops,
+            hint: 'Read the last column of your table.',
+            why: 'These are the cases to explain.' },
+
+          { type: 'choice', title: 'Make a conjecture',
+            fig: { type: 'iqtable', hi: (r) => r.stops },
+            ask: 'Look at the prime factors of the numbers that stop. What do they have in common?',
+            options: ['Their only prime factors are 2 and 5', 'They are all even', 'They are all factors of 100', 'They are all smaller than 30'],
+            answer: 0,
+            wrong: { 1: '1 ÷ 5 = 0.2 stops, and 5 is odd. And 6 is even: does 1 ÷ 6 stop?', 2: '1 ÷ 8 = 0.125 stops, but 8 is not a factor of 100. Look at the column of prime factors.', 3: '1 ÷ 3 repeats, and 3 is small. Size does not decide it. Look at the column of prime factors.' },
+            why: '2, 4, 5, 8, 10, 16, 20, 25: every one is made of 2s and 5s, and nothing else. Every number that repeats has another prime in it, such as 3, 7 or 11. This is a conjecture: true in every case you tried, but not yet explained.' },
+
+          { type: 'number', title: 'Why 2s and 5s?',
+            text: [`A decimal that stops is a fraction over 10, 100 or 1000: ${m(`0.25 = ${fr(25, 100)}`)}. And ${m('10 = 2 × 5')}, ${m('100 = 2<sup>2</sup> × 5<sup>2</sup>')}, ${m('1000 = 2<sup>3</sup> × 5<sup>3</sup>')}: powers of 10 are made of 2s and 5s, in equal numbers.`, `Take ${m('8 = 2<sup>3</sup>')}. It has three 2s, so it needs three 5s to make 1000. Multiply the top and the bottom of ${fr(1, 8)} by ${m('5<sup>3</sup> = 125')}.`],
+            ask: `${fr(1, 8)} = ${fr('?', 1000)}. What number goes on top?`,
+            answer: 125,
+            hint: 'Whatever you multiply the bottom by, multiply the top by the same.',
+            why: `${m(`${fr(1, 8)} = ${fr(125, 1000)} = 0.125`)}. Any number made only of 2s and 5s can be topped up with more 2s or 5s until it is a power of 10, so its decimal stops.` },
+
+          { type: 'choice', title: 'Why not 3?',
+            ask: `Why can ${fr(1, 3)} never be written as a fraction over 10, 100, 1000 or any power of 10?`,
+            options: ['3 is not a factor of any power of 10: powers of 10 are made of 2s and 5s only', 'Because 3 is odd', 'Because 3 does not go into 1', 'Because no one has found the right power of 10 yet'],
+            answer: 0,
+            wrong: { 1: `5 is odd too, yet ${m(`${fr(1, 5)} = ${fr(2, 10)}`)}. What are 10, 100 and 1000 made of?`, 2: '4 does not go into 1 either, yet 1 ÷ 4 = 0.25. Think about what the bottom of the fraction would have to be.', 3: 'Every power of 10 is made of 2s and 5s, however far you go. Could a 3 ever appear among its prime factors?' },
+            why: 'A number has only one prime factorisation, and for a power of 10 it is 2s and 5s. So 3 never divides one, however far you go, and neither does 7, 11 or any prime other than 2 and 5. The rule works both ways: 1 ÷ n stops exactly when n is made of 2s and 5s only. This rule goes a step beyond the syllabus.' },
+
+          { type: 'number', title: 'Why it repeats',
+            fig: { type: 'decfig', n: 7 },
+            text: 'Read the remainders when 1 is divided by 7: 3, 2, 6, 4, 5, and then 1 again, where it started. Each step depends only on the remainder before it, so from there every step is the same as before.',
+            ask: 'When you divide by 7, how many different remainders, other than 0, are possible?',
+            answer: 6,
+            hint: 'A remainder is always smaller than the number you divide by.',
+            why: 'Only 1, 2, 3, 4, 5 or 6. So within six steps a remainder must come back, and the digits repeat from there. Dividing by any n, either a remainder of 0 stops the decimal, or a remainder comes back within n − 1 steps. That every fraction gives a decimal that stops or repeats is part of the Sec 1 work on rational numbers.' },
+
+          { type: 'choice', title: 'A trap',
+            text: `${m('12 = 2<sup>2</sup> × 3')}, so 1 ÷ 12 repeats: ${m(`${fr(1, 12)} = ${Studio.decHTML(12)}`)}.`,
+            ask: `Does ${fr(3, 12)} give a decimal that stops?`,
+            options: [`Yes: ${m(`${fr(3, 12)} = ${fr(1, 4)} = 0.25`)}`, 'No: 12 has a 3 in it, so it repeats', 'Only on a calculator', 'It cannot be decided'],
+            answer: 0,
+            wrong: { 1: `Simplify ${fr(3, 12)} first. What is it in its simplest form?`, 2: 'A calculator only shows what is already true. Simplify the fraction first.', 3: `Simplify ${fr(3, 12)} first, then look at the bottom.` },
+            why: 'The 3 on top cancels the 3 underneath. So the rule is about the denominator of a fraction in its simplest form: simplify first, then look at the prime factors of the bottom.' },
+
+          { type: 'aim', title: 'Hunt it down',
+            text: 'Of the whole numbers from 31 to 39, exactly one gives a decimal that stops when you divide 1 by it.',
+            ask: 'Reason it out from prime factors, then test your number on the apparatus. Which number is it?',
+            rig: { type: 'decrig', n: 31 }, range: [2, 100], whole: true, notWhole: 'You divide 1 by a whole number here. Type a whole number.',
+            outside: (v) => `${v} is not a whole number from 2 to 100. The number you want lies between 31 and 39.`,
+            answer: 32,
+            goal: (r) => {
+              if (r.x < 31 || r.x > 39) return `${r.x} is not between 31 and 39.`;
+              if (r.stops) return '';
+              const odd = [...new Set(Studio.num.primeFactors(r.x))].filter((q) => q !== 2 && q !== 5);
+              return odd[0] === r.x ? `1 ÷ ${r.x} repeats: ${r.x} is itself a prime, and not 2 or 5.` : `1 ÷ ${r.x} repeats: ${r.x} = ${r.pf}, and the ${odd.join(' and the ')} make${odd.length === 1 ? 's' : ''} it repeat.`;
+            },
+            hint: 'Look for a number between 31 and 39 whose only prime factors are 2 and 5.',
+            hint2: 'Numbers made of 2s alone: 2, 4, 8, 16, and then?',
+            why: `${m('32 = 2<sup>5</sup>')}, made of 2s only, so 1 ÷ 32 = 0.03125 stops after five places. Every other number from 31 to 39 has a prime other than 2 and 5 in it: 31 and 37 are prime, ${m('33 = 3 × 11')}, ${m('35 = 5 × 7')}.` },
+
+          { type: 'write', title: 'Write your conclusion',
+            ask: 'State the rule, give examples from your table, and explain why it works.',
+            starters: ['A fraction gives a decimal that stops when', 'For example,', 'This is because'],
+            points: ['Rule: a fraction in its simplest form gives a decimal that stops exactly when the only prime factors of its denominator are 2 and 5.', 'Examples from your table: one that stops, with its prime factors, and one that repeats, with the prime that makes it repeat.', 'Why it stops: a decimal that stops is a fraction over a power of 10, and powers of 10 are made of 2s and 5s only.', 'Why it repeats: in long division the remainder is always smaller than the number you divide by, so if it never reaches 0, a remainder must come back, and the digits repeat from there.'],
+            model: `A fraction in its simplest form gives a decimal that stops exactly when the only prime factors of its denominator are 2 and 5. For example, 1 ÷ 40 = 0.025 stops, and ${m('40 = 2<sup>3</sup> × 5')}, but 1 ÷ 12 = 0.08333… repeats, because ${m('12 = 2<sup>2</sup> × 3')} has a 3 in it. A decimal that stops is a fraction over 10, 100 or 1000, and these are made of 2s and 5s only, so no other prime can divide them. When the remainder never reaches 0 it must come back, because it is always smaller than the number I divide by, and from then on the digits repeat.` },
+
+          { type: 'next', title: 'Your next question',
+            ask: 'What would you investigate next?',
+            ideas: ['Why does 1 ÷ 7 repeat a block of six digits, but 1 ÷ 3 a block of only one?', 'What are 1 ÷ 9, 2 ÷ 9 and 3 ÷ 9? So what should 9 ÷ 9 be?', 'Which fractions with 12 on the bottom stop?', 'How many decimal places does 1 ÷ 2, 1 ÷ 4, 1 ÷ 8 and so on have? Why?'] },
         ] },
     ],
 

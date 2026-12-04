@@ -12,6 +12,7 @@
    foldrig    a sheet of paper folded in half again and again, seen from above and from the side (Mathematics)
    paxrig     find the image of a candle in a sheet of glass by no parallax (Physics)
    measrig    measure onion cells one by one against an eyepiece scale at ×400 (Biology)
+   decrig     1 ÷ n by long division, digit by digit, with every remainder shown (Mathematics)
    A rig shows the apparatus and its controls and gives a reading
    when asked: read() for the current setting (or null while a run
    is going), at(x) for a setting chosen by code. See inquiry.js.
@@ -70,6 +71,16 @@
 .rg-ctl .val{font:500 20px var(--mono);color:var(--ink);min-width:86px;text-align:center}
 .rg-ctl .btn{min-height:44px}
 .rg-range{width:min(100%,300px);accent-color:var(--subj);min-height:44px}
+.rg-eq{font:500 23px/1.5 var(--mono);color:var(--ink);text-align:center;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.rg-eq .m{font-size:1em}
+.rg-svg text.dg{font:500 18px var(--mono);fill:var(--ink)}
+.rg-svg text.dv{font:500 11.5px var(--mono);fill:var(--ink3)}
+.rg-svg text.rm{font:600 14px var(--mono);fill:var(--subj)}
+.rg-svg text.rl{font:500 12px var(--text);fill:var(--ink3)}
+.rg-svg .cyc{fill:color-mix(in srgb,var(--subj) 13%,transparent)}
+.rg-svg .ring{fill:none;stroke:var(--shu);stroke-width:1.8}
+.rg-svg .ring.z{stroke:var(--subj)}
+.rg-svg .back{fill:none;stroke:var(--shu);stroke-width:1.6;stroke-dasharray:5 3}
 .rg-note{font-size:15px;color:var(--ink2);text-align:center;min-height:22px;max-width:46ch}
 .rg-small{font-size:13.5px;color:var(--ink3);text-align:center;max-width:52ch}
 .rg-pairs{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
@@ -369,6 +380,98 @@
     };
   });
   S.factors = factors;
+
+  /* ---------- decrig: 1 ÷ n by long division ---------- */
+  // Each step: 10 × the remainder, divided by n, gives the next digit and a new remainder. The division stops when the
+  // remainder is 0. Otherwise a remainder must come back (it can only be 1 to n − 1), and the digits repeat from there.
+  function longDiv(n) {
+    const dig = [], rem = [1], seen = { 1: 0 };
+    let r = 1, start = -1;
+    for (let k = 1; k <= n + 1; k++) {
+      const t = r * 10; dig.push(Math.floor(t / n)); r = t % n; rem.push(r);
+      if (r === 0) break;
+      if (seen[r] != null) { start = seen[r]; break; }
+      seen[r] = k;
+    }
+    return { n, dig, rem, stops: r === 0, pre: start < 0 ? dig.length : start, period: start < 0 ? 0 : dig.length - start, back: start };
+  }
+  const DIGS = (n, k) => { const d = []; let r = 1; for (let j = 0; j < k; j++) { d.push(Math.floor(r * 10 / n)); r = (r * 10) % n; } return d.join(''); };
+  /** The decimal of 1 ÷ n with dots over the first and last digits of the repeating block, as written in school. */
+  function decHTML(n, max = 12) {
+    const L = longDiv(n);
+    if (L.stops) return `0.${L.dig.join('')}`;
+    const pre = L.dig.slice(0, L.pre).join(''), rp = L.dig.slice(L.pre);
+    if (L.pre + L.period > max) return `0.${DIGS(n, max)}…`;
+    const dot = (d) => `<span class="rdot">${d}</span>`;
+    return `0.${pre}${rp.length === 1 ? dot(rp[0]) : dot(rp[0]) + rp.slice(1, -1).join('') + dot(rp[rp.length - 1])}`;
+  }
+  const SUP = '⁰¹²³⁴⁵⁶⁷⁸⁹';
+  const sup = (k) => (k === 1 ? '' : String(k).split('').map((c) => SUP[+c]).join(''));
+  /** n as a product of primes in index notation, in plain text: 40 is 2³ × 5. */
+  const pfText = (n) => { const f = S.num.primeFactors(n), c = {}; f.forEach((q) => { c[q] = (c[q] || 0) + 1; }); return Object.keys(c).map((q) => q + sup(c[q])).join(' × ') || String(n); };
+  const howText = (L) => (L.stops ? `stops, ${L.dig.length} place${L.dig.length === 1 ? '' : 's'}` : `repeats, ${L.period} digit${L.period === 1 ? '' : 's'}`);
+  const decRow = (n) => { const L = longDiv(n); return { x: n, y: L.stops ? L.dig.length : L.period, stops: L.stops, pf: pfText(n), dec: L.stops ? `0.${L.dig.join('')}` : `0.${DIGS(n, 8)}…`, how: howText(L) }; };
+  S.longDiv = longDiv; S.decHTML = decHTML; S.decRow = decRow;
+
+  const DW = 340, DH = 150, DC = 84, DS = 24, DSTEP = 10;
+  const dcx = (k) => DC + k * DS;
+  /** The long division, laid out in three rows: what is divided, the digit it gives, and the remainder left over. */
+  function decSVG(n) {
+    const L = longDiv(n), steps = Math.min(L.dig.length, DSTEP), cut = L.dig.length > DSTEP;
+    let g = `<text class="rl" x="60" y="34" text-anchor="end">divide</text><text class="rl" x="60" y="72" text-anchor="end">digit</text><text class="rl" x="60" y="108" text-anchor="end">remainder</text>`;
+    if (!L.stops && !cut) g += `<rect class="cyc" x="${dcx(L.back + 1) - 11}" y="51" width="${(L.dig.length - L.back - 1) * DS + 22}" height="30" rx="6"/>`;
+    g += `<text class="dg" x="${DC}" y="72" text-anchor="middle">0.</text><text class="rm" x="${DC}" y="108" text-anchor="middle">1</text>`;
+    for (let k = 1; k <= steps; k++) {
+      g += `<text class="dv" x="${dcx(k)}" y="34" text-anchor="middle">${L.rem[k - 1] * 10}</text>`;
+      g += `<text class="dg" x="${dcx(k)}" y="72" text-anchor="middle">${L.dig[k - 1]}</text>`;
+      g += `<text class="rm" x="${dcx(k)}" y="108" text-anchor="middle">${L.rem[k]}</text>`;
+    }
+    if (cut) g += `<text class="dg" x="${dcx(DSTEP) + 15}" y="72" text-anchor="middle">…</text>`;
+    else if (L.stops) g += `<circle class="ring z" cx="${dcx(steps)}" cy="103" r="11"/>`;
+    else {
+      const a = dcx(L.back), b = dcx(steps);
+      g += `<circle class="ring" cx="${a}" cy="103" r="11"/><circle class="ring" cx="${b}" cy="103" r="11"/>`;
+      g += a === b - DS ? `<path class="back" d="M${b} 115C${b} 140 ${a} 140 ${a} 115"/>` : `<path class="back" d="M${b} 115C${b} 146 ${a} 146 ${a} 115"/>`;
+    }
+    const aria = `Long division of 1 by ${n}. Digits: ${L.dig.slice(0, steps).join(', ')}${cut ? ', and more' : ''}. Remainders: 1, ${L.rem.slice(1, steps + 1).join(', ')}${cut ? ', and more' : ''}.`;
+    return { g, aria, L, cut };
+  }
+  const decSay = (n) => {
+    const { L, cut } = decSVG(n);
+    if (L.stops) return `Remainder 0 after ${L.dig.length} step${L.dig.length === 1 ? '' : 's'}: nothing is left to divide, so the decimal stops.`;
+    if (cut) return `No remainder has come back in the first ${DSTEP} steps. One must, in the end: dividing by ${n}, a remainder can only be 1 to ${n - 1}. This one repeats a block of ${L.period}.`;
+    return `Remainder ${L.rem[L.rem.length - 1]} has come back, so the same steps, and the same digits, come round again for ever.`;
+  };
+  S.rig('decrig', (host, cfg, api) => {
+    let n = cfg.n || 4, off = false;
+    const w = el('div', 'rg'); host.appendChild(w);
+    const eq = el('div', 'rg-eq'); w.appendChild(eq);
+    w.insertAdjacentHTML('beforeend', `<div class="rg-stage"><svg class="rg-svg" viewBox="0 0 ${DW} ${DH}" role="img"></svg></div>`);
+    const svg = w.querySelector('svg');
+    const note = el('div', 'rg-note'); w.appendChild(note);
+    const read = el('div', 'rg-read'); w.appendChild(read);
+    const st = stepper(w, { label: 'Choose n, the number you divide 1 by, from 2 to 100', fmt: (v) => String(v), min: 2, max: 100, step: 1, big: 10, value: n, minus: 'Smaller n', plus: 'Bigger n', onChange: (v) => { n = v; draw(); api.changed(); } });
+    w.appendChild(el('div', 'rg-small', 'Each step: 10 × the remainder, divided by n, gives the next digit and a new remainder. Dots over digits mark the block that repeats.'));
+    function draw() {
+      const d = decSVG(n), r = decRow(n);
+      eq.innerHTML = `<span class="m">1 ÷ ${n}</span> = ${decHTML(n, 12)}`;
+      svg.innerHTML = d.g; svg.setAttribute('aria-label', d.aria);
+      note.textContent = decSay(n);
+      read.innerHTML = `<span>Prime factors of ${n}</span><b>${r.pf}</b><span>The decimal</span><b>${d.L.stops ? `stops after ${d.L.dig.length} place${d.L.dig.length === 1 ? '' : 's'}` : `repeats a block of ${d.L.period}`}</b>`;
+    }
+    draw();
+    return {
+      read: () => decRow(n),
+      at: (x) => decRow(x),
+      set(x) { if (!Number.isInteger(x) || x < 2 || x > 100) return null; n = x; st.set(x); draw(); return decRow(n); },
+      lock(on) { off = on; st.lock(on); },
+    };
+  });
+  S.widget('decfig', (host, cfg) => {
+    const d = decSVG(cfg.n || 7);
+    host.appendChild(el('div', 'rg', `<div class="rg-eq"><span class="m">1 ÷ ${cfg.n || 7}</span> = ${decHTML(cfg.n || 7)}</div><div class="rg-stage"><svg class="rg-svg" viewBox="0 0 ${DW} ${DH}" role="img" aria-label="${d.aria}">${d.g}</svg></div>`));
+    return { ready: () => true, check: () => ({ ok: true }) };
+  });
 
   /* ---------- mirrorrig: turn the mirror, watch the reflected ray ---------- */
   // Angles are in degrees, measured clockwise from straight up. The ray box is fixed, 20° to the left of the

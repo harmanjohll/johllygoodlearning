@@ -36,6 +36,9 @@
 .iq-tbl td{font:500 15.5px var(--mono);font-variant-numeric:tabular-nums;text-align:right;padding:5px 8px;border-bottom:1px solid var(--line);color:var(--ink)}
 .iq-tbl td.list{font:400 14px/1.4 var(--mono);text-align:left;white-space:normal;color:var(--ink2)}
 .iq-tbl th.list{text-align:left}
+.iq-tbl td.dl{white-space:nowrap}
+.rdot{position:relative;display:inline-block;line-height:1}
+.rdot::after{content:'';position:absolute;left:50%;top:-.2em;width:.22em;height:.22em;margin-left:-.11em;border-radius:50%;background:currentColor}
 .iq-tbl td.rmc{width:44px;padding:0}
 .iq-tbl tr.new td{background:var(--soft)}
 .iq-tbl tr.odd td{color:var(--subj);font-weight:600}
@@ -167,7 +170,7 @@
   function tableHTML(V, rows, opt = {}) {
     if (!rows.length) return '<div class="iq-none">No readings yet.</div>';
     const cols = [...colsOf(V), ...[].concat(opt.extra || []).map((c) => ['extra', c])];
-    const cell = (r, [k, c]) => (c.text ? `<td class="list">${esc(r[k] || '')}</td>` : `<td>${fx(k === 'extra' ? c.fn(r) : r[k], c.dp)}</td>`);
+    const cell = (r, [k, c]) => (c.html ? `<td class="list dl">${c.html(r)}</td>` : c.text ? `<td class="list">${esc(r[k] || '')}</td>` : `<td>${fx(k === 'extra' ? c.fn(r) : r[k], c.dp)}</td>`);
     const what = (r) => (r.key != null ? r.list || r.key : `${fx(r.x, V.x.dp)}${un(V.x)}`);
     return `<div class="iq-tblw"><table class="iq-tbl">${opt.caption ? `<caption>${opt.caption}</caption>` : ''}<thead><tr>${cols.map(([, c]) => `<th class="${c.text ? 'list' : ''}" scope="col">${head(c)}</th>`).join('')}${opt.rm ? '<th><span hidden>Remove</span></th>' : ''}</tr></thead>
       <tbody>${rows.map((r) => `<tr class="${opt.fresh === rid(r) ? 'new' : ''}${opt.hi && opt.hi(r) ? ' odd' : ''}">${cols.map((c) => cell(r, c)).join('')}${opt.rm ? `<td class="rmc"><button class="rm" type="button" data-rm="${esc(rid(r))}" aria-label="Remove the reading for ${esc(what(r))}">${RM}</button></td>` : ''}</tr>`).join('')}</tbody></table></div>`;
