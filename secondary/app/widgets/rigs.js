@@ -11,6 +11,7 @@
    coolrig    molten stearic acid cooling in a tube, read once a minute (Chemistry)
    foldrig    a sheet of paper folded in half again and again, seen from above and from the side (Mathematics)
    paxrig     find the image of a candle in a sheet of glass by no parallax (Physics)
+   measrig    measure onion cells one by one against an eyepiece scale at ×400 (Biology)
    A rig shows the apparatus and its controls and gives a reading
    when asked: read() for the current setting (or null while a run
    is going), at(x) for a setting chosen by code. See inquiry.js.
@@ -110,14 +111,17 @@
 .rg-svg .eye.on{stroke:var(--ink);stroke-width:2}
 .rg-svg .sight{stroke:var(--ink3);stroke-width:1;stroke-dasharray:3 3}
 .rg-svg .view{fill:color-mix(in srgb,var(--ink) 5%,var(--paper));stroke:var(--line2);stroke-width:1}
+.rg-scope .gscale{fill:color-mix(in srgb,var(--paper) 94%,transparent)}
+.rg-scope .gtick{stroke:var(--ink);stroke-width:.5}
+.rg-scope .gnum{font:500 8px var(--mono);fill:var(--ink)}
 .rg-svg .sweep{fill:color-mix(in srgb,var(--subj) 20%,transparent)}
 .rg-mark{fill:var(--shu)}
 .rg-scope{max-width:360px!important}
 .rg .seg button:disabled{opacity:.5;cursor:default}
 `);
 
-  function stepper(w, o) { // { label, fmt(v), min, max, step, value, onChange(v), big }
-    const box = el('div', 'rg-ctl', `${o.big ? `<button class="nw-step" type="button" data-d="-${o.big}" aria-label="${o.minus} by ${o.big}">−${o.big}</button>` : ''}<button class="nw-step" type="button" data-d="-1" aria-label="${o.minus}">−</button><span class="val" aria-live="polite"></span><button class="nw-step" type="button" data-d="1" aria-label="${o.plus}">+</button>${o.big ? `<button class="nw-step" type="button" data-d="${o.big}" aria-label="${o.plus} by ${o.big}">+${o.big}</button>` : ''}`);
+  function stepper(w, o) { // { label, fmt(v), min, max, step, value, onChange(v), big, bigLabel }
+    const box = el('div', 'rg-ctl', `${o.big ? `<button class="nw-step" type="button" data-d="-${o.big}" aria-label="${o.minus} by ${o.bigLabel || o.big}">−${o.bigLabel || o.big}</button>` : ''}<button class="nw-step" type="button" data-d="-1" aria-label="${o.minus}">−</button><span class="val" aria-live="polite"></span><button class="nw-step" type="button" data-d="1" aria-label="${o.plus}">+</button>${o.big ? `<button class="nw-step" type="button" data-d="${o.big}" aria-label="${o.plus} by ${o.bigLabel || o.big}">+${o.bigLabel || o.big}</button>` : ''}`);
     if (o.big) box.querySelectorAll('.nw-step').forEach((b) => { if (Math.abs(+b.dataset.d) > 1) b.style.cssText = 'width:auto;padding:0 10px;border-radius:22px;font-size:16px'; });
     const lab = el('div', 'rg-small', o.label); w.appendChild(lab); w.appendChild(box);
     let v = o.value, off = false;
@@ -737,4 +741,68 @@
       lock(on) { off = on; su.lock(on); sv.lock(on); draw(); },
     };
   });
+
+  /* ---------- measrig: are all cells the same length? ---------- */
+  // Onion skin at ×400: the view is 0.45 mm across. An eyepiece scale, 0 to 0.40 mm in steps of 0.01 mm, lies along the
+  // middle row, and the cell he is measuring is shaded with its left end on 0. He reads its right end to the nearest
+  // 0.01 mm; a reading more than 0.01 mm out is sent back. Cell 6 is unusually short: a real sample has odd ones.
+  const MS_L = [0.32, 0.36, 0.30, 0.31, 0.34, 0.15, 0.40, 0.30, 0.34, 0.38, 0.29, 0.31]; // the first ten average 0.32 mm
+  const msTrue = (i) => MS_L[(i - 1) % MS_L.length];
+  let msN = 0;
+  S.rig('measrig', (host, cfg, api) => {
+    const u = 200 / 450, x0 = 21, Wd = 64 * u, cid = 'rgms' + (++msN);
+    let i = 1, rd = 0, off = false;
+    const w = el('div', 'rg'); host.appendChild(w);
+    const stage = el('div', 'rg-stage', `<svg class="cl-scope rg-scope" viewBox="0 0 220 220" role="img" style="display:block;margin:0 auto"><defs><clipPath id="${cid}"><circle cx="110" cy="110" r="100"/></clipPath></defs><g></g></svg>`);
+    w.appendChild(stage);
+    const svg = stage.querySelector('svg'), g0 = svg.querySelector('g');
+    const note = el('div', 'rg-note'); w.appendChild(note);
+    const read = el('div', 'rg-read'); w.appendChild(read);
+    let sr = null;
+    const sc = stepper(w, { label: 'Which cell', fmt: (v) => `cell ${v}`, min: 1, max: MS_L.length, step: 1, value: 1, minus: 'The cell before', plus: 'The next cell', onChange: (v) => { i = v; rd = 0; if (sr) sr.set(0); draw(); api.changed(); } });
+    sr = stepper(w, { label: 'Your reading of its length', fmt: (v) => `${(v / 100).toFixed(2)} mm`, min: 0, max: 45, step: 1, big: 10, bigLabel: '0.1', value: 0, minus: 'Read 0.01 mm less', plus: 'Read 0.01 mm more', onChange: (v) => { rd = v; draw(); api.changed(); } });
+    w.appendChild(el('div', 'rg-small', 'The scale is marked in millimetres, and the shaded cell starts at 0. Read the scale where the cell ends: the small divisions are 0.01 mm apart; the scale was checked beforehand against a slide ruled in 0.01 mm.'));
+    const hs = (a, b) => { const t = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return t - Math.floor(t); };
+    function rowCells(r, startX, list) { // cells of one row laid end to end from startX, both ways
+      let h = '';
+      const y = 110 - Wd + r * Wd; // the measured row sits just above the middle, so its scale lies across the widest part of the view
+      let x = startX;
+      for (let k = 0; x < 215; k++) { const L = list(k) * 1000 * u; h += cellRect(x, y, L); x += L; }
+      x = startX;
+      for (let k = -1; x > 5; k--) { const L = list(k) * 1000 * u; x -= L; h += cellRect(x, y, L); }
+      return h;
+    }
+    const cellRect = (x, y, L) => `<rect class="cl-sc-cyto" x="${f1(x)}" y="${f1(y)}" width="${f1(L)}" height="${f1(Wd)}" rx="3" stroke-width="1.6"/><rect class="cl-sc-vac" x="${f1(x + 3.5)}" y="${f1(y + 3.5)}" width="${f1(Math.max(1, L - 7))}" height="${f1(Wd - 7)}" rx="2.5"/><circle class="cl-sc-nuc" cx="${f1(x + L * 0.3)}" cy="${f1(y + Wd * 0.3)}" r="3.4"/>`;
+    function draw() {
+      const L = msTrue(i);
+      let h = `<circle class="cl-field" cx="110" cy="110" r="100"/><g clip-path="url(#${cid})">`;
+      for (let r = -4; r <= 4; r++) {
+        if (r === 0) h += rowCells(0, x0, (k) => msTrue(((i - 1 + k) % MS_L.length + MS_L.length) % MS_L.length + 1));
+        else h += rowCells(r, x0 - hs(r, i) * 140, (k) => MS_L[((k + r * 5) % MS_L.length + MS_L.length) % MS_L.length]);
+      }
+      const yr = 110 - Wd;
+      h += `<rect class="rg-band" x="${x0}" y="${f1(yr)}" width="${f1(L * 1000 * u)}" height="${f1(Wd)}"/>`;
+      // the eyepiece scale, along the lower edge of the middle row
+      const ys = yr + Wd + 1;
+      h += `<rect class="gscale" x="${x0 - 6}" y="${f1(ys)}" width="${f1(400 * u + 14)}" height="15" rx="2"/>`;
+      for (let d = 0; d <= 40; d++) { const x = x0 + d * 10 * u, len = d % 10 === 0 ? 6 : d % 5 === 0 ? 4 : 2.4; h += `<line class="gtick" x1="${f1(x)}" y1="${f1(ys)}" x2="${f1(x)}" y2="${f1(ys + len)}"/>`; if (d % 10 === 0) h += `<text class="gnum" x="${f1(x)}" y="${f1(ys + 13.5)}" text-anchor="middle">${d ? (d / 100).toFixed(1) : '0'}</text>`; }
+      h += `</g><circle class="cl-rim" cx="110" cy="110" r="101.5"/>`;
+      g0.innerHTML = h;
+      svg.setAttribute('aria-label', `Onion skin magnified 400 times. Cell ${i} is shaded, with its left end on 0 of an eyepiece scale in millimetres.`);
+      read.innerHTML = `<span>Cell</span><b>${i}</b><span>Your reading</span><b>${rd ? `${(rd / 100).toFixed(2)} mm` : 'none yet'}</b>`;
+      note.textContent = rd ? 'Record your reading, or read the scale again.' : 'Read the scale where the shaded cell ends.';
+    }
+    draw();
+    return {
+      read() {
+        if (!rd) return null;
+        const r = { key: `c${i}`, list: `cell ${i}`, x: i, y: rd / 100 };
+        if (Math.abs(rd - Math.round(msTrue(i) * 100)) > 1) r.bad = `Read the scale again for cell ${i}: find where the shaded cell ends, then count the small divisions past the last number. Each is 0.01 mm.`;
+        return r;
+      },
+      at: (x) => ({ key: `c${x}`, list: `cell ${x}`, x, y: msTrue(x) }),
+      lock(on) { off = on; sc.lock(on); sr.lock(on); draw(); },
+    };
+  });
+  S.msTrue = msTrue;
 })();

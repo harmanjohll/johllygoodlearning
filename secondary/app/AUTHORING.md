@@ -137,7 +137,7 @@ investigations: [
     finding: 'What the readings show, in two sentences.',     // shown at the end
     vars: {
       x: { label, unit, min, max, major, minor, dp, tol? },   // what he changes; tol widens the plot tolerance
-      y: { label, unit, min, max, major, minor, dp, tol? },   // what he measures
+      y: { label, unit, min, max, major, minor, dp, tol?, tdp? },   // what he measures; tdp: decimals on the axis labels (default 0)
       list?: { label },                                       // an optional text column (a row carries r.list)
       cols?: [{ k, label, unit?, dp?, text? }],               // or name every column yourself
     },
