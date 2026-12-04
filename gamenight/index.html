@@ -114,6 +114,7 @@
       <h2 id="move">On the move</h2>
       <p>For the car, the plane and the queue. Every one works on a single phone with no signal; most also play across phones.</p>
       <div class="tiles" id="move-tiles">
+        <a class="tile" style="--t:#60a5fa" href="forehead/index.html"><span class="who">2 to 12</span><span class="em" aria-hidden="true">🤳</span><h3>Forehead Frenzy</h3><p>Phone on your forehead, everyone else gives clues. Tilt down when you get it, tilt up to pass. Films, shows, games, football and more.</p></a>
         <a class="tile" style="--t:#a3e635" href="travel-bingo/index.html"><span class="who">1 to 12</span><span class="em" aria-hidden="true">🚗</span><h3>Travel Bingo</h3><p>Your own card of things to spot on the road, at the airport, in the city or the park. First to a line calls Bingo!</p></a>
         <a class="tile" style="--t:#fb7185" href="would-you-rather/index.html"><span class="who">1 to 12</span><span class="em" aria-hidden="true">🤔</span><h3>Would You Rather</h3><p>Two choices, no right answer. Vote on your phones, see how the room splits, and predict the winning side.</p></a>
         <a class="tile" style="--t:#c084fc" href="fact-or-fib/index.html"><span class="who">1 to 10</span><span class="em" aria-hidden="true">🤥</span><h3>Fact or Fib</h3><p>Two truths and a fib about yourself: who can you fool? Or quick play with facts about Singapore and the world.</p></a>
@@ -151,7 +152,7 @@
       <div class="tiles">
         <a class="tile" style="--t:#fbbf24" href="four-in-a-row/index.html"><span class="who">2</span><span class="em" aria-hidden="true">🟡</span><h3>Four in a Row</h3><p>Drop counters, line up four before your opponent does.</p></a>
         <a class="tile" style="--t:#34d399" href="dots-and-boxes/index.html"><span class="who">2</span><span class="em" aria-hidden="true">✏️</span><h3>Dots and Boxes</h3><p>Draw lines, close boxes, and never hand over the third side.</p></a>
-        <a class="tile" style="--t:#818cf8" href="noughts-crosses/index.html"><span class="who">1 to 2</span><span class="em" aria-hidden="true">⭕</span><h3>Noughts and Crosses</h3><p>Three in a row, or four in a line on 4 by 4. Against the computer, on one phone, or across two.</p></a>
+        <a class="tile" style="--t:#818cf8" href="noughts-crosses/index.html"><span class="who">1 to 4</span><span class="em" aria-hidden="true">⭕</span><h3>Noughts and Crosses</h3><p>Crosses, noughts, triangles and squares on grids up to 7 by 7. Up to 4 players, the computer, or pass the phone.</p></a>
         <a class="tile" style="--t:#38bdf8" href="sea-battle/index.html"><span class="who">2</span><span class="em" aria-hidden="true">⚓</span><h3>Sea Battle</h3><p>Hide your fleet, then hunt theirs one shot at a time.</p></a>
       </div>
     </section>
@@ -182,6 +183,7 @@
    offline: playable on one phone or against the computer with no network. */
 (function () {
   const G = [
+    { href: 'forehead/index.html', em: '🤳', name: 'Forehead Frenzy', t: '#60a5fa', min: 2, max: 12, young: true, offline: true, where: { car: 2, queue: 2, room: 3, nosignal: 3 }, why: 'Phone on your forehead, everyone shouts clues' },
     { href: 'travel-bingo/index.html', em: '🚗', name: 'Travel Bingo', t: '#a3e635', min: 1, max: 12, young: true, offline: true, where: { car: 3, queue: 1, room: 0, nosignal: 1 }, why: 'Spot things out of the window' },
     { href: 'would-you-rather/index.html', em: '🤔', name: 'Would You Rather', t: '#fb7185', min: 2, max: 12, young: true, offline: true, where: { car: 3, queue: 2, room: 2, nosignal: 2 }, why: 'One phone read aloud, everyone argues' },
     { href: 'spot-the-spy/index.html', em: '🕵️', name: 'Spot the Spy', t: '#2dd4bf', min: 3, max: 10, young: true, offline: true, where: { car: 2, queue: 1, room: 3, nosignal: 2 }, why: 'Pass the phone once, then it is all talk' },
@@ -190,7 +192,7 @@
     { href: 'letter-dash/index.html', em: '🔤', name: 'Letter Dash', t: '#facc15', min: 1, max: 10, young: true, offline: true, where: { car: 1, queue: 1, room: 3, nosignal: 3 }, why: 'Word Chain works out loud in the car' },
     { href: 'word-rescue/index.html', em: '🎈', name: 'Word Rescue', t: '#f97316', min: 1, max: 6, young: true, offline: true, where: { car: 1, queue: 3, room: 1, nosignal: 3 }, why: 'Quick rounds, set a word for a friend' },
     { href: 'memory-match/index.html', em: '🧠', name: 'Memory Match', t: '#e879f9', min: 1, max: 4, young: true, offline: true, where: { car: 0, queue: 3, room: 1, nosignal: 3 }, why: 'Beat your best while you wait' },
-    { href: 'noughts-crosses/index.html', em: '⭕', name: 'Noughts and Crosses', t: '#818cf8', min: 1, max: 2, young: true, offline: true, where: { car: 0, queue: 3, room: 1, nosignal: 3 }, why: 'Quick, and the computer is tough' },
+    { href: 'noughts-crosses/index.html', em: '⭕', name: 'Noughts and Crosses', t: '#818cf8', min: 1, max: 4, young: true, offline: true, where: { car: 0, queue: 3, room: 1, nosignal: 3 }, why: 'Quick, and the computer is tough' },
     { href: 'four-in-a-row/index.html', em: '🟡', name: 'Four in a Row', t: '#fbbf24', min: 1, max: 2, young: true, offline: true, where: { car: 0, queue: 2, room: 2, nosignal: 3 }, why: 'Two phones or the computer' },
     { href: 'dots-and-boxes/index.html', em: '✏️', name: 'Dots and Boxes', t: '#34d399', min: 1, max: 2, young: false, offline: true, where: { car: 0, queue: 2, room: 2, nosignal: 3 }, why: 'A thinking game for two' },
     { href: 'sea-battle/index.html', em: '⚓', name: 'Sea Battle', t: '#38bdf8', min: 1, max: 2, young: false, offline: true, where: { car: 0, queue: 1, room: 2, nosignal: 3 }, why: 'Long flight? Hunt the fleet' },

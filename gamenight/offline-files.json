@@ -1,5 +1,5 @@
 {
-"version": 1796205374,
+"version": 1796269924,
 "files": [
 "gamenight/icon-192.png",
 "gamenight/icon-512.png",
@@ -16,6 +16,8 @@
 "gamenight/emoji-riddles/puzzles.js",
 "gamenight/fact-or-fib/facts.js",
 "gamenight/fact-or-fib/index.html",
+"gamenight/forehead/index.html",
+"gamenight/forehead/words.js",
 "gamenight/four-in-a-row/index.html",
 "gamenight/joke-box/index.html",
 "gamenight/joke-box/jokes.js",

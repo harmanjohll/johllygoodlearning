@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Noughts and Crosses | Game Night</title>
-  <meta name="description" content="Three in a row on a 3 by 3 grid, or four in a line on 4 by 4. Play the computer, a friend on the same phone, or a friend on another phone.">
+  <meta name="description" content="Line up your sign on a grid from 3 by 3 to 7 by 7, with 2 to 4 players: crosses, noughts, triangles and squares. Play the computer, friends on the same phone, or friends on other phones.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
@@ -12,45 +12,65 @@
   <link rel="stylesheet" href="../shared/gn.css">
   <link rel="stylesheet" href="../board-shared/board.css">
   <style>
-    body.gn { --p0: #fbbf24; --p1: #5eead4; }
+    .nc-players { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    @media (min-width: 641px) { .nc-players[data-p="3"] { grid-template-columns: repeat(3, 1fr); } .nc-players[data-p="4"] { grid-template-columns: repeat(4, 1fr); } }
+    .nc-players[data-p="3"] .bd-pl, .nc-players[data-p="4"] .bd-pl { padding: 6px 8px; }
+    .nc-players .bd-pl { --pc: var(--sc); }
+    .nc-players[data-p="3"] .bd-name, .nc-players[data-p="4"] .bd-name { font-size: .92rem; }
+    .nc-players[data-p="3"] .bd-wins small, .nc-players[data-p="4"] .bd-wins small { display: none; }
+    .nc-players[data-p="3"] .bd-token, .nc-players[data-p="4"] .bd-token { width: 24px; height: 24px; }
+    .bd-head .gn-title { font-size: clamp(1rem, 5vw, 1.8rem); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+    .bd-head .gn-pill { white-space: nowrap; flex: 0 0 auto; }
+    @media (max-width: 380px) { .bd-head .gn-pill { font-size: .72rem; padding-inline: 8px; } }
+    .bd-result { padding: 10px 14px; }
+    .bd-result .gn-big { font-size: clamp(1.4rem, 7vw, 2.4rem); }
+    .bd-status { gap: 8px; }
+    .nc-stok { flex: 0 0 auto; width: 26px; height: 26px; display: inline-grid; place-items: center; }
+    .nc-stok:empty { display: none; }
+    .nc-stok svg { width: 100%; height: 100%; display: block; }
     .nc-wrap { display: flex; justify-content: center; }
     .nc-board {
-      --n: 3; --gap: clamp(6px, 2vw, 10px);
-      width: min(100%, 460px, calc(100vh - 300px)); min-width: 280px; aspect-ratio: 1;
-      display: grid; grid-template-columns: repeat(var(--n), 1fr); gap: var(--gap); padding: var(--gap);
-      background: var(--gn-surface-2); border-radius: 22px; border: 1px solid var(--gn-line);
+      --n: 3; --gap: 8px; --r: 14px;
+      width: min(100%, 560px, max(calc(100vh - 330px), calc(var(--n) * 46px + (var(--n) + 1) * var(--gap))));
+      width: min(100%, 560px, max(calc(100svh - 330px), calc(var(--n) * 46px + (var(--n) + 1) * var(--gap))));
+      aspect-ratio: 1; box-sizing: border-box;
+      display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); grid-template-rows: repeat(var(--n), minmax(0, 1fr));
+      gap: var(--gap); padding: var(--gap);
+      background: var(--gn-surface-2); border-radius: calc(var(--r) + var(--gap)); border: 1px solid var(--gn-line);
     }
+    .nc-board[data-n="4"] { --gap: 7px; --r: 12px; }
+    .nc-board[data-n="5"] { --gap: 6px; --r: 10px; }
+    .nc-board[data-n="6"] { --gap: 4px; --r: 8px; }
+    .nc-board[data-n="7"] { --gap: 4px; --r: 7px; }
     .nc-cell {
-      position: relative; border: 0; border-radius: 14px; background: var(--gn-surface); cursor: pointer; padding: 0;
-      display: grid; place-items: center; color: inherit; font: inherit; min-width: 44px; min-height: 44px;
-      box-shadow: inset 0 -4px 0 rgba(0,0,0,.25); transition: background .15s, transform .1s;
+      position: relative; border: 0; border-radius: var(--r); background: var(--gn-surface); cursor: pointer; padding: 0;
+      display: grid; place-items: center; color: inherit; font: inherit; min-width: 0; min-height: 0;
+      box-shadow: inset 0 -3px 0 rgba(0,0,0,.25); transition: background .15s, transform .1s;
       -webkit-tap-highlight-color: transparent;
     }
     .nc-board.is-mine .nc-cell[aria-disabled="false"]:hover { background: color-mix(in srgb, var(--mine) 18%, var(--gn-surface)); }
     .nc-cell[aria-disabled="true"] { cursor: default; }
-    .nc-cell:focus-visible { outline: 3px solid #fff; outline-offset: 2px; z-index: 1; }
-    .nc-cell svg { width: 70%; height: 70%; overflow: visible; }
-    .nc-cell .mk { fill: none; stroke-width: 13; stroke-linecap: round; }
-    .nc-cell .s0 { stroke: var(--p0); }
-    .nc-cell .s1 { stroke: var(--p1); }
+    .nc-cell:focus-visible { outline: 3px solid #fff; outline-offset: 1px; z-index: 1; }
+    .nc-cell svg { width: 72%; height: 72%; overflow: visible; }
+    .mk { fill: none; stroke: var(--c); stroke-width: 13; stroke-linecap: round; stroke-linejoin: round; }
     .nc-cell.fresh .mk { stroke-dasharray: 101; stroke-dashoffset: 101; animation: nc-draw .32s ease-out forwards; }
     .nc-cell.fresh .mk + .mk { animation-delay: .14s; }
     @keyframes nc-draw { to { stroke-dashoffset: 0; } }
-    .nc-board.has-win .nc-cell:not(.win) { opacity: .45; }
-    .nc-cell.win { background: color-mix(in srgb, var(--wc) 30%, var(--gn-surface)); box-shadow: 0 0 0 3px #fff inset; animation: nc-pulse 1s ease-in-out infinite alternate; }
+    .nc-board.has-win .nc-cell:not(.win) { opacity: .42; }
+    .nc-cell.win { background: color-mix(in srgb, var(--wc) 32%, var(--gn-surface)); box-shadow: 0 0 0 3px #fff inset; animation: nc-pulse 1s ease-in-out infinite alternate; }
     @keyframes nc-pulse { from { transform: scale(1); } to { transform: scale(1.05); } }
-    .nc-cell.last:not(.win)::after { content: ''; position: absolute; top: 7px; right: 7px; width: 9px; height: 9px; border-radius: 50%; background: #fff; }
-    .nc-last { margin: 0; font-size: .92rem; color: var(--gn-muted); text-align: center; min-height: 1.3em; }
-    .nc-pass { text-align: center; }
+    .nc-cell.last:not(.win)::after { content: ''; position: absolute; top: 12%; right: 12%; width: max(5px, 14%); aspect-ratio: 1; border-radius: 50%; background: #fff; }
+    .nc-last { margin: 0; font-size: .9rem; color: var(--gn-muted); text-align: center; min-height: 1.3em; }
+    @media (max-width: 380px) { .nc-last { font-size: .82rem; } .bd-status { font-size: 1.05rem; min-height: 2.1em; } }
     @media (prefers-reduced-motion: reduce) { .nc-cell.fresh .mk, .nc-cell.win { animation: none; stroke-dashoffset: 0; } }
   </style>
 </head>
 <body class="gn" style="--gn-accent:#818cf8">
   <main class="gn-app bd-app" id="app" hidden>
     <div class="bd-head"><h1 class="gn-title">Noughts and Crosses</h1><span class="gn-pill" id="mode-pill"></span></div>
-    <div class="bd-players" id="players"></div>
+    <div class="nc-players" id="players"></div>
     <div role="status" aria-live="polite" aria-atomic="true">
-      <p class="bd-status" id="status"></p>
+      <p class="bd-status" id="status"><span class="nc-stok" id="stok" aria-hidden="true"></span><span id="stext"></span></p>
       <p class="nc-last" id="last"></p>
     </div>
     <div class="nc-wrap"><div class="nc-board" id="board" role="grid" aria-label="Board"></div></div>
@@ -63,80 +83,119 @@
   </main>
 
   <script src="../../shared/room/room.js"></script>
-  <script src="../board-shared/board.js"></script>
   <script>
   (function () {
     'use strict';
-    const B = GNBoard;
-    const MARK = [
-      '<svg viewBox="0 0 100 100" aria-hidden="true"><path class="mk s0" pathLength="100" d="M18 18 L82 82"/><path class="mk s0" pathLength="100" d="M82 18 L18 82"/></svg>',
-      '<svg viewBox="0 0 100 100" aria-hidden="true"><circle class="mk s1" pathLength="100" cx="50" cy="50" r="33" transform="rotate(-90 50 50)"/></svg>',
-    ];
-    const tokenSVG = s => s === 0
-      ? '<svg viewBox="0 0 30 30"><path d="M7 7L23 23M23 7L7 23" stroke="var(--p0)" stroke-width="4.5" stroke-linecap="round" fill="none"/></svg>'
-      : '<svg viewBox="0 0 30 30"><circle cx="15" cy="15" r="9" stroke="var(--p1)" stroke-width="4.5" fill="none"/></svg>';
-    const PIECE = ['cross', 'nought'], PIECES = ['crosses', 'noughts'];
 
-    /* ---------- geometry ---------- */
-    const LINES = {};
-    function lines(n) {
-      if (LINES[n]) return LINES[n];
-      const L = [];
-      for (let r = 0; r < n; r++) L.push(Array.from({ length: n }, (_, c) => r * n + c));
-      for (let c = 0; c < n; c++) L.push(Array.from({ length: n }, (_, r) => r * n + c));
-      L.push(Array.from({ length: n }, (_, i) => i * n + i));
-      L.push(Array.from({ length: n }, (_, i) => i * n + (n - 1 - i)));
-      return (LINES[n] = L);
+    /* ---------- signs: each has its own shape AND colour ---------- */
+    const SIGNS = [
+      { id: 'x', name: 'Cross', plural: 'crosses', glyph: '✕', colour: '#fbbf24',
+        svg: '<path class="mk" pathLength="100" d="M20 20 L80 80"/><path class="mk" pathLength="100" d="M80 20 L20 80"/>' },
+      { id: 'o', name: 'Nought', plural: 'noughts', glyph: '○', colour: '#5eead4',
+        svg: '<circle class="mk" pathLength="100" cx="50" cy="50" r="32" transform="rotate(-90 50 50)"/>' },
+      { id: 't', name: 'Triangle', plural: 'triangles', glyph: '△', colour: '#f9a8d4',
+        svg: '<path class="mk" pathLength="100" d="M50 14 L87 80 L13 80 Z"/>' },
+      { id: 's', name: 'Square', plural: 'squares', glyph: '▢', colour: '#bef264',
+        svg: '<rect class="mk" pathLength="100" x="19" y="19" width="62" height="62" rx="7"/>' },
+    ];
+    const markSVG = (sg, extra) => '<svg viewBox="0 0 100 100" aria-hidden="true" focusable="false" style="--c:' + SIGNS[sg].colour + '"' + (extra || '') + '>' + SIGNS[sg].svg + '</svg>';
+    const tokenSVG = sg => markSVG(sg);
+    // seat signs: seat 1 picks, the rest follow in the usual order
+    function signsFor(first, P) {
+      const f = Math.max(0, SIGNS.findIndex(s => s.id === first));
+      return [f, ...[0, 1, 2, 3].filter(i => i !== f)].slice(0, P);
     }
-    function winLine(cells, n) {
-      for (const l of lines(n)) { const v = cells[l[0]]; if (v !== -1 && l.every(i => cells[i] === v)) return l; }
+
+    const clampInt = (v, lo, hi, d) => { const x = parseInt(v, 10); return Number.isFinite(x) ? Math.min(hi, Math.max(lo, x)) : d; };
+    const usualLine = n => (n === 3 ? 3 : n <= 5 ? 4 : 5);
+    function lineFor(o, n) {
+      const k = o.line === 'auto' || o.line == null ? usualLine(n) : clampInt(o.line, 3, 5, usualLine(n));
+      return Math.min(k, n);
+    }
+
+    /* ---------- geometry: every line of k cells ---------- */
+    const GEO = {};
+    function geo(n, k) {
+      const key = n + ':' + k;
+      if (GEO[key]) return GEO[key];
+      const W = [];
+      for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) {
+        for (const [dr, dc] of [[0, 1], [1, 0], [1, 1], [1, -1]]) {
+          const er = r + dr * (k - 1), ec = c + dc * (k - 1);
+          if (er < 0 || er >= n || ec < 0 || ec >= n) continue;
+          W.push(Array.from({ length: k }, (_, t) => (r + dr * t) * n + (c + dc * t)));
+        }
+      }
+      const cellW = Array.from({ length: n * n }, () => []);
+      W.forEach((w, wi) => w.forEach(i => cellW[i].push(wi)));
+      return (GEO[key] = { n, k, W, cellW });
+    }
+    function winAt(cells, g, i) {
+      const p = cells[i];
+      if (p === -1) return null;
+      for (const wi of g.cellW[i]) { const w = g.W[wi]; if (w.every(j => cells[j] === p)) return w; }
+      return null;
+    }
+    function winAny(cells, g) {
+      for (const w of g.W) { const p = cells[w[0]]; if (p !== -1 && w.every(j => cells[j] === p)) return w; }
       return null;
     }
 
     /* ---------- the computer ---------- */
     const rand = a => a[Math.floor(Math.random() * a.length)];
     function empties(cells) { const e = []; cells.forEach((v, i) => { if (v === -1) e.push(i); }); return e; }
-    function winningMove(cells, n, p) {
-      for (const i of empties(cells)) { cells[i] = p; const w = winLine(cells, n); cells[i] = -1; if (w) return i; }
-      return -1;
-    }
-    function evaluate(cells, n, p) {
-      let s = 0;
-      for (const l of lines(n)) {
-        let m = 0, t = 0;
-        for (const i of l) { if (cells[i] === p) m++; else if (cells[i] === 1 - p) t++; }
-        if (m && t) continue;
-        s += m * m - t * t;
+    // empty cells that would complete a line for p right now
+    function winningCells(cells, g, p) {
+      const out = new Set();
+      for (const w of g.W) {
+        let m = 0, gap = -1, ok = true;
+        for (const j of w) {
+          const v = cells[j];
+          if (v === p) m++;
+          else if (v === -1) { if (gap === -1) gap = j; else { ok = false; break; } }
+          else { ok = false; break; }
+        }
+        if (ok && gap !== -1 && m === g.k - 1) out.add(gap);
       }
-      return s;
+      return out;
     }
-    // Negamax with alpha beta and a memo. On 3 by 3 it searches to the end, so it never loses.
-    function bestMove(cellsIn, n, p, difficulty) {
-      const cells = cellsIn.slice();
-      const free = empties(cells);
-      if (difficulty === 'easy') return rand(free);
-      const win = winningMove(cells, n, p);
-      if (win >= 0) return win;
-      const block = winningMove(cells, n, 1 - p);
-      if (block >= 0) return block;
-      if (difficulty === 'medium') {
-        const centres = n === 3 ? [4] : [5, 6, 9, 10];
-        const c = centres.filter(i => cells[i] === -1);
-        return c.length && Math.random() < 0.6 ? rand(c) : rand(free);
+    // how good a cell is for p: its own line potential, the danger it removes, and how central it is
+    function cellScore(cells, g, p, c, next, wAtk, wDef) {
+      let atk = 0, def = 0;
+      for (const wi of g.cellW[c]) {
+        let owner = -1, m = 0, mixed = false;
+        for (const j of g.W[wi]) {
+          const v = cells[j];
+          if (v === -1) continue;
+          if (owner === -1) owner = v; else if (owner !== v) { mixed = true; break; }
+          m++;
+        }
+        if (mixed) continue;
+        if (owner === -1) atk += 1;
+        else if (owner === p) atk += Math.pow(6, m);
+        else def += Math.pow(6, m) * (owner === next ? 1 : 0.7);
       }
-      const full = n === 3;
-      const maxDepth = full ? 9 : (free.length > 12 ? 4 : free.length > 9 ? 6 : 9);
+      const n = g.n, mid = (n - 1) / 2, r = Math.floor(c / n), col = c % n;
+      const centre = (n - Math.max(Math.abs(r - mid), Math.abs(col - mid))) * 0.4;
+      return atk * wAtk + def * wDef + centre;
+    }
+    function forkCells(cells, g, p, free) {
+      const f = new Set();
+      for (const e of free) { cells[e] = p; if (winningCells(cells, g, p).size >= 2) f.add(e); cells[e] = -1; }
+      return f;
+    }
+    // perfect play on the classic 3 by 3 with two players: negamax with alpha beta and a memo
+    function perfect3(cells, g, p) {
       const memo = new Map();
-      function negamax(who, depth, alpha, beta) {
-        const key = cells.join('') + who + depth;
+      function negamax(who, alpha, beta) {
+        const key = cells.join(',') + '|' + who;
         if (memo.has(key)) return memo.get(key);
         const e = empties(cells);
         if (!e.length) return 0;
-        if (depth === 0) return evaluate(cells, n, who) / 10;
         let best = -Infinity;
         for (const i of e) {
           cells[i] = who;
-          const s = winLine(cells, n) ? 100 + depth : -negamax(1 - who, depth - 1, -beta, -alpha);
+          const s = winAt(cells, g, i) ? 10 + e.length : -negamax(1 - who, -beta, -alpha);
           cells[i] = -1;
           if (s > best) best = s;
           if (best > alpha) alpha = best;
@@ -146,67 +205,155 @@
         return best;
       }
       let bestS = -Infinity, choices = [];
-      for (const i of free) {
+      for (const i of empties(cells)) {
         cells[i] = p;
-        const s = winLine(cells, n) ? 1000 : -negamax(1 - p, maxDepth - 1, -Infinity, Infinity);
+        const s = winAt(cells, g, i) ? 1000 : -negamax(1 - p, -Infinity, Infinity);
         cells[i] = -1;
         if (s > bestS) { bestS = s; choices = [i]; } else if (s === bestS) choices.push(i);
       }
       return rand(choices);
     }
+    function chooseMove(cellsIn, n, k, P, p, difficulty) {
+      const cells = cellsIn.slice(), g = geo(n, k), free = empties(cells);
+      if (!free.length) return -1;
+      if (difficulty === 'easy') return rand(free);
+      const mine = winningCells(cells, g, p);
+      if (mine.size) return rand([...mine]);
+      const order = [];
+      for (let s = 1; s < P; s++) order.push((p + s) % P);
+      const next = order[0];
+      const best = (list, wAtk, wDef) => {
+        let bs = -Infinity, pick = [];
+        for (const c of list) {
+          const s = cellScore(cells, g, p, c, next, wAtk, wDef);
+          if (s > bs + 1e-9) { bs = s; pick = [c]; } else if (Math.abs(s - bs) <= 1e-9) pick.push(c);
+        }
+        return rand(pick);
+      };
+      if (difficulty === 'medium') {
+        const block = winningCells(cells, g, next);
+        if (block.size) return rand([...block]);
+        // centre and its own lines, with some wobble so it can be beaten
+        const scored = free.map(c => ({ c, s: cellScore(cells, g, p, c, next, 1, 0.25) * (0.7 + Math.random() * 0.6) })).sort((a, b) => b.s - a.s);
+        return Math.random() < 0.75 ? scored[0].c : rand(scored.slice(0, 3)).c;
+      }
+      // hard
+      for (const q of order) {
+        const block = winningCells(cells, g, q);
+        if (block.size) return best([...block], 1, 1);
+      }
+      if (n === 3 && P === 2 && k === 3) return perfect3(cells, g, p);
+      // one move of lookahead: make a double threat, or stop the next player making one
+      const myForks = forkCells(cells, g, p, free);
+      if (myForks.size) return best([...myForks], 1.1, 1);
+      // then the strongest few cells, keeping the ones that leave the next player no double threat
+      const theirForks = forkCells(cells, g, next, free);
+      const ranked = free.map(c => ({ c, s: cellScore(cells, g, p, c, next, 1.1, theirForks.size ? 1.2 : 1) })).sort((a, b) => b.s - a.s);
+      const cand = ranked.slice(0, 10);
+      for (const c of theirForks) if (!cand.some(x => x.c === c)) cand.push(ranked.find(x => x.c === c));
+      // a move by the next player that sets up two double threats, or a threat that, once blocked, still leaves them one
+      const t0 = performance.now();
+      const comboDanger = rest => {
+        let d = 0;
+        for (const e of rest) {
+          if (performance.now() - t0 > 150) break;
+          cells[e] = next;
+          const w = winningCells(cells, g, next);
+          if (w.size === 1) {
+            const b = w.values().next().value;
+            cells[b] = p;
+            if (!winningCells(cells, g, p).size && forkCells(cells, g, next, rest.filter(x => x !== e && x !== b)).size) d++;
+            cells[b] = -1;
+          } else if (!w.size && forkCells(cells, g, next, rest.filter(x => x !== e)).size >= 2) d++;
+          cells[e] = -1;
+        }
+        return d;
+      };
+      let bs = -Infinity, pick = [];
+      for (const x of cand) {
+        cells[x.c] = p;
+        const rest = free.filter(e => e !== x.c);
+        const forcing = winningCells(cells, g, p).size > 0;
+        let danger = forcing ? 0 : forkCells(cells, g, next, rest).size;
+        if (!forcing && !danger && P === 2) danger = comboDanger(rest) * 0.3;
+        cells[x.c] = -1;
+        const s = x.s - danger * 1e6 + (theirForks.has(x.c) ? 1e3 : 0);
+        if (s > bs) { bs = s; pick = [x.c]; } else if (s === bs) pick.push(x.c);
+      }
+      return rand(pick);
+    }
 
     /* ---------- HOST ---------- */
     let G = null, botTimer = null;
-    const isBot = s => B.isBot(G, s);
+    const timers = new Set();
+    function later(fn, ms) { const id = setTimeout(() => { timers.delete(id); fn(); }, ms); timers.add(id); return id; }
+    function clearTimers() { timers.forEach(clearTimeout); timers.clear(); botTimer = null; }
+    const isBot = s => !G.players[s].human || !G.players[s].connected;
     const publish = () => SGRoom.publish();
+    const botMs = [];
 
     function onStart(setup) {
-      B.clearTimers(); botTimer = null;
-      const n = setup.options.size === '4' ? 4 : 3;
-      const local = SGRoom.mode === 'solo' && setup.options.opp === 'friend';
-      const key = 'nc:' + SGRoom.mode + ':' + n + ':' + (local ? 'f' : 'c');
-      const base = B.startPlayers(setup, G, key);
-      if (local) {
-        base.players[1] = { name: base.players[0].name === 'Friend' ? 'Player 2' : 'Friend', human: true, connected: true };
-        const same = G && G.gameKey === key && G.series;
-        base.series = same ? { wins: G.series.wins.slice(), draws: G.series.draws, round: G.series.round + 1, lastFirst: G.series.lastFirst } : { wins: [0, 0], draws: 0, round: 1, lastFirst: null };
-        const opt = String(setup.options.first || 'swap');
-        base.first = opt === '0' || opt === '1' ? Number(opt) : opt === 'random' ? (Math.random() < 0.5 ? 0 : 1) : (base.series.lastFirst == null ? 0 : 1 - base.series.lastFirst);
-        base.series.lastFirst = base.first;
+      clearTimers();
+      const o = setup.options;
+      const n = clampInt(o.size, 3, 7, 3), P = clampInt(o.players, 2, 4, 2), k = lineFor(o, n);
+      const solo = SGRoom.mode === 'solo';
+      const people = solo ? Math.min(P, clampInt(o.people, 1, 4, 1)) : 0;
+      const local = solo && people > 1;
+      const players = [];
+      for (let i = 0; i < P; i++) {
+        const s = setup.seats[i];
+        if (solo) players.push(i < people ? { name: i === 0 ? s.name : 'Player ' + (i + 1), human: true, connected: true } : { name: 'Computer', human: false, connected: false });
+        else players.push(s && s.human ? { name: s.name, human: true, connected: !!s.connected } : { name: 'Computer', human: false, connected: false });
       }
-      G = { ...base, local, n, turn: base.first, cells: Array(n * n).fill(-1), phase: 'play', winner: null, winLine: null, last: null, seq: 0, moves: 0 };
+      const bots = players.filter(p => !p.human);
+      if (bots.length > 1) bots.forEach((p, i) => { p.name = 'Computer ' + (i + 1); });
+      const signs = signsFor(o.sign, P);
+      const key = ['nc', SGRoom.mode, n, k, P, people, signs.join('')].join(':');
+      const same = G && G.gameKey === key && G.series && G.players.length === P &&
+        G.players.every((p, i) => p.name === players[i].name && p.human === players[i].human);
+      const series = same
+        ? { wins: G.series.wins.slice(), draws: G.series.draws, round: G.series.round + 1, lastFirst: G.series.lastFirst }
+        : { wins: Array(P).fill(0), draws: 0, round: 1, lastFirst: null };
+      const f = String(o.first || 'rotate');
+      const first = f === 'random' ? Math.floor(Math.random() * P) : /^\d$/.test(f) ? Math.min(P - 1, Number(f)) : (series.lastFirst == null ? 0 : (series.lastFirst + 1) % P);
+      series.lastFirst = first;
+      G = { players, series, n, k, P, signs, local, people, difficulty: o.difficulty || 'medium', gameKey: key,
+        turn: first, cells: Array(n * n).fill(-1), phase: 'play', winner: null, winLine: null, last: null, seq: 0, moves: 0 };
       publish();
       schedule();
     }
 
     function schedule() {
-      B.cancel(botTimer); botTimer = null;
-      if (!G || G.phase !== 'play' || G.local || !isBot(G.turn)) return;
-      botTimer = B.later(() => {
+      if (botTimer != null) { clearTimeout(botTimer); timers.delete(botTimer); botTimer = null; }
+      if (!G || G.phase !== 'play' || !isBot(G.turn)) return;
+      botTimer = later(() => {
         botTimer = null;
-        if (G.phase !== 'play' || !isBot(G.turn)) return;
-        place(bestMove(G.cells, G.n, G.turn, G.difficulty));
-      }, 550 + Math.random() * 400);
+        if (!G || G.phase !== 'play' || !isBot(G.turn)) return;
+        const t0 = performance.now();
+        const i = chooseMove(G.cells, G.n, G.k, G.P, G.turn, G.difficulty);
+        botMs.push(performance.now() - t0);
+        if (i >= 0) place(i);
+      }, 450 + Math.random() * 350);
     }
 
     function place(i) {
       const who = G.turn;
       G.cells[i] = who; G.moves++; G.seq++;
       G.last = { i, seat: who, seq: G.seq };
-      const line = winLine(G.cells, G.n);
+      const line = winAt(G.cells, geo(G.n, G.k), i);
       if (line) { G.phase = 'over'; G.winner = who; G.winLine = line; G.series.wins[who]++; }
       else if (G.moves === G.n * G.n) { G.phase = 'over'; G.winner = null; G.series.draws++; }
-      else G.turn = 1 - who;
+      else G.turn = (who + 1) % G.P;
       publish();
       if (G.phase === 'over') SGRoom.markOver(); else schedule();
     }
 
     function onAction(seat, a) {
       if (!G || G.phase !== 'play' || !a || a.type !== 'place') return;
-      // on one device with a friend, the single screen plays both seats
+      // on one phone, the single screen plays every human seat in turn
       const as = G.local ? G.turn : seat;
       if (as !== G.turn) { SGRoom.notify(seat, 'It is not your turn yet.'); return; }
-      if (!G.local && isBot(as)) return;
+      if (isBot(as)) return;
       const i = Number(a.i);
       if (!Number.isInteger(i) || i < 0 || i >= G.n * G.n) return;
       if (G.cells[i] !== -1) { SGRoom.notify(seat, 'That square is taken.'); return; }
@@ -214,15 +361,16 @@
     }
 
     function onSeatStatus(seat, connected) {
-      if (!G || !G.players[seat]) return;
+      if (!G || !G.players[seat] || !G.players[seat].human) return;
       G.players[seat].connected = connected;
       publish(); schedule();
     }
 
     function viewFor(seat) {
       return {
-        me: G.local ? (G.phase === 'play' ? G.turn : 0) : seat, local: G.local, n: G.n, turn: G.turn,
-        players: B.playersView(G), series: { draws: G.series.draws, round: G.series.round }, difficulty: G.difficulty,
+        me: G.local ? G.turn : seat, local: G.local, n: G.n, k: G.k, P: G.P, signs: G.signs, turn: G.turn,
+        players: G.players.map((p, i) => ({ name: p.name, human: p.human, bot: isBot(i), wins: G.series.wins[i] })),
+        series: { draws: G.series.draws, round: G.series.round }, difficulty: G.difficulty,
         cells: G.cells, last: G.last, over: G.phase === 'over', winner: G.winner, winLine: G.winLine,
       };
     }
@@ -230,11 +378,21 @@
     /* ---------- SCREEN ---------- */
     const $ = id => document.getElementById(id);
     const board = $('board');
-    let V = null, cellsEl = [], builtN = 0, drawnSeq = 0;
+    let V = null, cellsEl = [], builtN = 0, drawnSeq = 0, focusIdx = 0;
+    function h(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+    const diffName = d => (d === 'easy' ? 'Easy' : d === 'hard' ? 'Hard' : 'Medium');
+    const signOf = s => SIGNS[V.signs[s]];
+
+    function setFocus(i, move) {
+      focusIdx = i;
+      cellsEl.forEach((b, j) => { b.tabIndex = j === i ? 0 : -1; });
+      if (move) cellsEl[i].focus();
+    }
 
     function build(n) {
       builtN = n; board.textContent = ''; cellsEl = [];
       board.style.setProperty('--n', n);
+      board.dataset.n = n;
       for (let r = 0; r < n; r++) {
         const row = document.createElement('div');
         row.setAttribute('role', 'row');
@@ -243,127 +401,175 @@
           const i = r * n + c;
           const b = document.createElement('button');
           b.type = 'button'; b.className = 'nc-cell'; b.setAttribute('role', 'gridcell');
-          b.addEventListener('click', () => tryPlace(i));
+          b.addEventListener('click', () => { setFocus(i); tryPlace(i); });
           b.addEventListener('keydown', e => {
             const m = { ArrowLeft: [0, -1], ArrowRight: [0, 1], ArrowUp: [-1, 0], ArrowDown: [1, 0] }[e.key];
-            if (!m) return;
+            let j = -1;
+            if (m) j = ((r + m[0] + n) % n) * n + (c + m[1] + n) % n;
+            else if (e.key === 'Home') j = r * n;
+            else if (e.key === 'End') j = r * n + n - 1;
+            if (j < 0) return;
             e.preventDefault();
-            const rr = (r + m[0] + n) % n, cc = (c + m[1] + n) % n;
-            cellsEl[rr * n + cc].focus();
+            setFocus(j, true);
           });
           cellsEl.push(b); row.append(b);
         }
         board.append(row);
       }
-      $('help').innerHTML = n === 3
-        ? 'Get three in a row across, down or corner to corner. Keyboard: arrows and <kbd>Enter</kbd>, or <kbd>1</kbd> to <kbd>9</kbd> (top left is 1).'
-        : 'Four by four: get all four in a line across, down or corner to corner. Keyboard: arrows and <kbd>Enter</kbd>.';
+      setFocus(Math.floor(n * n / 2));
     }
     document.addEventListener('keydown', e => {
-      if (!V || V.n !== 3 || (e.target.closest && e.target.closest('input, select, textarea, .sg-overlay:not([hidden])'))) return;
+      if (!V || V.n !== 3 || e.ctrlKey || e.metaKey || e.altKey || (e.target.closest && e.target.closest('input, select, textarea, .sg-overlay:not([hidden])'))) return;
       const k = Number(e.key);
-      if (k >= 1 && k <= 9) { tryPlace(k - 1); cellsEl[k - 1].focus(); }
+      if (k >= 1 && k <= 9) { setFocus(k - 1, true); tryPlace(k - 1); }
     });
 
+    function canMove() { return V && !V.over && V.turn === V.me && !V.players[V.turn].bot; }
     function tryPlace(i) {
       if (!V || V.over) return;
-      if (V.turn !== V.me) { SGRoom.toast('Wait for your turn.'); return; }
+      if (!canMove()) { SGRoom.toast(V.players[V.turn].bot ? 'The computer is thinking.' : 'Wait for your turn.'); return; }
       if (V.cells[i] !== -1) { SGRoom.toast('That square is taken.'); return; }
       SGRoom.act({ type: 'place', i });
     }
 
     function nameOf(s) { return V.local ? V.players[s].name : (s === V.me ? 'You' : V.players[s].name); }
+    function setStatus(text, tone, seat) {
+      const el = $('status'), t = $('stext');
+      if (t.dataset.text !== text) { t.dataset.text = text; t.textContent = text; }
+      el.dataset.tone = tone || '';
+      const sk = seat == null ? '' : String(V.signs[seat]);
+      const tok = $('stok');
+      if (tok.dataset.s !== sk) { tok.dataset.s = sk; tok.innerHTML = seat == null ? '' : tokenSVG(V.signs[seat]); }
+    }
 
     function renderPlayers() {
       const box = $('players');
       box.textContent = '';
-      [0, 1].forEach(seat => {
-        const p = V.players[seat];
-        const card = B.h('div', 'bd-pl bd-p' + seat);
+      box.dataset.p = V.P;
+      V.players.forEach((p, seat) => {
+        const sg = signOf(seat);
+        const card = h('div', 'bd-pl');
+        card.setAttribute('role', 'group');
+        card.style.setProperty('--sc', sg.colour);
+        card.dataset.sign = sg.id;
         const myTurn = !V.over && V.turn === seat;
         if (myTurn) card.classList.add('is-turn');
-        const tok = B.h('span', 'bd-token'); tok.innerHTML = tokenSVG(seat); tok.setAttribute('aria-hidden', 'true');
-        const who = B.h('span', 'bd-who');
-        who.append(B.h('span', 'bd-name', p.name));
-        const tag = (seat === 0 ? 'Crosses' : 'Noughts') + (!V.local && seat === V.me ? ' · You' : !p.human ? ' · ' + B.difficultyName(V.difficulty) : p.bot ? ' · Computer playing' : '');
-        who.append(B.h('span', 'bd-tag', tag));
-        if (myTurn) who.append(B.h('span', 'bd-turn', 'Turn'));
-        const wins = B.h('span', 'bd-wins');
-        wins.append(B.h('b', null, String(p.wins)), B.h('small', null, p.wins === 1 ? 'win' : 'wins'));
+        if (!V.local && seat === V.me) card.classList.add('is-me');
+        const tok = h('span', 'bd-token'); tok.innerHTML = tokenSVG(V.signs[seat]); tok.setAttribute('aria-hidden', 'true');
+        const who = h('span', 'bd-who');
+        who.append(h('span', 'bd-name', p.name));
+        const extra = !V.local && seat === V.me ? 'You' : !p.human ? diffName(V.difficulty) : p.bot ? 'Computer playing' : '';
+        who.append(h('span', 'bd-tag', sg.name + (extra ? ' · ' + extra : '')));
+        if (myTurn) who.append(h('span', 'bd-turn', 'Turn'));
+        const wins = h('span', 'bd-wins');
+        wins.append(h('b', null, String(p.wins)), h('small', null, p.wins === 1 ? 'win' : 'wins'));
         card.append(tok, who, wins);
-        card.setAttribute('aria-label', p.name + ', ' + PIECES[seat] + ', ' + p.wins + (p.wins === 1 ? ' win' : ' wins') + (myTurn ? ', their turn' : ''));
+        card.setAttribute('aria-label', p.name + ', ' + sg.plural + (extra ? ', ' + extra : '') + ', ' + p.wins + (p.wins === 1 ? ' win' : ' wins') + (myTurn ? ', their turn' : ''));
         box.append(card);
       });
       const d = V.series.draws;
-      $('mode-pill').textContent = (V.local ? 'One phone' : SGRoom.mode === 'solo' ? 'Solo' : 'Online') + ' · Round ' + V.series.round + (d ? ' · ' + d + (d === 1 ? ' draw' : ' draws') : '');
+      $('mode-pill').textContent = (V.local ? 'One phone' : SGRoom.mode === 'solo' ? 'Solo' : 'Online') + ' · Round ' + V.series.round;
+      $('mode-pill').title = d ? d + (d === 1 ? ' draw' : ' draws') + ' so far' : '';
     }
 
     function render(view) {
       V = view;
       if (builtN !== V.n) build(V.n);
       $('app').hidden = false;
-      const mine = !V.over && V.turn === V.me && !(V.players[V.turn].bot && !V.local);
-      document.body.style.setProperty('--mine', 'var(--p' + V.turn + ')');
+      const mine = canMove();
+      document.body.style.setProperty('--mine', signOf(V.turn).colour);
       board.classList.toggle('is-mine', mine);
       board.classList.toggle('has-win', !!V.winLine);
-      board.setAttribute('aria-label', (V.n === 3 ? '3 by 3' : '4 by 4') + ' board');
+      board.setAttribute('aria-label', V.n + ' by ' + V.n + ' board, ' + V.k + ' in a row wins');
       const win = new Set(V.winLine || []);
-      if (V.winner != null) board.style.setProperty('--wc', 'var(--p' + V.winner + ')');
+      if (V.winner != null) board.style.setProperty('--wc', signOf(V.winner).colour);
       const fresh = V.last && V.last.seq > drawnSeq ? V.last.i : -1;
-      if (V.last) drawnSeq = Math.max(drawnSeq, V.last.seq);
-      if (!V.last) drawnSeq = 0;
+      if (V.last) drawnSeq = Math.max(drawnSeq, V.last.seq); else drawnSeq = 0;
       V.cells.forEach((v, i) => {
         const b = cellsEl[i];
-        if (b.dataset.v !== String(v)) { b.dataset.v = v; b.innerHTML = v === -1 ? '' : MARK[v]; }
+        const sg = v === -1 ? null : signOf(v);
+        const key = sg ? sg.id : '';
+        if (b.dataset.sign !== key) { b.dataset.sign = key; b.innerHTML = sg ? markSVG(V.signs[v]) : ''; }
         b.classList.toggle('fresh', i === fresh);
         b.classList.toggle('win', win.has(i));
         b.classList.toggle('last', !!(V.last && V.last.i === i));
         b.setAttribute('aria-disabled', String(!mine || v !== -1));
         const r = Math.floor(i / V.n) + 1, c = i % V.n + 1;
-        b.setAttribute('aria-label', 'Row ' + r + ', column ' + c + ', ' + (v === -1 ? 'empty' : PIECE[v]) + (win.has(i) ? ', winning line' : ''));
+        b.setAttribute('aria-label', 'Row ' + r + ', column ' + c + ', ' + (sg ? sg.name.toLowerCase() + ' (' + V.players[v].name + ')' : 'empty') + (win.has(i) ? ', winning line' : ''));
       });
       renderPlayers();
+      $('help').hidden = !!V.over;
+      $('help').innerHTML = 'Get ' + V.k + ' in a row across, down or corner to corner. Keyboard: arrows, then <kbd>Enter</kbd>' + (V.n === 3 ? ', or <kbd>1</kbd> to <kbd>9</kbd> (top left is 1).' : '.');
       if (V.over) {
-        const txt = V.winner == null ? 'A draw!' : V.local ? V.players[V.winner].name + ' wins this round!' : B.resultText(V);
-        B.setStatus($('status'), txt, V.winner == null ? '' : (V.local || V.winner === V.me ? 'good' : 'bad'));
-        $('last').textContent = V.winner == null ? 'Every square is full and nobody made a line.' : nameOf(V.winner) + ' lined up the ' + PIECES[V.winner] + '.';
+        const w = V.winner;
+        const txt = w == null ? 'A draw!' : !V.local && w === V.me ? 'You win this round!' : V.players[w].name + ' wins this round!';
+        setStatus(txt, w == null ? '' : (V.local ? V.players[w].human : w === V.me) ? 'good' : 'bad', w);
+        $('last').textContent = w == null ? 'Every square is full and nobody made a line.' : nameOf(w) + ' lined up ' + V.k + ' ' + signOf(w).plural + '.';
         $('result').hidden = false;
-        $('result-big').textContent = V.winner == null ? 'Draw' : (V.local ? V.players[V.winner].name + ' wins' : V.winner === V.me ? 'You win!' : V.players[V.winner].name + ' wins');
-        $('result-series').textContent = B.seriesText(V);
-        $('result-next').textContent = B.nextText();
+        $('result-big').textContent = w == null ? 'Draw' : (!V.local && w === V.me ? 'You win!' : V.players[w].name + ' wins');
+        $('result-series').textContent = 'Series: ' + V.players.map(p => p.name + ' ' + p.wins).join(', ') + (V.series.draws ? ', draws ' + V.series.draws : '') + '.';
+        $('result-next').textContent = SGRoom.mode === 'client' ? 'Waiting for the host to start the next round.' : 'Press Play again at the top for another round.';
       } else {
         $('result').hidden = true;
-        const t = V.local ? V.players[V.turn].name + ', your turn (' + PIECES[V.turn] + ')' : B.turnText(V, 'pick a square') + (mine ? '' : '…');
-        B.setStatus($('status'), t, mine ? 'me' : '');
+        const t = V.turn, p = V.players[t], sg = signOf(t);
+        let txt;
+        if (p.bot) txt = (p.human ? p.name + ' (computer)' : p.name) + ' is thinking…';
+        else if (V.local) txt = p.name + ', your turn: place a ' + sg.name.toLowerCase();
+        else if (t === V.me) txt = 'Your turn: place a ' + sg.name.toLowerCase();
+        else txt = 'Waiting for ' + p.name + '…';
+        setStatus(txt, mine ? 'me' : '', t);
         const L = V.last;
-        $('last').textContent = L ? nameOf(L.seat) + ' placed a ' + PIECE[L.seat] + ' at row ' + (Math.floor(L.i / V.n) + 1) + ', column ' + (L.i % V.n + 1) + '.'
-          : V.local ? 'Pass the phone between turns. ' + V.players[V.turn].name + ' starts.' : 'You are the ' + PIECES[V.me] + '. ' + (V.turn === V.me ? 'You go first.' : V.players[V.turn].name + ' goes first.');
+        $('last').textContent = L ? nameOf(L.seat) + ' placed a ' + signOf(L.seat).name.toLowerCase() + ' at row ' + (Math.floor(L.i / V.n) + 1) + ', column ' + (L.i % V.n + 1) + '.'
+          : V.local ? 'Pass the phone between turns. ' + V.players[t].name + ' starts.'
+          : 'You are the ' + signOf(V.me).plural + '. ' + (t === V.me ? 'You go first.' : V.players[t].name + ' goes first.');
       }
       window.__ncView = V;
     }
 
+    // for tests: the computer and the rules, so the speed and win checks can run on any board
+    window.__ncAI = { chooseMove, winAny: (cells, n, k) => winAny(cells, geo(n, k)), botMs };
+
     SGRoom.init({
       gameId: 'gn-noughts-crosses',
       title: 'Noughts and Crosses',
-      tagline: 'Three in a row wins. Try four by four for a twist.',
+      tagline: 'Line up your sign. Grids from 3 by 3 to 7 by 7, for 2 to 4 players.',
       accent: '#818cf8',
       backLabel: 'Game Night',
-      options: [
-        { id: 'size', label: 'Board', value: '3', choices: [['3', 'Classic 3 by 3'], ['4', '4 by 4, four in a line']] },
-        { id: 'opp', label: 'On one device', value: 'computer', choices: [['computer', 'Play the computer'], ['friend', 'Two players, pass the phone']],
-          hint: 'Online, an empty seat is played by the computer.' },
-        ...B.options(),
-      ],
-      seatCount: () => 2,
-      seatLabel: i => (i === 0 ? 'Crosses' : 'Noughts') + ' (seat ' + (i + 1) + ')',
+      options: o => {
+        const n = clampInt(o.size, 3, 7, 3), P = clampInt(o.players, 2, 4, 2);
+        const signs = signsFor(o.sign, P);
+        const lines = [['auto', 'Usual for this board: ' + usualLine(n)]];
+        for (let k = 3; k <= Math.min(5, n); k++) lines.push([String(k), k + ' in a row']);
+        const cpu = c => (c === 1 ? 'the computer' : c + ' computers');
+        const people = [['1', 'Me vs ' + cpu(P - 1)]];
+        for (let m = 2; m <= P; m++) people.push([String(m), m < P ? m + ' people + ' + cpu(P - m).replace('the ', '') : m + ' people, pass the phone']);
+        const first = [['rotate', 'Take turns going first']];
+        for (let s = 0; s < P; s++) first.push([String(s), 'Seat ' + (s + 1) + ' (' + SIGNS[signs[s]].plural + ')']);
+        first.push(['random', 'Random']);
+        return [
+          { id: 'size', label: 'Grid size', value: '3', choices: [3, 4, 5, 6, 7].map(v => [String(v), v + ' by ' + v]) },
+          { id: 'line', label: 'In a row to win', value: 'auto', choices: lines,
+            hint: n === 3 ? 'On 3 by 3 it is always 3 in a row.' : 'Bigger grids need longer lines to stay tricky.' },
+          { id: 'players', label: 'Players', value: '2', choices: [['2', '2 players'], ['3', '3 players'], ['4', '4 players']] },
+          { id: 'people', label: 'On one device', value: '1', choices: people,
+            hint: 'People take turns on this phone. Online, every empty seat is played by the computer.' },
+          { id: 'sign', label: 'Seat 1 sign', value: 'x', choices: SIGNS.map(s => [s.id, s.name + ' ' + s.glyph]),
+            hint: 'Signs by seat: ' + signs.map((s, i) => (i + 1) + ' ' + SIGNS[s].name).join(', ') + '.' },
+          { id: 'difficulty', label: 'Computer', value: 'medium', choices: [['easy', 'Easy'], ['medium', 'Medium'], ['hard', 'Hard']],
+            hint: 'How strong the computer plays when a seat is empty.' },
+          { id: 'first', label: 'Who starts', value: 'rotate', choices: first },
+        ];
+      },
+      seatCount: o => clampInt(o.players, 2, 4, 2),
+      seatLabel: (i, o) => { const sg = SIGNS[signsFor(o.sign, 4)[i]]; return sg.name + ' ' + sg.glyph + ' (seat ' + (i + 1) + ')'; },
       bots: true,
       soloLabel: 'Play on one device',
-      soloHint: 'Against the computer, or two players taking turns on this phone. No internet needed.',
+      soloHint: 'Against the computer, or 2 to 4 people taking turns on this phone. No internet needed.',
       onStart, onAction, onSeatStatus, viewFor,
       onView: render,
-      onStop: () => { B.clearTimers(); botTimer = null; },
+      onStop: clearTimers,
       snapshot: () => G,
-      onRestore: snap => { B.clearTimers(); botTimer = null; G = snap; publish(); schedule(); },
+      onRestore: snap => { clearTimers(); G = snap; publish(); schedule(); },
     });
   })();
   </script>

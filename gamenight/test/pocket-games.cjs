@@ -1,6 +1,6 @@
-// Pocket games browser tests: Memory Match, Word Rescue, Noughts and Crosses, Joke Box.
+// Pocket games browser tests: Memory Match, Word Rescue, Joke Box. (Noughts and Crosses: noughts-crosses.cjs)
 // Needs the repo served on 127.0.0.1:8765 and the local PeerJS server on 127.0.0.1:9000.
-// Run: node gamenight/test/pocket-games.cjs [memory|words|noughts|jokes]
+// Run: node gamenight/test/pocket-games.cjs [memory|words|jokes]
 const path = require('path');
 process.env.SG_OUT = process.env.SG_OUT || '/tmp/claude-0/-home-user/1b5fb021-e680-5860-8c7e-2def2a6f330e/scratchpad/gamenight2';
 const { chromium, PEER, OUT, newPage } = require(path.resolve(__dirname, '../../sciencegames/test/common.cjs'));
@@ -457,111 +457,6 @@ async function testWords(browser) {
   log('words done');
 }
 
-/* ========================= Noughts and Crosses ========================= */
-const ncView = p => p.evaluate(() => window.__ncView);
-async function waitMyTurnOrOver(p) {
-  await p.waitForFunction(() => { const v = window.__ncView; return v && (v.over || (v.turn === v.me && !(v.players[v.turn].bot && !v.local))); }, null, { timeout: 15000 });
-  return ncView(p);
-}
-async function testNoughts(browser) {
-  // 1. Hard computer on 3 by 3 never loses
-  const p = await soloPage(browser, 'noughts-crosses', 'Alexey', { options: { size: '3', opp: 'computer', difficulty: 'hard', first: 'swap' } });
-  await p.waitForSelector('.nc-cell');
-  const results = [];
-  for (let round = 0; round < 4; round++) {
-    for (let m = 0; m < 9; m++) {
-      const v = await waitMyTurnOrOver(p);
-      if (v.over) break;
-      const empty = v.cells.map((c, i) => c === -1 ? i : -1).filter(i => i >= 0);
-      // try to win if we can, else random
-      const pick = empty[Math.floor(Math.random() * empty.length)];
-      await p.click(`.nc-cell >> nth=${pick}`);
-      await p.waitForFunction(i => window.__ncView.cells[i] !== -1, pick);
-    }
-    const v = await ncView(p);
-    results.push(v.winner == null ? 'draw' : v.winner === 0 ? 'human' : 'computer');
-    if (round === 0) await shot(p, 'noughts-solo-hard', { fit: true });
-    if (round < 3) { await p.click('.sg-bar >> text=Play again'); await p.waitForFunction(r => window.__ncView.series.round === r + 2 && !window.__ncView.over, round); }
-  }
-  const pill = await p.textContent('#mode-pill');
-  check(!results.includes('human'), 'noughts hard: the computer lost ' + results);
-  check(/Round 4/.test(pill), 'noughts: series pill ' + pill);
-  // keyboard: number keys on easy
-  out.push({ test: 'noughts-hard-3x3', results: results.join(' '), pill, errors: p.errors });
-  await p.context().close();
-
-  // 2. Two players on one phone, 4 by 4: crosses fill the top row
-  const q = await soloPage(browser, 'noughts-crosses', 'Mum', { options: { size: '4', opp: 'friend', first: '0' } });
-  await q.waitForSelector('.nc-cell');
-  const seqMoves = [0, 4, 1, 5, 2, 6, 3];
-  const statuses = [];
-  for (const i of seqMoves) {
-    statuses.push((await q.textContent('#status')).trim());
-    await q.click(`.nc-cell >> nth=${i}`);
-    await q.waitForFunction(i => window.__ncView.cells[i] !== -1, i);
-  }
-  const qv = await ncView(q);
-  await shot(q, 'noughts-local-4x4', { fit: true });
-  check(qv.over && qv.winner === 0 && qv.winLine.join() === '0,1,2,3', 'noughts local: 4x4 win ' + JSON.stringify({ over: qv.over, w: qv.winner, line: qv.winLine }));
-  check(/Mum/.test(statuses[0]) && /Friend/.test(statuses[1]), 'noughts local: pass the phone names ' + statuses.slice(0, 2));
-  // keyboard on 3 by 3 next round
-  out.push({ test: 'noughts-friend-4x4', winner: qv.players[qv.winner].name, statuses: statuses.slice(0, 2), errors: q.errors });
-  await q.context().close();
-
-  // 3. Online: two phones, host reloads mid game, joiner wins; then the computer covers an empty seat
-  const A = await host(browser, 'noughts-crosses', 'Papa', { options: { size: '3', first: '0' } });
-  const B = await join(browser, 'noughts-crosses', 'Alexey', A.code);
-  await startRoom(A, 2);
-  await Promise.all([A, B].map(x => x.waitForFunction(() => window.__ncView && !window.__ncView.over)));
-  // B tries to move out of turn
-  await B.evaluate(() => SGRoom.act({ type: 'place', i: 4 }));
-  await sleep(400);
-  const outOfTurn = (await ncView(A)).cells[4] === -1;
-  // Papa: 0, Alexey: 4, Papa: 8, Alexey: 2, Papa: 1, Alexey: 6 (diagonal 2,4,6 wins)
-  const plan = [[A, 0], [B, 4], [A, 8], [B, 2], [A, 1], [B, 6]];
-  let reload = null;
-  for (let k = 0; k < plan.length; k++) {
-    const [P, i] = plan[k];
-    await P.waitForFunction(() => { const v = window.__ncView; return v.turn === v.me; }, null, { timeout: 10000 });
-    await P.click(`.nc-cell >> nth=${i}`);
-    await Promise.all([A, B].map(x => x.waitForFunction(i => window.__ncView.cells[i] !== -1, i, { timeout: 10000 })));
-    if (k === 2) {
-      await reloadHost(A, '__ncView', [B]);
-      const v = await ncView(A);
-      reload = { cells: v.cells.filter(c => c !== -1).length === 3, turn: v.turn === 1 };
-      check(reload.cells && reload.turn, 'noughts online: reload ' + JSON.stringify(reload));
-    }
-    if (k === 3) await shot(B, 'noughts-online-412', { fit: true });
-  }
-  await Promise.all([A, B].map(x => x.waitForFunction(() => window.__ncView.over)));
-  const va = await ncView(A), vb = await ncView(B);
-  const bText = await B.textContent('#result-big');
-  check(outOfTurn, 'noughts online: out of turn move accepted');
-  check(va.winner === 1 && vb.winner === 1 && /You win/.test(bText), 'noughts online: result ' + JSON.stringify({ a: va.winner, b: vb.winner, bText }));
-  // the joiner leaves for good: the computer plays their seat in the next round
-  await A.click('.sg-bar >> text=Play again');
-  await B.waitForFunction(() => !window.__ncView.over);
-  await B.evaluate(() => SGRoom._testDrop());
-  await B.context().setOffline(true);
-  await A.waitForFunction(() => window.__ncView.players[1].bot, null, { timeout: 30000 });
-  let botMoved = false;
-  for (let m = 0; m < 6; m++) {
-    const v = await waitMyTurnOrOver(A);
-    if (v.over) break;
-    const empty = v.cells.map((c, i) => c === -1 ? i : -1).filter(i => i >= 0);
-    await A.click(`.nc-cell >> nth=${empty[0]}`);
-    await A.waitForFunction(n => window.__ncView.cells.filter(c => c !== -1).length > n || window.__ncView.over, v.cells.filter(c => c !== -1).length);
-    const w = await ncView(A);
-    if (w.cells.some(c => c === 1)) botMoved = true;
-  }
-  await A.waitForFunction(() => window.__ncView.cells.some(c => c === 1), null, { timeout: 10000 }).then(() => { botMoved = true; }).catch(() => {});
-  check(botMoved, 'noughts online: the computer did not cover the empty seat');
-  out.push({ test: 'noughts-online', code: A.code, outOfTurn, reload, winner: 'Alexey', botMoved, errors: errorsOf([A]).concat(B.errors) });
-  await A.context().close();
-  await B.context().close().catch(() => {});
-  log('noughts done');
-}
-
 /* ========================= Joke Box ========================= */
 const rcView = p => p.evaluate(() => window.__rcView);
 async function testJokes(browser) {
@@ -703,7 +598,6 @@ async function testJokes(browser) {
   const ONLY = process.argv[2];
   const t0 = Date.now();
   try {
-    if (!ONLY || ONLY === 'noughts') await testNoughts(browser);
     if (!ONLY || ONLY === 'memory') await testMemory(browser);
     if (!ONLY || ONLY === 'words') await testWords(browser);
     if (!ONLY || ONLY === 'jokes') await testJokes(browser);
