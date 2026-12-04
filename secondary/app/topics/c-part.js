@@ -13,6 +13,22 @@
 (function () {
   'use strict';
   const term = (s) => `<span class="term">${s}</span>`;
+  // Cooling stearic acid (the coolrig in widgets/rigs.js uses the same curve): it freezes at 69 °C from 2 to 7 minutes.
+  const K1 = Math.log(55 / 39) / 2;
+  const coolT = (t) => (t <= 2 ? 30 + 55 * Math.exp(-K1 * t) : t <= 7 ? 69 : 30 + 39 * Math.exp(-0.2 * (t - 7)));
+  const mixT = (t) => { const ta = Math.log(55 / 36) / K1; return t <= ta ? 30 + 55 * Math.exp(-K1 * t) : t <= 7.5 ? 66 - 5 * (t - ta) / (7.5 - ta) : 30 + 31 * Math.exp(-0.2 * (t - 7.5)); };
+  const twoCurves = () => {
+    const X = (t) => 50 + t * 27, Y = (T) => 170 - (T - 40) * 3;
+    const path = (fn) => [...Array(101)].map((_, k) => `${k ? 'L' : 'M'}${X(k / 10).toFixed(1)} ${Y(fn(k / 10)).toFixed(1)}`).join('');
+    let g = '';
+    for (let T = 40; T <= 90; T += 10) g += `<line x1="50" y1="${Y(T)}" x2="320" y2="${Y(T)}" style="stroke:var(--line);stroke-width:${T === 40 ? 1.5 : 0.8}"/><text x="44" y="${Y(T) + 4}" text-anchor="end" style="font:500 12px var(--mono);fill:var(--ink2)">${T}</text>`;
+    for (let t = 0; t <= 10; t += 2) g += `<text x="${X(t)}" y="188" text-anchor="middle" style="font:500 12px var(--mono);fill:var(--ink2)">${t}</text>`;
+    g += `<line x1="50" y1="20" x2="50" y2="170" style="stroke:var(--ink2);stroke-width:1.5"/>`;
+    g += `<path d="${path(coolT)}" style="fill:none;stroke:var(--ink);stroke-width:2.2"/><path d="${path(mixT)}" style="fill:none;stroke:var(--subj);stroke-width:2.2;stroke-dasharray:7 4"/>`;
+    g += `<text x="${X(4.5)}" y="${Y(69) - 9}" text-anchor="middle" style="font:600 14px var(--text);fill:var(--ink)">A</text><text x="${X(5)}" y="${Y(mixT(5)) + 20}" text-anchor="middle" style="font:600 14px var(--text);fill:var(--subj)">B</text>`;
+    g += `<text x="50" y="12" style="font:500 12.5px var(--text);fill:var(--ink2)">temperature / °C</text><text x="320" y="206" text-anchor="end" style="font:500 12.5px var(--text);fill:var(--ink2)">time / min</text>`;
+    return `<svg viewBox="0 0 340 212" role="img" aria-label="Two cooling curves. A falls, stays level at 69 °C from 2 to 7 minutes, then falls again. B falls to 66 °C, then keeps falling slowly to 61 °C, then falls faster.">${g}</svg>`;
+  };
 
   /* ---------- drawn figures: what is seen, as opposed to the model ---------- */
   const LBL = 'style="font:500 13px var(--text);fill:var(--ink2)" text-anchor="middle"';
@@ -690,6 +706,119 @@
           { type: 'next', title: 'Your next question',
             ask: 'What would you investigate next?',
             ideas: ['Does water rise in a straight line too, between 0 °C and 10 °C?', 'Does a bigger flask make the liquid climb further for each degree?', 'How could you mark 0 °C and 100 °C on a scale without another thermometer?', 'Does a metal rod also expand evenly as it warms?'] },
+        ] },
+
+      { id: 'cool', title: 'The wax that stops cooling', mins: 14,
+        question: 'How does the temperature of stearic acid change as it cools from a hot liquid and turns solid?',
+        finding: 'The temperature fell quickly at first, then stayed level at 69 °C for about five minutes while the stearic acid froze, then fell again. As the particles settle into fixed positions they give out energy, which makes up for the energy lost to the air, so the temperature holds steady until all of it is solid. 69 °C is both the freezing point and the melting point of stearic acid.',
+        vars: {
+          x: { label: 'time', unit: 'min', min: 0, max: 10, major: 2, minor: 1, dp: 0 },
+          y: { label: 'temperature', unit: '°C', min: 40, max: 90, major: 10, minor: 2, dp: 1 },
+        },
+        model: (t) => coolT(t),
+        hi: (r) => r.x >= 2 && r.x <= 7,
+        links: [
+          { to: 'lp-melt', text: 'Melting is freezing run backwards, at the same temperature: stearic acid melts at 69 °C too.' },
+          { to: 'c-pur', text: 'A pure substance freezes and melts at one fixed temperature. Something mixed in lowers it and spreads it over a range.' },
+          { to: 'p-lat', text: 'In Sec 3 Physics, the energy given out while it froze has a name: latent heat.' },
+          { to: 'lm-travel', text: 'A level part of a graph means nothing is changing for a while. On a travel graph the traveller has stopped; here the temperature has.' },
+        ],
+        screens: [
+          { type: 'choice', title: 'Wonder',
+            text: 'Stearic acid is a white, waxy solid. Warmed in a beaker of hot water, it melts into a clear liquid. Then you lift the tube out and let it cool.',
+            ask: 'Which question could you answer by experiment?',
+            options: ['How does the temperature of the stearic acid change as it cools and turns solid?', 'Why is stearic acid white?', 'Is stearic acid better than candle wax?', 'What are the particles of stearic acid made of?'],
+            answer: 0,
+            wrong: { 1: 'That is a fair thing to wonder, but a thermometer cannot answer it. Look for a question with something you can measure.', 2: 'Better at what? Look for a question with something you can measure.', 3: 'Particles cannot be seen in a school laboratory. Look for a question with something you can measure.' },
+            why: 'It names what you will measure, the temperature, and what it changes with: time. A thermometer and a stopwatch can answer it.' },
+
+          { type: 'choice', title: 'Plan',
+            ask: 'Why read the thermometer every minute, and not just at the start and the end?',
+            options: ['To see how the temperature changes along the way, not only how far it falls', 'A thermometer can only be read once a minute', 'Reading it often makes the stearic acid cool faster', 'Two readings would be too few to plot'],
+            answer: 0,
+            wrong: { 1: 'A thermometer can be read at any moment. What would two readings miss?', 2: 'Reading a thermometer does not change how fast the tube cools. What would two readings miss?', 3: 'Two points can be plotted, but they could only be joined by a straight line. What could happen between them that you would never see?' },
+            why: 'Two readings tell you how far it fell. A reading every minute shows the shape of the change, including anything that happens in the middle.' },
+
+          { type: 'predict', title: 'Predict',
+            text: 'The tube starts at 85 °C. The air around it is at 30 °C.',
+            ask: 'As the stearic acid cools and turns solid, its temperature will:',
+            options: ['Fall quickly at first, then more and more slowly, all the way down', 'Fall by the same amount every minute', 'Fall, stay the same for a while, then fall again'] },
+
+          { type: 'run', title: 'Take the readings',
+            ask: 'Record the temperature now, at 0 minutes. Then wait a minute and record it again, every minute, for ten minutes. Watch the stearic acid as well as the thermometer.',
+            rig: { type: 'coolrig' }, need: 8, max: 11,
+            start: 'Record the first reading now, at 0 minutes. Then wait one minute.', more: 'Wait one minute, then record the next reading.',
+            auto: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
+            enough: (lab) => { const xs = (lab.data || []).map((r) => r.x); return Math.min(...xs) > 1 ? 'Your readings miss the start. Press Start again, and record the first reading at 0 minutes.' : Math.max(...xs) < 9 ? `Your readings stop at ${Math.max(...xs)} minutes. Keep going to 10 minutes: whatever happens in the middle has to end before you can see its shape.` : ''; },
+            why: 'A reading every minute, from the start until well after it turned solid: enough to see the whole shape.' },
+
+          { type: 'plot', title: 'Plot your readings' },
+
+          { type: 'trend', title: 'The pattern',
+            ask: 'Describe the shape of your graph.',
+            options: ['It falls, stays level at about 69 °C for about five minutes, then falls again', 'It falls by the same amount every minute', 'It falls more and more slowly, all the way down', 'It falls, then rises again'],
+            answer: 0,
+            wrong: { 1: 'Compare the drop from 0 to 1 minute with the drop from 3 to 4 minutes.', 2: 'Look at your readings from 2 to 7 minutes. Are they still falling?', 3: 'Check whether any reading is higher than the one before it, allowing for a few tenths of a degree of wobble.' },
+            why: 'From about 2 to 7 minutes the temperature does not fall at all, even though the tube is still in much cooler air.' },
+
+          { type: 'verdict', ask: 'Do your readings support your prediction?', truth: [2],
+            no: 'Your readings overturned your prediction. Most people expect a cooling curve to fall all the way. The level part is the surprise, and it needs explaining.' },
+
+          { type: 'choice', title: 'What you saw',
+            ask: 'What was happening to the stearic acid during the level part, from about 2 to 7 minutes?',
+            options: ['It was freezing: turning from a liquid into a solid', 'It was boiling', 'Nothing: the thermometer had stuck', 'It was melting'],
+            answer: 0,
+            wrong: { 1: 'Boiling turns a liquid into a gas, and it needs more energy, not less. What did you see in the tube?', 2: 'After 7 minutes the reading fell again, so the thermometer still worked. What did you see in the tube?', 3: 'Melting turns a solid into a liquid. Which way did it go here?' },
+            why: 'White solid grew in from the wall of the tube until no liquid was left. The temperature stayed level for exactly that time: while it froze.' },
+
+          { type: 'number', title: 'Read the graph',
+            fig: { type: 'iqgraph', fit: true },
+            ask: 'At what temperature does stearic acid freeze?',
+            answer: 69, tol: 1, unit: '°C',
+            hint: 'Read across from the level part of the graph to the temperature scale.',
+            why: 'The level part is at 69 °C. That is the freezing point of stearic acid.' },
+
+          { type: 'choice', title: 'Run it backwards',
+            ask: 'You heat solid stearic acid slowly. At what temperature does it melt?',
+            options: ['69 °C, the same temperature at which it froze', 'Above 69 °C, because melting needs energy', 'Below 69 °C', 'It depends on how fast you heat it'],
+            answer: 0,
+            wrong: { 1: 'Melting and freezing are one change, run in opposite directions. Would they happen at different temperatures?', 2: 'Melting and freezing are one change, run in opposite directions. Would they happen at different temperatures?', 3: 'Heating faster gets it there sooner, but the temperature at which it changes state is fixed.' },
+            why: 'Melting is freezing run backwards, so a pure substance melts and freezes at the same temperature. For stearic acid that is 69 °C.' },
+
+          { type: 'choice', title: 'Explain it',
+            text: 'All through the level part, the tube was 39 °C warmer than the air around it, so it was losing energy the whole time. Yet its temperature did not fall.',
+            ask: 'Where did the energy come from?',
+            options: ['As particles settled into fixed positions in the solid, they gave out energy, which replaced the energy lost to the air', 'The stearic acid stopped losing energy while it froze', 'The air warmed the tube up', 'The thermometer gave energy to the stearic acid'],
+            answer: 0,
+            wrong: { 1: 'It was 39 °C warmer than the air the whole time. Could it stop losing energy?', 2: 'The air was cooler than the tube. Which way does energy flow, from warmer to cooler or the other way?', 3: 'The thermometer is tiny, and it was cooling too.' },
+            why: 'The particles attract one another. As they settle into fixed positions they give out energy, and this replaces the energy lost to the air until all of it is solid. Then nothing makes up the loss, and the temperature falls again. This goes a step beyond Lower Secondary: you meet it again in Sec 3.' },
+
+          { type: 'choice', title: 'Use it: pure or not?',
+            text: 'Two tubes were cooled in the same way. One held pure stearic acid. The other held stearic acid with a little of another substance mixed in.',
+            fig: twoCurves(),
+            ask: 'Which tube held the pure stearic acid?',
+            options: ['Tube A: it freezes at one fixed temperature, so its graph has a level part', 'Tube B: its graph has no level part, so nothing interrupts its cooling', 'Neither: both graphs fall', 'You cannot tell from a cooling curve'],
+            answer: 0,
+            wrong: { 1: 'A level part shows a fixed freezing point. Which graph has one?', 2: 'Look closely at A between 2 and 7 minutes.', 3: 'Compare how each graph behaves while the substance freezes.' },
+            why: 'A pure substance freezes at one fixed temperature, so its graph is level while it freezes. With something mixed in, it starts to freeze at a lower temperature and keeps cooling as it freezes, so its graph only slopes more gently. This is how chemists use melting points to test purity.' },
+
+          { type: 'choice', title: 'Use it: ice in a drink',
+            text: 'A glass of water with plenty of ice in it stands in the sun.',
+            ask: 'While there is still ice in the glass, the water stays at about 0 °C. Why?',
+            options: ['Melting ice takes in energy without changing temperature, so the energy flowing in melts ice instead of warming the water', 'The ice gives out cold, which keeps the water cool', 'The glass stops energy getting in', 'Water cannot be warmer than 0 °C'],
+            answer: 0,
+            wrong: { 1: 'Cold is not a thing that flows. Which way does energy flow, between the warm air and the icy water?', 2: 'Glass lets energy through. Where does the energy that flows in go?', 3: 'Water from a tap is warmer than 0 °C. What is different while ice is still there?' },
+            why: 'Melting is freezing run backwards. While the ice melts, the energy flowing in goes into freeing particles from their fixed positions, not into warming. Only when the ice is gone does the water warm up.' },
+
+          { type: 'write', title: 'Write your conclusion',
+            ask: 'Describe how the temperature changed, give your evidence, and explain the level part.',
+            starters: ['As the stearic acid cooled, its temperature', 'From 2 to 7 minutes', 'The temperature stayed the same because'],
+            points: ['Pattern: the temperature fell, stayed level at about 69 °C while it froze, then fell again.', 'Evidence: readings from your table before, during and after the level part, with units.', 'Observation: solid formed during exactly the level part, so 69 °C is the freezing point.', 'Reason: as particles settle into fixed positions they give out energy, which makes up for the energy lost to the air, so the temperature stays the same until all of it is solid.'],
+            model: (lab) => { const d = (lab.data || []).slice().sort((a, b) => a.x - b.x); const a = d[0] || { x: 0, y: 85 }, z = d[d.length - 1] || { x: 10, y: 51.4 }; return `As the stearic acid cooled, its temperature fell from ${a.y.toFixed(1)} °C at ${a.x} minutes to 69 °C at about 2 minutes, stayed at about 69 °C until 7 minutes, then fell again to ${z.y.toFixed(1)} °C at ${z.x} minutes. During the level part, white solid grew in from the wall of the tube until no liquid was left, so 69 °C is the freezing point of stearic acid. The temperature stayed the same because, as the particles settled into fixed positions, they gave out energy, which made up for the energy lost to the cooler air. Once all of it was solid, nothing made up the loss, and the temperature fell again.`; } },
+
+          { type: 'next', title: 'Your next question',
+            ask: 'What would you investigate next?',
+            ideas: ['What does the graph look like when solid stearic acid is heated until it melts?', 'Does a bigger tube of stearic acid stay at 69 °C for longer?', 'Does salty water freeze at a lower temperature than pure water?', 'Would the level part be shorter if the tube cooled in cold water instead of air?'] },
         ] },
     ],
 
