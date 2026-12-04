@@ -28,12 +28,16 @@ The same structure as the primary studio, so it is familiar:
 
 - Home: a greeting, the one lesson to do next, the week, the four subjects, the map.
 - Subject: its topics in syllabus order. Topics with lessons come first.
-- Topic: five tabs. Learn (a path of lessons), Simulate (the interactives, free to play with), Quiz (a quick quiz, then written "Explain it" questions read by the Coach), Mind Map (he builds it), Key Ideas (exact wording, each with "Say it back", and a glossary).
+- Topic: five tabs. Learn (a path of lessons), Simulate (the interactives, free to play with, and the investigations), Quiz (a quick quiz, then written "Explain it" questions read by the Coach), Mind Map (he builds it), Key Ideas (exact wording, each with "Say it back", and a glossary).
 - The map: every topic and idea across the four subjects, and the threads between them.
 
 ### The lesson grain (the Brilliant flow)
 
 A lesson is 8 to 10 screens and takes six or seven minutes. Each screen holds one idea, one thing to do and one question, with feedback at once: Check, then the reason. A wrong answer gets a pointed hint and another try; after two tries he may ask to be shown. A lesson ends with three takeaways and one "say it back" in his own words. `app/AUTHORING.md` is the full spec.
+
+### Investigations (inquiry based learning)
+
+Each topic carries at least two investigations. An investigation is a lesson in the shape of a real enquiry: a question worth wondering about, a fair test planned, a prediction, readings taken on a simulated apparatus and recorded in a table, a graph he plots point by point, the pattern, a verdict on his own prediction, an explanation (Claim, Evidence, Reasoning) that the Coach reads, the idea used somewhere new, and finally his own next question, saved to a lab book. Predictions, plots, write ups and next questions are never marked; the readings are judged only on whether they can show a pattern. The end screen shows his question, prediction, results and conclusion, and links the idea to where it appears again on the map, across subjects.
 
 ### Levels and unlocking
 
@@ -57,15 +61,16 @@ A lesson is 8 to 10 screens and takes six or seven minutes. Each screen holds on
 ## 5. Architecture
 
 - Static HTML, CSS and JS. No build step and no framework. Served by GitHub Pages from `main`.
-- `index.html` is the studio: one page with hash routing. Routes: `#/` home, `#/s/<subject>`, `#/t/<topic>/<tab>`, `#/l/<topic>/<lesson>`, `#/q/<topic>`, `#/map`, `#/map/<node>`.
+- `index.html` is the studio: one page with hash routing. Routes: `#/` home, `#/s/<subject>`, `#/t/<topic>/<tab>`, `#/l/<topic>/<lesson>`, `#/q/<topic>`, `#/i/<topic>/<investigation>`, `#/map`, `#/map/<node>`.
 - `app/core.js`: helpers, storage, the AI adapter, the Coach voice, the mic, settings. The global is `Studio`.
 - `app/lesson.js`: the lesson player, the built in question types, `Studio.topic()`, `Studio.widget()`, progress, "say it back".
 - `app/shell.js`: the router and the pages (home, subject, topic and its tabs, lesson, quiz).
+- `app/inquiry.js`: the investigation engine (its screen types, the results table, the graph paper, the Investigate section and lab book on the Simulate tab).
 - `app/mindmap.js`: the per topic mind map builder. `app/map.js` and `app/map.css`: the big map.
 - `app/topics/<topic id>.js`: one file per topic (lessons, key ideas, glossary, quiz, explain questions, simulations, mind map seed).
-- `app/widgets/*.js`: the interactives. `number.js` (maths), `light.js` (physics), `particles.js` (chemistry), `cells.js` (biology).
+- `app/widgets/*.js`: the interactives. `number.js` (maths), `light.js` (physics), `particles.js` (chemistry), `cells.js` (biology). `rigs.js` holds the apparatus for investigations (`Studio.rig()`), across all four subjects.
 - The catalogue of all topics, ideas, cross subject threads and everyday observations is still `bench/modes/map-data.js` plus `bench/modes/map-floors.js`. They set `Bench.MAP`; `core.js` aliases `Bench` to `Studio` so they load unchanged.
-- Storage: one localStorage key, `jgl.sec`, with namespaces `me`, `lessons`, `effort`, `quiz`, `ideas`, `explain`, `mindmap`, `map`.
+- Storage: one localStorage key, `jgl.sec`, with namespaces `me`, `lessons`, `effort`, `quiz`, `ideas`, `explain`, `mindmap`, `map`, `inquiry` (finished investigations by `<topic>/<id>`, and drafts by `draft:<topic>/<id>`) and `notebook` (his next questions).
 - AI, in this order:
   1. Claude through `claude.use('sample')` when the page runs as a claude.ai artifact.
   2. Gemini with the shared key `jgl.geminiKey` (the same key as the primary studio).
@@ -87,7 +92,7 @@ No dark patterns: no fake urgency, no guilt, no variable rewards. No surveillanc
 
 ## 9. Testing
 
-No framework. Before a change is called done: walk every lesson and quiz it touches at 390px (wrong answers as well as right), look at the topic tabs at 390px and 1280px in both themes, and check for console errors, horizontal scroll and any hyphen or dash in visible text. `app/AUTHORING.md` section 6 describes the walk.
+No framework. Before a change is called done: walk every lesson and quiz it touches at 390px (wrong answers as well as right), look at the topic tabs at 390px and 1280px in both themes, and check for console errors, horizontal scroll and any hyphen or dash in visible text. Walk every investigation it touches with real clicks on the apparatus (`walkinv.cjs`). `app/AUTHORING.md` section 7 describes the walks.
 
 ## 10. Decisions log
 
@@ -102,12 +107,16 @@ No framework. Before a change is called done: walk every lesson and quiz it touc
 - 4 Dec 2026. The mind map concept is kept in two forms: the big map across all four subjects, and a per topic map that he builds himself and that the Coach questions.
 - 4 Dec 2026. Locks are used only for lesson order inside a topic. The map has no locks. The climb is deferred.
 - 4 Dec 2026. The Sec 1 science topics are in: Physics, Light (LSS 5); Chemistry, the particulate nature of matter (LSS 7); Biology, Cells (LSS 6). Five lessons each, with a quiz, Explain it questions, simulations, key ideas and a mind map seed. Harman asked for all three in one merge, to test the first slice at one go.
+- 4 Dec 2026. Harman: "Persist and keep building. Add simulators and simulations to guide inquiry based learning. This app should pique creativity, curious, and clarity. Deep understanding with strong interconnected knowledge and application." Investigations were added (section 3), built on the lesson player so the grain stays the same, deepening the four topics rather than adding new ones.
+- 4 Dec 2026. Round one, one per topic: Shadow puppets (Light: the shadow grows as the card nears the lamp, a curve and not a straight line); Dye in warm and cold water (particles: the dye spreads faster when warmer); Why are cells so small? (Cells: agar cubes, surface area to volume); The odd one out (Number: only square numbers have an odd number of factors).
+- 4 Dec 2026. Round two, one more per topic: Turn the mirror (the reflected ray turns through twice the angle); Make a thermometer (the liquid rises in step with the temperature, so a scale can be marked); Two numbers, one rule (HCF × LCM equals the product of the two numbers); How long is a cell? (counting cells across a view of known width; the estimate does not depend on the magnification, and the lowest magnification gives the most trustworthy one).
+- 4 Dec 2026. Readings are honest: where a real instrument would scatter, the apparatus adds small, fixed noise and says so. A reading that could not have been taken (a miscount) is refused with a reason, not recorded.
 
 ## 11. Open items
 
 - Read the SEAB SEC examination syllabuses once Harman supplies them.
 - Should the primary studio stop greeting Alexey by name now that other children will use it? The greeting is in `studio/index.html`, `studio/shared/jarvis.js` and `studio/compass/index.html`. Not decided.
-- Harman's verdict on the first slice (four topics) is pending. Build no further topics until he has tested it.
+- Harman's verdict on the first slice (four topics) and on the investigations is pending. He asked for building to continue meanwhile (4 Dec 2026), so the four topics are being deepened; new topics wait for his next topic order.
 - Next topics for Sec 1, in each subject. Suggested order follows the school's scheme of work once Harman has it.
 - Spaced review of finished lessons, a daily mix across subjects, and an error log are proposed but not built.
 - The live Coach paths (say it back, Explain it, Check my map, the map's questions) have only been exercised offline in this environment. They need one pass with a real key or in the artifact preview.

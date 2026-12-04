@@ -1,6 +1,6 @@
 # Authoring a topic for the Secondary Studio
 
-Read `secondary/CLAUDE.md` first. This file is the working spec for writing a topic: its lessons, its interactives, its quiz and its mind map. The exemplar is `topics/m-num.js` with `widgets/number.js`. Copy their grain, not their subject.
+Read `secondary/CLAUDE.md` first. This file is the working spec for writing a topic: its lessons, its interactives, its investigations, its quiz and its mind map. The exemplar is `topics/m-num.js` with `widgets/number.js`. Copy their grain, not their subject.
 
 ## 1. The grain
 
@@ -44,6 +44,7 @@ One file per topic: `topics/<topic id>.js`. The id must be a topic id from the c
     quiz: [ { ...question screen, lesson: '<lesson id>' } ],   // 8 to 10
     explain: [ { q, marks, points: ['…'], model } ],           // 2 or 3 written questions
     simulate: [ { title, intro, widget: { type, ...cfg }, prompts: ['…'] } ], // 2 or 3
+    investigations: [ { ...investigation } ],                 // 2 or more, section 6
     mindmap: { root, nodes: ['…'], links: [[a, b, label]], required: ['…'], model: [[a, b, label]] },
   });
 })();
@@ -123,11 +124,58 @@ Requirements:
 
 Helpers on `Studio`: `el(tag, cls, html)`, `css(id, text)`, `clamp(v, lo, hi)`, `esc(s)`, `reducedMotion()`, `shuffled(list, seed)`, `onTheme(fn)`, `toast(msg)`.
 
-## 6. Testing
+## 6. Investigations
+
+An investigation is a lesson in the shape of a real enquiry: wonder, plan a fair test, predict, take readings on an apparatus, plot them, find the pattern, explain it (Claim, Evidence, Reasoning), use it somewhere new, then ask the next question. It runs in the lesson player at `#/i/<topic>/<id>` and is listed under Investigate on the topic's Simulate tab. `app/inquiry.js` is the engine; the apparatus (rigs) live in `widgets/rigs.js`. Exemplars: `p-light.js` (shadow, turn) for a graph, `b-cell.js` (cellsize) for a table only.
+
+Every screen shares one lab state (`ctx.lab`), so the readings he takes on the run screen are the ones he plots, judges and writes about. Any screen field may be a function of `lab`, so a question can quote his own readings.
+
+```js
+investigations: [
+  { id: 'turn', title: 'Turn the mirror', mins: 12,
+    question: 'The question the enquiry answers.',          // shown at the start and the end
+    finding: 'What the readings show, in two sentences.',     // shown at the end
+    vars: {
+      x: { label, unit, min, max, major, minor, dp, tol? },   // what he changes; tol widens the plot tolerance
+      y: { label, unit, min, max, major, minor, dp, tol? },   // what he measures
+      list?: { label },                                       // an optional text column (a row carries r.list)
+      cols?: [{ k, label, unit?, dp?, text? }],               // or name every column yourself
+    },
+    model: (x) => 2 * x,          // the true relation; the line of best fit
+    fitFrom?, fitTo?,             // draw the fit only over part of the axis
+    noGraph?: true,               // a table only investigation
+    hi?: (row) => bool,           // rows to highlight in the table
+    links: [{ to: '<idea or topic id>', text: 'Where this shows up again.' }],
+    screens: [ ... ] },
+]
+```
+
+Screen types added by the engine (the lesson types in section 4 also work):
+
+| type | fields | notes |
+|---|---|---|
+| `predict` | `options`, `after` | Never marked. The choice is kept for the verdict. |
+| `run` | `rig: { type, ...cfg }`, `need`, `max`, `spread`, `enough(lab)`, `auto`, `start`, `more`, `caption` | He records readings into the table. Marked only on whether they can show a pattern: `spread` (range of x) or `enough(lab)` returning a message. `auto` lists the settings a reveal fills in. |
+| `plot` | `after` | He taps each point onto graph paper; a point lands only within tolerance. Keyboard: arrows and Enter. After two misses he may ask for it to be placed. |
+| `trend` | as `choice` | His graph above a choice; a correct answer draws the fit. |
+| `verdict` | `truth: [prediction indices]`, `yes`, `no` | Marked against his own prediction, so either answer can be right. |
+| `pick` | `label(row)`, `rule(row)` | A `multi` built from his rows. |
+| `write` | `starters`, `points`, `model` | Claim, Evidence, Reasoning. The Coach reads it with his own readings; offline he sees the points. Never marked. |
+| `next` | `ideas` | His next question, saved to his lab book. |
+
+Figures: `{ type: 'iqtable', extra? }` (his table; `extra` adds computed columns `{ label, unit, dp, fn(row) }`), `{ type: 'iqgraph', fit? }` (his graph).
+
+A rig registers with `Studio.rig(name, (host, cfg, api) => ({ read(), at(x), lock(on), destroy() }))`. `api` is `{ lab, changed(), free }`. `read()` returns the current reading as a row `{ x, y, ... }`, or `null` when there is nothing to record. A row may carry `key` (its identity, when two rows can share an x), `list`, extra fields for `cols`, and `bad`: a reason to refuse the reading (a miscount), shown in the status line and not recorded. `at(setting)` returns the row a reveal records for one entry of `auto`. Call `api.changed()` whenever the reading changes. Rigs follow the widget rules in section 5.
+
+Honest data: where a real instrument would scatter, a rig adds small, fixed noise and says so on screen. Never fake a reading he did not take.
+
+## 7. Testing
 
 A static server runs from the repo root (`python3 -m http.server 8780`). From the scratchpad:
 
 - `node walk.cjs <topic> <lesson id> 390 1` walks a lesson on a phone viewport, tries a wrong answer on some screens, then answers correctly, and reports console errors, horizontal overflow and any hyphen or dash in visible text. `node walk.cjs <topic> quiz 390 1` does the quiz. Screenshots land in `shots/studio/`. Widgets without a pointer level solver are answered through `reveal()`, so also test your own widgets with real pointer events.
 - `node pages.cjs 390 "learn=#/t/<topic>/learn" "sim=#/t/<topic>/simulate" "quiz=#/t/<topic>/quiz" "ideas=#/t/<topic>/ideas" --full` screenshots the topic tabs. Add `--dark` for the dark theme. Run at 1280 as well.
+
+- `node walkinv.cjs <topic> <investigation id> 390 1 [wrongEvery] [--dark]` walks an investigation with real clicks on the rig, the record button and the graph paper, tries wrong answers every `wrongEvery` screens (including a narrow spread or a miscount on the run screen), and reports the same checks. `node rigtap.cjs` taps every rig's controls. `bash reg4.sh` walks every investigation and runs `rigtap.cjs`; add each new investigation to its list.
 
 Look at the screenshots. A screen is not done until it reads well at 390 px in both themes.
