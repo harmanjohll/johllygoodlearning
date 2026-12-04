@@ -59,6 +59,93 @@
     rOpt('The letter R upside down, with left and right swapped as well', 'translate(60 60) scale(-1 -1)'),
   ];
 
+  // Turn the mirror again, with the ray box moved to 40° from the first normal (mirrorrig, i0: 40).
+  const pairAt = (rows, x) => { const r = (rows || []).find((q) => q.x === x); return r ? r.y : null; };
+  const turnWide = {
+    id: 'turnwide', title: 'Start the ray somewhere else', mins: 9,
+    question: 'Does the rule change if the ray starts at a different angle to the mirror?',
+    finding: 'No. With the ray at 40° to the first normal instead of 20°, the reflected ray still turned through twice the angle of the mirror, and every new reading landed on an old one. The starting angle changes where the reflected ray points, not how far it turns. A rule that survives a change of conditions is far stronger than one tested once.',
+    sets: { data: 'ray at 20°', data2: 'ray at 40°' },
+    vars: {
+      x: { label: 'angle mirror turned', unit: '°', min: 0, max: 30, major: 5, minor: 2.5, dp: 0 },
+      y: { label: 'angle ray turned', unit: '°', min: 0, max: 70, major: 10, minor: 5, dp: 0 },
+      key: 'tl',
+    },
+    model: (x) => 2 * x, model2: (x) => 2 * x,
+    links: [
+      { to: 'lp-ray', text: 'The angle of reflection equals the angle of incidence at every angle, which is why the rule held from both starting angles.' },
+      { to: 'm-prop', text: 'Both sets lie on y = 2x: one direct proportion, found twice.' },
+      { to: 'lp-mirror', text: 'The same law decides where the image in a plane mirror is, wherever you stand.' },
+    ],
+    screens: [
+      { type: 'sort', title: 'Plan a fair comparison',
+        text: 'In your first run the ray box shone at 20° to the first normal. Now it shines at 40°, and you turn the mirror through the same angles as before.',
+        ask: 'Sort each variable.',
+        bins: ['Different in the two runs', 'The same in both runs', 'I measure it'],
+        items: [['Angle of the ray box to the first normal', 0], ['The angles the mirror is turned through', 1], ['The point where the ray meets the mirror', 1], ['Angle the reflected ray turns through', 2]],
+        hint: 'One setting is moved before the second run starts. Everything else is done exactly as before.',
+        why: 'Only the starting angle of the ray differs. Turning the mirror through the same angles lets each new reading be set beside an old one.' },
+
+      { type: 'predict', title: 'Predict',
+        ask: 'With the ray starting at 40° instead of 20°, the reflected ray will turn through:',
+        options: ['Twice the angle the mirror turns, as before', 'More than twice the angle the mirror turns', 'Less than twice the angle the mirror turns', 'The same angle as the mirror'] },
+
+      { type: 'run', set: 'data2', title: 'Run it again',
+        ask: 'Take at least five readings, from 0° to 30°, as before.',
+        rig: { type: 'mirrorrig', t: 0, i0: 40 }, need: 5, spread: 20, auto: [0, 5, 10, 15, 20, 25, 30],
+        why: 'Five or more readings across the same range as before: each can be set beside its twin from the first run.' },
+
+      { type: 'plot', set: 'data2', title: 'Plot them on the same graph',
+        ask: 'Your first readings are already there, as crosses. Plot each new reading as a ring.',
+        after: 'Look at where your rings landed, compared with your crosses.' },
+
+      { type: 'choice', title: 'Compare the two runs',
+        fig: { type: 'iqgraph', fit: true },
+        ask: 'What does your graph show?',
+        options: ['The rings land on the crosses', 'The rings lie on a steeper line', 'The rings lie on a less steep line', 'The rings lie on a line just as steep, but higher up'],
+        answer: 0,
+        wrong: { 1: 'Read one ring, say at 20°. Is it higher than the cross at 20°?', 2: 'Read one ring, say at 20°. Is it lower than the cross at 20°?', 3: 'Look at 0°: where is the ring, and where is the cross?' },
+        why: 'Each ring sits on the cross for the same mirror angle: one line, y = 2x, both times. The starting angle changes where the reflected ray points, but not how far it turns.' },
+
+      { type: 'verdict', ask: 'Do your readings support your prediction?', truth: [0],
+        no: 'Your readings overturned your prediction. It is natural to expect a bigger starting angle to change the rule. It did not: the rule belongs to reflection itself.' },
+
+      { type: 'choice', title: 'Why twice, from any start?',
+        text: 'Turn the mirror through 10°. Its normal turns through 10° too, so the angle of incidence grows by 10°. The angle of reflection must equal it, so it grows by 10° as well.',
+        fig: { type: 'turnfig', t: 10, angles: true },
+        ask: 'Why does the reflected ray turn through 20°, whatever angle the ray starts at?',
+        options: ['It moves 10° for the bigger angle of incidence and 10° more for the bigger angle of reflection, and neither step depends on the start', 'The mirror turns twice as fast as the ray', 'The starting angle is always doubled', 'Light travels in straight lines'],
+        answer: 0,
+        wrong: { 1: 'The mirror turns through 10°. Count what that adds on each side of the normal.', 2: 'The ray turned 20° from a start of 20° and from a start of 40°. Does the start get doubled?', 3: 'True, but it does not say how far the ray turns. Count what the 10° turn adds on each side of the normal.' },
+        why: 'Each side of the normal gains the angle the mirror turned, so the ray turns through twice that angle. Where the ray started never enters the count, so the rule holds from any start.' },
+
+      { type: 'number', title: 'Where does it stop?',
+        text: 'The rule cannot hold for ever. A ray that meets a mirror at an angle of incidence of 90° just skims along its surface.',
+        ask: 'With the ray box at 40° to the first normal, how far would the mirror have to turn for the ray to skim along it?',
+        answer: 50, tol: 0, unit: '°',
+        hint: 'The angle of incidence starts at 40°, and every degree the mirror turns adds one degree to it. When does it reach 90°?',
+        why: '40° + 50° = 90°. Past that, the ray meets the back of the mirror. Every rule holds over a range; finding its edges is part of the science.' },
+
+      { type: 'choice', title: 'Use it',
+        text: 'In some very sensitive meters, a tiny mirror is fixed to the moving needle. A beam of light reflects off it onto a scale a metre away.',
+        ask: 'Why does this make a tiny turn of the needle easy to see?',
+        options: ['The beam turns through twice the angle of the needle, and over a metre even a small angle moves the spot of light a long way', 'The mirror makes the needle turn further', 'Light moves faster than the needle', 'The mirror magnifies the scale'],
+        answer: 0,
+        wrong: { 1: 'The mirror is too light to change how the needle moves. What happens to the beam?', 2: 'Speed is not the point here. How far does the spot move for a small turn?', 3: 'A plane mirror does not magnify. How far does the reflected beam turn?' },
+        why: 'A turn of 1° swings the beam through 2°, whatever angle it meets the mirror at. Over a metre, 2° moves the spot about 3.5 cm, far more than the tip of a short needle moves.' },
+
+      { type: 'write', title: 'Write your conclusion',
+        ask: 'Claim, evidence from both runs, and why the starting angle made no difference.',
+        starters: ['Whether the ray started at 20° or at 40°,', 'For example, when the mirror turned through', 'This is because'],
+        points: ['Claim: the reflected ray turned through twice the angle of the mirror, from both starting angles.', 'Evidence: the same mirror angle in both runs, with both readings and units.', 'Reason: turning the mirror adds its angle to the angle of incidence, and the same again to the angle of reflection; neither depends on where the ray started.'],
+        model: (lab) => { const xs = (lab.data2 || []).map((r) => r.x).filter((x) => x > 0 && pairAt(lab.data, x) != null); const x = xs.length ? xs[Math.floor(xs.length / 2)] : 20; return `Whether the ray started at 20° or at 40°, the reflected ray turned through twice the angle of the mirror. For example, when the mirror turned through ${x}°, the reflected ray turned through ${pairAt(lab.data2, x) != null ? pairAt(lab.data2, x) : 2 * x}° in the second run and ${pairAt(lab.data, x) != null ? pairAt(lab.data, x) : 2 * x}° in the first. This is because turning the mirror adds its angle to the angle of incidence, and, since the angle of reflection equals the angle of incidence, the same angle again on the other side of the normal. Neither step depends on where the ray started.`; } },
+
+      { type: 'next', title: 'Your next question',
+        ask: 'What would you investigate next?',
+        ideas: ['What happens if the ray box turns instead of the mirror?', 'Does the rule hold for a curved mirror?', 'With two mirrors at right angles, where does the light go?', 'Does a ray bending into glass follow a rule like this one?'] },
+    ],
+  };
+
   window.Studio.topic({
     id: 'p-light', subject: 'physics', floor: 1,
     unit: 'Lower Sec: the ray model of light',
@@ -597,6 +684,7 @@
           y: { label: 'angle ray turned', unit: '°', min: 0, max: 70, major: 10, minor: 5, dp: 0 },
         },
         model: (x) => 2 * x,
+        follow: [turnWide],
         links: [
           { to: 'm-prop', text: 'Ray angle ÷ mirror angle stayed at 2: that is direct proportion, y = kx with k = 2. The shadows gave the other kind, y = k/x.' },
           { to: 'lm-linf', text: 'Your graph is the straight line y = 2x: it passes through the origin and rises 2 for every 1 across.' },

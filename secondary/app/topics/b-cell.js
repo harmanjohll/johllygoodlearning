@@ -19,6 +19,93 @@
   /** One slide's estimate of the length of a cell, from the row with the most cells counted. */
   const best = (lab, name) => { const d = (lab.data || []).filter((r) => r.key.startsWith(name.toLowerCase())).sort((a, b) => b.y - a.y)[0]; return d ? d.w / d.y : name === 'Onion' ? 0.32 : 0.096; };
 
+  // The agar cubes again, with the dye warmed to 45 °C (agarrig, warm: true): the dye reaches 0.45 cm in, not 0.35 cm.
+  const agarShare = (d) => (x) => (x <= 2 * d ? 100 : 100 * (1 - ((x - 2 * d) / x) ** 3));
+  const at4 = (rows) => { const r = (rows || []).find((q) => q.x === 4); return r ? r.y : null; };
+  const agarWarm = {
+    id: 'agarwarm', title: 'Warm the dye', mins: 9,
+    question: 'Does a warmer dye get deeper in 10 minutes?',
+    finding: 'The warm dye got further in, about 0.45 cm instead of 0.35 cm, so every cube bigger than 0.5 cm was coloured a little more. But the pattern stayed: the bigger the cube, the smaller the share, and the 4 cm cube was still about half clear. Warmth speeds diffusion a little; it cannot make up for distance.',
+    sets: { data: 'dye at 25 °C', data2: 'dye at 45 °C' },
+    vars: {
+      x: { label: 'length of side of cube', unit: 'cm', min: 0, max: 4.5, major: 1, minor: 0.5, dp: 1 },
+      y: { label: 'share of cube reached by dye', unit: '%', min: 0, max: 100, major: 20, minor: 5, dp: 0 },
+      key: 'tr',
+    },
+    model: agarShare(0.35), model2: agarShare(0.45),
+    fitFrom: 0.5, fitTo: 4.5,
+    links: [
+      { to: 'lc-diffu', text: 'Diffusion is faster when it is warmer, because the particles move faster: the dye in warm and cold water showed the same.' },
+      { to: 'lb-difftr', text: 'Oxygen and digested food enter your cells by diffusion, at body temperature, about 37 °C.' },
+      { to: 'lb-need', text: 'Warmth helps diffusion only a little, so a large animal still needs a transport system to bring substances close to every cell.' },
+    ],
+    screens: [
+      { type: 'sort', title: 'Plan a fair comparison',
+        text: 'Your cubes soaked in dye at room temperature, 25 °C. Now you repeat the test with the dye warmed to 45 °C, and compare the two runs.',
+        ask: 'Sort each variable.',
+        bins: ['Different in the two runs', 'The same in both runs', 'I measure it'],
+        items: [['Temperature of the dye', 0], ['Time in the dye', 1], ['Strength of the dye', 1], ['The sizes of cube tested', 1], ['Share of the cube the dye reaches', 2]],
+        hint: 'Only one thing may differ between the two runs. To compare them size for size, test the same sizes again.',
+        why: 'Only the temperature of the dye differs. Testing the same sizes again means each cube can be compared with its twin from the first run.' },
+
+      { type: 'predict', title: 'Predict',
+        ask: 'With the dye at 45 °C, the share of each cube that the dye reaches will be:',
+        options: ['Larger, but the bigger the cube, the smaller the share, as before', 'Larger, so that every cube is coloured all the way through', 'The same as before: temperature makes no difference', 'Smaller, because the warm dye spreads into the dish instead'] },
+
+      { type: 'run', set: 'data2', title: 'Run it again, warmer',
+        ask: 'Test at least five sizes again, from the smallest cube to the biggest, including sizes you tested before.',
+        rig: { type: 'agarrig', s: 2, warm: true }, need: 5, auto: [0.5, 1, 2, 3, 4],
+        enough: (lab, set) => { const before = new Set((lab.data || []).map((r) => r.x)), now = (lab[set] || []).map((r) => r.x); const same = now.filter((x) => before.has(x)).length; return same < 3 ? 'Test at least three of the sizes you tested before, so the two runs can be compared size for size.' : Math.max(...now) - Math.min(...now) < 2.5 ? 'Spread your sizes from a small cube to a big one, as before, so the pattern has room to show.' : ''; },
+        why: 'The same sizes as before, from small to large: each cube can be compared with its twin from the first run.' },
+
+      { type: 'plot', set: 'data2', title: 'Plot them on the same graph',
+        ask: 'Your first readings are already there, as crosses. Plot each new reading as a ring.' },
+
+      { type: 'multi', title: 'Compare the two runs',
+        fig: { type: 'iqgraph', fit: true },
+        ask: 'Which of these are true? Choose every one that is.',
+        options: ['For the bigger cubes, the warm dye reached a larger share', 'With the warm dye too, the bigger the cube, the smaller the share', 'The smallest cube, 0.5 cm, was coloured all the way through in both runs', 'With the warm dye, every cube was coloured all the way through', 'Warming the dye made no difference'],
+        answers: [0, 1, 2],
+        hint: 'Compare each ring with the cross for the same size. Then look at the shape of each set as the cubes get bigger.',
+        why: 'The rings sit above the crosses for every cube bigger than 0.5 cm, but they fall in the same way as the cubes grow. The 0.5 cm cube was coloured right through both times.' },
+
+      { type: 'verdict', ask: 'Do your readings support your prediction?', truth: [0] },
+
+      { type: 'number', title: 'Read the graph',
+        fig: { type: 'iqgraph', fit: true },
+        ask: 'With the dye at 45 °C, what share of the 4 cm cube did the dye reach?',
+        answer: (lab) => { const v = at4(lab.data2); return v != null ? v : Studio.agarReachedAt(4, 0.45); }, tol: 2, unit: '%',
+        hint: 'Find 4 cm on the bottom scale, go up to the ring or the dashed line, then across to the share.',
+        why: (lab) => { const w = at4(lab.data2), c = at4(lab.data); return `About ${w != null ? w : 53}%, against ${c != null ? c : 44}% with the dye at 25 °C. More, but almost half of the cube is still clear.`; } },
+
+      { type: 'choice', title: 'Explain it',
+        text: 'In Particles and atoms, a drop of dye spread faster in warm water than in cold.',
+        ask: 'Why did the warm dye get further into the agar in the same 10 minutes?',
+        options: ['Its particles move faster when they are warmer, so they spread into the jelly faster', 'Warm agar is softer, so the dye is pushed in', 'Warm dye is stronger', 'Heat carries the dye in with it'],
+        answer: 0,
+        wrong: { 1: 'Nothing pushes the dye; the agar stays solid. What do the particles of dye do by themselves?', 2: 'The strength was kept the same. What changes about the particles when they are warmer?', 3: 'Heat is energy, not a current that carries things. What does that energy do to the dye particles?' },
+        why: 'The dye particles move about at random and spread from where there are more of them into the jelly, where there are fewer: diffusion. Warmer particles move faster, so they spread further in the same time.' },
+
+      { type: 'choice', title: 'Does warmth solve the problem?',
+        text: 'Mammals and birds keep their bodies warm, at about 37 °C.',
+        ask: 'Does a warm body mean a large animal can do without a transport system?',
+        options: ['No: warmth speeds diffusion only a little, and over centimetres it is still far too slow, as the 4 cm cube showed', 'Yes: a warm body lets oxygen diffuse to every cell', 'Yes, but only for animals smaller than an elephant', 'No, because diffusion stops in a warm body'],
+        answer: 0,
+        wrong: { 1: 'Look at your 4 cm cube in warm dye. Did the dye reach its centre?', 2: 'Even a 4 cm cube stayed half clear. A cat is much thicker than 4 cm.', 3: 'Warmth makes diffusion faster, not slower. The question is whether it is fast enough.' },
+        why: 'Warming the dye by 20 °C took it only 0.1 cm further in, and the 4 cm cube stayed about half clear. Diffusion is fast over tiny distances and slow over large ones, so a large animal needs blood to carry substances close to every cell, however warm it is.' },
+
+      { type: 'write', title: 'Write your conclusion',
+        ask: 'Compare the two runs: what changed, what stayed the same, and why.',
+        starters: ['With the dye at 45 °C, the share of each cube', 'For example, the 4 cm cube', 'In both runs, the bigger the cube', 'This is because'],
+        points: ['Claim: the warm dye reached a larger share of every cube bigger than 0.5 cm, but the bigger the cube, the smaller the share, in both runs.', 'Evidence: the same size in both runs, with both readings and units.', 'Reason: warmer dye particles move faster, so they diffuse further in the same time.', 'Limit: the big cubes stayed partly clear, so warmth cannot make up for distance.'],
+        model: (lab) => { const w = at4(lab.data2), c = at4(lab.data); return `With the dye at 45 °C, the dye reached a larger share of every cube bigger than 0.5 cm. ${w != null && c != null ? `For example, it reached ${w}% of the 4 cm cube, against ${c}% at 25 °C. ` : ''}In both runs, the bigger the cube, the smaller the share. This is because warmer dye particles move faster, so they diffuse further into the agar in the same 10 minutes: about 0.45 cm instead of 0.35 cm. But the big cubes stayed partly clear, so warmth cannot make up for the distance to the centre.`; } },
+
+      { type: 'next', title: 'Your next question',
+        ask: 'What would you investigate next?',
+        ideas: ['Does the dye get twice as deep in 20 minutes as in 10?', 'Does a stronger dye get deeper in 10 minutes?', 'Would a long, thin block colour all the way through in warm dye?', 'How long would the warm dye take to reach the centre of a 4 cm cube?'] },
+    ],
+  };
+
   window.Studio.topic({
     id: 'b-cell', subject: 'biology', floor: 1,
     unit: 'Lower Sec: the cell, the basic unit of life',
@@ -417,6 +504,7 @@
         // the dye reaches 0.35 cm in from every face; the share is what lies outside the clear core
         model: (s) => (s <= 0.7 ? 100 : 100 * (1 - ((s - 0.7) / s) ** 3)),
         fitFrom: 0.5, fitTo: 4.5,
+        follow: [agarWarm],
         links: [
           { to: 'lb-need', text: 'Most cells of a large organism are far from its surface, so diffusion alone is too slow: it needs a transport system.' },
           { to: 'm-vol', text: 'Surface area and volume of solids: as a shape grows, its volume grows faster than its surface area.' },

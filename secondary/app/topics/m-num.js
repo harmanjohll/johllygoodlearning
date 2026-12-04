@@ -12,6 +12,94 @@
   /** A pair from his table that shares a prime, from the middle of the table. */
   const shared = (lab) => { const d = Studio.inq.sorted(lab).filter((r) => r.hcf > 1); return d[Math.floor((d.length - 1) / 2)] || Studio.inq.mid(lab); };
 
+  // Cut into three and stack, instead of folding in half (foldrig, cut: 3): 3 to the power n layers after n cuts.
+  const layersAt = (rows, x) => { const r = (rows || []).find((q) => q.x === x); return r ? r.y : null; };
+  const cutThree = {
+    id: 'cutthree', title: 'Cut it into three', mins: 10,
+    question: 'If you cut the sheet into three each time instead of folding it in half, what is the rule?',
+    finding: `Each cut multiplies the layers by 3: 1, 3, 9, 27, 81. After n cuts there are ${m('3<sup>n</sup>')} layers, against ${m('2<sup>n</sup>')} after n folds. Both grow by multiplying, so both curves get steeper and steeper, but tripling pulls away fast: 81 layers against 16 after four steps.`,
+    sets: { data: 'fold in half', data2: 'cut in three' },
+    vars: {
+      x: { label: 'folds or cuts', unit: '', min: 0, max: 8, major: 1, minor: 1, dp: 0 },
+      y: { label: 'layers', unit: '', min: 0, max: 140, major: 20, minor: 10, dp: 0 },
+      cols: [{ k: 'x', label: 'folds or cuts', dp: 0 }, { k: 'y', label: 'layers', dp: 0 }, { k: 'th', label: 'thickness', unit: 'mm', dp: 1 }],
+      key: 'tl',
+    },
+    model: (x) => 2 ** x, model2: (x) => 3 ** x,
+    links: [
+      { to: 'lm-prime', text: `${m('72 = 2<sup>3</sup> × 3<sup>2</sup>')}: a prime factorisation names the folds and the cuts that build a stack.` },
+      { to: 'm-ind', text: `In Sec 3, ${m('3<sup>2</sup> × 3<sup>2</sup> = 3<sup>4</sup>')} is a law of indices: two cuts, then two more, make four.` },
+      { to: 'm-exp', text: `Multiplying by the same number at every step is exponential growth. ${m('y = 3<sup>x</sup>')} grows faster than ${m('y = 2<sup>x</sup>')}, as your graph shows.` },
+    ],
+    screens: [
+      { type: 'sort', title: 'Plan a fair comparison',
+        text: 'Your first run folded the sheet in half again and again. Now each step cuts the stack into three equal pieces and piles them up.',
+        ask: 'Sort each one.',
+        bins: ['Different in the two runs', 'The same in both runs', 'I count it'],
+        items: [['What each step does: fold in half, or cut into three and stack', 0], ['The sheet of paper you start with', 1], ['How you count the steps, from 0', 1], ['Number of layers after each step', 2]],
+        hint: 'Only one thing differs between the two runs. Which is it?',
+        why: 'Only what each step does differs. The same sheet, counted the same way, means the two rules can be compared step for step.' },
+
+      { type: 'predict', title: 'Predict',
+        text: 'Folding in half four times gave 16 layers.',
+        ask: 'How many layers will four cuts into three give?',
+        options: ['12', '24', '48', '81'] },
+
+      { type: 'run', set: 'data2', title: 'Cut and count',
+        ask: 'Record the flat sheet first, at 0 cuts. Then cut, stack and record, every time, up to four cuts.',
+        rig: { type: 'foldrig', cut: 3 }, need: 5, max: 5, auto: [0, 1, 2, 3, 4],
+        start: 'Record the flat sheet now, at 0 cuts. Then cut it into three.', more: 'Cut into three and stack, then record the next row.',
+        enough: (lab, set) => { const xs = new Set((lab[set] || []).map((r) => r.x)); const gap = [0, 1, 2, 3, 4].filter((x) => !xs.has(x)); return gap.length ? `Your table has no row for ${gap.join(', ')} cut${gap.length > 1 || gap[0] !== 1 ? 's' : ''}. Record a row after every cut, from the flat sheet to four cuts, so the pattern has no gaps.` : ''; },
+        why: 'A row for every step from the flat sheet to four cuts: no gaps for the pattern to hide in.' },
+
+      { type: 'plot', set: 'data2', title: 'Plot them on the same graph',
+        ask: 'Your folds are already there, as crosses. Plot each cut as a ring.' },
+
+      { type: 'choice', title: 'Find the rule',
+        fig: { type: 'iqtable', set: 'data2' },
+        ask: 'Which rule gives the number of layers after n cuts?',
+        options: [m('3<sup>n</sup>'), m('3n'), m('n<sup>3</sup>'), m('2<sup>n</sup>')],
+        answer: 0,
+        wrong: { 1: `Try it for 4 cuts: ${m('3 × 4 = 12')}. Does your table say 12?`, 2: `Try it for 2 cuts: ${m('2<sup>3</sup> = 8')}. Does your table say 8?`, 3: 'That is the rule for folding in half. Each cut makes three pieces, not two.' },
+        why: `Each cut multiplies the layers by 3, so after n cuts there are ${m('3 × 3 × … × 3')}, n of them: ${m('3<sup>n</sup>')}. Index notation counts the repeated factor, just as ${m('2<sup>n</sup>')} did for the folds.` },
+
+      { type: 'multi', title: 'Compare the two runs',
+        fig: { type: 'iqgraph', fit: true },
+        ask: 'Which of these are true? Choose every one that is.',
+        options: ['Both curves get steeper at every step, because each step multiplies the layers', 'Cutting into three pulls away fast: 81 layers against 16 after four steps', 'Both start at 1 layer, at 0 steps', 'Cutting into three adds 3 layers at each step', 'The two curves meet again further on'],
+        answers: [0, 1, 2],
+        hint: 'Read both sets at 0 steps and at 4 steps. Then ask whether the jumps between steps stay the same or grow.',
+        why: 'Both start from one sheet. Each step multiplies, by 2 or by 3, so the jumps grow and both curves steepen; tripling steepens faster, and the gap only widens.' },
+
+      { type: 'verdict', ask: 'Do your readings support your prediction?', truth: [3],
+        no: 'Most people guess by adding or by multiplying once. Each cut triples whatever is already there, so four cuts give 3 × 3 × 3 × 3 = 81.' },
+
+      { type: 'number', title: 'Look further',
+        ask: 'How many cuts into three would it take to make more than 1000 layers?',
+        answer: 7, tol: 0, unit: 'cuts',
+        hint: 'Keep multiplying by 3 from your last row: 81, 243, and on.',
+        why: `${m('3<sup>6</sup> = 729')} and ${m('3<sup>7</sup> = 2187')}, so 7 cuts. Folding in half needs 10 folds, since ${m('2<sup>10</sup> = 1024')}.` },
+
+      { type: 'choice', title: 'Use it: folds and cuts together',
+        text: `A stack of paper has 72 layers. ${m('72 = 2 × 2 × 2 × 3 × 3')}.`,
+        ask: 'Could it have come from folding in half and cutting into three?',
+        options: [`Yes: ${m('72 = 2<sup>3</sup> × 3<sup>2</sup>')}, so three folds and two cuts, in any order`, 'No: 72 is not a power of 2 or a power of 3', 'Yes, but only if all the folds come first', 'No: folds and cuts cannot be mixed'],
+        answer: 0,
+        wrong: { 1: 'It need not be. Each fold multiplies by 2 and each cut by 3. What do the prime factors of 72 say?', 2: 'Multiplying by 2 then 3 gives the same as 3 then 2. Does the order matter?', 3: 'A fold doubles whatever stack is there, cut or not. Try two folds, then a cut.' },
+        why: `Each fold multiplies the layers by 2 and each cut by 3. ${m('72 = 2<sup>3</sup> × 3<sup>2</sup>')}, so three folds and two cuts give 72 layers, in any order, because multiplication can be done in any order. The prime factorisation tells you the steps.` },
+
+      { type: 'write', title: 'Write your conclusion',
+        ask: 'State each rule, compare them, and use your tables as evidence.',
+        starters: ['After n folds in half there are', 'After n cuts into three there are', 'For example, after 4 steps'],
+        points: ['Rule: after n folds there are 2 to the power n layers; after n cuts there are 3 to the power n.', 'Evidence: the layers after the same number of steps, from both tables.', 'Compare: both grow by multiplying, so both curves steepen, but tripling pulls away faster.'],
+        model: (lab) => { const f = layersAt(lab.data, 4), c = layersAt(lab.data2, 4); return `After n folds in half there are 2 to the power n layers, and after n cuts into three there are 3 to the power n, because each fold doubles the layers and each cut triples them. For example, after 4 steps folding gave ${f != null ? f : 16} layers and cutting gave ${c != null ? c : 81}. Both grow by multiplying, so both curves get steeper at every step, but tripling pulls away faster.`; } },
+
+      { type: 'next', title: 'Your next question',
+        ask: 'What would you investigate next?',
+        ideas: ['What is the rule if you cut into four each time?', 'Which folds and cuts give 36 layers?', 'Is 100 layers possible with folds and cuts alone?', 'How many folds give more layers than five cuts?'] },
+    ],
+  };
+
   window.Studio.topic({
     id: 'm-num', subject: 'maths', floor: 1,
     unit: 'Sec 1: primes, HCF and LCM',
@@ -554,6 +642,7 @@
           cols: [{ k: 'x', label: 'folds', dp: 0 }, { k: 'y', label: 'layers', dp: 0 }, { k: 'th', label: 'thickness', unit: 'mm', dp: 1 }],
         },
         model: (x) => 2 ** x,
+        follow: [cutThree],
         links: [
           { to: 'lm-prime', text: `${m('128 = 2<sup>7</sup>')} is a prime factorisation that uses one prime seven times. Index notation counts the repeats.` },
           { to: 'm-ind', text: `In Sec 3, ${m('2<sup>7</sup> × 2<sup>3</sup> = 2<sup>10</sup>')} is a law of indices: seven folds, then three more, make ten.` },

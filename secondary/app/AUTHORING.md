@@ -172,7 +172,7 @@ Honest data: where a real instrument would scatter, a rig adds small, fixed nois
 
 ### Follow ups: test one of his next questions
 
-An investigation may carry `follow: [ ... ]`: shorter investigations that test one of its own next question ideas on the same apparatus, with one thing changed. Its `question` must match one of the `next` screen's `ideas` word for word: that chip is then marked "You can test this one next", the end screen offers it as a card, the lab book offers Test it beside Plan it, and the card appears under its investigation on the Simulate tab once that investigation is done. Exemplar: `coolWater` in `c-part.js`.
+An investigation may carry `follow: [ ... ]`: shorter investigations that test one of its own next question ideas on the same apparatus, with one thing changed. Its `question` must match one of the `next` screen's `ideas` word for word: that chip is then marked "You can test this one next", the end screen offers it as a card, the lab book offers Test it beside Plan it, and the card appears under its investigation on the Simulate tab once that investigation is done. Exemplars, one per subject: `coolWater` in `c-part.js`, `agarWarm` in `b-cell.js`, `turnWide` in `p-light.js`, `cutThree` in `m-num.js`.
 
 A follow up starts from his own first readings: `lab.data` (and `lab.fit`) are copied from the finished investigation, and his new readings go into `lab.data2`. Before the first investigation is done, its route shows a short page that sends him there first. Extra fields:
 
@@ -183,6 +183,8 @@ A follow up starts from his own first readings: `lab.data` (and `lab.fit`) are c
   model, model2,                                      // the true relation for each set
   hi?, hi2? }                                         // rows to highlight in each table
 ```
+
+The one thing changed usually lives in the rig's own config, so the rig is shared and the follow up only passes an option: `coolrig` takes `bath: 'water'`, `agarrig` takes `warm: true` (dye at 45 °C), `mirrorrig` takes `i0` (the ray box's angle to the first normal, 20° by default), and `foldrig` takes `cut: 3` (cut into three and stack, at most four cuts). Each option changes the small print under the rig, so the change is stated on screen.
 
 Screens take `set: 'data2'` to work on the second set: `run` records into it, `plot` plots it as rings with the first set faint behind, `fitline` keeps the line as `lab.fit2`, `trend` checks against it. `iqgraph` draws both sets with a key (crosses and rings, solid and dashed lines); `{ type: 'iqtable', set: 'data2' }` shows one table and `{ type: 'iqtable', both: true }` shows both. `enough(lab, set)` receives the set it checks. The finished record keeps both sets and both lines, and the lab book redraws them.
 

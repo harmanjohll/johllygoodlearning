@@ -243,10 +243,16 @@
 
   /* ---------- agarrig: how far into a cube does the dye get? ---------- */
   const DEPTH = 0.35; // cm reached in 10 minutes, the same for every cube
-  const core = (s) => Math.max(0, f1(s - 2 * DEPTH));
-  const reached = (s) => Math.round(100 * (1 - (core(s) / s) ** 3));
+  // Warmed from 25 °C to 45 °C, the dye particles move faster and spread about 1.6 times as fast; the depth reached
+  // grows with the square root of that, to about 0.45 cm. Agar stays solid until about 85 °C.
+  const DEPTH_WARM = 0.45;
+  const coreAt = (s, d) => Math.max(0, f1(s - 2 * d));
+  const reachedAt = (s, d) => Math.round(100 * (1 - (coreAt(s, d) / s) ** 3));
+  const core = (s) => coreAt(s, DEPTH);
+  const reached = (s) => reachedAt(s, DEPTH);
   S.rig('agarrig', (host, cfg, api) => {
     const W = 340, H = 214, still = S.reducedMotion();
+    const dep = cfg.warm ? DEPTH_WARM : DEPTH, core = (x) => coreAt(x, dep), reached = (x) => reachedAt(x, dep);
     let s = cfg.s || 2, state = 'ready', p = 0, raf = 0, t0 = 0, off = false;
     const w = el('div', 'rg'); host.appendChild(w);
     w.innerHTML = `<div class="rg-stage"><svg class="rg-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="An agar cube in a dish of dye, and the cube cut in half"></svg></div>`;
@@ -256,7 +262,7 @@
     const row = el('div', 'rg-ctl', '<button class="btn" type="button" data-go>Soak for 10 minutes, then cut</button>'); w.appendChild(row);
     const go = row.querySelector('[data-go]');
     const note = el('div', 'rg-note'); w.appendChild(note);
-    w.appendChild(el('div', 'rg-small', 'Kept the same: the dye, its strength, the time (10 minutes) and the temperature. In this simulation the dye moves 0.35 cm into the agar in that time, the same for every cube.'));
+    w.appendChild(el('div', 'rg-small', cfg.warm ? 'Kept the same: the dye, its strength and the time (10 minutes). The dye is warmed to 45 °C; the agar stays solid until about 85 °C. In this simulation the warm dye moves 0.45 cm into the agar in that time, the same for every cube.' : 'Kept the same: the dye, its strength, the time (10 minutes) and the temperature, 25 °C. In this simulation the dye moves 0.35 cm into the agar in that time, the same for every cube.'));
     function reset() { cancelAnimationFrame(raf); state = 'ready'; p = 0; draw(); api.changed(); }
     function frame(now) {
       if (!host.isConnected) return;
@@ -280,11 +286,11 @@
       g += `<path class="agar2"${tint} d="M${f1(x0 + a)} ${f1(y0)}L${f1(x0 + a + dx)} ${f1(y0 - dy)}V${f1(base - dy)}L${f1(x0 + a)} ${base}Z"/>`;
       g += `<path class="agar"${tint} d="M${f1(x0)} ${f1(y0)}L${f1(x0 + dx)} ${f1(y0 - dy)}H${f1(x0 + a + dx)}L${f1(x0 + a)} ${f1(y0)}Z"/>`;
       g += `<rect class="agar"${tint} x="${f1(x0)}" y="${f1(y0)}" width="${f1(a)}" height="${f1(a)}"/>`;
-      g += `<text x="78" y="${H - 8}" text-anchor="middle">in the dye</text>`;
+      g += `<text x="78" y="${H - 8}" text-anchor="middle">${cfg.warm ? 'in dye at 45 °C' : 'in the dye'}</text>`;
       // right: the cut face, 34 units to 1 cm
       const K = 30, A = s * K, fx0 = 246 - A / 2, fy0 = 100 - A / 2;
       if (cut > 0) {
-        const dd = DEPTH * K * soak, c = Math.max(0, A - 2 * dd);
+        const dd = dep * K * soak, c = Math.max(0, A - 2 * dd);
         g += `<g opacity="${cut.toFixed(2)}"><rect class="dye" x="${f1(fx0)}" y="${f1(fy0)}" width="${f1(A)}" height="${f1(A)}"/>${c > 0 ? `<rect class="core" x="${f1(fx0 + dd)}" y="${f1(fy0 + dd)}" width="${f1(c)}" height="${f1(c)}"/>` : ''}`;
         g += `<line class="dim" x1="${f1(fx0)}" y1="${f1(fy0 + A + 10)}" x2="${f1(fx0 + A)}" y2="${f1(fy0 + A + 10)}"/><text class="num" x="246" y="${f1(fy0 + A + 23)}" text-anchor="middle">${s.toFixed(1)} cm</text>`;
         if (c > 0 && state === 'done') g += `<text class="num halo" x="246" y="${f1(fy0 + A / 2 + 4)}" text-anchor="middle">${core(s).toFixed(1)} cm</text>`;
@@ -301,7 +307,7 @@
         : `<span>Side of the cube</span><b>${s.toFixed(1)} cm</b><span>Volume of the cube</span><b>${v.toFixed(2)} cm³</b>`;
       go.textContent = state === 'done' ? 'Cut a fresh cube' : state === 'running' ? 'Soaking' : 'Soak for 10 minutes, then cut';
       go.disabled = off || state === 'running';
-      note.textContent = state === 'ready' ? 'Choose a size, then soak it.' : state === 'running' ? (cut > 0 ? 'Cutting it in half to see inside.' : 'The dye is moving into the agar from every face.') : core(s) > 0 ? `The dye has coloured a band ${DEPTH} cm deep all round. The clear core in the middle is ${core(s).toFixed(1)} cm across.` : 'The dye has reached the very centre: the whole cube is coloured.';
+      note.textContent = state === 'ready' ? 'Choose a size, then soak it.' : state === 'running' ? (cut > 0 ? 'Cutting it in half to see inside.' : 'The dye is moving into the agar from every face.') : core(s) > 0 ? `The dye has coloured a band ${dep} cm deep all round. The clear core in the middle is ${core(s).toFixed(1)} cm across.` : 'The dye has reached the very centre: the whole cube is coloured.';
     }
     draw();
     return {
@@ -311,7 +317,7 @@
       destroy() { cancelAnimationFrame(raf); },
     };
   });
-  S.agarReached = reached;
+  S.agarReached = reached; S.agarReachedAt = reachedAt;
 
   /* ---------- factorrig: any number and its factors ---------- */
   const factors = (n) => { const a = []; for (let k = 1; k <= n; k++) if (n % k === 0) a.push(k); return a; };
@@ -356,25 +362,26 @@
   // first normal. Turning the mirror by t turns its normal by t, so i = 20 + t and the reflected ray points at 20 + 2t.
   const I0 = 20, rd = (d) => d * Math.PI / 180;
   function turnSVG(t, o = {}) {
+    const i0 = o.i0 != null ? o.i0 : I0; // the ray box's angle to the first normal
     const P = [170, 184], L = 150;
     const at = (a, r) => [f1(P[0] + r * Math.sin(rd(a))), f1(P[1] - r * Math.cos(rd(a)))];
     const ln = (a, r, cls, r0 = 0) => { const [x1, y1] = at(a, r0), [x2, y2] = at(a, r); return `<line class="${cls}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`; };
     const arc = (a1, a2, r, cls) => { const [x1, y1] = at(a1, r), [x2, y2] = at(a2, r); return `<path class="${cls}" d="M${x1} ${y1}A${r} ${r} 0 0 ${a2 > a1 ? 1 : 0} ${x2} ${y2}"/>`; };
     const txt = (a, r, s, cls = 'halo', dy = 4) => { const [x, y] = at(a, r); return `<text class="${cls}" x="${x}" y="${f1(y + dy)}" text-anchor="middle">${s}</text>`; };
     const head = (a, r, out) => { const [x, y] = at(a, r), d = out ? a : a + 180; const tip = [x + 7 * Math.sin(rd(d)), y - 7 * Math.cos(rd(d))], s1 = [x + 5 * Math.sin(rd(d + 140)), y - 5 * Math.cos(rd(d + 140))], s2 = [x + 5 * Math.sin(rd(d - 140)), y - 5 * Math.cos(rd(d - 140))]; return `<path class="head" d="M${f1(tip[0])} ${f1(tip[1])}L${f1(s1[0])} ${f1(s1[1])}L${f1(s2[0])} ${f1(s2[1])}Z"/>`; };
-    const out = I0 + 2 * t;
+    const out = i0 + 2 * t;
     let g = '';
     if (t > 0) { const [lx, ly] = at(270 + t / 2, 104); g += ln(90, 96, 'old') + ln(270, 96, 'old') + arc(270, 270 + t, 58, 'arc') + `<text class="num halo" x="${lx}" y="${f1(ly + 4)}" text-anchor="end">${t}°</text>`; }
     g += ln(t, 128, 'norm') + txt(t, 140, 'normal', 'halo');
-    if (t > 0 && !o.angles && !o.plain) g += ln(I0, L - 14, 'ghost');
+    if (t > 0 && !o.angles && !o.plain) g += ln(i0, L - 14, 'ghost');
     // the mirror and the hatching on its back
     const [m1x, m1y] = at(270 + t, 96), [m2x, m2y] = at(90 + t, 96);
     for (let k = -4; k <= 4; k++) { const q = [P[0] + k * 22 * Math.sin(rd(90 + t)), P[1] - k * 22 * Math.cos(rd(90 + t))], e = [q[0] + 9 * Math.sin(rd(t + 140)), q[1] - 9 * Math.cos(rd(t + 140))]; g += `<line class="hatch" x1="${f1(q[0])}" y1="${f1(q[1])}" x2="${f1(e[0])}" y2="${f1(e[1])}"/>`; }
     g += `<line class="mir" x1="${m1x}" y1="${m1y}" x2="${m2x}" y2="${m2y}"/>`;
-    g += ln(-I0, L, 'beam') + head(-I0, L * 0.5, false) + ln(out, L, 'beam') + head(out, L * 0.62, true);
-    if (t > 0 && !o.angles && !o.plain) g += arc(I0, out, 84, 'arc') + txt(I0 + t, 98, `${2 * t}°`, 'num halo');
-    if (o.angles) g += arc(-I0, t, 46, 'arc2') + arc(t, out, 52, 'arc2') + txt((t - I0) / 2, 66, `${I0 + t}°`, 'num halo') + txt(t + (I0 + t) / 2, 70, `${I0 + t}°`, 'num halo');
-    const [sx, sy] = at(-I0, L), rot = Math.atan2(P[1] - sy, P[0] - sx) * 180 / Math.PI;
+    g += ln(-i0, L, 'beam') + head(-i0, L * 0.5, false) + ln(out, L, 'beam') + head(out, L * 0.62, true);
+    if (t > 0 && !o.angles && !o.plain) g += arc(i0, out, 84, 'arc') + txt(i0 + t, 98, `${2 * t}°`, 'num halo');
+    if (o.angles) g += arc(-i0, t, 46, 'arc2') + arc(t, out, 52, 'arc2') + txt((t - i0) / 2, 66, `${i0 + t}°`, 'num halo') + txt(t + (i0 + t) / 2, 70, `${i0 + t}°`, 'num halo');
+    const [sx, sy] = at(-i0, L), rot = Math.atan2(P[1] - sy, P[0] - sx) * 180 / Math.PI;
     g += `<g transform="translate(${sx} ${sy}) rotate(${f1(rot)})"><rect class="box" x="-24" y="-8" width="24" height="16" rx="3"/></g>`;
     g += `<text class="halo" x="96" y="${P[1] + 30}" text-anchor="middle">mirror</text>`;
     return g;
@@ -387,9 +394,9 @@
     const svg = w.querySelector('svg');
     const read = el('div', 'rg-read'); w.appendChild(read);
     const st = stepper(w, { label: 'Angle the mirror is turned through', fmt: (v) => `${v}°`, min: 0, max: 30, step: 5, value: t, minus: 'Turn the mirror back', plus: 'Turn the mirror further', onChange: (v) => { t = v; draw(); api.changed(); } });
-    w.appendChild(el('div', 'rg-small', 'The faint dashed line shows where the reflected ray was before the mirror turned. Kept the same: the ray box and the direction of its ray. The mirror turns about the point where the ray meets it. Angles are read off a protractor to the nearest degree.'));
+    w.appendChild(el('div', 'rg-small', `The faint dashed line shows where the reflected ray was before the mirror turned. ${cfg.i0 ? `The ray box now shines at ${cfg.i0}° to the first normal, instead of 20°; it stays there while the mirror turns.` : 'Kept the same: the ray box and the direction of its ray.'} The mirror turns about the point where the ray meets it. Angles are read off a protractor to the nearest degree.`));
     function draw() {
-      svg.innerHTML = turnSVG(t);
+      svg.innerHTML = turnSVG(t, { i0: cfg.i0 });
       read.innerHTML = `<span>Mirror turned through</span><b>${t}°</b><span>Reflected ray turned through</span><b>${2 * t}°</b>`;
     }
     draw();
@@ -633,21 +640,25 @@
   // A sheet of A4 (210 mm by 297 mm, 0.1 mm thick). Each fold halves the longer side and doubles the layers.
   // Seven folds is about the most a sheet of A4 takes by hand, so the rig stops there.
   const FD_MAX = 7;
-  const fdDims = (n) => { let a = 297, b = 210; for (let k = 0; k < n; k++) { a /= 2; if (a < b) [a, b] = [b, a]; } return [b, a]; }; // [width, height] as drawn
-  const fdRow = (n) => ({ x: n, y: 2 ** n, th: f1(0.1 * 2 ** n) });
+  // With cut: 3, each step cuts the stack into three equal pieces across its longer side and piles them up instead;
+  // after four cuts the pieces are about 23 mm by 33 mm, too small to cut neatly again.
+  const fdDims = (n, B = 2) => { let a = 297, b = 210; for (let k = 0; k < n; k++) { a /= B; if (a < b) [a, b] = [b, a]; } return [b, a]; }; // [width, height] as drawn
+  const fdRow = (n, B = 2) => ({ x: n, y: B ** n, th: f1(0.1 * B ** n) });
   S.rig('foldrig', (host, cfg, api) => {
     const W = 340, H = 236, still = S.reducedMotion();
+    const B = cfg.cut === 3 ? 3 : 2, MAX = B === 3 ? 4 : FD_MAX, cut = B === 3;
+    const dims = (k) => fdDims(k, B), rowAt = (k) => fdRow(k, B);
     let n = 0, off = false, moving = false, raf = 0, t0 = 0, pf = 1;
     const w = el('div', 'rg'); host.appendChild(w);
-    w.innerHTML = `<div class="rg-stage"><svg class="rg-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="A sheet of paper seen from above, and the folded stack seen from the side"></svg></div>`;
+    w.innerHTML = `<div class="rg-stage"><svg class="rg-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="A sheet of paper seen from above, and the ${cut ? 'stack of cut pieces' : 'folded stack'} seen from the side"></svg></div>`;
     const svg = w.querySelector('svg');
     const read = el('div', 'rg-read'); w.appendChild(read);
-    const row = el('div', 'rg-ctl', '<button class="btn" type="button" data-go>Fold it in half</button><button class="btn quiet small" type="button" data-again>Unfold</button>'); w.appendChild(row);
+    const row = el('div', 'rg-ctl', `<button class="btn" type="button" data-go>${cut ? 'Cut into three and stack' : 'Fold it in half'}</button><button class="btn quiet small" type="button" data-again>${cut ? 'Start again' : 'Unfold'}</button>`); w.appendChild(row);
     const go = row.querySelector('[data-go]'), again = row.querySelector('[data-again]');
     const note = el('div', 'rg-note'); w.appendChild(note);
-    w.appendChild(el('div', 'rg-small', 'A sheet of A4 paper: 210 mm by 297 mm, about 0.1 mm thick. By hand, it will fold in half about seven times.'));
+    w.appendChild(el('div', 'rg-small', cut ? 'A sheet of A4 paper: 210 mm by 297 mm, about 0.1 mm thick. Each step cuts the stack into three equal pieces across its longer side and piles them up. After four cuts the pieces are about 23 mm by 33 mm, too small to cut neatly again.' : 'A sheet of A4 paper: 210 mm by 297 mm, about 0.1 mm thick. By hand, it will fold in half about seven times.'));
     go.addEventListener('click', () => {
-      if (off || moving || n >= FD_MAX) return;
+      if (off || moving || n >= MAX) return;
       n += 1;
       if (still) { pf = 1; draw(); api.changed(); return; }
       moving = true; pf = 0; t0 = performance.now(); draw(); api.changed(); raf = requestAnimationFrame(frame);
@@ -662,19 +673,22 @@
       const k = 0.5, ox = 20, oy = 34; // top view: 0.5 units to 1 mm
       let g = `<text x="${ox}" y="20">seen from above</text><text x="196" y="20">seen from the side</text>`;
       g += `<rect class="ghost" x="${ox}" y="${oy}" width="${210 * k}" height="${f1(297 * k)}"/>`;
-      const [cw, ch] = fdDims(n), [pw, ph] = fdDims(Math.max(0, n - 1));
-      if (moving) { // the top half folds down over the crease onto the bottom half
+      const [cw, ch] = dims(n), [pw, ph] = dims(Math.max(0, n - 1));
+      if (moving && cut) { // the stack is cut into three across its longer side, and the pieces slide apart, then pile up
+        const e = Math.sin(Math.PI * pf), third = ph * k / 3;
+        for (let j = 0; j < 3; j++) g += `<rect class="sheet" x="${f1(ox + e * 10 * (j - 1))}" y="${f1(oy + j * third + e * 6 * j)}" width="${f1(pw * k)}" height="${f1(third)}"/>`;
+      } else if (moving) { // the top half folds down over the crease onto the bottom half
         const e = 1 - (1 - pf) ** 2, half = ph * k / 2, yc = oy + half;
         g += `<rect class="sheet" x="${ox}" y="${f1(yc)}" width="${f1(pw * k)}" height="${f1(half)}"/>`;
         g += e < 0.5 ? `<rect class="sheet" x="${ox}" y="${f1(yc - half * (1 - 2 * e))}" width="${f1(pw * k)}" height="${f1(half * (1 - 2 * e))}"/>`
           : `<rect class="sheet" x="${ox}" y="${f1(yc)}" width="${f1(pw * k)}" height="${f1(half * (2 * e - 1))}" style="fill:color-mix(in srgb,var(--ink) 7%,var(--paper))"/>`;
       } else {
         g += `<rect class="sheet" x="${ox}" y="${oy}" width="${f1(cw * k)}" height="${f1(ch * k)}"/>`;
-        if (n < FD_MAX) g += `<line class="crease" x1="${ox}" y1="${f1(oy + ch * k / 2)}" x2="${f1(ox + cw * k)}" y2="${f1(oy + ch * k / 2)}"/>`;
+        if (n < MAX) for (let j = 1; j < B; j++) g += `<line class="crease" x1="${ox}" y1="${f1(oy + ch * k * j / B)}" x2="${f1(ox + cw * k)}" y2="${f1(oy + ch * k * j / B)}"/>`;
       }
       g += `<text class="num" x="${f1(ox + 210 * k / 2)}" y="${f1(oy + 297 * k + 18)}" text-anchor="middle">${moving ? '' : `${f1(cw)} mm by ${f1(ch)} mm`}</text>`;
       // side view: 1.2 units per layer, sitting on a bench
-      const L = 2 ** n, bx = 192, by = 210, sw = Math.max(16, f1(Math.max(cw, ch) * 0.28));
+      const L = B ** n, bx = 192, by = 210, sw = Math.max(16, f1(Math.max(cw, ch) * 0.28));
       g += `<line class="bench" x1="186" y1="${by}" x2="332" y2="${by}"/>`;
       const hh = f1(L * 1.2);
       if (L <= 16) for (let j = 0; j < L; j++) { const y = f1(by - 1.2 * j - 0.6); g += `<line class="lay" x1="${bx}" y1="${y}" x2="${f1(bx + sw)}" y2="${y}"/>`; }
@@ -682,16 +696,18 @@
       if (hh >= 16) g += `<line class="dim" x1="${f1(bx + sw + 8)}" y1="${by}" x2="${f1(bx + sw + 8)}" y2="${f1(by - hh)}"/>`;
       g += hh < 16 ? `<text class="num halo" x="${f1(bx + sw / 2)}" y="${f1(by - hh - 8)}" text-anchor="middle">${f1(0.1 * L)} mm</text>` : `<text class="num halo" x="${f1(bx + sw + 14)}" y="${f1(by - hh / 2 + 4)}">${f1(0.1 * L)} mm</text>`;
       svg.innerHTML = g;
-      read.innerHTML = `<span>Folds</span><b>${n}</b><span>Layers</span><b>${moving ? 'folding' : L}</b><span>Thickness</span><b>${moving ? '' : `${f1(0.1 * L)} mm`}</b>`;
-      note.textContent = moving ? 'Folding…' : n === 0 ? 'One flat sheet: one layer.' : n >= FD_MAX ? 'Seven folds: the stack is a small, thick block, and it will not bend again.' : 'Record the folds and the layers, then fold again.';
-      go.disabled = off || moving || n >= FD_MAX;
-      go.textContent = n >= FD_MAX ? 'It will not fold again' : 'Fold it in half';
+      read.innerHTML = `<span>${cut ? 'Cuts' : 'Folds'}</span><b>${n}</b><span>Layers</span><b>${moving ? (cut ? 'cutting' : 'folding') : L}</b><span>Thickness</span><b>${moving ? '' : `${f1(0.1 * L)} mm`}</b>`;
+      note.textContent = moving ? (cut ? 'Cutting and stacking…' : 'Folding…') : n === 0 ? 'One flat sheet: one layer.'
+        : n >= MAX ? (cut ? 'Four cuts: the pieces are too small to cut neatly again.' : 'Seven folds: the stack is a small, thick block, and it will not bend again.')
+          : cut ? 'Record the cuts and the layers, then cut again.' : 'Record the folds and the layers, then fold again.';
+      go.disabled = off || moving || n >= MAX;
+      go.textContent = n >= MAX ? (cut ? 'Too small to cut again' : 'It will not fold again') : cut ? 'Cut into three and stack' : 'Fold it in half';
       again.disabled = off || moving || n === 0;
     }
     draw();
     return {
-      read: () => (moving ? null : fdRow(n)),
-      at: (x) => fdRow(x),
+      read: () => (moving ? null : rowAt(n)),
+      at: (x) => rowAt(x),
       lock(on) { off = on; draw(); },
       destroy() { cancelAnimationFrame(raf); },
     };

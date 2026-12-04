@@ -213,7 +213,7 @@
   const labGraph = (inv, lab, opt = {}) => graphSVG(inv.vars, sorted(lab), { fit: opt.fit ? lineOf(lab, inv) : null, pts2: sorted(lab, 'data2'), fit2: opt.fit ? lineOf2(lab, inv) : null, names: inv.sets ? [inv.sets.data, inv.sets.data2] : null, anim: opt.anim, aria: opt.aria });
   /** His tables: one per set, each captioned with its name. */
   const labTables = (inv, lab, opt = {}) => [['data', inv.hi], ['data2', inv.hi2]].filter(([k]) => (lab[k] || []).length)
-    .map(([k, hi]) => tableHTML(inv.vars, sorted(lab, k), { caption: inv.sets ? `Your results ${inv.sets[k]}` : 'Your results', hi, extra: opt.extra })).join('');
+    .map(([k, hi]) => tableHTML(inv.vars, sorted(lab, k), { caption: inv.sets ? `Your results, ${inv.sets[k]}` : 'Your results', hi, extra: opt.extra })).join('');
   /** Least squares: the straight line closest to the points. */
   function lsq(pts) {
     const n = pts.length, sx = pts.reduce((a, p) => a + p.x, 0), sy = pts.reduce((a, p) => a + p.y, 0);
@@ -240,7 +240,7 @@
   /* ---------- figures: his own table and his own graph ---------- */
   S.widget('iqtable', (host, cfg, ctx) => {
     const inv = ctx.inv, lab = ctx.lab || {};
-    host.innerHTML = !inv ? '' : cfg.both ? labTables(inv, lab, { extra: cfg.extra }) : tableHTML(inv.vars, sorted(lab, cfg.set), { extra: cfg.extra, caption: cfg.caption || (inv.sets && cfg.set ? `Your results ${inv.sets[cfg.set]}` : undefined), hi: cfg.hi });
+    host.innerHTML = !inv ? '' : cfg.both ? labTables(inv, lab, { extra: cfg.extra }) : tableHTML(inv.vars, sorted(lab, cfg.set), { extra: cfg.extra, caption: cfg.caption || (inv.sets && cfg.set ? `Your results, ${inv.sets[cfg.set]}` : undefined), hi: cfg.hi });
     return { ready: () => true, check: () => ({ ok: true }) };
   });
   S.widget('iqgraph', (host, cfg, ctx) => {
@@ -273,7 +273,7 @@
     const inv = ctx.inv, V = inv.vars, lab = ctx.lab, set = sc.set || 'data';
     lab[set] = lab[set] || [];
     const need = sc.need || 5;
-    const cap = sc.caption || (inv.sets ? `Your results ${inv.sets[set]}` : 'Your results');
+    const cap = sc.caption || (inv.sets ? `Your results, ${inv.sets[set]}` : 'Your results');
     const w = el('div', 'iq'); host.appendChild(w);
     const rigBox = el('div', 'iq-rig'); w.appendChild(rigBox);
     const rec = el('div', 'iq-rec', '<button class="btn subj" type="button" data-rec>Record this reading</button>');
@@ -382,7 +382,7 @@
     paint();
     return {
       ready: () => cur >= data.length,
-      check: () => ({ neutral: true, head: 'Plotted.', msg: sc.after || 'Each cross sits where its two readings meet. Now look at the shape they make, not at any single point.' }),
+      check: () => ({ neutral: true, head: 'Plotted.', msg: sc.after || (set === 'data2' ? 'Each ring sits where its two readings meet, beside your crosses from the first run. Now compare the two sets, not single points.' : 'Each cross sits where its two readings meet. Now look at the shape they make, not at any single point.') }),
       retry() {}, reveal() { cur = data.length; ghost = null; paint(); },
       lock(on) { locked = on; paint(); },
     };
