@@ -10,6 +10,7 @@
    scoperig   count cells along a line across a microscope view of known width (Biology)
    coolrig    molten stearic acid cooling in a tube, read once a minute (Chemistry)
    foldrig    a sheet of paper folded in half again and again, seen from above and from the side (Mathematics)
+   paxrig     find the image of a candle in a sheet of glass by no parallax (Physics)
    A rig shows the apparatus and its controls and gives a reading
    when asked: read() for the current setting (or null while a run
    is going), at(x) for a setting chosen by code. See inquiry.js.
@@ -102,6 +103,13 @@
 .rg-svg .lay{stroke:var(--subj);stroke-width:1}
 .rg-svg .blk{fill:color-mix(in srgb,var(--subj) 22%,var(--paper));stroke:var(--subj);stroke-width:1.2}
 .rg-svg .crease{stroke:var(--subj);stroke-width:1.2;stroke-dasharray:5 3}
+.rg-svg .pane{fill:color-mix(in srgb,var(--physics) 14%,var(--paper));stroke:var(--ink2);stroke-width:1.2}
+.rg-svg .wax{fill:var(--paper);stroke:var(--ink2);stroke-width:1.4}
+.rg-svg .flame{fill:var(--shu)}
+.rg-svg .eye{fill:var(--paper);stroke:var(--ink2);stroke-width:1.3}
+.rg-svg .eye.on{stroke:var(--ink);stroke-width:2}
+.rg-svg .sight{stroke:var(--ink3);stroke-width:1;stroke-dasharray:3 3}
+.rg-svg .view{fill:color-mix(in srgb,var(--ink) 5%,var(--paper));stroke:var(--line2);stroke-width:1}
 .rg-svg .sweep{fill:color-mix(in srgb,var(--subj) 20%,transparent)}
 .rg-mark{fill:var(--shu)}
 .rg-scope{max-width:360px!important}
@@ -669,6 +677,64 @@
       at: (x) => fdRow(x),
       lock(on) { off = on; draw(); },
       destroy() { cancelAnimationFrame(raf); },
+    };
+  });
+
+  /* ---------- paxrig: the candle behind the glass ---------- */
+  // Seen from above: a sheet of glass, a lit candle in front of it and an unlit candle behind it, and an eye that can
+  // look from the left or the right. Below, what that eye sees: the image of the flame and the unlit candle. They sit
+  // together, from both sides, only when the unlit candle stands where the image is (no parallax).
+  let pxN = 0;
+  S.rig('paxrig', (host, cfg, api) => {
+    const W = 340, H = 284, gy = 100, k = 3, cx = 170, eyeY = 180, K = 600;
+    let u = cfg.u || 10, v = cfg.v || 4, side = -1, off = false;
+    const w = el('div', 'rg'); host.appendChild(w);
+    const cid = 'rgpx' + (++pxN);
+    w.innerHTML = `<div class="rg-stage"><svg class="rg-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Seen from above: a sheet of glass with a lit candle in front of it and an unlit candle behind it. Below: what the eye sees through the glass."><defs><clipPath id="${cid}"><rect x="20" y="206" width="300" height="74" rx="6"/></clipPath></defs><g></g></svg></div>`;
+    const svg = w.querySelector('svg'), g0 = svg.querySelector('g');
+    const seg = el('div', 'seg', '<button type="button" data-eye="-1">Look from the left</button><button type="button" data-eye="1">Look from the right</button>');
+    seg.setAttribute('role', 'group'); seg.setAttribute('aria-label', 'Where you look from'); w.appendChild(seg);
+    const note = el('div', 'rg-note'); w.appendChild(note);
+    const read = el('div', 'rg-read'); w.appendChild(read);
+    const su = stepper(w, { label: 'Lit candle, in front of the glass', fmt: (x) => `${x} cm`, min: 4, max: 20, step: 2, value: u, minus: 'Move the lit candle closer to the glass', plus: 'Move the lit candle further from the glass', onChange: (x) => { u = x; draw(); api.changed(); } });
+    const sv = stepper(w, { label: 'Unlit candle, behind the glass', fmt: (x) => `${x} cm`, min: 0, max: 30, step: 0.5, big: 5, value: v, minus: 'Move the unlit candle closer to the glass', plus: 'Move the unlit candle further behind the glass', onChange: (x) => { v = x; draw(); api.changed(); } });
+    w.appendChild(el('div', 'rg-small', 'Distances are measured from the glass with a ruler, to the nearest 0.5 cm. The glass reflects some light and lets some through, so you see the image of the flame and the unlit candle at the same time.'));
+    seg.addEventListener('click', (ev) => { const b = ev.target.closest('[data-eye]'); if (!b || off) return; side = +b.dataset.eye; draw(); });
+    const ang = (ex, ty) => Math.atan2(cx - ex, eyeY - ty);
+    function candle(x, y, lit, faint) {
+      return `<g${faint ? ' style="opacity:.4"' : ''}><circle class="wax" cx="${f1(x)}" cy="${f1(y)}" r="5.5"/>${lit ? `<circle class="flame" cx="${f1(x)}" cy="${f1(y)}" r="2.6"/>` : `<circle cx="${f1(x)}" cy="${f1(y)}" r="1.2" style="fill:var(--ink2)"/>`}</g>`;
+    }
+    function draw() {
+      const ex = cx + side * 74, yo = gy + u * k, ys = gy - v * k, yi = gy - u * k;
+      let g = `<text x="20" y="16">seen from above</text>`;
+      g += `<rect class="pane" x="40" y="${gy - 2}" width="260" height="4" rx="1"/><text class="halo" x="300" y="${gy - 8}" text-anchor="end">glass</text>`;
+      g += `<line class="sight" x1="${ex}" y1="${eyeY}" x2="${cx}" y2="${f1(ys)}"/>`;
+      g += candle(cx, yo, true) + `<text class="halo" x="${cx + 10}" y="${f1(yo + 4)}">lit candle</text>`;
+      g += candle(cx, ys, false) + `<text class="halo" x="${cx + 10}" y="${f1(ys + 4)}">unlit candle</text>`;
+      [-1, 1].forEach((sd) => { const x = cx + sd * 74; g += `<path class="eye${sd === side ? ' on' : ''}" d="M${x - 10} ${eyeY}Q${x} ${eyeY - 8} ${x + 10} ${eyeY}Q${x} ${eyeY + 8} ${x - 10} ${eyeY}Z"/><circle cx="${x}" cy="${eyeY}" r="2.6" style="fill:var(--ink)${sd === side ? '' : ';opacity:.35'}"/>`; });
+      // what this eye sees: the image of the lit candle (as far behind the glass as the candle is in front) and the unlit candle
+      const a0 = ang(ex, gy), pi = clamp(cx + K * (ang(ex, yi) - a0), 30, 310), ps = clamp(cx + K * (ang(ex, ys) - a0), 30, 310);
+      g += `<rect class="view" x="20" y="206" width="300" height="74" rx="6"/><text x="20" y="200">what you see through the glass</text>`;
+      g += `<g clip-path="url(#${cid})"><rect class="wax" x="${f1(ps - 5)}" y="238" width="10" height="44"/><line x1="${f1(ps)}" y1="238" x2="${f1(ps)}" y2="232" style="stroke:var(--ink2);stroke-width:1.4"/>`;
+      g += `<g style="opacity:.42"><rect class="wax" x="${f1(pi - 5)}" y="238" width="10" height="44"/></g><path class="flame" d="M${f1(pi)} 213Q${f1(pi + 6)} 223 ${f1(pi)} 232Q${f1(pi - 6)} 223 ${f1(pi)} 213Z"/></g>`;
+      g0.innerHTML = g;
+      seg.querySelectorAll('[data-eye]').forEach((b) => { b.setAttribute('aria-pressed', String(+b.dataset.eye === side)); b.disabled = off; });
+      read.innerHTML = `<span>Lit candle in front</span><b>${u} cm</b><span>Unlit candle behind</span><b>${v} cm</b>`;
+      const d = Math.abs(v - u);
+      note.textContent = d < 0.01 ? 'The flame sits on the unlit candle, from either side: no parallax. The unlit candle seems to burn.'
+        : d <= 0.5 ? 'Almost together: only a very slight shift between the two sides. Record it, or try half a centimetre either way.'
+          : 'The flame and the unlit candle are apart. Look from the other side and watch which way they shift.';
+    }
+    draw();
+    return {
+      read() {
+        if (!v) return null;
+        const r = { x: u, y: v };
+        if (Math.abs(v - u) > 0.5) r.bad = 'There is still parallax: look from the other side and the flame and the unlit candle move apart. Move the unlit candle until they stay together.';
+        return r;
+      },
+      at: (x) => ({ x, y: x }),
+      lock(on) { off = on; su.lock(on); sv.lock(on); draw(); },
     };
   });
 })();
