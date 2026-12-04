@@ -15,6 +15,8 @@
   'use strict';
   const m = (s) => `<span class="m">${s}</span>`;
   const term = (s) => `<span class="term">${s}</span>`;
+  /** The middle one of his readings with the mirror turned: used when a question asks about one of them. */
+  const turned = (lab) => { const d = Studio.inq.sorted(lab).filter((r) => r.x > 0); return d[Math.floor((d.length - 1) / 2)] || { x: 10, y: 20 }; };
 
   /* ---------- small drawings ---------- */
   const lampRays = (x, y, r) => [0, 1, 2, 3, 4, 5, 6, 7].map((k) => {
@@ -585,6 +587,116 @@
           { type: 'next', title: 'Your next question',
             ask: 'What would you investigate next?',
             ideas: ['Does the shadow change when the card moves but the screen stays put?', 'What happens to the shadow with a wide lamp instead of a small one?', 'Does the width of the shadow follow the same rule as its height?', 'What if the card is tilted?'] },
+        ] },
+      { id: 'turn', title: 'Turn the mirror', mins: 12,
+        question: 'When a mirror turns, how far does the reflected ray turn?',
+        finding: 'The reflected ray always turns through twice the angle the mirror turns through. The two angles are directly proportional: the angle the ray turns = 2 × the angle the mirror turns.',
+        vars: {
+          x: { label: 'angle mirror turned', unit: '°', min: 0, max: 30, major: 5, minor: 2.5, dp: 0 },
+          y: { label: 'angle ray turned', unit: '°', min: 0, max: 70, major: 10, minor: 5, dp: 0 },
+        },
+        model: (x) => 2 * x,
+        links: [
+          { to: 'm-prop', text: 'Ray angle ÷ mirror angle stayed at 2: that is direct proportion, y = kx with k = 2. The shadows gave the other kind, y = k/x.' },
+          { to: 'lm-linf', text: 'Your graph is the straight line y = 2x: it passes through the origin and rises 2 for every 1 across.' },
+          { to: 'lp-mirror', text: 'The same law of reflection decides where the image in a plane mirror appears.' },
+        ],
+        screens: [
+          { type: 'choice', title: 'Wonder',
+            text: 'Sunlight caught in a small mirror throws a bright spot onto a far wall. Tilt the mirror only slightly and the spot races across the wall.',
+            ask: 'Which of these is a question you could answer with an experiment?',
+            options: ['When the mirror turns through an angle, through what angle does the reflected ray turn?', 'Why are mirrors shiny?', 'Which mirror makes the prettiest spot?', 'What is sunlight made of?'],
+            answer: 0,
+            wrong: { 1: 'An experiment needs one thing you change and one thing you measure. What could you change here?', 2: '"Prettiest" cannot be measured. Look for a question with two quantities you could measure.', 3: 'Nothing here is changed and measured. Look for a question with two angles in it.' },
+            why: 'It names what you will change, the angle the mirror turns, and what you will measure, the angle the reflected ray turns.' },
+
+          { type: 'sort', title: 'Plan a fair test',
+            ask: 'Sort each variable.',
+            bins: ['I change it', 'I measure it', 'I keep it the same'],
+            items: [['Angle the mirror is turned through', 0], ['Angle the reflected ray turns through', 1], ['Position of the ray box', 2], ['Direction of the incident ray', 2], ['Point where the ray meets the mirror', 2]],
+            hint: 'Which angle do you set, and which do you read off the protractor? Everything else stays as it is.',
+            why: 'Only the mirror moves. If the ray box moved as well, the reflected ray could turn for two reasons at once.' },
+
+          { type: 'choice', title: 'Measure from the right line',
+            fig: { type: 'turnfig', t: 10, plain: true },
+            text: 'The mirror has turned through 10°. Its normal has turned with it.',
+            ask: 'From which line is the angle of incidence measured now?',
+            options: ['The new normal, at 90° to the mirror where the ray meets it', 'The old normal, where it was before the mirror turned', 'The surface of the mirror', 'The edge of the page'],
+            answer: 0,
+            wrong: { 1: 'The law of reflection is about the mirror as it is now. Where is the normal to the mirror now?', 2: 'Angles of incidence and reflection are measured from the normal, not from the surface.', 3: 'The page does not reflect anything. Angles are measured from the normal to the mirror.' },
+            why: 'The normal is always at 90° to the mirror, so when the mirror turns, the normal turns with it. Angles of incidence and reflection are measured from the normal as it is now.' },
+
+          { type: 'predict', title: 'Predict',
+            text: 'Before you measure, commit to a prediction. The data will test it.',
+            ask: 'When the mirror turns through 10°, through what angle will the reflected ray turn?',
+            options: ['10°, the same as the mirror', '20°, twice as far', '5°, half as far', '0°, because the ray box has not moved'] },
+
+          { type: 'run', title: 'Run the experiment',
+            ask: 'Take at least five readings, from 0° up to 30°.',
+            rig: { type: 'mirrorrig', t: 0 }, need: 5, spread: 25, auto: [0, 5, 10, 15, 20, 25, 30],
+            start: 'Turn the mirror, then record a reading.', more: 'Turn the mirror further and record another.',
+            why: 'Five or more readings across the range: enough to see the shape of the pattern.' },
+
+          { type: 'plot', title: 'Plot your graph',
+            ask: 'Plot each reading as a cross: across to the angle the mirror turned, then up to the angle the ray turned.' },
+
+          { type: 'trend', title: 'Find the pattern',
+            ask: 'Which description fits your graph?',
+            options: ['A straight line through the origin', 'A curve that flattens out', 'A straight line that does not pass through the origin', 'No clear pattern'],
+            answer: 0,
+            wrong: { 1: 'Check the steps: does each extra 5° on the mirror add the same amount to the ray?', 2: 'Look at your reading for 0°. If the mirror does not turn, does the ray?', 3: 'Lay a ruler along your crosses. Do they line up?' },
+            why: 'Every extra 5° on the mirror adds the same 10° to the ray, so the crosses lie on a straight line. No turn gives no turn, so the line passes through the origin.' },
+
+          { type: 'verdict', ask: 'Do your readings support your prediction?', truth: [1],
+            no: 'Your data overturned your prediction. Most people expect the ray to turn as far as the mirror. Now you know it does not; the next screens find out why.' },
+
+          { type: 'number', title: 'Look for a hidden rule',
+            fig: { type: 'iqtable' },
+            ask: (lab) => { const r = turned(lab); return `Take your reading at ${r.x}°. Divide the angle the ray turned by the angle the mirror turned.`; },
+            answer: 2, tol: 0.01,
+            hint: 'Angle the ray turned ÷ angle the mirror turned, both from the same row of your table.',
+            why: (lab) => { const r = turned(lab); return `${r.y} ÷ ${r.x} = 2.`; } },
+
+          { type: 'choice',
+            fig: { type: 'iqtable', extra: { label: 'ray ÷ mirror', dp: 0, fn: (r) => (r.x ? r.y / r.x : null) } },
+            ask: 'The last column divides the angle the ray turned by the angle the mirror turned. What do you notice?',
+            options: ['It is 2 every time', 'It grows as the mirror turns further', 'It falls as the mirror turns further', 'It changes with no pattern'],
+            answer: 0,
+            wrong: { 1: 'Read down the last column. Do the numbers grow?', 2: 'Read down the last column. Do the numbers fall?', 3: 'Read down the last column. What number keeps coming back?' },
+            why: 'When one quantity divided by the other stays the same, the two are directly proportional: the angle the ray turns = 2 × the angle the mirror turns. The row for 0° is blank, because nothing can be divided by zero.' },
+
+          { type: 'choice', title: 'Explain it',
+            fig: { type: 'turnfig', t: 10, angles: true },
+            text: 'Before the mirror turned, the ray met it at 20° to the normal. Now the mirror has turned through 10°.',
+            ask: 'Why does the reflected ray turn through 20°, twice as far as the mirror?',
+            options: ['The normal turns 10° and carries the reflected ray with it; the angle of incidence also grows by 10°, so the angle of reflection grows by 10° too', 'The light reflects twice off the mirror', 'Light speeds up after it reflects', 'The ray box turns with the mirror'],
+            answer: 0,
+            wrong: { 1: 'There is only one reflection here. Look at the two angles marked on the drawing.', 2: 'Reflection does not change the speed of light. Look at the two angles marked on the drawing.', 3: 'The ray box has not moved. Look at the two angles marked on the drawing.' },
+            why: 'The normal turns 10°, so the reflected ray turns 10° just to keep its place beside it. And the ray now meets the mirror at 30° instead of 20°, so the law of reflection swings the reflected ray a further 10° from the normal. 10° + 10° = 20°.' },
+
+          { type: 'write', title: 'Write your conclusion',
+            ask: 'Claim, evidence from your own readings, then the reason.',
+            starters: ['When the mirror turns, the reflected ray turns through', 'For example, when the mirror turned through', 'This is because the normal turns with the mirror, so'],
+            points: ['Claim: the reflected ray turns through twice the angle the mirror turns through.', 'Evidence: at least two readings with units, such as 10° giving 20° and 25° giving 50°.', 'Pattern: ray angle ÷ mirror angle stays at 2, so the two are directly proportional; the graph is a straight line through the origin.', 'Reason: the normal turns with the mirror, and the angles of incidence and reflection each grow by the angle the mirror turns.'],
+            model: (lab) => { const d = Studio.inq.sorted(lab).filter((r) => r.x > 0); const a = d[0], b = d[d.length - 1]; return `The reflected ray turns through twice the angle the mirror turns through. ${a && b && a !== b ? `When the mirror turned through ${a.x}°, the ray turned through ${a.y}°; at ${b.x}°, it turned through ${b.y}°. ` : ''}The ray angle divided by the mirror angle was always 2, so the two are directly proportional. This is because the normal turns with the mirror, so the angle of incidence grows by the angle the mirror turns, and by the law of reflection the angle of reflection grows by the same amount.`; } },
+
+          { type: 'number', title: 'Use it',
+            text: 'A signaller wants the reflected beam to sweep through 50° across a distant hillside.',
+            ask: 'Through what angle must the mirror turn?',
+            answer: 25, tol: 0.1, unit: '°',
+            hint: 'The beam turns through twice the angle the mirror turns through.',
+            why: '50° ÷ 2 = 25°.' },
+
+          { type: 'choice', title: 'Look round corners',
+            text: 'In a periscope, light meets each mirror with an angle of incidence of 45°.',
+            ask: 'What angle is there between the ray arriving at the first mirror and the ray leaving it?',
+            options: ['90°', '45°', '180°', '22.5°'], answer: 0, cols: true,
+            wrong: { 1: '45° is only the angle of incidence. The ray leaves at 45° on the other side of the normal.', 2: 'At 180° the ray would go straight back. Add the angle of incidence and the angle of reflection.', 3: 'Add the angle of incidence and the angle of reflection.' },
+            why: 'The ray arrives at 45° to the normal and leaves at 45° on the other side: 45° + 45° = 90°, a right angle. The second mirror turns it through another right angle, so the light comes out travelling the same way it went in, only higher.' },
+
+          { type: 'next', title: 'Your next question',
+            ask: 'What would you investigate next?',
+            ideas: ['Does the rule change if the ray starts at a different angle to the mirror?', 'What happens if the ray box turns instead of the mirror?', 'With two mirrors at right angles, where does the light go?', 'How many images appear between two mirrors as the angle between them closes?'] },
         ] },
     ],
 

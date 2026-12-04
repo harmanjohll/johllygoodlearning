@@ -4,6 +4,9 @@
    diffrig    a drop of dye in water at a chosen temperature (Chemistry)
    agarrig    agar cubes soaked in dye, then cut open (Biology)
    factorrig  any whole number and its factor pairs (Mathematics)
+   mirrorrig  a fixed ray on a mirror that turns (Physics)
+   thermorig  a flask of alcohol with a narrow tube, in a water bath (Chemistry)
+   vennrig    two numbers, their primes in a Venn diagram, HCF and LCM (Mathematics)
    A rig shows the apparatus and its controls and gives a reading
    when asked: read() for the current setting (or null while a run
    is going), at(x) for a setting chosen by code. See inquiry.js.
@@ -67,6 +70,24 @@
 .rg-pairs{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
 .rg-pairs span{font:500 15px var(--mono);padding:5px 10px;border-radius:6px;border:1.5px solid var(--line2);background:var(--paper)}
 .rg-pairs span.lone{border-color:var(--shu)}
+.rg-svg .mir{stroke:var(--ink);stroke-width:4;stroke-linecap:round}
+.rg-svg .hatch{stroke:var(--ink3);stroke-width:1.2}
+.rg-svg .old{stroke:var(--ink3);stroke-width:1.4;stroke-dasharray:4 4}
+.rg-svg .norm{stroke:var(--ink2);stroke-width:1.1;stroke-dasharray:5 4}
+.rg-svg .beam{stroke:var(--subj);stroke-width:2.4;stroke-linecap:round}
+.rg-svg .ghost{stroke:var(--subj);stroke-width:1.4;stroke-dasharray:5 4;opacity:.45}
+.rg-svg .head{fill:var(--subj)}
+.rg-svg .box{fill:var(--ink)}
+.rg-svg .arc2{fill:none;stroke:var(--ink2);stroke-width:1.3}
+.rg-svg .alc{fill:color-mix(in srgb,var(--subj) 70%,var(--paper))}
+.rg-svg .tube{fill:var(--paper);stroke:var(--ink2);stroke-width:1.3}
+.rg-svg .lvl{stroke:var(--ink);stroke-width:1.2;stroke-dasharray:3 2}
+.rg-svg .plate{fill:var(--ink2)}
+.rg-two{display:flex;flex-wrap:wrap;gap:4px 28px;justify-content:center}
+.rg-two>div{display:grid;gap:4px;justify-items:center}
+.rg-venn{display:grid;gap:8px;justify-items:center;width:100%}
+.rg-venn .pr-chip{cursor:default}
+.rg-venn .nw-line{line-height:1.5}
 `);
 
   function stepper(w, o) { // { label, fmt(v), min, max, step, value, onChange(v), big }
@@ -299,4 +320,142 @@
     };
   });
   S.factors = factors;
+
+  /* ---------- mirrorrig: turn the mirror, watch the reflected ray ---------- */
+  // Angles are in degrees, measured clockwise from straight up. The ray box is fixed, 20° to the left of the
+  // first normal. Turning the mirror by t turns its normal by t, so i = 20 + t and the reflected ray points at 20 + 2t.
+  const I0 = 20, rd = (d) => d * Math.PI / 180;
+  function turnSVG(t, o = {}) {
+    const P = [170, 184], L = 150;
+    const at = (a, r) => [f1(P[0] + r * Math.sin(rd(a))), f1(P[1] - r * Math.cos(rd(a)))];
+    const ln = (a, r, cls, r0 = 0) => { const [x1, y1] = at(a, r0), [x2, y2] = at(a, r); return `<line class="${cls}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`; };
+    const arc = (a1, a2, r, cls) => { const [x1, y1] = at(a1, r), [x2, y2] = at(a2, r); return `<path class="${cls}" d="M${x1} ${y1}A${r} ${r} 0 0 ${a2 > a1 ? 1 : 0} ${x2} ${y2}"/>`; };
+    const txt = (a, r, s, cls = 'halo', dy = 4) => { const [x, y] = at(a, r); return `<text class="${cls}" x="${x}" y="${f1(y + dy)}" text-anchor="middle">${s}</text>`; };
+    const head = (a, r, out) => { const [x, y] = at(a, r), d = out ? a : a + 180; const tip = [x + 7 * Math.sin(rd(d)), y - 7 * Math.cos(rd(d))], s1 = [x + 5 * Math.sin(rd(d + 140)), y - 5 * Math.cos(rd(d + 140))], s2 = [x + 5 * Math.sin(rd(d - 140)), y - 5 * Math.cos(rd(d - 140))]; return `<path class="head" d="M${f1(tip[0])} ${f1(tip[1])}L${f1(s1[0])} ${f1(s1[1])}L${f1(s2[0])} ${f1(s2[1])}Z"/>`; };
+    const out = I0 + 2 * t;
+    let g = '';
+    if (t > 0) { const [lx, ly] = at(270 + t / 2, 104); g += ln(90, 96, 'old') + ln(270, 96, 'old') + arc(270, 270 + t, 58, 'arc') + `<text class="num halo" x="${lx}" y="${f1(ly + 4)}" text-anchor="end">${t}°</text>`; }
+    g += ln(t, 128, 'norm') + txt(t, 140, 'normal', 'halo');
+    if (t > 0 && !o.angles && !o.plain) g += ln(I0, L - 14, 'ghost');
+    // the mirror and the hatching on its back
+    const [m1x, m1y] = at(270 + t, 96), [m2x, m2y] = at(90 + t, 96);
+    for (let k = -4; k <= 4; k++) { const q = [P[0] + k * 22 * Math.sin(rd(90 + t)), P[1] - k * 22 * Math.cos(rd(90 + t))], e = [q[0] + 9 * Math.sin(rd(t + 140)), q[1] - 9 * Math.cos(rd(t + 140))]; g += `<line class="hatch" x1="${f1(q[0])}" y1="${f1(q[1])}" x2="${f1(e[0])}" y2="${f1(e[1])}"/>`; }
+    g += `<line class="mir" x1="${m1x}" y1="${m1y}" x2="${m2x}" y2="${m2y}"/>`;
+    g += ln(-I0, L, 'beam') + head(-I0, L * 0.5, false) + ln(out, L, 'beam') + head(out, L * 0.62, true);
+    if (t > 0 && !o.angles && !o.plain) g += arc(I0, out, 84, 'arc') + txt(I0 + t, 98, `${2 * t}°`, 'num halo');
+    if (o.angles) g += arc(-I0, t, 46, 'arc2') + arc(t, out, 52, 'arc2') + txt((t - I0) / 2, 66, `${I0 + t}°`, 'num halo') + txt(t + (I0 + t) / 2, 70, `${I0 + t}°`, 'num halo');
+    const [sx, sy] = at(-I0, L), rot = Math.atan2(P[1] - sy, P[0] - sx) * 180 / Math.PI;
+    g += `<g transform="translate(${sx} ${sy}) rotate(${f1(rot)})"><rect class="box" x="-24" y="-8" width="24" height="16" rx="3"/></g>`;
+    g += `<text class="halo" x="96" y="${P[1] + 30}" text-anchor="middle">mirror</text>`;
+    return g;
+  }
+  S.rig('mirrorrig', (host, cfg, api) => {
+    const W = 340, H = 262;
+    let t = cfg.t || 0, off = false;
+    const w = el('div', 'rg'); host.appendChild(w);
+    w.innerHTML = `<div class="rg-stage"><svg class="rg-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="A ray box shines a ray at a plane mirror that can be turned about the point where the ray meets it"></svg></div>`;
+    const svg = w.querySelector('svg');
+    const read = el('div', 'rg-read'); w.appendChild(read);
+    const st = stepper(w, { label: 'Angle the mirror is turned through', fmt: (v) => `${v}°`, min: 0, max: 30, step: 5, value: t, minus: 'Turn the mirror back', plus: 'Turn the mirror further', onChange: (v) => { t = v; draw(); api.changed(); } });
+    w.appendChild(el('div', 'rg-small', 'The faint dashed line shows where the reflected ray was before the mirror turned. Kept the same: the ray box and the direction of its ray. The mirror turns about the point where the ray meets it. Angles are read off a protractor to the nearest degree.'));
+    function draw() {
+      svg.innerHTML = turnSVG(t);
+      read.innerHTML = `<span>Mirror turned through</span><b>${t}°</b><span>Reflected ray turned through</span><b>${2 * t}°</b>`;
+    }
+    draw();
+    return {
+      read: () => ({ x: t, y: 2 * t }),
+      at: (x) => ({ x, y: 2 * x }),
+      lock(on) { off = on; st.lock(on); },
+    };
+  });
+  S.widget('turnfig', (host, cfg) => {
+    host.appendChild(el('div', 'rg', `<div class="rg-stage"><svg class="rg-svg" viewBox="0 0 340 262" role="img" aria-label="The mirror turned through ${cfg.t || 0}°, with its new normal and the angles of incidence and reflection">${turnSVG(cfg.t || 0, cfg)}</svg></div>`));
+    return { ready: () => true, check: () => ({ ok: true }) };
+  });
+
+  /* ---------- thermorig: a home made thermometer in a water bath ---------- */
+  // 25 cm³ of alcohol grows by about one thousandth of its volume per degree; a tube 3.7 mm across turns that into 0.25 cm per degree.
+  const HN = { 10: 0.4, 20: -0.3, 30: 0.2, 40: 0.4, 50: -0.4, 60: 0.3, 70: -0.4, 80: 0.2 }; // the bath drifts by a degree or so, and the level is read by eye
+  const tubeH = (T) => f1(1 + 0.25 * T + (HN[T] || 0));
+  S.rig('thermorig', (host, cfg, api) => {
+    const W = 340, H = 272, y0 = 186, k = 8, still = S.reducedMotion();
+    let T = cfg.T || 20, shown = tubeH(T), from = shown, raf = 0, t0 = 0, moving = false, off = false;
+    const w = el('div', 'rg'); host.appendChild(w);
+    w.innerHTML = `<div class="rg-stage"><svg class="rg-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="A flask of coloured alcohol with a narrow glass tube and a ruler, standing in a water bath on a hot plate, with a thermometer in the water"></svg></div>`;
+    const svg = w.querySelector('svg');
+    const read = el('div', 'rg-read'); w.appendChild(read);
+    const st = stepper(w, { label: 'Temperature of the water bath', fmt: (v) => `${v} °C`, min: 10, max: 80, step: 10, value: T, minus: 'Cooler water', plus: 'Warmer water', onChange: (v) => { T = v; go(); } });
+    const note = el('div', 'rg-note'); w.appendChild(note);
+    w.appendChild(el('div', 'rg-small', 'Kept the same: the flask, the 25 cm³ of alcohol in it and the width of the tube. The heights come from how much alcohol expands, about one thousandth of its volume for each degree. Like real readings, these carry small errors: the bath drifts by a degree or so, and the level is read by eye. The glass expands too, but far less.'));
+    function go() {
+      cancelAnimationFrame(raf); from = shown;
+      if (still) { shown = tubeH(T); moving = false; draw(); api.changed(); return; }
+      moving = true; t0 = performance.now(); draw(); api.changed(); raf = requestAnimationFrame(frame);
+    }
+    function frame(now) {
+      if (!host.isConnected) return;
+      const p = clamp((now - t0) / 1400, 0, 1), e = 1 - (1 - p) ** 3;
+      shown = from + (tubeH(T) - from) * e; draw();
+      if (p < 1) raf = requestAnimationFrame(frame); else { shown = tubeH(T); moving = false; draw(); api.changed(); }
+    }
+    function draw() {
+      const ly = y0 - shown * k;
+      let g = `<rect class="plate" x="52" y="250" width="176" height="12" rx="3" style="fill:color-mix(in srgb,var(--shu) ${Math.round(T / 80 * 85)}%,var(--ink2))"/>`;
+      g += '<path class="water" d="M64 162H216V240Q216 248 208 248H72Q64 248 64 240Z"/>';
+      g += '<circle class="alc" cx="140" cy="214" r="28"/><circle class="tube" cx="140" cy="214" r="28" style="fill:none"/>';
+      g += `<rect class="tube" x="135.5" y="12" width="9" height="${y0 - 10}" rx="2"/><rect class="alc" x="137" y="${f1(ly)}" width="6" height="${f1(y0 + 4 - ly)}"/>`;
+      g += `<line class="lvl" x1="145" y1="${f1(ly)}" x2="156" y2="${f1(ly)}"/>`;
+      for (let c = 0; c <= 22; c++) { const y = y0 - c * k; g += `<line class="tick" x1="156" y1="${y}" x2="${c % 5 ? 161 : 166}" y2="${y}"/>`; if (c % 5 === 0) g += `<text class="num" x="170" y="${y + 4}">${c}</text>`; }
+      g += '<path class="glass" d="M58 150H64V240Q64 248 72 248H208Q216 248 216 240V150H222"/>';
+      const lev = 232 - (T / 100) * 100;
+      g += `<rect class="therm" x="193" y="118" width="10" height="116" rx="5"/><circle class="therm" cx="198" cy="236" r="8"/><circle class="merc" cx="198" cy="236" r="5.5"/><rect class="merc" x="196" y="${f1(lev)}" width="4" height="${f1(236 - lev)}"/>`;
+      g += `<text class="num halo" x="226" y="${f1(lev + 4)}">${T} °C</text>`;
+      g += '<text class="halo" x="108" y="218" text-anchor="end">alcohol</text><text class="halo" x="70" y="176">water bath</text><text class="halo" x="190" y="30">cm</text>';
+      svg.innerHTML = g;
+      read.innerHTML = `<span>Temperature of the bath</span><b>${T} °C</b><span>Height of the liquid</span><b>${moving ? (tubeH(T) > from ? 'rising' : 'falling') : `${tubeH(T).toFixed(1)} cm`}</b>`;
+      note.textContent = moving ? 'The alcohol is reaching the temperature of the water. Wait for the level to stop.' : 'The level has stopped moving. Record it, or change the temperature.';
+    }
+    draw();
+    return {
+      read: () => (moving ? null : { x: T, y: tubeH(T) }),
+      at: (x) => ({ x, y: tubeH(x) }),
+      lock(on) { off = on; st.lock(on); },
+      destroy() { cancelAnimationFrame(raf); },
+    };
+  });
+  S.tubeH = tubeH;
+
+  /* ---------- vennrig: two numbers, their primes, the HCF and the LCM ---------- */
+  function vennOf(a, b) {
+    const pf = S.num.primeFactors, A = pf(a), B = pf(b).slice(), mid = [], left = [];
+    A.forEach((p) => { const j = B.indexOf(p); if (j === -1) left.push(p); else { mid.push(p); B.splice(j, 1); } });
+    const prod = (l) => l.reduce((x, y) => x * y, 1);
+    return { A: pf(a), Bf: pf(b), left, mid, right: B, hcf: prod(mid), lcm: prod(left) * prod(mid) * prod(B) };
+  }
+  const pairRow = (p, q) => { const a = Math.min(p, q), b = Math.max(p, q), v = vennOf(a, b); return { key: `${a}&${b}`, list: `${a} and ${b}`, a, b, hcf: v.hcf, lcm: v.lcm, x: a * b, y: v.hcf * v.lcm }; };
+  S.rig('vennrig', (host, cfg, api) => {
+    let a = cfg.a || 12, b = cfg.b || 18, off = false;
+    const w = el('div', 'rg'); host.appendChild(w);
+    const two = el('div', 'rg-two'); w.appendChild(two);
+    const ca = el('div'), cb = el('div'); two.appendChild(ca); two.appendChild(cb);
+    const sa = stepper(ca, { label: 'First number', fmt: (v) => String(v), min: 2, max: 24, step: 1, big: 4, value: a, minus: 'First number smaller', plus: 'First number bigger', onChange: (v) => { a = v; draw(); api.changed(); } });
+    const sb = stepper(cb, { label: 'Second number', fmt: (v) => String(v), min: 2, max: 24, step: 1, big: 4, value: b, minus: 'Second number smaller', plus: 'Second number bigger', onChange: (v) => { b = v; draw(); api.changed(); } });
+    const venn = el('div', 'rg-venn'); w.appendChild(venn);
+    w.appendChild(el('div', 'rg-small', 'Shared primes sit in the overlap. HCF: multiply the overlap. LCM: multiply everything in the picture once.'));
+    const x = (l) => l.join(' × ');
+    function draw() {
+      const v = vennOf(a, b), chip = (p) => `<span class="pr-chip">${p}</span>`;
+      venn.innerHTML = `<div class="pr-heads"><span><b>${a}</b>${x(v.A)}</span><span></span><span><b>${b}</b>${x(v.Bf)}</span></div>
+        <div class="pr-venn" role="img" aria-label="Venn diagram. Only in ${a}: ${x(v.left) || 'nothing'}. In both: ${x(v.mid) || 'nothing'}. Only in ${b}: ${x(v.right) || 'nothing'}."><div class="pr-zone l">${v.left.map(chip).join('')}</div><div class="pr-zone mid">${v.mid.map(chip).join('')}</div><div class="pr-zone r">${v.right.map(chip).join('')}</div></div>
+        <div class="nw-line">HCF = ${v.mid.length ? `${x(v.mid)}${v.mid.length > 1 ? ` = ${v.hcf}` : ''}` : '1, as they share no prime'}<br>LCM = ${x([...v.left, ...v.mid, ...v.right])}${v.left.length + v.mid.length + v.right.length > 1 ? ` = ${v.lcm}` : ''}</div>`;
+    }
+    draw();
+    return {
+      read: () => pairRow(a, b),
+      at: (p) => pairRow(p[0], p[1]),
+      lock(on) { off = on; sa.lock(on); sb.lock(on); },
+    };
+  });
+  S.vennOf = vennOf;
 })();

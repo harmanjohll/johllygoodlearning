@@ -94,20 +94,27 @@
   /* ---------- numbers and tables ---------- */
   const fx = (v, dp) => (v == null || !Number.isFinite(+v) ? '' : (+v).toFixed(dp || 0));
   const head = (c) => `${c.label}${c.unit ? ` / ${c.unit}` : ''}`;
+  /** A unit after a number: no space before a degree sign, one space before anything else. */
+  const un = (c) => (!c.unit ? '' : c.unit === '°' ? '°' : ` ${c.unit}`);
   const RM = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg>';
   const sorted = (lab) => (lab.data || []).slice().sort((a, b) => a.x - b.x);
   /** The reading nearest the middle of the range: used when a question asks about one of his own readings. */
   const mid = (lab) => { const d = sorted(lab); return d[Math.floor((d.length - 1) / 2)] || { x: 0, y: 0 }; };
 
+  /** A reading's identity: its key when the rig gives one (a pair of numbers), otherwise its x. */
+  const rid = (r) => (r.key != null ? String(r.key) : String(+r.x));
+  /** The columns a table shows: the vars' own `cols` when given, otherwise x, then list, then y. */
+  const colsOf = (V) => (V.cols ? V.cols.map((c) => [c.k, c]) : [['x', V.x], ...(V.list ? [['list', Object.assign({ text: true }, V.list)]] : []), ['y', V.y]]);
   /**
-   * A results table. V: the investigation's vars { x, y, list? }. opt: { extra: {label, unit, dp, fn(row)}, rm: true, fresh: x, hi(row) }
+   * A results table. V: the investigation's vars { x, y, list?, cols? }. opt: { extra: one or a list of {label, unit, dp, fn(row)}, rm: true, fresh: id, hi(row), caption }
    */
   function tableHTML(V, rows, opt = {}) {
     if (!rows.length) return '<div class="iq-none">No readings yet.</div>';
-    const cols = [['x', V.x], ...(V.list ? [['list', V.list]] : []), ['y', V.y], ...(opt.extra ? [['extra', opt.extra]] : [])];
-    const cell = (r, [k, c]) => (k === 'list' ? `<td class="list">${esc(r.list || '')}</td>` : `<td>${fx(k === 'extra' ? c.fn(r) : r[k], c.dp)}</td>`);
-    return `<div class="iq-tblw"><table class="iq-tbl">${opt.caption ? `<caption>${opt.caption}</caption>` : ''}<thead><tr>${cols.map(([k, c]) => `<th class="${k === 'list' ? 'list' : ''}" scope="col">${head(c)}</th>`).join('')}${opt.rm ? '<th><span hidden>Remove</span></th>' : ''}</tr></thead>
-      <tbody>${rows.map((r) => `<tr class="${opt.fresh === r.x ? 'new' : ''}${opt.hi && opt.hi(r) ? ' odd' : ''}">${cols.map((c) => cell(r, c)).join('')}${opt.rm ? `<td class="rmc"><button class="rm" type="button" data-rm="${r.x}" aria-label="Remove the reading at ${fx(r.x, V.x.dp)}${V.x.unit ? ' ' + V.x.unit : ''}">${RM}</button></td>` : ''}</tr>`).join('')}</tbody></table></div>`;
+    const cols = [...colsOf(V), ...[].concat(opt.extra || []).map((c) => ['extra', c])];
+    const cell = (r, [k, c]) => (c.text ? `<td class="list">${esc(r[k] || '')}</td>` : `<td>${fx(k === 'extra' ? c.fn(r) : r[k], c.dp)}</td>`);
+    const what = (r) => (r.key != null ? r.list || r.key : `${fx(r.x, V.x.dp)}${un(V.x)}`);
+    return `<div class="iq-tblw"><table class="iq-tbl">${opt.caption ? `<caption>${opt.caption}</caption>` : ''}<thead><tr>${cols.map(([, c]) => `<th class="${c.text ? 'list' : ''}" scope="col">${head(c)}</th>`).join('')}${opt.rm ? '<th><span hidden>Remove</span></th>' : ''}</tr></thead>
+      <tbody>${rows.map((r) => `<tr class="${opt.fresh === rid(r) ? 'new' : ''}${opt.hi && opt.hi(r) ? ' odd' : ''}">${cols.map((c) => cell(r, c)).join('')}${opt.rm ? `<td class="rmc"><button class="rm" type="button" data-rm="${esc(rid(r))}" aria-label="Remove the reading for ${esc(what(r))}">${RM}</button></td>` : ''}</tr>`).join('')}</tbody></table></div>`;
   }
 
   /* ---------- graphs ---------- */
@@ -148,7 +155,7 @@
     const { X, Y } = axes(V);
     return `<svg class="iq-svg" viewBox="0 0 ${GW} ${GH}" role="img" aria-label="${esc(opt.aria || `A graph of ${V.y.label} against ${V.x.label}`)}">${paper(V)}${opt.fit ? fitPath(V, opt.fit, opt.anim ? 'in' : '') : ''}${pts.map((p) => cross(X(p.x), Y(p.y))).join('')}${opt.extra || ''}</svg>`;
   }
-  S.inq = { tableHTML, graphSVG, sorted, mid, fx, head };
+  S.inq = { tableHTML, graphSVG, sorted, mid, fx, head, rid };
 
   /* ---------- figures: his own table and his own graph ---------- */
   S.widget('iqtable', (host, cfg, ctx) => {
@@ -209,26 +216,26 @@
     }
     recBtn.addEventListener('click', () => {
       const r = rig && rig.read(); if (!r) return;
-      const k = lab.data.findIndex((d) => Math.abs(d.x - r.x) < 1e-9);
-      if (k !== -1) { lab.data[k] = r; msg = `You measured at ${fx(r.x, V.x.dp)} ${V.x.unit || ''} again; the new reading replaces the old one.`; }
+      const k = lab.data.findIndex((d) => rid(d) === rid(r));
+      if (k !== -1) { lab.data[k] = r; msg = r.key != null ? `You had already recorded ${r.list || r.key}; the new reading replaces the old one.` : `You measured at ${fx(r.x, V.x.dp)}${un(V.x)} again; the new reading replaces the old one.`; }
       else if (lab.data.length >= (sc.max || 10)) { msg = `That is ${sc.max || 10} readings, the most this table holds. Remove one to record another.`; paint(); return; }
       else lab.data.push(r);
-      fresh = r.x; paint(); ctx.changed();
+      fresh = rid(r); paint(); ctx.changed();
     });
     tbl.addEventListener('click', (ev) => {
       const b = ev.target.closest('[data-rm]'); if (!b || locked) return;
-      lab.data = lab.data.filter((d) => Math.abs(d.x - +b.dataset.rm) > 1e-9); fresh = null; paint(); ctx.changed();
+      lab.data = lab.data.filter((d) => rid(d) !== b.dataset.rm); fresh = null; paint(); ctx.changed();
     });
     paint();
     return {
       ready: () => lab.data.length >= need,
       check() {
-        const m = sc.enough ? sc.enough(lab) : (() => { const xs = lab.data.map((d) => d.x); return Math.max(...xs) - Math.min(...xs) >= (sc.spread || 0) ? '' : `Your readings only cover ${fx(Math.min(...xs), V.x.dp)} to ${fx(Math.max(...xs), V.x.dp)} ${V.x.unit || ''}. Spread them across the whole range, so the pattern has room to show.`; })();
+        const m = sc.enough ? sc.enough(lab) : (() => { const xs = lab.data.map((d) => d.x); return Math.max(...xs) - Math.min(...xs) >= (sc.spread || 0) ? '' : `Your readings only cover ${fx(Math.min(...xs), V.x.dp)}${un(V.x)} to ${fx(Math.max(...xs), V.x.dp)}${un(V.x)}. Spread them across the whole range, so the pattern has room to show.`; })();
         return m ? { ok: false, msg: m } : { ok: true, why: sc.why || 'Readings spread across the range: enough to see a pattern.' };
       },
       retry() {},
       reveal() {
-        (sc.auto || []).forEach((x) => { if (!lab.data.some((d) => Math.abs(d.x - x) < 1e-9) && rig) lab.data.push(rig.at(x)); });
+        (sc.auto || []).forEach((x) => { const r = rig && rig.at(x); if (r && !lab.data.some((d) => rid(d) === rid(r))) lab.data.push(r); });
         fresh = null; paint();
       },
       lock(on) { locked = on; if (rig && rig.lock) rig.lock(on); paint(); },
@@ -262,7 +269,8 @@
       if (locked || cur >= data.length) return;
       const p = data[cur];
       const gx = clamp(snap(vx, V.x.minor), V.x.min, V.x.max), gy = clamp(snap(vy, V.y.minor / 2), V.y.min, V.y.max);
-      const okx = Math.abs(gx - p.x) <= V.x.minor / 2 + 1e-9, oky = Math.abs(gy - p.y) <= V.y.minor + 1e-9;
+      const tx = V.x.tol != null ? V.x.tol : V.x.minor / 2, ty = V.y.tol != null ? V.y.tol : V.y.minor;
+      const okx = Math.abs(clamp(vx, V.x.min, V.x.max) - p.x) <= tx + 1e-9, oky = Math.abs(clamp(vy, V.y.min, V.y.max) - p.y) <= ty + 1e-9;
       if (okx && oky) {
         cur++; miss = 0; ghost = null;
         note.classList.remove('bad');
@@ -356,7 +364,7 @@
     const strip = (h) => String(h).replace(/<[^>]+>/g, '');
     coach.addEventListener('click', async () => {
       coach.disabled = true; out.innerHTML = '<div class="cb"></div>';
-      const rows = sorted(lab).map((r) => `${fx(r.x, V.x.dp)} ${V.x.unit || ''}: ${r.list ? r.list + ', ' : ''}${fx(r.y, V.y.dp)} ${V.y.unit || ''}`).join('; ');
+      const rows = sorted(lab).map((r) => colsOf(V).map(([k, c]) => `${c.label} ${c.text ? r[k] : fx(r[k], c.dp)}${un(c)}`).join(', ')).join('; ');
       const r = await S.probe(out.querySelector('.cb'), {
         system: S.VOICE + `\n\nThe student has just carried out an investigation and is writing a conclusion in the form Claim, Evidence, Reasoning. Check three things in this order: is the claim a clear relationship between the two variables; does the evidence quote actual readings from the student's own table, with units; does the reasoning explain the result with the science, not just restate it. Name, in one sentence, what the conclusion already does precisely. Then ask one question about the weakest of the three. Do not write the conclusion for the student.`,
         prompt: `Investigation question: ${strip(inv.question)}\nThe student's readings (${V.x.label} against ${V.y.label}): ${rows}\nPoints a strong conclusion makes: ${(sc.points || []).map(strip).join(' | ')}\n\nThe student's conclusion: "${ta.value.trim().slice(0, 1500)}"`,
@@ -410,6 +418,7 @@
     const T = S.TOPICS[tid], t = S.cat.topic(tid);
     const inv = T && (T.investigations || []).find((x) => x.id === iid);
     if (!inv || !t) { location.hash = `#/t/${tid}/simulate`; return null; }
+    ['fitFrom', 'fitTo'].forEach((k) => { if (inv[k] != null && inv.vars[k] == null) inv.vars[k] = inv[k]; });
     const key = `${tid}/${iid}`;
     const draft = S.store.get('inquiry', 'draft:' + key, null);
     const lab = draft && draft.lab ? draft.lab : { data: [] };
@@ -448,7 +457,8 @@
   S.investigations = (body, t, T) => {
     const list = (T && T.investigations) || [];
     if (!list.length) return false;
-    const sec = el('section', 'iq-sec', `<div><h2>Investigate</h2><p class="small" style="margin-top:4px">Real enquiries: you plan a fair test, predict, take the readings, find the pattern and explain it. About ten minutes each.</p></div><div class="iq-cards"></div>`);
+    const mins = list.map((i) => i.mins || 10), lo = Math.min(...mins), hi = Math.max(...mins);
+    const sec = el('section', 'iq-sec', `<div><h2>Investigate</h2><p class="small" style="margin-top:4px">Real enquiries: you plan a fair test, predict, take the readings, find the pattern and explain it. About ${lo === hi ? lo : `${lo} to ${hi}`} minutes each.</p></div><div class="iq-cards"></div>`);
     const cards = sec.querySelector('.iq-cards');
     list.forEach((inv, k) => {
       const key = `${t.id}/${inv.id}`;

@@ -9,6 +9,8 @@
   'use strict';
   const m = (s) => `<span class="m">${s}</span>`;
   const term = (s) => `<span class="term">${s}</span>`;
+  /** A pair from his table that shares a prime, from the middle of the table. */
+  const shared = (lab) => { const d = Studio.inq.sorted(lab).filter((r) => r.hcf > 1); return d[Math.floor((d.length - 1) / 2)] || Studio.inq.mid(lab); };
 
   window.Studio.topic({
     id: 'm-num', subject: 'maths', floor: 1,
@@ -433,6 +435,114 @@
           { type: 'next', title: 'Your next question',
             ask: 'What would you investigate next?',
             ideas: ['Which numbers have exactly two factors?', 'Which number below 100 has the most factors?', 'What do the numbers with exactly four factors have in common?', 'Is there a quick way to count the factors from the prime factorisation?'] },
+        ] },
+      { id: 'hcflcm', title: 'Two numbers, one rule', mins: 12,
+        question: 'How are the HCF and the LCM of two numbers related to the numbers themselves?',
+        finding: 'For every pair of whole numbers, HCF × LCM equals the product of the two numbers. In the prime circles, the product uses the shared primes twice, and so does HCF × LCM.',
+        vars: {
+          x: { label: 'a × b', unit: '', min: 0, max: 600, major: 100, minor: 50, dp: 0, tol: 30 },
+          y: { label: 'HCF × LCM', unit: '', min: 0, max: 600, major: 100, minor: 50, dp: 0, tol: 40 },
+          cols: [{ k: 'list', label: 'the two numbers', text: true }, { k: 'hcf', label: 'HCF', dp: 0 }, { k: 'lcm', label: 'LCM', dp: 0 }],
+        },
+        model: (x) => x,
+        links: [
+          { to: 'lm-prime', text: 'The proof rests on prime factorisation: every whole number is built from primes in exactly one way.' },
+          { to: 'lm-expr', text: 'The proof used letters for products, a = L × M and b = M × R, so one argument covers every pair at once.' },
+          { to: 'lm-linf', text: 'Your crosses lie on y = x, the straight line where the number across equals the number up.' },
+        ],
+        screens: [
+          { type: 'choice', title: 'Wonder',
+            text: ['For 4 and 6, the HCF is 2 and the LCM is 12.', `Multiply them: ${m('2 × 12 = 24')}. And ${m('4 × 6 = 24')} too.`],
+            ask: 'What is worth investigating here?',
+            options: ['Is HCF × LCM always equal to the product of the two numbers?', 'What is 4 × 6?', 'Why is 2 a prime number?', 'Is 24 a square number?'],
+            answer: 0,
+            wrong: { 1: 'That is a sum, not an investigation. What surprising thing happened with the HCF and the LCM?', 2: 'True, but it misses the surprise. What did the HCF and the LCM do?', 3: 'It is not, but that misses the surprise: two different products came out the same. Is that always so?' },
+            why: 'One example is a hint, not a rule. A question that asks "always?" can be tested on many pairs, and a single failure would sink it.' },
+
+          { type: 'predict', title: 'Predict',
+            ask: 'For any two whole numbers, is HCF × LCM equal to the product of the numbers?',
+            options: ['Yes, for every pair', 'Only for some pairs', 'Only when the two numbers share no prime', 'Only when one number is a multiple of the other'] },
+
+          { type: 'choice', title: 'Plan the test',
+            ask: 'Which set of pairs makes the strongest test of a rule that claims to work for every pair?',
+            options: ['Pairs of every kind: some sharing several primes, some sharing none, some where one number is a multiple of the other', 'Ten pairs that share no prime', 'Pairs of even numbers only', 'The same pair, checked ten times'],
+            answer: 0,
+            wrong: { 1: 'If the rule only failed for pairs that share primes, would you ever find out?', 2: 'Odd numbers might behave differently. A rule for every pair must survive every kind of pair.', 3: 'Checking one pair again tells you nothing new about other pairs.' },
+            why: 'A rule claimed for every pair must survive the awkward cases. A good test goes looking for the pair that breaks it.' },
+
+          { type: 'run', title: 'Collect evidence',
+            ask: 'Choose at least six pairs of different kinds. Record each one.',
+            rig: { type: 'vennrig', a: 12, b: 18 }, need: 6, max: 12,
+            start: 'Choose two numbers, then record the pair.', more: 'Choose a different pair and record it.',
+            auto: [[12, 18], [8, 15], [5, 20], [14, 21], [16, 22], [20, 24], [7, 9]],
+            enough: (lab) => {
+              const d = lab.data || [], none = d.filter((r) => r.hcf === 1).length, some = d.filter((r) => r.hcf > 1).length;
+              return none < 1 ? 'Every pair so far shares a prime. A rule for every pair must also survive pairs that share nothing, such as 8 and 15. Try one.'
+                : some < 2 ? 'Most of your pairs share no prime. Add pairs that share one or more, such as 12 and 18.' : '';
+            },
+            why: 'Pairs of different kinds: a fair test of a rule that claims to work for every pair.' },
+
+          { type: 'number', title: 'Check one by hand',
+            fig: { type: 'iqtable' },
+            ask: (lab) => { const r = shared(lab); return `Take the pair ${r.list}. Multiply its HCF by its LCM.`; },
+            answer: (lab) => { const r = shared(lab); return r.hcf * r.lcm; },
+            hint: 'HCF × LCM, using the numbers in that row of your table.',
+            why: (lab) => { const r = shared(lab); return `${r.hcf} × ${r.lcm} = ${r.hcf * r.lcm}. And ${r.a} × ${r.b} = ${r.a * r.b}.`; } },
+
+          { type: 'choice', title: 'Look across the table',
+            fig: { type: 'iqtable', extra: [{ label: 'HCF × LCM', dp: 0, fn: (r) => r.hcf * r.lcm }, { label: 'a × b', dp: 0, fn: (r) => r.a * r.b }] },
+            ask: 'The last two columns are HCF × LCM and the product of the two numbers. What do you notice?',
+            options: ['They are equal in every row', 'HCF × LCM is always the bigger one', 'They are equal only when the HCF is 1', 'There is no pattern'],
+            answer: 0,
+            wrong: { 1: 'Compare the last two numbers in each row. Is one ever bigger?', 2: 'Find a row where the HCF is more than 1. Are the last two columns different there?', 3: 'Compare the last two numbers in each row, one row at a time.' },
+            why: 'Equal in every row, whatever the kind of pair. That is strong evidence, but evidence is not proof: there are infinitely many pairs you have not tried.' },
+
+          { type: 'plot', title: 'Plot it',
+            text: 'Each pair gives two numbers: the product a × b across, and HCF × LCM up.',
+            ask: 'Plot a cross for each pair.' },
+
+          { type: 'trend', title: 'Read the graph',
+            ask: 'What does your graph show?',
+            options: ['The crosses lie on the line y = x, so the two products are equal', 'The crosses lie on a curve', 'The crosses lie on a line sloping down', 'The crosses are scattered, with no pattern'],
+            answer: 0,
+            wrong: { 1: 'Lay a ruler along your crosses. Do they bend away from it?', 2: 'Do bigger products across give smaller ones up?', 3: 'Lay a ruler from the origin through your crosses.' },
+            why: 'On the line y = x, the number across always equals the number up. Every pair you tried lands on it.' },
+
+          { type: 'verdict', ask: 'Does your evidence support your prediction?', truth: [0],
+            no: 'Your evidence overturned your prediction: the rule held for every kind of pair you tried, even the awkward ones.' },
+
+          { type: 'choice', title: 'Prove it',
+            fig: { type: 'pairs', a: 12, b: 18, show: 'both', solved: true, static: true },
+            text: `${m('12 = 2 × 2 × 3')} and ${m('18 = 2 × 3 × 3')}. They share a 2 and a 3.`,
+            ask: 'Why must HCF × LCM equal 12 × 18?',
+            options: ['12 × 18 uses the shared primes twice, once from each number. So does HCF × LCM: the LCM uses every prime once, and the HCF uses the shared primes again', 'Because 6 × 36 happens to equal 216', 'Because the LCM is always the product of the two numbers', 'Because the HCF is always 1'],
+            answer: 0,
+            wrong: { 1: 'True for this pair, but it is not a reason. Why would it work for every pair?', 2: 'The LCM of 12 and 18 is 36, not 216. Look at what each product takes from the circles.', 3: 'The HCF of 12 and 18 is 6. Look at what each product takes from the circles.' },
+            why: 'Call the product of the overlap M, the rest of the first circle L and the rest of the second R. Then a = L × M and b = M × R, so a × b = L × M × M × R. The HCF is M and the LCM is L × M × R, so HCF × LCM = M × L × M × R: the same. Now it is proved for every pair, not just noticed.' },
+
+          { type: 'number', title: 'Use it',
+            text: 'The HCF of two numbers is 6 and their LCM is 72. One of the numbers is 18.',
+            ask: 'What is the other number?',
+            answer: 24,
+            hint: 'HCF × LCM is the product of the two numbers, so 18 × ? = 6 × 72.',
+            why: '6 × 72 = 432, and 432 ÷ 18 = 24. Check: the HCF of 18 and 24 is 6, and their LCM is 72.' },
+
+          { type: 'choice', title: 'Spot the impossible',
+            ask: 'Can two whole numbers have an HCF of 4 and an LCM of 30?',
+            options: ['No: the HCF divides both numbers, so it divides every common multiple, and 4 does not divide 30', 'Yes: 4 × 30 = 120 = 8 × 15, so the numbers are 8 and 15', 'Yes: any HCF can go with any LCM', 'No: 30 is too small to be an LCM'],
+            answer: 0,
+            wrong: { 1: 'Check it: what is the HCF of 8 and 15? The rule must hold for a real pair, but passing it does not make a pair real.', 2: 'Try to find two such numbers. What must the HCF divide?', 3: '30 is the LCM of 6 and 10, so it is not too small. What must the HCF divide?' },
+            why: 'The HCF divides both numbers, and both numbers divide the LCM, so the HCF must divide the LCM. 30 ÷ 4 is not a whole number. HCF × LCM = a × b is a test that every real pair passes; passing it alone does not make a pair real.' },
+
+          { type: 'write', title: 'Write your conclusion',
+            ask: 'State your result, give examples, and explain why it is true.',
+            starters: ['For any two whole numbers, HCF × LCM', 'For example,', 'This is because the shared primes'],
+            points: ['Result: for any two whole numbers, HCF × LCM equals the product of the numbers.', 'Examples: one pair that shares primes and one that shares none, with the numbers worked out.', 'Reason: the product uses the shared primes twice, once from each number; the LCM uses every prime once and the HCF uses the shared primes again, so both products are made of exactly the same primes.'],
+            model: 'For any two whole numbers, HCF × LCM equals the product of the numbers. For example, 12 and 18 have HCF 6 and LCM 36, and 6 × 36 = 216 = 12 × 18; 8 and 15 share no prime, so their HCF is 1 and their LCM is 120 = 8 × 15. This is because the product of the numbers uses the shared primes twice, once from each number. The LCM uses every prime once and the HCF uses the shared primes again, so HCF × LCM is made of exactly the same primes.' },
+
+          { type: 'next', title: 'Your next question',
+            ask: 'What would you investigate next?',
+            ideas: ['Does the rule work for three numbers?', 'When is the LCM exactly equal to the product of the two numbers?', 'How many different pairs have HCF 6 and LCM 72?', 'When is the HCF equal to the smaller number?'] },
         ] },
     ],
 
