@@ -49,7 +49,7 @@
 .cl-hit{fill:transparent;stroke:transparent;cursor:pointer;outline-offset:2px}
 .cl-svg.fixed .cl-hit{display:none}
 .cl-lead{stroke:var(--ink2);stroke-width:1}
-.cl-dot{fill:var(--ink)}
+.cl-dot{fill:var(--ink);stroke:var(--paper);stroke-width:1}
 .cl-lab{font:500 12px var(--text);fill:var(--ink)}
 .cl-mk{cursor:pointer}
 .cl-mk-c{fill:var(--paper);stroke:var(--line2);stroke-width:1.5}
@@ -96,7 +96,7 @@
 .cl-sc-cyto{fill:color-mix(in srgb,var(--subj) 22%,var(--paper));stroke:var(--ink3)}
 .cl-sc-vac{fill:color-mix(in srgb,var(--subj) 5%,var(--paper))}
 .cl-lv{display:grid;width:100%}
-.cl-rung{appearance:none;display:grid;grid-template-columns:76px minmax(0,1fr);align-items:center;gap:10px;min-height:48px;padding:6px 12px;border:1.5px dashed var(--line2);border-radius:8px;background:var(--paper);color:var(--ink);font:500 15px/1.3 var(--text);text-align:left;width:100%}
+.cl-rung{appearance:none;display:grid;grid-template-columns:88px minmax(0,1fr);align-items:center;gap:8px;min-height:48px;padding:6px 12px;border:1.5px dashed var(--line2);border-radius:8px;background:var(--paper);color:var(--ink);font:500 15px/1.3 var(--text);text-align:left;width:100%}
 button.cl-rung{cursor:pointer}
 .cl-rung b{font:600 16.5px var(--display);color:var(--subj)}
 .cl-rung span{color:var(--ink3)}
@@ -157,7 +157,7 @@ button.cl-rung{cursor:pointer}
         + part('nucleus', `<circle class="cl-nuc" cx="150" cy="105" r="17"/>${dna(150, 104)}`),
       hits: (a) => `<rect class="cl-hit" ${a('wall')} x="-2" y="-2" width="194" height="214" rx="20" fill="none" stroke-width="24" pointer-events="stroke"/>`
         + `<rect class="cl-hit" ${a('cytoplasm')} x="11" y="11" width="168" height="188" rx="10" pointer-events="fill"/>`
-        + `<rect class="cl-hit" ${a('membrane')} x="15.5" y="15.5" width="159" height="179" rx="8" fill="none" stroke-width="12" pointer-events="stroke"/>`
+        + `<rect class="cl-hit" ${a('membrane')} x="18" y="18" width="154" height="174" rx="8" fill="none" stroke-width="17" pointer-events="stroke"/>`
         + `<path class="cl-hit" ${a('vacuole')} d="${VAC}" pointer-events="fill"/>`
         + `<circle class="cl-hit" ${a('nucleus')} cx="150" cy="105" r="20" pointer-events="fill"/>`
         + CHL.map(([x, y, v], k) => `<ellipse class="cl-hit" ${k ? 'data-p="chloroplast"' : a('chloroplast')} cx="${x}" cy="${y}" rx="${v ? 9 : 13}" ry="${v ? 13 : 9}" pointer-events="fill"/>`).join(''),
@@ -392,18 +392,20 @@ button.cl-rung{cursor:pointer}
   }
   let scopeN = 0;
   S.widget('scope', (host, cfg, ctx) => {
-    const id = SPEC[cfg.specimen] ? cfg.specimen : 'onion', sp = SPEC[id];
+    let id = SPEC[cfg.specimen] ? cfg.specimen : 'onion', sp = SPEC[id];
     const fixed = !!cfg.static, task = !ctx.figure && !ctx.free && !fixed ? cfg.task || null : null;
     const mags = cfg.mags || MAGS;
     let k = Math.max(0, mags.indexOf(cfg.mag || mags[0])), last = k;
     const cid = 'clsc' + (++scopeN);
     const w = el('div', 'cl');
-    w.innerHTML = `<div class="cl-sc-name">${cfg.title || sp.name}</div><svg class="cl-scope" viewBox="0 0 220 220" role="img"><defs><clipPath id="${cid}"><circle cx="110" cy="110" r="100"/></clipPath></defs><g class="cl-sc-in"></g></svg>${fixed ? '' : '<div class="nw-ctl"><button class="nw-step" type="button" data-d="-1" aria-label="Lower magnification">−</button><span class="nw-line cl-mag"></span><button class="nw-step" type="button" data-d="1" aria-label="Higher magnification">+</button></div>'}<div class="cl-read" aria-live="polite"></div>`;
+    w.innerHTML = `${ctx.free ? '<div class="seg" role="group" aria-label="Which specimen"><button type="button" data-spec="onion">Onion</button><button type="button" data-spec="leaf">Leaf</button><button type="button" data-spec="cheek">Cheek</button></div>' : ''}<div class="cl-sc-name"></div><svg class="cl-scope" viewBox="0 0 220 220" role="img"><defs><clipPath id="${cid}"><circle cx="110" cy="110" r="100"/></clipPath></defs><g class="cl-sc-in"></g></svg>${fixed ? '' : '<div class="nw-ctl"><button class="nw-step" type="button" data-d="-1" aria-label="Lower magnification">−</button><span class="nw-line cl-mag"></span><button class="nw-step" type="button" data-d="1" aria-label="Higher magnification">+</button></div>'}<div class="cl-read" aria-live="polite"></div>`;
     host.appendChild(w);
     const svg = w.querySelector('svg'), inner = w.querySelector('.cl-sc-in'), read = w.querySelector('.cl-read'), magEl = w.querySelector('.cl-mag');
     const label = (m) => (m === 1 ? 'Eye only' : `×${m}`);
     function paint() {
       const m = mags[k];
+      w.querySelector('.cl-sc-name').textContent = cfg.title || sp.name;
+      w.querySelectorAll('[data-spec]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.spec === id)));
       const from = last === k || mags[last] === 1 || m === 1 ? 1 : mags[last] / m;
       inner.innerHTML = m === 1 ? scopeView(id, 1) : `<circle class="cl-field" cx="110" cy="110" r="100"/><g clip-path="url(#${cid})"><g class="cl-zoom${from !== 1 && !S.reducedMotion() ? ' go' : ''}" style="--from:${from}">${scopeView(id, m)}</g></g><circle class="cl-rim" cx="110" cy="110" r="101.5"/>`;
       svg.setAttribute('aria-label', `${cfg.title || sp.name}, ${m === 1 ? 'seen with the eye alone' : 'magnified ' + m + ' times'}`);
@@ -412,7 +414,11 @@ button.cl-rung{cursor:pointer}
       read.innerHTML = `${cfg.quiet ? '' : `<span>${sp.says[m]}</span>`}<i>${m === 1 ? 'A glass slide, about as long as a finger.' : `${fixed ? label(m) + '. ' : ''}The whole view is ${FOV[m]} across.`}</i>`;
       last = k;
     }
-    w.addEventListener('click', (ev) => { const b = ev.target.closest('[data-d]'); if (!b) return; k = S.clamp(k + (+b.dataset.d), 0, mags.length - 1); paint(); ctx.changed(); });
+    w.addEventListener('click', (ev) => {
+      const sb = ev.target.closest('[data-spec]');
+      if (sb) { if (sb.dataset.spec !== id) { id = sb.dataset.spec; sp = SPEC[id]; last = k; paint(); } return; }
+      const b = ev.target.closest('[data-d]'); if (!b) return; k = S.clamp(k + (+b.dataset.d), 0, mags.length - 1); paint(); ctx.changed();
+    });
     paint();
     return {
       ready: () => true,

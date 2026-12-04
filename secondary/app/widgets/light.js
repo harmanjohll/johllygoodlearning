@@ -63,6 +63,7 @@
 .lt-svg .scr{stroke:var(--ink3);stroke-width:3;stroke-linecap:round}
 .lt-svg .shd{stroke:var(--ink);stroke-width:5}
 .lt-svg .card{stroke:var(--ink);stroke-width:6;stroke-linecap:round}
+.lt-svg .stem{stroke:var(--subj);stroke-width:1.6}
 .lt-svg .path0{stroke:var(--line2);stroke-width:1.6;stroke-dasharray:3 5;stroke-linecap:round}
 .lt-svg .ball{fill:var(--bg2);stroke:var(--ink);stroke-width:1.8}
 .lt-svg .crater{fill:none;stroke:var(--ink3);stroke-width:1.2}
@@ -110,6 +111,7 @@
 .lt-read i.ki{background:var(--subj)}.lt-read i.kr{background:var(--shu)}
 .lt-lab{font-size:15px;color:var(--ink2);min-width:96px;text-align:center}
 .lt .seg button{min-height:44px;padding:0 15px}
+.lt .btn.small{min-height:44px}
 .lt .seg button[aria-pressed=true]{background:var(--subj);color:var(--on)}
 .lt-chips{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;align-items:center}
 .lt-chip{appearance:none;min-width:44px;min-height:44px;padding:0 10px;border-radius:8px;border:1.5px solid var(--line2);background:var(--paper);font:500 16px var(--mono);color:var(--ink);cursor:pointer}
@@ -172,7 +174,7 @@
 
   /* ---------- shadow: straight lines from a lamp past a card ---------- */
   S.widget('shadow', (host, cfg, ctx) => {
-    const W = 340, H = 200, lx = 26, ly = 100, sx = 306, hh = 20; // 10 units to 1 cm; the card is 4 cm tall
+    const W = 340, H = 200, lx = 26, ly = 100, sx = 306, hh = 20, GY = 158; // 10 units to 1 cm; the card is 4 cm tall
     const fixed = !!cfg.static, goal = !ctx.figure && cfg.goal ? cfg.goal : 0;
     let d = clamp(cfg.d || 20, 7, 26), frozen = fixed, last = 0;
     const tall = () => 112 / d;
@@ -198,11 +200,11 @@
       }
       h += `<path class="shade" d="M${pt(cx, ly - hh)}L${pt(sx, ly - sh)}L${pt(sx, ly + sh)}L${pt(cx, ly + hh)}Z"/>`;
       h += ray(lx, ly, sx, ly - sh, 'ray', 0.32) + ray(lx, ly, sx, ly + sh, 'ray', 0.32);
-      h += seg(sx, 6, sx, H - 6, 'scr') + seg(sx, ly - sh, sx, ly + sh, 'shd') + seg(cx, ly - hh, cx, ly + hh, 'card') + lamp(lx, ly, 7);
+      h += seg(sx, 6, sx, H - 6, 'scr') + seg(sx, ly - sh, sx, ly + sh, 'shd') + (fixed ? '' : seg(cx, ly + hh, cx, GY - 20, 'stem')) + seg(cx, ly - hh, cx, ly + hh, 'card') + lamp(lx, ly, 7);
       if (goal) h += `<path class="tgt" d="M${sx + 7} ${ly - goal * 5}h9v${goal * 10}h-9"/>`;
       h += label(8, ly + 34, 'lamp', 'halo', 'start') + label(sx - 8, 16, 'screen', 'halo', 'end') + label(cx, ly - hh - 9, 'card', 'halo');
       stage.svg.innerHTML = h;
-      if (grip) stage.place(grip, cx, ly);
+      if (grip) stage.place(grip, cx, GY);
       if (ctl) { ctl.querySelector('[data-d="-1"]').disabled = d <= 7; ctl.querySelector('[data-d="1"]').disabled = d >= 26; }
       read.innerHTML = rows([['Lamp to card', d + ' cm'], ['Lamp to screen', '28 cm'], ['Height of card', '4 cm'], ['Height of shadow', cm(tall()) + ' cm']]);
       note.textContent = last < 0 ? 'Nearer the lamp, the card stops a wider spread of rays. The shadow grows.'
@@ -321,11 +323,11 @@
       for (let x = 34; x <= 316; x += 12) h += seg(x, py, x - 7, py + 9, 'hat');
       h += seg(22, py, 318, py, 'mir');
       if (cfg.scale === 'mirror') { // a protractor laid on the mirror: it reads the angle from the mirror surface
-        h += `<path class="pro" d="M${px - 116} ${py}A116 116 0 0 1 ${px + 116} ${py}"/>`;
+        h += `<path class="pro" d="M${px - 100} ${py}A100 100 0 0 1 ${px + 100} ${py}"/>`;
         for (let t = 0; t <= 180; t += 10) {
           const q = -Math.PI + rad(t), c = Math.cos(q), s = Math.sin(q);
-          h += seg(px + 109 * c, py + 109 * s, px + 116 * c, py + 116 * s, 'pro');
-          if (t > 0 && t < 180) h += label(px + 127 * c, py + 127 * s + 4, t <= 90 ? t : 180 - t, 'num');
+          h += seg(px + 93 * c, py + 93 * s, px + 100 * c, py + 100 * s, 'pro');
+          if (t > 0 && t < 180) h += label(px + 111 * c, py + 111 * s + 4, t <= 90 ? t : 180 - t, 'num');
         }
       }
       h += seg(px, py, px, 16, 'norm') + `<path class="sq" d="M${px} ${py - 9}h9v9"/>`;

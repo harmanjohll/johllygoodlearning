@@ -176,9 +176,9 @@
     const box = { x0: o.x0, x1: o.x1, top: o.top, bot: o.bot }, aim = { x0: o.x0, x1: o.x1, top: o.top };
     const area = N * Math.PI * r * r;
     const M = { N, r, x, y, vx, vy, hx, hy, ph, box, aim, level: 0, phase: 0, t: 0 };
-    const lat = (L) => r * (2.28 + 0.035 * swell * clamp(L, 0, 3));     // spacing of the lattice
-    const amp = (L) => r * (0.1 + 0.035 * clamp(L, 0, 3));              // size of the vibration
-    const phi = (L) => 0.64 - 0.016 * swell * clamp(L - 4, 0, 3);       // how closely the liquid packs
+    const lat = (L) => r * (2.2 + 0.04 * swell * clamp(L, 0, 3));       // spacing of the lattice
+    const amp = (L) => r * (0.06 + 0.024 * clamp(L, 0, 3));             // size of the vibration
+    const phi = (L) => 0.67 - 0.012 * swell * clamp(L - 4, 0, 3);       // how closely the liquid packs
     const vl = (L) => 30 + 7 * clamp(L - 4, 0, 3);
     const vg = (L) => 92 + 20 * clamp(L - 8, 0, 3);
     M.amp = () => amp(M.level);
@@ -344,7 +344,7 @@
           words   false hides the line of words
           goal    { state: 'liquid' } or { volume: 0.5 } */
   S.widget('particles', (host, cfg, ctx) => {
-    const W = 320, H = 180, N = cfg.n || 48, r = cfg.r || 7;
+    const W = 320, H = 180, N = cfg.n || 64, r = cfg.r || 6;
     const free = !!(ctx.figure || ctx.free), fixed = !!cfg.static, still = fixed || S.reducedMotion();
     const goal = free || fixed ? null : cfg.goal || null;
     const FIRST = { solid: 2, liquid: 5, gas: 9 };
