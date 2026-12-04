@@ -1,6 +1,6 @@
 #!/bin/bash
 cd "$(dirname "$0")"
-for t in "p-light shadow" "c-part warmdye" "b-cell agar" "m-num oddfactors" "p-light turn" "c-part thermo" "m-num hcflcm" "b-cell cellsize" "c-part cool" "m-num fold" "p-light ghost" "b-cell vary"; do
+for t in "p-light shadow" "c-part warmdye" "b-cell agar" "m-num oddfactors" "p-light turn" "c-part thermo" "m-num hcflcm" "b-cell cellsize" "c-part cool" "m-num fold" "p-light ghost" "b-cell vary" "c-part coolwater"; do
   set -- $t
   node walkinv.cjs $1 $2 390 0 3 > reg-$2.json 2>&1
   node -e "const r=JSON.parse(require('fs').readFileSync('reg-$2.json','utf8'));console.log('$1/$2', r.issues.length||r.errs.length ? 'ISSUES '+JSON.stringify(r.issues)+JSON.stringify(r.errs) : 'OK')" 2>/dev/null || echo "$1/$2 WALK FAILED"
@@ -10,5 +10,6 @@ node rigtap.cjs | grep FAIL
 for v in list steps kinds; do node planwalk.cjs $v 390 | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>{const r=JSON.parse(s);console.log('plan/'+r.variant, r.issues.length||r.errs.length ? 'ISSUES '+JSON.stringify(r.issues)+JSON.stringify(r.errs) : 'OK')})"; done
 node finishdraft.cjs
 node fitkeys.cjs
+node followtest.cjs | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>{const r=JSON.parse(s);console.log('follow', r.issues.length||r.errs.length ? 'ISSUES '+JSON.stringify(r.issues)+JSON.stringify(r.errs) : 'OK')})"
 node booktest.cjs | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>{const r=JSON.parse(s);console.log('book', r.issues.length||r.errs.length ? 'ISSUES '+JSON.stringify(r.issues)+JSON.stringify(r.errs) : 'OK')})"
 echo done

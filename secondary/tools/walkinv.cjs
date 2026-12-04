@@ -16,9 +16,13 @@ fs.mkdirSync(out, { recursive: true });
   const errs = [];
   p.on('console', (m) => { if (m.type() === 'error' && !/404|Failed to load resource/.test(m.text())) errs.push(m.text()); });
   p.on('pageerror', (e) => errs.push('PAGEERROR ' + e.message));
+  // a follow up compares with the readings of the investigation it follows: take those first, on that investigation's own rig
+  await p.goto('http://localhost:8780/secondary/index.html#/'); await p.waitForSelector('#view');
+  await p.evaluate(([t, i]) => { const f = Studio.inq.findInv(t, i); if (!f.base) return; const run = f.base.screens.find((s) => s.type === 'run'); const box = document.createElement('div'); const rig = Studio.rigs[run.rig.type](box, run.rig, { lab: {}, changed() {}, free: false }); const data = (run.auto || []).map((x) => rig.at(x)); if (rig.destroy) rig.destroy(); localStorage.setItem('jgl.sec', JSON.stringify({ inquiry: { [`${t}/${f.base.id}`]: { done: new Date().toISOString(), data } } })); }, [topic, inv]);
+  await p.goto('about:blank');
   await p.goto(`http://localhost:8780/secondary/index.html#/i/${topic}/${inv}`);
   await p.waitForSelector('.ls-screen', { timeout: 8000 });
-  const n = await p.evaluate(([t, i]) => Studio.TOPICS[t].investigations.find((x) => x.id === i).screens.length, [topic, inv]);
+  const n = await p.evaluate(([t, i]) => Studio.inq.findInv(t, i).inv.screens.length, [topic, inv]);
   const issues = [], log = [];
   const tag = DARK ? '-dark' : '';
   const scan = async (label) => {
@@ -32,7 +36,7 @@ fs.mkdirSync(out, { recursive: true });
     if (r.dash.length) issues.push(`${label}: dash in text: ${JSON.stringify(r.dash)}`);
     if (r.over) issues.push(`${label}: horizontal overflow: ${r.wide.join(' | ')}`);
   };
-  const cur = () => p.evaluate(([t, i]) => { const k = +document.querySelector('.ls-count').textContent.split('/')[0] - 1; const sc = Studio.TOPICS[t].investigations.find((x) => x.id === i).screens[k]; return { k, type: sc.type || 'say', answer: typeof sc.answer === 'function' ? sc.answer(Studio._now.lab) : sc.answer, answers: sc.answers, options: sc.options && sc.options.length, rig: sc.rig && sc.rig.type, auto: sc.auto, need: sc.need }; }, [topic, inv]);
+  const cur = () => p.evaluate(([t, i]) => { const k = +document.querySelector('.ls-count').textContent.split('/')[0] - 1; const sc = Studio.inq.findInv(t, i).inv.screens[k]; return { k, type: sc.type || 'say', answer: typeof sc.answer === 'function' ? sc.answer(Studio._now.lab) : sc.answer, answers: sc.answers, options: sc.options && sc.options.length, rig: sc.rig && sc.rig.type, auto: sc.auto, need: sc.need }; }, [topic, inv]);
   const click = (sel) => p.click(sel);
   const main = () => p.$('.ls-acts .btn.main');
 
@@ -117,7 +121,7 @@ fs.mkdirSync(out, { recursive: true });
   }
   async function doPlot(wrong) {
     // tap the graph paper at each point's position; first try a deliberately wrong place if asked
-    const pts = await p.evaluate(([t, i]) => { const inv = Studio.TOPICS[t].investigations.find((x) => x.id === i); return { V: inv.vars, d: Studio.inq.sorted(Studio._now.lab) }; }, [topic, inv]);
+    const pts = await p.evaluate(([t, i]) => { const inv = Studio.inq.findInv(t, i).inv; return { V: inv.vars, d: Studio.inq.sorted(Studio._now.lab, Studio._now.sc.set) }; }, [topic, inv]);
     const { V, d } = pts;
     const GW = 340, GH = 262, GL = 48, GR = 16, GT = 30, GB = 42;
     const X = (v) => GL + (v - V.x.min) / (V.x.max - V.x.min) * (GW - GL - GR);
@@ -128,7 +132,7 @@ fs.mkdirSync(out, { recursive: true });
   }
   async function doFit() {
     // drag each end of the ruler, with the mouse, to the least squares line
-    const d = await p.evaluate(([t, i]) => { const inv = Studio.TOPICS[t].investigations.find((x) => x.id === i); const pts = Studio.inq.sorted(Studio._now.lab); const xs = pts.map((q) => q.x); return { V: inv.vars, b: Studio.inq.lsq(pts), xa: Math.min(...xs), xb: Math.max(...xs) }; }, [topic, inv]);
+    const d = await p.evaluate(([t, i]) => { const inv = Studio.inq.findInv(t, i).inv; const pts = Studio.inq.sorted(Studio._now.lab, Studio._now.sc.set); const xs = pts.map((q) => q.x); return { V: inv.vars, b: Studio.inq.lsq(pts), xa: Math.min(...xs), xb: Math.max(...xs) }; }, [topic, inv]);
     const GH = 262, GT = 30, GB = 42;
     const Y = (v) => GH - GB - (v - d.V.y.min) / (d.V.y.max - d.V.y.min) * (GH - GT - GB);
     for (const [k, x] of [['a', d.xa], ['b', d.xb]]) {

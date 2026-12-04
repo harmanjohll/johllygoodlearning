@@ -31,6 +31,106 @@
     return `<svg viewBox="0 0 340 212" role="img" aria-label="Two cooling curves. A falls, stays level at 69 °C from 2 to 7 minutes, then falls again. B falls to 66 °C, then keeps falling slowly to 61 °C, then falls faster.">${g}</svg>`;
   };
 
+  // The same tube cooled in cold water at 20 °C (coolrig, bath: 'water'): it freezes at 69 °C from 1 to 3 minutes.
+  const K1W = Math.log(65 / 49);
+  const coolW = (t) => (t <= 1 ? 20 + 65 * Math.exp(-K1W * t) : t <= 3 ? 69 : 20 + 49 * Math.exp(-0.45 * (t - 3)));
+  const level = (d) => { const f = (d || []).filter((r) => Math.abs(r.y - 69) <= 0.6).map((r) => r.x); return f.length ? [Math.min(...f), Math.max(...f)] : null; };
+  const mins = (n) => `${n} minute${n === 1 ? '' : 's'}`;
+  const coolEnough = (lab, set) => { const xs = (lab[set || 'data'] || []).map((r) => r.x); return Math.min(...xs) > 1 ? 'Your readings miss the start. Press Start again, and record the first reading at 0 minutes.' : Math.max(...xs) < 9 ? `Your readings stop at ${Math.max(...xs)} minutes. Keep going to 10 minutes: whatever happens in the middle has to end before you can see its shape.` : ''; };
+  const coolWater = {
+    id: 'coolwater', title: 'Cool it in cold water', mins: 9,
+    question: 'Would the level part be shorter if the tube cooled in cold water instead of air?',
+    finding: 'In cold water the stearic acid cooled faster, and the level part lasted about two minutes instead of about five. But it was at 69 °C both times. The freezing point belongs to the substance: how fast it cools changes how long the freezing takes, not the temperature at which it happens.',
+    sets: { data: 'in air', data2: 'in cold water' },
+    vars: {
+      x: { label: 'time', unit: 'min', min: 0, max: 10, major: 2, minor: 1, dp: 0 },
+      y: { label: 'temperature', unit: '°C', min: 20, max: 90, major: 10, minor: 2, dp: 1 },
+      key: 'tr',
+    },
+    model: (t) => coolT(t), model2: (t) => coolW(t),
+    hi: (r) => r.x >= 2 && r.x <= 7, hi2: (r) => r.x >= 1 && r.x <= 3,
+    links: [
+      { to: 'lc-props', text: 'A melting point is a physical property: it can be measured, and it does not depend on how fast you get there.' },
+      { to: 'c-pur', text: 'Because the freezing point is fixed, chemists use melting points to identify substances and to test their purity.' },
+      { to: 'p-lat', text: 'In Sec 3 Physics: freezing gives out a fixed amount of energy, the latent heat. Carry it away faster and the freezing is over sooner.' },
+    ],
+    screens: [
+      { type: 'sort', title: 'Plan a fair comparison',
+        text: 'Your stearic acid stayed at 69 °C for about five minutes while it cooled in air at 30 °C. Now the same tube cools in a beaker of cold water, at 20 °C, and you compare the two runs.',
+        ask: 'Sort each variable.',
+        bins: ['I change it', 'I measure it', 'I keep it the same'],
+        items: [['What the tube cools in: air or cold water', 0], ['Temperature of the stearic acid, every minute', 1], ['Amount of stearic acid in the tube', 2], ['Temperature it starts from, 85 °C', 2], ['The thermometer and the stopwatch', 2]],
+        hint: 'Only one thing may differ between the two runs. Which is it?',
+        why: 'Only what the tube cools in changes. Then any difference between your two graphs is caused by that, and by nothing else.' },
+
+      { type: 'predict', title: 'Predict',
+        ask: 'In cold water, the level part of the graph will be:',
+        options: ['Shorter, but still at 69 °C', 'Shorter, and at a lower temperature', 'The same length, at 69 °C', 'Gone: in cold water there is no level part'] },
+
+      { type: 'run', set: 'data2', title: 'Take the readings',
+        ask: 'Record the temperature at 0 minutes, then every minute for ten minutes, as before. Watch the stearic acid as well as the thermometer.',
+        rig: { type: 'coolrig', bath: 'water' }, need: 8, max: 11,
+        start: 'Record the first reading now, at 0 minutes. Then wait one minute.', more: 'Wait one minute, then record the next reading.',
+        auto: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10], enough: coolEnough,
+        why: 'A reading every minute, from the start until well after it turned solid, as in your first run. The two runs can now be compared minute by minute.' },
+
+      { type: 'plot', set: 'data2', title: 'Plot them on the same graph',
+        ask: 'Your readings in air are already there, as crosses. Plot each new reading as a ring.',
+        after: 'Two sets of readings on one graph, each with its own marker and a key. Now they can be compared minute by minute.' },
+
+      { type: 'multi', title: 'Compare the two runs',
+        fig: { type: 'iqgraph', fit: true },
+        ask: 'Which of these are true? Choose every one that is.',
+        options: ['The level part is at the same temperature in both runs', 'The level part is shorter in cold water', 'Before and after the level part, the stearic acid cools faster in cold water', 'In cold water the level part is at a lower temperature', 'In cold water there is no level part'],
+        answers: [0, 1, 2],
+        hint: 'Find the level part of the crosses and of the rings. Compare how high each one is, then how long.',
+        why: 'Both level parts sit at 69 °C. In cold water it lasts about two minutes instead of about five, and the curve falls more steeply before and after it.' },
+
+      { type: 'verdict', ask: 'Do your readings support your prediction?', truth: [0],
+        no: 'Your readings overturned your prediction. Many people expect cold water to lower the temperature at which it freezes. It changes how long the freezing takes, not where it happens.' },
+
+      { type: 'number', title: 'Read the graph',
+        fig: { type: 'iqgraph', fit: true },
+        ask: 'At what temperature was the level part in cold water?',
+        answer: 69, tol: 1, unit: '°C',
+        hint: 'Find the rings that lie in a level row, then read across to the temperature scale.',
+        why: 'At 69 °C, the same as in air. Only its length changed.' },
+
+      { type: 'choice', title: 'Explain it',
+        text: 'To turn completely solid, the stearic acid has to give out a fixed amount of energy, whatever it cools in.',
+        ask: 'Why was the level part shorter in cold water?',
+        options: ['The cold water carried that energy away faster, so the freezing was over sooner', 'Cold water lowers the freezing point, so it froze sooner', 'Less of the stearic acid froze in cold water', 'Cold water makes the particles stop moving'],
+        answer: 0,
+        wrong: { 1: 'Look again at the level part of your rings. Is it any lower?', 2: 'You saw the tube turn solid all the way through both times. What changed was how quickly.', 3: 'The particles in a solid still vibrate. Think about how fast energy left the tube.' },
+        why: 'Cold water carries energy away from the tube much faster than air does. The fixed amount of energy given out as the stearic acid freezes is carried off sooner, so the freezing is over sooner. This goes a step beyond Lower Secondary: in Sec 3 that energy is called latent heat.' },
+
+      { type: 'choice', title: 'Why the same temperature?',
+        ask: 'Why was the level part at 69 °C both times?',
+        options: ['69 °C is the freezing point of stearic acid: a property of the substance, not of how fast it cools', 'Because both runs started at 85 °C', 'Because the air and the water were both cooler than 69 °C', 'It was a coincidence'],
+        answer: 0,
+        wrong: { 1: 'The start was the same, but the curves fell at very different rates. Something else fixed the level.', 2: 'They were cooler by different amounts, 39 °C and 49 °C, yet the level was the same. What belongs to the stearic acid itself?', 3: 'A coincidence would not repeat. Cool it in iced water and you would find 69 °C again.' },
+        why: 'The freezing point belongs to the substance. Cool pure stearic acid slowly or quickly: it freezes at 69 °C. That is why a melting point can help to identify a substance.' },
+
+      { type: 'choice', title: 'Use it',
+        text: 'A student finds a jar of white wax with no label. To save time, the student cools a melted sample in cold water. The cooling curve has a short level part at 69 °C. A friend says the result cannot be trusted, because the sample was cooled too fast.',
+        ask: 'Who is right?',
+        options: ['The student: cooling faster shortens the level part but does not move it, so the wax could well be stearic acid', 'The friend: cooling fast lowers the level part, so the wax must really freeze above 69 °C', 'The friend: a short level part means the wax is not pure', 'Neither: a cooling curve cannot help to identify a substance'],
+        answer: 0,
+        wrong: { 1: 'Did the level part move when you cooled your tube in cold water?', 2: 'Your pure stearic acid gave a short level part in cold water. Is a short level part a sign of something mixed in, or of fast cooling?', 3: 'The level part sits at the freezing point, and the freezing point belongs to the substance.' },
+        why: 'How fast it cools changes the length of the level part, not its temperature. A level part at 69 °C points to stearic acid. To be surer, the student could compare the result with a sample known to be stearic acid.' },
+
+      { type: 'write', title: 'Write your conclusion',
+        ask: 'Compare the two runs: what changed, what stayed the same, and why.',
+        starters: ['In cold water, the level part', 'In air it lasted', 'Both times the temperature stayed at', 'This is because'],
+        points: ['Claim: in cold water the level part was shorter, but at the same temperature, 69 °C.', 'Evidence: how long the level part lasted in each run, from your two tables, with units.', 'Reason: freezing gives out a fixed amount of energy; cold water carries it away faster, so the freezing is over sooner.', 'The freezing point belongs to the substance, so it did not move.'],
+        model: (lab) => { const a = level(lab.data), b = level(lab.data2); return `In cold water the level part was shorter${b ? `: from ${b[0]} to ${b[1]} minutes, about ${mins(b[1] - b[0])}` : ''}${a ? `, against about ${mins(a[1] - a[0])} in air, from ${a[0]} to ${a[1]} minutes` : ''}. Both times the temperature stayed at about 69 °C, and the stearic acid cooled faster in cold water before and after the level part. This is because freezing gives out a fixed amount of energy. Cold water carries energy away from the tube faster than air, so that energy is carried off sooner and the freezing is over sooner. The freezing point belongs to the substance, so it did not move: stearic acid freezes at 69 °C however fast it cools.`; } },
+
+      { type: 'next', title: 'Your next question',
+        ask: 'What would you investigate next?',
+        ideas: ['Would twice as much stearic acid stay at 69 °C for twice as long?', 'Would the level part be shorter still in iced water?', 'Does water stay at 0 °C while it freezes, as stearic acid stays at 69 °C?', 'What happens to the level part if something is mixed into the stearic acid?'] },
+    ],
+  };
+
   /* ---------- drawn figures: what is seen, as opposed to the model ---------- */
   const LBL = 'style="font:500 13px var(--text);fill:var(--ink2)" text-anchor="middle"';
 
@@ -722,6 +822,7 @@
         },
         model: (t) => coolT(t),
         hi: (r) => r.x >= 2 && r.x <= 7,
+        follow: [coolWater],
         links: [
           { to: 'lp-melt', text: 'Melting is freezing run backwards, at the same temperature: stearic acid melts at 69 °C too.' },
           { to: 'c-pur', text: 'A pure substance freezes and melts at one fixed temperature. Something mixed in lowers it and spreads it over a range.' },

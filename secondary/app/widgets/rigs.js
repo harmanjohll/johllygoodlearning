@@ -545,17 +545,29 @@
   const clModel = (t) => (t <= CL_A ? 30 + 55 * Math.exp(-CL_K1 * t) : t <= CL_B ? CL_FP : 30 + 39 * Math.exp(-0.2 * (t - CL_B)));
   const CL_N = [0, 0.2, -0.2, 0.1, -0.1, 0.2, 0, -0.2, 0.3, -0.2, 0.1]; // read by eye to the nearest 0.1 °C
   const clRead = (t) => f1(clModel(t) + (CL_N[t] || 0));
+  // In a beaker of cold water at 20 °C the tube loses energy about three times as fast: the solid that forms at the wall
+  // insulates the liquid inside, so not ten times. It reaches 69 °C within the first minute, freezes from 1 to 3 minutes,
+  // then cools quickly towards 20 °C. The freezing point does not move.
+  const CW_K1 = Math.log(65 / 49), CW_A = 1, CW_B = 3;
+  const cwModel = (t) => (t <= CW_A ? 20 + 65 * Math.exp(-CW_K1 * t) : t <= CW_B ? CL_FP : 20 + 49 * Math.exp(-0.45 * (t - CW_B)));
+  const CW_N = [0, -0.2, 0.1, -0.1, 0.2, -0.2, 0.1, 0.2, -0.1, 0.1, -0.2];
+  const cwRead = (t) => f1(cwModel(t) + (CW_N[t] || 0));
+  const COOL = {
+    air: { model: clModel, read: clRead, A: CL_A, B: CL_B, aria: 'cooling in a beaker of air', small: 'The tube was heated in a water bath to 85 °C, then lifted out to cool in the air of the room, at 30 °C.' },
+    water: { model: cwModel, read: cwRead, A: CW_A, B: CW_B, aria: 'cooling in a beaker of cold water', small: 'The tube was heated in a water bath to 85 °C, then put straight into a beaker of cold water, at 20 °C. Everything else is as before: the same tube, the same amount of stearic acid, the same thermometer.' },
+  };
   S.rig('coolrig', (host, cfg, api) => {
     const W = 340, H = 262, still = S.reducedMotion();
+    const P = COOL[cfg.bath] || COOL.air, wet = cfg.bath === 'water';
     let t = 0, shown = 0, moving = false, raf = 0, t0 = 0, off = false;
     const w = el('div', 'rg'); host.appendChild(w);
-    w.innerHTML = `<div class="rg-stage"><svg class="rg-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="A boiling tube of stearic acid with a thermometer in it, cooling in a beaker of air, beside a stopwatch"></svg></div>`;
+    w.innerHTML = `<div class="rg-stage"><svg class="rg-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="A boiling tube of stearic acid with a thermometer in it, ${P.aria}, beside a stopwatch"></svg></div>`;
     const svg = w.querySelector('svg');
     const note = el('div', 'rg-note'); w.appendChild(note);
     const read = el('div', 'rg-read'); w.appendChild(read);
     const row = el('div', 'rg-ctl', '<button class="btn" type="button" data-go>Wait one minute</button><button class="btn quiet small" type="button" data-again>Start again</button>'); w.appendChild(row);
     const go = row.querySelector('[data-go]'), again = row.querySelector('[data-again]');
-    w.appendChild(el('div', 'rg-small', 'The tube was heated in a water bath to 85 °C, then lifted out to cool in the air of the room, at 30 °C. The thermometer is read by eye to the nearest 0.1 °C, so like real readings these wobble by a few tenths of a degree.'));
+    w.appendChild(el('div', 'rg-small', `${P.small} The thermometer is read by eye to the nearest 0.1 °C, so like real readings these wobble by a few tenths of a degree.`));
     go.addEventListener('click', () => {
       if (off || moving || t >= CL_END) return;
       t += 1;
@@ -570,10 +582,11 @@
       if (p < 1) raf = requestAnimationFrame(frame); else { shown = t; moving = false; draw(); api.changed(); }
     }
     function draw() {
-      const T = moving ? clModel(shown) : clRead(t);
-      const f = clamp((shown - CL_A) / (CL_B - CL_A), 0, 1); // fraction that is solid
+      const T = moving ? P.model(shown) : P.read(t);
+      const f = clamp((shown - P.A) / (P.B - P.A), 0, 1); // fraction that is solid
       const tx = 96, tw = 34, top = 34, wt = 118, bot = 232, cx = tx + tw / 2;
-      let g = '<path class="glass" d="M52 108H60V236Q60 246 70 246H156Q166 246 166 236V108H174"/>';
+      let g = wet ? '<path class="water" d="M60 140H166V236Q166 246 156 246H70Q60 246 60 236Z"/>' : '';
+      g += '<path class="glass" d="M52 108H60V236Q60 246 70 246H156Q166 246 166 236V108H174"/>';
       g += `<path class="tube" d="M${tx} ${top}V${bot - tw / 2}A${tw / 2} ${tw / 2} 0 0 0 ${tx + tw} ${bot - tw / 2}V${top}"/>`;
       // the stearic acid: liquid, then solid growing in from the wall, then solid throughout
       const inner = `M${tx + 2} ${wt}V${bot - tw / 2}A${tw / 2 - 2} ${tw / 2 - 2} 0 0 0 ${tx + tw - 2} ${bot - tw / 2}V${wt}Z`;
@@ -599,22 +612,22 @@
       read.innerHTML = `<span>Time</span><b>${moving ? 'running' : `${t} min`}</b><span>Temperature</span><b>${moving ? 'falling' : `${T.toFixed(1)} °C`}</b>`;
       note.textContent = moving ? 'Watch the tube as the minute passes.'
         : t === 0 ? 'The stearic acid is a clear liquid, just lifted out of the hot water.'
-          : shown < CL_A ? 'The stearic acid is still a clear liquid.'
-            : f < 1 ? (t === CL_A ? 'White solid has just appeared at the wall of the tube.' : 'White solid is growing in from the wall of the tube. The middle is still liquid.')
-              : t === CL_B ? 'The last of the liquid in the middle has just turned solid.' : 'The stearic acid is solid all the way through.';
+          : shown < P.A ? 'The stearic acid is still a clear liquid.'
+            : f < 1 ? (t === P.A ? 'White solid has just appeared at the wall of the tube.' : 'White solid is growing in from the wall of the tube. The middle is still liquid.')
+              : t === P.B ? 'The last of the liquid in the middle has just turned solid.' : 'The stearic acid is solid all the way through.';
       go.disabled = off || moving || t >= CL_END;
       go.textContent = t >= CL_END ? 'Ten minutes are up' : 'Wait one minute';
       again.disabled = off || moving || t === 0;
     }
     draw();
     return {
-      read: () => (moving ? null : { x: t, y: clRead(t) }),
-      at: (x) => ({ x, y: clRead(x) }),
+      read: () => (moving ? null : { x: t, y: P.read(t) }),
+      at: (x) => ({ x, y: P.read(x) }),
       lock(on) { off = on; draw(); },
       destroy() { cancelAnimationFrame(raf); },
     };
   });
-  S.clModel = clModel;
+  S.clModel = clModel; S.cwModel = cwModel;
 
   /* ---------- foldrig: fold a sheet of paper in half, again and again ---------- */
   // A sheet of A4 (210 mm by 297 mm, 0.1 mm thick). Each fold halves the longer side and doubles the layers.

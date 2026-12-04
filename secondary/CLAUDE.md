@@ -41,6 +41,8 @@ Each topic carries at least three investigations. An investigation is a lesson i
 
 Plan it: any question in his lab book can become a plan of his own, in seven screens of the same grain: the question, the one thing he changes and its values, what he measures and how, what he keeps the same, a prediction with a reason, and the empty results table his plan needs (with repeats and a mean if he chooses). The Coach reads the plan and asks one question. Nothing is marked; the feedback names what a strong plan does (an independent variable with five or more values, or kinds that call for a bar chart; a dependent variable with a unit; controlled variables).
 
+Follow it up: an investigation can carry a follow up that tests one of its own next question ideas on the same apparatus with one thing changed (the first is stearic acid cooled in cold water instead of air). His first readings are kept, the new ones are taken beside them, and the two sets are compared on one graph with a key: what changed, what stayed the same, and why. The idea is marked on the next question screen, offered on the end screen and in the lab book, and appears on the Simulate tab once the first investigation is done.
+
 The lab book (`#/book`): one page across all four subjects, reached from home and from each Simulate tab. It keeps every question he has asked (each with Plan it) and every investigation he has finished, opened in place: his question, prediction, graph with his own line, table and conclusion.
 
 ### Levels and unlocking
@@ -122,6 +124,7 @@ No framework. Before a change is called done: walk every lesson and quiz it touc
 - 4 Dec 2026. He draws his own line of best fit (a new `fitline` screen) in Make a thermometer and The candle behind the glass, and the gradient and reading questions that follow are answered from his own line, as an examiner would accept. This serves the studio's thesis: moving between a table, a graph and the algebra.
 - 4 Dec 2026. Investigations are surfaced beyond the Simulate tab: the home page offers one question to investigate (one in progress first, otherwise a fresh one chosen by the day), and the map panel lists the investigations that reach a topic or idea, from any subject.
 - 4 Dec 2026. A lab book page gathers everything he has asked and found, across subjects. A finished record now keeps his line of best fit, so the graph he drew is the graph he gets back. The home page's lab book question now opens Plan it rather than the Simulate tab.
+- 4 Dec 2026. Follow ups: his own next question, tested. The engine gains a second set of readings (rings beside crosses, a key, a dashed line), so two runs can be compared on one graph, which is the data skill behind most "compare" questions. First follow up: Cool it in cold water (the level part is shorter, but still at 69 °C: the freezing point belongs to the substance, not to how fast it cools). The rig's cold water run is modelled, not measured: about three times the rate of energy loss in air, limited by the solid that forms at the wall.
 
 ## 11. Open items
 

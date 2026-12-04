@@ -238,7 +238,7 @@ dialog::backdrop{background:rgba(20,18,15,.45)}
 .ls-fb.no{background:color-mix(in srgb,var(--shu) 10%,var(--paper));border:1.5px solid color-mix(in srgb,var(--shu) 70%,var(--line))}
 .ls-fb.no b{color:var(--shu)}
 .ls-fb.info{background:var(--soft);border:1.5px solid color-mix(in srgb,var(--subj) 50%,var(--line))}
-.ls-acts{display:flex;gap:10px}
+.ls-acts{display:flex;gap:10px;flex-wrap:wrap}
 .ls-acts .btn{flex:1}
 .ls-acts .btn.quiet{flex:none}
 

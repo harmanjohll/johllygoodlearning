@@ -170,6 +170,22 @@ A rig registers with `Studio.rig(name, (host, cfg, api) => ({ read(), at(x), loc
 
 Honest data: where a real instrument would scatter, a rig adds small, fixed noise and says so on screen. Never fake a reading he did not take.
 
+### Follow ups: test one of his next questions
+
+An investigation may carry `follow: [ ... ]`: shorter investigations that test one of its own next question ideas on the same apparatus, with one thing changed. Its `question` must match one of the `next` screen's `ideas` word for word: that chip is then marked "You can test this one next", the end screen offers it as a card, the lab book offers Test it beside Plan it, and the card appears under its investigation on the Simulate tab once that investigation is done. Exemplar: `coolWater` in `c-part.js`.
+
+A follow up starts from his own first readings: `lab.data` (and `lab.fit`) are copied from the finished investigation, and his new readings go into `lab.data2`. Before the first investigation is done, its route shows a short page that sends him there first. Extra fields:
+
+```js
+{ id, title, mins, question, finding, links, screens,
+  sets: { data: 'in air', data2: 'in cold water' },   // names for the key and the table captions
+  vars: { x, y, key: 'tr' },                          // key: the corner of the paper for the key (tl, tr, bl, br)
+  model, model2,                                      // the true relation for each set
+  hi?, hi2? }                                         // rows to highlight in each table
+```
+
+Screens take `set: 'data2'` to work on the second set: `run` records into it, `plot` plots it as rings with the first set faint behind, `fitline` keeps the line as `lab.fit2`, `trend` checks against it. `iqgraph` draws both sets with a key (crosses and rings, solid and dashed lines); `{ type: 'iqtable', set: 'data2' }` shows one table and `{ type: 'iqtable', both: true }` shows both. `enough(lab, set)` receives the set it checks. The finished record keeps both sets and both lines, and the lab book redraws them.
+
 ## 7. Testing
 
 A static server runs from the repo root (`python3 -m http.server 8780`). The scripts are in `secondary/tools/` and run from there; they need Playwright with Chromium, and `sheet.py` (a contact sheet of screenshots) needs Pillow. Screenshots land in `tools/shots/`, which git ignores.
@@ -177,6 +193,6 @@ A static server runs from the repo root (`python3 -m http.server 8780`). The scr
 - `node walk.cjs <topic> <lesson id> 390 1` walks a lesson on a phone viewport, tries a wrong answer on some screens, then answers correctly, and reports console errors, horizontal overflow and any hyphen or dash in visible text. `node walk.cjs <topic> quiz 390 1` does the quiz. Screenshots land in `shots/studio/`. Widgets without a pointer level solver are answered through `reveal()`, so also test your own widgets with real pointer events.
 - `node pages.cjs 390 "learn=#/t/<topic>/learn" "sim=#/t/<topic>/simulate" "quiz=#/t/<topic>/quiz" "ideas=#/t/<topic>/ideas" --full` screenshots the topic tabs. Add `--dark` for the dark theme. Run at 1280 as well.
 
-- `node walkinv.cjs <topic> <investigation id> 390 1 [wrongEvery] [--dark]` walks an investigation with real clicks on the rig, the record button and the graph paper, tries wrong answers every `wrongEvery` screens (including a narrow spread or a miscount on the run screen), and reports the same checks. `node rigtap.cjs` taps every rig's controls. `bash reg4.sh` walks every investigation, runs `rigtap.cjs`, walks Plan it three ways (`planwalk.cjs list|steps|kinds`: listed values, a range in steps, and kinds rather than numbers) and checks that a finished investigation leaves no draft (`finishdraft.cjs`), sets a line of best fit with the keyboard alone (`fitkeys.cjs`) and opens the lab book empty and full (`booktest.cjs [width] [--dark] [--shots]`); add each new investigation to its list. `rigshot.cjs` and `measshot.cjs` photograph a rig on its own. `mkartifact.py` builds the claude.ai preview page and its file map.
+- `node walkinv.cjs <topic> <investigation id> 390 1 [wrongEvery] [--dark]` walks an investigation with real clicks on the rig, the record button and the graph paper, tries wrong answers every `wrongEvery` screens (including a narrow spread or a miscount on the run screen), and reports the same checks. `node rigtap.cjs` taps every rig's controls. `bash reg4.sh` walks every investigation, runs `rigtap.cjs`, walks Plan it three ways (`planwalk.cjs list|steps|kinds`: listed values, a range in steps, and kinds rather than numbers) and checks that a finished investigation leaves no draft (`finishdraft.cjs`), sets a line of best fit with the keyboard alone (`fitkeys.cjs`) opens the lab book empty and full (`booktest.cjs [width] [--dark] [--shots]`) and checks every path into a follow up (`followtest.cjs`, same options); `walkinv.cjs` walks a follow up too, taking the first investigation's readings on its own rig first; add each new investigation to its list. `rigshot.cjs` and `measshot.cjs` photograph a rig on its own. `mkartifact.py` builds the claude.ai preview page and its file map.
 
 Look at the screenshots. A screen is not done until it reads well at 390 px in both themes.

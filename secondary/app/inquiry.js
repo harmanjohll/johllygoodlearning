@@ -49,6 +49,12 @@
 .iq-svg text.al{font:500 12.5px var(--text);fill:var(--ink)}
 .iq-svg .x{stroke:var(--subj);stroke-width:2.3;stroke-linecap:round;fill:none}
 .iq-svg .x.bad{stroke:var(--shu)}
+.iq-svg .o{stroke:var(--ink);stroke-width:2;fill:none}
+.iq-svg .o.bad{stroke:var(--shu)}
+.iq-svg .fit.b{stroke-dasharray:7 4}
+.iq-svg .faint{opacity:.5}
+.iq-svg .key rect{fill:var(--paper);stroke:var(--line2);stroke-width:1}
+.iq-svg .key text{font:500 12px var(--text);fill:var(--ink)}
 .iq-svg .fit{stroke:var(--ink);stroke-width:1.7;fill:none;opacity:.75;stroke-linecap:round}
 .iq-svg .fit.in{stroke-dasharray:600;stroke-dashoffset:600;animation:iqDraw .9s ease-out forwards}
 .iq-svg .hair{stroke:var(--subj);stroke-width:1.1;stroke-dasharray:3 3}
@@ -74,7 +80,7 @@
 .iq-write{display:grid;gap:10px;width:100%}
 .iq-write textarea{min-height:150px;resize:vertical}
 .iq-chips{display:flex;flex-wrap:wrap;gap:8px}
-.iq-chip{appearance:none;font:500 15px var(--text);color:var(--ink);background:var(--paper);border:1.5px solid var(--line2);border-radius:999px;padding:0 14px;min-height:44px;cursor:pointer;text-align:left}
+.iq-chip{appearance:none;font:500 15px/1.35 var(--text);color:var(--ink);background:var(--paper);border:1.5px solid var(--line2);border-radius:12px;padding:8px 14px;min-height:44px;cursor:pointer;text-align:left}
 .iq-chip:hover{border-color:var(--subj)}
 .iq-chip[aria-pressed=true]{background:var(--soft);border-color:var(--subj)}
 .iq-cards{display:grid;gap:12px}
@@ -84,6 +90,10 @@
 .iq-card b{font:600 21px/1.2 var(--display)}
 .iq-card q{font-size:16px;color:var(--ink2);quotes:none}
 .iq-card .go{justify-self:start;margin-top:6px}
+.iq-card.iq-follow{margin-left:18px;border-left-style:dashed;padding:12px 16px}
+.iq-card.iq-follow b{font-size:18.5px}
+.iq-chip .t{display:block;font-size:13px;color:var(--subj);font-weight:600;margin-bottom:3px}
+.iq-gate{display:grid;gap:14px;max-width:640px}
 .iq-sec{display:grid;gap:12px}
 .iq-sec>h2{margin-top:6px}
 .iq-book{list-style:none;margin:0;padding:0;display:grid;gap:8px}
@@ -127,7 +137,7 @@
   /** A unit after a number: no space before a degree sign, one space before anything else. */
   const un = (c) => (!c.unit ? '' : c.unit === '°' ? '°' : ` ${c.unit}`);
   const RM = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg>';
-  const sorted = (lab) => (lab.data || []).slice().sort((a, b) => a.x - b.x);
+  const sorted = (lab, set) => (lab[set || 'data'] || []).slice().sort((a, b) => a.x - b.x);
   /** The reading nearest the middle of the range: used when a question asks about one of his own readings. */
   const mid = (lab) => { const d = sorted(lab); return d[Math.floor((d.length - 1) / 2)] || { x: 0, y: 0 }; };
 
@@ -169,6 +179,15 @@
     return h;
   }
   const cross = (x, y, cls = 'x', s = 5) => `<path class="${cls}" d="M${x - s} ${y - s}L${x + s} ${y + s}M${x - s} ${y + s}L${x + s} ${y - s}"/>`;
+  /** The marker for a second set of readings: a ring, so the two sets differ in shape as well as colour. */
+  const ring = (x, y, cls = 'o', s = 5) => `<circle class="${cls}" cx="${x}" cy="${y}" r="${s}"/>`;
+  const mark = (set) => (set === 'data2' ? (x, y, bad) => ring(x, y, bad ? 'o bad' : 'o') : (x, y, bad) => cross(x, y, bad ? 'x bad' : 'x'));
+  /** A key for two sets, in the corner of the paper the vars name (key: 'tl', 'tr', 'bl' or 'br'; top right by default). */
+  function keyOf(V, names) {
+    const at = V.key || 'tr', w = 30 + 6.4 * Math.max(...names.map((n) => n.length)), h = 40;
+    const x0 = at[1] === 'l' ? GL + 6 : GW - GR - 6 - w, y0 = at[0] === 't' ? GT + 4 : GH - GB - 4 - h;
+    return `<g class="key" aria-hidden="true"><rect x="${x0}" y="${y0}" width="${w.toFixed(0)}" height="${h}" rx="5"/>${cross(x0 + 12, y0 + 12, 'x', 4)}<text x="${x0 + 24}" y="${y0 + 16}">${esc(names[0])}</text>${ring(x0 + 12, y0 + 28, 'o', 4)}<text x="${x0 + 24}" y="${y0 + 32}">${esc(names[1])}</text></g>`;
+  }
   /** A smooth line through the model, clipped to the paper. */
   function fitPath(V, fn, cls) {
     const { X, Y } = axes(V);
@@ -183,10 +202,18 @@
   }
   function graphSVG(V, pts, opt = {}) {
     const { X, Y } = axes(V);
-    return `<svg class="iq-svg" viewBox="0 0 ${GW} ${GH}" role="img" aria-label="${esc(opt.aria || `A graph of ${V.y.label} against ${V.x.label}`)}">${paper(V)}${opt.fit ? fitPath(V, opt.fit, opt.anim ? 'in' : '') : ''}${pts.map((p) => cross(X(p.x), Y(p.y))).join('')}${opt.extra || ''}</svg>`;
+    const two = opt.pts2 && opt.pts2.length;
+    const b = two ? `${opt.fit2 ? fitPath(V, opt.fit2, `b${opt.anim ? ' in' : ''}`) : ''}${opt.pts2.map((p) => ring(X(p.x), Y(p.y))).join('')}` : '';
+    return `<svg class="iq-svg" viewBox="0 0 ${GW} ${GH}" role="img" aria-label="${esc(opt.aria || `A graph of ${V.y.label} against ${V.x.label}${two && opt.names ? `, ${opt.names[0]} and ${opt.names[1]}` : ''}`)}">${paper(V)}${opt.fit ? fitPath(V, opt.fit, opt.anim ? 'in' : '') : ''}${pts.map((p) => cross(X(p.x), Y(p.y))).join('')}${b}${two && opt.names ? keyOf(V, opt.names) : ''}${opt.extra || ''}</svg>`;
   }
   /** The line to draw through his points: his own line of best fit once he has drawn one, otherwise the investigation's model. */
   const lineOf = (lab, inv) => (lab && lab.fit ? (x) => lab.fit.m * x + lab.fit.c : inv && inv.model);
+  const lineOf2 = (lab, inv) => (lab && lab.fit2 ? (x) => lab.fit2.m * x + lab.fit2.c : inv && inv.model2);
+  /** His graph: his first set as crosses, and a second set (a follow up) as rings, each with its line when fit is on. */
+  const labGraph = (inv, lab, opt = {}) => graphSVG(inv.vars, sorted(lab), { fit: opt.fit ? lineOf(lab, inv) : null, pts2: sorted(lab, 'data2'), fit2: opt.fit ? lineOf2(lab, inv) : null, names: inv.sets ? [inv.sets.data, inv.sets.data2] : null, anim: opt.anim, aria: opt.aria });
+  /** His tables: one per set, each captioned with its name. */
+  const labTables = (inv, lab, opt = {}) => [['data', inv.hi], ['data2', inv.hi2]].filter(([k]) => (lab[k] || []).length)
+    .map(([k, hi]) => tableHTML(inv.vars, sorted(lab, k), { caption: inv.sets ? `Your results ${inv.sets[k]}` : 'Your results', hi, extra: opt.extra })).join('');
   /** Least squares: the straight line closest to the points. */
   function lsq(pts) {
     const n = pts.length, sx = pts.reduce((a, p) => a + p.x, 0), sy = pts.reduce((a, p) => a + p.y, 0);
@@ -197,18 +224,28 @@
   /* every investigation, in subject order; and those that belong to, or link to, a map node */
   const all = () => Object.values(S.TOPICS || {}).flatMap((T) => (T.investigations || []).map((inv) => ({ tid: T.id, subject: T.subject, inv })));
   const about = (id) => all().filter((e) => e.tid === id || (e.inv.links || []).some((l) => l.to === id)).map((e) => Object.assign({ own: e.tid === id }, e));
+  const every = () => all().flatMap((e) => [e, ...(e.inv.follow || []).map((f) => ({ tid: e.tid, subject: e.subject, inv: f, base: e.inv }))]);
+  /** An investigation by topic and id: { inv, base }, where base is the investigation a follow up builds on. */
+  const findInv = (tid, iid) => {
+    const T = S.TOPICS && S.TOPICS[tid];
+    for (const b of (T && T.investigations) || []) {
+      if (b.id === iid) return { inv: b };
+      const f = (b.follow || []).find((x) => x.id === iid); if (f) return { inv: f, base: b };
+    }
+    return {};
+  };
   const status = (e) => { const k = `${e.tid}/${e.inv.id}`; return S.store.get('inquiry', 'draft:' + k, null) ? 'draft' : S.store.get('inquiry', k, null) ? 'done' : 'new'; };
-  S.inq = { tableHTML, graphSVG, sorted, mid, fx, head, rid, all, about, status, lineOf, lsq };
+  S.inq = { tableHTML, graphSVG, sorted, mid, fx, head, rid, all, every, findInv, about, status, lineOf, lineOf2, labGraph, labTables, lsq };
 
   /* ---------- figures: his own table and his own graph ---------- */
   S.widget('iqtable', (host, cfg, ctx) => {
     const inv = ctx.inv, lab = ctx.lab || {};
-    host.innerHTML = inv ? tableHTML(inv.vars, sorted(lab), { extra: cfg.extra, caption: cfg.caption, hi: cfg.hi }) : '';
+    host.innerHTML = !inv ? '' : cfg.both ? labTables(inv, lab, { extra: cfg.extra }) : tableHTML(inv.vars, sorted(lab, cfg.set), { extra: cfg.extra, caption: cfg.caption || (inv.sets && cfg.set ? `Your results ${inv.sets[cfg.set]}` : undefined), hi: cfg.hi });
     return { ready: () => true, check: () => ({ ok: true }) };
   });
   S.widget('iqgraph', (host, cfg, ctx) => {
     const inv = ctx.inv, lab = ctx.lab || {};
-    host.innerHTML = inv ? graphSVG(inv.vars, sorted(lab), { fit: cfg.fit ? lineOf(lab, inv) : null }) : '';
+    host.innerHTML = inv ? labGraph(inv, lab, { fit: cfg.fit }) : '';
     return { ready: () => true, check: () => ({ ok: true }) };
   });
 
@@ -233,9 +270,10 @@
 
   /* The experiment: work the rig, record readings into the table. Marked only on whether the readings can show a pattern. */
   TYPES.run = (host, sc, ctx) => {
-    const inv = ctx.inv, V = inv.vars, lab = ctx.lab;
-    lab.data = lab.data || [];
+    const inv = ctx.inv, V = inv.vars, lab = ctx.lab, set = sc.set || 'data';
+    lab[set] = lab[set] || [];
     const need = sc.need || 5;
+    const cap = sc.caption || (inv.sets ? `Your results ${inv.sets[set]}` : 'Your results');
     const w = el('div', 'iq'); host.appendChild(w);
     const rigBox = el('div', 'iq-rig'); w.appendChild(rigBox);
     const rec = el('div', 'iq-rec', '<button class="btn subj" type="button" data-rec>Record this reading</button>');
@@ -248,9 +286,9 @@
     rig = f ? f(rigBox, sc.rig, { lab, free: false, changed: () => { if (rig) paint(); } }) : null;
     if (!rig) rigBox.textContent = `Missing apparatus: ${sc.rig.type}`;
     function paint() {
-      const n = lab.data.length;
+      const n = lab[set].length;
       recBtn.disabled = locked || !rig || !rig.read();
-      tbl.innerHTML = tableHTML(V, sorted(lab), { rm: !locked, fresh, caption: sc.caption || 'Your results' });
+      tbl.innerHTML = tableHTML(V, sorted(lab, set), { rm: !locked, fresh, caption: cap });
       status.classList.toggle('bad', false);
       status.textContent = msg || (n === 0 ? (sc.start || 'Set the apparatus, then record a reading.')
         : n < need ? `${n} of ${need} readings. ${sc.more || 'Change the setting and record another.'}`
@@ -260,26 +298,26 @@
     recBtn.addEventListener('click', () => {
       const r = rig && rig.read(); if (!r) return;
       if (r.bad) { msg = r.bad; paint(); status.classList.add('bad'); return; }
-      const k = lab.data.findIndex((d) => rid(d) === rid(r));
-      if (k !== -1) { lab.data[k] = r; msg = r.key != null ? `You had already recorded ${r.list || r.key}; the new reading replaces the old one.` : `You measured at ${fx(r.x, V.x.dp)}${un(V.x)} again; the new reading replaces the old one.`; }
-      else if (lab.data.length >= (sc.max || 10)) { msg = `That is ${sc.max || 10} readings, the most this table holds. Remove one to record another.`; paint(); return; }
-      else lab.data.push(r);
+      const k = lab[set].findIndex((d) => rid(d) === rid(r));
+      if (k !== -1) { lab[set][k] = r; msg = r.key != null ? `You had already recorded ${r.list || r.key}; the new reading replaces the old one.` : `You measured at ${fx(r.x, V.x.dp)}${un(V.x)} again; the new reading replaces the old one.`; }
+      else if (lab[set].length >= (sc.max || 10)) { msg = `That is ${sc.max || 10} readings, the most this table holds. Remove one to record another.`; paint(); return; }
+      else lab[set].push(r);
       fresh = rid(r); paint(); ctx.changed();
     });
     tbl.addEventListener('click', (ev) => {
       const b = ev.target.closest('[data-rm]'); if (!b || locked) return;
-      lab.data = lab.data.filter((d) => rid(d) !== b.dataset.rm); fresh = null; paint(); ctx.changed();
+      lab[set] = lab[set].filter((d) => rid(d) !== b.dataset.rm); fresh = null; paint(); ctx.changed();
     });
     paint();
     return {
-      ready: () => lab.data.length >= need,
+      ready: () => lab[set].length >= need,
       check() {
-        const m = sc.enough ? sc.enough(lab) : (() => { const xs = lab.data.map((d) => d.x); return Math.max(...xs) - Math.min(...xs) >= (sc.spread || 0) ? '' : `Your readings only cover ${fx(Math.min(...xs), V.x.dp)}${un(V.x)} to ${fx(Math.max(...xs), V.x.dp)}${un(V.x)}. Spread them across the whole range, so the pattern has room to show.`; })();
+        const m = sc.enough ? sc.enough(lab, set) : (() => { const xs = lab[set].map((d) => d.x); return Math.max(...xs) - Math.min(...xs) >= (sc.spread || 0) ? '' : `Your readings only cover ${fx(Math.min(...xs), V.x.dp)}${un(V.x)} to ${fx(Math.max(...xs), V.x.dp)}${un(V.x)}. Spread them across the whole range, so the pattern has room to show.`; })();
         return m ? { ok: false, msg: m } : { ok: true, why: sc.why || 'Readings spread across the range: enough to see a pattern.' };
       },
       retry() {},
       reveal() {
-        (sc.auto || []).forEach((x) => { const r = rig && rig.at(x); if (r && !r.bad && !lab.data.some((d) => rid(d) === rid(r))) lab.data.push(r); });
+        (sc.auto || []).forEach((x) => { const r = rig && rig.at(x); if (r && !r.bad && !lab[set].some((d) => rid(d) === rid(r))) lab[set].push(r); });
         fresh = null; paint();
       },
       lock(on) { locked = on; if (rig && rig.lock) rig.lock(on); paint(); },
@@ -289,8 +327,9 @@
 
   /* Plot his readings. Tap where each point goes; a point lands only where its two readings meet. Never marked. */
   TYPES.plot = (host, sc, ctx) => {
-    const inv = ctx.inv, V = inv.vars, lab = ctx.lab;
-    const data = sorted(lab);
+    const inv = ctx.inv, V = inv.vars, lab = ctx.lab, set = sc.set || 'data';
+    const data = sorted(lab, set), mk = mark(set);
+    const other = set === 'data2' ? sorted(lab) : [];
     const { X, Y, toX, toY } = axes(V);
     let cur = 0, miss = 0, ghost = null, hair = null, locked = false;
     const w = el('div', 'iq-plot'); host.appendChild(w);
@@ -301,8 +340,9 @@
     const lbl = (p) => `${fx(p.x, V.x.dp)}, ${fx(p.y, V.y.dp)}`;
     function paint() {
       todo.innerHTML = data.map((p, k) => `<span class="${k < cur ? 'done' : k === cur ? 'cur' : ''}">${k < cur ? '✓ ' : ''}(${lbl(p)})</span>`).join('');
-      let extra = data.slice(0, cur).map((p) => cross(X(p.x), Y(p.y))).join('');
-      if (ghost) extra += cross(X(ghost[0]), Y(ghost[1]), 'x bad');
+      let extra = other.length ? `<g class="faint">${lab.fit ? fitPath(V, lineOf(lab, inv)) : ''}${other.map((p) => cross(X(p.x), Y(p.y))).join('')}</g>${inv.sets ? keyOf(V, [inv.sets.data, inv.sets.data2]) : ''}` : '';
+      extra += data.slice(0, cur).map((p) => mk(X(p.x), Y(p.y))).join('');
+      if (ghost) extra += mk(X(ghost[0]), Y(ghost[1]), true);
       if (ghost && miss >= 2 && cur < data.length) { const p = data[cur]; extra += `<line class="guide" x1="${X(p.x)}" y1="${GH - GB}" x2="${X(p.x)}" y2="${Y(p.y)}"/><line class="guide" x1="${GL}" y1="${Y(p.y)}" x2="${X(p.x)}" y2="${Y(p.y)}"/>`; }
       if (hair) extra += `<line class="hair" x1="${X(hair[0])}" y1="${GT}" x2="${X(hair[0])}" y2="${GH - GB}"/><line class="hair" x1="${GL}" y1="${Y(hair[1])}" x2="${GW - GR}" y2="${Y(hair[1])}"/>`;
       stage.innerHTML = `<svg class="iq-svg" viewBox="0 0 ${GW} ${GH}" tabindex="0" role="application" aria-label="Graph paper. Tap where the point for ${cur < data.length ? lbl(data[cur]) : 'each reading'} goes, or use the arrow keys and Enter.">${paper(V)}${extra}<rect class="tap" x="${GL - 12}" y="${GT - 12}" width="${GW - GL - GR + 24}" height="${GH - GT - GB + 24}"/></svg>`;
@@ -354,15 +394,16 @@
    * His line is kept (lab.fit), and later screens and figures draw it and can ask questions about it.
    */
   TYPES.fitline = (host, sc, ctx) => {
-    const inv = ctx.inv, V = inv.vars, lab = ctx.lab, pts = sorted(lab);
+    const inv = ctx.inv, V = inv.vars, lab = ctx.lab, set = sc.set || 'data', pts = sorted(lab, set), fk = set === 'data2' ? 'fit2' : 'fit', mk = mark(set);
     const { X, Y, toY } = axes(V);
+    const back = set === 'data2' ? `<g class="faint">${lab.fit ? fitPath(V, lineOf(lab, inv)) : ''}${sorted(lab).map((p) => cross(X(p.x), Y(p.y))).join('')}</g>` : '';
     const best = lsq(pts), yr = V.y.max - V.y.min;
     const tol = sc.tol != null ? sc.tol : Math.max(V.y.minor * 0.75, yr * 0.035);
     const xs = pts.map((p) => p.x), xa = Math.min(...xs), xb = Math.max(...xs);
     const yAt = (x) => best.m * x + best.c;
     const mean = pts.reduce((a, p) => a + p.y, 0) / (pts.length || 1);
     const snap = (v) => Math.round(v / (V.y.minor / 4)) * (V.y.minor / 4);
-    let ya = lab.fit ? lab.fit.m * xa + lab.fit.c : snap(mean), yb = lab.fit ? lab.fit.m * xb + lab.fit.c : snap(mean);
+    let ya = lab[fk] ? lab[fk].m * xa + lab[fk].c : snap(mean), yb = lab[fk] ? lab[fk].m * xb + lab[fk].c : snap(mean);
     let locked = false, drag = null;
     const w = el('div', 'iq-plot iq-fit'); host.appendChild(w);
     const stage = el('div', 'stage'), note = el('div', 'iq-status'); w.appendChild(stage); w.appendChild(note);
@@ -373,7 +414,7 @@
       const L = line(), fn = (x) => L.m * x + L.c;
       const above = pts.filter((p) => p.y > fn(p.x) + 1e-9).length, below = pts.filter((p) => p.y < fn(p.x) - 1e-9).length;
       const hd = (k, x, y) => `<g class="hd${drag === k ? ' on' : ''}" data-h="${k}" tabindex="${locked ? -1 : 0}" role="slider" aria-label="${k === 'a' ? 'Left' : 'Right'} end of your line" aria-valuemin="${V.y.min}" aria-valuemax="${V.y.max}" aria-valuenow="${fv(y)}" aria-valuetext="${fv(y)}${un(V.y)} at ${fx(x, V.x.dp)}${un(V.x)}"><circle class="hit" cx="${X(x)}" cy="${Y(y)}" r="22"/><circle class="dot" cx="${X(x)}" cy="${Y(y)}" r="7.5"/></g>`;
-      stage.innerHTML = `<svg class="iq-svg" viewBox="0 0 ${GW} ${GH}" role="group" aria-label="Your graph, with a ruler line across it. Drag either end, or focus it and use the arrow keys.">${paper(V)}${fitPath(V, fn, 'mine')}${pts.map((p) => cross(X(p.x), Y(p.y))).join('')}${hd('a', xa, ya)}${hd('b', xb, yb)}</svg>`;
+      stage.innerHTML = `<svg class="iq-svg" viewBox="0 0 ${GW} ${GH}" role="group" aria-label="Your graph, with a ruler line across it. Drag either end, or focus it and use the arrow keys.">${paper(V)}${back}${fitPath(V, fn, 'mine')}${pts.map((p) => mk(X(p.x), Y(p.y))).join('')}${hd('a', xa, ya)}${hd('b', xb, yb)}</svg>`;
       note.classList.remove('bad');
       const on = pts.length - above - below;
       note.textContent = msg || `Crosses above your line: ${above}. Below it: ${below}.${on ? ` On it: ${on}.` : ''}`;
@@ -404,7 +445,7 @@
       ready: () => pts.length >= 2 && !drag,
       check() {
         const ea = ya - yAt(xa), eb = yb - yAt(xb);
-        if (Math.abs(ea) <= tol && Math.abs(eb) <= tol) { lab.fit = line(); return { ok: true }; }
+        if (Math.abs(ea) <= tol && Math.abs(eb) <= tol) { lab[fk] = line(); return { ok: true }; }
         const L = line(), fn = (x) => L.m * x + L.c;
         const above = pts.filter((p) => p.y > fn(p.x)).length, below = pts.length - above;
         const hint = Math.sign(ea) === Math.sign(eb) && Math.abs(ea) > tol && Math.abs(eb) > tol
@@ -413,8 +454,8 @@
         return { ok: false, msg: hint };
       },
       retry() { note.classList.remove('bad'); },
-      reveal() { ya = yAt(xa); yb = yAt(xb); lab.fit = line(); paint('This is the line of best fit for your readings.'); },
-      lock(on) { locked = on; drag = null; paint(on && lab.fit ? 'Your line of best fit.' : undefined); },
+      reveal() { ya = yAt(xa); yb = yAt(xb); lab[fk] = line(); paint('This is the line of best fit for your readings.'); },
+      lock(on) { locked = on; drag = null; paint(on && lab[fk] ? 'Your line of best fit.' : undefined); },
     };
   };
 
@@ -422,12 +463,13 @@
   TYPES.trend = (host, sc, ctx) => {
     const inv = ctx.inv, V = inv.vars, lab = ctx.lab;
     const g = el('div'); host.appendChild(g);
-    const draw = (fit, anim) => { g.innerHTML = graphSVG(V, sorted(lab), { fit: fit ? lineOf(lab, inv) : null, anim: anim && !S.reducedMotion() }); };
-    draw(!!lab.fit, false); // a line he drew himself stays on his graph
+    const fk = sc.set === 'data2' ? 'fit2' : 'fit';
+    const draw = (fit, anim) => { g.innerHTML = labGraph(inv, lab, { fit, anim: anim && !S.reducedMotion() }); };
+    draw(!!lab[fk], false); // a line he drew himself stays on his graph
     const c = TYPES.choice(host, sc, ctx);
     return Object.assign({}, c, {
-      check() { const r = c.check(); if (r.ok) draw(true, !lab.fit); return r; },
-      reveal() { c.reveal(); draw(true, !lab.fit); },
+      check() { const r = c.check(); if (r.ok) draw(true, !lab[fk]); return r; },
+      reveal() { c.reveal(); draw(true, !lab[fk]); },
     });
   };
 
@@ -437,8 +479,8 @@
     const has = lab.predict != null && lab.predict >= 0;
     const truth = has && (sc.truth || []).includes(lab.predict);
     const inv = ctx.inv;
-    if (inv && inv.vars && !inv.noGraph && (lab.data || []).length) host.appendChild(el('div', '', graphSVG(inv.vars, sorted(lab), { fit: lineOf(lab, inv) })));
-    else if (inv && inv.noGraph && (lab.data || []).length) host.appendChild(el('div', '', tableHTML(inv.vars, sorted(lab), { caption: 'Your results' })));
+    if (inv && inv.vars && !inv.noGraph && (lab.data || []).length) host.appendChild(el('div', '', labGraph(inv, lab, { fit: true })));
+    else if (inv && inv.noGraph && (lab.data || []).length) host.appendChild(el('div', '', labTables(inv, lab)));
     host.appendChild(el('div', 'iq-you', `<span>You predicted</span>${has ? esc(lab.predictText || '') : 'No prediction was saved for this run.'}`));
     const s2 = Object.assign({}, sc, { options: sc.options || ['Yes, my readings support my prediction', 'No, my readings do not support it'], answer: has ? (truth ? 0 : 1) : 0 });
     const c = TYPES.choice(host, s2, ctx);
@@ -500,7 +542,8 @@
     const lab = ctx.lab;
     const id = 'iqn' + Math.random().toString(36).slice(2, 7);
     const w = el('div', 'iq-write');
-    w.innerHTML = `${sc.ideas ? `<div class="lab">Start from one of these, or write your own</div><div class="iq-chips">${sc.ideas.map((s, k) => `<button class="iq-chip" type="button" data-k="${k}" aria-pressed="false">${s}</button>`).join('')}</div>` : ''}
+    const testable = new Set(((ctx.inv && ctx.inv.follow) || []).map((f) => f.question));
+    w.innerHTML = `${sc.ideas ? `<div class="lab">Start from one of these, or write your own</div><div class="iq-chips">${sc.ideas.map((s, k) => `<button class="iq-chip" type="button" data-k="${k}" aria-pressed="false">${testable.has(s) ? '<span class="t">You can test this one next, on the same apparatus</span>' : ''}${s}</button>`).join('')}</div>` : ''}
       <textarea class="field" id="${id}" maxlength="300" aria-label="Your next question" placeholder="What would you change, and what would you measure?" style="min-height:96px"></textarea>`;
     host.appendChild(w);
     const ta = w.querySelector('textarea');
@@ -529,13 +572,19 @@
 
   /* ---------- running an investigation ---------- */
   S.investigate = (view, tid, iid) => {
-    const T = S.TOPICS[tid], t = S.cat.topic(tid);
-    const inv = T && (T.investigations || []).find((x) => x.id === iid);
+    const t = S.cat.topic(tid);
+    const { inv, base } = findInv(tid, iid);
     if (!inv || !t) { location.hash = `#/t/${tid}/simulate`; return null; }
     ['fitFrom', 'fitTo'].forEach((k) => { if (inv[k] != null && inv.vars[k] == null) inv.vars[k] = inv[k]; });
     const key = `${tid}/${iid}`;
     const draft = S.store.get('inquiry', 'draft:' + key, null);
-    const lab = draft && draft.lab ? draft.lab : { data: [] };
+    const first = base ? S.store.get('inquiry', `${tid}/${base.id}`, null) : null;
+    if (base && !(draft && draft.lab) && !(first && (first.data || []).length)) { // a follow up compares with his own first readings, so those come first
+      view.innerHTML = `<div class="s-${t.subject}"><div class="band"><div class="wrap"><a class="back" href="#/t/${tid}/simulate"><span aria-hidden="true">←</span> ${esc(t.name)}</a><h1>${esc(inv.title)}</h1><p>${inv.question}</p></div></div>
+        <div class="wrap page iq-gate"><p>This follows up ${esc(base.title)}. Your new readings are compared with the readings you take there, on the same graph, so that investigation comes first.</p><a class="btn subj" style="justify-self:start" href="#/i/${tid}/${base.id}">Start ${esc(base.title)}</a></div></div>`;
+      return null;
+    }
+    const lab = draft && draft.lab ? draft.lab : base ? { data: first.data.slice(), fit: first.fit, data2: [] } : { data: [] };
     let at = draft ? draft.i || 0 : 0;
     const screens = inv.screens.map((sc) => (OPEN.has(sc.type) && sc.open == null ? Object.assign({}, sc, { open: true }) : sc));
     S.store.set('me', 'last', tid);
@@ -548,9 +597,8 @@
       onDone(res, ui) {
         finished = true;
         const was = S.store.get('inquiry', key, null);
-        S.store.set('inquiry', key, { done: (was && was.done) || new Date().toISOString(), again: was && was.done ? new Date().toISOString() : undefined, data: lab.data, predict: lab.predictText, written: lab.written, next: lab.next, fit: lab.fit });
+        S.store.set('inquiry', key, { done: (was && was.done) || new Date().toISOString(), again: was && was.done ? new Date().toISOString() : undefined, data: lab.data, data2: lab.data2, predict: lab.predictText, written: lab.written, next: lab.next, fit: lab.fit, fit2: lab.fit2 });
         S.store.set('inquiry', 'draft:' + key, null);
-        const V = inv.vars;
         const pts = sorted(lab);
         const D = S.MAP || { ideas: [], topics: [] };
         const nameOf = (id) => { const n = D.ideas.find((i) => i.id === id) || D.topics.find((x) => x.id === id); return n ? n.name : id; };
@@ -559,12 +607,12 @@
           <div class="iq-you"><span>Your question</span>${inv.question}</div>
           ${lab.predictText ? `<div class="iq-you"><span>You predicted</span>${esc(lab.predictText)}</div>` : ''}
           ${inv.finding ? `<div class="iq-you"><span>What the readings showed</span>${inv.finding}</div>` : ''}
-          ${pts.length && !inv.noGraph ? graphSVG(V, pts, { fit: lineOf(lab, inv) }) : ''}
-          ${pts.length ? tableHTML(V, pts, { caption: 'Your results', hi: inv.hi }) : ''}
+          ${pts.length && !inv.noGraph ? labGraph(inv, lab, { fit: true }) : ''}
+          ${pts.length ? labTables(inv, lab) : ''}
           ${lab.written ? `<div class="iq-you"><span>Your conclusion</span>${esc(lab.written)}</div>` : ''}
+          ${(inv.follow || []).map((f) => `<a class="iq-card iq-follow" href="#/i/${tid}/${f.id}"><span class="k">Follow it up · about ${f.mins || 8} minutes · the same apparatus</span><b>${esc(f.title)}</b><q>${f.question}</q><span class="btn subj small go">Test it</span></a>`).join('')}
           ${inv.links && inv.links.length ? `<div><div class="lab">Where this idea shows up again</div><ul class="iq-links">${inv.links.map((l) => `<li><a href="#/map/${encodeURIComponent(l.to)}"><b>${esc(nameOf(l.to))}</b><span>${esc(subjOf(l.to))}${subjOf(l.to) ? '. ' : ''}${l.text}</span></a></li>`).join('')}</ul></div>` : ''}
-          ${lab.next ? `<div class="iq-you"><span>Your next question, saved in your lab book</span>${esc(lab.next)}</div>` : ''}`;
-        if (lab.next && S.plan) ui.acts.appendChild(ui.btn('Plan your next question', 'quiet', () => { location.hash = `#/p/${tid}/${iid}`; }));
+          ${lab.next ? `<div class="iq-you"><span>Your next question, saved in your lab book</span>${esc(lab.next)}${S.plan ? `<div class="pl-book"><a class="btn small quiet" href="#/p/${tid}/${iid}">Plan how you would test it</a></div>` : ''}</div>` : ''}`;
         ui.acts.appendChild(ui.btn('Back to the topic', 'subj main', ui.leave));
       },
     });
@@ -582,11 +630,15 @@
       const rec = S.store.get('inquiry', key, null), draft = S.store.get('inquiry', 'draft:' + key, null);
       const go = draft ? 'Continue' : rec ? 'Investigate again' : 'Start';
       cards.insertAdjacentHTML('beforeend', `<a class="iq-card" href="#/i/${t.id}/${inv.id}"><span class="k">Investigation ${k + 1} · about ${inv.mins || 10} minutes${rec ? ' · done' : ''}</span><b>${esc(inv.title)}</b><q>${inv.question}</q><span class="btn subj small go">${go}</span></a>`);
+      if (rec) (inv.follow || []).forEach((f) => {
+        const fk = `${t.id}/${f.id}`, fr = S.store.get('inquiry', fk, null), fd = S.store.get('inquiry', 'draft:' + fk, null);
+        cards.insertAdjacentHTML('beforeend', `<a class="iq-card iq-follow" href="#/i/${t.id}/${f.id}"><span class="k">Follow it up · about ${f.mins || 8} minutes${fr ? ' · done' : ''}</span><b>${esc(f.title)}</b><q>${f.question}</q><span class="btn subj small go">${fd ? 'Continue' : fr ? 'Test it again' : 'Test it'}</span></a>`);
+      });
     });
     body.appendChild(sec);
     const book = S.store.get('notebook', 'list', []).filter((e) => e.t === t.id);
     if (book.length) {
-      const names = Object.fromEntries(list.map((i) => [i.id, i.title]));
+      const names = Object.fromEntries(list.flatMap((i) => [[i.id, i.title], ...(i.follow || []).map((f) => [f.id, f.title])]));
       const planned = (e) => S.store.get('notebook', `plan:${e.t}/${e.i}`, null);
       body.appendChild(el('section', 'iq-sec', `<div><h2>Your lab book</h2><p class="small" style="margin-top:4px">The questions you asked at the end of each investigation. Any of them could be your next experiment: plan one, and the plan is kept here.</p></div><ul class="iq-book">${book.map((e) => { const pl = planned(e); return `<li><span>After ${esc(names[e.i] || 'an investigation')}</span>${esc(e.text)}<div class="pl-book"><a class="btn small ${pl && pl.done ? 'quiet' : 'subj'}" href="#/p/${e.t}/${e.i}">${pl && pl.done ? 'Open your plan' : pl ? 'Go on with your plan' : 'Plan it'}</a>${pl && pl.done ? '<span class="tag">Planned</span>' : ''}</div></li>`; }).join('')}</ul><a class="hm-link" href="#/book">Your whole lab book, across every subject</a>`));
     }
@@ -597,25 +649,26 @@
   const when = (iso) => { try { return new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }); } catch (_) { return ''; } };
   S.labBook = (view) => {
     const list = all();
-    const done = list.map((e) => Object.assign({ rec: S.store.get('inquiry', `${e.tid}/${e.inv.id}`, null) }, e)).filter((e) => e.rec && e.rec.done)
+    const done = every().map((e) => Object.assign({ rec: S.store.get('inquiry', `${e.tid}/${e.inv.id}`, null) }, e)).filter((e) => e.rec && e.rec.done)
       .sort((a, b) => String(b.rec.again || b.rec.done).localeCompare(String(a.rec.again || a.rec.done)));
     const book = S.store.get('notebook', 'list', []);
-    const invOf = (tid, iid) => { const T = S.TOPICS[tid]; return T && (T.investigations || []).find((x) => x.id === iid); };
+    const invOf = (tid, iid) => findInv(tid, iid).inv;
+    const testOf = (e) => { const b = invOf(e.t, e.i); return ((b && b.follow) || []).find((f) => f.question === e.text); };
     const subjOf = (tid) => { const t = S.cat.topic(tid); return t ? t.subject : 'all'; };
     const place = (tid) => { const t = S.cat.topic(tid), sj = t && S.cat.subject(t.subject); return t ? `${sj ? sj.name + ', ' : ''}${t.name}` : ''; };
     const first = list.find((e) => status(e) !== 'done') || list[0];
     const qs = book.map((e) => {
       const pl = S.store.get('notebook', `plan:${e.t}/${e.i}`, null), inv = invOf(e.t, e.i);
-      return `<li class="s-${subjOf(e.t)}"><span>${esc(place(e.t))} · after ${esc(inv ? inv.title : 'an investigation')}</span>${esc(e.text)}<div class="pl-book"><a class="btn small ${pl && pl.done ? 'quiet' : 'subj'}" href="#/p/${e.t}/${e.i}">${pl && pl.done ? 'Open your plan' : pl ? 'Go on with your plan' : 'Plan it'}</a>${pl && pl.done ? '<span class="tag">Planned</span>' : ''}</div></li>`;
+      const f = testOf(e);
+      return `<li class="s-${subjOf(e.t)}"><span>${esc(place(e.t))} · after ${esc(inv ? inv.title : 'an investigation')}</span>${esc(e.text)}<div class="pl-book">${f ? `<a class="btn small subj" href="#/i/${e.t}/${f.id}">Test it</a>` : ''}<a class="btn small ${pl && pl.done || f ? 'quiet' : 'subj'}" href="#/p/${e.t}/${e.i}">${pl && pl.done ? 'Open your plan' : pl ? 'Go on with your plan' : 'Plan it'}</a>${pl && pl.done ? '<span class="tag">Planned</span>' : ''}</div></li>`;
     }).join('');
     const recs = done.map((e) => {
       const V = e.inv.vars, r = e.rec, pts = (r.data || []).slice().sort((a, b) => a.x - b.x);
-      const fit = r.fit ? (x) => r.fit.m * x + r.fit.c : e.inv.model;
       return `<details class="lb-rec s-${e.subject}"><summary><span class="k">${esc(place(e.tid))} · ${esc(when(r.again || r.done))}</span><b>${esc(e.inv.title)}</b><span class="more">Open your record</span></summary><div class="in">
         <div class="iq-you"><span>Your question</span>${e.inv.question}</div>
         ${r.predict ? `<div class="iq-you"><span>You predicted</span>${esc(r.predict)}</div>` : ''}
-        ${pts.length && !e.inv.noGraph ? graphSVG(V, pts, { fit, aria: `Your graph of ${V.y.label} against ${V.x.label}` }) : ''}
-        ${pts.length ? tableHTML(V, pts, { caption: 'Your results', hi: e.inv.hi }) : ''}
+        ${pts.length && !e.inv.noGraph ? labGraph(e.inv, r, { fit: true, aria: `Your graph of ${V.y.label} against ${V.x.label}` }) : ''}
+        ${pts.length ? labTables(e.inv, r) : ''}
         ${r.written ? `<div class="iq-you"><span>Your conclusion</span>${esc(r.written)}</div>` : ''}
         ${e.inv.finding ? `<div class="iq-you"><span>What the readings showed</span>${e.inv.finding}</div>` : ''}
         <a class="btn small quiet" style="justify-self:start" href="#/i/${e.tid}/${e.inv.id}">Investigate again</a>

@@ -92,7 +92,7 @@
     }
     let bookLink = '';
     if (S.inq && S.labBook) {
-      const nd = S.inq.all().filter((e) => S.inq.status(e) === 'done').length, nq = S.store.get('notebook', 'list', []).length;
+      const nd = S.inq.every().filter((e) => S.inq.status(e) === 'done').length, nq = S.store.get('notebook', 'list', []).length;
       if (nd || nq) bookLink = `<a class="hm-link" href="#/book">Your lab book: ${plural(nd, 'investigation')} done${nq ? `, ${plural(nq, 'question')} to investigate` : ''}</a>`;
     }
     const subjects = cat.subjects.map((s) => {
