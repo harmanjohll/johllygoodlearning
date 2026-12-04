@@ -37,6 +37,7 @@
 .iq-tbl td.list{font:400 14px/1.4 var(--mono);text-align:left;white-space:normal;color:var(--ink2)}
 .iq-tbl th.list{text-align:left}
 .iq-tbl td.dl{white-space:nowrap}
+.iq-svg .ax0{stroke:var(--ink2);stroke-width:1.3}
 .rdot{position:relative;display:inline-block;line-height:1}
 .rdot::after{content:'';position:absolute;left:50%;top:-.2em;width:.22em;height:.22em;margin-left:-.11em;border-radius:50%;background:currentColor}
 .iq-tbl td.rmc{width:44px;padding:0}
@@ -151,7 +152,7 @@
 `);
 
   /* ---------- numbers and tables ---------- */
-  const fx = (v, dp) => (v == null || !Number.isFinite(+v) ? '' : (+v).toFixed(dp || 0));
+  const fx = (v, dp) => (v == null || !Number.isFinite(+v) ? '' : (+v).toFixed(dp || 0).replace(/^-(?=.*[1-9])/, '−').replace(/^-/, ''));
   const head = (c) => `${c.label}${c.unit ? ` / ${c.unit}` : ''}`;
   /** A unit after a number: no space before a degree sign, one space before anything else. */
   const un = (c) => (!c.unit ? '' : c.unit === '°' ? '°' : ` ${c.unit}`);
@@ -193,6 +194,7 @@
     const lines = (ax, f) => { for (let v = ax.min; v <= ax.max + 1e-9; v += ax.minor) f(+v.toFixed(6), near(v - ax.min, ax.major) || near(v, ax.major)); };
     lines(V.x, (v, maj) => { h += `<line class="${maj ? 'gmaj' : 'gmin'}" x1="${X(v)}" y1="${GT}" x2="${X(v)}" y2="${GH - GB}"/>`; if (maj) h += `<text x="${X(v)}" y="${GH - GB + 16}" text-anchor="middle">${fx(v, V.x.tdp || 0)}</text>`; });
     lines(V.y, (v, maj) => { h += `<line class="${maj ? 'gmaj' : 'gmin'}" x1="${GL}" y1="${Y(v)}" x2="${GW - GR}" y2="${Y(v)}"/>`; if (maj) h += `<text x="${GL - 6}" y="${Y(v) + 4}" text-anchor="end">${fx(v, V.y.tdp || 0)}</text>`; });
+    if (V.y.min < 0 && V.y.max > 0) h += `<line class="ax0" x1="${GL}" y1="${Y(0)}" x2="${GW - GR}" y2="${Y(0)}"/>`;
     h += `<line class="ax" x1="${GL}" y1="${GH - GB}" x2="${GW - GR}" y2="${GH - GB}"/><line class="ax" x1="${GL}" y1="${GT}" x2="${GL}" y2="${GH - GB}"/>`;
     h += `<text class="al" x="${(GL + GW - GR) / 2}" y="${GH - 6}" text-anchor="middle">${head(V.x)}</text><text class="al" x="6" y="16">${head(V.y)}</text>`;
     return h;

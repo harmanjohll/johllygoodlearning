@@ -14,6 +14,7 @@
    measrig    measure onion cells one by one against an eyepiece scale at ×400 (Biology)
    decrig     1 ÷ n by long division, digit by digit, with every remainder shown (Mathematics)
    syringerig air sealed in a syringe with a pressure gauge, squashed or let out (Chemistry)
+   potatorig  a piece of potato weighed, soaked in salt solution for 30 minutes, weighed again (Biology)
    A rig shows the apparatus and its controls and gives a reading
    when asked: read() for the current setting (or null while a run
    is going), at(x) for a setting chosen by code. See inquiry.js.
@@ -90,6 +91,10 @@
 .rg-svg .needle{stroke:var(--shu);stroke-width:2.2;stroke-linecap:round}
 .rg-svg .pt{fill:var(--subj)}
 .rg-svg .hit{stroke:var(--shu);stroke-width:2;stroke-linecap:round}
+.rg-svg .spud{fill:color-mix(in srgb,#D9B95E 46%,var(--paper));stroke:color-mix(in srgb,#8A6A1E 70%,var(--ink));stroke-width:1.3}
+.rg-svg .scale{fill:color-mix(in srgb,var(--ink) 8%,var(--paper));stroke:var(--ink2);stroke-width:1.4}
+.rg-svg .lcd{fill:var(--paper);stroke:var(--ink3);stroke-width:1}
+.rg-svg text.lcdt{font:500 15px var(--mono);fill:var(--ink)}
 .rg-note{font-size:15px;color:var(--ink2);text-align:center;min-height:22px;max-width:46ch}
 .rg-small{font-size:13.5px;color:var(--ink3);text-align:center;max-width:52ch}
 .rg-pairs{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
@@ -562,6 +567,81 @@
       + `<text class="key" x="2" y="${(SYT + SYB) / 2 - 98}">50 cm³</text><text class="num" x="2" y="${(SYT + SYB) / 2 - 82}">100 kPa</text><text class="key" x="2" y="${(SYT + SYB) / 2 - 8}">25 cm³</text><text class="num" x="2" y="${(SYT + SYB) / 2 + 8}">200 kPa</text>`;
     host.appendChild(el('div', 'rg', `<div class="rg-stage"><svg class="rg-svg" viewBox="0 0 340 176" role="img" aria-label="The same ${SY_N} particles of air in a syringe at 50 cm³, then squashed into 25 cm³, where they are twice as crowded and hit the plunger twice as often">${g}</svg></div>`));
     return { ready: () => true, check: () => ({ ok: true }) };
+  });
+
+  /* ---------- potatorig: a piece of potato in salt solution ---------- */
+  // Change in mass after 30 minutes, modelled on typical class results: potato cell sap is about as concentrated as
+  // 0.9 g of salt in 100 cm³ of water, so pieces gain water below that and lose it above, and the loss levels off as the
+  // cells empty. Each piece starts a little different in mass (cut by hand), and each result varies a little, as real
+  // pieces of potato do: both fixed, not random. The change in size is drawn larger than life, so that it can be seen.
+  const PT_C0 = 0.9, PT_A = 22, PT_S = 1.6;
+  const ptModel = (c) => PT_A * Math.tanh((PT_C0 - c) / PT_S);
+  const PTB = { 0: 0.04, 0.5: -0.03, 1: 0.02, 1.5: -0.05, 2: 0.01, 2.5: 0.03, 3: -0.02, 3.5: 0.05, 4: -0.01, 4.5: 0.02, 5: -0.04 };
+  const PTN = { 0: 0.6, 0.5: -0.8, 1: 0.5, 1.5: 0.7, 2: -0.6, 2.5: 0.4, 3: -0.5, 3.5: 0.3, 4: 0.6, 4.5: -0.4, 5: 0.2 };
+  const r2 = (v) => Math.round(v * 100) / 100;
+  const ptRow = (c) => {
+    const before = r2(2.5 + (PTB[c] || 0)), after = r2(before * (1 + (ptModel(c) + (PTN[c] || 0)) / 100));
+    return { x: c, before, after, y: Math.round((after - before) / before * 1000) / 10 };
+  };
+  const cfx = (v) => (Math.abs(v * 10 - Math.round(v * 10)) < 1e-9 ? v.toFixed(1) : v.toFixed(2));
+  const sgn = (v) => (v > 0 ? `+${v.toFixed(1)}` : v < 0 ? `−${(-v).toFixed(1)}` : '0.0');
+  S.potato = { model: ptModel, row: ptRow, c0: PT_C0, sgn };
+  S.rig('potatorig', (host, cfg, api) => {
+    const W = 340, H = 196, still = S.reducedMotion();
+    let c = cfg.c || 0, state = 'ready', p = 0, raf = 0, t0 = 0, off = false, row = ptRow(c);
+    const w = el('div', 'rg'); host.appendChild(w);
+    w.innerHTML = `<div class="rg-stage"><svg class="rg-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="A beaker of salt solution and a top pan balance, with a cylinder of potato"></svg></div>`;
+    const svg = w.querySelector('svg');
+    const read = el('div', 'rg-read'); w.appendChild(read);
+    const st = stepper(w, { label: 'Salt dissolved in 100 cm³ of water', fmt: (v) => `${cfx(v)} g`, min: 0, max: 5, step: 0.5, value: c, minus: 'Less salt', plus: 'More salt', onChange: (v) => { c = v; reset(); } });
+    const ctl = el('div', 'rg-ctl', '<button class="btn" type="button" data-go>Soak for 30 minutes, then weigh</button>'); w.appendChild(ctl);
+    const go = ctl.querySelector('[data-go]');
+    const note = el('div', 'rg-note'); w.appendChild(note);
+    w.appendChild(el('div', 'rg-small', 'Kept the same: pieces cut with one cork borer to the same length, 30 minutes in 100 cm³ of solution, at room temperature. Each piece is blotted dry before it is weighed. The change in size is drawn larger than life, so you can see it.'));
+    function reset() { cancelAnimationFrame(raf); state = 'ready'; p = 0; row = ptRow(c); draw(); api.changed(); }
+    function frame(now) {
+      if (!host.isConnected) return;
+      p = clamp((now - t0) / 1600, 0, 1); draw();
+      if (p < 1) raf = requestAnimationFrame(frame); else { state = 'done'; draw(); api.changed(); }
+    }
+    function soak() {
+      state = 'running'; api.changed();
+      if (still) { p = 1; state = 'done'; draw(); api.changed(); return; }
+      t0 = performance.now(); raf = requestAnimationFrame(frame);
+    }
+    go.addEventListener('click', () => { if (off || state === 'running') return; if (state === 'done') { reset(); return; } soak(); });
+    function draw() {
+      const k = clamp(p / 0.85, 0, 1), dm = (row.after - row.before) / row.before; // fraction gained, drawn larger than life
+      const len = 70 * (1 + 1.5 * dm * k), th = 20 * (1 + 0.8 * dm * k);
+      const inBeaker = state === 'running';
+      // the beaker
+      let g = `<path class="water" d="M24 66H146V170Q146 178 138 178H32Q24 178 24 170Z" style="fill:color-mix(in srgb,var(--physics) ${Math.round(8 + c * 2.4)}%,var(--paper))"/>`;
+      g += `<path class="glass" d="M18 40H24V170Q24 182 36 182H134Q146 182 146 170V40H152"/>`;
+      g += `<text class="num" x="85" y="58" text-anchor="middle">${cfx(c)} g salt</text>`;
+      // the balance
+      g += `<rect class="scale" x="190" y="150" width="128" height="34" rx="6"/><rect class="lcd" x="226" y="157" width="80" height="21" rx="3"/>`;
+      g += `<rect class="scale" x="214" y="140" width="80" height="8" rx="3"/><line class="tick" x1="254" y1="148" x2="254" y2="150"/>`;
+      const shown = state === 'done' ? row.after : state === 'ready' ? row.before : null;
+      g += `<text class="lcdt" x="300" y="173" text-anchor="end">${shown == null ? '' : `${shown.toFixed(2)} g`}</text>`;
+      const piece = (cx, cy) => `<rect class="spud" x="${f1(cx - len / 2)}" y="${f1(cy - th / 2)}" width="${f1(len)}" height="${f1(th)}" rx="${f1(th / 2)}"/>`;
+      if (inBeaker) g += piece(85, 150) + `<text class="num halo" x="85" y="118" text-anchor="middle">${Math.round(30 * k)} min</text>`;
+      else g += piece(254, 140 - th / 2 - 1);
+      svg.innerHTML = g;
+      read.innerHTML = state === 'done'
+        ? `<span>Mass before</span><b>${row.before.toFixed(2)} g</b><span>Mass after</span><b>${row.after.toFixed(2)} g</b><span>Change in mass</span><b>${sgn(row.y)}%</b>`
+        : `<span>Mass before</span><b>${row.before.toFixed(2)} g</b><span>Mass after</span><b>${state === 'running' ? 'soaking' : 'not weighed yet'}</b>`;
+      go.textContent = state === 'done' ? 'Cut a fresh piece' : state === 'running' ? 'Soaking' : 'Soak for 30 minutes, then weigh';
+      go.disabled = off || state === 'running';
+      note.textContent = state === 'ready' ? (off ? 'Ready to soak.' : 'A fresh piece, weighed. Choose the solution, then soak it.') : state === 'running' ? 'Soaking in the solution.' : Math.abs(row.y) < 2 ? 'Hardly any change: water passed in and out about equally.' : row.y > 0 ? 'The piece took in water: it is heavier, and firm.' : 'The piece lost water: it is lighter, and bends.';
+    }
+    draw();
+    return {
+      read: () => (state === 'done' ? row : null),
+      at: (x) => ptRow(x),
+      set(x) { if (!(x >= 0 && x <= 5)) return null; cancelAnimationFrame(raf); c = Math.round(x * 100) / 100; st.set(c); row = ptRow(c); p = 0; soak(); return row; },
+      lock(on) { off = on; st.lock(on); draw(); },
+      destroy() { cancelAnimationFrame(raf); },
+    };
   });
 
   /* ---------- mirrorrig: turn the mirror, watch the reflected ray ---------- */

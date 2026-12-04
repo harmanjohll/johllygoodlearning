@@ -14,6 +14,10 @@
 (function () {
   'use strict';
   const term = (s) => `<span class="term">${s}</span>`;
+  // Potato in salty water: the two readings either side of no change, and the salt at which his own readings cross zero.
+  const across = (lab) => { const d = Studio.inq.sorted(lab); for (let i = 0; i < d.length - 1; i++) if (d[i].y > 0 && d[i + 1].y <= 0) return [d[i], d[i + 1]]; return null; };
+  const zeroAt = (lab) => { const ab = across(lab); if (!ab) return 0.9; const [a, b] = ab; return Math.round((a.x + a.y * (b.x - a.x) / (a.y - b.y)) * 100) / 100; };
+  const pc = (v) => `${v > 0 ? '+' : v < 0 ? '−' : ''}${Math.abs(v).toFixed(1)}%`;
   /** His onion row at ×40, or else the onion row with the most cells counted. */
   const onion40 = (lab) => { const d = (lab.data || []).filter((r) => /^onion/.test(r.key)); return d.find((r) => r.key === 'onion@40') || d.sort((a, b) => b.y - a.y)[0] || { w: 4.5, y: 14, magl: '×40' }; };
   /** One slide's estimate of the length of a cell, from the row with the most cells counted. */
@@ -825,6 +829,124 @@
           { type: 'next', title: 'Your next question',
             ask: 'What would you investigate next?',
             ideas: ['Are the cells near the edge of the onion skin as long as those in the middle?', 'Do the cells of an inner layer of the onion have the same mean length as those of an outer layer?', 'Do cheek cells vary in size as much as onion cells?', 'Would the mean change if you measured twenty cells instead of ten?'] },
+        ] },
+      { id: 'potato', shape: 'curve', title: 'Potato in salty water', mins: 14,
+        question: 'How does the amount of salt in a solution change the mass of a piece of potato left in it?',
+        finding: 'Pieces of potato gained mass in pure water and weak salt solutions, and lost mass in stronger ones, and the loss levelled off. Water moves through the cell membranes from the more dilute solution to the more concentrated one: osmosis. Where the curve crosses zero, about 0.9 g of salt in 100 cm³ of water, the solution is as concentrated as the sap inside the cells.',
+        vars: {
+          x: { label: 'salt in 100 cm³ of water', unit: 'g', min: 0, max: 5, major: 1, minor: 0.5, dp: 1, tdp: 0 },
+          y: { label: 'change in mass', unit: '%', min: -25, max: 15, major: 5, minor: 1, dp: 1, tol: 1 },
+          cols: [
+            { k: 'x', label: 'salt in 100 cm³ of water', unit: 'g', dp: 1 },
+            { k: 'before', label: 'mass before', unit: 'g', dp: 2 },
+            { k: 'after', label: 'mass after', unit: 'g', dp: 2 },
+            { k: 'y', label: 'change in mass', unit: '%', dp: 1 },
+          ],
+        },
+        model: (x) => Studio.potato.model(x),
+        links: [
+          { to: 'lb-parts', text: 'The cell membrane lets water through. Water crossing it, in or out, is what changed the mass of each piece.' },
+          { to: 'lb-osmroot', text: 'Osmosis again: water enters root hair cells from the soil because the soil water is more dilute than the sap inside them.' },
+          { to: 'lc-diffu', text: 'Osmosis is a kind of diffusion: a net movement of water particles, here through a membrane, from where water is more concentrated to where it is less.' },
+        ],
+        screens: [
+          { type: 'choice', title: 'Wonder',
+            text: 'Sprinkle salt on slices of cucumber and leave them for twenty minutes. The slices go limp and bendy, and a puddle of water collects on the plate.',
+            ask: 'Where does the water on the plate come from?',
+            options: ['Out of the cells of the cucumber', 'From the air', 'From the salt', 'It was on the plate already'],
+            answer: 0,
+            wrong: { 1: 'The air could not make a puddle in twenty minutes. Where else is there water?', 2: 'Dry salt has no water in it. Where else is there water?', 3: 'The plate was dry before the slices went on. Where else is there water?' },
+            why: `Water moved out of the cucumber cells into the salty layer outside them. Water passes through cell membranes from a more dilute solution to a more concentrated one. This is ${term('osmosis')}. Now measure it.` },
+
+          { type: 'sort', title: 'Plan a fair test',
+            ask: 'Sort each variable.',
+            bins: ['I change it', 'I measure it', 'I keep it the same'],
+            items: [['Amount of salt dissolved in the water', 0], ['Change in mass of the potato', 1], ['Size of each piece: one cork borer, cut to one length', 2], ['Time in the solution: 30 minutes', 2], ['Volume of solution: 100 cm³', 2]],
+            hint: 'One thing you change from beaker to beaker, one thing you find with the balance. Everything else stays the same.',
+            why: 'Change the salt, weigh the potato before and after, and keep the pieces, the time and the volume the same, so that only the salt can cause a difference.' },
+
+          { type: 'predict', title: 'Predict',
+            ask: 'As the salt solution gets stronger, the mass of a piece of potato soaked in it will:',
+            options: ['Go up, more and more', 'Not change at all', 'Go down, more and more', 'Go up in pure water and weak solutions, and go down in strong ones'] },
+
+          { type: 'run', title: 'Run the experiment',
+            ask: 'Soak a fresh piece in at least six different solutions, from pure water to the strongest. Each piece is weighed before and after.',
+            rig: { type: 'potatorig', c: 0 }, need: 6, max: 11, spread: 3,
+            start: 'Soak the first piece, then record.', more: 'Choose another solution, soak a fresh piece, and record.',
+            auto: [0, 0.5, 1, 1.5, 2, 3, 4, 5],
+            enough: (lab) => {
+              const d = lab.data || [], xs = d.map((r) => r.x);
+              if (Math.max(...xs) - Math.min(...xs) < 3) return `Your solutions only go from ${Math.min(...xs).toFixed(1)} g to ${Math.max(...xs).toFixed(1)} g. Spread them out, from pure water to the strongest, so the whole pattern can show.`;
+              if (!d.some((r) => r.y > 0)) return 'Every piece lost mass. Did any solution let the potato take in water? Try weaker ones, down to pure water.';
+              if (!d.some((r) => r.y < 0)) return 'Every piece gained mass. Try some stronger solutions as well.';
+              return '';
+            },
+            why: 'Six or more solutions, from pure water to strong salt: enough to see the shape of the pattern.' },
+
+          { type: 'choice', title: 'Why a percentage?',
+            fig: { type: 'iqtable' },
+            ask: 'The pieces were cut to the same size, but their masses before were not quite the same. Why does the last column give the change as a percentage of the mass before?',
+            options: ['A percentage compares each change with the mass that piece started with, so pieces that start a little different can be compared fairly', 'Percentages are more accurate than grams', 'A change in grams cannot be negative', 'The balance can only show percentages'],
+            answer: 0,
+            wrong: { 1: 'The balance measures grams just as accurately either way. Look at the masses before: are they the same?', 2: 'A piece that loses 0.3 g has a change of minus 0.3 g. What does a percentage add?', 3: 'The balance shows grams. Look at the masses before: are they the same?' },
+            why: (lab) => { const d = Studio.inq.sorted(lab), r = d.find((q) => q.y > 0) || d[0]; return r ? `Your piece in ${r.x.toFixed(1)} g of salt went from ${r.before.toFixed(2)} g to ${r.after.toFixed(2)} g: a ${r.y >= 0 ? 'gain' : 'loss'} of ${Math.abs(r.after - r.before).toFixed(2)} g, which is ${Math.abs(r.y).toFixed(1)}% of the ${r.before.toFixed(2)} g it started with. A bigger piece would gain more grams; the percentage would be about the same.` : 'A bigger piece would gain more grams; the percentage would be about the same.'; } },
+
+          { type: 'plot', title: 'Plot your graph',
+            ask: 'Plot each reading as a cross: across to the salt, then up to a gain or down to a loss. The bold line is no change.' },
+
+          { type: 'trend', title: 'Find the pattern',
+            ask: 'Which description fits your graph?',
+            options: ['A straight line through the origin', 'A curve that falls: a gain in weak solutions, a loss in strong ones, and the loss levels off', 'A straight line that rises', 'No clear pattern'],
+            answer: 1,
+            wrong: { 0: 'Your piece in pure water, at 0 g of salt, changed mass. Does the line pass through the origin?', 2: 'Read your crosses from left to right. Do they go up or down?', 3: 'Cover any one cross. Do the rest still lie along a smooth path?' },
+            why: 'Above the bold line the pieces gained mass; below it they lost mass. The curve crosses from gain to loss, then flattens, because a piece can only lose the water it has.' },
+
+          { type: 'verdict', ask: 'Do your readings support your prediction?', truth: [3],
+            no: 'Look at your pieces in pure water and in the strongest solution. Did they change the same way?' },
+
+          { type: 'number', title: 'Read the graph',
+            fig: { type: 'iqgraph' },
+            text: 'Where the curve crosses the bold line, a piece would neither gain nor lose mass.',
+            ask: 'From your readings, how much salt in 100 cm³ of water would leave the mass unchanged?',
+            answer: (lab) => zeroAt(lab), tol: 0.25, unit: 'g',
+            hint: (lab) => { const ab = across(lab); return ab ? `Your piece in ${ab[0].x.toFixed(1)} g gained mass; your piece in ${ab[1].x.toFixed(1)} g lost mass. The answer lies between them, nearer the one that changed less.` : 'Find where your crosses go from above the bold line to below it.'; },
+            why: (lab) => `About ${zeroAt(lab).toFixed(1)} g. In that solution, water would pass into the cells as fast as it passes out, so there is no net change. The solution is as concentrated as the sap inside the potato cells.` },
+
+          { type: 'choice', title: 'Explain it',
+            text: 'Each potato cell has a cell membrane that lets water through, inside a cell wall. Inside is the cell sap, a solution of sugars and salts.',
+            ask: 'Why did the pieces in strong salt solution lose mass?',
+            options: ['The solution outside was more concentrated than the sap inside, so water moved out of the cells, through their membranes, by osmosis', 'The salt pushed the water out of the cells', 'The salt dissolved some of the potato', 'The salt soaked into the cells and made them lighter'],
+            answer: 0,
+            wrong: { 1: 'Salt does not push. Compare how concentrated the solution is on each side of the membrane.', 2: 'Potato does not dissolve in salt water. Which substance moved, and which way?', 3: 'If salt soaked in, the pieces would get heavier, not lighter. Which substance moved out?' },
+            why: 'Water passes through the membranes from the more dilute side to the more concentrated side. In pure water it moved in, and the cells swelled against their walls and went firm. In strong salt solution it moved out, and the cells went limp. Measuring osmosis like this goes beyond Lower Secondary.' },
+
+          { type: 'write', title: 'Write your conclusion',
+            ask: 'Claim, evidence from your own readings, then the reason.',
+            starters: ['In pure water and weak salt solutions, the potato', 'For example, in', 'This is because water moves'],
+            points: ['Claim: the potato gained mass in pure water and weak solutions and lost mass in stronger ones; the loss levelled off.', 'Evidence: one piece that gained and one that lost, each with its percentage change.', 'Crossing point: the salt at which the mass would not change, read from your graph.', 'Reason: water moves through the cell membranes by osmosis, from the more dilute solution to the more concentrated one.'],
+            model: (lab) => { const d = Studio.inq.sorted(lab); const a = d[0], b = d[d.length - 1]; return `In pure water and weak salt solutions the potato gained mass, and in stronger ones it lost mass; the loss levelled off in the strongest solutions. ${a && b ? `For example, in ${a.x.toFixed(1)} g of salt the mass changed by ${pc(a.y)}, and in ${b.x.toFixed(1)} g it changed by ${pc(b.y)}. ` : ''}From my graph, about ${zeroAt(lab).toFixed(1)} g of salt in 100 cm³ of water would leave the mass unchanged. This is because water moves through the cell membranes by osmosis, from the more dilute solution to the more concentrated one: into the cells when the solution outside is weaker than the cell sap, and out of them when it is stronger.`; } },
+
+          { type: 'aim', title: 'Use it, then test it',
+            text: 'A piece of potato must stay exactly as it is, neither firmer nor limper, while it is on display.',
+            ask: 'How much salt in 100 cm³ of water should it be kept in? Use your graph, then test it.',
+            rig: { type: 'potatorig', c: 0 }, range: [0, 5], unit: 'g',
+            outside: (v) => `The solutions go from 0 g to 5 g of salt in 100 cm³ of water, and ${v} g is outside that.`,
+            answer: (lab) => zeroAt(lab),
+            goal: (r) => (Math.abs(r.y) <= 2 ? '' : `In ${r.x} g of salt the piece changed by ${pc(r.y)}: ${r.y > 0 ? 'it took in water, so the solution is too dilute. Add more salt.' : 'it lost water, so the solution is too concentrated. Use less salt.'}`),
+            hint: 'Where does your curve cross the bold line of no change?',
+            why: 'At the crossing point the solution is as concentrated as the cell sap, so water passes in and out equally and the mass stays the same, within about 2%.' },
+
+          { type: 'choice', title: 'Use it again',
+            text: 'A greengrocer sprays the lettuces with water every hour.',
+            ask: 'Why does this keep them crisp?',
+            options: ['Water enters the leaf cells by osmosis, so they swell against their cell walls and the leaves stay firm', 'The water washes off germs', 'The water cools them so they grow', 'The water dissolves the cell walls'],
+            answer: 0,
+            wrong: { 1: 'Washing may clean them, but crispness is about the cells. Which way does water move?', 2: 'Picked lettuces are no longer growing. Which way does water move into or out of the cells?', 3: 'Cell walls do not dissolve in water. Which way does water move?' },
+            why: 'Water on the leaves is more dilute than the sap in the cells, so water moves in by osmosis. Full cells press against their walls, and the leaf stays crisp, like your potato in pure water.' },
+
+          { type: 'next', title: 'Your next question',
+            ask: 'What would you investigate next?',
+            ideas: ['Does sugar solution have the same effect on potato as salt solution?', 'Does carrot or sweet potato cross zero at the same amount of salt as potato?', 'Does the potato keep changing if it is left for longer than 30 minutes?', 'Why do slugs shrivel when salt is sprinkled on them?'] },
         ] },
     ],
 
