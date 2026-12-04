@@ -37,7 +37,9 @@ A lesson is 8 to 10 screens and takes six or seven minutes. Each screen holds on
 
 ### Investigations (inquiry based learning)
 
-Each topic carries at least two investigations. An investigation is a lesson in the shape of a real enquiry: a question worth wondering about, a fair test planned, a prediction, readings taken on a simulated apparatus and recorded in a table, a graph he plots point by point, the pattern, a verdict on his own prediction, an explanation (Claim, Evidence, Reasoning) that the Coach reads, the idea used somewhere new, and finally his own next question, saved to a lab book. Predictions, plots, write ups and next questions are never marked; the readings are judged only on whether they can show a pattern. The end screen shows his question, prediction, results and conclusion, and links the idea to where it appears again on the map, across subjects.
+Each topic carries at least three investigations. An investigation is a lesson in the shape of a real enquiry: a question worth wondering about, a fair test planned, a prediction, readings taken on a simulated apparatus and recorded in a table, a graph he plots point by point, the pattern, a verdict on his own prediction, an explanation (Claim, Evidence, Reasoning) that the Coach reads, the idea used somewhere new, and finally his own next question, saved to a lab book. Predictions, plots, write ups and next questions are never marked; the readings are judged only on whether they can show a pattern. The end screen shows his question, prediction, results and conclusion, and links the idea to where it appears again on the map, across subjects.
+
+Plan it: any question in his lab book can become a plan of his own, in seven screens of the same grain: the question, the one thing he changes and its values, what he measures and how, what he keeps the same, a prediction with a reason, and the empty results table his plan needs (with repeats and a mean if he chooses). The Coach reads the plan and asks one question. Nothing is marked; the feedback names what a strong plan does (an independent variable with five or more values, or kinds that call for a bar chart; a dependent variable with a unit; controlled variables).
 
 ### Levels and unlocking
 
@@ -61,16 +63,17 @@ Each topic carries at least two investigations. An investigation is a lesson in 
 ## 5. Architecture
 
 - Static HTML, CSS and JS. No build step and no framework. Served by GitHub Pages from `main`.
-- `index.html` is the studio: one page with hash routing. Routes: `#/` home, `#/s/<subject>`, `#/t/<topic>/<tab>`, `#/l/<topic>/<lesson>`, `#/q/<topic>`, `#/i/<topic>/<investigation>`, `#/map`, `#/map/<node>`.
+- `index.html` is the studio: one page with hash routing. Routes: `#/` home, `#/s/<subject>`, `#/t/<topic>/<tab>`, `#/l/<topic>/<lesson>`, `#/q/<topic>`, `#/i/<topic>/<investigation>`, `#/p/<topic>/<investigation>` (a plan), `#/map`, `#/map/<node>`.
 - `app/core.js`: helpers, storage, the AI adapter, the Coach voice, the mic, settings. The global is `Studio`.
 - `app/lesson.js`: the lesson player, the built in question types, `Studio.topic()`, `Studio.widget()`, progress, "say it back".
 - `app/shell.js`: the router and the pages (home, subject, topic and its tabs, lesson, quiz).
 - `app/inquiry.js`: the investigation engine (its screen types, the results table, the graph paper, the Investigate section and lab book on the Simulate tab).
+- `app/plan.js`: Plan it, his own investigation planned from a lab book question.
 - `app/mindmap.js`: the per topic mind map builder. `app/map.js` and `app/map.css`: the big map.
 - `app/topics/<topic id>.js`: one file per topic (lessons, key ideas, glossary, quiz, explain questions, simulations, mind map seed).
 - `app/widgets/*.js`: the interactives. `number.js` (maths), `light.js` (physics), `particles.js` (chemistry), `cells.js` (biology). `rigs.js` holds the apparatus for investigations (`Studio.rig()`), across all four subjects.
 - The catalogue of all topics, ideas, cross subject threads and everyday observations is still `bench/modes/map-data.js` plus `bench/modes/map-floors.js`. They set `Bench.MAP`; `core.js` aliases `Bench` to `Studio` so they load unchanged.
-- Storage: one localStorage key, `jgl.sec`, with namespaces `me`, `lessons`, `effort`, `quiz`, `ideas`, `explain`, `mindmap`, `map`, `inquiry` (finished investigations by `<topic>/<id>`, and drafts by `draft:<topic>/<id>`) and `notebook` (his next questions).
+- Storage: one localStorage key, `jgl.sec`, with namespaces `me`, `lessons`, `effort`, `quiz`, `ideas`, `explain`, `mindmap`, `map`, `inquiry` (finished investigations by `<topic>/<id>`, and drafts by `draft:<topic>/<id>`) and `notebook` (his next questions in `list`, and his plans by `plan:<topic>/<id>`).
 - AI, in this order:
   1. Claude through `claude.use('sample')` when the page runs as a claude.ai artifact.
   2. Gemini with the shared key `jgl.geminiKey` (the same key as the primary studio).
@@ -92,7 +95,7 @@ No dark patterns: no fake urgency, no guilt, no variable rewards. No surveillanc
 
 ## 9. Testing
 
-No framework. Before a change is called done: walk every lesson and quiz it touches at 390px (wrong answers as well as right), look at the topic tabs at 390px and 1280px in both themes, and check for console errors, horizontal scroll and any hyphen or dash in visible text. Walk every investigation it touches with real clicks on the apparatus (`walkinv.cjs`). `app/AUTHORING.md` section 7 describes the walks.
+No framework. Before a change is called done: walk every lesson and quiz it touches at 390px (wrong answers as well as right), look at the topic tabs at 390px and 1280px in both themes, and check for console errors, horizontal scroll and any hyphen or dash in visible text. Walk every investigation it touches with real clicks on the apparatus (`walkinv.cjs`). The test scripts live in `tools/`; `app/AUTHORING.md` section 7 describes the walks.
 
 ## 10. Decisions log
 
@@ -112,6 +115,8 @@ No framework. Before a change is called done: walk every lesson and quiz it touc
 - 4 Dec 2026. Round two, one more per topic: Turn the mirror (the reflected ray turns through twice the angle); Make a thermometer (the liquid rises in step with the temperature, so a scale can be marked); Two numbers, one rule (HCF × LCM equals the product of the two numbers); How long is a cell? (counting cells across a view of known width; the estimate does not depend on the magnification, and the lowest magnification gives the most trustworthy one).
 - 4 Dec 2026. Readings are honest: where a real instrument would scatter, the apparatus adds small, fixed noise and says so. A reading that could not have been taken (a miscount) is refused with a reason, not recorded.
 - 4 Dec 2026. Round three, one more per topic: The wax that stops cooling (particles: stearic acid holds at its freezing point while it turns solid, so the cooling curve has a flat part; the explanation, energy given out as the particles settle, goes a step beyond Lower Secondary and the screen says so); Fold it to the Moon (Number: each fold doubles the layers, so n folds give 2 to the power n, written in index notation); The candle behind the glass (Light: the image is as far behind a mirror as the object is in front, found by the no parallax method); Are all cells the same length? (Cells: measuring cells one by one shows variation, a range and a mean, and an odd reading is checked and kept, not deleted; counting cells across a known width finds the mean, never the range). Each topic now has three.
+- 4 Dec 2026. Plan it (section 3): the lab book was a dead end, so each of his questions can now be planned as a fair test of his own. It is the creative step of inquiry, his question and his design, and it practises the planning that practical work rewards.
+- 4 Dec 2026. The test scripts move from a scratch folder into `tools/`, so later sessions have them.
 - 4 Dec 2026. Investigations are surfaced beyond the Simulate tab: the home page offers one question to investigate (one in progress first, otherwise a fresh one chosen by the day), and the map panel lists the investigations that reach a topic or idea, from any subject.
 
 ## 11. Open items

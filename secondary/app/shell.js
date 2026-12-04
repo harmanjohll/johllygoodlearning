@@ -5,7 +5,7 @@
    same structure as the primary studio. Learn is a path of
    short lessons run by lesson.js.
    Routes: #/  #/s/<subject>  #/t/<topic>/<tab>  #/l/<topic>/<lesson>
-           #/q/<topic>  #/i/<topic>/<investigation>  #/map  #/map/<node>
+           #/q/<topic>  #/i/<topic>/<investigation>  #/p/<topic>/<investigation>  #/map  #/map/<node>
    ========================================================= */
 (function () {
   'use strict';
@@ -312,11 +312,12 @@
       else if (a === 'l') cleanup = lesson(view, b, c);
       else if (a === 'q') cleanup = quiz(view, b);
       else if (a === 'i' && S.investigate) cleanup = S.investigate(view, b, c);
+      else if (a === 'p' && S.plan) cleanup = S.plan(view, b, c);
       else if (a === 'map' && S.renderMap) cleanup = S.renderMap(view, b);
       else cleanup = home(view);
     } catch (e) { console.error(e); view.innerHTML = `<div class="wrap page"><p class="lede">This page failed to open: ${esc(e.message)}</p><a class="btn" href="#/">Home</a></div>`; }
-    if (a !== 'l' && a !== 'q' && a !== 'i') window.scrollTo(0, 0);
-    const t = a === 't' || a === 'l' || a === 'q' || a === 'i' ? cat.topic(b) : a === 's' ? cat.subject(b) : null;
+    if (a !== 'l' && a !== 'q' && a !== 'i' && a !== 'p') window.scrollTo(0, 0);
+    const t = a === 't' || a === 'l' || a === 'q' || a === 'i' || a === 'p' ? cat.topic(b) : a === 's' ? cat.subject(b) : null;
     document.title = `${t ? t.name + ' | ' : a === 'map' ? 'The map | ' : ''}Secondary Studio`;
   }
   S.rerender = route;

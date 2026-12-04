@@ -465,6 +465,7 @@
           ${lab.written ? `<div class="iq-you"><span>Your conclusion</span>${esc(lab.written)}</div>` : ''}
           ${inv.links && inv.links.length ? `<div><div class="lab">Where this idea shows up again</div><ul class="iq-links">${inv.links.map((l) => `<li><a href="#/map/${encodeURIComponent(l.to)}"><b>${esc(nameOf(l.to))}</b><span>${esc(subjOf(l.to))}${subjOf(l.to) ? '. ' : ''}${l.text}</span></a></li>`).join('')}</ul></div>` : ''}
           ${lab.next ? `<div class="iq-you"><span>Your next question, saved in your lab book</span>${esc(lab.next)}</div>` : ''}`;
+        if (lab.next && S.plan) ui.acts.appendChild(ui.btn('Plan your next question', 'quiet', () => { location.hash = `#/p/${tid}/${iid}`; }));
         ui.acts.appendChild(ui.btn('Back to the topic', 'subj main', ui.leave));
       },
     });
@@ -487,7 +488,8 @@
     const book = S.store.get('notebook', 'list', []).filter((e) => e.t === t.id);
     if (book.length) {
       const names = Object.fromEntries(list.map((i) => [i.id, i.title]));
-      body.appendChild(el('section', 'iq-sec', `<div><h2>Your lab book</h2><p class="small" style="margin-top:4px">The questions you asked at the end of each investigation. Any of them could be your next experiment.</p></div><ul class="iq-book">${book.map((e) => `<li><span>After ${esc(names[e.i] || 'an investigation')}</span>${esc(e.text)}</li>`).join('')}</ul>`));
+      const planned = (e) => S.store.get('notebook', `plan:${e.t}/${e.i}`, null);
+      body.appendChild(el('section', 'iq-sec', `<div><h2>Your lab book</h2><p class="small" style="margin-top:4px">The questions you asked at the end of each investigation. Any of them could be your next experiment: plan one, and the plan is kept here.</p></div><ul class="iq-book">${book.map((e) => { const pl = planned(e); return `<li><span>After ${esc(names[e.i] || 'an investigation')}</span>${esc(e.text)}<div class="pl-book"><a class="btn small ${pl && pl.done ? 'quiet' : 'subj'}" href="#/p/${e.t}/${e.i}">${pl && pl.done ? 'Open your plan' : pl ? 'Go on with your plan' : 'Plan it'}</a>${pl && pl.done ? '<span class="tag">Planned</span>' : ''}</div></li>`; }).join('')}</ul>`));
     }
     return true;
   };
