@@ -426,6 +426,60 @@
     return { ready: () => true, check: () => ({ ok: true }) };
   });
 
+  /* ---------- hingerig: two hinged mirrors and a candle between them ---------- */
+  // Seen from above. The candle stands on the line halfway between the mirrors, 10 cm from the hinge. The images lie on a
+  // circle round the hinge, one in each slice of the circle as wide as the angle, so with the angle dividing 360° exactly
+  // there are 360 ÷ angle candles in all: the real one and its images. The hinge clicks into place only at those angles.
+  const HG_A = [30, 36, 40, 45, 60, 72, 90, 120, 180];
+  function hingeSVG(a, o = {}) {
+    const H = [170, 128], r = 74, L = 118, rd2 = (d) => d * Math.PI / 180;
+    const at = (deg, rr) => [f1(H[0] + rr * Math.sin(rd2(deg))), f1(H[1] - rr * Math.cos(rd2(deg)))]; // 0° is straight up
+    const n = Math.round(360 / a);
+    let g = `<circle class="ghost" cx="${H[0]}" cy="${H[1]}" r="${r}"/>`;
+    // the slices: faint spokes between neighbouring candles
+    if (o.slices) for (let k = 0; k < n; k++) { const [x, y] = at(a / 2 + k * a, r + 16); g += `<line class="sight" x1="${H[0]}" y1="${H[1]}" x2="${x}" y2="${y}"/>`; }
+    const cand = (deg, real) => { const [x, y] = at(deg, r); return real ? `<circle class="wax" cx="${x}" cy="${y}" r="7"/><path class="flame" d="M${x} ${f1(+y - 15)}q4 5 0 9q-4 -4 0 -9z"/>` : `<circle class="wax" cx="${x}" cy="${y}" r="6" style="opacity:.55;stroke-dasharray:3 2"/><circle class="flame" cx="${x}" cy="${f1(+y - 9)}" r="2.6" style="opacity:.6"/>`; };
+    for (let k = 1; k < n; k++) g += cand(k * a, false);
+    g += cand(0, true);
+    // the mirrors, silvered on the inside, with hatching on their backs
+    [-a / 2, a / 2].forEach((m, j) => {
+      const [x2, y2] = at(m, L);
+      for (let q = 1; q <= 6; q++) { const [hx, hy] = at(m, q * L / 6.5), side = j ? 1 : -1; const [ex, ey] = [f1(+hx + 8 * Math.sin(rd2(m + side * 90 + side * 40))), f1(+hy - 8 * Math.cos(rd2(m + side * 90 + side * 40)))]; g += `<line class="hatch" x1="${hx}" y1="${hy}" x2="${ex}" y2="${ey}"/>`; }
+      g += `<line class="mir" x1="${H[0]}" y1="${H[1]}" x2="${x2}" y2="${y2}"/>`;
+    });
+    g += `<circle class="box" cx="${H[0]}" cy="${H[1]}" r="3.5"/>`;
+    if (a < 180) { const [lx, ly] = at(0, 38); g += `<path class="arc" d="M${at(-a / 2, 26).join(' ')}A26 26 0 0 1 ${at(a / 2, 26).join(' ')}"/><text class="num halo" x="${lx}" y="${f1(+ly + 4)}" text-anchor="middle">${a}°</text>`; }
+    g += `<text class="halo" x="${H[0]}" y="${H[1] + 20}" text-anchor="middle">hinge</text>`;
+    return g;
+  }
+  S.rig('hingerig', (host, cfg, api) => {
+    const W = 340, H = 248;
+    let k = Math.max(0, HG_A.indexOf(cfg.a || 90)), off = false;
+    const w = el('div', 'rg'); host.appendChild(w);
+    w.innerHTML = `<div class="rg-stage"><svg class="rg-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Two mirrors hinged together, seen from above, with a candle between them and its images round the hinge"></svg></div>`;
+    const svg = w.querySelector('svg');
+    const read = el('div', 'rg-read'); w.appendChild(read);
+    const st = stepper(w, { label: 'Angle between the mirrors', fmt: (i) => `${HG_A[i]}°`, min: 0, max: HG_A.length - 1, step: 1, value: k, minus: 'Close the mirrors', plus: 'Open the mirrors wider', onChange: (v) => { k = v; draw(); api.changed(); } });
+    w.appendChild(el('div', 'rg-small', 'Seen from above. The candle stands halfway between the mirrors, 10 cm from the hinge. The hinge clicks into place only at angles that divide 360° exactly. The faint candles are images: look into the mirrors and you see each of them.'));
+    function draw() {
+      const a = HG_A[k], n = Math.round(360 / a);
+      svg.innerHTML = hingeSVG(a, { slices: !!cfg.slices });
+      read.innerHTML = `<span>Angle between the mirrors</span><b>${a}°</b><span>Candles you can see</span><b>${n}</b><span>of which images</span><b>${n - 1}</b>`;
+    }
+    draw();
+    const row = (a) => ({ x: a, y: Math.round(360 / a) });
+    return {
+      read: () => row(HG_A[k]),
+      at: (x) => row(x),
+      set(x) { const j = HG_A.indexOf(x); if (j === -1) return null; k = j; st.set(j); draw(); return row(x); },
+      lock(on) { off = on; st.lock(on); },
+    };
+  });
+  S.widget('hingefig', (host, cfg) => {
+    host.appendChild(el('div', 'rg', `<div class="rg-stage"><svg class="rg-svg" viewBox="0 0 340 248" role="img" aria-label="Two mirrors hinged at ${cfg.a || 60}°, seen from above, with the candle and its images round the hinge, one in each slice">${hingeSVG(cfg.a || 60, cfg)}</svg></div>`));
+    return { ready: () => true, check: () => ({ ok: true }) };
+  });
+
   /* ---------- thermorig: a home made thermometer in a water bath ---------- */
   // 25 cm³ of alcohol grows by about one thousandth of its volume per degree; a tube 3.7 mm across turns that into 0.25 cm per degree.
   const HN = { 10: 0.4, 20: -0.3, 30: 0.2, 40: 0.4, 50: -0.4, 60: 0.3, 70: -0.4, 80: 0.2 }; // the bath drifts by a degree or so, and the level is read by eye

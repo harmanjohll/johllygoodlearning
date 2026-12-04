@@ -373,7 +373,9 @@
         const [lo, hi] = sc.range || [-Infinity, Infinity];
         if (v < lo || v > hi) { box.classList.add('wrong'); return { ok: false, msg: sc.outside ? sc.outside(v) : `The apparatus cannot be set to ${v}${u}. Check your working.` }; }
         if (!rig) return num.check();
-        const row = test(v);
+        const row = rig.set(v);
+        if (!row) { box.classList.add('wrong'); return { ok: false, msg: sc.outside ? sc.outside(v) : `The apparatus cannot be set to ${v}${u}. Check your working.` }; }
+        status.textContent = `Set to ${v}${u}, from your answer.`;
         const g = sc.goal ? sc.goal(row, v, lab) : (Math.abs(v - want()) <= (sc.tol || 0) + 1e-9 ? '' : 'Not on target.');
         const ok = g === true || g === '';
         box.classList.add(ok ? 'right' : 'wrong');
