@@ -570,6 +570,17 @@
             hint: '96 ÷ 64.',
             why: '96 ÷ 64 = 1.5. Each time the side doubles, the surface area for each cm³ halves: 6, then 3, then 1.5. Volume outgrows surface.' },
 
+          { type: 'aim', title: 'Colour it right through',
+            text: 'In 10 minutes the dye moves 0.35 cm into the agar from every face, whatever the size of the cube.',
+            ask: 'What is the largest cube the dye can colour all the way through in 10 minutes? Work it out, then test it.',
+            rig: { type: 'agarrig', s: 2 }, range: [0.1, 4],
+            outside: (v) => `The cubes are cut from 0.1 cm to 4 cm. ${v} cm is outside that.`,
+            answer: 0.7, unit: 'cm',
+            goal: (r) => (Math.abs(r.x - 0.7) <= 0.02 ? '' : r.x < 0.7 ? `A ${r.x} cm cube is coloured all the way through. Could a bigger cube be?` : `A ${r.x} cm cube keeps a clear core ${+r.core.toFixed(2)} cm across in the middle.`),
+            hint: 'The dye comes in from both sides of the cube. How far must the dye from each side travel to meet in the middle?',
+            hint2: 'The dye travels 0.35 cm in from the left face, and 0.35 cm in from the right face.',
+            why: 'The dye comes in 0.35 cm from each face, so the two fronts meet in the middle of a cube 2 × 0.35 = 0.7 cm across. Any bigger, and a clear core is left. Most cells are far smaller than a millimetre, so substances reach their centres quickly.' },
+
           { type: 'choice', title: 'Explain it',
             ask: 'Use the model: why are cells small?',
             options: ['A small cell has a large surface for its volume, so substances entering through the membrane can reach every part quickly enough', 'Small cells are easier to see under a microscope', 'A small cell needs no nucleus', 'A small cell has less surface, so it loses less'],

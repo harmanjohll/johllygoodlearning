@@ -118,6 +118,9 @@
 .rg-mark{fill:var(--shu)}
 .rg-scope{max-width:360px!important}
 .rg .seg button:disabled{opacity:.5;cursor:default}
+.rg-svg .tgt{stroke:var(--shu);stroke-width:2;fill:none}
+.rg-svg .tgt.d{stroke-dasharray:6 4;stroke-width:1.6}
+.rg-svg text.tgtt{fill:var(--shu);font:600 11px var(--text)}
 `);
 
   function stepper(w, o) { // { label, fmt(v), min, max, step, value, onChange(v), big, bigLabel }
@@ -126,7 +129,7 @@
     const lab = el('div', 'rg-small', o.label); w.appendChild(lab); w.appendChild(box);
     let v = o.value, off = false;
     const val = box.querySelector('.val');
-    const paint = () => { val.textContent = o.fmt(v); box.querySelectorAll('[data-d]').forEach((b) => { const d = +b.dataset.d; b.disabled = off || (d < 0 ? v <= o.min : v >= o.max); }); };
+    const paint = () => { val.textContent = typeof v === 'number' ? o.fmt(v) : v; box.querySelectorAll('[data-d]').forEach((b) => { const d = +b.dataset.d; b.disabled = off || typeof v !== 'number' || (d < 0 ? v <= o.min : v >= o.max); }); };
     box.addEventListener('click', (ev) => { const b = ev.target.closest('[data-d]'); if (!b || off) return; const d = +b.dataset.d, nv = clamp(+(v + (Math.abs(d) > 1 ? d : d * o.step)).toFixed(6), o.min, o.max); if (nv === v) return; v = nv; paint(); o.onChange(v); });
     paint();
     return { get: () => v, set(nv) { v = nv; paint(); }, lock(on) { off = on; paint(); } };
@@ -153,6 +156,7 @@
       // the ruler on the screen, zero at the bottom of the shadow's range
       for (let c = 0; c <= 22; c++) { const y = H - 14 - c * 10; if (y < 6) break; g += `<line class="tick" x1="${sx + 4}" y1="${y}" x2="${sx + (c % 5 ? 9 : 14)}" y2="${y}"/>`; if (c % 5 === 0) g += `<text class="num" x="${sx + 17}" y="${y + 4}">${c}</text>`; }
       g += `<line class="card" x1="${cx}" y1="${ly - hh}" x2="${cx}" y2="${ly + hh}"/><line class="tick" x1="${cx}" y1="${ly + hh + 4}" x2="${cx}" y2="${H - 8}"/>`;
+      if (cfg.mark) { const m = cfg.mark * 5; g += `<path class="tgt" d="M${sx - 12} ${f1(ly - m)}H${sx}M${sx - 12} ${f1(ly + m)}H${sx}"/><text class="tgtt" x="${sx - 14}" y="${f1(ly - m + 4)}" text-anchor="end">${cfg.mark} cm</text>`; }
       g += `<circle class="lamp" cx="${lx}" cy="${ly}" r="7"/>`;
       for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4; g += `<line class="lampr" x1="${f1(lx + 10 * Math.cos(a))}" y1="${f1(ly + 10 * Math.sin(a))}" x2="${f1(lx + 15 * Math.cos(a))}" y2="${f1(ly + 15 * Math.sin(a))}"/>`; }
       g += `<text class="halo" x="${lx - 8}" y="${ly + 36}">lamp</text><text class="halo" x="${cx}" y="${ly - hh - 9}" text-anchor="middle">card</text><text class="halo" x="${sx - 8}" y="20" text-anchor="end">screen</text>`;
@@ -163,6 +167,7 @@
     return {
       read: () => ({ x: d, y: h(d) }),
       at: (x) => ({ x, y: h(x) }),
+      set(x) { d = x; st.set(x); draw(); return { x: d, y: h(d) }; },
       lock(on) { off = on; st.lock(on); },
     };
   });
@@ -250,6 +255,7 @@
   const reachedAt = (s, d) => Math.round(100 * (1 - (coreAt(s, d) / s) ** 3));
   const core = (s) => coreAt(s, DEPTH);
   const reached = (s) => reachedAt(s, DEPTH);
+  const sz = (v) => (Math.abs(v * 10 - Math.round(v * 10)) < 1e-9 ? v.toFixed(1) : String(+v.toFixed(2)));
   S.rig('agarrig', (host, cfg, api) => {
     const W = 340, H = 214, still = S.reducedMotion();
     const dep = cfg.warm ? DEPTH_WARM : DEPTH, core = (x) => coreAt(x, dep), reached = (x) => reachedAt(x, dep);
@@ -258,7 +264,7 @@
     w.innerHTML = `<div class="rg-stage"><svg class="rg-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="An agar cube in a dish of dye, and the cube cut in half"></svg></div>`;
     const svg = w.querySelector('svg');
     const read = el('div', 'rg-read'); w.appendChild(read);
-    const st = stepper(w, { label: 'Length of each side of the cube', fmt: (v) => `${v.toFixed(1)} cm`, min: 0.5, max: 4, step: 0.5, value: s, minus: 'A smaller cube', plus: 'A bigger cube', onChange: (v) => { s = v; reset(); } });
+    const st = stepper(w, { label: 'Length of each side of the cube', fmt: (v) => `${sz(v)} cm`, min: 0.5, max: 4, step: 0.5, value: s, minus: 'A smaller cube', plus: 'A bigger cube', onChange: (v) => { s = v; reset(); } });
     const row = el('div', 'rg-ctl', '<button class="btn" type="button" data-go>Soak for 10 minutes, then cut</button>'); w.appendChild(row);
     const go = row.querySelector('[data-go]');
     const note = el('div', 'rg-note'); w.appendChild(note);
@@ -268,6 +274,11 @@
       if (!host.isConnected) return;
       p = clamp((now - t0) / 1700, 0, 1); draw();
       if (p < 1) raf = requestAnimationFrame(frame); else { state = 'done'; draw(); api.changed(); }
+    }
+    function soak() {
+      state = 'running'; api.changed();
+      if (still) { p = 1; state = 'done'; draw(); api.changed(); return; }
+      t0 = performance.now(); raf = requestAnimationFrame(frame);
     }
     go.addEventListener('click', () => {
       if (off || state === 'running') return;
@@ -292,8 +303,8 @@
       if (cut > 0) {
         const dd = dep * K * soak, c = Math.max(0, A - 2 * dd);
         g += `<g opacity="${cut.toFixed(2)}"><rect class="dye" x="${f1(fx0)}" y="${f1(fy0)}" width="${f1(A)}" height="${f1(A)}"/>${c > 0 ? `<rect class="core" x="${f1(fx0 + dd)}" y="${f1(fy0 + dd)}" width="${f1(c)}" height="${f1(c)}"/>` : ''}`;
-        g += `<line class="dim" x1="${f1(fx0)}" y1="${f1(fy0 + A + 10)}" x2="${f1(fx0 + A)}" y2="${f1(fy0 + A + 10)}"/><text class="num" x="246" y="${f1(fy0 + A + 23)}" text-anchor="middle">${s.toFixed(1)} cm</text>`;
-        if (c > 0 && state === 'done') g += `<text class="num halo" x="246" y="${f1(fy0 + A / 2 + 4)}" text-anchor="middle">${core(s).toFixed(1)} cm</text>`;
+        g += `<line class="dim" x1="${f1(fx0)}" y1="${f1(fy0 + A + 10)}" x2="${f1(fx0 + A)}" y2="${f1(fy0 + A + 10)}"/><text class="num" x="246" y="${f1(fy0 + A + 23)}" text-anchor="middle">${sz(s)} cm</text>`;
+        if (c > 0 && state === 'done') g += `<text class="num halo" x="246" y="${f1(fy0 + A / 2 + 4)}" text-anchor="middle">${sz(core(s))} cm</text>`;
         g += '</g>';
         g += `<text x="246" y="${H - 8}" text-anchor="middle">cut in half</text>`;
       } else {
@@ -303,17 +314,18 @@
       svg.innerHTML = g;
       const v = s ** 3, cv = core(s) ** 3;
       read.innerHTML = state === 'done'
-        ? `<span>Volume of the cube</span><b>${v.toFixed(2)} cm³</b><span>Clear core, ${core(s).toFixed(1)} cm across</span><b>${cv.toFixed(2)} cm³</b><span>Volume the dye reached</span><b>${(v - cv).toFixed(2)} cm³</b><span>Share of the cube reached</span><b>${reached(s)}%</b>`
-        : `<span>Side of the cube</span><b>${s.toFixed(1)} cm</b><span>Volume of the cube</span><b>${v.toFixed(2)} cm³</b>`;
+        ? `<span>Volume of the cube</span><b>${v.toFixed(2)} cm³</b><span>Clear core, ${sz(core(s))} cm across</span><b>${cv.toFixed(2)} cm³</b><span>Volume the dye reached</span><b>${(v - cv).toFixed(2)} cm³</b><span>Share of the cube reached</span><b>${reached(s)}%</b>`
+        : `<span>Side of the cube</span><b>${sz(s)} cm</b><span>Volume of the cube</span><b>${v.toFixed(2)} cm³</b>`;
       go.textContent = state === 'done' ? 'Cut a fresh cube' : state === 'running' ? 'Soaking' : 'Soak for 10 minutes, then cut';
       go.disabled = off || state === 'running';
-      note.textContent = state === 'ready' ? 'Choose a size, then soak it.' : state === 'running' ? (cut > 0 ? 'Cutting it in half to see inside.' : 'The dye is moving into the agar from every face.') : core(s) > 0 ? `The dye has coloured a band ${dep} cm deep all round. The clear core in the middle is ${core(s).toFixed(1)} cm across.` : 'The dye has reached the very centre: the whole cube is coloured.';
+      note.textContent = state === 'ready' ? (off ? 'Ready to soak.' : 'Choose a size, then soak it.') : state === 'running' ? (cut > 0 ? 'Cutting it in half to see inside.' : 'The dye is moving into the agar from every face.') : core(s) > 0 ? `The dye has coloured a band ${dep} cm deep all round. The clear core in the middle is ${sz(core(s))} cm across.` : 'The dye has reached the very centre: the whole cube is coloured.';
     }
     draw();
     return {
       read: () => (state === 'done' ? { x: s, y: reached(s) } : null),
       at: (x) => ({ x, y: reached(x) }),
-      lock(on) { off = on; st.lock(on); go.disabled = on || state === 'running'; },
+      set(x) { cancelAnimationFrame(raf); s = x; st.set(x); p = 0; soak(); return { x: s, y: reached(s), core: core(s) }; },
+      lock(on) { off = on; st.lock(on); draw(); },
       destroy() { cancelAnimationFrame(raf); },
     };
   });
@@ -352,6 +364,7 @@
     return {
       read: () => ({ x: n, y: factors(n).length, list: factors(n).join(', ') }),
       at: (x) => ({ x, y: factors(x).length, list: factors(x).join(', ') }),
+      set(x) { if (!Number.isInteger(x) || x < 1) return null; n = x; st.set(x); draw(); return { x: n, y: factors(n).length, list: factors(n).join(', ') }; },
       lock(on) { off = on; st.lock(on); },
     };
   });
@@ -378,6 +391,7 @@
     const [m1x, m1y] = at(270 + t, 96), [m2x, m2y] = at(90 + t, 96);
     for (let k = -4; k <= 4; k++) { const q = [P[0] + k * 22 * Math.sin(rd(90 + t)), P[1] - k * 22 * Math.cos(rd(90 + t))], e = [q[0] + 9 * Math.sin(rd(t + 140)), q[1] - 9 * Math.cos(rd(t + 140))]; g += `<line class="hatch" x1="${f1(q[0])}" y1="${f1(q[1])}" x2="${f1(e[0])}" y2="${f1(e[1])}"/>`; }
     g += `<line class="mir" x1="${m1x}" y1="${m1y}" x2="${m2x}" y2="${m2y}"/>`;
+    if (o.mark != null) g += `<path class="tgt d" d="M${at(i0 + o.mark, 0).join(' ')}L${at(i0 + o.mark, L + 6).join(' ')}"/>` + txt(i0 + o.mark, L + 16, 'target', 'tgtt');
     g += ln(-i0, L, 'beam') + head(-i0, L * 0.5, false) + ln(out, L, 'beam') + head(out, L * 0.62, true);
     if (t > 0 && !o.angles && !o.plain) g += arc(i0, out, 84, 'arc') + txt(i0 + t, 98, `${2 * t}°`, 'num halo');
     if (o.angles) g += arc(-i0, t, 46, 'arc2') + arc(t, out, 52, 'arc2') + txt((t - i0) / 2, 66, `${i0 + t}°`, 'num halo') + txt(t + (i0 + t) / 2, 70, `${i0 + t}°`, 'num halo');
@@ -396,13 +410,14 @@
     const st = stepper(w, { label: 'Angle the mirror is turned through', fmt: (v) => `${v}°`, min: 0, max: 30, step: 5, value: t, minus: 'Turn the mirror back', plus: 'Turn the mirror further', onChange: (v) => { t = v; draw(); api.changed(); } });
     w.appendChild(el('div', 'rg-small', `The faint dashed line shows where the reflected ray was before the mirror turned. ${cfg.i0 ? `The ray box now shines at ${cfg.i0}° to the first normal, instead of 20°; it stays there while the mirror turns.` : 'Kept the same: the ray box and the direction of its ray.'} The mirror turns about the point where the ray meets it. Angles are read off a protractor to the nearest degree.`));
     function draw() {
-      svg.innerHTML = turnSVG(t, { i0: cfg.i0 });
+      svg.innerHTML = turnSVG(t, { i0: cfg.i0, mark: cfg.mark });
       read.innerHTML = `<span>Mirror turned through</span><b>${t}°</b><span>Reflected ray turned through</span><b>${2 * t}°</b>`;
     }
     draw();
     return {
       read: () => ({ x: t, y: 2 * t }),
       at: (x) => ({ x, y: 2 * x }),
+      set(x) { t = x; st.set(x); draw(); return { x: t, y: 2 * t }; },
       lock(on) { off = on; st.lock(on); },
     };
   });
@@ -444,6 +459,7 @@
       g += `<rect class="tube" x="135.5" y="12" width="9" height="${y0 - 10}" rx="2"/><rect class="alc" x="137" y="${f1(ly)}" width="6" height="${f1(y0 + 4 - ly)}"/>`;
       g += `<line class="lvl" x1="145" y1="${f1(ly)}" x2="156" y2="${f1(ly)}"/>`;
       for (let c = 0; c <= 22; c++) { const y = y0 - c * k; g += `<line class="tick" x1="156" y1="${y}" x2="${c % 5 ? 161 : 166}" y2="${y}"/>`; if (c % 5 === 0) g += `<text class="num" x="170" y="${y + 4}">${c}</text>`; }
+      if (cfg.mark) { const my = y0 - cfg.mark * k; g += `<line class="tgt" x1="128" y1="${f1(my)}" x2="156" y2="${f1(my)}"/><text class="tgtt" x="124" y="${f1(my + 4)}" text-anchor="end">${cfg.mark.toFixed(1)} cm</text>`; }
       g += '<path class="glass" d="M58 150H64V240Q64 248 72 248H208Q216 248 216 240V150H222"/>';
       const lev = 232 - (T / 100) * 100;
       g += `<rect class="therm" x="193" y="118" width="10" height="116" rx="5"/><circle class="therm" cx="198" cy="236" r="8"/><circle class="merc" cx="198" cy="236" r="5.5"/><rect class="merc" x="196" y="${f1(lev)}" width="4" height="${f1(236 - lev)}"/>`;
@@ -451,13 +467,14 @@
       g += '<text class="halo" x="108" y="218" text-anchor="end">alcohol</text><text class="halo" x="70" y="176">water bath</text><text class="halo" x="190" y="30">cm</text>';
       svg.innerHTML = g;
       read.innerHTML = `<span>Temperature of the bath</span><b>${T} °C</b><span>Height of the liquid</span><b>${moving ? (tubeH(T) > from ? 'rising' : 'falling') : `${tubeH(T).toFixed(1)} cm`}</b>`;
-      note.textContent = moving ? 'The alcohol is reaching the temperature of the water. Wait for the level to stop.' : 'The level has stopped moving. Record it, or change the temperature.';
+      note.textContent = moving ? 'The alcohol is reaching the temperature of the water. Wait for the level to stop.' : off ? 'The level has stopped moving.' : 'The level has stopped moving. Record it, or change the temperature.';
     }
     draw();
     return {
       read: () => (moving ? null : { x: T, y: tubeH(T) }),
       at: (x) => ({ x, y: tubeH(x) }),
-      lock(on) { off = on; st.lock(on); },
+      set(x) { T = x; st.set(x); go(); return { x: T, y: tubeH(T) }; },
+      lock(on) { off = on; st.lock(on); draw(); },
       destroy() { cancelAnimationFrame(raf); },
     };
   });
@@ -472,16 +489,21 @@
   }
   const pairRow = (p, q) => { const a = Math.min(p, q), b = Math.max(p, q), v = vennOf(a, b); return { key: `${a}&${b}`, list: `${a} and ${b}`, a, b, hcf: v.hcf, lcm: v.lcm, x: a * b, y: v.hcf * v.lcm }; };
   S.rig('vennrig', (host, cfg, api) => {
-    let a = cfg.a || 12, b = cfg.b || 18, off = false;
+    let a = cfg.a || 12, b = cfg.b === null ? null : cfg.b || 18, off = false;
     const w = el('div', 'rg'); host.appendChild(w);
     const two = el('div', 'rg-two'); w.appendChild(two);
     const ca = el('div'), cb = el('div'); two.appendChild(ca); two.appendChild(cb);
     const sa = stepper(ca, { label: 'First number', fmt: (v) => String(v), min: 2, max: 24, step: 1, big: 4, value: a, minus: 'First number smaller', plus: 'First number bigger', onChange: (v) => { a = v; draw(); api.changed(); } });
-    const sb = stepper(cb, { label: 'Second number', fmt: (v) => String(v), min: 2, max: 24, step: 1, big: 4, value: b, minus: 'Second number smaller', plus: 'Second number bigger', onChange: (v) => { b = v; draw(); api.changed(); } });
+    const sb = stepper(cb, { label: 'Second number', fmt: (v) => String(v), min: 2, max: 24, step: 1, big: 4, value: b == null ? '?' : b, minus: 'Second number smaller', plus: 'Second number bigger', onChange: (v) => { b = v; draw(); api.changed(); } });
     const venn = el('div', 'rg-venn'); w.appendChild(venn);
     w.appendChild(el('div', 'rg-small', 'Shared primes sit in the overlap. HCF: multiply the overlap. LCM: multiply everything in the picture once.'));
     const x = (l) => l.join(' × ');
     function draw() {
+      if (b == null) { // only the first number is known: its primes wait in its own circle
+        const A = S.num.primeFactors(a), chip = (q) => `<span class="pr-chip">${q}</span>`;
+        venn.innerHTML = `<div class="pr-heads"><span><b>${a}</b>${x(A)}</span><span></span><span><b>?</b></span></div><div class="pr-venn" role="img" aria-label="Venn diagram with the primes of ${a} and an unknown second number"><div class="pr-zone l">${A.map(chip).join('')}</div><div class="pr-zone mid"></div><div class="pr-zone r"></div></div><div class="nw-line">HCF = ?<br>LCM = ?</div>`;
+        return;
+      }
       const v = vennOf(a, b), chip = (p) => `<span class="pr-chip">${p}</span>`;
       venn.innerHTML = `<div class="pr-heads"><span><b>${a}</b>${x(v.A)}</span><span></span><span><b>${b}</b>${x(v.Bf)}</span></div>
         <div class="pr-venn" role="img" aria-label="Venn diagram. Only in ${a}: ${x(v.left) || 'nothing'}. In both: ${x(v.mid) || 'nothing'}. Only in ${b}: ${x(v.right) || 'nothing'}."><div class="pr-zone l">${v.left.map(chip).join('')}</div><div class="pr-zone mid">${v.mid.map(chip).join('')}</div><div class="pr-zone r">${v.right.map(chip).join('')}</div></div>
@@ -489,8 +511,9 @@
     }
     draw();
     return {
-      read: () => pairRow(a, b),
+      read: () => (b == null ? null : pairRow(a, b)),
       at: (p) => pairRow(p[0], p[1]),
+      set(v) { if (!Number.isInteger(v) || v < 1) return null; b = v; sb.set(v); draw(); return Object.assign(pairRow(a, b), { other: v }); },
       lock(on) { off = on; sa.lock(on); sb.lock(on); },
     };
   });

@@ -792,11 +792,14 @@
             points: ['Claim: the height of the liquid rises by the same amount for each degree, so the graph is a straight line.', 'Evidence: at least two readings with units, one cool and one hot.', 'Pattern: about 2.5 cm for every 10 °C; the line does not pass through the origin, because there is liquid in the tube at 0 °C.', 'Reason: heated particles move more vigorously and slightly further apart, so the liquid expands, and the narrow tube turns that small expansion into a long rise.'],
             model: (lab) => { const d = Studio.inq.sorted(lab); const a = d[0], b = d[d.length - 1]; return `As the temperature rises, the height of the liquid in the tube rises by the same amount for each degree, so the graph is a straight line. ${a && b ? `At ${a.x} °C the liquid stood at ${a.y.toFixed(1)} cm; at ${b.x} °C it stood at ${b.y.toFixed(1)} cm. ` : ''}It rose by about 2.5 cm for every 10 °C. The line does not pass through the origin, because there is liquid in the tube even at 0 °C. This is because, when the liquid is heated, its particles gain energy, move more vigorously and move slightly further apart, so the liquid expands, and the narrow tube turns that small expansion into a long rise.`; } },
 
-          { type: 'number', title: 'Use it',
+          { type: 'aim', title: 'Use it, then test it',
             fig: { type: 'iqgraph', fit: true },
-            text: 'Your thermometer is put into a cup of tea. The liquid settles at 17.0 cm.',
-            ask: 'Using your line, what is the temperature of the tea?',
-            answer: (lab) => { const L = thLine(lab); return Math.round((17 - L.c) / L.m); }, tol: 2, unit: '°C',
+            text: 'Your thermometer is put into a cup of tea. The liquid settles at 17.0 cm, marked on the ruler.',
+            ask: 'Using your line, what is the temperature of the tea? The water bath will be heated to your answer.',
+            rig: { type: 'thermorig', T: 20, mark: 17 }, range: [0, 99],
+            outside: (v) => `The water bath works from 0 °C to 99 °C, and ${v} °C is outside that. Check your reading of the graph.`,
+            answer: (lab) => { const L = thLine(lab); return Math.round((17 - L.c) / L.m); }, unit: '°C',
+            goal: (r, v, lab) => { const L = thLine(lab); return Math.abs(r.y - 17) <= 0.5 || Math.abs(v - (17 - L.c) / L.m) <= 2 ? '' : `At ${v} °C the liquid settles at ${r.y.toFixed(1)} cm, ${r.y < 17 ? 'below' : 'above'} the 17.0 cm mark. ${r.y < 17 ? 'The tea is hotter than that.' : 'The tea is cooler than that.'}`; },
             hint: 'Find 17 cm on the side scale, go across to your line, then down to the temperature.',
             why: (lab) => { const L = thLine(lab); return `17 cm meets your line at about ${Math.round((17 - L.c) / L.m)} °C. You have used your own graph as the scale of a thermometer. Making a scale from measured readings like this is called calibration.`; } },
 

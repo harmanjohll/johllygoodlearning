@@ -27,6 +27,8 @@
 .iq-rec .btn{min-width:170px}
 .iq-status{font-size:15px;color:var(--ink2);text-align:center;min-height:22px}
 .iq-status.bad{color:var(--shu)}
+.iq.aim .rg-ctl,.iq.aim .rg-small{display:none}
+.iq.aim .q-num{justify-content:center}
 .iq-tblw{width:100%;overflow-x:auto}
 .iq-tbl{width:100%;border-collapse:collapse;font-size:15px}
 .iq-tbl caption{font-size:13.5px;color:var(--ink3);text-align:left;padding-bottom:4px;caption-side:top}
@@ -321,6 +323,55 @@
         fresh = null; paint();
       },
       lock(on) { locked = on; if (rig && rig.lock) rig.lock(on); paint(); },
+      destroy() { if (rig && rig.destroy) rig.destroy(); },
+    };
+  };
+
+  /* Test it on the apparatus: he works out a setting from the rule he found, types it, and the apparatus is set to it.
+     The reading, not a mark scheme, says whether he hit the target. The rig's own controls stay locked, so the answer
+     has to come from reasoning, not from trying settings. sc: { rig, unit, range: [lo, hi], answer, goal(row, v, lab) }
+     goal returns '' (or true) when the reading hits the target, otherwise a message about what the reading shows.
+     whole: true refuses decimals before the rig is touched. */
+  TYPES.aim = (host, sc, ctx) => {
+    const lab = ctx.lab;
+    sc.btn = sc.btn || 'Test it';
+    const w = el('div', 'iq aim'); host.appendChild(w); // the rig's own controls are hidden: his answer sets it
+    const rigBox = el('div', 'iq-rig'); w.appendChild(rigBox);
+    const status = el('div', 'iq-status', sc.before || 'Work it out first. Then the apparatus is set to your answer, and its reading tests it.'); w.appendChild(status);
+    const f = S.rigs[sc.rig.type];
+    const rig = f ? f(rigBox, sc.rig, { lab, free: false, changed() {} }) : null;
+    if (!rig) rigBox.textContent = `Missing apparatus: ${sc.rig.type}`;
+    if (rig && rig.lock) rig.lock(true);
+    const qBox = el('div'); w.appendChild(qBox);
+    const num = TYPES.number(qBox, sc, ctx);
+    const inp = qBox.querySelector('input'), box = qBox.querySelector('.q-num');
+    const parse = (t) => { t = String(t).replace(/\s/g, '').replace('−', '-').replace(',', ''); return t === '' ? NaN : Number(t); };
+    const want = () => (typeof sc.answer === 'function' ? sc.answer(lab) : sc.answer);
+    const u = sc.unit ? (/^[°%]$/.test(sc.unit) ? sc.unit : ` ${sc.unit}`) : '';
+    let misses = 0;
+    const test = (v) => { const row = rig.set(v); status.textContent = `Set to ${v}${u}, from your answer.`; return row; };
+    return {
+      ready: num.ready,
+      check() {
+        const v = parse(inp.value);
+        if (!Number.isFinite(v)) return { ok: false, msg: 'Type a number.' };
+        if (sc.whole && !Number.isInteger(v)) { box.classList.add('wrong'); return { ok: false, msg: sc.notWhole || 'Type a whole number.' }; }
+        const [lo, hi] = sc.range || [-Infinity, Infinity];
+        if (v < lo || v > hi) { box.classList.add('wrong'); return { ok: false, msg: sc.outside ? sc.outside(v) : `The apparatus cannot be set to ${v}${u}. Check your working.` }; }
+        if (!rig) return num.check();
+        const row = test(v);
+        const g = sc.goal ? sc.goal(row, v, lab) : (Math.abs(v - want()) <= (sc.tol || 0) + 1e-9 ? '' : 'Not on target.');
+        const ok = g === true || g === '';
+        box.classList.add(ok ? 'right' : 'wrong');
+        if (ok) return { ok: true };
+        // the reading speaks first; a hint joins it from the second miss, a stronger one from the third
+        misses++;
+        const h = misses === 2 ? sc.hint || sc.hint2 : misses > 2 ? sc.hint2 || sc.hint : '';
+        return { ok: false, msg: h ? `${g} ${h}` : g };
+      },
+      retry() { box.classList.remove('wrong'); inp.focus(); },
+      reveal() { const v = want(); inp.value = String(v); box.classList.remove('wrong'); box.classList.add('right'); if (rig) test(v); },
+      lock(on) { inp.readOnly = on; },
       destroy() { if (rig && rig.destroy) rig.destroy(); },
     };
   };
