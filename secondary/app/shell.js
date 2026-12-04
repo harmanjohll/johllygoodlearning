@@ -5,7 +5,7 @@
    same structure as the primary studio. Learn is a path of
    short lessons run by lesson.js.
    Routes: #/  #/s/<subject>  #/t/<topic>/<tab>  #/l/<topic>/<lesson>
-           #/q/<topic>  #/i/<topic>/<investigation>  #/p/<topic>/<investigation>  #/map  #/map/<node>
+           #/q/<topic>  #/i/<topic>/<investigation>  #/p/<topic>/<investigation>  #/book  #/map  #/map/<node>
    ========================================================= */
 (function () {
   'use strict';
@@ -87,8 +87,13 @@
         qCard = `<a class="sheet hm-q s-${e.subject}" href="#/i/${e.tid}/${e.inv.id}"><span class="k">${draft ? 'Your investigation in progress' : 'A question to investigate'} · ${esc(cat.subject(e.subject).name)}, ${esc(t ? t.name : '')}</span><q>${e.inv.question}</q><span class="meta">${esc(e.inv.title)} · about ${e.inv.mins || 10} minutes · you take the readings</span></a>`;
       } else if (list.length) {
         const book = S.store.get('notebook', 'list', []);
-        if (book.length) { const b = book[day % book.length], t = cat.topic(b.t); qCard = `<a class="sheet hm-q s-${t ? t.subject : 'all'}" href="#/t/${b.t}/simulate"><span class="k">From your lab book</span><q>${esc(b.text)}</q><span class="meta">Your own question. Could the simulations in ${esc(t ? t.name : 'this topic')} help you answer it?</span></a>`; }
+        if (book.length) { const b = book[day % book.length], t = cat.topic(b.t); qCard = `<a class="sheet hm-q s-${t ? t.subject : 'all'}" href="#/p/${b.t}/${b.i}"><span class="k">From your lab book</span><q>${esc(b.text)}</q><span class="meta">Your own question. Plan how you would test it.</span></a>`; }
       }
+    }
+    let bookLink = '';
+    if (S.inq && S.labBook) {
+      const nd = S.inq.all().filter((e) => S.inq.status(e) === 'done').length, nq = S.store.get('notebook', 'list', []).length;
+      if (nd || nq) bookLink = `<a class="hm-link" href="#/book">Your lab book: ${plural(nd, 'investigation')} done${nq ? `, ${plural(nq, 'question')} to investigate` : ''}</a>`;
     }
     const subjects = cat.subjects.map((s) => {
       const ready = cat.ready(s.id);
@@ -100,6 +105,7 @@
       <div class="hm-hello"><h1>${hello}, ${esc(name)}.</h1><p>${up ? 'One short lesson is enough for today.' : 'Welcome back.'}</p></div>
       ${nextCard}
       ${qCard}
+      ${bookLink}
       <div class="hm-week"><div class="hm-days" role="img" aria-label="${plural(shown, 'day')} studied in the last seven">${week.map((d) => `<span class="${d.on ? 'on' : ''}${d.today ? ' today' : ''}">${d.l}</span>`).join('')}</div><span class="small">${shown ? `${plural(shown, 'day')} this week. Showing up is the habit.` : 'Your week starts with the first lesson.'}</span></div>
       <div><h2 style="margin-bottom:12px">Subjects</h2><div class="hm-subjects">${subjects}</div></div>
       <a class="sheet hm-map s-all" href="#/map"><div><h3>The map</h3><p class="small">${D.topics.length} topics, ${D.ideas.length} ideas and the threads that tie the four subjects together. Start from a subject, or from something you have noticed.</p></div><svg viewBox="0 0 120 84" fill="none" aria-hidden="true"><path d="M60 42C40 42 44 16 26 16M60 42C40 42 42 42 22 42M60 42C40 42 44 68 26 68M60 42c20 0 16-18 34-18M60 42c20 0 16 18 34 18" stroke="var(--line2)" stroke-width="1.4"/><circle cx="26" cy="16" r="5" fill="var(--maths)"/><circle cx="22" cy="42" r="5" fill="var(--physics)"/><circle cx="26" cy="68" r="5" fill="var(--chemistry)"/><circle cx="94" cy="24" r="5" fill="var(--biology)"/><circle cx="94" cy="60" r="5" fill="var(--ink)"/><rect x="44" y="30" width="32" height="24" rx="6" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.5"/></svg></a>
@@ -313,12 +319,13 @@
       else if (a === 'q') cleanup = quiz(view, b);
       else if (a === 'i' && S.investigate) cleanup = S.investigate(view, b, c);
       else if (a === 'p' && S.plan) cleanup = S.plan(view, b, c);
+      else if (a === 'book' && S.labBook) cleanup = S.labBook(view);
       else if (a === 'map' && S.renderMap) cleanup = S.renderMap(view, b);
       else cleanup = home(view);
     } catch (e) { console.error(e); view.innerHTML = `<div class="wrap page"><p class="lede">This page failed to open: ${esc(e.message)}</p><a class="btn" href="#/">Home</a></div>`; }
     if (a !== 'l' && a !== 'q' && a !== 'i' && a !== 'p') window.scrollTo(0, 0);
     const t = a === 't' || a === 'l' || a === 'q' || a === 'i' || a === 'p' ? cat.topic(b) : a === 's' ? cat.subject(b) : null;
-    document.title = `${t ? t.name + ' | ' : a === 'map' ? 'The map | ' : ''}Secondary Studio`;
+    document.title = `${t ? t.name + ' | ' : a === 'map' ? 'The map | ' : a === 'book' ? 'Lab book | ' : ''}Secondary Studio`;
   }
   S.rerender = route;
   S.start = () => {

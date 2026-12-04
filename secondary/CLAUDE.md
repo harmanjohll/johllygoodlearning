@@ -41,6 +41,8 @@ Each topic carries at least three investigations. An investigation is a lesson i
 
 Plan it: any question in his lab book can become a plan of his own, in seven screens of the same grain: the question, the one thing he changes and its values, what he measures and how, what he keeps the same, a prediction with a reason, and the empty results table his plan needs (with repeats and a mean if he chooses). The Coach reads the plan and asks one question. Nothing is marked; the feedback names what a strong plan does (an independent variable with five or more values, or kinds that call for a bar chart; a dependent variable with a unit; controlled variables).
 
+The lab book (`#/book`): one page across all four subjects, reached from home and from each Simulate tab. It keeps every question he has asked (each with Plan it) and every investigation he has finished, opened in place: his question, prediction, graph with his own line, table and conclusion.
+
 ### Levels and unlocking
 
 | Subject | Level 1 | Level 2 | Level 3 |
@@ -63,11 +65,11 @@ Plan it: any question in his lab book can become a plan of his own, in seven scr
 ## 5. Architecture
 
 - Static HTML, CSS and JS. No build step and no framework. Served by GitHub Pages from `main`.
-- `index.html` is the studio: one page with hash routing. Routes: `#/` home, `#/s/<subject>`, `#/t/<topic>/<tab>`, `#/l/<topic>/<lesson>`, `#/q/<topic>`, `#/i/<topic>/<investigation>`, `#/p/<topic>/<investigation>` (a plan), `#/map`, `#/map/<node>`.
+- `index.html` is the studio: one page with hash routing. Routes: `#/` home, `#/s/<subject>`, `#/t/<topic>/<tab>`, `#/l/<topic>/<lesson>`, `#/q/<topic>`, `#/i/<topic>/<investigation>`, `#/p/<topic>/<investigation>` (a plan), `#/book` (the lab book), `#/map`, `#/map/<node>`.
 - `app/core.js`: helpers, storage, the AI adapter, the Coach voice, the mic, settings. The global is `Studio`.
 - `app/lesson.js`: the lesson player, the built in question types, `Studio.topic()`, `Studio.widget()`, progress, "say it back".
 - `app/shell.js`: the router and the pages (home, subject, topic and its tabs, lesson, quiz).
-- `app/inquiry.js`: the investigation engine (its screen types, the results table, the graph paper, the Investigate section and lab book on the Simulate tab).
+- `app/inquiry.js`: the investigation engine (its screen types, the results table, the graph paper, the Investigate section and lab book on the Simulate tab, and the whole lab book page, `Studio.labBook`).
 - `app/plan.js`: Plan it, his own investigation planned from a lab book question.
 - `app/mindmap.js`: the per topic mind map builder. `app/map.js` and `app/map.css`: the big map.
 - `app/topics/<topic id>.js`: one file per topic (lessons, key ideas, glossary, quiz, explain questions, simulations, mind map seed).
@@ -119,6 +121,7 @@ No framework. Before a change is called done: walk every lesson and quiz it touc
 - 4 Dec 2026. The test scripts move from a scratch folder into `tools/`, so later sessions have them.
 - 4 Dec 2026. He draws his own line of best fit (a new `fitline` screen) in Make a thermometer and The candle behind the glass, and the gradient and reading questions that follow are answered from his own line, as an examiner would accept. This serves the studio's thesis: moving between a table, a graph and the algebra.
 - 4 Dec 2026. Investigations are surfaced beyond the Simulate tab: the home page offers one question to investigate (one in progress first, otherwise a fresh one chosen by the day), and the map panel lists the investigations that reach a topic or idea, from any subject.
+- 4 Dec 2026. A lab book page gathers everything he has asked and found, across subjects. A finished record now keeps his line of best fit, so the graph he drew is the graph he gets back. The home page's lab book question now opens Plan it rather than the Simulate tab.
 
 ## 11. Open items
 

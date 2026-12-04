@@ -89,6 +89,19 @@
 .iq-book{list-style:none;margin:0;padding:0;display:grid;gap:8px}
 .iq-book li{padding:10px 14px;background:var(--paper);border:1px solid var(--line);border-radius:8px;font-size:16px}
 .iq-book li span{display:block;font-size:13px;color:var(--ink3)}
+.lb{display:grid;gap:28px}
+.lb section{display:grid;gap:12px}
+.lb-rec{background:var(--paper);border:1px solid var(--line);border-left:4px solid var(--subj);border-radius:var(--radius)}
+.lb-rec summary{list-style:none;cursor:pointer;padding:14px 16px;display:grid;gap:4px;min-height:44px}
+.lb-rec summary::-webkit-details-marker{display:none}
+.lb-rec summary .k{font-size:13.5px;color:var(--ink3)}
+.lb-rec summary b{font:600 20px/1.25 var(--display)}
+.lb-rec summary .more{font-size:14px;color:var(--subj);font-weight:500}
+.lb-rec[open] summary .more{display:none}
+.lb-rec .in{display:grid;gap:12px;padding:0 16px 16px}
+.lb-none{font-size:16px;color:var(--ink2)}
+.hm-link{font-size:15px;font-weight:500;color:var(--ink2);text-decoration:none;justify-self:start;padding:6px 0;min-height:44px;display:inline-flex;align-items:center}
+.hm-link:hover{color:var(--ink)}
 .hm-q{display:grid;gap:8px;padding:18px 20px;text-decoration:none;color:var(--ink);border-left:4px solid var(--subj)}
 .hm-q:hover{border-color:var(--subj)}
 .hm-q .k{font-size:14px;font-weight:600;color:var(--subj)}
@@ -535,7 +548,7 @@
       onDone(res, ui) {
         finished = true;
         const was = S.store.get('inquiry', key, null);
-        S.store.set('inquiry', key, { done: (was && was.done) || new Date().toISOString(), again: was && was.done ? new Date().toISOString() : undefined, data: lab.data, predict: lab.predictText, written: lab.written, next: lab.next });
+        S.store.set('inquiry', key, { done: (was && was.done) || new Date().toISOString(), again: was && was.done ? new Date().toISOString() : undefined, data: lab.data, predict: lab.predictText, written: lab.written, next: lab.next, fit: lab.fit });
         S.store.set('inquiry', 'draft:' + key, null);
         const V = inv.vars;
         const pts = sorted(lab);
@@ -575,8 +588,44 @@
     if (book.length) {
       const names = Object.fromEntries(list.map((i) => [i.id, i.title]));
       const planned = (e) => S.store.get('notebook', `plan:${e.t}/${e.i}`, null);
-      body.appendChild(el('section', 'iq-sec', `<div><h2>Your lab book</h2><p class="small" style="margin-top:4px">The questions you asked at the end of each investigation. Any of them could be your next experiment: plan one, and the plan is kept here.</p></div><ul class="iq-book">${book.map((e) => { const pl = planned(e); return `<li><span>After ${esc(names[e.i] || 'an investigation')}</span>${esc(e.text)}<div class="pl-book"><a class="btn small ${pl && pl.done ? 'quiet' : 'subj'}" href="#/p/${e.t}/${e.i}">${pl && pl.done ? 'Open your plan' : pl ? 'Go on with your plan' : 'Plan it'}</a>${pl && pl.done ? '<span class="tag">Planned</span>' : ''}</div></li>`; }).join('')}</ul>`));
+      body.appendChild(el('section', 'iq-sec', `<div><h2>Your lab book</h2><p class="small" style="margin-top:4px">The questions you asked at the end of each investigation. Any of them could be your next experiment: plan one, and the plan is kept here.</p></div><ul class="iq-book">${book.map((e) => { const pl = planned(e); return `<li><span>After ${esc(names[e.i] || 'an investigation')}</span>${esc(e.text)}<div class="pl-book"><a class="btn small ${pl && pl.done ? 'quiet' : 'subj'}" href="#/p/${e.t}/${e.i}">${pl && pl.done ? 'Open your plan' : pl ? 'Go on with your plan' : 'Plan it'}</a>${pl && pl.done ? '<span class="tag">Planned</span>' : ''}</div></li>`; }).join('')}</ul><a class="hm-link" href="#/book">Your whole lab book, across every subject</a>`));
     }
     return true;
+  };
+
+  /* ---------- the lab book: every investigation finished, every question asked, every plan ---------- */
+  const when = (iso) => { try { return new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }); } catch (_) { return ''; } };
+  S.labBook = (view) => {
+    const list = all();
+    const done = list.map((e) => Object.assign({ rec: S.store.get('inquiry', `${e.tid}/${e.inv.id}`, null) }, e)).filter((e) => e.rec && e.rec.done)
+      .sort((a, b) => String(b.rec.again || b.rec.done).localeCompare(String(a.rec.again || a.rec.done)));
+    const book = S.store.get('notebook', 'list', []);
+    const invOf = (tid, iid) => { const T = S.TOPICS[tid]; return T && (T.investigations || []).find((x) => x.id === iid); };
+    const subjOf = (tid) => { const t = S.cat.topic(tid); return t ? t.subject : 'all'; };
+    const place = (tid) => { const t = S.cat.topic(tid), sj = t && S.cat.subject(t.subject); return t ? `${sj ? sj.name + ', ' : ''}${t.name}` : ''; };
+    const first = list.find((e) => status(e) !== 'done') || list[0];
+    const qs = book.map((e) => {
+      const pl = S.store.get('notebook', `plan:${e.t}/${e.i}`, null), inv = invOf(e.t, e.i);
+      return `<li class="s-${subjOf(e.t)}"><span>${esc(place(e.t))} · after ${esc(inv ? inv.title : 'an investigation')}</span>${esc(e.text)}<div class="pl-book"><a class="btn small ${pl && pl.done ? 'quiet' : 'subj'}" href="#/p/${e.t}/${e.i}">${pl && pl.done ? 'Open your plan' : pl ? 'Go on with your plan' : 'Plan it'}</a>${pl && pl.done ? '<span class="tag">Planned</span>' : ''}</div></li>`;
+    }).join('');
+    const recs = done.map((e) => {
+      const V = e.inv.vars, r = e.rec, pts = (r.data || []).slice().sort((a, b) => a.x - b.x);
+      const fit = r.fit ? (x) => r.fit.m * x + r.fit.c : e.inv.model;
+      return `<details class="lb-rec s-${e.subject}"><summary><span class="k">${esc(place(e.tid))} · ${esc(when(r.again || r.done))}</span><b>${esc(e.inv.title)}</b><span class="more">Open your record</span></summary><div class="in">
+        <div class="iq-you"><span>Your question</span>${e.inv.question}</div>
+        ${r.predict ? `<div class="iq-you"><span>You predicted</span>${esc(r.predict)}</div>` : ''}
+        ${pts.length && !e.inv.noGraph ? graphSVG(V, pts, { fit, aria: `Your graph of ${V.y.label} against ${V.x.label}` }) : ''}
+        ${pts.length ? tableHTML(V, pts, { caption: 'Your results', hi: e.inv.hi }) : ''}
+        ${r.written ? `<div class="iq-you"><span>Your conclusion</span>${esc(r.written)}</div>` : ''}
+        ${e.inv.finding ? `<div class="iq-you"><span>What the readings showed</span>${e.inv.finding}</div>` : ''}
+        <a class="btn small quiet" style="justify-self:start" href="#/i/${e.tid}/${e.inv.id}">Investigate again</a>
+      </div></details>`;
+    }).join('');
+    view.innerHTML = `<div class="s-all"><div class="band"><div class="wrap"><a class="back" href="#/"><span aria-hidden="true">←</span> Home</a><h1>Your lab book</h1><p>Every investigation you finish is kept here, with your own readings, graph and conclusion, and so is every question you want to investigate next.</p></div></div>
+      <div class="wrap page lb">
+        <section><h2>Questions to investigate</h2>${qs ? `<p class="small">Asked at the end of your investigations. Plan one as a fair test of your own.</p><ul class="iq-book">${qs}</ul>` : '<p class="lb-none">Each investigation ends with a question of your own. They will gather here.</p>'}</section>
+        <section><h2>Investigations done</h2>${recs || `<p class="lb-none">None yet. Your readings, your graph and your conclusion will be kept here.</p>${first ? `<a class="btn subj" style="justify-self:start" href="#/i/${first.tid}/${first.inv.id}">Start with ${esc(first.inv.title)}</a>` : ''}`}</section>
+      </div></div>`;
+    return null;
   };
 })();
