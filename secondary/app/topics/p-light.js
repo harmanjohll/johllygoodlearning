@@ -568,7 +568,7 @@
     ],
 
     investigations: [
-      { id: 'shadow', title: 'Shadow puppets', mins: 12,
+      { id: 'shadow', shape: 'inverse', title: 'Shadow puppets', mins: 12,
         question: 'How does the height of a shadow depend on the distance from the lamp to the card?',
         finding: 'As the card moves away from the lamp, the shadow shrinks, steeply at first and then more and more slowly. Distance × height stays at about 112, so the height is inversely proportional to the distance.',
         vars: {
@@ -678,7 +678,7 @@
             ask: 'What would you investigate next?',
             ideas: ['Does the shadow change when the card moves but the screen stays put?', 'What happens to the shadow with a wide lamp instead of a small one?', 'Does the width of the shadow follow the same rule as its height?', 'What if the card is tilted?'] },
         ] },
-      { id: 'turn', title: 'Turn the mirror', mins: 12,
+      { id: 'turn', shape: 'direct', title: 'Turn the mirror', mins: 12,
         question: 'When a mirror turns, how far does the reflected ray turn?',
         finding: 'The reflected ray always turns through twice the angle the mirror turns through. The two angles are directly proportional: the angle the ray turns = 2 × the angle the mirror turns.',
         vars: {
@@ -792,7 +792,7 @@
             ideas: ['Does the rule change if the ray starts at a different angle to the mirror?', 'What happens if the ray box turns instead of the mirror?', 'With two mirrors at right angles, where does the light go?', 'How many images appear between two mirrors as the angle between them closes?'] },
         ] },
 
-      { id: 'ghost', title: 'The candle behind the glass', mins: 14,
+      { id: 'ghost', shape: 'direct', title: 'The candle behind the glass', mins: 14,
         question: 'How far behind a mirror is the image, compared with how far in front the object is?',
         finding: 'Every time, the image was as far behind the glass as the candle was in front, so the graph is the straight line image distance = object distance. The rays from the candle reflect with equal angles, and traced back they meet at a point the same distance behind the mirror.',
         vars: {

@@ -599,7 +599,7 @@
     ],
 
     investigations: [
-      { id: 'warmdye', title: 'Dye in warm and cold water', mins: 12,
+      { id: 'warmdye', shape: 'curve', title: 'Dye in warm and cold water', mins: 12,
         question: 'How does the temperature of the water affect the time a drop of dye takes to spread evenly?',
         finding: 'The warmer the water, the sooner the dye spreads evenly. The time falls steeply at first, then levels off: each extra 10 °C saves less time than the one before.',
         vars: {
@@ -700,7 +700,7 @@
             ask: 'What would you investigate next?',
             ideas: ['Does a bigger drop of dye take longer to spread evenly?', 'Does dye spread faster in a narrow tube than in a wide beaker?', 'Does a smell spread faster through warm air than through cold air?', 'Do heavier particles spread more slowly than lighter ones?'] },
         ] },
-      { id: 'thermo', title: 'Make a thermometer', mins: 13,
+      { id: 'thermo', shape: 'linear', title: 'Make a thermometer', mins: 13,
         question: 'How does the height of the liquid in a narrow tube depend on its temperature?',
         finding: 'The height rises by the same amount for each degree, about 2.5 cm for every 10 °C, so the graph is a straight line. It does not pass through the origin, because there is liquid in the tube even at 0 °C. A straight line gives an even scale: that is how a thermometer is marked.',
         vars: {
@@ -816,7 +816,7 @@
             ideas: ['Does water rise in a straight line too, between 0 °C and 10 °C?', 'Does a bigger flask make the liquid climb further for each degree?', 'How could you mark 0 °C and 100 °C on a scale without another thermometer?', 'Does a metal rod also expand evenly as it warms?'] },
         ] },
 
-      { id: 'cool', title: 'The wax that stops cooling', mins: 14,
+      { id: 'cool', shape: 'curve', title: 'The wax that stops cooling', mins: 14,
         question: 'How does the temperature of stearic acid change as it cools from a hot liquid and turns solid?',
         finding: 'The temperature fell quickly at first, then stayed level at 69 °C for about five minutes while the stearic acid froze, then fell again. As the particles settle into fixed positions they give out energy, which makes up for the energy lost to the air, so the temperature holds steady until all of it is solid. 69 °C is both the freezing point and the melting point of stearic acid.',
         vars: {

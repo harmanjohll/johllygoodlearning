@@ -528,7 +528,7 @@
             ask: 'What would you investigate next?',
             ideas: ['Which numbers have exactly two factors?', 'Which number below 100 has the most factors?', 'What do the numbers with exactly four factors have in common?', 'Is there a quick way to count the factors from the prime factorisation?'] },
         ] },
-      { id: 'hcflcm', title: 'Two numbers, one rule', mins: 12,
+      { id: 'hcflcm', shape: 'direct', title: 'Two numbers, one rule', mins: 12,
         question: 'How are the HCF and the LCM of two numbers related to the numbers themselves?',
         finding: 'For every pair of whole numbers, HCF × LCM equals the product of the two numbers. In the prime circles, the product uses the shared primes twice, and so does HCF × LCM.',
         vars: {
@@ -639,7 +639,7 @@
             ideas: ['Does the rule work for three numbers?', 'When is the LCM exactly equal to the product of the two numbers?', 'How many different pairs have HCF 6 and LCM 72?', 'When is the HCF equal to the smaller number?'] },
         ] },
 
-      { id: 'fold', title: 'Fold it to the Moon', mins: 12,
+      { id: 'fold', shape: 'exponential', title: 'Fold it to the Moon', mins: 12,
         question: 'How does the number of layers grow as you fold a sheet of paper in half, again and again?',
         finding: `Each fold doubles the number of layers: 1, 2, 4, 8, 16, 32, 64, 128. After n folds there are ${m('2<sup>n</sup>')} layers, so 7 folds give ${m('128 = 2<sup>7</sup>')}. Doubling grows so fast that 42 folds of a sheet 0.1 mm thick would make a stack about 440 000 km tall, further than the Moon.`,
         vars: {

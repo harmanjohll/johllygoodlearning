@@ -112,6 +112,20 @@
 .lb-rec[open] summary .more{display:none}
 .lb-rec .in{display:grid;gap:12px;padding:0 16px 16px}
 .lb-none{font-size:16px;color:var(--ink2)}
+.lb-shape{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);padding:16px;display:grid;gap:10px}
+.lb-shape .hd{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px}
+.lb-shape h3{font:600 19px/1.25 var(--display);margin:0}
+.lb-shape .rule{font-size:19px;color:var(--ink)}
+.lb-shape p{margin:0;font-size:15.5px;line-height:1.5;color:var(--ink2)}
+.lb-ths{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.lb-th{display:grid;gap:6px;align-content:start;text-align:left;background:transparent;border:1px solid var(--line);border-top:3px solid var(--subj);border-radius:10px;padding:8px;font:500 13.5px/1.3 var(--text);color:var(--ink2);cursor:pointer;min-height:44px;text-decoration:none}
+.lb-th:hover{border-color:var(--subj)}
+.lb-th:focus-visible{outline:2px solid var(--subj);outline-offset:2px}
+.lb-th svg{width:100%;height:auto;display:block}
+.lb-th .iq-svgw,.lb-th figure{margin:0}
+.lb-th.todo{border-style:dashed;border-top-style:solid}
+.lb-th.todo .q{font:500 14.5px/1.35 var(--text);color:var(--ink)}
+.lb-map{font-size:14.5px;color:var(--subj);font-weight:500;justify-self:start;min-height:44px;display:inline-flex;align-items:center}
 .hm-link{font-size:15px;font-weight:500;color:var(--ink2);text-decoration:none;justify-self:start;padding:6px 0;min-height:44px;display:inline-flex;align-items:center}
 .hm-link:hover{color:var(--ink)}
 .hm-q{display:grid;gap:8px;padding:18px 20px;text-decoration:none;color:var(--ink);border-left:4px solid var(--subj)}
@@ -698,6 +712,37 @@
 
   /* ---------- the lab book: every investigation finished, every question asked, every plan ---------- */
   const when = (iso) => { try { return new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }); } catch (_) { return ''; } };
+  /* Shapes across subjects: his own graphs grouped by the shape they make, so one piece of mathematics is seen at work
+     in several sciences. Each investigation with a graph names its shape (inv.shape); the shapes are defined here. */
+  const SHAPES = [
+    { id: 'direct', name: 'A straight line through the origin', rule: 'y = kx', words: 'Direct proportion. Double one quantity and the other doubles, so y ÷ x is the same for every reading.', map: 'm-prop' },
+    { id: 'linear', name: 'A straight line that misses the origin', rule: 'y = mx + c', words: 'A linear relationship. Equal steps in x give equal steps in y, but y is not zero when x is zero, so y ÷ x changes from reading to reading.', map: 'lm-linf' },
+    { id: 'inverse', name: 'A curve that falls steeply, then gently', rule: 'xy = k', words: 'Inverse proportion. Double one quantity and the other halves, so x × y is the same for every reading.', map: 'm-prop' },
+    { id: 'exponential', name: 'A curve that climbs faster and faster', rule: 'y = 2<sup>x</sup>', words: 'Exponential growth. Each step multiplies by the same number, so each jump is bigger than the one before.', map: 'm-exp' },
+    { id: 'curve', name: 'Curves with no simple rule, yet', rule: '', words: 'Not every pattern has a formula you know yet. Describe the shape in words: where it is steep, where it levels off, where it holds still. Later years give some of these curves names.' },
+  ];
+  S.inq.SHAPES = SHAPES;
+  const shapesHTML = () => {
+    const D = S.MAP || { ideas: [], topics: [] };
+    const nameOf = (id) => { const n = D.ideas.find((i) => i.id === id) || D.topics.find((x) => x.id === id); return n ? n.name : id; };
+    const subjName = (sid) => { const sj = S.cat.subject(sid); return sj ? sj.name : ''; };
+    const and = (l) => (l.length < 2 ? l.join('') : `${l.slice(0, -1).join(', ')} and ${l[l.length - 1]}`);
+    const bases = all();
+    let any = false;
+    const html = SHAPES.map((sh) => {
+      const mem = bases.filter((e) => e.inv.shape === sh.id).map((e) => ({ e, rec: S.store.get('inquiry', `${e.tid}/${e.inv.id}`, null) }));
+      if (!mem.length) return '';
+      const done = mem.filter((g) => g.rec && g.rec.done && (g.rec.data || []).length);
+      if (done.length) any = true;
+      const found = [...new Set(done.map((g) => subjName(g.e.subject)))].filter(Boolean);
+      const cards = mem.map(({ e, rec }) => (rec && rec.done && (rec.data || []).length
+        ? `<button type="button" class="lb-th s-${e.subject}" data-rec="${e.tid}/${e.inv.id}" aria-label="Open your record: ${esc(e.inv.title)}">${labGraph(e.inv, rec, { fit: true, aria: `Your graph from ${esc(e.inv.title)}` })}<span>${esc(subjName(e.subject))} · ${esc(e.inv.title)}</span></button>`
+        : `<a class="lb-th todo s-${e.subject}" href="#/i/${e.tid}/${e.inv.id}"><span class="q">${e.inv.question}</span><span>${esc(subjName(e.subject))} · ${esc(e.inv.title)} · not investigated yet</span></a>`)).join('');
+      return `<div class="lb-shape"><div class="hd"><h3>${sh.name}</h3>${sh.rule ? `<span class="m rule">${sh.rule}</span>` : ''}</div><p>${sh.words}${found.length > 1 ? ` You have found it in ${and(found)}.` : ''}</p><div class="lb-ths">${cards}</div>${sh.map ? `<a class="lb-map" href="#/map/${sh.map}">On the map: ${esc(nameOf(sh.map))}</a>` : ''}</div>`;
+    }).join('');
+    return any ? html : '';
+  };
+
   S.labBook = (view) => {
     const list = all();
     const done = every().map((e) => Object.assign({ rec: S.store.get('inquiry', `${e.tid}/${e.inv.id}`, null) }, e)).filter((e) => e.rec && e.rec.done)
@@ -708,6 +753,7 @@
     const subjOf = (tid) => { const t = S.cat.topic(tid); return t ? t.subject : 'all'; };
     const place = (tid) => { const t = S.cat.topic(tid), sj = t && S.cat.subject(t.subject); return t ? `${sj ? sj.name + ', ' : ''}${t.name}` : ''; };
     const first = list.find((e) => status(e) !== 'done') || list[0];
+    const shapes = shapesHTML();
     const qs = book.map((e) => {
       const pl = S.store.get('notebook', `plan:${e.t}/${e.i}`, null), inv = invOf(e.t, e.i);
       const f = testOf(e);
@@ -715,7 +761,7 @@
     }).join('');
     const recs = done.map((e) => {
       const V = e.inv.vars, r = e.rec, pts = (r.data || []).slice().sort((a, b) => a.x - b.x);
-      return `<details class="lb-rec s-${e.subject}"><summary><span class="k">${esc(place(e.tid))} · ${esc(when(r.again || r.done))}</span><b>${esc(e.inv.title)}</b><span class="more">Open your record</span></summary><div class="in">
+      return `<details class="lb-rec s-${e.subject}" data-rec="${e.tid}/${e.inv.id}"><summary><span class="k">${esc(place(e.tid))} · ${esc(when(r.again || r.done))}</span><b>${esc(e.inv.title)}</b><span class="more">Open your record</span></summary><div class="in">
         <div class="iq-you"><span>Your question</span>${e.inv.question}</div>
         ${r.predict ? `<div class="iq-you"><span>You predicted</span>${esc(r.predict)}</div>` : ''}
         ${pts.length && !e.inv.noGraph ? labGraph(e.inv, r, { fit: true, aria: `Your graph of ${V.y.label} against ${V.x.label}` }) : ''}
@@ -729,7 +775,12 @@
       <div class="wrap page lb">
         <section><h2>Questions to investigate</h2>${qs ? `<p class="small">Asked at the end of your investigations. Plan one as a fair test of your own.</p><ul class="iq-book">${qs}</ul>` : '<p class="lb-none">Each investigation ends with a question of your own. They will gather here.</p>'}</section>
         <section><h2>Investigations done</h2>${recs || `<p class="lb-none">None yet. Your readings, your graph and your conclusion will be kept here.</p>${first ? `<a class="btn subj" style="justify-self:start" href="#/i/${first.tid}/${first.inv.id}">Start with ${esc(first.inv.title)}</a>` : ''}`}</section>
+        ${shapes ? `<section class="lb-shapes"><h2>Shapes across subjects</h2><p class="small">The same few shapes turn up in every subject. Each is a piece of mathematics, and knowing which one you have lets you predict readings you never took. Tap one of your graphs to open its record.</p>${shapes}</section>` : ''}
       </div></div>`;
+    view.querySelectorAll('button.lb-th').forEach((b) => b.addEventListener('click', () => {
+      const d = view.querySelector(`details.lb-rec[data-rec="${b.dataset.rec}"]`); if (!d) return;
+      d.open = true; d.scrollIntoView({ block: 'start', behavior: S.reducedMotion() ? 'auto' : 'smooth' }); const sm = d.querySelector('summary'); if (sm) sm.focus({ preventScroll: true });
+    }));
     return null;
   };
 })();

@@ -494,7 +494,7 @@
     ],
 
     investigations: [
-      { id: 'agar', title: 'Why are cells so small?', mins: 12,
+      { id: 'agar', shape: 'curve', title: 'Why are cells so small?', mins: 12,
         question: 'How does the size of a cube of agar jelly affect the share of it that a dye reaches in 10 minutes?',
         finding: 'The bigger the cube, the smaller the share of it the dye reached: all of a 0.5 cm cube, but less than half of a 4 cm cube. A big cube has less surface for each cm³ inside it.',
         vars: {
