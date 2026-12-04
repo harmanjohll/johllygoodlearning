@@ -204,10 +204,11 @@
       stage.svg.innerHTML = h;
       if (grip) stage.place(grip, cx, ly);
       if (ctl) { ctl.querySelector('[data-d="-1"]').disabled = d <= 7; ctl.querySelector('[data-d="1"]').disabled = d >= 26; }
-      read.innerHTML = rows([['Card to lamp', d + ' cm'], ['Height of card', '4 cm'], ['Height of shadow', cm(tall()) + ' cm']]);
+      read.innerHTML = rows([['Lamp to card', d + ' cm'], ['Lamp to screen', '28 cm'], ['Height of card', '4 cm'], ['Height of shadow', cm(tall()) + ' cm']]);
       note.textContent = last < 0 ? 'Nearer the lamp, the card stops a wider spread of rays. The shadow grows.'
         : last > 0 ? 'Farther from the lamp, the card stops a narrower spread of rays. The shadow shrinks.'
-          : 'The edges of the shadow lie on straight lines from the lamp past the edges of the card.';
+          : cfg.quiet ? 'The bold lines are the two rays that just pass the edges of the card.'
+            : 'The edges of the shadow lie on straight lines from the lamp past the edges of the card.';
     }
     draw();
     return {
@@ -342,6 +343,10 @@
         if (showR && seeRef) h += label(px + 56 * Math.cos(UP + ar / 2), py + 56 * Math.sin(UP + ar / 2) + 5, 'r', 'sym');
       }
       if (named) h += label(px + (a < 8 ? 8 : 0), 13, 'normal', 'halo', a < 8 ? 'start' : 'middle');
+      if (cfg.labels && a >= 25) {
+        const mx2 = R * 0.56 * Math.sin(ar), my2 = py - R * 0.56 * Math.cos(ar);
+        h += label(px - mx2 - 12, my2, 'incident ray', 'halo', 'end') + label(px + mx2 + 12, my2, 'reflected ray', 'halo', 'start');
+      }
       if (task === 'target') {
         const tr = rad(cfg.target), tx = px + 132 * Math.sin(tr), ty = py - 132 * Math.cos(tr);
         h += `<circle class="tgt${shown && a === cfg.target ? ' hit' : ''}" cx="${f(tx)}" cy="${f(ty)}" r="10"/><circle class="tgt-dot" cx="${f(tx)}" cy="${f(ty)}" r="2.6"/>` + label(tx + 15, ty - 9, 'target', 'halo', 'start');
@@ -362,6 +367,7 @@
         : task === 'angle' && !solved ? `The ray crosses the scale at ${90 - a}°.`
           : task === 'target' && !shown ? 'The reflected ray stays hidden until you check.'
             : a === 0 ? `Along the ${nor}: the ray is reflected straight back along its own path.`
+              : cfg.quiet ? `The ${inc} is ${a}° from the ${nor}. Read the angle on the other side.`
               : last > 0 ? `The ${inc} swings away from the ${nor}, and the ${ref} swings away by the same amount.`
                 : last < 0 ? `The ${inc} moves towards the ${nor}, and the ${ref} moves towards it by the same amount.`
                   : `The ${ref} leaves on the other side of the ${nor}, at the same angle.`;
@@ -434,7 +440,8 @@
       stage.svg.innerHTML = h + top;
       if (ctl) ctl.querySelectorAll('[data-v]').forEach((b) => b.setAttribute('aria-pressed', String(+b.dataset.v === rough)));
       if (chips) chips.querySelectorAll('[data-r]').forEach((b) => b.setAttribute('aria-pressed', String(+b.dataset.r === sel)));
-      note.textContent = rough ? 'Rough surface: the normals point in different directions, so the reflected rays leave in different directions.' : 'Smooth surface: every normal points the same way, so the reflected rays stay parallel.';
+      note.textContent = cfg.quiet ? (rough ? 'Rough surface. The dashed line at each ray is the normal at that point.' : 'Smooth surface. The dashed line at each ray is the normal at that point.')
+        : rough ? 'Rough surface: the normals point in different directions, so the reflected rays leave in different directions.' : 'Smooth surface: every normal points the same way, so the reflected rays stay parallel.';
       const ang = sel == null ? 0 : Math.round(Math.abs(28 - TILT[sel] * rough));
       line.textContent = sel == null ? '' : `Ray ${sel + 1}: angle of incidence ${ang}°, angle of reflection ${ang}°.`;
       line.hidden = sel == null;
@@ -693,9 +700,12 @@
       if (ctl) { ctl.querySelector('[data-d="-1"]').disabled = a <= 0; ctl.querySelector('[data-d="1"]').disabled = a >= amax(); }
       if (abc) abc.querySelectorAll('[data-v]').forEach((x) => x.setAttribute('aria-pressed', String(+x.dataset.v === sel)));
       if (med) med.querySelectorAll('[data-v]').forEach((x) => x.setAttribute('aria-pressed', String((+x.dataset.v ? 'water' : 'glass') === medium)));
-      read.innerHTML = rows([[out ? `Angle of incidence, in the ${medium}` : 'Angle of incidence', a + '°', 'i'].slice(0, 3), ['Speed of light in air', 'faster', ''], [`Speed of light in ${medium}`, 'slower', '']].map((r, i) => (i === 0 ? [r[0], r[1], out ? 'r' : 'i'] : r)));
+      const list = [[out ? `Angle of incidence, in the ${medium}` : 'Angle of incidence', a + '°', out ? 'r' : 'i']];
+      if (!cfg.quiet) list.push(['Speed of light in air', 'faster', ''], [`Speed of light in ${medium}`, 'slower', '']);
+      read.innerHTML = rows(list);
       const m = medium;
       note.textContent = predict && !solved ? (sel == null ? `Three possible paths are drawn in the ${out ? 'air' : m}.` : `You chose path ${'ABC'[sel]}.`)
+        : cfg.quiet ? (a === 0 ? 'Along the normal, the ray goes straight through.' : 'The dotted line is the straight on path. Compare the ray with it.')
         : a === 0 ? (block ? `Along the normal: the light slows down in the ${m} and speeds up again, but it never changes direction.` : `Along the normal: the speed of the light changes, but its direction does not.`)
           : block ? `Into the ${m}: slower, so the ray bends towards the normal. Back into the air: faster, so it bends away.`
             : out ? `The light speeds up as it leaves the ${m}. The ray bends away from the normal.`
@@ -796,8 +806,9 @@
         ctl.querySelector('[data-d="-1"]').disabled = level <= 0; ctl.querySelector('[data-d="1"]').disabled = level >= 4;
         ctl.querySelector('.lt-lab').textContent = ['No water', 'A little water', 'Half full', 'Nearly full', 'Full'][level];
       }
-      note.textContent = straw
-        ? (level ? 'Light from the part under water bends away from the normal as it leaves. Followed straight back, that part seems higher than it is, so the straw looks bent at the surface.' : 'No water: light from every part of the straw reaches the eye in a straight line. The straw looks straight.')
+      note.textContent = straw && cfg.quiet
+        ? (level ? 'The thin dashed line shows where the straw really is. The coloured line shows where it appears to be.' : 'No water: the straw looks straight.')
+        : straw ? (level ? 'Light from the part under water bends away from the normal as it leaves. Followed straight back, that part seems higher than it is, so the straw looks bent at the surface.' : 'No water: light from every part of the straw reaches the eye in a straight line. The straw looks straight.')
         : st.vis ? (cfg.ghost === false ? 'Leaving the water, the light bends away from the normal. It now clears the rim and reaches the eye.' : 'Leaving the water, the light bends away from the normal and clears the rim. Followed straight back, it seems to come from a coin higher up.')
           : level ? 'The ray bends at the surface, but it still meets the side of the bowl. The eye cannot see the coin.'
             : 'No water: light from the coin travels in a straight line and meets the side of the bowl. The eye cannot see the coin.';
@@ -863,7 +874,8 @@
       if (lamps) lamps.querySelectorAll('[data-v]').forEach((b) => b.setAttribute('aria-pressed', String(LAMPS[+b.dataset.v] === lampK)));
       if (cols) { cols.hidden = !white; cols.querySelectorAll('[data-c]').forEach((b) => { const k = +b.dataset.c; b.setAttribute('aria-pressed', String(k === sel)); b.classList.toggle('right', mark === 'right' && k === sel); b.classList.toggle('wrong', mark === 'wrong' && k === sel); }); }
       const nm = sel == null ? '' : NAME[sel];
-      note.textContent = !white ? `${NAME[lampK]} light only. It bends, but it has nothing to spread into: only ${NAME[lampK].toLowerCase()} reaches the screen, at the place it had in the spectrum.`
+      note.textContent = !white && cfg.quiet ? `${NAME[lampK]} light only. The small marks on the screen show where each colour of the spectrum landed.`
+        : !white ? `${NAME[lampK]} light only. It bends, but it has nothing to spread into: only ${NAME[lampK].toLowerCase()} reaches the screen, at the place it had in the spectrum.`
         : task && mark !== 'right' ? (sel == null ? 'Tap a colour to follow it through the prism.' : `You chose ${nm.toLowerCase()}.`)
           : sel == null ? 'White light goes in. A band of colours reaches the screen.'
             : sel === 0 ? 'Red stays closest to the dotted line: it is bent least.'
