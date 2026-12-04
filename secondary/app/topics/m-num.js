@@ -335,6 +335,107 @@
         model: 'The student is not right. A number is a perfect square only if every index in its prime factorisation is even. Here the index of 2 is 5, which is odd, so one factor of 2 is left without a partner.' },
     ],
 
+    investigations: [
+      { id: 'oddfactors', title: 'The odd one out', mins: 12,
+        question: 'Which whole numbers have an odd number of factors, and why?',
+        finding: 'The numbers with an odd number of factors are exactly the square numbers. Factors pair up, and only in a square does one factor pair with itself.',
+        vars: {
+          x: { label: 'number', unit: '', dp: 0 },
+          list: { label: 'factors' },
+          y: { label: 'how many factors', unit: '', dp: 0 },
+        },
+        noGraph: true,
+        hi: (r) => r.y % 2 === 1,
+        links: [
+          { to: 'lm-prime', text: 'Prime factorisation gives a quick way to count factors without listing them.' },
+          { to: 'm-pyth', text: 'Square numbers come back in Pythagoras theorem: 9 + 16 = 25, so a 3, 4, 5 triangle has a right angle.' },
+          { to: 'lm-scale', text: 'Squares again: when a map scale multiplies lengths by k, areas are multiplied by k².' },
+        ],
+        screens: [
+          { type: 'predict', title: 'Wonder',
+            text: [`Factors usually come in pairs. <span class="m">12 = 1 × 12 = 2 × 6 = 3 × 4</span>: three pairs, six factors.`, 'So you might expect every whole number to have an even number of factors.'],
+            ask: 'What do you think?',
+            options: ['Every whole number has an even number of factors', 'Some whole numbers have an odd number of factors', 'Only even numbers have an even number of factors'],
+            after: 'Your prediction is saved. Now collect some evidence.' },
+
+          { type: 'run', title: 'Collect evidence',
+            ask: 'Choose at least eight numbers, small and large. Record each one and count its factors.',
+            rig: { type: 'factorrig', n: 12 }, need: 8, max: 14,
+            start: 'Choose a number, then record it.', more: 'Choose another number and record it.',
+            auto: [1, 4, 6, 9, 12, 16, 18, 25],
+            enough: (lab) => {
+              const odd = (lab.data || []).filter((r) => r.y % 2 === 1).length;
+              return odd >= 2 ? '' : odd === 1 ? 'Only one number in your table has an odd count. Is it a fluke? Find at least one more before you decide.' : 'Every number in your table has an even count so far. Is that true of every number? Keep trying numbers, small ones as well as large ones.';
+            },
+            hint: 'Try some small numbers, one at a time, from 1 upwards.',
+            why: 'Enough evidence to look for a pattern, including some numbers with an odd count.' },
+
+          { type: 'verdict', ask: 'Does your evidence support your prediction?', truth: [1],
+            yes: 'Your evidence supports it: some numbers do have an odd number of factors. Now find out which.',
+            no: 'Your evidence overturned your prediction: some numbers have an odd number of factors. A single counterexample is enough to sink an "every".' },
+
+          { type: 'pick', title: 'Look closely',
+            ask: 'Which numbers in your table have an odd number of factors?',
+            label: (r) => `${r.x}, with ${r.y} factor${r.y === 1 ? '' : 's'}`, rule: (r) => r.y % 2 === 1,
+            hint: 'Read down the last column of your table. Odd means 1, 3, 5, 7 or 9.',
+            why: 'These are the cases to explain.' },
+
+          { type: 'choice', title: 'Make a conjecture',
+            fig: { type: 'iqtable', hi: (r) => r.y % 2 === 1 },
+            ask: 'What do the numbers with an odd count have in common?',
+            options: ['They are all square numbers', 'They are all odd numbers', 'They are all prime numbers', 'They are all even numbers'],
+            answer: 0,
+            wrong: { 1: 'Is there an even number among them, such as 4 or 16? Look at how each one is made.', 2: 'A prime has exactly two factors, which is even. Look at how each one is made.', 3: 'Is there an odd number among them, such as 1, 9 or 25?' },
+            why: '1, 4, 9, 16, 25, 36, 49: each is a whole number multiplied by itself. Your statement is a conjecture: true in every case you tried, but not yet proved.' },
+
+          { type: 'number', title: 'Test it',
+            text: 'A conjecture is tested on a case you have not tried yet. Take 100, which is 10 × 10.',
+            ask: 'How many factors does 100 have?',
+            answer: 9,
+            hint: 'List the pairs: 1 × 100, 2 × 50, and so on, until the pairs meet.',
+            why: '1, 2, 4, 5, 10, 20, 25, 50, 100: nine, an odd number, as the conjecture predicts. The pair 10 × 10 gives only one factor.' },
+
+          { type: 'choice', title: 'Explain it',
+            text: 'Factors come in pairs that multiply to give the number: for 36, the pairs are 1 × 36, 2 × 18, 3 × 12, 4 × 9 and 6 × 6.',
+            ask: 'Why does a square number always have one factor without a different partner?',
+            options: ['One of its pairs is a number times itself, such as 6 × 6, so that factor is counted only once', 'Square numbers are always odd', 'A square number has no factors except 1 and itself', 'Its biggest factor has no partner'],
+            answer: 0,
+            wrong: { 1: '36 is square and even. Look at the pair 6 × 6.', 2: '36 has nine factors. Look at the pair 6 × 6.', 3: 'The biggest factor, 36, pairs with 1. Which factor pairs with itself?' },
+            why: 'Every other factor has a different partner, so they come two at a time. Only the square root pairs with itself. Even, plus one, is odd.' },
+
+          { type: 'choice', title: 'Turn it round',
+            ask: 'Is the converse true: must every number with an odd number of factors be a square?',
+            options: ['Yes: if no factor paired with itself, the factors would come in pairs and the count would be even', 'No: 15 has an odd number of factors', 'No: every prime has an odd number of factors', 'It cannot be decided'],
+            answer: 0,
+            wrong: { 1: 'List the factors of 15: 1, 3, 5, 15. How many?', 2: 'A prime has exactly two factors. Is two odd?', 3: 'Think about what happens when no factor pairs with itself.' },
+            why: 'So the rule works both ways: a whole number has an odd number of factors exactly when it is a square. That is now proved, not just noticed.' },
+
+          { type: 'number', title: 'Use it',
+            text: ['A corridor has 100 lockers, all shut. Pupil 1 opens every locker. Pupil 2 changes every 2nd locker, shutting it if open and opening it if shut. Pupil 3 changes every 3rd, and so on, up to pupil 100.', 'Locker 12 is changed by pupils 1, 2, 3, 4, 6 and 12: once for each factor of 12.'],
+            ask: 'How many lockers are open at the end?',
+            answer: 10,
+            hint: 'A locker ends up open if it is changed an odd number of times. Which numbers have an odd number of factors?',
+            why: 'Only the lockers changed an odd number of times stay open: the square numbers 1, 4, 9, and so on up to 100. That is 10 lockers.' },
+
+          { type: 'choice',
+            ask: 'Which of these numbers has exactly three factors?',
+            options: ['16', '25', '36', '30'],
+            answer: 1, cols: true,
+            wrong: { 0: '16 has 1, 2, 4, 8, 16: five factors. Three is odd, so it must be a square, but which square?', 2: '36 has nine factors. Three is odd, so it must be a square, but which square?', 3: '30 is not a square, so its count is even.' },
+            why: 'Three factors: odd, so a square; and only 1, the square root and the number itself, so the square root must be prime. 25 = 5 × 5 has factors 1, 5 and 25.' },
+
+          { type: 'write', title: 'Write your conclusion',
+            ask: 'State your result, give examples, and explain why it is true.',
+            starters: ['A whole number has an odd number of factors when', 'For example,', 'This is because factors come in pairs, except'],
+            points: ['Result: a whole number has an odd number of factors exactly when it is a square number.', 'Examples: one square with its odd count, and one non square with its even count.', 'Reason: factors come in pairs that multiply to give the number; only in a square does one pair use the same factor twice, so that factor is counted once.'],
+            model: 'A whole number has an odd number of factors exactly when it is a square number. For example, 36 has nine factors, but 35 has four. Factors come in pairs that multiply to give the number. Only in a square does one pair use the same factor twice, such as 6 × 6, so that factor is counted once and the total is odd.' },
+
+          { type: 'next', title: 'Your next question',
+            ask: 'What would you investigate next?',
+            ideas: ['Which numbers have exactly two factors?', 'Which number below 100 has the most factors?', 'What do the numbers with exactly four factors have in common?', 'Is there a quick way to count the factors from the prime factorisation?'] },
+        ] },
+    ],
+
     simulate: [
       { title: 'Factor tree', intro: 'Split 360 any way you like.', widget: { type: 'ftree', n: 360 },
         prompts: ['Start again with a different first split. What changes, and what does not?', 'From the finished tree, how can you tell whether 360 is a perfect square?'] },

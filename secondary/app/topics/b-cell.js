@@ -402,6 +402,117 @@
         model: 'Division of labour means that different parts of the cell carry out different functions. For example, the nucleus controls the activities of the cell, while the cell membrane controls which substances enter and leave the cell. Because each part does its own job, all the functions are carried out at the same time and the cell as a whole works efficiently.' },
     ],
 
+    investigations: [
+      { id: 'agar', title: 'Why are cells so small?', mins: 12,
+        question: 'How does the size of a cube of agar jelly affect the share of it that a dye reaches in 10 minutes?',
+        finding: 'The bigger the cube, the smaller the share of it the dye reached: all of a 0.5 cm cube, but less than half of a 4 cm cube. A big cube has less surface for each cm³ inside it.',
+        vars: {
+          x: { label: 'length of side of cube', unit: 'cm', min: 0, max: 4.5, major: 1, minor: 0.5, dp: 1 },
+          y: { label: 'share of cube reached by dye', unit: '%', min: 0, max: 100, major: 20, minor: 5, dp: 0 },
+        },
+        // the dye reaches 0.35 cm in from every face; the share is what lies outside the clear core
+        model: (s) => (s <= 0.7 ? 100 : 100 * (1 - ((s - 0.7) / s) ** 3)),
+        fitFrom: 0.5, fitTo: 4.5,
+        links: [
+          { to: 'lb-need', text: 'Most cells of a large organism are far from its surface, so diffusion alone is too slow: it needs a transport system.' },
+          { to: 'm-vol', text: 'Surface area and volume of solids: as a shape grows, its volume grows faster than its surface area.' },
+          { to: 'b-spec', text: 'Specialised cells, such as root hair cells, have shapes that give a large surface area.' },
+          { to: 'lb-difftr', text: 'Oxygen and digested food reach your cells by diffusion, through the cell membrane.' },
+        ],
+        screens: [
+          { type: 'say', title: 'Wonder',
+            text: ['A whale and a mouse are built from cells of about the same size. The whale simply has far more of them.', 'Everything a cell takes in, such as oxygen, enters through its surface and then spreads inwards. To test what size does to that, you will use cubes of agar jelly as model cells, and a dye as the substance going in.'],
+            fig: `<svg viewBox="0 0 340 120" role="img" aria-label="Three agar cubes of different sizes, each with a band of dye around a clear core"><g style="font:500 12.5px var(--text);fill:var(--ink2)" text-anchor="middle">
+              <rect x="30" y="70" width="24" height="24" style="fill:color-mix(in srgb,var(--subj) 72%,var(--paper));stroke:var(--ink2)"/>
+              <rect x="120" y="46" width="48" height="48" style="fill:color-mix(in srgb,var(--subj) 72%,var(--paper));stroke:var(--ink2)"/><rect x="132" y="58" width="24" height="24" style="fill:var(--paper);stroke:var(--ink3);stroke-dasharray:3 3"/>
+              <rect x="226" y="14" width="80" height="80" style="fill:color-mix(in srgb,var(--subj) 72%,var(--paper));stroke:var(--ink2)"/><rect x="238" y="26" width="56" height="56" style="fill:var(--paper);stroke:var(--ink3);stroke-dasharray:3 3"/>
+              <text x="42" y="112">small</text><text x="144" y="112">medium</text><text x="266" y="112">large</text></g></svg>` },
+
+          { type: 'fill', title: 'The model',
+            ask: 'Match the model to the real thing.',
+            template: 'The agar cube stands for {0}. The dye stands for {1}. The surface of the cube stands for {2}.',
+            bank: ['a cell', 'a substance such as oxygen', 'the cell membrane', 'the nucleus', 'the cytoplasm'],
+            answers: ['a cell', 'a substance such as oxygen', 'the cell membrane'],
+            hint: 'What does a substance pass through to get into a cell?',
+            why: 'A model keeps what matters for the question. Here that is a substance getting in through the surface and spreading inwards.' },
+
+          { type: 'sort', title: 'Plan a fair test',
+            ask: 'Sort each variable.',
+            bins: ['I change it', 'I measure it', 'I keep it the same'],
+            items: [['Size of the cube', 0], ['Share of the cube the dye reaches', 1], ['Time in the dye', 2], ['Strength of the dye', 2], ['Temperature', 2]],
+            hint: 'Only one variable is set to different values. Only one is worked out from what you see when you cut the cube.',
+            why: 'Every cube soaks for the same time in the same dye at the same temperature, so only its size can explain a difference.' },
+
+          { type: 'predict', title: 'Predict',
+            ask: 'As the cube gets bigger, what will happen to the share of it the dye reaches in 10 minutes?',
+            options: ['It stays the same, because the dye gets in from every side', 'It gets bigger, because a big cube has more surface', 'It gets smaller, because more of the cube is far from the surface', 'The dye reaches all of every cube'] },
+
+          { type: 'run', title: 'Run the experiment',
+            ask: 'Test at least five sizes, from the smallest cube to the biggest. Record the share the dye reaches each time.',
+            rig: { type: 'agarrig', s: 2 }, need: 5, spread: 2.5, auto: [0.5, 1, 2, 3, 4],
+            why: 'Five or more sizes from small to large: enough to see how the share changes with size.' },
+
+          { type: 'plot', title: 'Plot your graph',
+            ask: 'Plot each reading as a cross: across to the side length, then up to the share.' },
+
+          { type: 'trend', title: 'Find the pattern',
+            ask: 'Which description fits your graph?',
+            options: ['The share falls as the cube gets bigger: all of a small cube, less than half of a 4 cm cube', 'The share rises as the cube gets bigger', 'The share is the same for every cube', 'The share falls by exactly the same amount for each 0.5 cm'],
+            answer: 0,
+            wrong: { 1: 'Read your biggest cube. Did the dye reach more of it or less?', 2: 'Compare your smallest and biggest cubes.', 3: 'Compare the drop from 1 cm to 1.5 cm with the drop from 3.5 cm to 4 cm.' },
+            why: 'The dye always gets the same distance in, so in a bigger cube more of the jelly lies beyond its reach.' },
+
+          { type: 'verdict', ask: 'Do your readings support your prediction?', truth: [2] },
+
+          { type: 'number', title: 'Surface and volume',
+            text: 'A 2 cm cube has 6 square faces, each 2 cm by 2 cm.',
+            ask: 'What is its total surface area?',
+            answer: 24, unit: 'cm²',
+            hint: 'Area of one face, times the number of faces.',
+            why: '6 × 2 × 2 = 24 cm². Its volume is 2 × 2 × 2 = 8 cm³, so it has 3 cm² of surface for every cm³ inside it.' },
+
+          { type: 'number',
+            fig: `<div class="iq-tblw"><table class="iq-tbl"><thead><tr><th scope="col">side / cm</th><th scope="col">surface area / cm²</th><th scope="col">volume / cm³</th><th scope="col">surface area ÷ volume</th></tr></thead><tbody><tr><td>1</td><td>6</td><td>1</td><td>6</td></tr><tr><td>2</td><td>24</td><td>8</td><td>3</td></tr><tr><td>4</td><td>96</td><td>64</td><td>?</td></tr></tbody></table></div>`,
+            ask: 'Work out surface area ÷ volume for the 4 cm cube.',
+            answer: 1.5, tol: 0.01,
+            hint: '96 ÷ 64.',
+            why: '96 ÷ 64 = 1.5. Each time the side doubles, the surface area for each cm³ halves: 6, then 3, then 1.5. Volume outgrows surface.' },
+
+          { type: 'choice', title: 'Explain it',
+            ask: 'Use the model: why are cells small?',
+            options: ['A small cell has a large surface for its volume, so substances entering through the membrane can reach every part quickly enough', 'Small cells are easier to see under a microscope', 'A small cell needs no nucleus', 'A small cell has less surface, so it loses less'],
+            answer: 0,
+            wrong: { 1: 'Cells are not shaped for our convenience. What did the agar cubes show about getting substances in?', 2: 'Most small cells do have a nucleus. Think about the surface and what passes through it.', 3: 'A small cell has more surface for each unit of its volume, not less. Why does that help?' },
+            why: 'Substances enter through the membrane and spread inwards. In a small cell, no part is far from the membrane, and there is plenty of membrane for the volume it must supply.' },
+
+          { type: 'choice', title: 'Use it',
+            text: 'A root hair cell has a long, thin extension that reaches into the soil.',
+            ask: 'How does that extension suit its job of taking in water?',
+            options: ['It gives the cell a much larger surface area, so more water can enter', 'It makes the cell heavier, so it anchors the plant', 'It stores water inside the extension', 'It lets the cell make food underground'],
+            answer: 0,
+            wrong: { 1: 'Its job is taking in water. What does water pass through to get in?', 2: 'The large central vacuole stores water. What does the extension change about the cell surface?', 3: 'A root hair cell has no chloroplasts. What does the extension change about the cell surface?' },
+            why: 'Water enters through the surface. A long, thin extension adds a great deal of surface without adding much volume.' },
+
+          { type: 'choice',
+            text: 'An elephant is far too big for oxygen to diffuse from its skin to the cells deep inside it.',
+            ask: 'What does the investigation suggest a large animal needs?',
+            options: ['A transport system, such as blood in blood vessels, to carry substances close to every cell', 'Bigger cells', 'Thicker skin', 'Nothing, because diffusion is fast enough over any distance'],
+            answer: 0,
+            wrong: { 1: 'Bigger cells would make the problem worse. What did the 4 cm cube show?', 2: 'Thicker skin would put the cells even farther from the air.', 3: 'Look at your 4 cm cube: the dye never reached its centre.' },
+            why: 'Diffusion is fast over tiny distances and slow over large ones. Blood carries oxygen close to every cell, and the last tiny step is by diffusion.' },
+
+          { type: 'write', title: 'Write your conclusion',
+            ask: 'Claim, evidence from your own readings, then the reason, and what it means for cells.',
+            starters: ['As the cube gets bigger, the share of it the dye reaches', 'For example, the dye reached', 'This is because', 'So cells are small because'],
+            points: ['Claim: as the cube gets bigger, the share of it the dye reaches in 10 minutes gets smaller.', 'Evidence: at least two readings with units, one small cube and one large one.', 'Reason: the dye gets the same distance in from every face, and a bigger cube has less surface for each cm³ of volume.', 'Link: a small cell has a large surface area for its volume, so substances can reach every part of it quickly enough.'],
+            model: (lab) => { const d = Studio.inq.sorted(lab); const a = d[0], b = d[d.length - 1]; return `As the cube gets bigger, the share of it the dye reaches in 10 minutes gets smaller. ${a && b ? `The dye reached ${a.y}% of the ${a.x.toFixed(1)} cm cube but only ${b.y}% of the ${b.x.toFixed(1)} cm cube. ` : ''}This is because the dye moves the same distance in from every face, and a bigger cube has less surface area for each cm³ of its volume. So cells are small: a small cell has a large surface area for its volume, and substances entering through the membrane can reach every part of it quickly enough.`; } },
+
+          { type: 'next', title: 'Your next question',
+            ask: 'What would you investigate next?',
+            ideas: ['Does a long, thin block colour more of itself than a cube of the same volume?', 'Does a cube with holes through it colour faster?', 'Does a warmer dye get deeper in 10 minutes?', 'How long would a 4 cm cube take to colour all the way through?'] },
+        ] },
+    ],
+
     simulate: [
       { title: 'A typical cell', intro: 'Switch between the plant cell and the animal cell, and tap any part.', widget: { type: 'cell', kind: 'plant' },
         prompts: ['Which parts are in both cells? Which are in the plant cell only?', 'The cell wall and the cell membrane lie side by side. How do their functions differ?'] },

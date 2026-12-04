@@ -5,7 +5,7 @@
    same structure as the primary studio. Learn is a path of
    short lessons run by lesson.js.
    Routes: #/  #/s/<subject>  #/t/<topic>/<tab>  #/l/<topic>/<lesson>
-           #/q/<topic>  #/map  #/map/<node>
+           #/q/<topic>  #/i/<topic>/<investigation>  #/map  #/map/<node>
    ========================================================= */
 (function () {
   'use strict';
@@ -155,8 +155,9 @@
 
   function tabSim(body, t, T) {
     const sims = (T && T.simulate) || [];
-    if (!sims.length) { body.innerHTML = '<div class="empty">The interactive for this topic is being built.</div>'; return; }
-    body.innerHTML = '<p class="lede">Play with it freely. Nothing here is marked. Change one thing at a time and watch what follows.</p>';
+    const inv = S.investigations ? S.investigations(body, t, T) : false;
+    if (!sims.length) { if (!inv) body.innerHTML = '<div class="empty">The interactive for this topic is being built.</div>'; return; }
+    body.appendChild(el('div', 'iq-sec', `${inv ? '<h2>Free play</h2>' : ''}<p class="lede">Play with it freely. Nothing here is marked. Change one thing at a time and watch what follows.</p>`));
     const ctls = [];
     sims.forEach((sim) => {
       const p = el('div', 'panel', `<h3>${esc(sim.title)}</h3>${sim.intro ? `<p class="meta">${sim.intro}</p>` : ''}<div class="ls-fig"></div>${sim.prompts && sim.prompts.length ? `<div><div class="lab">Observe and infer</div><ul class="prompts">${sim.prompts.map((q) => `<li>${q}</li>`).join('')}</ul></div>` : ''}`);
@@ -294,11 +295,12 @@
       else if (a === 't') cleanup = topic(view, b, c);
       else if (a === 'l') cleanup = lesson(view, b, c);
       else if (a === 'q') cleanup = quiz(view, b);
+      else if (a === 'i' && S.investigate) cleanup = S.investigate(view, b, c);
       else if (a === 'map' && S.renderMap) cleanup = S.renderMap(view, b);
       else cleanup = home(view);
     } catch (e) { console.error(e); view.innerHTML = `<div class="wrap page"><p class="lede">This page failed to open: ${esc(e.message)}</p><a class="btn" href="#/">Home</a></div>`; }
-    if (a !== 'l' && a !== 'q') window.scrollTo(0, 0);
-    const t = a === 't' || a === 'l' || a === 'q' ? cat.topic(b) : a === 's' ? cat.subject(b) : null;
+    if (a !== 'l' && a !== 'q' && a !== 'i') window.scrollTo(0, 0);
+    const t = a === 't' || a === 'l' || a === 'q' || a === 'i' ? cat.topic(b) : a === 's' ? cat.subject(b) : null;
     document.title = `${t ? t.name + ' | ' : a === 'map' ? 'The map | ' : ''}Secondary Studio`;
   }
   S.rerender = route;

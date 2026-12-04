@@ -114,6 +114,7 @@
     },
 
     number(host, sc, ctx) {
+      const want = () => (typeof sc.answer === 'function' ? sc.answer(ctx.lab || {}) : sc.answer);
       const box = el('div', 'q-num', `<input class="field" type="text" inputmode="${sc.negative ? 'text' : 'decimal'}" autocomplete="off" aria-label="Your answer">${sc.unit ? `<span>${sc.unit}</span>` : ''}`);
       const inp = box.querySelector('input');
       inp.addEventListener('input', () => { box.classList.remove('wrong'); ctx.changed(); });
@@ -122,9 +123,9 @@
       const parse = (v) => { const t = v.replace(/\s/g, '').replace('−', '-').replace(',', ''); const f = t.match(/^(-?\d+(?:\.\d+)?)\/(\d+(?:\.\d+)?)$/); return f ? +f[1] / +f[2] : (t === '' ? NaN : Number(t)); };
       return {
         ready: () => inp.value.trim() !== '',
-        check() { const v = parse(inp.value); const ok = Number.isFinite(v) && Math.abs(v - sc.answer) <= (sc.tol || 0) + 1e-9; box.classList.add(ok ? 'right' : 'wrong'); return { ok, msg: Number.isFinite(v) ? '' : 'Type a number.' }; },
+        check() { const v = parse(inp.value); const ok = Number.isFinite(v) && Math.abs(v - want()) <= (sc.tol || 0) + 1e-9; box.classList.add(ok ? 'right' : 'wrong'); return { ok, msg: Number.isFinite(v) ? '' : 'Type a number.' }; },
         retry() { box.classList.remove('wrong'); inp.focus(); },
-        reveal() { inp.value = String(sc.answer); box.classList.remove('wrong'); box.classList.add('right'); },
+        reveal() { inp.value = String(want()); box.classList.remove('wrong'); box.classList.add('right'); },
         lock(on) { inp.readOnly = on; },
       };
     },
@@ -214,6 +215,8 @@
   const X_SVG = '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15"/></svg>';
   const STAMP = '<svg viewBox="0 0 84 84" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M42 6c20 0 36 15 36 36S63 78 42 78 6 63 6 42 21 6 42 6z" stroke-width="3"/><path d="M42 13c16 0 29 13 29 29S58 71 42 71 13 58 13 42s13-29 29-29z" stroke-width="1.2" opacity=".6"/><path d="M27 43l10 10 20-23" stroke-width="5"/></svg>';
   const isQuestion = (sc) => sc.type && sc.type !== 'say';
+  /** Open screens (a prediction, a note in the lab book) take an answer but are never marked. */
+  const isMarked = (sc) => isQuestion(sc) && !sc.open;
 
   /**
    * Run a list of screens full screen.
@@ -229,7 +232,7 @@
     view.innerHTML = ''; view.appendChild(root);
     const bar = root.querySelector('.ls-bar'), body = root.querySelector('.ls-body'), fbw = root.querySelector('.ls-fbwrap'), acts = root.querySelector('.ls-acts'), count = root.querySelector('.ls-count');
     bar.innerHTML = o.screens.map(() => '<i></i>').join('');
-    const res = { first: 0, questions: o.screens.filter(isQuestion).length, tries: 0, missed: [] };
+    const res = { first: 0, questions: o.screens.filter(isMarked).length, tries: 0, missed: [] };
     let i = Math.min(Math.max(0, o.start || 0), o.screens.length - 1), ctl = null, state = 'answering', tries = 0, t0 = Date.now(), ended = false, figCtl = null;
 
     const leave = () => { cleanup(); if (o.onExit) o.onExit(); };
@@ -245,7 +248,9 @@
       [ctl, figCtl].forEach((c) => { if (c && c.destroy) { try { c.destroy(); } catch (_) {} } });
     }
 
-    const ctx = { subject: o.subject, quiz, changed: () => { if (state === 'answering') foot(); }, submit: () => { const b = acts.querySelector('.btn.main:not(:disabled)'); if (b) b.click(); } };
+    const ctx = Object.assign({ subject: o.subject, quiz, lab: o.lab || {}, changed: () => { if (state === 'answering') foot(); }, submit: () => { const b = acts.querySelector('.btn.main:not(:disabled)'); if (b) b.click(); } }, o.ctx || {});
+    /** Screen text may be worked out from the lab state: a field can be a function of ctx.lab. */
+    const val = (v) => (typeof v === 'function' ? v(ctx.lab, ctx) : v);
     const btn = (label, cls, fn, disabled) => { const b = el('button', `btn big ${cls}`, label); b.type = 'button'; b.disabled = !!disabled; b.addEventListener('click', fn); return b; };
 
     function foot(fb) {
@@ -254,7 +259,7 @@
       if (fb !== undefined) { fbw.innerHTML = ''; if (fb) fbw.appendChild(fb); }
       if (state === 'answering') {
         if (!isQuestion(sc)) acts.appendChild(btn('Continue', 'subj main', next));
-        else acts.appendChild(btn('Check', 'subj main', check, !(ctl && ctl.ready())));
+        else acts.appendChild(btn(sc.btn || 'Check', 'subj main', check, !(ctl && ctl.ready())));
       } else if (state === 'wrong') {
         if (tries >= 2) acts.appendChild(btn('Show me', 'quiet', reveal));
         acts.appendChild(btn('Try again', 'subj main', retry));
@@ -266,24 +271,29 @@
     function check() {
       const sc = o.screens[i];
       let r; try { r = ctl.check() || { ok: false }; } catch (e) { console.error(e); r = { ok: true }; }
+      if (r.neutral) { // an open screen: nothing to mark, the answer is noted
+        state = 'correct'; lock(true);
+        foot(fbBox('info', r.head || 'Noted.', r.msg || val(sc.why) || ''));
+        return;
+      }
       tries++; res.tries++;
       if (r.ok) {
         if (tries === 1) res.first++;
         state = 'correct'; lock(true);
-        foot(fbBox('ok', 'Correct.', sc.why || ''));
+        foot(fbBox('ok', 'Correct.', r.why || val(sc.why) || ''));
       } else if (quiz) {
         res.missed.push(i); state = 'revealed'; lock(true);
         if (ctl.reveal) ctl.reveal();
-        foot(fbBox('no', 'Not this time.', sc.why || r.msg || ''));
+        foot(fbBox('no', 'Not this time.', val(sc.why) || r.msg || ''));
       } else {
         if (tries === 1) res.missed.push(i);
         state = 'wrong'; lock(true);
-        foot(fbBox('no', 'Not yet.', r.msg || (tries === 1 ? sc.hint : sc.hint2 || sc.hint) || 'Look again at what the question is asking.'));
+        foot(fbBox('no', 'Not yet.', r.msg || val(tries === 1 ? sc.hint : sc.hint2 || sc.hint) || 'Look again at what the question is asking.'));
       }
       const cEl = body.querySelector('.ls-ctl'); if (cEl && cEl.scrollIntoView) requestAnimationFrame(() => cEl.scrollIntoView({ block: 'nearest', behavior: S.reducedMotion() ? 'auto' : 'smooth' }));
     }
     function retry() { state = 'answering'; lock(false); if (ctl.retry) ctl.retry(); foot(null); }
-    function reveal() { state = 'revealed'; lock(true); if (ctl.reveal) ctl.reveal(); foot(fbBox('info', 'Here is how it works.', o.screens[i].why || '')); }
+    function reveal() { state = 'revealed'; lock(true); if (ctl.reveal) ctl.reveal(); foot(fbBox('info', 'Here is how it works.', val(o.screens[i].why) || '')); }
 
     function next() {
       P.effort(Date.now() - t0); t0 = Date.now();
@@ -299,15 +309,16 @@
       bar.setAttribute('aria-valuenow', i); count.textContent = `${i + 1} / ${o.screens.length}`;
       body.innerHTML = '';
       const s = el('div', 'ls-screen enter');
-      if (sc.title) s.appendChild(el('div', 'ls-title', sc.title));
-      if (sc.text) s.appendChild(el('div', 'ls-text', paras(sc.text)));
-      if (sc.fig) { const f = el('div', 'ls-fig'); s.appendChild(f); figCtl = mountFig(f, sc.fig, ctx); }
-      if (sc.ask) s.appendChild(el('div', 'ls-ask', sc.ask));
+      const title = val(sc.title), text = val(sc.text), fig = val(sc.fig), ask = val(sc.ask);
+      if (title) s.appendChild(el('div', 'ls-title', title));
+      if (text) s.appendChild(el('div', 'ls-text', paras(text)));
+      if (fig) { const f = el('div', 'ls-fig'); s.appendChild(f); figCtl = mountFig(f, fig, ctx); }
+      if (ask) s.appendChild(el('div', 'ls-ask', ask));
       const c = el('div', 'ls-ctl'); s.appendChild(c);
       body.appendChild(s); body.scrollTop = 0;
       try { ctl = (TYPES[sc.type] || TYPES.say)(c, sc, ctx); } catch (e) { console.error(e); c.textContent = 'This screen could not be drawn.'; ctl = { ready: () => true, check: () => ({ ok: true }) }; }
       foot(null);
-      S._now = { ctl, sc, changed: ctx.changed }; // a handle for tests only
+      S._now = { ctl, sc, changed: ctx.changed, lab: ctx.lab }; // a handle for tests only
       if (o.onStep) o.onStep(i);
     }
 

@@ -481,6 +481,110 @@
         model: 'In the solid the particles vibrate about fixed positions. As they gain energy they vibrate more vigorously, and at the melting point they have enough energy to break away from their fixed positions. The liquid that forms has particles that are still closely packed but slide past one another. With more heating, at the boiling point the particles have enough energy to move far apart, and the gas that forms has particles moving quickly and randomly in all directions.' },
     ],
 
+    investigations: [
+      { id: 'warmdye', title: 'Dye in warm and cold water', mins: 12,
+        question: 'How does the temperature of the water affect the time a drop of dye takes to spread evenly?',
+        finding: 'The warmer the water, the sooner the dye spreads evenly. The time falls steeply at first, then levels off: each extra 10 °C saves less time than the one before.',
+        vars: {
+          x: { label: 'temperature of water', unit: '°C', min: 0, max: 90, major: 10, minor: 5, dp: 0 },
+          y: { label: 'time to spread evenly', unit: 's', min: 0, max: 450, major: 50, minor: 25, dp: 0 },
+        },
+        // the same law the rig uses, without the stopwatch's small errors: time follows the viscosity of water over the absolute temperature
+        model: (x) => { const eta = (T) => 0.02414 * 10 ** (247.8 / (T + 273.15 - 140)); return 300 * (eta(x) / (x + 273.15)) / (eta(20) / 293.15); },
+        fitFrom: 5, fitTo: 85,
+        links: [
+          { to: 'lc-diffu', text: 'Diffusion is the net movement of particles from where they are crowded to where they are not, because they move at random.' },
+          { to: 'p-temp', text: 'In Sec 3 Physics: a higher temperature means the particles have a higher average kinetic energy.' },
+          { to: 'lb-difftr', text: 'The same random movement carries oxygen and digested food from your blood into your cells.' },
+          { to: 'lc-dissolve', text: 'Warming the solvent speeds up dissolving too, for a closely related reason.' },
+        ],
+        screens: [
+          { type: 'fill', title: 'Wonder',
+            text: 'Drop food colouring into a glass of hot water and a glass of cold water at the same moment. Everyone guesses the hot one wins. But by how much, and is the pattern simple?',
+            ask: 'Complete the plan for this investigation.',
+            template: 'I will change the {0} and measure the {1}.',
+            bank: ['temperature of the water', 'time for the colour to spread evenly', 'volume of water', 'colour of the dye'],
+            answers: ['temperature of the water', 'time for the colour to spread evenly'],
+            hint: 'What will you set before each run, and what will you read off the clock?',
+            why: 'Temperature is the variable you change. Time is the variable you measure. Every other variable is kept the same.' },
+
+          { type: 'sort', title: 'Plan a fair test',
+            ask: 'Sort each variable.',
+            bins: ['I change it', 'I measure it', 'I keep it the same'],
+            items: [['Temperature of the water', 0], ['Time for the colour to spread evenly', 1], ['Volume of water', 2], ['Amount of dye', 2], ['Whether the water is stirred', 2]],
+            hint: 'Only one variable is set to different values. Only one is read off an instrument.',
+            why: 'Only the temperature changes from run to run, so a change in the time can be put down to the temperature.' },
+
+          { type: 'choice',
+            ask: 'Why must nobody stir the water during a run?',
+            options: ['Stirring mixes the dye by itself, so the time would no longer show how fast the particles spread on their own', 'Stirring cools the water down', 'Stirring makes the dye particles lighter', 'It does not matter whether the water is stirred'],
+            answer: 0,
+            wrong: { 1: 'A quick stir barely changes the temperature. What would the stirring do to the dye?', 2: 'Stirring cannot change the mass of a particle. What would it do to the dye?', 3: 'Think about what you are timing: the particles spreading on their own.' },
+            why: 'The investigation times diffusion: the dye spreading by the random movement of particles alone. Stirring would add a second cause.' },
+
+          { type: 'predict', title: 'Predict',
+            ask: 'As the water gets warmer, what will happen to the time the dye takes to spread evenly?',
+            options: ['It gets longer', 'It gets shorter, by the same amount for each 10 °C', 'It gets shorter, by a lot at first and then by less and less', 'It stays the same'] },
+
+          { type: 'run', title: 'Run the experiment',
+            ask: 'Run it at five temperatures or more, from cold to hot. Record the time for each.',
+            rig: { type: 'diffrig', T: 20 }, need: 5, spread: 50, auto: [10, 20, 40, 60, 80],
+            why: 'Five or more temperatures spread from cold to hot: enough to see the shape of the pattern.' },
+
+          { type: 'plot', title: 'Plot your graph',
+            ask: 'Plot each reading as a cross: across to the temperature, then up to the time.' },
+
+          { type: 'trend', title: 'Find the pattern',
+            ask: 'Which description fits your graph?',
+            options: ['A straight line sloping down', 'A curve that falls steeply, then levels off', 'A straight line sloping up', 'A curve that rises'],
+            answer: 1,
+            wrong: { 0: 'Compare the drop from 10 °C to 20 °C with the drop from 70 °C to 80 °C. Are they equal?', 2: 'Does the time go up or down as the water gets warmer?', 3: 'Does the time go up or down as the water gets warmer?' },
+            why: 'The time drops a lot between the cold runs and only a little between the hot ones: a curve that falls steeply, then levels off.' },
+
+          { type: 'verdict', ask: 'Do your readings support your prediction?', truth: [2] },
+
+          { type: 'number', title: 'Read between your readings',
+            fig: { type: 'iqgraph', fit: true },
+            ask: 'Use the line on your graph: about how many seconds would the dye take at 45 °C?',
+            answer: (lab) => Math.round(Studio.TOPICS['c-part'].investigations[0].model(45)), tol: 20, unit: 's',
+            hint: 'Find 45 on the bottom scale, go up to the line, then across to the time scale.',
+            why: 'About 165 s. Reading a value between your readings is called interpolation. It works because the line is smooth.' },
+
+          { type: 'choice', title: 'Explain it',
+            ask: 'Why does the dye spread faster in warmer water?',
+            options: ['At a higher temperature the particles move faster, so the dye particles and the water particles mix sooner', 'Warm water particles are bigger, so they push the dye along', 'The dye particles melt in warm water', 'Heat makes the dye particles lighter'],
+            answer: 0,
+            wrong: { 1: 'Particles do not grow when they are heated. What does change about them?', 2: 'The dye is already dissolved. What changes about the particles as the water warms?', 3: 'Heating does not change the mass of a particle. What does it change?' },
+            why: 'The particles of a liquid move faster at a higher temperature. Faster random movement means a quicker net movement of dye from where it is concentrated to where it is not.' },
+
+          { type: 'write', title: 'Write your conclusion',
+            ask: 'Claim, evidence from your own readings, then the reason in terms of particles.',
+            starters: ['As the temperature of the water increases, the time', 'For example, at', 'This is because the particles'],
+            points: ['Claim: as the temperature rises, the time for the dye to spread evenly decreases, steeply at first and then more gradually.', 'Evidence: at least two readings with units, one cold and one hot.', 'Reason: at a higher temperature the particles move faster, so the dye particles mix with the water particles sooner.'],
+            model: (lab) => { const d = Studio.inq.sorted(lab); const a = d[0], b = d[d.length - 1]; return `As the temperature of the water increases, the time for the dye to spread evenly decreases, steeply at first and then more gradually. ${a && b ? `At ${a.x} °C it took ${a.y} s; at ${b.x} °C it took only ${b.y} s. ` : ''}This is because at a higher temperature the particles move faster, so the dye particles and the water particles mix sooner.`; } },
+
+          { type: 'choice', title: 'Use it',
+            text: 'A friend looks at your graph and says: "At 100 °C, the dye would spread in no time at all."',
+            ask: 'What does your graph suggest?',
+            options: ['The curve is levelling off, so at 100 °C it would still take some time, a little less than at 80 °C', 'The line would reach zero at 100 °C', 'At 100 °C it would take longer than at 80 °C', 'Nothing at all can be said'],
+            answer: 0,
+            wrong: { 1: 'Follow your curve towards the right. Is it heading steeply for zero, or flattening out?', 2: 'Every reading so far got shorter as the water got warmer. Would that suddenly reverse?', 3: 'You cannot be certain beyond your readings, but the shape of the curve still says something. What?' },
+            why: 'Each extra 10 °C saved less time than the one before, so the curve flattens. Going beyond your readings is called extrapolation. It needs care, but the trend is a fair guide.' },
+
+          { type: 'choice',
+            text: 'You hang one tea bag in a cup of hot water and another in a cup of iced water.',
+            ask: 'Which explanation is correct?',
+            options: ['The hot cup turns evenly brown first, because its faster particles spread the colour sooner', 'The iced cup turns brown first, because cold water holds more colour', 'Both at the same time, because temperature has no effect on diffusion', 'The hot cup, because heat melts the tea bag'],
+            answer: 0,
+            wrong: { 1: 'Your own readings say otherwise. Which water spread the dye sooner?', 2: 'Your own readings say otherwise. Look at your graph.', 3: 'The bag does not melt. What is different about the particles in hot water?' },
+            why: 'The same idea as your investigation: the colour spreads by diffusion, and diffusion is faster when the particles move faster.' },
+
+          { type: 'next', title: 'Your next question',
+            ask: 'What would you investigate next?',
+            ideas: ['Does a bigger drop of dye take longer to spread evenly?', 'Does dye spread faster in a narrow tube than in a wide beaker?', 'Does a smell spread faster through warm air than through cold air?', 'Do heavier particles spread more slowly than lighter ones?'] },
+        ] },
+    ],
+
     simulate: [
       { title: 'Heat and cool', intro: 'One substance, from a cold solid to a hot gas and back again.',
         widget: { type: 'particles', level: 1, heat: true },
