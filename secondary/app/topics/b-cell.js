@@ -14,6 +14,10 @@
 (function () {
   'use strict';
   const term = (s) => `<span class="term">${s}</span>`;
+  /** His onion row at ×40, or else the onion row with the most cells counted. */
+  const onion40 = (lab) => { const d = (lab.data || []).filter((r) => /^onion/.test(r.key)); return d.find((r) => r.key === 'onion@40') || d.sort((a, b) => b.y - a.y)[0] || { w: 4.5, y: 14, magl: '×40' }; };
+  /** One slide's estimate of the length of a cell, from the row with the most cells counted. */
+  const best = (lab, name) => { const d = (lab.data || []).filter((r) => r.key.startsWith(name.toLowerCase())).sort((a, b) => b.y - a.y)[0]; return d ? d.w / d.y : name === 'Onion' ? 0.32 : 0.096; };
 
   window.Studio.topic({
     id: 'b-cell', subject: 'biology', floor: 1,
@@ -510,6 +514,109 @@
           { type: 'next', title: 'Your next question',
             ask: 'What would you investigate next?',
             ideas: ['Does a long, thin block colour more of itself than a cube of the same volume?', 'Does a cube with holes through it colour faster?', 'Does a warmer dye get deeper in 10 minutes?', 'How long would a 4 cm cube take to colour all the way through?'] },
+        ] },
+      { id: 'cellsize', title: 'How long is a cell?', mins: 12,
+        question: 'How long is one onion cell, and does the answer depend on the magnification you measure it at?',
+        finding: 'An onion cell is about 0.32 mm long, whatever the magnification: a higher magnification shows a narrower view, made bigger, but the cell itself does not change. The estimate from the lowest magnification is the most trustworthy, because it comes from counting the most cells. A leaf cell of the water plant is about 0.1 mm long, roughly a third of an onion cell.',
+        vars: {
+          x: { label: 'slide and magnification', unit: '', dp: 0 },
+          y: { label: 'cells counted', unit: '', dp: 1 },
+          cols: [{ k: 'list', label: 'slide', text: true }, { k: 'w', label: 'width of view', unit: 'mm', dp: 2 }, { k: 'y', label: 'cells counted', dp: 1 }],
+        },
+        noGraph: true,
+        links: [
+          { to: 'lp-acc', text: 'Counting many cells and dividing spreads a small counting error thin: that is what makes a measurement precise.' },
+          { to: 'lm-sf', text: 'An estimate from a count is rounded sensibly: about 0.32 mm, not 0.3214 mm.' },
+          { to: 'b-org', text: 'In Sec 3 Biology you meet cell structures again, including some far smaller than these cells.' },
+        ],
+        screens: [
+          { type: 'number', title: 'The trick',
+            text: ['A cell is far too small for a ruler. But you can measure it without putting a ruler on it.', 'Through a microscope, the whole view at ×40 is 4.5 mm across. Suppose 9 cells, end to end, fill the view from one side to the other.'],
+            ask: 'How long is each cell?',
+            answer: 0.5, tol: 0.001, unit: 'mm',
+            hint: 'The 9 cells share the 4.5 mm between them equally.',
+            why: '4.5 mm ÷ 9 = 0.5 mm. Measuring something too small for a ruler by counting how many fit into a length you know is a method scientists use all the time.' },
+
+          { type: 'predict', title: 'Predict',
+            text: 'At ×400 the cells look ten times longer than they do at ×40.',
+            ask: 'Your estimate of the length of one onion cell, made at ×400, will be:',
+            options: ['About ten times bigger than the estimate made at ×40', 'About the same as the estimate made at ×40', 'About ten times smaller than the estimate made at ×40'] },
+
+          { type: 'choice', title: 'Plan',
+            ask: 'Why are the cells counted in a row across the middle of the view?',
+            options: ['The width of the view is measured across its middle, so the cells must be counted along that same line', 'Cells in the middle are bigger', 'The edges of the view are always blurred', 'It is quicker than counting near the edge'],
+            answer: 0,
+            wrong: { 1: 'The cells are much the same size everywhere. What length do you divide by?', 2: 'The edges are sharp enough. What length do you divide by?', 3: 'Speed is not the reason. What length do you divide by?' },
+            why: 'The widest line across a circle is the one through its middle, and that is the width you know. Count along it, then divide that width by your count.' },
+
+          { type: 'run', title: 'Count the cells',
+            ask: 'Count the onion cells in the shaded row at ×40, ×100 and ×400. Then count the leaf cells at a magnification where you can see them clearly.',
+            rig: { type: 'scoperig', specimen: 'onion' }, need: 4, max: 6,
+            start: 'Count the cells in the shaded row, between the red marks. Set your count, then record it.', more: 'Change the magnification or the slide, count again and record it.',
+            auto: [['onion', 40], ['onion', 100], ['onion', 400], ['leaf', 100], ['leaf', 400]],
+            enough: (lab) => {
+              const d = lab.data || [], on = d.filter((r) => /^onion/.test(r.key)).length, lf = d.filter((r) => /^leaf/.test(r.key)).length;
+              return on < 3 ? 'Count the onion cells at all three magnifications: ×40, ×100 and ×400.' : lf < 1 ? 'Now count the leaf cells at ×100 or ×400, to compare a second kind of cell.' : '';
+            },
+            why: 'One kind of cell at three magnifications, and a second kind to compare it with.' },
+
+          { type: 'number', title: 'Work out one estimate',
+            fig: { type: 'iqtable' },
+            ask: (lab) => { const r = onion40(lab); return `Take your count for the onion at ${r.magl}. Divide the width of the view by the number of cells.`; },
+            answer: (lab) => { const r = onion40(lab); return Math.round(r.w / r.y * 1000) / 1000; }, tol: 0.006, unit: 'mm',
+            hint: 'Width of the view ÷ cells counted, from the same row of your table.',
+            why: (lab) => { const r = onion40(lab); return `${r.w} mm ÷ ${Studio.inq.fx(r.y, r.y % 1 ? 1 : 0)} = ${(r.w / r.y).toFixed(2)} mm, to 2 decimal places.`; } },
+
+          { type: 'choice', title: 'Compare the estimates',
+            fig: { type: 'iqtable', extra: { label: 'length of one cell', unit: 'mm', dp: 3, fn: (r) => r.w / r.y } },
+            ask: 'Look at your three estimates for the onion cell. What do you notice?',
+            options: ['They are close to one another, about 0.3 mm', 'The estimate grows as the magnification goes up', 'The estimate shrinks as the magnification goes up', 'They have nothing in common'],
+            answer: 0,
+            wrong: { 1: 'Read the last column for the three onion rows. Does it grow ten times from ×40 to ×400?', 2: 'Read the last column for the three onion rows. Does it fall ten times from ×40 to ×400?', 3: 'Read the last column for the three onion rows, ignoring the last decimal place.' },
+            why: 'The cells did not change. Only the view did: a higher magnification shows a narrower strip of the slide, made bigger. Fewer cells fill a narrower view, and the two changes cancel.' },
+
+          { type: 'verdict', ask: 'Do your counts support your prediction?', truth: [1],
+            no: 'Your counts overturned your prediction. The cells look bigger at ×400, but your estimate of their real length stayed about the same.' },
+
+          { type: 'choice', title: 'Which to trust?',
+            fig: { type: 'iqtable', extra: { label: 'length of one cell', unit: 'mm', dp: 3, fn: (r) => r.w / r.y } },
+            ask: 'Your three onion estimates differ a little. Which magnification gives the most trustworthy estimate?',
+            options: ['×40, because you counted the most cells, so being half a cell out matters least', '×400, because the cells look biggest there', '×100, because it is in the middle', 'They are all equally trustworthy'],
+            answer: 0,
+            wrong: { 1: 'At ×400 only about one and a half onion cells fit across. If your count were half a cell out, how much would the estimate change?', 2: 'Being in the middle is not a reason. Which count would a mistake of half a cell upset the least?', 3: 'Suppose each count could be half a cell out. Does that matter as much when you count 14 cells as when you count 1½?' },
+            why: 'At ×400 the view holds only about one and a half onion cells, so half a cell out is a third of the count. At ×40 you counted about 14, and half a cell out hardly changes the answer. Counting many and dividing spreads the error thin.' },
+
+          { type: 'number', title: 'Two kinds of cell',
+            fig: { type: 'iqtable', extra: { label: 'length of one cell', unit: 'mm', dp: 3, fn: (r) => r.w / r.y } },
+            ask: 'Using your most trustworthy estimate of each, how many times longer is an onion cell than a leaf cell?',
+            answer: (lab) => Math.round(best(lab, 'Onion') / best(lab, 'Leaf') * 10) / 10, tol: 0.5,
+            hint: 'For each slide, take the row with the most cells counted. Divide the onion length by the leaf length.',
+            why: (lab) => { const a = best(lab, 'Onion'), b = best(lab, 'Leaf'); return `${a.toFixed(3)} ÷ ${b.toFixed(3)} is about ${(a / b).toFixed(1)}. An onion cell is roughly three times as long as a cell of the water plant leaf: cells differ in size from one kind to another.`; } },
+
+          { type: 'choice', title: 'Explain it',
+            text: 'At ×400 the cells look ten times longer than at ×40, yet your estimate of their length stayed the same.',
+            ask: 'Why?',
+            options: ['At ×400 the view is ten times narrower, so ten times fewer cells fit across it: the bigger image and the narrower view cancel', 'Strong light makes the cells shrink', 'The microscope is not working properly', 'The cells really are ten times longer at ×400, so the estimate is wrong'],
+            answer: 0,
+            wrong: { 1: 'The cells are not changed by being looked at. What happens to the width of the view?', 2: 'Nothing is wrong with the microscope. What happens to the width of the view as the magnification goes up?', 3: 'A microscope makes the image bigger, not the cell. What happens to the width of the view?' },
+            why: 'Magnifying makes the image bigger, never the cell. The view at ×400 is a tenth as wide as at ×40, so a tenth as many cells fit across it. Width ÷ count gives the same length.' },
+
+          { type: 'number', title: 'Use it',
+            text: 'Cells from inside the cheek do not sit in neat rows. At ×400, the view is 0.45 mm across, and about 6 cheek cells would fit side by side across it.',
+            ask: 'Estimate the width of one cheek cell.',
+            answer: 0.075, tol: 0.003, unit: 'mm',
+            hint: 'Width of the view ÷ the number of cells that would fit across it.',
+            why: '0.45 mm ÷ 6 = 0.075 mm. That is a little less than the thickness of a human hair, which is why one cheek cell cannot be seen without a microscope.' },
+
+          { type: 'write', title: 'Write your conclusion',
+            ask: 'State your result, give your evidence, and explain why the magnification does not change it.',
+            starters: ['An onion cell is about', 'At ×40 I counted', 'The estimate stays the same because'],
+            points: ['Result: an onion cell is about 0.3 mm long, at every magnification.', 'Evidence: at least two of your counts, with the width of the view and the estimate worked out.', 'Reason: a higher magnification shows a narrower view, made bigger; fewer cells fit across it, so width ÷ count is unchanged.', 'Trust: the ×40 estimate is the most trustworthy, because counting many cells makes a small counting error matter less.'],
+            model: (lab) => { const r = onion40(lab); return `An onion cell is about ${(r.w / r.y).toFixed(2)} mm long. At ${r.magl} the view was ${r.w} mm across and I counted ${Studio.inq.fx(r.y, r.y % 1 ? 1 : 0)} cells along the line, so each cell is ${r.w} ÷ ${Studio.inq.fx(r.y, r.y % 1 ? 1 : 0)} = ${(r.w / r.y).toFixed(2)} mm. My estimates at ×100 and ×400 came out about the same, because a higher magnification shows a narrower view, made bigger: fewer cells fit across it, so the width divided by the count does not change. The estimate at ×40 is the most trustworthy, because I counted the most cells there, so being half a cell out matters least.`; } },
+
+          { type: 'next', title: 'Your next question',
+            ask: 'What would you investigate next?',
+            ideas: ['Is every onion cell the same length, or do they vary?', 'How wide is an onion cell, as well as how long?', 'How could you measure the width of the view at ×40 for yourself?', 'How many cheek cells would fit across a full stop?'] },
         ] },
     ],
 

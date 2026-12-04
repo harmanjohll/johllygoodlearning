@@ -390,6 +390,7 @@ button.cl-rung{cursor:pointer}
     if (!big) out += `<path class="${id === 'leaf' ? 'cl-sc-leaf' : 'cl-sc-cell'}" d="${d}" stroke-width="${h < 4 ? 0.45 : 0.9}"/>`;
     return out + dots;
   }
+  S.scope = { view: scopeView, SPEC, FOV_UM }; // reused by the scoperig in rigs.js
   let scopeN = 0;
   S.widget('scope', (host, cfg, ctx) => {
     let id = SPEC[cfg.specimen] ? cfg.specimen : 'onion', sp = SPEC[id];

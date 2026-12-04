@@ -7,6 +7,7 @@
    mirrorrig  a fixed ray on a mirror that turns (Physics)
    thermorig  a flask of alcohol with a narrow tube, in a water bath (Chemistry)
    vennrig    two numbers, their primes in a Venn diagram, HCF and LCM (Mathematics)
+   scoperig   count cells along a line across a microscope view of known width (Biology)
    A rig shows the apparatus and its controls and gives a reading
    when asked: read() for the current setting (or null while a run
    is going), at(x) for a setting chosen by code. See inquiry.js.
@@ -88,6 +89,10 @@
 .rg-venn{display:grid;gap:8px;justify-items:center;width:100%}
 .rg-venn .pr-chip{cursor:default}
 .rg-venn .nw-line{line-height:1.5}
+.rg-band{fill:var(--shu);opacity:.24}
+.rg-mark{fill:var(--shu)}
+.rg-scope{max-width:360px!important}
+.rg .seg button:disabled{opacity:.5;cursor:default}
 `);
 
   function stepper(w, o) { // { label, fmt(v), min, max, step, value, onChange(v), big }
@@ -97,7 +102,7 @@
     let v = o.value, off = false;
     const val = box.querySelector('.val');
     const paint = () => { val.textContent = o.fmt(v); box.querySelectorAll('[data-d]').forEach((b) => { const d = +b.dataset.d; b.disabled = off || (d < 0 ? v <= o.min : v >= o.max); }); };
-    box.addEventListener('click', (ev) => { const b = ev.target.closest('[data-d]'); if (!b || off) return; const nv = clamp(+(v + (+b.dataset.d) * o.step).toFixed(6), o.min, o.max); if (nv === v) return; v = nv; paint(); o.onChange(v); });
+    box.addEventListener('click', (ev) => { const b = ev.target.closest('[data-d]'); if (!b || off) return; const d = +b.dataset.d, nv = clamp(+(v + (Math.abs(d) > 1 ? d : d * o.step)).toFixed(6), o.min, o.max); if (nv === v) return; v = nv; paint(); o.onChange(v); });
     paint();
     return { get: () => v, set(nv) { v = nv; paint(); }, lock(on) { off = on; paint(); } };
   }
@@ -458,4 +463,52 @@
     };
   });
   S.vennOf = vennOf;
+
+  /* ---------- scoperig: how long is a cell? ---------- */
+  // The view widths are those of the scope widget in cells.js. A cell's length is the width of the view divided by
+  // the number of cells along a line across it. He counts; a count more than about a half (or 8%) out is sent back.
+  const SC_M = [40, 100, 400], SC_W = { 40: 4.5, 100: 1.8, 400: 0.45 };
+  const SC_S = { onion: { name: 'Onion', long: 'Onion skin', L: 320, Wd: 64 }, leaf: { name: 'Leaf', long: 'Water plant leaf', L: 96, Wd: 40 } };
+  const scTrue = (id, m) => SC_W[m] * 1000 / SC_S[id].L;
+  const scRow = (id, m, n) => ({ key: `${id}@${m}`, list: `${SC_S[id].name} ×${m}`, magl: `×${m}`, w: SC_W[m], x: (id === 'onion' ? 0 : 1000) + m, y: n });
+  const half = (v) => (v === 0 ? '0' : `${Math.floor(v) || ''}${v % 1 ? '½' : ''}`);
+  let scN = 0;
+  S.rig('scoperig', (host, cfg, api) => {
+    let id = cfg.specimen || 'onion', mi = 0, n = 0, off = false;
+    const cid = 'rgsc' + (++scN);
+    const w = el('div', 'rg'); host.appendChild(w);
+    const seg = el('div', 'seg', '<button type="button" data-spec="onion">Onion skin</button><button type="button" data-spec="leaf">Water plant leaf</button>');
+    seg.setAttribute('role', 'group'); seg.setAttribute('aria-label', 'Which slide'); w.appendChild(seg);
+    const stage = el('div', 'rg-stage', `<svg class="cl-scope rg-scope" viewBox="0 0 220 220" role="img" style="display:block;margin:0 auto"><defs><clipPath id="${cid}"><circle cx="110" cy="110" r="100"/></clipPath></defs><g></g></svg>`);
+    w.appendChild(stage);
+    const svg = stage.querySelector('svg'), g = svg.querySelector('g');
+    const note = el('div', 'rg-note'); w.appendChild(note);
+    const read = el('div', 'rg-read'); w.appendChild(read);
+    let sn = null;
+    const sm = stepper(w, { label: 'Magnification', fmt: (v) => `×${SC_M[v]}`, min: 0, max: 2, step: 1, value: 0, minus: 'Lower magnification', plus: 'Higher magnification', onChange: (v) => { mi = v; n = 0; if (sn) sn.set(0); draw(); api.changed(); } });
+    sn = stepper(w, { label: 'Cells in the marked row', fmt: half, min: 0, max: 60, step: 0.5, big: 5, value: 0, minus: 'Count half a cell less', plus: 'Count half a cell more', onChange: (v) => { n = v; draw(); api.changed(); } });
+    w.appendChild(el('div', 'rg-small', 'Count along the shaded row between the two red marks: the whole cells first, then the parts of cells at its two ends, where two halves make one. The width of each view was measured beforehand with a clear ruler on the stage.'));
+    seg.addEventListener('click', (ev) => { const b = ev.target.closest('[data-spec]'); if (!b || off || b.dataset.spec === id) return; id = b.dataset.spec; n = 0; sn.set(0); draw(); api.changed(); });
+    function draw() {
+      const m = SC_M[mi], sp = SC_S[id], u = 200 / (SC_W[m] * 1000), hh = sp.Wd * u, my = 110 + hh / 2, k = Math.max(3.5, Math.min(6, hh / 2 + 2));
+      g.innerHTML = `<circle class="cl-field" cx="110" cy="110" r="100"/><g clip-path="url(#${cid})">${S.scope.view(id, m)}<rect class="rg-band" x="8" y="110" width="204" height="${f1(hh)}"/></g><circle class="cl-rim" cx="110" cy="110" r="101.5"/><path class="rg-mark" d="M0 ${f1(my - k)}L7 ${f1(my)}L0 ${f1(my + k)}z M220 ${f1(my - k)}L213 ${f1(my)}L220 ${f1(my + k)}z"/>`;
+      seg.querySelectorAll('[data-spec]').forEach((b) => { b.setAttribute('aria-pressed', String(b.dataset.spec === id)); b.disabled = off; });
+      svg.setAttribute('aria-label', `${sp.long} magnified ${m} times, with one row of cells across the middle shaded between two red marks`);
+      read.innerHTML = `<span>Width of the view</span><b>${SC_W[m]} mm</b><span>Cells you counted</span><b>${n ? half(n) : 'none yet'}</b>`;
+      note.textContent = id === 'leaf' && m === 40 ? 'At ×40 the leaf cells are too small to count one by one. Raise the magnification.' : n ? 'Record your count, or count again.' : 'Count the cells in the shaded row, between the red marks.';
+    }
+    draw();
+    return {
+      read() {
+        if (!n) return null;
+        const m = SC_M[mi], r = scRow(id, m, n), t = scTrue(id, m);
+        if (id === 'leaf' && m === 40) r.bad = 'At ×40 the leaf cells are too small to count one by one. Raise the magnification first.';
+        else if (Math.abs(n - t) > Math.max(0.6, 0.08 * t)) r.bad = `That is ${n > t ? 'more' : 'fewer'} cells than lie in the row. Count again: whole cells first, then the parts at the two ends.`;
+        return r;
+      },
+      at: (p) => scRow(p[0], p[1], Math.round(scTrue(p[0], p[1]) * 2) / 2),
+      lock(on) { off = on; sm.lock(on); sn.lock(on); draw(); },
+    };
+  });
+  S.scTrue = scTrue;
 })();

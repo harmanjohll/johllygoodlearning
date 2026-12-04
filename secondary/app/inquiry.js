@@ -216,6 +216,7 @@
     }
     recBtn.addEventListener('click', () => {
       const r = rig && rig.read(); if (!r) return;
+      if (r.bad) { msg = r.bad; paint(); status.classList.add('bad'); return; }
       const k = lab.data.findIndex((d) => rid(d) === rid(r));
       if (k !== -1) { lab.data[k] = r; msg = r.key != null ? `You had already recorded ${r.list || r.key}; the new reading replaces the old one.` : `You measured at ${fx(r.x, V.x.dp)}${un(V.x)} again; the new reading replaces the old one.`; }
       else if (lab.data.length >= (sc.max || 10)) { msg = `That is ${sc.max || 10} readings, the most this table holds. Remove one to record another.`; paint(); return; }
@@ -235,7 +236,7 @@
       },
       retry() {},
       reveal() {
-        (sc.auto || []).forEach((x) => { const r = rig && rig.at(x); if (r && !lab.data.some((d) => rid(d) === rid(r))) lab.data.push(r); });
+        (sc.auto || []).forEach((x) => { const r = rig && rig.at(x); if (r && !r.bad && !lab.data.some((d) => rid(d) === rid(r))) lab.data.push(r); });
         fresh = null; paint();
       },
       lock(on) { locked = on; if (rig && rig.lock) rig.lock(on); paint(); },
@@ -439,7 +440,7 @@
         const D = S.MAP || { ideas: [], topics: [] };
         const nameOf = (id) => { const n = D.ideas.find((i) => i.id === id) || D.topics.find((x) => x.id === id); return n ? n.name : id; };
         const subjOf = (id) => { const n = D.ideas.find((i) => i.id === id) || D.topics.find((x) => x.id === id); const tt = n && (n.topic ? D.topics.find((x) => x.id === n.topic) : n); const s = tt && S.cat.subject(tt.subject); return s ? s.name : ''; };
-        ui.screen.innerHTML = `${ui.stamp}<div><div class="ls-title">${esc(t.name)} · investigation</div><h1>${esc(inv.title)}: done</h1></div>
+        ui.screen.innerHTML = `${ui.stamp}<div><div class="ls-title">${esc(t.name)} · investigation finished</div><h1>${esc(inv.title)}</h1></div>
           <div class="iq-you"><span>Your question</span>${inv.question}</div>
           ${lab.predictText ? `<div class="iq-you"><span>You predicted</span>${esc(lab.predictText)}</div>` : ''}
           ${inv.finding ? `<div class="iq-you"><span>What the readings showed</span>${inv.finding}</div>` : ''}
