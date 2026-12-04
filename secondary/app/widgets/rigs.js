@@ -9,6 +9,7 @@
    vennrig    two numbers, their primes in a Venn diagram, HCF and LCM (Mathematics)
    scoperig   count cells along a line across a microscope view of known width (Biology)
    coolrig    molten stearic acid cooling in a tube, read once a minute (Chemistry)
+   foldrig    a sheet of paper folded in half again and again, seen from above and from the side (Mathematics)
    A rig shows the apparatus and its controls and gives a reading
    when asked: read() for the current setting (or null while a run
    is going), at(x) for a setting chosen by code. See inquiry.js.
@@ -96,6 +97,11 @@
 .rg-svg .xtal{stroke:color-mix(in srgb,var(--ink) 22%,transparent);stroke-width:.8}
 .rg-svg .face{fill:var(--paper);stroke:var(--ink2);stroke-width:1.6}
 .rg-svg .hand{stroke:var(--ink);stroke-width:2;stroke-linecap:round}
+.rg-svg .sheet{fill:var(--paper);stroke:var(--ink2);stroke-width:1.4}
+.rg-svg .ghost{fill:none;stroke:var(--ink3);stroke-width:1;stroke-dasharray:4 3}
+.rg-svg .lay{stroke:var(--subj);stroke-width:1}
+.rg-svg .blk{fill:color-mix(in srgb,var(--subj) 22%,var(--paper));stroke:var(--subj);stroke-width:1.2}
+.rg-svg .crease{stroke:var(--subj);stroke-width:1.2;stroke-dasharray:5 3}
 .rg-svg .sweep{fill:color-mix(in srgb,var(--subj) 20%,transparent)}
 .rg-mark{fill:var(--shu)}
 .rg-scope{max-width:360px!important}
@@ -597,4 +603,72 @@
     };
   });
   S.clModel = clModel;
+
+  /* ---------- foldrig: fold a sheet of paper in half, again and again ---------- */
+  // A sheet of A4 (210 mm by 297 mm, 0.1 mm thick). Each fold halves the longer side and doubles the layers.
+  // Seven folds is about the most a sheet of A4 takes by hand, so the rig stops there.
+  const FD_MAX = 7;
+  const fdDims = (n) => { let a = 297, b = 210; for (let k = 0; k < n; k++) { a /= 2; if (a < b) [a, b] = [b, a]; } return [b, a]; }; // [width, height] as drawn
+  const fdRow = (n) => ({ x: n, y: 2 ** n, th: f1(0.1 * 2 ** n) });
+  S.rig('foldrig', (host, cfg, api) => {
+    const W = 340, H = 236, still = S.reducedMotion();
+    let n = 0, off = false, moving = false, raf = 0, t0 = 0, pf = 1;
+    const w = el('div', 'rg'); host.appendChild(w);
+    w.innerHTML = `<div class="rg-stage"><svg class="rg-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="A sheet of paper seen from above, and the folded stack seen from the side"></svg></div>`;
+    const svg = w.querySelector('svg');
+    const read = el('div', 'rg-read'); w.appendChild(read);
+    const row = el('div', 'rg-ctl', '<button class="btn" type="button" data-go>Fold it in half</button><button class="btn quiet small" type="button" data-again>Unfold</button>'); w.appendChild(row);
+    const go = row.querySelector('[data-go]'), again = row.querySelector('[data-again]');
+    const note = el('div', 'rg-note'); w.appendChild(note);
+    w.appendChild(el('div', 'rg-small', 'A sheet of A4 paper: 210 mm by 297 mm, about 0.1 mm thick. By hand, it will fold in half about seven times.'));
+    go.addEventListener('click', () => {
+      if (off || moving || n >= FD_MAX) return;
+      n += 1;
+      if (still) { pf = 1; draw(); api.changed(); return; }
+      moving = true; pf = 0; t0 = performance.now(); draw(); api.changed(); raf = requestAnimationFrame(frame);
+    });
+    again.addEventListener('click', () => { if (off || moving) return; n = 0; pf = 1; draw(); api.changed(); });
+    function frame(now) {
+      if (!host.isConnected) return;
+      pf = clamp((now - t0) / 650, 0, 1); draw();
+      if (pf < 1) raf = requestAnimationFrame(frame); else { moving = false; draw(); api.changed(); }
+    }
+    function draw() {
+      const k = 0.5, ox = 20, oy = 34; // top view: 0.5 units to 1 mm
+      let g = `<text x="${ox}" y="20">seen from above</text><text x="196" y="20">seen from the side</text>`;
+      g += `<rect class="ghost" x="${ox}" y="${oy}" width="${210 * k}" height="${f1(297 * k)}"/>`;
+      const [cw, ch] = fdDims(n), [pw, ph] = fdDims(Math.max(0, n - 1));
+      if (moving) { // the top half folds down over the crease onto the bottom half
+        const e = 1 - (1 - pf) ** 2, half = ph * k / 2, yc = oy + half;
+        g += `<rect class="sheet" x="${ox}" y="${f1(yc)}" width="${f1(pw * k)}" height="${f1(half)}"/>`;
+        g += e < 0.5 ? `<rect class="sheet" x="${ox}" y="${f1(yc - half * (1 - 2 * e))}" width="${f1(pw * k)}" height="${f1(half * (1 - 2 * e))}"/>`
+          : `<rect class="sheet" x="${ox}" y="${f1(yc)}" width="${f1(pw * k)}" height="${f1(half * (2 * e - 1))}" style="fill:color-mix(in srgb,var(--ink) 7%,var(--paper))"/>`;
+      } else {
+        g += `<rect class="sheet" x="${ox}" y="${oy}" width="${f1(cw * k)}" height="${f1(ch * k)}"/>`;
+        if (n < FD_MAX) g += `<line class="crease" x1="${ox}" y1="${f1(oy + ch * k / 2)}" x2="${f1(ox + cw * k)}" y2="${f1(oy + ch * k / 2)}"/>`;
+      }
+      g += `<text class="num" x="${f1(ox + 210 * k / 2)}" y="${f1(oy + 297 * k + 18)}" text-anchor="middle">${moving ? '' : `${f1(cw)} mm by ${f1(ch)} mm`}</text>`;
+      // side view: 1.2 units per layer, sitting on a bench
+      const L = 2 ** n, bx = 192, by = 210, sw = Math.max(16, f1(Math.max(cw, ch) * 0.28));
+      g += `<line class="bench" x1="186" y1="${by}" x2="332" y2="${by}"/>`;
+      const hh = f1(L * 1.2);
+      if (L <= 16) for (let j = 0; j < L; j++) { const y = f1(by - 1.2 * j - 0.6); g += `<line class="lay" x1="${bx}" y1="${y}" x2="${f1(bx + sw)}" y2="${y}"/>`; }
+      else g += `<rect class="blk" x="${bx}" y="${f1(by - hh)}" width="${sw}" height="${hh}"/>`;
+      if (hh >= 16) g += `<line class="dim" x1="${f1(bx + sw + 8)}" y1="${by}" x2="${f1(bx + sw + 8)}" y2="${f1(by - hh)}"/>`;
+      g += hh < 16 ? `<text class="num halo" x="${f1(bx + sw / 2)}" y="${f1(by - hh - 8)}" text-anchor="middle">${f1(0.1 * L)} mm</text>` : `<text class="num halo" x="${f1(bx + sw + 14)}" y="${f1(by - hh / 2 + 4)}">${f1(0.1 * L)} mm</text>`;
+      svg.innerHTML = g;
+      read.innerHTML = `<span>Folds</span><b>${n}</b><span>Layers</span><b>${moving ? 'folding' : L}</b><span>Thickness</span><b>${moving ? '' : `${f1(0.1 * L)} mm`}</b>`;
+      note.textContent = moving ? 'Folding…' : n === 0 ? 'One flat sheet: one layer.' : n >= FD_MAX ? 'Seven folds: the stack is a small, thick block, and it will not bend again.' : 'Record the folds and the layers, then fold again.';
+      go.disabled = off || moving || n >= FD_MAX;
+      go.textContent = n >= FD_MAX ? 'It will not fold again' : 'Fold it in half';
+      again.disabled = off || moving || n === 0;
+    }
+    draw();
+    return {
+      read: () => (moving ? null : fdRow(n)),
+      at: (x) => fdRow(x),
+      lock(on) { off = on; draw(); },
+      destroy() { cancelAnimationFrame(raf); },
+    };
+  });
 })();
