@@ -440,12 +440,14 @@
     let at = draft ? draft.i || 0 : 0;
     const screens = inv.screens.map((sc) => (OPEN.has(sc.type) && sc.open == null ? Object.assign({}, sc, { open: true }) : sc));
     S.store.set('me', 'last', tid);
-    const save = () => S.store.set('inquiry', 'draft:' + key, { i: at, lab });
+    let finished = false; // once finished, leaving must not leave a draft behind
+    const save = () => { if (!finished) S.store.set('inquiry', 'draft:' + key, { i: at, lab }); };
     return S.play(view, {
       subject: t.subject, title: inv.title, screens, start: at, lab, ctx: { inv, tid },
       onStep: (i) => { at = i; save(); },
       onExit: () => { save(); location.hash = `#/t/${tid}/simulate`; },
       onDone(res, ui) {
+        finished = true;
         const was = S.store.get('inquiry', key, null);
         S.store.set('inquiry', key, { done: (was && was.done) || new Date().toISOString(), again: was && was.done ? new Date().toISOString() : undefined, data: lab.data, predict: lab.predictText, written: lab.written, next: lab.next });
         S.store.set('inquiry', 'draft:' + key, null);
