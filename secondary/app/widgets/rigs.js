@@ -21,6 +21,8 @@
    gridrig    a 2 by 2 window on a 100 square, and its total (Mathematics)
    walkrig    a walker on a straight path, timed with a stopwatch (Mathematics)
    scalerig   one thermometer marked in °C and in °F, in a chamber (Mathematics)
+   lumprig    pieces of one material: volume by displacement and mass on a balance (Physics)
+   marblerig  marbles dropped into a measuring cylinder of water (Physics)
    A rig shows the apparatus and its controls and gives a reading
    when asked: read() for the current setting (or null while a run
    is going), at(x) for a setting chosen by code. See inquiry.js.
@@ -1461,5 +1463,89 @@
     };
   });
   S.toF = toF;
+
+  /* ---------- lumprig: pieces of one material, measured by displacement and on a balance ---------- */
+  // Each piece has a true volume; the level is read to the nearest half division (0.5 cm³), as a careful reader would,
+  // so the points scatter a little about the line. The mass comes from the density and the true volume, to 0.1 g.
+  const LUMPS = {
+    aluminium: { name: 'aluminium', d: 2.7, v: [2.4, 4.6, 6.3, 8.8, 11.2, 13.7, 15.9, 18.6] },
+    plastic: { name: 'hard plastic', d: 1.4, v: [3.1, 5.4, 7.7, 9.6, 12.3, 14.4, 17.2, 19.4] },
+  };
+  const lumpRow = (L, n) => { const v = L.v[n - 1], vr = Math.round(v * 2) / 2; return { x: vr, y: f1(L.d * v), key: `piece ${n}`, list: `piece ${n}`, before: 30, after: f1(30 + vr) }; };
+  S.rig('lumprig', (host, cfg, api) => {
+    const W = 340, H = 262, L = LUMPS[cfg.mat] || LUMPS.aluminium;
+    let n = cfg.piece || 1, off = false;
+    const w = el('div', 'rg'); host.appendChild(w);
+    const stage = el('div', 'rg-stage', `<svg class="rg-svg ms-svg" viewBox="0 0 ${W} ${H}" role="img"></svg>`); w.appendChild(stage);
+    const svg = stage.querySelector('svg');
+    const read = el('div', 'rg-read'); w.appendChild(read);
+    const st = stepper(w, { label: `Choose a piece of ${L.name}`, fmt: (v) => `piece ${v}`, min: 1, max: L.v.length, step: 1, value: n, minus: 'The piece before', plus: 'The next piece', onChange: (v) => { n = v; draw(); api.changed(); } });
+    w.appendChild(el('div', 'rg-small', `Eight pieces of ${L.name}, each a different size and shape. Each is lowered into a measuring cylinder holding 30.0 cm³ of water, marked every 1 cm³ and read to the nearest 0.5 cm³, then dried and put on a balance that was zeroed first.`));
+    function lump(cx, cy, s) { // an irregular lump about s across
+      const p = [[-0.5, 0.1], [-0.32, -0.38], [0.05, -0.5], [0.42, -0.3], [0.5, 0.12], [0.22, 0.44], [-0.24, 0.42]];
+      return `<path class="stone" d="M${p.map(([a, b]) => `${f1(cx + a * s)} ${f1(cy + b * s * 0.8)}`).join('L')}Z"/>`;
+    }
+    function draw() {
+      const v = L.v[n - 1], r = lumpRow(L, n);
+      const cy = S.meas.cylinderSVG({ lo: 24, hi: 52, div: 1, major: 5, level: 30 + v, was: 30, W, H, top: 16, bot: 252, xL: 46, xR: 128 });
+      let g = cy.h + lump(87, cy.Y(25.6), 14 + 3.2 * Math.cbrt(v) * 2.2);
+      // the balance, with the dried piece on its pan
+      g += `<rect class="body" x="176" y="196" width="152" height="52" rx="10"/><rect class="pan" x="196" y="182" width="112" height="12" rx="4"/><line class="line" x1="252" y1="194" x2="252" y2="196"/>`;
+      g += `<rect class="lcd" x="196" y="205" width="112" height="32" rx="5"/><text class="lcdt" x="300" y="228" text-anchor="end">${r.y.toFixed(1)} g</text>`;
+      const s = 16 + 7 * Math.cbrt(v);
+      g += lump(252, 182 - s * 0.4, s);
+      g += `<text class="key" x="252" y="40" text-anchor="middle">piece ${n}</text>`;
+      svg.innerHTML = g;
+      svg.setAttribute('aria-label', `Piece ${n} of ${L.name} in a measuring cylinder: the water rose from 30.0 cm³ to ${r.after.toFixed(1)} cm³. On the balance it reads ${r.y.toFixed(1)} g.`);
+      read.innerHTML = `<span>Water before</span><b>30.0 cm³</b><span>Water with the piece in</span><b>${r.after.toFixed(1)} cm³</b><span>Volume of the piece</span><b>${r.x.toFixed(1)} cm³</b><span>Mass of the piece</span><b>${r.y.toFixed(1)} g</b>`;
+    }
+    draw();
+    return {
+      read: () => lumpRow(L, n),
+      at: (k) => (k >= 1 && k <= L.v.length ? lumpRow(L, k) : null),
+      lock(on) { off = on; st.lock(on); },
+    };
+  });
+  S.lumps = LUMPS;
+
+  /* ---------- marblerig: marbles dropped one by one into a measuring cylinder of water ---------- */
+  // Each small glass marble has a volume of 1.2 cm³ and the cylinder starts with 50 cm³ of water. The level is read
+  // to the nearest 0.5 cm³, so a few points sit a little off the line.
+  const marbleLevel = (n, V0, v) => Math.round((V0 + v * n) * 2) / 2;
+  S.rig('marblerig', (host, cfg, api) => {
+    const W = 340, H = 262, V0 = cfg.start || 50, VM = cfg.vol || 1.2, max = cfg.max || 20;
+    let n = cfg.n || 0, off = false;
+    const w = el('div', 'rg'); host.appendChild(w);
+    const stage = el('div', 'rg-stage', `<svg class="rg-svg ms-svg" viewBox="0 0 ${W} ${H}" role="img"></svg>`); w.appendChild(stage);
+    const svg = stage.querySelector('svg');
+    const read = el('div', 'rg-read'); w.appendChild(read);
+    const st = stepper(w, { label: 'Marbles in the cylinder', fmt: (v) => `${v}`, min: 0, max, step: 1, big: 5, value: n, minus: 'Take a marble out', plus: 'Drop a marble in', onChange: (v) => { n = v; draw(); api.changed(); } });
+    w.appendChild(el('div', 'rg-small', `A 100 cm³ measuring cylinder, marked every 1 cm³, starts with ${V0} cm³ of water. Identical small glass marbles are dropped in, and the level is read to the nearest 0.5 cm³ at eye level.`));
+    const row = (k) => ({ x: k, y: marbleLevel(k, V0, VM) });
+    function draw() {
+      const lev = V0 + VM * n, r = row(n);
+      // the whole cylinder, small, on the left: 0 to 100 cm³
+      const x0 = 30, x1 = 84, yb = 250, yt = 30, Yw = (v) => yb - (yb - yt) * v / 100;
+      let g = `<rect class="liq" x="${x0}" y="${f1(Yw(lev))}" width="${x1 - x0}" height="${f1(yb - Yw(lev))}"/>`;
+      for (let i = 0; i < n; i++) { const c = i % 5, rw = Math.floor(i / 5); g += `<circle class="stone" cx="${f1(x0 + 7 + c * 10 + (rw % 2) * 3)}" cy="${f1(yb - 5.5 - rw * 9)}" r="4.6"/>`; }
+      g += `<path class="glass" d="M${x0} ${yt - 6}V${yb}H${x1}V${yt - 6}"/>`;
+      // a box on it shows the part enlarged on the right
+      const lo = 46, hi = 86, Yb = Yw(lo), Yt = Yw(hi);
+      g += `<rect x="${x0 - 4}" y="${f1(Yt)}" width="${x1 - x0 + 8}" height="${f1(Yb - Yt)}" style="fill:none;stroke:var(--ink3);stroke-width:1;stroke-dasharray:3 3"/>`;
+      g += `<path d="M${x1 + 4} ${f1(Yt)}L156 4M${x1 + 4} ${f1(Yb)}L156 ${H - 4}" style="fill:none;stroke:var(--ink3);stroke-width:1;stroke-dasharray:3 3"/>`;
+      g += S.meas.cylinderSVG({ lo, hi, div: 1, major: 5, level: lev, W, H, top: 8, bot: H - 8, xL: 196, xR: 290 }).h;
+      svg.innerHTML = g;
+      svg.setAttribute('aria-label', `A measuring cylinder with ${n} marble${n === 1 ? '' : 's'} at the bottom. The water level reads ${r.y.toFixed(1)} cm³.`);
+      read.innerHTML = `<span>Marbles in the cylinder</span><b>${n}</b><span>Water level</span><b>${r.y.toFixed(1)} cm³</b>`;
+    }
+    draw();
+    return {
+      read: () => row(n),
+      at: (k) => row(k),
+      set(x) { if (!Number.isInteger(x) || x < 0 || x > 40) return null; n = x; st.set(Math.min(x, max)); draw(); return row(n); },
+      lock(on) { off = on; st.lock(on); },
+    };
+  });
+  S.marbleLevel = marbleLevel;
 
 })();

@@ -7,8 +7,9 @@
 (function () {
   'use strict';
   window.Studio.VERSION = {
-    n: 27, date: '5 Dec 2026',
+    n: 28, date: '5 Dec 2026',
     log: [
+      [28, '5 Dec 2026', 'Two investigations for Measurement and density: Same stuff, different sizes (eight pieces of aluminium, then of a hard plastic, each measured by displacement and on a balance; the gradient of mass against volume is the density) and Marbles in a cylinder (the level climbs in a straight line that starts at 50 cm³, so it is not proportional).'],
       [27, '5 Dec 2026', 'Measurement and density is complete: Density (cubes of three materials on a balance, density as mass ÷ volume, and the gradient of a mass against volume graph) and Sink or float (a float tank, a density column of oil, water and honey, and an egg in salty water), with written questions and a mind map.'],
       [26, '5 Dec 2026', 'Physics: Measurement and density begins, with three lessons: reading a ruler, a measuring cylinder and a balance; accuracy, precision, zero error and parallax; and the volume of a solid by displacement.'],
       [25, '5 Dec 2026', 'Four bridges from Functions and graphs to the sciences: the gradient of a turning mirror, a steeper thermometer, a gradient of zero while wax freezes, and potato points below the axis.'],

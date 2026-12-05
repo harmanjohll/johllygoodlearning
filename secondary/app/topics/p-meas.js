@@ -29,6 +29,8 @@
   'use strict';
   const m = (s) => `<span class="m">${s}</span>`;
   const term = (s) => `<span class="term">${s}</span>`;
+  /** A reading with a true minus sign, never a hyphen, and never −0.0. */
+  const sn = (v, dp = 1) => { const r = +v.toFixed(dp); return (r < 0 ? '−' : '') + Math.abs(r).toFixed(dp); };
 
   /* ---------- small drawings ---------- */
   const FIG_UNITS = `<svg class="ms-svg" viewBox="0 0 340 132" role="img" aria-label="A table. Length: the SI unit is the metre, and in the laboratory centimetres and millimetres. Mass: the kilogram, and grams. Volume: the cubic metre, and cubic centimetres, where one cubic centimetre is one millilitre.">
@@ -470,6 +472,218 @@
         ['Mass', 'Density', 'divided by volume gives'], ['Floating', 'Density', 'is decided by comparing'],
       ],
     },
+
+    investigations: [
+      { id: 'massvol', shape: 'direct', title: 'Same stuff, different sizes', mins: 15,
+        question: 'How does the mass of a piece of a material depend on its volume?',
+        finding: 'For pieces of one material, the mass is directly proportional to the volume: the graph of mass against volume is a straight line through the origin, and its gradient is the density, about 2.7 g/cm³ for aluminium and 1.4 g/cm³ for the hard plastic. The denser material gives the steeper line. Every piece of a material has the same density, whatever its size or shape.',
+        sets: { data: 'aluminium', data2: 'hard plastic' },
+        vars: {
+          x: { label: 'volume', unit: 'cm³', min: 0, max: 20, major: 5, minor: 1, dp: 1 },
+          y: { label: 'mass', unit: 'g', min: 0, max: 60, major: 10, minor: 2, dp: 1 },
+          key: 'tl',
+          cols: [
+            { k: 'list', label: 'piece', text: true },
+            { k: 'after', label: 'water with the piece in', unit: 'cm³', dp: 1 },
+            { k: 'x', label: 'volume', unit: 'cm³', dp: 1 },
+            { k: 'y', label: 'mass', unit: 'g', dp: 1 },
+          ],
+        },
+        model: (v) => 2.7 * v, model2: (v) => 1.4 * v,
+        links: [
+          { to: 'lp-dens', text: 'The gradient of a graph of mass against volume is the density: the mass of each cubic centimetre.' },
+          { to: 'lp-displ', text: 'Every volume on the graph was found by displacement: the rise in the water level when the piece went in.' },
+          { to: 'm-grad', text: 'The gradient is the change in mass ÷ the change in volume, read from two points on the line.' },
+          { to: 'm-prop', text: 'Mass is directly proportional to volume for one material: twice the volume, twice the mass, and the line passes through the origin.' },
+        ],
+        screens: [
+          { type: 'predict', title: 'Wonder',
+            text: 'You have eight pieces of aluminium, each a different size and shape. You will find the volume of each by displacement, and its mass on a balance.',
+            ask: 'How do you think a graph of mass against volume will look?',
+            options: ['A straight line through the origin', 'A straight line that misses the origin', 'A curve that bends upwards', 'No pattern, because the pieces are all different shapes'],
+            after: 'Your prediction is saved. Now measure the pieces.' },
+
+          { type: 'run', title: 'Measure the aluminium',
+            ask: 'Choose a piece, read its volume and its mass, and record them. Measure at least five pieces, small and large.',
+            rig: { type: 'lumprig', mat: 'aluminium' }, need: 5, max: 8, spread: 10,
+            start: 'Choose a piece, then record its readings.', more: 'Choose another piece, then record it.',
+            auto: [1, 3, 5, 6, 8],
+            hint: 'Include small pieces and large ones.',
+            why: 'Small pieces and large ones: enough to see how the mass grows with the volume.' },
+
+          { type: 'plot', title: 'Plot your readings',
+            ask: 'Plot each piece as a cross: across to its volume, then up to its mass.' },
+
+          { type: 'fitline', title: 'Draw the line of best fit',
+            ask: 'Your crosses lie roughly along a straight line. Drag the two ends of the line until it runs through the middle of them.',
+            why: 'About as many crosses lie above your line as below it. Each volume was read to the nearest 0.5 cm³, so no cross sits exactly on the line: the line shows the trend.' },
+
+          { type: 'trend', title: 'The pattern',
+            ask: 'Describe the pattern.',
+            options: ['A straight line through the origin: twice the volume, twice the mass', 'A straight line that misses the origin', 'A curve that bends upwards', 'No pattern, because the pieces are different shapes'],
+            answer: 0,
+            wrong: { 1: 'What is the mass of a piece with no volume at all?', 2: 'Lay a ruler along your crosses. Do they bend away from it?', 3: 'The shapes differ, yet the crosses still lie close to one line. What does that tell you?' },
+            why: 'Each extra cubic centimetre of aluminium adds the same mass, so the crosses climb along a straight line. A piece with no volume has no mass, so the line starts at the origin. The shape of a piece does not matter, only how much aluminium it holds.' },
+
+          { type: 'verdict', ask: 'Does your evidence support your prediction?', truth: [0],
+            yes: 'Your evidence supports it: mass and volume rise together in proportion.',
+            no: 'Your evidence overturned it. However odd their shapes, the pieces lie along one straight line through the origin: twice the aluminium, twice the mass.' },
+
+          { type: 'number', title: 'The gradient',
+            fig: { type: 'iqgraph', fit: true },
+            ask: 'Find the gradient of your line.',
+            answer: (lab) => +((lab.fit || { m: 2.7 }).m).toFixed(2), tol: 0.2, unit: 'g/cm³',
+            hint: 'Read the mass on your line at 0 cm³ and at 20 cm³. Divide the change in mass by the change in volume.',
+            why: (lab) => { const L = lab.fit || { m: 2.7, c: 0 }, a = L.c, b = L.m * 20 + L.c; return `Your line goes from ${sn(a)} g at 0 cm³ to ${sn(b)} g at 20 cm³: ${sn(b - a)} g for 20 cm³, so about ${sn(L.m)} g for each cm³. That is the density of aluminium, about 2.7 g/cm³.`; } },
+
+          { type: 'run', set: 'data2', title: 'Now a hard plastic',
+            ask: 'Eight pieces of a hard plastic that sinks in water. Measure at least five again, small and large.',
+            rig: { type: 'lumprig', mat: 'plastic' }, need: 5, max: 8, spread: 10,
+            start: 'Choose a piece, then record its readings.', more: 'Choose another piece, then record it.',
+            auto: [1, 3, 5, 6, 8],
+            why: 'A spread of sizes as before, so the two materials can be compared.' },
+
+          { type: 'plot', set: 'data2', title: 'Plot them on the same graph',
+            ask: 'Your aluminium is already there, as crosses. Plot each piece of plastic as a ring.' },
+
+          { type: 'multi', title: 'Compare the two materials',
+            fig: { type: 'iqgraph', fit: true },
+            ask: 'Which of these are true? Choose every one that is.',
+            options: ['Both lines pass through the origin', 'The aluminium line is steeper', 'The plastic is denser than the aluminium', 'Each gradient is the density of that material', 'A larger piece of plastic would be denser than a small one'],
+            answers: [0, 1, 3],
+            hint: 'Compare the masses of 10 cm³ of each material.',
+            why: 'Both lines start at the origin. 10 cm³ of aluminium has a mass of about 27 g, and 10 cm³ of plastic only about 14 g, so the aluminium line is steeper: aluminium is denser. Each line is straight, so every piece of one material has the same density, whatever its size.' },
+
+          { type: 'choice', title: 'Explain it',
+            ask: 'Why does a bigger piece of aluminium have no greater density than a small one?',
+            options: ['Each cubic centimetre of aluminium holds the same mass, so mass and volume grow in the same ratio', 'The balance cannot weigh big pieces accurately', 'Big pieces have more air inside them', 'Density depends on the shape, and the pieces have similar shapes'],
+            answer: 0,
+            wrong: { 1: 'Your readings lie on a straight line from small pieces to large ones. The balance is not the reason.', 2: 'If big pieces held more air, they would be less dense, and their crosses would fall below the line.', 3: 'Your pieces were all different shapes, and they still lay on one line.' },
+            why: 'Aluminium is the same all the way through: every cubic centimetre has a mass of about 2.7 g. Double the volume and you double the mass, so mass ÷ volume does not change.' },
+
+          { type: 'number', title: 'Use it: a bigger block',
+            text: 'A block of aluminium has a volume of 50 cm³, beyond the end of your graph.',
+            ask: 'What is its mass?', answer: 135, tol: 3, unit: 'g',
+            hint: 'Each cubic centimetre of aluminium has a mass of about 2.7 g.',
+            why: 'mass = density × volume = 2.7 g/cm³ × 50 cm³ = 135 g. A straight line through the origin can be extended with the same gradient.' },
+
+          { type: 'choice', title: 'Use it: which metal?',
+            text: 'A piece of an unknown metal has a mass of 94.8 g. Lowered into a measuring cylinder, it raises the water level from 30.0 cm³ to 42.0 cm³.',
+            ask: 'Which metal could it be?',
+            options: ['Iron, 7.9 g/cm³', 'Aluminium, 2.7 g/cm³', 'Copper, 8.9 g/cm³', 'Lead, 11.3 g/cm³'],
+            answer: 0, cols: true,
+            hint: 'First find its volume. Then divide its mass by its volume.',
+            wrong: { 1: 'Work out 94.8 ÷ 12. Is it close to 2.7?', 2: 'Work out 94.8 ÷ 12. Is it close to 8.9?', 3: 'Work out 94.8 ÷ 12. Is it close to 11.3?' },
+            why: 'Its volume is 42.0 − 30.0 = 12.0 cm³, so its density is 94.8 ÷ 12.0 = 7.9 g/cm³: iron. Density identifies a material whatever the size of the piece.' },
+
+          { type: 'write', title: 'Write your conclusion',
+            ask: 'Say how the mass of a piece of a material depends on its volume, with evidence from your two materials.',
+            starters: ['For one material, the mass', 'The graph of mass against volume', 'The gradient of each line', 'Aluminium gave'],
+            points: ['For one material, the mass is directly proportional to the volume: a straight line through the origin.', 'The gradient is the density: change in mass ÷ change in volume, in g/cm³.', 'Evidence: about 2.7 g/cm³ for aluminium and about 1.4 g/cm³ for the plastic, from your lines.', 'The denser material gave the steeper line, and every piece of one material had the same density whatever its size.'],
+            model: 'For one material, the mass is directly proportional to the volume: the graph of mass against volume is a straight line through the origin. The gradient of each line is the density, the change in mass ÷ the change in volume. My aluminium line had a gradient of about 2.7 g/cm³ and my plastic line about 1.4 g/cm³, so aluminium is denser and gave the steeper line. Every piece of one material had the same density, whatever its size or shape.' },
+
+          { type: 'next', title: 'Your next question',
+            ask: 'What would you investigate next?',
+            ideas: ['Would pieces of a rock all lie on one line, or are rocks mixtures?', 'Where would the line for a wood that floats lie, and how could you measure its volume?', 'How could you find the density of a liquid, such as cooking oil?', 'Does a piece of aluminium foil crumpled into a ball have the same density as a flat sheet?'] },
+        ] },
+
+      { id: 'marbles', shape: 'linear', title: 'Marbles in a cylinder', mins: 13,
+        question: 'How does the water level in a measuring cylinder depend on the number of marbles dropped into it?',
+        finding: 'Each marble raises the level by the same amount, 1.2 cm³, which is its own volume, so the graph of level against number of marbles is a straight line. It does not pass through the origin: with no marbles the level is already 50 cm³. The rule is level = 1.2 × number + 50. The gradient is the volume of one marble and the intercept is the water you started with, so the level is not proportional to the number of marbles.',
+        vars: {
+          x: { label: 'number of marbles', unit: '', min: 0, max: 20, major: 5, minor: 1, dp: 0 },
+          y: { label: 'water level', unit: 'cm³', min: 0, max: 80, major: 20, minor: 5, dp: 1 },
+        },
+        model: (n) => 50 + 1.2 * n,
+        links: [
+          { to: 'lp-displ', text: 'Each marble displaces its own volume of water, so each one raises the level by the same amount.' },
+          { to: 'lm-linf', text: 'The level follows a linear rule, level = 1.2n + 50: a gradient of 1.2 and an intercept of 50.' },
+          { to: 'm-grad', text: 'The gradient of the line is the volume of one marble: the rise in level for each marble added.' },
+        ],
+        screens: [
+          { type: 'predict', title: 'Wonder',
+            text: 'A measuring cylinder holds 50 cm³ of water. You will drop in identical glass marbles and read the level each time.',
+            ask: 'How do you think a graph of the water level against the number of marbles will look?',
+            options: ['A straight line through the origin', 'A straight line that starts at 50 cm³', 'A curve that bends upwards', 'A curve that flattens out'],
+            after: 'Your prediction is saved. Now drop the marbles in.' },
+
+          { type: 'run', title: 'Drop the marbles in',
+            ask: 'Choose how many marbles are in the cylinder, read the level and record it. Take at least five readings from 0 to 20 marbles.',
+            rig: { type: 'marblerig' }, need: 5, max: 10, spread: 12,
+            start: 'Record the level with no marbles, then add some.', more: 'Change the number of marbles, then record the level.',
+            auto: [0, 4, 8, 12, 16, 20],
+            hint: 'Include 0 marbles, and go up to 20.',
+            why: 'Readings from no marbles up to twenty: enough to see how the level climbs.' },
+
+          { type: 'plot', title: 'Plot your readings',
+            ask: 'Plot each reading as a cross: across to the number of marbles, then up to the level.' },
+
+          { type: 'fitline', title: 'Draw the line of best fit',
+            ask: 'Drag the two ends of the line until it runs through the middle of your crosses.',
+            why: 'Each level was read to the nearest 0.5 cm³, so a few crosses sit just off the line. The line shows the trend.' },
+
+          { type: 'trend', title: 'The pattern',
+            ask: 'Describe the pattern.',
+            options: ['A straight line that does not pass through the origin', 'A straight line through the origin', 'A curve that bends upwards', 'No clear pattern'],
+            answer: 0,
+            wrong: { 1: 'Read the level with no marbles. Is it zero?', 2: 'Does each marble raise the level by more than the one before?', 3: 'Cover any one cross. Do the rest lie close to one straight line?' },
+            why: 'Every marble raises the level by the same amount, so the crosses lie along a straight line. With no marbles the level is already 50 cm³, so the line meets the side axis at 50, not at the origin.' },
+
+          { type: 'verdict', ask: 'Does your evidence support your prediction?', truth: [1],
+            yes: 'Your evidence supports it: a straight line that starts at 50 cm³.',
+            no: 'Your evidence overturned it. The water was there before any marble, so the line starts at 50 cm³, and each marble adds the same rise, so it is straight.' },
+
+          { type: 'number', title: 'One marble',
+            fig: { type: 'iqgraph', fit: true },
+            ask: 'Using your line, what is the volume of one marble?',
+            answer: (lab) => +((lab.fit || { m: 1.2 }).m).toFixed(2), tol: 0.15, unit: 'cm³',
+            hint: 'Read your line at 0 marbles and at 20 marbles. Divide the rise in level by 20.',
+            why: (lab) => { const L = lab.fit || { m: 1.2, c: 50 }, a = L.c, b = L.m * 20 + L.c; return `Your line rises from ${sn(a)} cm³ to ${sn(b)} cm³ for 20 marbles: about ${sn(L.m, 2)} cm³ for each marble. Each marble displaces its own volume, so that is the volume of one marble, about 1.2 cm³: the gradient of the line.`; } },
+
+          { type: 'number', title: 'Where it starts',
+            fig: { type: 'iqgraph', fit: true },
+            ask: 'Where does your line meet the side axis, and what does that number mean?',
+            answer: (lab) => +((lab.fit || { c: 50 }).c).toFixed(1), tol: 1, unit: 'cm³',
+            hint: 'Read the level on your line where the number of marbles is 0.',
+            why: 'At 0 marbles the level is the water you started with, 50 cm³. That is the intercept: level = 1.2 × number + 50.' },
+
+          { type: 'choice', title: 'Proportional?',
+            ask: 'With 10 marbles the level is 62 cm³. Is the level with 20 marbles twice that, 124 cm³?',
+            options: ['No: only the rise doubles; the 50 cm³ of water stays the same, so it is 74 cm³', 'Yes: twice the marbles, twice the level', 'No: it is less, because the marbles squash together', 'Yes, if the marbles are the same size'],
+            answer: 0,
+            wrong: { 1: 'Twice the marbles gives twice the rise. Does it give twice the water you started with?', 2: 'Glass marbles do not squash. Each one still displaces 1.2 cm³.', 3: 'The marbles are the same size here. What about the water that was there first?' },
+            why: 'Ten more marbles add another 12 cm³, so 62 + 12 = 74 cm³. The level is not proportional to the number of marbles, because the line does not pass through the origin. The rise in level is.' },
+
+          { type: 'aim', title: 'Hunt it down',
+            text: 'The cylinder will overflow above 80 cm³.',
+            ask: 'How many marbles bring the level to exactly 80 cm³? Work it out, then that many are dropped in.',
+            rig: { type: 'marblerig', n: 0 }, range: [0, 40], whole: true, unit: 'marbles', notWhole: 'Marbles come whole. Type a whole number.',
+            outside: (v) => `This cylinder holds from 0 to 40 marbles, and ${v} is outside that.`,
+            answer: 25,
+            goal: (r) => (r.y === 80 ? '' : r.y < 80 ? `With ${r.x} marbles the level is ${r.y.toFixed(1)} cm³: not there yet.` : `With ${r.x} marbles the level is ${r.y.toFixed(1)} cm³: it has passed 80.`),
+            hint: 'The level has to rise from 50 cm³ to 80 cm³. How many rises of 1.2 cm³ is that?',
+            hint2: 'Solve 1.2n + 50 = 80.',
+            why: '1.2n + 50 = 80, so 1.2n = 30 and n = 25 marbles. The line read backwards, from a level to a number.' },
+
+          { type: 'choice', title: 'Use it: bigger marbles',
+            text: 'The same cylinder starts with 30 cm³ of water, and larger marbles of 2.5 cm³ each are dropped in.',
+            ask: 'Which rule gives the level?',
+            options: ['level = 2.5 × number + 30', 'level = 30 × number + 2.5', 'level = 2.5 × number', 'level = 32.5 × number'],
+            answer: 0,
+            wrong: { 1: 'Which number is added for each marble, and which is there before any marble?', 2: 'With no marbles, is the level zero?', 3: 'With no marbles this rule gives 0 cm³. Is that right?' },
+            why: 'Each marble adds 2.5 cm³, the gradient, and the water there at the start is 30 cm³, the intercept: level = 2.5n + 30. The line is steeper than before and starts lower.' },
+
+          { type: 'write', title: 'Write your conclusion',
+            ask: 'Say how the water level depends on the number of marbles, with evidence from your readings.',
+            starters: ['The graph of level against number of marbles', 'The gradient is', 'The line meets the side axis at', 'The level is not proportional'],
+            points: ['A straight line, because each marble displaces its own volume and so adds the same rise.', 'The gradient is the volume of one marble, about 1.2 cm³, from your line.', 'The intercept is the water at the start, 50 cm³: level = 1.2n + 50.', 'The level is not proportional to the number of marbles, because the line does not pass through the origin.'],
+            model: 'The graph of the water level against the number of marbles is a straight line, because each marble displaces its own volume of water and so raises the level by the same amount. From my line, the gradient is about 1.2 cm³, the volume of one marble. The line meets the side axis at 50 cm³, the water I started with, so level = 1.2n + 50. The level is not proportional to the number of marbles, because the line does not pass through the origin.' },
+
+          { type: 'next', title: 'Your next question',
+            ask: 'What would you investigate next?',
+            ideas: ['Would the line stay straight if the marbles were all different sizes?', 'How could you find the volume of one grain of rice?', 'What would the graph look like with half as much water at the start?', 'How many marbles would make a graph whose gradient is 1?'] },
+        ] },
+    ],
 
     simulate: [
       { title: 'Reading a measuring cylinder', intro: 'Move your eye up and down, and lower the stone in and out. Watch where the line of sight meets the scale.',
