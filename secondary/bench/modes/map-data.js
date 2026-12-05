@@ -70,7 +70,7 @@
   I('p-spd', 'Speed, velocity and acceleration', 'Speed is distance per unit time; velocity adds direction; acceleration is the rate of change of velocity.');
   I('p-gr', 'Graphs of motion', 'Distance and speed against time, read through their gradients and the areas beneath them.');
   I('p-ff', 'Free fall', 'Without air resistance, every object near the Earth falls with an acceleration of about 10 m/s².');
-  T('p-dyn', 'physics', 'Dynamics');
+  T('p-dyn', 'physics', 'Forces', 'Dynamics: forces and their effects');
   I('p-n1', "Inertia and Newton's first law", 'An object stays at rest or keeps a constant velocity unless a resultant force acts on it.');
   I('p-fma', 'Resultant force and F = ma', 'The resultant force on an object equals its mass multiplied by its acceleration.');
   I('p-n3', "Newton's third law", 'Forces come in pairs: equal in size, opposite in direction, acting on different objects.');

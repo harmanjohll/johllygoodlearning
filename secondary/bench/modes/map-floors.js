@@ -106,14 +106,8 @@
   add('p-dyn', [
     ['lp-force', 'Forces and their effects', 'A force can change an object’s state of rest or motion, or change its shape or size. Friction is a contact force; gravitational and magnetic forces act without contact.', 'LSS 9'],
     ['lp-wm', 'Mass and weight', 'Mass is the amount of matter in an object, measured in kilograms, and is the same everywhere. Weight is the gravitational force on it, measured in newtons, so it is smaller on the Moon.', 'LSS 9'],
-  ]);
-  add('p-mom', [
-    ['lp-turn', 'The turning effect of a force', 'A force can make an object turn about a pivot, as when a spanner turns a nut or a lever prises open the lid of a tin.', 'LSS 9'],
-  ]);
-  add('p-pres', [
+    ['lp-turn', 'The turning effect of a force', 'A force can make an object turn about a pivot, as when a spanner turns a nut or a lever prises open the lid of a tin. A larger force, or one further from the pivot, turns it more.', 'LSS 9'],
     ['lp-press', 'Pressure in everyday life', 'Pressure = force ÷ area, so the same force on a smaller area gives a larger pressure, which is why a sharp knife cuts. Air and water press too: atmospheric pressure works a drinking straw, and water pressure rises with depth.', 'LSS 9'],
-  ]);
-  add('p-en', [
     ['lp-work', 'Work done', 'Work is done when a force moves an object in the direction of the force, and doing work transfers energy. Work and energy are both measured in joules.', 'LSS 9'],
     ['lp-conv', 'Energy is conserved', 'Energy can be converted from one form to another and transferred from one object to another, but it is never created or destroyed.', 'LSS 9'],
   ]);
@@ -246,6 +240,9 @@
     'p-wave': ['p-light'],
     'p-ems': ['p-light'], // the visible spectrum from dispersion
     'p-stat': ['c-part'], // charges in the atom
+    'p-mom': ['p-dyn'], // the turning effect of a force, at Lower Secondary in Forces
+    'p-pres': ['p-dyn'], // pressure in everyday life, at Lower Secondary in Forces
+    'p-en': ['p-dyn'], // work done and the conservation of energy, at Lower Secondary in Forces
     'p-mag': ['p-dyn', 'p-em'], // magnetic force acts without contact; electromagnets
     'p-emi': ['p-em', 'p-en'], // magnetic effect of a current; energy conversion
     'c-qa': ['c-acid'], // indicators and gas forming reactions are the first tests
