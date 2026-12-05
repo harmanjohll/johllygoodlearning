@@ -69,6 +69,7 @@
 .nma-w.wrong{background:color-mix(in srgb,var(--shu) 11%,transparent);border-color:var(--shu)}
 .nma-w:disabled{cursor:default}
 .nma-p{font-size:26px;font-weight:700;padding:0 2px}
+.nma-pool:empty{display:none}
 .nma-pool{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;min-height:62px;padding:7px;border-radius:12px;background:var(--bg2)}
 .nma-chip{appearance:none;font:400 20px/1.1 var(--text);color:var(--ink);background:var(--paper);border:1.5px solid var(--line2);border-bottom-width:3px;border-radius:999px;min-height:48px;min-width:48px;padding:0 16px;cursor:pointer;touch-action:manipulation}
 .nma-chip[aria-pressed=true]{border-color:var(--subj);background:var(--soft);font-weight:700;box-shadow:0 0 0 2px color-mix(in srgb,var(--subj) 30%,transparent)}
@@ -90,9 +91,9 @@
 .pic-svg .nma-sign{font:700 12.5px var(--text);fill:var(--ink);text-anchor:middle}
 .pic-svg .nma-mid{font:700 14px var(--text);fill:var(--ink);text-anchor:middle}
 .pic-svg .nma-big{font:700 17px var(--text);fill:var(--ink);text-anchor:middle}
-.pic-svg .nma-day{font:700 11px var(--text);fill:var(--ink);text-anchor:middle}
-.pic-svg .nma-dayon{font:700 11px var(--text);fill:var(--paper);text-anchor:middle}
-.pic-svg .nma-num{font:400 20px var(--mono);fill:var(--ink2);text-anchor:middle}
+.pic-svg .nma-day{font:700 14px var(--text);fill:var(--ink);text-anchor:middle}
+.pic-svg .nma-dayon{font:700 14px var(--text);fill:var(--paper);text-anchor:middle}
+.pic-svg .nma-num{font:400 19px var(--mono);fill:var(--ink2);text-anchor:middle}
 .pic-svg .nma-bar{fill:none;stroke:var(--subj);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
 .pic-svg .nma-thick{fill:none;stroke:var(--ink2);stroke-width:3.4;stroke-linecap:round}
 .pic-svg .nma-win{fill:color-mix(in srgb,var(--subj) 22%,var(--paper));stroke:var(--ink2);stroke-width:2}
@@ -152,9 +153,13 @@
     + '<path class="dye" d="M140 122h52l-9 12h-34z"/><path class="paper" d="M166 120v-20l14 18z"/>'
     + '<path class="nma-thick" d="M73 150V92"/><rect class="paper" x="8" y="64" width="130" height="28" rx="4"/><text class="nma-mid" x="73" y="83">Sungai Kallang</text>';
   const DAYS = ['Isnin', 'Selasa', 'Rabu', 'Khamis', 'Jumaat', 'Sabtu', 'Ahad'];
-  const KALENDAR = '<rect class="soft" x="6" y="28" width="328" height="132" rx="10"/>'
-    + DAYS.map((d, i) => { const x = 14 + i * 46, on = i === 0; return `<rect class="paper" x="${x}" y="64" width="42" height="84" rx="6"/><rect class="${on ? 'dye' : 'fill'}" x="${x}" y="64" width="42" height="22" rx="6"/><text class="${on ? 'nma-dayon' : 'nma-day'}" x="${x + 21}" y="79">${d}</text><text class="nma-num" x="${x + 21}" y="124">${i + 1}</text>`; }).join('')
-    + '<rect class="nma-ring" x="9" y="59" width="52" height="94" rx="9"/><text class="nma-sign" x="35" y="46">Hari ini</text><path class="ink" d="M35 50v6"/>';
+  const KALENDAR = '<rect class="soft" x="4" y="20" width="332" height="150" rx="10"/>'
+    + DAYS.map((d, i) => {
+      const r = i < 4 ? 0 : 1, x = r ? 50 + (i - 4) * 80 : 10 + i * 80, y = r ? 110 : 46, on = i === 0;
+      return `<rect class="paper" x="${x}" y="${y}" width="74" height="56" rx="7"/><rect class="${on ? 'dye' : 'fill'}" x="${x}" y="${y}" width="74" height="22" rx="7"/>`
+        + `<text class="${on ? 'nma-dayon' : 'nma-day'}" x="${x + 37}" y="${y + 16}">${d}</text><text class="nma-num" x="${x + 37}" y="${y + 47}">${i + 1}</text>`;
+    }).join('')
+    + '<rect class="nma-ring" x="5" y="41" width="84" height="66" rx="10"/><text class="nma-sign" x="47" y="34">Hari ini</text>';
   const PASAR = '<rect class="paper" x="50" y="8" width="240" height="30" rx="4"/><text class="nma-big" x="170" y="29.5">Pasar Geylang</text>'
     + '<path class="dye" d="M152 50H334L322 64H164Z"/><path class="ink" d="M166 64V150M320 64V150"/>'
     + P(290, FLOOR, 0.95, {}) + `<rect class="fill" x="158" y="112" width="170" height="${FLOOR - 112}" rx="2"/>` + fish(188, 106) + fish(224, 106) + fish(258, 106)

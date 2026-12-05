@@ -98,9 +98,11 @@
 
   /* props, drawn in the child's own coordinates */
   const table = (l, r) => `<rect class="fill" x="${l}" y="-30" width="${r - l}" height="7" rx="2"/><path class="ink" d="M${l + 7} -23V0M${r - 7} -23V0"/>`;
-  const plate = (cx, n) => `<ellipse class="paper" cx="${cx}" cy="-31" rx="16" ry="4"/>`
-    + (n === 2 ? `<path class="paper" d="M${cx - 11} -32q11 -15 22 0z"/>` : n === 1 ? `<path class="paper" d="M${cx - 6} -32q6 -8 12 0z"/>` : '');
-  const glass = (gx, gy, full) => (full ? `<path class="krj-air" d="M${gx - 5.6} ${gy - 11}h11.2l-1.6 11h-8z"/>` : '') + `<path class="krj-glass" d="M${gx - 7} ${gy - 16}h14l-2.4 16h-9.2z"/>`;
+  /** A plate on the table at cx: n = 2 full, 1 half eaten, 0 empty. */
+  const plate = (cx, n) => `<ellipse class="paper" cx="${cx}" cy="-31" rx="20" ry="4.5"/>`
+    + (n === 2 ? `<path class="paper" d="M${cx - 14} -32q14 -19 28 0z"/><circle class="kin" cx="${cx + 3}" cy="-38" r="3.6"/>` : n === 1 ? `<path class="paper" d="M${cx - 7} -32q7 -9 14 0z"/>` : '');
+  /** A see through glass standing on gy, centred on gx; s scales it. */
+  const glass = (gx, gy, full, s) => { const k = s || 1; return (full ? `<path class="krj-air" d="M${gx - 5.6 * k} ${gy - 11 * k}h${11.2 * k}l${-1.6 * k} ${11 * k}h${-8 * k}z"/>` : '') + `<path class="krj-glass" d="M${gx - 7 * k} ${gy - 16 * k}h${14 * k}l${-2.4 * k} ${16 * k}h${-9.2 * k}z"/>`; };
   const ball = (x, y, r) => `<circle class="kin" cx="${x}" cy="${y}" r="${r}"/><circle class="ink" cx="${x}" cy="${y}" r="${r}"/><path class="ink" d="M${x - r} ${y}q${r} ${r * 0.55} ${2 * r} 0"/>`;
   const note = (x, y) => `<path class="ink" d="M${x + 4.5} ${y}v-15l7 3"/><ellipse class="kin" cx="${x}" cy="${y}" rx="5" ry="3.8"/>`;
   const BOOK = '<path class="paper" d="M0 -38l-17 -5v21l17 5zM0 -38l17 -5v21l-17 5z"/>';
@@ -135,14 +137,14 @@
       const up = ph === 'sedang';
       const cup = o && o.cup ? '<path class="paper" d="M6 -61h13l-2 15h-9z"/>' : glass(12.5, -45, true);
       return at(x, FLOOR, w.k, B(w, { arms: up ? 'M-12 -42l-12 18M12 -42l10 8l-5 -14' : ARMS, mouth: up ? 'none' : ph === 'sudah' ? 'grin' : '', front: up ? cup : '' })
-        + table(22, 66) + (up ? '' : glass(44, -30, ph === 'akan')));
+        + table(22, 66) + (up ? '' : glass(44, -30, ph === 'akan', 1.5)));
     },
     membaca: (x, w) => at(x, FLOOR, w.k, B(w, { arms: 'M-12 -42l-4 15l6 3M12 -42l4 15l-6 3', front: BOOK })),
     menulis: (x, w) => at(x, FLOOR, w.k, B(w, { arms: 'M-12 -42l-8 13M12 -42l9 9l7 -3' }) + table(-40, 52)
       + '<path class="paper" d="M8 -30l6 -6h28l-6 6z"/><path class="ink krj-faint" d="M18 -33h12"/><path class="krj-pen" d="M34 -47l-5 12"/>'),
     melukis: (x, w) => at(x, FLOOR, w.k, B(w, { arms: 'M-12 -42l-12 18M12 -42l14 -12' }) + '<path class="ink" d="M26 -54l7 -7"/><circle class="shu" cx="34" cy="-62" r="2.8"/>' + EASEL),
     menyanyi: (x, w) => at(x, FLOOR, w.k, B(w, { mouth: 'open', arms: 'M-12 -42l-12 18M12 -42l13 -14' }) + note(22, -80) + note(38, -64)),
-    berenang: (x, w, o) => at(x, FLOOR, w.k, (o && o.pool ? '' : '<rect class="soft" x="-80" y="-46" width="160" height="46" rx="6"/>')
+    berenang: (x, w, o) => at(x, FLOOR, w.k, (o && o.pool ? '' : '<rect class="soft" x="-70" y="-46" width="140" height="46" rx="6"/>')
       + `<g transform="translate(0 10)">${head(w)}</g><path class="ink" d="M-16 -36l-20 -24M16 -36l20 -24"/><path class="ink krj-faint" d="${wave(-36, -38, 4, 18)}"/>`),
     memasak: (x, w) => at(x, FLOOR, w.k, STOVE + B(w, { arms: 'M-12 -42l-12 18M12 -42l12 -2l8 -6' }) + '<path class="ink" d="M31 -52l10 12"/>'),
     menendang: (x, w) => at(x, FLOOR, w.k, B(w, { arms: 'M-12 -42l-14 -10M12 -42l12 16', legs: 'M-7 -16l-6 16M7 -16l17 5' }) + ball(38, -10, 9) + '<path class="ink krj-faint" d="M54 -18h12M54 -6h10"/>'),
@@ -166,7 +168,7 @@
   };
   const PLACES = {
     rumah: { say: 'di rumah', en: 'at home', x: 118 },
-    sekolah: { say: 'di sekolah', en: 'at school', x: 100 },
+    sekolah: { say: 'di sekolah', en: 'at school', x: 90 },
     taman: { say: 'di taman permainan', en: 'at the playground', x: 124 },
     kolam: { say: 'di kolam renang', en: 'at the swimming pool', x: 92 },
   };
@@ -184,6 +186,7 @@
   /** The picture for c = { who, word, place, mode ('masa'), act, phase, x }. */
   function stage(c) {
     const w = who(c.who), x = spotOf(c);
+    w.k *= c.mode === 'masa' ? 1.4 : 1.15; // the actor reads larger than the place behind it
     let a;
     if (c.mode === 'masa') a = DRAW[c.act === 'minum' ? 'minum' : 'makan'](x, w, { phase: c.phase || 'akan' });
     else if (!c.word) a = DRAW.stand(x, w);
@@ -197,7 +200,7 @@
   const catSleep = (hx, hy) => `<rect class="soft" x="${hx - 30}" y="${FLOOR - 5}" width="124" height="6" rx="3"/><ellipse class="fill" cx="${hx + 36}" cy="${hy + 4}" rx="36" ry="13"/>`
     + `<path class="fill" d="M${hx - 11} ${hy - 8}l-3 -15 12 8zM${hx + 5} ${hy - 14}l9 -11 1 15z"/><circle class="fill" cx="${hx}" cy="${hy}" r="15"/>`
     + `<path class="ink" d="M${hx - 8} ${hy + 1}q3 3 6 0M${hx + 3} ${hy + 1}q3 3 6 0M${hx + 70} ${hy + 8}q18 2 14 -14"/><circle class="dot" cx="${hx + 0.5}" cy="${hy + 7}" r="1.8"/>`
-    + `<text class="krj-z" x="${hx + 4}" y="${hy - 26}">Z z</text>`;
+    + `<text class="krj-z" x="${hx + 12}" y="${hy - 30}">Z z</text>`;
   const bird = (x, y, k) => `<g transform="translate(${x} ${y}) scale(${k})"><path class="dye" d="M-8 -3l-8 -22 18 14z"/><path class="dye" d="M-20 0l-12 -7 2 13z"/><ellipse class="dye" cx="0" cy="0" rx="20" ry="9"/><circle class="dye" cx="18" cy="-6" r="8"/><path class="kin" d="M25 -8l9 3-9 3z"/><circle class="dot" cx="20" cy="-8" r="1.6"/><path class="dye" d="M0 -2l6 -26 12 19z"/></g>`;
   const fish = (x, y, k) => `<g transform="translate(${x} ${y}) scale(${k})"><path class="dye" d="M18 0l16 -12v24z"/><ellipse class="dye" cx="0" cy="0" rx="22" ry="12"/><path class="ink" d="M7 -10q4 10 0 20"/><circle class="paper" cx="-11" cy="-3" r="3.6"/><circle class="dot" cx="-11.5" cy="-3" r="1.7"/></g>`;
   const HAIWAN = GR + sun(150, 30) + catSleep(64, 128) + tree(304) + bird(232, 62, 0.9);
@@ -205,9 +208,9 @@
     + '<path class="ink" d="M40 150q-8 -22 0 -44M54 150q8 -26 -2 -50M292 150q-8 -20 2 -38M306 150q6 -18 -2 -30"/>'
     + fish(176, 104, 1.3) + '<circle class="ink" cx="136" cy="90" r="3"/><circle class="ink" cx="128" cy="76" r="4"/><circle class="ink" cx="134" cy="62" r="2.6"/>';
   const BURUNG = GR + tree(56) + sun(298, 32) + bird(160, 70, 1) + bird(232, 44, 0.8);
-  const KUCING = GR + '<path class="ink" d="M150 150v-20M164 150v-18M190 150v-18M204 150v-20M212 114q24 -4 20 -32"/><ellipse class="fill" cx="178" cy="120" rx="38" ry="15"/>'
+  const KUCING = GR + '<g transform="translate(170 150) scale(1.3) translate(-170 -150)"><path class="ink" d="M150 150v-20M164 150v-18M190 150v-18M204 150v-20M212 114q24 -4 20 -32"/><ellipse class="fill" cx="178" cy="120" rx="38" ry="15"/>'
     + '<path class="fill" d="M117 118l-5 -14 13 6zM133 113l7 -12 3 15z"/><circle class="fill" cx="128" cy="126" r="15"/><path class="ink" d="M120 126q3 2 6 0M130 126q3 2 6 0"/>'
-    + '<path class="paper" d="M92 138h56l-6 12h-44z"/>';
+    + '<path class="paper" d="M92 138h56l-6 12h-44z"/></g>';
 
   /* ---------- scenes ---------- */
   const sc = (c) => stage(c) + nm(spotOf(c), c.who);

@@ -152,3 +152,4 @@ No framework. A static server runs from the repo root (`python3 -m http.server 8
 - Mental maths: making a ten and doubles may be P1 strategies revisited; bridging a ten with 3 digit numbers is left out.
 - Joining words: "so" is treated as P2; "conjunction" is named once; joined sentences are written without a comma before the joining word (a comma before but or so is also correct, and Sentences shows one example with it); "because" is kept in the middle of a sentence without saying it can never start one.
 - Is or are?: the in between word case ("The box of pencils is") is left out; "am" appears only as "I am" in Play; the es spelling of doing words (washes) may go beyond P2.
+- Story sums: a comparison followed by "altogether" (two screens), finding the whole after "got off", 400 − 270 (regrouping across a zero) and naming sharing and grouping as separate ideas may be P3.
