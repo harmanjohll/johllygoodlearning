@@ -2,6 +2,21 @@
 
 Every build is numbered and the number is shown in the product (Grown ups, and the foot of the home page).
 
+## v0.3 (5 Dec 2026)
+
+Two new subjects, Malay (Primary 2) and Science (Primary 3), and six new topics.
+
+- Studio: four subjects, each showing its level. Science is a year ahead and comes last in the next lesson turn. Malay pages read aloud in a Malay voice (Indonesian where a device has no Malay voice), the mic listens for Malay, and each instruction, hint and reason has a small English help line that the voice skips. The Coach answers Malay work in simple Malay, then in English, and asks Science learners for the cause. "Mix it up" now means lessons in any two subjects on one day.
+- Maths, Multiplying and dividing: Equal groups; Arrays and the × sign; Counting in 2s, 3s, 4s, 5s and 10s; Sharing and grouping. Two new interactives: an array builder and a sharing tray.
+- Maths, Money: Coins and notes; Dollars and cents; Comparing and changing amounts; Spending and change. A purse to fill and a shop to pay in. Money is read aloud as dollars and cents.
+- English, Describing words: Describing words; Where describing words go; Comparing two; The most, and special ones (good, better, best).
+- Malay, Penjodoh bilangan: Orang dan haiwan; Benda besar dan benda bulat; Nipis dan panjang; Kepingan, bunga dan semuanya.
+- Malay, Kata ganti nama diri: Saya dan kamu; Dia dan mereka; Kami atau kita; Ganti nama dalam ayat.
+- Science, Living things: What living things need; What living things do; Living or not living (a car, fire, a seed, a dry leaf); Finding out (a bean growing, a plant turning to light).
+- Every topic has a quiz of 8, two Tell me why questions, Play items and its big ideas.
+- Fixed: Enter on an interactive's own button no longer presses Check; help lines show as text on the Learn tab, without a rule above them; speaker buttons and screen read aloud skip the English help on Malay pages.
+- Tests: every lesson and quiz in all ten topics walked at 390 px and at 1280 px in the dark theme.
+
 ## v0.2 (5 Dec 2026)
 
 Two more topics, one in each subject.

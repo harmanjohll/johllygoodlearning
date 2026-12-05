@@ -109,3 +109,12 @@ No framework. A static server runs from the repo root (`python3 -m http.server 8
 - Hyphenated words that are correct spelling (the usual Science term for things that are not living; Malay reduplication such as the word for children). Allow them as an exception to the no hyphen rule, or keep avoiding them? Recommended: allow them inside a word where the spelling needs it, never as punctuation.
 - Malay content needs a check by a Malay teacher or a fluent adult, and against the school's textbook. Science P3 and P4 topics are split differently by schools; check against the school's scheme of work.
 - Should a grown up be able to hide a subject (for example Science until Primary 3)?
+
+## 12. Content to confirm (raised while writing)
+
+- Multiplying and dividing: 3 × 4 is read as 3 groups of 4 (the common Singapore reading); some schools read it the other way.
+- Money: the $100 and $1000 notes are left out; coin colours are simplified.
+- Describing words: adjective order, the doubling rule (big, bigger), more and most, and numbers as describing words are left out at P2.
+- Penjodoh bilangan: roti and kertas, which take more than one counting word, are avoided.
+- Kata ganti nama diri: aku is noted as for close friends only (a simplification); "orang yang mendengar" is used, not "dilawan bercakap"; beliau is left out; mereka is used for people only.
+- Living things: the characteristics taught are needs food, air and water; grows; reproduces; responds. Moving is a support only (plants move parts slowly; moving alone is not enough). Plants making food and the wet and dry cotton wool test may sit at P3 or P4.
