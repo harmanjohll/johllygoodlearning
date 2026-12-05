@@ -67,7 +67,7 @@ A lesson:
 
 Bridges (`app/bridges.js`, `Studio.BRIDGES`) are quiz questions that join two subjects: `{ id, name, subjects: [a, b], needs: ['<topic>/<lesson>', '<topic>/inv:<investigation>'], ...question screen }`. A bridge joins the daily mix the day after the last thing it needs is done, and a missed bridge links back to every one of them. Its why names both halves. Add one whenever a new topic meets an old one across subjects.
 
-`explain` questions are written answers read by the Coach. `points` are the marking points (never shown before he answers), `model` is a full mark answer.
+`explain` questions are written answers read by the Coach. Once a topic's lessons are all done, each also comes up in the daily mix as "one to write", where he ticks the `points` his answer makes, so write each point as one checkable claim, in the words a mark scheme would use. `points` are the marking points (never shown before he answers), `model` is a full mark answer.
 
 `mindmap`: `root` is the centre node, already placed. `nodes` is the word bank he places himself. `links` are the one or two links given as a start. `required` is what the offline check looks for. `model` is the set of links a strong map has; the check uses it to ask about a pair he has not joined.
 

@@ -11,14 +11,21 @@
      that can be helped.
    - Taking a topic's quiz counts as a review of the questions whose
      lessons are done, so the mix does not ask them again the same day.
-   Route: #/mix. Storage: review/<topic>:<lesson>:<hash> = { s, due, seen, ok, last },
-   review/last = { day, first, questions }.
+   - One to write: once a day, a written exam question from a topic
+     whose lessons are all done closes the round. He writes, then
+     ticks the marking points his answer makes; the Coach can read it
+     too. Ticking every point (all but one, when there are four or more)
+     counts as recalled.
+     Written questions come back after 2, 7, 14, 30, then 60 days.
+   Route: #/mix. Storage: review/<topic>:<lesson>:<hash> and review/write:<topic>:<hash>
+   = { s, gap, due, seen, ok, last, miss }, review/last = { day, first, questions }, review/wrote = day.
    ========================================================= */
 (function () {
   'use strict';
   const S = window.Studio;
   const esc = S.esc, P = S.progress;
   const GAPS = [1, 2, 4, 8, 16, 30]; // days until the question comes back, by step
+  const WGAPS = [2, 7, 14, 30, 60]; // the same for a written question
   const ROUND = 6;
   const ORDER = ['maths', 'physics', 'chemistry', 'biology'];
   const HELD = 3; // a question at step 3 or above was recalled after a gap of four days or more
@@ -128,17 +135,43 @@
 
   /** Move one question along its schedule. */
   function step(e, ok, today = P.today()) {
-    const r = S.store.get('review', e.key, null);
-    const s = ok ? (r ? Math.min(GAPS.length - 1, r.s + 1) : 1) : 0;
-    const rec = { s, due: addDays(today, GAPS[s]), seen: ((r && r.seen) || 0) + 1, ok, last: today };
+    const r = S.store.get('review', e.key, null), G = e.write ? WGAPS : GAPS;
+    const s = ok ? (r ? Math.min(G.length - 1, r.s + 1) : 1) : 0;
+    const rec = { s, gap: G[s], due: addDays(today, G[s]), seen: ((r && r.seen) || 0) + 1, ok, last: today, miss: ((r && r.miss) || 0) + (ok ? 0 : 1) };
+    if (e.write) S.store.set('review', 'wrote', today);
     S.store.set('review', e.key, rec);
     e.rec = rec;
     return rec;
   }
 
-  const when = (rec) => (GAPS[rec.s] === 1 ? 'back tomorrow' : `back in ${GAPS[rec.s]} days`);
+  const when = (rec) => { const g = rec.gap || GAPS[rec.s]; return g === 1 ? 'back tomorrow' : `back in ${g} days`; };
   /** A dot in the subject's colour; a bridge's dot is half one subject, half the other. */
   const dot = (e) => (e.bridge ? `<i class="br" style="background:linear-gradient(90deg,var(--${e.subjects[0]}) 50%,var(--${e.subjects[1] || e.subjects[0]}) 50%)"></i>` : `<i class="s-${e.subject}"></i>`);
+
+  /** Written questions from topics whose lessons are all done. */
+  function writePool() {
+    const out = [];
+    Object.values(S.TOPICS || {}).forEach((T) => {
+      const t = S.cat.topic(T.id); if (!t || !(T.explain || []).length || !(T.lessons || []).length) return;
+      const days = T.lessons.map((l) => { const r = P.get(T.id, l.id); return r && r.done ? P.iso(new Date(r.done)) : null; });
+      if (days.some((d) => !d)) return;
+      const doneDay = days.sort().pop();
+      T.explain.forEach((q, i) => {
+        const key = `write:${T.id}:${hash(plain(q.q))}`;
+        out.push({ key, q, i, T, t, subject: t.subject, write: true, group: `write:${T.id}`, unit: key, doneDay, rec: S.store.get('review', key, null),
+          tag: `One to write · ${esc(subjName(t.subject))}, ${esc(t.name)}`, line: esc(String(q.q).replace(/<[^>]+>/g, '').slice(0, 90)) + (String(q.q).length > 90 ? '…' : ''),
+          back: [{ href: `#/t/${T.id}/quiz`, title: `Explain it questions in ${t.name}`, tag: t.name, subject: t.subject }] });
+      });
+    });
+    return out;
+  }
+  /** Today's written question, if one is due and none has been written today. */
+  function pickWrite(today = P.today()) {
+    if (S.store.get('review', 'wrote', null) === today) return null;
+    const due = writePool().filter((e) => (e.rec ? e.rec.due <= today : e.doneDay < today));
+    due.sort((a, b) => cmp(a.rec ? a.rec.due : a.doneDay, b.rec ? b.rec.due : b.doneDay) || cmp(!!a.rec, !!b.rec) || a.i - b.i);
+    return due[0] || null;
+  }
 
   /** A topic quiz counts as a review of the questions whose lessons are done. */
   function fromQuiz(tid, res) {
@@ -154,49 +187,52 @@
     const d = split(), last = S.store.get('review', 'last', null);
     const dueNow = d.old.length + d.fresh.length;
     const round = dueNow ? pick() : [];
-    return { due: dueNow, round, tomorrow: d.tomorrow.length, held: d.held, size: d.size, doneToday: !!(last && last.day === P.today()), last };
+    const write = pickWrite();
+    return { due: dueNow, round, write, tomorrow: d.tomorrow.length, held: d.held, size: d.size + (write ? 1 : 0), doneToday: !!(last && last.day === P.today()), last };
   }
 
   /** The home card: the round due today, or one quiet line about the next. */
   function card() {
     const st = today();
     if (!st.size) return '';
-    if (st.round.length) {
-      const subs = [...new Set(st.round.flatMap((e) => (e.bridge ? e.subjects : [e.subject])))].sort((a, b) => ORDER.indexOf(a) - ORDER.indexOf(b)).map(subjName);
+    if (st.round.length || st.write) {
+      const subs = [...new Set(st.round.concat(st.write ? [st.write] : []).flatMap((e) => (e.bridge ? e.subjects : [e.subject])))].sort((a, b) => ORDER.indexOf(a) - ORDER.indexOf(b)).map(subjName);
       const list = andList(subs), nb = st.round.filter((e) => e.bridge).length;
       const n = st.round.length;
       return `<a class="sheet hm-mix" href="#/mix">
         <span class="k">${st.doneToday ? 'Another round is due' : 'Today\'s mix'} · spaced review</span>
-        <span class="mx-row"><b>${n} question${n === 1 ? '' : 's'}</b><span class="mx-dots" aria-hidden="true">${st.round.map(dot).join('')}</span></span>
-        <span class="meta">From ${esc(list)}: lessons you finished, brought back after a gap. Recalling them now is what makes them stay.${nb ? ` ${nb === n ? 'Each joins two subjects.' : nb === 1 ? 'One question joins two subjects.' : `${nb} questions join two subjects.`}` : ''} About ${Math.max(2, Math.round(n * 0.7))} minutes.</span>
+        <span class="mx-row"><b>${n ? `${n} question${n === 1 ? '' : 's'}${st.write ? ' and one to write' : ''}` : 'One to write'}</b><span class="mx-dots" aria-hidden="true">${st.round.map(dot).join('')}${st.write ? `<i class="s-${st.write.subject} wr"></i>` : ''}</span></span>
+        <span class="meta">From ${esc(list)}: lessons you finished, brought back after a gap. Recalling them now is what makes them stay.${nb ? ` ${nb === n ? 'Each joins two subjects.' : nb === 1 ? 'One question joins two subjects.' : `${nb} questions join two subjects.`}` : ''}${st.write ? ' The last is a written answer, the way an exam asks.' : ''} About ${Math.max(2, Math.round(n * 0.7) + (st.write ? 4 : 0))} minutes.</span>
       </a>`;
     }
-    if (st.doneToday && st.last) return `<p class="hm-line">Today's mix is done: ${st.last.first} of ${st.last.questions} first time.${st.tomorrow ? ` Tomorrow's has ${st.tomorrow} question${st.tomorrow === 1 ? '' : 's'}.` : ''}</p>`;
+    if (st.doneToday && st.last) return `<p class="hm-line">Today's mix is done${st.last.questions ? `: ${st.last.first} of ${st.last.questions} first time` : ''}.${st.tomorrow ? ` Tomorrow's has ${st.tomorrow} question${st.tomorrow === 1 ? '' : 's'}.` : ''}</p>`;
     if (st.tomorrow) return `<p class="hm-line">Your next mix opens tomorrow, with ${st.tomorrow} question${st.tomorrow === 1 ? '' : 's'} from the lessons you have finished.</p>`;
     return '';
   }
 
   /* ---------- the round itself ---------- */
   S.mix = (view) => {
-    const items = pick();
+    const w = pickWrite(), items = pick().concat(w ? [w] : []);
     if (!items.length) { location.hash = '#/'; S.toast('Nothing is due for review today'); return null; }
-    const screens = items.map((e) => Object.assign({}, e.q, { subject: e.subject, title: typeof e.q.title === 'string' ? `${e.tag} · ${e.q.title}` : e.tag }));
+    const screens = items.map((e) => (e.write
+      ? { type: 'mixwrite', open: true, subject: e.subject, title: e.tag, ask: e.q.q, marks: e.q.marks, points: e.q.points, model: e.q.model, topic: e.t.name, subjectName: subjName(e.subject) }
+      : Object.assign({}, e.q, { subject: e.subject, title: typeof e.q.title === 'string' ? `${e.tag} · ${e.q.title}` : e.tag })));
     return S.play(view, {
       subject: items[0].subject, title: 'Today\'s mix', screens, mode: 'quiz',
       onExit: () => { location.hash = '#/'; },
       onDone(res, ui) {
         const day = P.today(), missed = new Set(res.missed);
         const ls = ui.screen.closest('.ls'); if (ls) { ls.className = ls.className.replace(/\bs-\w+/g, '').trim() + ' s-all'; } // the summary belongs to no one subject
-        const recs = items.map((e, k) => step(e, !missed.has(k), day));
+        const recs = items.map((e, k) => step(e, e.write ? !!(screens[k]._res && screens[k]._res.ok) : !missed.has(k), day));
         S.store.set('review', 'last', { day, first: res.first, questions: res.questions });
         const after = split();
         const more = after.old.length + after.fresh.length;
         const again = [];
         items.forEach((e, k) => { if (missed.has(k)) e.back.forEach((x) => { if (!again.some((a) => a.href === x.href)) again.push(x); }); });
-        const all = res.first === res.questions;
-        ui.screen.innerHTML = `<div><div class="ls-title">Today's mix</div><h1>${res.first} of ${res.questions}</h1></div>
-          <p class="ls-text">${all ? 'Every one came back. Each will return after a longer gap, which is how it becomes yours for good.' : 'The ones you missed come back tomorrow; the ones you recalled come back after a longer gap. A miss here is cheap: it shows what was fading, in time to catch it.'}</p>
-          <div><div class="lab">When each comes back</div><ul class="mx-list">${items.map((e, k) => `<li class="s-${e.subject}${recs[k].ok ? '' : ' miss'}">${dot(e)}<span><b>${e.tag}</b><span>${e.line}</span></span><span class="w">${recs[k].ok ? '' : 'Missed, '}${when(recs[k])}</span></li>`).join('')}</ul></div>
+        const all = res.first === res.questions && recs.every((r) => r.ok);
+        ui.screen.innerHTML = `<div><div class="ls-title">Today's mix</div><h1>${res.questions ? `${res.first} of ${res.questions}` : 'Written'}</h1>${w && screens[screens.length - 1]._res ? `<p class="small" style="margin-top:4px">Written answer: ${screens[screens.length - 1]._res.ticks} of ${screens[screens.length - 1]._res.n} marking points made.</p>` : ''}</div>
+          <p class="ls-text">${all ? 'Every one came back. Each will return after a longer gap, which is how it becomes yours for good.' : 'The ones you missed come back soon, and the ones you recalled after a longer gap; the list says when. A miss here is cheap: it shows what was fading, in time to catch it.'}</p>
+          <div><div class="lab">When each comes back</div><ul class="mx-list">${items.map((e, k) => `<li class="s-${e.subject}${recs[k].ok ? '' : ' miss'}">${e.write ? `<i class="s-${e.subject} wr"></i>` : dot(e)}<span><b>${e.tag}</b><span>${e.line}</span></span><span class="w">${recs[k].ok ? '' : e.write ? 'Points missed, ' : 'Missed, '}${when(recs[k])}${recs[k].miss >= 2 && !recs[k].ok ? '. It keeps slipping: go back to the lesson' : ''}</span></li>`).join('')}</ul></div>
           ${again.length ? `<div><div class="lab">Worth going through again</div><ul class="take">${again.map((x) => `<li class="s-${x.subject}"><a href="${x.href}">${esc(x.title)}</a> <span class="small">${esc(x.tag)}</span></li>`).join('')}</ul></div>` : ''}
           ${after.held ? `<p class="small">${after.held} question${after.held === 1 ? '' : 's'} now recalled after a gap of four days or more.</p>` : ''}`;
         if (more) ui.acts.appendChild(ui.btn(`Another round (${Math.min(more, ROUND)})`, 'quiet', () => S.rerender()));
@@ -205,7 +241,50 @@
     });
   };
 
-  S.review = { pool, split, pick, interleave, spread, step, fromQuiz, today, card, keyOf, GAPS, ROUND };
+  /* ---------- the written question: write, then tick the marking points it makes ---------- */
+  S.screenTypes.mixwrite = (host, sc, ctx) => {
+    const el = S.el;
+    const box = el('div', 'mw', `<div class="mw-marks">${sc.marks || 2} marks</div>
+      <div class="row mw-in"><textarea class="field" maxlength="1500" aria-label="Your answer" placeholder="Write your answer in full sentences, as you would in an exam."></textarea><button class="btn mic" type="button" hidden></button></div>
+      <div class="row"><button class="btn small" type="button" data-cmp disabled>Compare with the marking points</button><button class="btn quiet small" type="button" data-coach disabled>Ask the Coach</button></div>
+      <div class="mw-coach"></div>
+      <div class="mw-pts" hidden><div class="lab">Tick each point your answer makes clearly</div><div class="mw-list">${(sc.points || []).map((pt, k) => `<button class="mw-pt" type="button" aria-pressed="false" data-k="${k}"><span class="bx" aria-hidden="true"></span><span>${pt}</span></button>`).join('')}</div>
+        <div class="row"><button class="btn quiet small" type="button" data-model>Show a model answer</button></div><div class="mw-model"></div></div>`);
+    host.appendChild(box);
+    const ta = box.querySelector('textarea'), cmp2 = box.querySelector('[data-cmp]'), coach = box.querySelector('[data-coach]'), pts = box.querySelector('.mw-pts');
+    let opened = false, off = false;
+    const upd = () => { const long = ta.value.trim().length >= 15; cmp2.disabled = off || opened || !long; coach.disabled = off || !long; };
+    ta.addEventListener('input', upd);
+    S.mic(box.querySelector('.mic'), { onFinal: (x) => { if (ta.readOnly) return; ta.value = (ta.value ? ta.value.trim() + ' ' : '') + x.trim(); upd(); } });
+    cmp2.addEventListener('click', () => { opened = true; ta.readOnly = true; pts.hidden = false; cmp2.hidden = true; upd(); ctx.changed(); pts.scrollIntoView && pts.scrollIntoView({ block: 'nearest' }); });
+    box.querySelectorAll('.mw-pt').forEach((b) => b.addEventListener('click', () => { if (off) return; b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') === 'true' ? 'false' : 'true'); }));
+    box.querySelector('[data-model]').addEventListener('click', (ev) => { ev.currentTarget.hidden = true; box.querySelector('.mw-model').innerHTML = `<div class="ref"><span>Model answer</span>${sc.model || ''}</div>`; });
+    coach.addEventListener('click', async () => {
+      coach.disabled = true;
+      const strip = (h) => String(h).replace(/<[^>]+>/g, '');
+      const out = box.querySelector('.mw-coach'); out.innerHTML = '<div class="cb"></div>';
+      const r = await S.probe(out.querySelector('.cb'), {
+        system: S.VOICE + `\n\nThe student is answering an exam style question in ${sc.subjectName} (${sc.topic}, Lower Secondary). You have the marking points. Do not reveal them or the model answer. Say in one sentence what the answer already does well, precisely. Then ask one question aimed at the most important marking point that is missing or vague. If every point is present and precise, say so plainly and ask the student to tighten one word.`,
+        prompt: `Question (${sc.marks || 2} marks): ${strip(sc.ask)}\nMarking points: ${(sc.points || []).map(strip).join(' | ')}\n\nThe student's answer: "${ta.value.trim().slice(0, 1500)}"`,
+        fallback: () => '', label: 'Coach',
+      });
+      if (!r) out.innerHTML = '<p class="small">The live Coach is off. Compare your answer with the marking points instead.</p>';
+      upd();
+    });
+    return {
+      ready: () => opened,
+      check() {
+        const n = (sc.points || []).length, ticks = box.querySelectorAll('.mw-pt[aria-pressed=true]').length;
+        const ok = ticks >= n - (n >= 4 ? 1 : 0);
+        sc._res = { ok, ticks, n, text: ta.value.trim() };
+        return { neutral: true, head: `${ticks} of ${n} points.`, msg: ok ? 'That counts as recalled: it comes back after a longer gap.' : 'Read the model answer once more. This question comes back in two days, and the points you missed are the ones to aim for.' };
+      },
+      lock(on) { off = on; ta.readOnly = on || opened; box.querySelectorAll('.mw-pt').forEach((b) => { b.disabled = on; }); upd(); },
+      reveal() { if (!opened) cmp2.click(); },
+    };
+  };
+
+  S.review = { pool, split, pick, interleave, spread, step, fromQuiz, today, card, keyOf, writePool, pickWrite, GAPS, WGAPS, ROUND };
 
   S.css('review', `
 .hm-mix{display:grid;gap:8px;padding:18px 20px;text-decoration:none;color:var(--ink);border-left:4px solid var(--ink)}
@@ -217,6 +296,21 @@
 .mx-dots i{width:12px;height:12px;border-radius:50%;background:var(--subj)}
 .mx-dots i.br,.mx-list li>i.br{transform:rotate(45deg)}
 .hm-line{font-size:15px;color:var(--ink2);margin:0}
+.mx-dots i.wr,.mx-list li>i.wr{border-radius:2px;width:22px}
+.mw{display:grid;gap:12px}
+.mw-marks{font:500 13.5px var(--mono);color:var(--ink3)}
+.mw-in{align-items:flex-start;flex-wrap:nowrap}
+.mw textarea{min-height:150px}
+.mw textarea[readonly]{background:var(--bg);color:var(--ink2)}
+.mw-pts{display:grid;gap:10px}
+.mw-list{display:grid;gap:8px}
+.mw-pt{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:start;text-align:left;font:inherit;font-size:16px;line-height:1.4;color:var(--ink);background:var(--paper);border:1px solid var(--line2);border-radius:8px;padding:12px 14px;min-height:48px;cursor:pointer}
+.mw-pt .bx{width:20px;height:20px;border:1.6px solid var(--ink3);border-radius:4px;margin-top:1px;display:grid;place-items:center}
+.mw-pt[aria-pressed=true]{border-color:var(--subj);background:color-mix(in srgb,var(--subj) 8%,var(--paper))}
+.mw-pt[aria-pressed=true] .bx{background:var(--subj);border-color:var(--subj)}
+.mw-pt[aria-pressed=true] .bx::after{content:'';width:10px;height:5px;border:2.2px solid var(--paper);border-top:0;border-right:0;transform:translateY(-1px) rotate(-45deg)}
+.mw-pt:disabled{cursor:default}
+.mw-pt:focus-visible{outline:2px solid var(--subj);outline-offset:2px}
 .mx-list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
 .mx-list li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 14px;background:var(--paper);border:1px solid var(--line);border-radius:6px}
 .mx-list li>i{width:10px;height:10px;border-radius:50%;background:var(--subj)}

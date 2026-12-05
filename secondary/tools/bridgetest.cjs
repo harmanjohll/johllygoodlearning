@@ -32,6 +32,7 @@ const URL = 'http://localhost:8780/secondary/index.html';
     localStorage.setItem('jgl.sec', JSON.stringify({ lessons, inquiry }));
     const later = Studio.progress.iso(new Date(Date.now() + 9 * 864e5));
     Studio.review.pool().filter((e) => !e.bridge).forEach((e) => Studio.store.set('review', e.key, { s: 3, due: later, seen: 2, ok: true, last: '2000-01-01' }));
+    Studio.store.set('review', 'wrote', Studio.progress.today()); // today's written question is done, so the round is bridges only
     return Studio.review.pool().filter((e) => e.bridge).map((e) => e.q.id);
   });
   const want = ['cube-cell', 'hinge-factors', 'inverse-pair', 'oxygen-in', 'lens-cells', 'doubling-cells'];
