@@ -93,6 +93,7 @@ No framework. A static server runs from the repo root (`python3 -m http.server 8
 - 5 Dec 2026. Gamification is fair and visible: three stars per lesson for finishing, fixing without Show me, and saying it back; quiz stars kept at best; levels; habit badges; days in a row that forgive one missed day; a daily goal set by a grown up. Nothing random or lost.
 - 5 Dec 2026. v0.1: Numbers to 1000 (Maths) and Sentences (English), four lessons each, with quiz, Tell me why, Play and Remember.
 - 5 Dec 2026. The root hub does not link to NasLearn yet. Harman to decide where it is linked from.
+- 5 Dec 2026. v0.2: Adding and subtracting (Maths) and Naming and doing words (English). Word problems stay at one or two steps, with bar models. P2 English uses "naming word" and "doing word", with noun and verb named once alongside.
 
 ## 11. Open items
 

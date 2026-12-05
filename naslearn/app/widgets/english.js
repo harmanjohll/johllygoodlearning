@@ -31,6 +31,7 @@
 .mk-word.right{background:color-mix(in srgb,var(--ok) 16%,transparent);border-bottom-color:var(--ok);box-shadow:none}
 .mk-word.wrong{background:color-mix(in srgb,var(--shu) 12%,transparent);border-bottom-color:var(--shu);box-shadow:none}
 .mk-word.miss{border-bottom:3px dashed var(--ok)}
+.mk-p{margin-left:-4px}
 .fx-text{font-size:26px;line-height:2.2}
 .fx-end{appearance:none;display:inline-grid;place-items:center;vertical-align:middle;min-width:48px;height:48px;margin-left:4px;border:1.5px dashed var(--subj);border-radius:10px;background:var(--paper);font:700 30px var(--text);color:var(--ink);cursor:pointer}
 .fx-end.set{border-style:solid}
@@ -122,7 +123,7 @@
     const want = new Set(cfg.answers);
     const sel = new Set();
     const w = el('div', 'mk-text');
-    w.innerHTML = toks.map((t, i) => `<button type="button" class="mk-word" data-i="${i}" aria-pressed="false">${esc(t.w)}</button>${esc(t.p)}`).join(' ');
+    w.innerHTML = toks.map((t, i) => `<button type="button" class="mk-word" data-i="${i}" aria-pressed="false">${esc(t.w)}</button>${t.p ? `<span class="mk-p">${esc(t.p)}</span>` : ''}`).join(' ');
     host.appendChild(w);
     const btns = [...w.querySelectorAll('.mk-word')];
     w.addEventListener('click', (ev) => {
@@ -210,7 +211,7 @@
       <circle class="dot" cx="-4.5" cy="-62" r="1.6"/><circle class="dot" cx="4.5" cy="-62" r="1.6"/>
       <path class="ink" d="M-4 -56q4 3 8 0"/>
       <path class="fill" d="M-12 -46h24l4 30h-32z"/>
-      <path class="ink" d="M-12 -42l-12 ${o.armUp ? -22 : 18}M12 -42l12 ${o.armUp2 ? -22 : 18}M-7 -16l-4 16M7 -16l4 16"/>
+      <path class="ink" d="${o.run ? 'M-12 -42l-14 -12M12 -42l12 20M-7 -16l-14 12M7 -16l12 16' : `M-12 -42l-12 ${o.armUp ? -22 : 18}M12 -42l12 ${o.armUp2 ? -22 : 18}M-7 -16l-4 16M7 -16l4 16`}"/>
     </g>`;
   };
   const SCENES = {
@@ -241,6 +242,9 @@
     shop: `${G}<rect class="fill" x="70" y="60" width="200" height="100"/><path class="dye" d="M60 60h220l-12-26H72z"/>
       <rect class="paper" x="150" y="100" width="40" height="60"/><rect class="paper" x="90" y="84" width="40" height="30"/><rect class="paper" x="210" y="84" width="40" height="30"/>
       <circle class="kin" cx="104" cy="100" r="6"/><circle class="shu" cx="118" cy="102" r="6"/><circle class="kin" cx="230" cy="100" r="6"/>`,
+    park: `${G}<rect class="fill" x="52" y="96" width="14" height="64" rx="2"/><circle class="dye" cx="59" cy="78" r="34"/>
+      <path class="ink" d="M118 44q8-9 16 0q8-9 16 0M168 30q6-7 12 0q6-7 12 0"/>
+      ${PERSON(200, 160, 1, { run: true, hair: 'long' })}<circle class="kin" cx="272" cy="150" r="10"/><path class="ink" d="M246 146h-14M250 138h-10" opacity=".6"/>`,
     swim: `<rect class="soft" x="10" y="100" width="320" height="60" rx="6"/><path class="ink" d="M20 112q15-8 30 0t30 0 30 0 30 0 30 0 30 0 30 0 30 0 30 0 30 0" opacity=".7"/>
       <circle class="paper" cx="170" cy="96" r="13"/><path class="dye" d="M158 92c2-9 8-12 12-12s10 3 12 12c-4-3-8-4-12-4s-8 1-12 4z"/><path class="ink" d="M150 110l-18-24M190 110l18-24"/><circle class="kin" cx="282" cy="38" r="16"/>`,
   };

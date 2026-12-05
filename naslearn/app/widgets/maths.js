@@ -338,7 +338,7 @@
       <div class="nw-note" aria-live="polite"></div>`;
     host.appendChild(w);
     const grid = w.querySelector('.ac-grid'), note = w.querySelector('.nw-note');
-    const topVal = (i) => { const base = +dA[i] || 0; let v = base; if (cut[i]) v -= 1; if (i + 1 < width && cut[i + 1]) v += 10; return v; };
+    const topVal = (i) => { const base = +dA[i] || 0; let v = base; if (cut[i]) v -= 1; if (i > 0 && cut[i - 1]) v += 10; return v; };
     const placeName = (i, one) => (one ? ['thousand', 'hundred', 'ten', 'one'] : ['thousands', 'hundreds', 'tens', 'ones'])[4 - width + i];
     function paint(marks) {
       let h = '<span></span>' + keys.map((k) => `<span class="h">${head[k]}</span>`).join('');
@@ -350,7 +350,7 @@
       h += '<span></span>' + dA.map((d, i) => {
         if (add || !live || d === ' ') return `<span>${d === ' ' ? '' : d}</span>`;
         const can = i < width - 1 && topVal(i) > 0 && !cut[i];
-        const changed = cut[i] || (i + 1 < width && cut[i + 1]);
+        const changed = cut[i] || (i > 0 && cut[i - 1]);
         return `<button type="button" class="ac-top ${can ? 'can' : ''} ${changed ? 'cut' : ''}" data-top="${i}" aria-label="${d}${can ? ', tap to regroup' : ''}">${d}${changed ? `<span class="was">${topVal(i)}</span>` : ''}</button>`;
       }).join('');
       h += `<span class="op">${add ? '+' : '−'}</span>` + dB.map((d) => `<span>${d === ' ' ? '' : d}</span>`).join('');
@@ -412,7 +412,8 @@
   S.widget('bar', (host, cfg) => {
     const box = el('div', 'nw');
     const W = 340, left = cfg.kind === 'compare' ? 70 : 14, right = 326;
-    const n = svg('svg', { class: 'bar-svg', viewBox: `0 0 ${W} ${cfg.kind === 'compare' ? 134 : 104}`, role: 'img' });
+    const labelled = cfg.kind !== 'compare' && cfg.parts.some((p) => p.label);
+    const n = svg('svg', { class: 'bar-svg', viewBox: `0 0 ${W} ${cfg.kind === 'compare' ? 134 : labelled ? 120 : 98}`, role: 'img' });
     box.appendChild(n); host.appendChild(box);
     if (cfg.kind === 'compare') {
       const maxW = Math.max(...cfg.bars.map((b) => b.w));

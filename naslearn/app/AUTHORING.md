@@ -1,6 +1,6 @@
 # Authoring a topic for NasLearn
 
-Read `naslearn/CLAUDE.md` first. This file is the working spec for writing a topic. The exemplars are `topics/m-1000.js` (Maths, with `widgets/maths.js`) and `topics/e-sent.js` (English, with `widgets/english.js`). Copy their grain, not their content.
+Read `naslearn/CLAUDE.md` first. This file is the working spec for writing a topic. The exemplars are `topics/m-1000.js` and `topics/m-addsub.js` (Maths, with `widgets/maths.js`), and `topics/e-sent.js` and `topics/e-words.js` (English, with `widgets/english.js`). Copy their grain, not their content.
 
 ## 1. The grain
 
@@ -58,7 +58,7 @@ A lesson:
   say: { prompt: 'In your own words: …', ref: 'The answer to compare with.' } }
 ```
 
-A `simulate` entry is either a free interactive, `{ title, intro, widget: { type, ...cfg }, prompts: ['…'] }`, or a short practice set, `{ title, intro, screens: [ ... ] }`, run one screen at a time with Check and Next, unmarked and without stars.
+In a practice set, give every screen an `ask` unless the widget explains itself (sentence tiles, a column sum). A `simulate` entry is either a free interactive, `{ title, intro, widget: { type, ...cfg }, prompts: ['…'] }`, or a short practice set, `{ title, intro, screens: [ ... ] }`, run one screen at a time with Check and Next, unmarked and without stars.
 
 `quiz` questions get one try each; `lesson` says where to go back if she misses it. `explain` answers are read by the Coach; `points` are never shown before she answers; `model` is a full answer.
 
@@ -95,7 +95,7 @@ English (`widgets/english.js`):
 - `build`: word tiles into a sentence. `words` (end mark included), `extra`, `alts`, `wrong`.
 - `mark`: tap the words of one kind. `text`, `answers`, `what`, `whats`, `notes`.
 - `fix`: tap words to give them capitals, choose the end mark. `text`, `caps`, `end`, `why`.
-- `pic`: small drawn scenes (dog, cake, rain, cat, kite, ball, shop, swim). `scene`, `alt`.
+- `pic`: small drawn scenes (dog, cake, rain, cat, kite, ball, shop, swim, park). `scene`, `alt`.
 
 A new widget follows the Secondary Studio contract (`secondary/app/AUTHORING.md`, section 5): it returns `ready`, `check` (returning `{ ok, msg }`), `retry`, `reveal` (after which `check` is ok), `lock`, `destroy`; it calls `ctx.changed()` when `ready` may have changed; colours only through tokens; fits 350 px; touch targets at least 46 px; every change updates a line of words that says what happened. For a seven year old, prefer tapping to dragging, and give every action a sound and a visible response.
 
