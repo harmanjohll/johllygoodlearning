@@ -208,5 +208,38 @@
       ask: 'Which dye is more soluble in the solvent?',
       options: ['Q, because its line is steeper: it moves further for every centimetre the solvent moves', 'P, because its line is less steep', 'Both the same, because both lines pass through the origin', 'It cannot be told from the lines'], answer: 0,
       why: `The gradient is the fraction of the solvent’s distance the dye moves: 0.84 for Q against 0.52 for P (Gradient). The dye that is more soluble in the solvent is carried further, so the steeper line belongs to it (How far does each dye go?).` },
+
+    { id: 'chains-nth', name: 'A chain as a sequence', subjects: ['maths', 'chemistry'], needs: ['c-part/inv:chains', 'm-alg/nth'],
+      type: 'number',
+      text: 'Chains of 1, 2, 3 and 4 carbon atoms hold 4, 6, 8 and 10 hydrogen atoms: a sequence.',
+      ask: 'Find its nth term. How many hydrogen atoms does the 50th chain hold?', answer: 102,
+      why: `The sequence goes up by 2 each time and starts at 4, so its nth term is ${A('2n + 2')} (The nth term), the same rule you found by counting (Count the hydrogen). The 50th term is ${A('2 × 50 + 2 = 102')}.` },
+
+    { id: 'foil-gradient', name: 'What the gradient counts', subjects: ['maths', 'chemistry'], needs: ['c-part/inv:foil', 'm-func/gradient'],
+      type: 'choice',
+      text: `The number of particles bounced back per million follows ${A('y = 0.09x')}, where ${A('x')} is the thickness of the gold foil in atoms.`,
+      ask: 'What does the gradient, 0.09, tell you?',
+      options: ['Each extra atom of thickness adds 0.09 bounce backs per million: 90 for every 1000 atoms', 'Only 0.09 of the particles bounce back', 'The thinnest foil is 0.09 atoms thick', 'The line meets the axis at 0.09'], answer: 0,
+      why: `The gradient is the change in ${A('y')} for each step of 1 in ${A('x')} (Gradient): 0.09 more bounce backs for every extra atom of thickness, so 90 for every 1000. The line passes through the origin, so it meets the axis at 0 (Through the gold foil).` },
+
+    { id: 'cell-atoms', name: 'How many atoms across a cell?', subjects: ['biology', 'chemistry'], needs: ['b-cell/unit', 'c-part/atom'],
+      type: 'number',
+      text: 'A small cell is about 0.01 mm across. An atom is about 0.000 000 1 mm across.',
+      ask: 'About how many atoms, side by side, would span the cell?', answer: 100000,
+      why: 'From 0.01 mm to 0.000 000 1 mm is five steps of ten times smaller, so 10 × 10 × 10 × 10 × 10 = 100 000 atoms. The cell is the smallest unit of life (Cells, the basic unit of life), and it is built from atoms in their billions (Inside an atom).' },
+
+    { id: 'gold-density', name: 'Why gold is so dense', subjects: ['physics', 'chemistry'], needs: ['p-meas/density', 'c-part/atom'],
+      type: 'choice',
+      text: 'An aluminium atom has 13 protons and 14 neutrons. A gold atom has 79 protons and 118 neutrons, yet it is almost exactly the same size. Gold is about 7 times as dense as aluminium.',
+      ask: 'Which fact about atoms explains most of the difference?',
+      options: ['Almost all the mass of an atom is in its nucleus, and a gold nucleus holds about 7 times as much', 'Gold atoms have more electrons, and the electrons carry most of the mass', 'Gold atoms are much bigger than aluminium atoms', 'Gold is made of a heavier kind of proton'], answer: 0,
+      why: `Density is mass per unit volume (Density). Atoms of the same size take up the same volume, and almost all of each atom’s mass is in its nucleus (Inside an atom): ${m('79 + 118 = 197')} units for gold against ${m('13 + 14 = 27')} for aluminium, about 7 times as much. So gold packs about 7 times the mass into the same space.` },
+
+    { id: 'atoms-terms', name: 'Atoms as like terms', subjects: ['maths', 'chemistry'], needs: ['m-alg/brackets', 'c-part/molecules'],
+      type: 'choice',
+      text: `Write each molecule as a sum of its atoms: CO<sub>2</sub> is ${m('C + 2O')} and H<sub>2</sub>O is ${m('2H + O')}.`,
+      ask: 'Two molecules of carbon dioxide and one molecule of water: which atoms do they hold altogether?',
+      options: [m('2C + 2H + 5O'), m('2C + 2H + 3O'), m('C + 2H + 3O'), m('4C + 2H + 5O')], answer: 0,
+      why: `Expand the bracket, then collect like terms (Expanding and factorising): ${m('2(C + 2O) + (2H + O)')} ${m('= 2C + 4O + 2H + O')} ${m('= 2C + 2H + 5O')}. Atoms of one element are like terms: oxygen adds to oxygen, never to carbon (Atoms and molecules).` },
   ];
 })();
