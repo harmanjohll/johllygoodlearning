@@ -88,7 +88,7 @@
   const nm = (x, t) => `<text class="prt-name" x="${x}" y="168">${t}</text>`;
   const PEOPLE = {
     Siti: { hair: 'long' }, Mira: { hair: 'long' }, Ali: {}, Amin: {},
-    Abang: { k: 1.06 }, Adik: { k: 0.7 },
+    Abang: { k: 1.18 }, Adik: { k: 0.7 },
     Emak: { hair: 'long', k: 1.18, tudung: 'fill' }, Ayah: { k: 1.22 },
     Nenek: { hair: 'long', k: 1.12, tudung: 'paper', stick: true },
     Datuk: { k: 1.16, songkok: true, stick: true },
@@ -96,7 +96,7 @@
   };
   const kOf = (n) => (PEOPLE[n] && PEOPLE[n].k) || 0.92;
   const TUDUNG = (c) => `<path class="${c}" fill-rule="evenodd" d="M-17 -44C-19 -62 -15 -84 0 -84S19 -62 17 -44L19 -38H-19ZM-10 -61a10 11.5 0 1 0 20 0a10 11.5 0 1 0 -20 0Z"/>`;
-  const SONGKOK = '<rect class="dot" x="-12.5" y="-86" width="25" height="13" rx="2.5"/>';
+  const SONGKOK = '<rect class="dot" x="-14" y="-89" width="28" height="17" rx="2.5"/>';
   const STICK = '<path class="ink" d="M21 -27q2 -6 7 -2L30 0"/>';
   const BOX = '<rect class="paper" x="-20" y="-52" width="40" height="30" rx="2"/><path class="ink" d="M-20 -44h40" opacity=".5"/>';
   /** A person by name, standing on the floor at x, with a name under them. */
@@ -138,13 +138,13 @@
   function board(word, rest, kind) {
     const lines = rest ? split(rest, 19) : [];
     const n = Math.max(1, lines.length);
-    const x0 = 154, wd = 170, cx = 239, y0 = kind === 'post' ? 10 : 16, h = 46 + n * 21;
+    const x0 = 154, wd = 170, cx = 239, y0 = kind === 'post' ? 10 : 16, h = 50 + n * 21;
     let s = '';
     if (kind === 'post') s += `<rect class="fill" x="${cx - 6}" y="${y0 + h - 2}" width="12" height="${FLOOR - y0 - h + 2}"/>`;
     else s += `<path class="ink" d="M${cx - 50} ${y0 + 2}L${cx} 4L${cx + 50} ${y0 + 2}"/><circle class="dot" cx="${cx}" cy="4" r="3"/>`;
     s += `<rect class="prt-board" x="${x0}" y="${y0}" width="${wd}" height="${h}" rx="7"/>`;
     s += word ? `<text class="prt-sw" x="${cx}" y="${y0 + 32}">${esc(word)}</text>` : `<rect class="prt-gap" x="${cx - 46}" y="${y0 + 10}" width="92" height="30" rx="6"/>`;
-    if (lines.length) s += lines.map((l, i) => `<text class="prt-st" x="${cx}" y="${y0 + 58 + i * 21}">${esc(l)}</text>`).join('');
+    if (lines.length) s += lines.map((l, i) => `<text class="prt-st" x="${cx}" y="${y0 + 56 + i * 21}">${esc(l)}</text>`).join('');
     else s += `<path class="prt-dots" d="M${cx - 60} ${y0 + 56}H${cx + 60}"/>`;
     return s;
   }
@@ -198,7 +198,7 @@
       draw: GR + who('Siti', 104) + '<ellipse class="paper" cx="142" cy="124" rx="28" ry="6"/><rect class="kin" x="124" y="112" width="12" height="10" rx="2"/><rect class="shu" x="138" y="111" width="12" height="11" rx="2"/><rect class="dye" x="152" y="113" width="11" height="9" rx="2"/>' + who('Amin', 236) },
     tetamu: { from: ['Ali', 'Ali'], sx: 66, sk: kOf('Ali'), alt: 'Ali menunjuk ke arah sebuah kerusi. Seorang tetamu berdiri di sebelah kanan.',
       draw: GR + who('Ali', 66, { armUp2: true }) + '<rect class="dye" x="146" y="80" width="8" height="40" rx="2"/><rect class="dye" x="146" y="112" width="44" height="8" rx="2"/><path class="ink" d="M150 120v30M186 120v30"/>' + who('Tetamu', 262) },
-    kedai: { from: ['Penjual', 'the shopkeeper'], sx: 92, sk: kOf('Penjual'), alt: 'Di kedai. Penjual berdiri di belakang kaunter. Emak membeli roti.',
+    kedai: { from: ['penjual itu', 'the shopkeeper'], sx: 92, sk: kOf('Penjual'), alt: 'Di kedai. Penjual berdiri di belakang kaunter. Emak membeli roti.',
       draw: GR + '<rect class="soft" x="16" y="44" width="152" height="62"/><path class="ink" d="M16 75h152" opacity=".5"/>'
         + [28, 52, 76, 108, 132, 152].map((x, i) => `<rect class="${['kin', 'dye', 'shu'][i % 3]}" x="${x}" y="${i % 2 ? 51 : 55}" width="12" height="${i % 2 ? 22 : 18}" rx="2"/>`).join('')
         + who('Penjual', 92) + '<rect class="fill" x="12" y="108" width="168" height="42"/><ellipse class="kin" cx="152" cy="102" rx="16" ry="7"/><path class="ink" d="M142 101l4 -4M150 100l4 -4M158 101l4 -4"/>'
@@ -297,7 +297,7 @@
         return;
       }
       const sent = esc(sentenceOf(c, w));
-      const head = talk ? `Kamu memilih ${w}. ${from[0]} berkata, “${sent}”` : `Kamu memilih ${w}. Papan tanda: “${sent}”`;
+      const head = talk ? `Kamu memilih ${w}. ${cap(from[0])} berkata, “${sent}”` : `Kamu memilih ${w}. Papan tanda: “${sent}”`;
       const enHead = talk ? `You chose ${w}. Read what ${from[1]} says.` : `You chose ${w}. Read the sign.`;
       const s = free && c.says && c.says[w];
       if (s) tell(`${head} ${FIT[s[0]][0]} ${s[1]}`, `${enHead} ${FIT[s[0]][1]} ${s[2]}`, s[0]);
@@ -414,7 +414,7 @@
       tolong: [1, `${HELP} Siti menjemput datuk, jadi sila lebih sesuai.`, `${HELP_EN} Siti is inviting Grandad, so sila fits better.`],
       sila: [2, 'Siti menjemput datuk masuk dengan sopan.', 'Siti politely invites Grandad in.'],
       jangan: [0, 'Datuk tidak boleh masuk? Itu tidak sopan.', 'Grandad must not come in? That is not polite.'],
-      mari: [1, 'Ada orang berkata mari masuk. Untuk tetamu, sila lebih sopan.', 'Some people say mari masuk. For a guest, sila is more polite.'] } },
+      mari: [1, 'Ada orang berkata mari masuk. Kepada datuk, sila lebih sopan.', 'Some people say mari masuk. To Grandad, sila is more polite.'] } },
   ];
 
   /* ---------- the topic ---------- */
@@ -602,7 +602,7 @@
             why: g('“Mari kita bermain bola.” Ali mengajak kawannya bermain bersama. Kita menggunakan mari untuk mengajak.', 'Ali asks his friends to play with him. We use mari to ask others to join us.') },
           { type: 'say', title: 'Mari',
             text: [g(`Kita berkata ${term('mari')} apabila kita mengajak orang membuat sesuatu bersama kita.`, 'We say mari when we ask others to do something with us.'),
-              g('Selepas mari, kita sering berkata kita: Mari kita bermain.', 'After mari we often say kita (we, and you too): let us play.')],
+              g('Selepas mari, sering ada kata kita. Mari kita bermain.', 'After mari there is often the word kita, which means you and me. Mari kita bermain means let us play.')],
             fig: grid([['jangan', 'tidak boleh dibuat: Jangan bising.'], ['mari', 'buat bersama: Mari kita bermain.']]) },
           { type: 'widget', text: g('Loceng rehat berbunyi. Siti mahu pergi ke kantin bersama Mira.', 'The recess bell rings. Siti wants to go to the canteen with Mira.'),
             ask: g('Pilih kata untuk ayat Siti.', 'Choose the word for Siti’s sentence.'),

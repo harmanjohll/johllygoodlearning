@@ -130,12 +130,14 @@
     <path class="sks-wave" d="M256 106q8-4 16 0t16 0 16 0 16 0M242 126q8-4 16 0t16 0 16 0 16 0 16 0M230 148q8-4 16 0t16 0 16 0 16 0 16 0 16 0"/>
     ${sun(64, 42, 16)}${PRINTS}<line class="ground" x1="10" y1="96" x2="330" y2="96"/>`);
 
-  S.scene('sks-melt', `${G}${sun(290, 38, 17)}<path class="ink" d="M244 84q6-6 0-12t0-12M260 96q6-6 0-12t0-12" opacity=".4"/>
-    ${S.PERSON(160, 160, 1.1, { armUp: true })}
-    <path class="kin" d="M122 64h24l-12 30z"/><path class="ink" d="M122 64h24l-12 30zM126 70l11 11M132 66l8 8M142 70l-11 11M136 66l-8 8"/>
-    <path class="paper" d="M120 64c-3-24 31-24 28 0c-2 4-5 1-7 5c-3 3-5-1-7 2c-2-3-5 1-7-2c-3-3-5 0-7-5z"/>
-    <path class="paper" d="M123 66q-2 12 1 16q3-1 2-10z"/>
-    ${cream(119, 104, 1)}${cream(117, 126, 0.9)}${cream(116, 145, 0.8)}<ellipse class="paper" cx="114" cy="160" rx="17" ry="3.5"/>`);
+  const CONE_X = 'M122 64L162.6 104.6M129.6 84L159.3 113.7M142 64L168.1 90.1M162 64L173.6 75.6M178 64L137.4 104.6M170.4 84L140.7 113.7M158 64L131.9 90.1M138 64L126.4 75.6';
+  S.scene('sks-melt', `${G}${sun(292, 38, 17)}<path class="ink" d="M246 86q6-6 0-12t0-12M262 98q6-6 0-12t0-12" opacity=".4"/>
+    <path d="M176 118L238 174" style="fill:none;stroke:var(--ink2);stroke-width:26;stroke-linecap:round"/><path d="M176 118L238 174" style="fill:none;stroke:var(--paper);stroke-width:21.6;stroke-linecap:round"/>
+    <path class="kin" d="M122 64h56l-28 74z"/><path class="ink" d="M122 64h56l-28 74z${CONE_X}"/>
+    <path class="paper" d="M128 104h44a8 8 0 0 1 0 16h-44a8 8 0 0 1 0-16z"/><path class="ink" d="M141 105v14M154 105v14M166 105v14"/>
+    <path class="paper" d="M118 66c-6-42 70-42 64 0c-3 5-7 1-10 6c-4 4-7-1-10 3c-3-4-7 1-10-3c-4-4-7 1-10-4c-4-4-7 1-10-3c-4-4-8 4-14 1z"/>
+    <path class="paper" d="M124 70q-3 16 2 22q4-2 2-14z"/>
+    ${cream(116, 98, 1)}${cream(115, 122, 0.9)}${cream(114, 143, 0.8)}<ellipse class="paper" cx="114" cy="160" rx="18" ry="3.5"/>`);
 
   const FOOTBALL = (() => {
     const cx = 118, cy = 112;
@@ -156,18 +158,18 @@
       <rect class="${cls}" x="${x + 10}" y="${y - 8}" width="${b - 10}" height="16"/><path class="ink" d="M${x + 12} ${y - 2.5}h${b - 14}" opacity=".35"/>
       <path class="paper" d="M${x + b} ${y - 8}L${x + len} ${y}L${x + b} ${y + 8}z"/><path class="dot" d="M${x + len - 6} ${y - 2.4}L${x + len} ${y}L${x + len - 6} ${y + 2.4}z"/>`;
   };
-  S.scene('sks-pencils', `<rect class="soft" x="10" y="30" width="320" height="120" rx="8"/>${pencil(30, 70, 240, 'dye')}${pencil(134, 112, 180, 'fill')}`);
+  S.scene('sks-pencils', `<rect class="soft" x="10" y="30" width="320" height="120" rx="8"/>${pencil(24, 70, 252, 'dye')}${pencil(130, 112, 189, 'fill')}`);
   const RULER = (() => {
     let s = '<rect class="kin" x="12" y="120" width="316" height="38" rx="3" opacity=".55"/><rect class="ink" x="12" y="120" width="316" height="38" rx="3"/>';
-    for (let c = 0; c <= 30; c++) {
-      const x = 20 + c * 10;
+    for (let c = 0; c <= 28; c++) {
+      const x = 20 + c * 10.5;
       s += `<path class="ink" d="M${x} 120v${c % 2 ? 6 : 12}"/>`;
-      if (c % 2 === 0) s += `<text x="${x}" y="150" style="font:700 12px var(--text);fill:var(--ink);text-anchor:middle">${c / 2}</text>`;
+      if (c % 2 === 0) s += `<text x="${x}" y="151" style="font:700 13.5px var(--text);fill:var(--ink);text-anchor:middle">${c / 2}</text>`;
     }
     return s;
   })();
-  S.scene('sks-ruler', `${RULER}${pencil(20, 64, 240, 'dye')}${pencil(20, 96, 180, 'fill')}
-    <path class="ink" d="M260 70V120M200 102V120" style="stroke-dasharray:3 4" opacity=".7"/>`);
+  S.scene('sks-ruler', `${RULER}${pencil(20, 64, 252, 'dye')}${pencil(20, 96, 189, 'fill')}
+    <path class="ink" d="M272 70V120M209 102V120" style="stroke-dasharray:3 4" opacity=".7"/>`);
 
   S.scene('sks-balance', `<path class="fill" d="M138 162h64l-8-12h-48z"/><rect class="fill" x="166" y="60" width="8" height="90"/>
     <path class="ink" d="M88 72L64 112M88 72L112 112M252 48L228 88M252 48L276 88"/>
@@ -188,9 +190,9 @@
   /* the towels, wet and then dry */
   const POLES = '<path class="ink" d="M40 160V46M196 160V46" style="stroke-width:3"/><path class="ink" d="M40 52Q118 64 196 52"/>';
   const HANGING = '<path class="dye" d="M88 57Q118 61 148 57V122H88Z"/><path class="ink" d="M100 64V116M136 64V116" opacity=".3"/><rect class="kin" x="92" y="52" width="6" height="12" rx="1"/><rect class="kin" x="138" y="52" width="6" height="12" rx="1"/>';
-  const BAG = '<path class="ink" d="M258 104q0-22 20-22t20 22"/><path class="dye" d="M248 106q8-14 22-6q10-10 22 0q8-6 14 6z"/><path class="fill" d="M246 160l-6-58h76l-6 58z"/>';
-  const TOWELS_WET = `${G}${sun(118, 24, 12)}${POLES}${HANGING}${drop(98, 134, 0.9)}${drop(120, 142)}${drop(140, 132, 0.8)}<ellipse class="sks-water" cx="120" cy="161" rx="30" ry="4"/>${BAG}${drop(258, 92, 0.7)}${drop(296, 94, 0.7)}`;
-  const TOWELS_DRY = `${G}${sun(118, 24, 12)}${POLES}${HANGING}${BAG}${drop(258, 92, 0.7)}${drop(296, 94, 0.7)}`;
+  const BAG = `<path class="ink" d="M258 104q0-26 20-26t20 26"/><path class="fill" d="M246 160l-6-58h76l-6 58z"/><path class="dye" d="M242 105q4-20 22-13q12-15 27-2q13-7 21 15z"/>${drop(254, 118, 0.85)}${drop(300, 122, 0.85)}${drop(276, 132, 0.75)}<ellipse class="sks-water" cx="278" cy="161" rx="26" ry="3.5"/>`;
+  const TOWELS_WET = `${G}${sun(118, 24, 12)}${POLES}${HANGING}${drop(98, 134, 0.9)}${drop(120, 142)}${drop(140, 132, 0.8)}<ellipse class="sks-water" cx="120" cy="161" rx="30" ry="4"/>${BAG}`;
+  const TOWELS_DRY = `${G}${sun(118, 24, 12)}${POLES}${HANGING}${BAG}`;
   S.scene('sks-towels', TOWELS_WET);
   S.scene('sks-towels-dry', TOWELS_DRY);
 
@@ -255,21 +257,21 @@
   /* ---------- sks-try: predict, test, then say if the prediction was right ---------- */
   const plate = (x) => `<ellipse class="paper" cx="${x}" cy="154" rx="34" ry="6"/>`;
   const cube = (x, s) => `<rect class="sks-ice" x="${x - s / 2}" y="${152 - s}" width="${s}" height="${s}" rx="3"/><path class="sks-glint" d="M${x - s / 2 + 4} ${158 - s}v${f1(s * 0.4)}" style="stroke-width:2"/>`;
-  const TREE = '<ellipse class="sks-shade" cx="262" cy="156" rx="64" ry="9"/><rect class="fill" x="292" y="70" width="14" height="90" rx="2"/><circle class="dye" cx="284" cy="56" r="44"/>';
-  const ICE = `${G}${sun(60, 40, 16)}${TREE}${plate(96)}${plate(250)}${label(96, 116, 'in the sun')}${label(250, 128, 'in the shade')}`;
-  const PBALL = (x, y) => `<circle class="paper" cx="${x}" cy="${y}" r="9"/><path class="sks-thin" d="M${x - 5} ${y - 2}l4 3 3-4M${x - 2} ${y + 5}l3-3 4 2"/>`;
+  const TREE = '<ellipse class="sks-shade" cx="248" cy="156" rx="72" ry="9"/><rect class="fill" x="298" y="68" width="14" height="92" rx="2"/><circle class="dye" cx="292" cy="54" r="42"/>';
+  const ICE = `${G}${sun(56, 40, 16)}${TREE}${plate(90)}${plate(232)}${label(90, 106, 'in the sun')}${label(232, 112, 'in the shade')}`;
+  const PBALL = (x, y) => `<circle class="paper" cx="${x}" cy="${y}" r="11"/><path class="sks-thin" d="M${x - 6} ${y - 2}l5 4 4-5M${x - 2} ${y + 6}l4-4 5 2"/>`;
   const TRIES = {
     ice: {
       alt: 'Two ice cubes on plates. One is in the sun. One is in the shade of a tree.',
-      before: `${ICE}${cube(96, 24)}${cube(250, 24)}`,
-      after: `${ICE}<ellipse class="sks-water" cx="96" cy="153" rx="22" ry="3.5"/><ellipse class="sks-water" cx="250" cy="153" rx="15" ry="2.8"/>${cube(250, 17)}`,
+      before: `${ICE}${cube(90, 30)}${cube(232, 30)}`,
+      after: `${ICE}<ellipse class="sks-water" cx="90" cy="153" rx="24" ry="3.8"/><ellipse class="sks-water" cx="232" cy="153" rx="17" ry="3"/>${cube(232, 21)}`,
       preds: ['The ice in the sun melts first', 'The ice in the shade melts first', 'They both melt at the same time'], result: 0,
       says: 'After 20 minutes, the ice in the sun has melted. The ice in the shade is still there.',
     },
     paper: {
       alt: 'Ravi holds up a flat sheet of paper and a paper ball, at the same height.',
-      before: `${G}${S.PERSON(170, 160, 1, { armUp: true, armUp2: true })}<path class="paper" d="M120 94l26-5 6 5-26 5z"/>${PBALL(198, 88)}`,
-      after: `${G}${S.PERSON(170, 160, 1, { armUp: true, armUp2: true })}<path class="paper" d="M116 132l26-9 6 4-26 9z"/><path class="sks-thin" d="M108 118q-6 5 0 10M156 116q6 5 0 10" opacity=".7"/>${PBALL(198, 151)}<path class="sks-thin" d="M184 158l-7-3M212 158l7-3"/>`,
+      before: `${G}${S.PERSON(170, 160, 1.3, { armUp: true, armUp2: true })}<path class="paper" d="M98 77l36-7 8 6-36 7z"/>${PBALL(208, 70)}`,
+      after: `${G}${S.PERSON(170, 160, 1.3, { armUp: true, armUp2: true })}<path class="paper" d="M88 126l36-11 8 5-36 11z"/><path class="sks-thin" d="M80 112q-7 6 0 12M142 108q7 6 0 12" opacity=".7"/>${PBALL(208, 149)}<path class="sks-thin" d="M192 158l-8-3M224 158l8-3"/>`,
       preds: ['The paper ball lands first', 'The flat sheet lands first', 'They both land at the same time'], result: 0,
       says: 'The paper ball lands first. The flat sheet floats down slowly.',
     },
@@ -292,23 +294,25 @@
       <div class="sks-say" aria-live="polite"></div>
       <div class="sks-part"><div class="sks-step">1. What do you predict?</div><div class="sks-opts" role="group" aria-label="Your prediction">${T.preds.map((p, i) => `<button type="button" class="sks-opt" data-p="${i}" aria-pressed="false">${esc(p)}</button>`).join('')}</div></div>
       <button type="button" class="btn sks-go" data-go>2. Test it</button>
-      <div class="sks-part" data-judge hidden><div class="sks-step">3. Was your prediction right?</div><div class="sks-yn" role="group" aria-label="Was your prediction right?"><button type="button" class="sks-opt" data-j="1" aria-pressed="false">Yes</button><button type="button" class="sks-opt" data-j="0" aria-pressed="false">No</button></div></div>
+      <div class="sks-part" data-judge hidden><div class="sks-step">Was your prediction right?</div><div class="sks-yn" role="group" aria-label="Was your prediction right?"><button type="button" class="sks-opt" data-j="1" aria-pressed="false">Yes</button><button type="button" class="sks-opt" data-j="0" aria-pressed="false">No</button></div></div>
       ${free ? '<button type="button" class="btn" data-again hidden>Start again</button>' : ''}`;
     host.appendChild(w);
-    const svg = w.querySelector('svg'), say = w.querySelector('.sks-say'), go = w.querySelector('[data-go]'), judge = w.querySelector('[data-judge]'), again = w.querySelector('[data-again]');
+    const svg = w.querySelector('svg'), say = w.querySelector('.sks-say'), go = w.querySelector('[data-go]'), judge = w.querySelector('[data-judge]'), again = w.querySelector('[data-again]'), step1 = w.querySelector('.sks-step');
     const opts = [...w.querySelectorAll('[data-p]')], yn = [...w.querySelectorAll('[data-j]')];
     let shown = null;
     function paint() {
       const pic = tested ? 'after' : 'before';
       if (shown !== pic) { svg.innerHTML = T[pic]; shown = pic; if (tested) { svg.classList.remove('sks-pop'); void svg.getBoundingClientRect(); svg.classList.add('sks-pop'); } }
-      opts.forEach((b, i) => { b.setAttribute('aria-pressed', String(i === pred)); b.disabled = tested || locked; });
+      opts.forEach((b, i) => { b.setAttribute('aria-pressed', String(i === pred)); b.disabled = tested || locked; b.hidden = tested && i !== pred; });
+      step1.textContent = tested ? 'You predicted' : '1. What do you predict?';
       go.disabled = pred == null || tested || locked;
-      go.textContent = tested ? 'Tested' : '2. Test it';
+      go.hidden = tested;
       judge.hidden = !tested;
       yn.forEach((b) => { b.setAttribute('aria-pressed', String(judged != null && +b.dataset.j === (judged ? 1 : 0))); b.disabled = locked; });
       if (again) again.hidden = !tested;
-      if (!tested) say.textContent = pred == null ? 'Tap what you predict will happen.' : `You predict: ${lower(T.preds[pred])}. Now test it.`;
-      else say.textContent = judged == null ? `${T.says} Was your prediction right?` : `${T.says} You said your prediction was ${judged ? 'right' : 'not right'}.`;
+      if (!tested) say.textContent = pred == null ? '' : `You predict: ${lower(T.preds[pred])}. Now test it.`;
+      else say.textContent = judged == null ? `The result: ${lower(T.says)}` : `The result: ${lower(T.says)} You said your prediction was ${judged ? 'right' : 'not right'}.`;
+      say.hidden = !say.textContent;
       svg.setAttribute('aria-label', tested ? `${T.alt} ${T.says}` : T.alt);
     }
     w.addEventListener('click', (ev) => {
@@ -322,13 +326,14 @@
       S.sfx('tap');
       w.classList.remove('right', 'wrong');
       paint();
+      if (g && judge.scrollIntoView) judge.scrollIntoView({ block: 'nearest', behavior: S.reducedMotion() ? 'auto' : 'smooth' });
       if (S.pref('readAloud', false)) S.speak(say.textContent);
       ctx.changed();
     });
     paint();
     const truth = () => pred === T.result;
     return {
-      speak: () => (pred == null ? `${say.textContent} ${T.preds.join('. ')}.` : say.textContent),
+      speak: () => (pred == null ? `What do you predict? ${T.preds.join('. ')}.` : say.textContent),
       ready: () => tested && judged != null,
       check() {
         if (!tested || judged == null) return { ok: false, msg: 'Predict, test it, then say if your prediction was right.' };
@@ -395,7 +400,7 @@
     }));
     const changed = () => FACT.filter((f) => set[f.id] === 'change');
     const w = el('div', 'sks sks-fair');
-    const stage = `<svg class="pic-svg sks-stage" viewBox="0 0 340 200" role="img"><g class="sks-scale">${SCALE}</g><g class="sks-lanes"></g><g class="sks-res"></g><g class="sks-balls"></g></svg>`;
+    const stage = `<svg class="pic-svg sks-stage" viewBox="0 0 340 214" role="img"><g class="sks-scale">${SCALE}</g><g class="sks-lanes"></g><g class="sks-res"></g><g class="sks-balls"></g></svg>`;
     const table = '<table class="sks-tb" aria-live="polite"></table>';
     if (isStatic) w.innerHTML = `${stage}${cfg.table ? table : ''}`;
     else {
@@ -411,7 +416,7 @@
     const ballY = (L, cm) => yOf(cm) - BALL[L.ball].r;
     function drawSetup() {
       const cs = centres(lanes.length);
-      lanesG.innerHTML = lanes.map((L, i) => `${floorSVG(cs[i], L.floor)}<path class="sks-dropl" d="M${cs[i] - 30} ${f1(yOf(L.h))}H${cs[i] + 30}"/><text class="sks-lab" x="${cs[i]}" y="194">${BALL[L.ball].short}</text>`).join('');
+      lanesG.innerHTML = lanes.map((L, i) => `${floorSVG(cs[i], L.floor)}<path class="sks-dropl" d="M${cs[i] - 30} ${f1(yOf(L.h))}H${cs[i] + 30}"/><text class="sks-lab" x="${cs[i]}" y="195">${BALL[L.ball].short}</text><text class="sks-lab" x="${cs[i]}" y="210" style="font-weight:400">${FLOOR[L.floor].name}</text>`).join('');
       ballsG.innerHTML = lanes.map((L, i) => `<g style="transform:translate(${cs[i] - 14}px,${f1(ballY(L, L.h))}px)">${BALL[L.ball].svg}</g>`).join('');
       resG.innerHTML = '';
       svg.setAttribute('aria-label', `${lanes.length === 2 ? 'Two' : 'Three'} balls: ${lanes.map(laneAlt).join('; ')}.`);
@@ -426,7 +431,7 @@
       if (!tb) return;
       const diff = (k) => lanes.some((L) => L[k] !== lanes[0][k]);
       const c = (k) => (diff(k) ? ' class="chg"' : '');
-      tb.innerHTML = `<thead><tr><th${c('ball')}>Ball</th><th${c('h')}>Dropped from</th><th${c('floor')}>Floor</th><th>Bounce</th></tr></thead><tbody>${lanes.map((L) => `<tr><td${c('ball')}>${BALL[L.ball].name}</td><td${c('h')}>${L.h} cm</td><td${c('floor')}>${FLOOR[L.floor].name}</td><td>${dropped || isStatic ? `${bounceOf(L)} cm` : '<span class="q">?</span>'}</td></tr>`).join('')}</tbody>`;
+      tb.innerHTML = `<thead><tr><th${c('ball')}>Ball</th><th${c('h')}>Dropped from</th><th${c('floor')}>Floor</th><th>Bounce</th></tr></thead><tbody>${lanes.map((L) => `<tr><td${c('ball')}>${BALL[L.ball].short}</td><td${c('h')}>${L.h} cm</td><td${c('floor')}>${FLOOR[L.floor].name}</td><td>${dropped || isStatic ? `${bounceOf(L)} cm` : '<span class="q">?</span>'}</td></tr>`).join('')}</tbody>`;
     }
     function verdict() {
       const ch = changed(), names = ch.map((f) => f.word);
@@ -711,7 +716,7 @@
             ask: 'What must she keep the same?', options: ['The height she drops it from', 'The floor it lands on', 'The kind of ball'], answers: [0, 1],
             hint: 'Which one is she finding out about? Keep the others the same.',
             why: 'She keeps the height and the floor the same. Only the kind of ball changes, because that is what she is finding out about.' },
-          { type: 'choice', fig: { type: 'sks-fair', static: true, table: true, lanes: [{ ball: 'rubber', h: 100, floor: 'tiles' }, { ball: 'tennis', h: 100, floor: 'carpet' }] },
+          { type: 'choice', fig: { type: 'sks-fair', static: true, lanes: [{ ball: 'rubber', h: 100, floor: 'tiles' }, { ball: 'tennis', h: 100, floor: 'carpet' }] },
             text: 'Ben drops a rubber ball onto tiles and a tennis ball onto carpet. The rubber ball bounces higher.',
             ask: 'Can Ben say the rubber ball is bouncier?', options: ['No, the floors were not the same', 'Yes, it bounced much higher', 'Yes, he dropped them both'], answer: 0,
             wrong: { 1: 'It did bounce higher. But look at the floors. Could the floor make a difference?', 2: 'He did drop both, from the same height. But look at the floors. Are they the same?' },
@@ -738,7 +743,7 @@
             why: 'The rubber ball bounced highest in all three tries: 80, 70 and 80 cm. Three tries agree, so Siti can trust her result.' },
           { type: 'sort', text: 'Ravi wants to find out which paper towel soaks up the most water.',
             ask: 'Change it, or keep it the same?', bins: ['Change', 'Keep the same'],
-            items: [['the kind of paper towel', 0], ['the amount of water', 1], ['the size of each towel', 1], ['how long it soaks', 1], ['the kind of cup', 1]],
+            items: [['the kind of towel', 0], ['how much water', 1], ['the towel size', 1], ['the time it soaks', 1], ['the cup', 1]],
             hint: 'What is Ravi finding out about? Only that one thing changes.',
             why: 'Ravi changes only the kind of paper towel. He keeps the water, the size, the time and the cup the same, so the test is fair.' },
         ],
