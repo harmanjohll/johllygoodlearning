@@ -64,11 +64,14 @@
 .pic-svg.lwn-s .lwn-arrow{stroke-width:5.5}
 .pic-svg.lwn-big :is(.ink,.fill,.dye,.paper,.lwn-stone,.ground,.lwn-lace,.lwn-hot){stroke-width:1.7}
 .pic-svg.lwn-big .lwn-arrow{stroke-width:3.4}
-.lwn-pairs{display:grid;gap:8px;width:100%}
+.lwn-pairs{display:grid;gap:8px;width:100%;container-type:inline-size}
 .lwn-pair{display:flex;align-items:center;justify-content:center;gap:8px;padding:8px 10px;border-radius:12px;background:var(--paper);border:1.5px solid var(--line2);font-size:21px}
 .lwn-pair b{font-weight:700;color:var(--subj)}
+.lwn-side{display:flex;align-items:center;gap:8px;min-width:0}
+.lwn-side.lwn-r{flex-direction:row-reverse}
 .lwn-pair .pic-svg{width:42px;height:42px;flex:none;margin:0}
 .lwn-pair .lwn-ar{width:26px;height:12px;color:var(--ink3);flex:none}
+@container (max-width:300px){.lwn-pair{font-size:18px;gap:6px;padding:8px 6px}.lwn-side,.lwn-side.lwn-r{flex:1 1 0;flex-direction:column;gap:2px}.lwn-pair .pic-svg{width:38px;height:38px}}
 .lwn-p{display:grid;gap:12px;width:100%}
 .lwn-sets{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
 .lwn-set{appearance:none;font:700 17px var(--text);color:var(--ink2);background:var(--paper);border:1.5px solid var(--line2);border-radius:999px;min-height:46px;padding:0 16px;cursor:pointer;touch-action:manipulation}
@@ -187,12 +190,15 @@
     'naik|tangga': ['Kita naik tangga. Tetapi tangga ialah nama benda, bukan lawan naik.', 'We go up the stairs. But tangga names a thing; it is not the opposite of go up.'],
   };
   /** The message for a word on the left (a) matched with the wrong word on the right (b). */
-  function pairNote(a, b) {
+  function pairParts(a, b) {
     const n = NOTE[`${a}|${b}`];
-    if (n) return g(n[0], n[1]);
-    if (OPP[b]) return g(`${cap(b)} ialah lawan ${OPP[b]}. Kita mahu lawan ${a}.`, `${cap(en(b))} is the opposite of ${en(OPP[b])}. We want the opposite of ${en(a)}.`);
-    return g(`${cap(b)} bukan kata berlawan untuk ${a}. Apakah lawan ${a}?`, `${cap(en(b))} is not the opposite of ${en(a)}. What is its opposite?`);
+    if (n) return n;
+    if (OPP[b]) return [`${cap(b)} ialah lawan ${OPP[b]}. Kita mahu lawan ${a}.`, `${cap(en(b))} is the opposite of ${en(OPP[b])}. We want the opposite of ${en(a)}.`];
+    return [`${cap(b)} bukan kata berlawan untuk ${a}. Apakah lawan ${a}?`, `${cap(en(b))} is not the opposite of ${en(a)}. What is its opposite?`];
   }
+  const pairNote = (a, b) => g(...pairParts(a, b));
+  /* Pendek is a real opposite of tinggi for a person, so that pair is never called "not opposites". */
+  const CONTEXT = { 'tinggi|pendek': true };
 
   /* ---------- lwn-pasang: tap a word, then its opposite ----------
      cfg: pairs [['besar', 'kecil'], ...] (left word, its opposite),
@@ -252,7 +258,10 @@
         const ok = b === want[lk];
         marks[`0:${lk}`] = marks[`1:${rk}`] = ok ? 'right' : 'wrong';
         if (ok) tell(`${cap(a)} dan ${b} berlawan.`, `${cap(en(a))} and ${en(b)} are opposites.`);
-        else note.innerHTML = `${cap(a)} dan ${b} tidak berlawan. ${pairNote(a, b)}`;
+        else {
+          const [m, e] = pairParts(a, b);
+          note.innerHTML = CONTEXT[`${a}|${b}`] ? g(m, e) : g(`${cap(a)} dan ${b} tidak berlawan. ${m}`, `${cap(en(a))} and ${en(b)} are not opposites. ${e}`);
+        }
       } else if (allPaired()) tell(`Kamu memadankan ${a} dengan ${b}. Semua kata sudah ada pasangan.`, `You matched ${a} with ${b}. Every word has a partner now.`);
       else tell(`Kamu memadankan ${a} dengan ${b}.`, `You matched ${a} with ${b}.`);
     }
@@ -386,7 +395,7 @@
   /* ---------- figures ---------- */
   const AR = '<svg class="lwn-ar" viewBox="0 0 28 12" aria-hidden="true"><path d="M2 6h24M7 1L2 6l5 5M21 1l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   /** Pairs of opposites, each word with its little picture. */
-  const pairs = (list) => box(`<div class="lwn-pairs">${list.map(([a, b]) => `<div class="lwn-pair">${ico(a)}<b>${a}</b>${AR}<b>${b}</b>${ico(b)}</div>`).join('')}</div>`);
+  const pairs = (list) => box(`<div class="lwn-pairs">${list.map(([a, b]) => `<div class="lwn-pair"><span class="lwn-side">${ico(a)}<b>${a}</b></span>${AR}<span class="lwn-side lwn-r">${ico(b)}<b>${b}</b></span></div>`).join('')}</div>`);
 
   /* ---------- scenes (viewBox 0 0 340 172) ---------- */
   const P = S.PERSON;
