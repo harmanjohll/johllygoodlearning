@@ -167,12 +167,11 @@
       ready: () => touched,
       check() {
         if (!marked) return { ok: true };
-        let msg = '';
-        slots.forEach((s) => {
-          const bad = now(s) !== s.want;
-          s.mark = bad ? 'wrong' : s.orig.toLowerCase() !== s.want ? 'right' : '';
-          if (bad && !msg) msg = whyNot(s);
-        });
+        slots.forEach((s) => { s.mark = now(s) !== s.want ? 'wrong' : s.orig.toLowerCase() !== s.want ? 'right' : ''; });
+        // speak first to a word she changed, then to one she left as it was
+        const bad = slots.filter((s) => s.mark === 'wrong');
+        const first = bad.find((s) => s.cur != null) || bad[0];
+        const msg = first ? whyNot(first) : '';
         sel = -1; paint();
         note.textContent = msg ? 'The words marked need another look.' : plain();
         return msg ? { ok: false, msg } : { ok: true };
