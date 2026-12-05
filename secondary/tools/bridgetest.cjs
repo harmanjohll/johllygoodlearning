@@ -1,6 +1,6 @@
 // Bridges in the daily mix: which bridges open for a given state, a round of bridges played with one miss,
 // the links back to both halves of a missed bridge, and every bridge's answer accepted by the player.
-// usage: node bridgetest.cjs [width] [--dark]
+// usage: node bridgetest.cjs [width] [--dark] [--shots]
 const { chromium } = require('playwright');
 const path = require('path');
 const fs = require('fs');
@@ -35,7 +35,7 @@ const URL = 'http://localhost:8780/secondary/index.html';
     Studio.store.set('review', 'wrote', Studio.progress.today()); // today's written question is done, so the round is bridges only
     return Studio.review.pool().filter((e) => e.bridge).map((e) => e.q.id);
   });
-  const want = ['cube-cell', 'hinge-factors', 'inverse-pair', 'oxygen-in', 'lens-cells', 'doubling-cells', 'mirror-solve', 'syringe-frac'];
+  const want = ['cube-cell', 'hinge-factors', 'inverse-pair', 'oxygen-in', 'lens-cells', 'doubling-cells', 'mirror-solve', 'syringe-frac', 'beaker-line', 'hot-density', 'squash-density'];
   ok.push('open bridges: ' + opened.join(', '));
   if (JSON.stringify(opened.slice().sort()) !== JSON.stringify(want.slice().sort())) issues.push(`expected ${want.join(', ')}`);
 
@@ -83,6 +83,40 @@ const URL = 'http://localhost:8780/secondary/index.html';
     if (x.type === 'choice' && !(x.ans >= 0 && x.ans < x.n)) issues.push(`${x.id}: answer out of range`);
   }
   ok.push(`${all.length} bridges defined`);
+
+  // Every need names a real lesson or investigation, or the bridge could never open.
+  const badNeeds = await p.evaluate(() => Studio.BRIDGES.flatMap((x) => x.needs.filter((n) => {
+    const [tid, rest] = n.split('/'), T = Studio.TOPICS[tid];
+    if (!T || !rest) return true;
+    return rest.startsWith('inv:') ? !(T.investigations || []).some((v) => v.id === rest.slice(4)) : !T.lessons.some((l) => l.id === rest);
+  }).map((n) => `${x.id} needs ${n}`)));
+  if (badNeeds.length) issues.push(`needs that match nothing: ${badNeeds.join('; ')}`); else ok.push('every need matches a lesson or an investigation');
+
+  // Play every bridge on its own in the quiz player: it draws without a dash or an overflow, and its answer is accepted.
+  for (const x of all) {
+    await p.goto('about:blank'); await p.goto(URL + '#/'); await p.waitForSelector('#view');
+    await p.evaluate((id) => {
+      const q = Studio.BRIDGES.find((b) => b.id === id);
+      Studio.play(document.querySelector('#view'), { subject: q.subjects[0], title: 'Bridge', mode: 'quiz', screens: [Object.assign({}, q, { subject: q.subjects[0], title: q.name })], onExit() {}, onDone() {} });
+    }, x.id);
+    await p.waitForSelector('.ls-ctl');
+    await scan(`bridge ${x.id}`);
+    await p.evaluate((id) => {
+      const q = Studio.BRIDGES.find((b) => b.id === id), c = document.querySelector('.ls-ctl');
+      const click = (e) => e && e.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+      if (q.type === 'choice') click(c.querySelectorAll('.q-opt')[q.answer]);
+      else if (q.type === 'multi') q.answers.forEach((k) => click(c.querySelectorAll('.q-opt')[k]));
+      else if (q.type === 'number') { const inp = c.querySelector('input'); inp.value = String(q.answer); inp.dispatchEvent(new Event('input', { bubbles: true })); }
+    }, x.id);
+    const btn = await p.$('.ls-acts .btn.main');
+    if (!btn || await btn.isDisabled()) { issues.push(`bridge ${x.id}: Check is not ready after answering`); continue; }
+    await btn.click(); await p.waitForTimeout(60);
+    const fb = await p.$eval('.ls-fbwrap', (e) => e.innerText).catch(() => '');
+    if (!/^Correct/.test(fb.trim())) issues.push(`bridge ${x.id}: its answer was not accepted (${fb.slice(0, 60)})`);
+    await scan(`bridge ${x.id} answered`);
+    if (process.argv.includes('--shots')) await p.screenshot({ path: path.join(out, `bridge-${x.id}-${sfx}.png`), fullPage: true });
+  }
+  ok.push('every bridge plays and accepts its answer');
 
   console.log(JSON.stringify({ ok, issues, errs: [...new Set(errs)] }, null, 1));
   await b.close();

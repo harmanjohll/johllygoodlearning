@@ -139,5 +139,40 @@
       ask: 'What does a point below the horizontal axis show?',
       options: ['A piece that lost mass: its change in mass was negative, because water left its cells by osmosis', 'A piece that gained mass', 'A mistake, because a mass cannot be negative', 'A piece soaked in a solution with less than no salt'], answer: 0,
       why: 'Below the horizontal axis the second coordinate is negative, so the change in mass was negative: the piece lost mass, as water moved out of its cells into the stronger solution by osmosis. The mass itself was never negative, only the change in it. Where the curve crosses the axis, at about 0.9 g, the change is 0: there the solution is as concentrated as the sap in the cells.' },
+
+    { id: 'beaker-line', name: 'A line that starts at the beaker', subjects: ['maths', 'physics'], needs: ['m-func/work', 'p-meas/density'],
+      type: 'choice',
+      text: `An empty beaker stands on a balance that was not zeroed. Cooking oil is poured in, and the reading is taken after each 10 cm³. The graph of the reading against the volume of oil is a straight line: ${A('m = 0.92<i>V</i> + 50')}, with the mass in g and the volume in cm³.`,
+      ask: 'What is the density of the oil, and what does the 50 stand for?',
+      options: ['0.92 g/cm³; the 50 g is the mass of the empty beaker', '50 g/cm³; the 0.92 is the beaker', '50.92 g/cm³, adding the two numbers', '0.92 g/cm³; the 50 is the volume of oil'], answer: 0,
+      why: `The gradient, 0.92, is the extra mass for each 1 cm³ of oil: its density, 0.92 g/cm³. The intercept, 50, is the reading with no oil at all: the empty beaker. Zeroing the balance with the beaker on would move the line down to ${A('m = 0.92<i>V</i>')}, through the origin, without changing its gradient. In ${A('y = ax + b')}, ${A('a')} is the rate and ${A('b')} is where you start.` },
+
+    { id: 'marbles-sticks', name: 'What is there before the first step', subjects: ['maths', 'physics'], needs: ['m-alg/inv:sticks', 'p-meas/inv:marbles'],
+      type: 'choice',
+      text: `A row of ${A('n')} matchstick squares uses ${A('3n + 1')} matchsticks. With ${A('n')} marbles in the measuring cylinder, the water level is ${A('1.2n + 50')} cm³.`,
+      ask: 'In both rules, what does the number added on its own, 1 and 50, stand for?',
+      options: ['What is there before the first step: the first matchstick on the left, and the water before any marble', 'The size of each step', 'The last square, and the last marble', 'Nothing: it only makes the numbers fit'], answer: 0,
+      why: `Put ${A('n = 0')}: no squares still leave the 1 matchstick that every row starts with, and no marbles still leave 50 cm³ of water. The number multiplying ${A('n')}, 3 or 1.2, is the size of each step: three matchsticks for each new square, 1.2 cm³ for each new marble. So neither total is proportional to ${A('n')}: both graphs are straight lines that miss the origin.` },
+
+    { id: 'hot-density', name: 'Hot things are less dense', subjects: ['chemistry', 'physics'], needs: ['c-part/heat', 'p-meas/density'],
+      type: 'choice',
+      text: 'A steel ball is heated in a flame. It expands a little, and its mass stays the same.',
+      ask: 'What happens to the density of the steel?',
+      options: ['It decreases: the same mass now fills a bigger volume', 'It increases, because the particles move faster', 'It stays the same, because the mass does not change', 'It increases, because the ball gets bigger'], answer: 0,
+      why: 'Heated, the particles of steel move more vigorously and slightly further apart, so the ball expands while its mass stays the same. Density is mass ÷ volume, so it falls. The same reasoning explains why hot air rises above cold air, and why warm water floats on cold water.' },
+
+    { id: 'squash-density', name: 'Squashing the air', subjects: ['chemistry', 'physics'], needs: ['c-part/inv:squash', 'p-meas/density'],
+      type: 'number',
+      text: 'The air sealed in a syringe has a mass of 0.06 g. At 50 cm³ its density is 0.06 ÷ 50 = 0.0012 g/cm³. It is then squashed to 25 cm³, and none escapes.',
+      ask: 'What is its density now?',
+      answer: 0.0024, tol: 0.00005, unit: 'g/cm³',
+      why: 'The mass stays at 0.06 g, because no particles escape, but the volume halves: 0.06 ÷ 25 = 0.0024 g/cm³, twice as dense. The particles are packed closer together, so each cubic centimetre holds twice as many of them. That is also why the pressure doubled: twice as many particles hit each part of the wall every second.' },
+
+    { id: 'ream-fold', name: 'Measure many, then divide', subjects: ['maths', 'physics'], needs: ['m-num/inv:fold', 'p-meas/volume'],
+      type: 'number',
+      text: 'A ruler cannot measure one sheet of paper well, so measure many: a pack of 500 sheets is 5.0 cm thick.',
+      ask: 'How thick is one sheet, in millimetres?',
+      answer: 0.1, tol: 0.001, unit: 'mm',
+      why: `5.0 cm is 50 mm, and 50 ÷ 500 = 0.1 mm: the thickness used in Fold it to the Moon. It is the same trick as dropping twenty marbles in and dividing the rise by twenty. Folded 10 times, a sheet makes ${m('2<sup>10</sup> = 1024')} layers, about 10 cm thick.` },
   ];
 })();
