@@ -163,3 +163,4 @@ No framework. A static server runs from the repo root (`python3 -m http.server 8
 - Number patterns: odd and even is judged to be P2 (2021 syllabus); counting in 3s and 4s from any number, and a gap at the start of a pattern, may go beyond P2.
 - Membaca dan memahami: working out a word from the words around it (riuh, kenyang) may be P3; "petikan" is used for the passage, and some questions use the di and oleh form.
 - ABC order: guide words are left out (judged P3 or later); a shelf of books is put in ABC order by title, a classroom habit (libraries shelve stories by the author's name); m and w, n and u as look alike letters may go beyond P2.
+- Times tables: halving 80 and 90 to find the 5s from the 10s may stretch P2; "fact family" is used here where Multiplying and dividing says "related facts"; arrays are read as rows of (3 rows of 7), keeping the groups of reading.
