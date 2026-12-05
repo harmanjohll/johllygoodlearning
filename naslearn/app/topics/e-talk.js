@@ -305,8 +305,9 @@
       const k = +b.dataset.r, j = +b.dataset.o, was = pick[k], t = rows[k].opts[j];
       mark.fill('');
       let said1;
-      if (was === j) { pick[k] = null; fresh = -1; said1 = `You took out “${t}”.`; }
-      else { pick[k] = j; fresh = k; said1 = was == null ? `You added “${t}”.` : `“${rows[k].opts[was]}” is now “${t}”.`; }
+      const qt = /[.?]$/.test(t) ? `“${t}”` : `“${t}”.`; // no second full stop after a whole sentence
+      if (was === j) { pick[k] = null; fresh = -1; said1 = `You took out ${qt}`; }
+      else { pick[k] = j; fresh = k; said1 = was == null ? `You added ${qt}` : `“${rows[k].opts[was]}” is now ${qt}`; }
       note(full() ? `${said1} Your ${noun}: ${sentence()}` : `${said1} ${rows.length > 1 ? 'Now choose from the other rows.' : ''}`.trim());
       S.sfx('tap'); paint(); ctx.changed();
       if (full() && S.pref('readAloud', false)) S.speak(sentence());
