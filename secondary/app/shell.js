@@ -5,7 +5,7 @@
    same structure as the primary studio. Learn is a path of
    short lessons run by lesson.js.
    Routes: #/  #/s/<subject>  #/t/<topic>/<tab>  #/l/<topic>/<lesson>
-           #/q/<topic>  #/mix  #/i/<topic>/<investigation>  #/p/<topic>/<investigation>  #/book  #/map  #/map/<node>
+           #/q/<topic>  #/mix  #/mix/slip/<topic>  #/i/<topic>/<investigation>  #/p/<topic>/<investigation>  #/book  #/map  #/map/<node>
    ========================================================= */
 (function () {
   'use strict';
@@ -198,6 +198,7 @@
     if (!qs.length && !ex.length) { body.innerHTML = '<div class="empty">The quiz for this topic is being written.</div>'; return; }
     const last = S.store.get('quiz', t.id, null);
     body.innerHTML = `${qs.length ? `<div class="panel"><h3>Quick quiz</h3><p class="meta">${plural(qs.length, 'question')}, one attempt each, with the reason shown after every answer. ${last ? `Last time: ${last.first} of ${last.questions}.` : ''}</p><div class="row"><a class="btn subj big" href="#/q/${t.id}">${last ? 'Take it again' : 'Start the quiz'}</a></div></div>` : ''}
+      ${S.review ? S.review.slipPanel(t.id) : ''}
       ${ex.length ? '<div><h2>Explain it</h2><p class="small" style="margin-top:4px">Written answers, the way an exam asks. The Coach reads yours and asks about the weakest link. This is coaching, not an examiner\'s mark.</p></div>' : ''}`;
     ex.forEach((q, k) => {
       const id = `ex${k}`;
@@ -322,7 +323,7 @@
       else if (a === 't') cleanup = topic(view, b, c);
       else if (a === 'l') cleanup = lesson(view, b, c);
       else if (a === 'q') cleanup = quiz(view, b);
-      else if (a === 'mix' && S.mix) cleanup = S.mix(view);
+      else if (a === 'mix' && S.mix) cleanup = S.mix(view, b, c);
       else if (a === 'i' && S.investigate) cleanup = S.investigate(view, b, c);
       else if (a === 'p' && S.plan) cleanup = S.plan(view, b, c);
       else if (a === 'book' && S.labBook) cleanup = S.labBook(view);

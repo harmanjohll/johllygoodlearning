@@ -136,7 +136,8 @@
   /** Move one question along its schedule. */
   function step(e, ok, today = P.today()) {
     const r = S.store.get('review', e.key, null), G = e.write ? WGAPS : GAPS;
-    const s = ok ? (r ? Math.min(G.length - 1, r.s + 1) : 1) : 0;
+    // A second success on the same day does not climb the ladder: spacing needs a gap.
+    const s = ok ? (r ? (r.last === today && r.ok ? r.s : Math.min(G.length - 1, r.s + 1)) : 1) : 0;
     const rec = { s, gap: G[s], due: addDays(today, G[s]), seen: ((r && r.seen) || 0) + 1, ok, last: today, miss: ((r && r.miss) || 0) + (ok ? 0 : 1) };
     if (e.write) S.store.set('review', 'wrote', today);
     S.store.set('review', e.key, rec);
@@ -172,6 +173,10 @@
     due.sort((a, b) => cmp(a.rec ? a.rec.due : a.doneDay, b.rec ? b.rec.due : b.doneDay) || cmp(!!a.rec, !!b.rec) || a.i - b.i);
     return due[0] || null;
   }
+
+  /** Questions that keep slipping: missed twice or more, and not yet recalled twice running since. */
+  const SLIP = (rec) => rec && (rec.miss || 0) >= 2 && rec.s < 2;
+  function slipping(tid) { return pool().filter((e) => !e.bridge && (!tid || e.T.id === tid) && SLIP(e.rec)); }
 
   /** A topic quiz counts as a review of the questions whose lessons are done. */
   function fromQuiz(tid, res) {
@@ -211,32 +216,34 @@
   }
 
   /* ---------- the round itself ---------- */
-  S.mix = (view) => {
-    const w = pickWrite(), items = pick().concat(w ? [w] : []);
+  S.mix = (view, mode, tid) => {
+    const slip = mode === 'slip', back = slip ? `#/t/${tid}/quiz` : '#/';
+    const w = slip ? null : pickWrite(), items = slip ? interleave(slipping(tid).slice(0, ROUND)) : pick().concat(w ? [w] : []);
+    if (slip && !items.length) { location.hash = back; return null; }
     if (!items.length) { location.hash = '#/'; S.toast('Nothing is due for review today'); return null; }
     const screens = items.map((e) => (e.write
       ? { type: 'mixwrite', open: true, subject: e.subject, title: e.tag, ask: e.q.q, marks: e.q.marks, points: e.q.points, model: e.q.model, topic: e.t.name, subjectName: subjName(e.subject) }
       : Object.assign({}, e.q, { subject: e.subject, title: typeof e.q.title === 'string' ? `${e.tag} · ${e.q.title}` : e.tag })));
     return S.play(view, {
       subject: items[0].subject, title: 'Today\'s mix', screens, mode: 'quiz',
-      onExit: () => { location.hash = '#/'; },
+      onExit: () => { location.hash = back; },
       onDone(res, ui) {
         const day = P.today(), missed = new Set(res.missed);
         const ls = ui.screen.closest('.ls'); if (ls) { ls.className = ls.className.replace(/\bs-\w+/g, '').trim() + ' s-all'; } // the summary belongs to no one subject
         const recs = items.map((e, k) => step(e, e.write ? !!(screens[k]._res && screens[k]._res.ok) : !missed.has(k), day));
-        S.store.set('review', 'last', { day, first: res.first, questions: res.questions });
+        if (!slip) S.store.set('review', 'last', { day, first: res.first, questions: res.questions });
         const after = split();
         const more = after.old.length + after.fresh.length;
         const again = [];
         items.forEach((e, k) => { if (missed.has(k)) e.back.forEach((x) => { if (!again.some((a) => a.href === x.href)) again.push(x); }); });
         const all = res.first === res.questions && recs.every((r) => r.ok);
-        ui.screen.innerHTML = `<div><div class="ls-title">Today's mix</div><h1>${res.questions ? `${res.first} of ${res.questions}` : 'Written'}</h1>${w && screens[screens.length - 1]._res ? `<p class="small" style="margin-top:4px">Written answer: ${screens[screens.length - 1]._res.ticks} of ${screens[screens.length - 1]._res.n} marking points made.</p>` : ''}</div>
+        ui.screen.innerHTML = `<div><div class="ls-title">${slip ? 'Questions that keep slipping' : 'Today\'s mix'}</div><h1>${res.questions ? `${res.first} of ${res.questions}` : 'Written'}</h1>${w && screens[screens.length - 1]._res ? `<p class="small" style="margin-top:4px">Written answer: ${screens[screens.length - 1]._res.ticks} of ${screens[screens.length - 1]._res.n} marking points made.</p>` : ''}</div>
           <p class="ls-text">${all ? 'Every one came back. Each will return after a longer gap, which is how it becomes yours for good.' : 'The ones you missed come back soon, and the ones you recalled after a longer gap; the list says when. A miss here is cheap: it shows what was fading, in time to catch it.'}</p>
           <div><div class="lab">When each comes back</div><ul class="mx-list">${items.map((e, k) => `<li class="s-${e.subject}${recs[k].ok ? '' : ' miss'}">${e.write ? `<i class="s-${e.subject} wr"></i>` : dot(e)}<span><b>${e.tag}</b><span>${e.line}</span></span><span class="w">${recs[k].ok ? '' : e.write ? 'Points missed, ' : 'Missed, '}${when(recs[k])}${recs[k].miss >= 2 && !recs[k].ok ? '. It keeps slipping: go back to the lesson' : ''}</span></li>`).join('')}</ul></div>
           ${again.length ? `<div><div class="lab">Worth going through again</div><ul class="take">${again.map((x) => `<li class="s-${x.subject}"><a href="${x.href}">${esc(x.title)}</a> <span class="small">${esc(x.tag)}</span></li>`).join('')}</ul></div>` : ''}
           ${after.held ? `<p class="small">${after.held} question${after.held === 1 ? '' : 's'} now recalled after a gap of four days or more.</p>` : ''}`;
-        if (more) ui.acts.appendChild(ui.btn(`Another round (${Math.min(more, ROUND)})`, 'quiet', () => S.rerender()));
-        ui.acts.appendChild(ui.btn('Home', 'subj main', ui.leave));
+        if (more && !slip) ui.acts.appendChild(ui.btn(`Another round (${Math.min(more, ROUND)})`, 'quiet', () => S.rerender()));
+        ui.acts.appendChild(ui.btn(slip ? 'Back to the topic' : 'Home', 'subj main', ui.leave));
       },
     });
   };
@@ -284,7 +291,17 @@
     };
   };
 
-  S.review = { pool, split, pick, interleave, spread, step, fromQuiz, today, card, keyOf, writePool, pickWrite, GAPS, WGAPS, ROUND };
+  /** The Quiz tab's panel: the questions in this topic that keep slipping, each with its lesson. */
+  function slipPanel(tid) {
+    const list = slipping(tid); if (!list.length) return '';
+    const strip = (h) => String(h).replace(/<[^>]+>/g, '');
+    const short = (e) => { const t = [e.q.text, e.q.ask].filter((x) => typeof x === 'string').map(strip).join(' '); return esc(t.length > 150 ? `${t.slice(0, 148).trim()}…` : t); };
+    return `<div class="panel mx-slip"><h3>Keep slipping</h3><p class="meta">${list.length === 1 ? 'This question has' : `These ${list.length} questions have`} been missed twice or more in the daily mix. Go back to the lesson first, then practise ${list.length === 1 ? 'it' : 'them'}. ${list.length === 1 ? 'It leaves' : 'Each leaves'} this list once you have recalled it on two separate days.</p>
+      <ul class="mx-sl">${list.map((e) => `<li><span>${short(e)}</span>${e.back[0] ? `<a href="${e.back[0].href}">${esc(e.back[0].title)}</a>` : ''}<span class="small">Missed ${e.rec.miss} times</span></li>`).join('')}</ul>
+      <div class="row"><a class="btn subj" href="#/mix/slip/${tid}">Practise ${list.length === 1 ? 'it' : `these ${Math.min(list.length, ROUND)}`} now</a></div></div>`;
+  }
+
+  S.review = { pool, split, pick, interleave, spread, step, fromQuiz, today, card, keyOf, writePool, pickWrite, slipping, slipPanel, GAPS, WGAPS, ROUND };
 
   S.css('review', `
 .hm-mix{display:grid;gap:8px;padding:18px 20px;text-decoration:none;color:var(--ink);border-left:4px solid var(--ink)}
@@ -318,6 +335,10 @@
 .mx-list li span span{font-size:16px}
 .mx-list li .w{font-size:14px;color:var(--ink2);text-align:right}
 .mx-list li.miss .w{color:var(--shu)}
+.mx-slip{border-left:4px solid var(--shu)}
+.mx-sl{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.mx-sl li{display:grid;gap:2px;padding:10px 12px;background:var(--bg);border-radius:6px;font-size:16px}
+.mx-sl li a{font-size:15px;font-weight:600;color:var(--subj);justify-self:start;min-height:32px;display:inline-flex;align-items:center}
 @media (max-width:480px){.mx-list li{grid-template-columns:auto minmax(0,1fr);gap:2px 12px;align-items:start}.mx-list li>i{margin-top:6px}.mx-list li .w{grid-column:2;text-align:left;margin-top:4px}}
 `);
 })();
