@@ -7,8 +7,9 @@
 (function () {
   'use strict';
   window.Studio.VERSION = {
-    n: 17, date: '5 Dec 2026',
+    n: 18, date: '5 Dec 2026',
     log: [
+      [18, '5 Dec 2026', 'Algebra, the fifth topic, begins: three lessons (letters for numbers, like terms, expanding and factorising), with algebra tiles and rows of tiles to build with.'],
       [17, '5 Dec 2026', 'The version is shown here, with what changed in each one.'],
       [16, '5 Dec 2026', 'Keep slipping: each Quiz tab lists the questions you keep missing, with the lesson behind each, and lets you practise just those.'],
       [15, '5 Dec 2026', 'One to write: once a day the mix ends with a written exam question. You write, then tick the marking points your answer makes.'],

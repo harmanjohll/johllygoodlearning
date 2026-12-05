@@ -81,7 +81,7 @@ Every quiz question becomes a card once its lesson is done. It joins the mix the
 - `app/review.js`: the daily mix (`#/mix`), its schedule, and its home card.
 - `app/mindmap.js`: the per topic mind map builder. `app/map.js` and `app/map.css`: the big map.
 - `app/topics/<topic id>.js`: one file per topic (lessons, key ideas, glossary, quiz, explain questions, simulations, mind map seed).
-- `app/widgets/*.js`: the interactives. `number.js` (maths), `light.js` (physics), `particles.js` (chemistry), `cells.js` (biology). `rigs.js` holds the apparatus for investigations (`Studio.rig()`), across all four subjects.
+- `app/widgets/*.js`: the interactives. `number.js` (maths: number), `algebra.js` (maths: algebra tiles, the pan balance, rows of tiles, matchstick patterns, substitution, and `Studio.alg`, which italicises letters and writes expressions with a true minus sign), `light.js` (physics), `particles.js` (chemistry), `cells.js` (biology). `rigs.js` holds the apparatus for investigations (`Studio.rig()`), across all four subjects.
 - The catalogue of all topics, ideas, cross subject threads and everyday observations is still `bench/modes/map-data.js` plus `bench/modes/map-floors.js`. They set `Bench.MAP`; `core.js` aliases `Bench` to `Studio` so they load unchanged.
 - Storage: one localStorage key, `jgl.sec`, with namespaces `me`, `lessons`, `effort`, `quiz`, `ideas`, `explain`, `mindmap`, `map`, `inquiry` (finished investigations by `<topic>/<id>`, and drafts by `draft:<topic>/<id>`) and `notebook` (his next questions in `list`, and his plans by `plan:<topic>/<id>`) and `review` (each quiz question's schedule by `<topic>:<lesson>:<hash>`, `{ s, due, seen, ok, last }`, and the last round in `last`). Days are counted in local time (`Studio.progress.iso`), so a day starts at his midnight.
 - AI, in this order:
@@ -150,10 +150,12 @@ No framework. Before a change is called done: walk every lesson and quiz it touc
 
 - 5 Dec 2026. Harman asked for version numbers as the building goes on. From v17 every build is numbered (the claude.ai preview's version, which had reached 16), the number and what changed are shown at the foot of the home page, and each update names it.
 
+- 5 Dec 2026. Algebra (`m-alg`), the fifth topic, begun as v18 with the first three of seven lessons: letters for numbers, like terms, expanding and factorising. Scope checked line by line against the local copy of the MOE G3 Mathematics syllabus (Sec 1, N5 and N7): linear expressions, expansion and common factors, linear and simple fractional equations, and forming equations from words. Linear inequalities are Sec 2 and graphs of linear functions (N6) belong to Functions and graphs, so both are left out. The first lesson opens with a think of a number trick and ends by proving it with a letter, so algebra arrives as the tool that shows something is true for every number; the third ends with the sum of three whole numbers in a row, the same idea. Negative numbers (N1.3, not yet a lesson in Number) are met concretely, as striped tiles that cancel their opposites. New widgets in `widgets/algebra.js`; `tools/algtest.cjs` drives them with real clicks, and `walk.cjs` now also reports maths that runs past the edge of its option or panel. Harman had not yet named the next topic; Algebra follows Number in the syllabus, and the order of the rest still waits for him.
+
 ## 11. Open items
 
 - Read the SEAB SEC examination syllabuses once Harman supplies them.
 - Should the primary studio stop greeting Alexey by name now that other children will use it? The greeting is in `studio/index.html`, `studio/shared/jarvis.js` and `studio/compass/index.html`. Not decided.
-- Harman's verdict on the first slice (four topics) and on the investigations is pending. He asked for building to continue meanwhile (4 Dec 2026), so the four topics are being deepened; new topics wait for his next topic order.
+- Harman's verdict on the first slice (four topics) and on the investigations is pending. He asked for building to continue meanwhile (4 Dec 2026), so the four topics were deepened, and Algebra, the next topic in the Maths syllabus, was begun (5 Dec 2026). Which topics follow waits for his order.
 - Next topics for Sec 1, in each subject. Suggested order follows the school's scheme of work once Harman has it.
 - The live Coach paths (say it back, Explain it, Check my map, the map's questions) have only been exercised offline in this environment. They need one pass with a real key or in the artifact preview.

@@ -3,7 +3,7 @@
 cd "$(dirname "$0")"
 for t in "$@"; do
   ls=$(cd .. && node -e "
-global.window=global; const S={TOPICS:{},topic(t){S.TOPICS[t.id]=t},widget(){},css(){},el(){},esc:s=>s,onTheme(){},reducedMotion(){return true},shuffled:a=>a,clamp:(v,a,b)=>Math.max(a,Math.min(b,v)),decHTML:()=>0,decRow:()=>({}),longDiv:()=>({}),potato:{}}; window.Studio=S;
+global.window=global; const S={TOPICS:{},topic(t){S.TOPICS[t.id]=t},widget(){},css(){},el(){},esc:s=>s,onTheme(){},reducedMotion(){return true},shuffled:a=>a,clamp:(v,a,b)=>Math.max(a,Math.min(b,v)),decHTML:()=>0,decRow:()=>({}),longDiv:()=>({}),potato:{},alg:{it:s=>s}}; window.Studio=S;
 require('./app/topics/$t.js'); console.log(S.TOPICS['$t'].lessons.map(l=>l.id).join(' '));")
   for l in $ls quiz; do
     out=$(timeout 180 node walk.cjs "$t" "$l" 390 0 2>&1)

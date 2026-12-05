@@ -1,0 +1,287 @@
+/* =========================================================
+   Mathematics · Algebra · Sec 1
+   Unit: algebraic expressions and linear equations.
+   Source: MOE G3 Mathematics syllabus, Sec 1, N5 (algebraic
+   expressions and formulae) and N7 (equations and inequalities:
+   linear equations only; inequalities are Sec 2). Linear graphs
+   (N6) belong to Functions and graphs, a later topic.
+   Interactives are in widgets/algebra.js.
+   Copy rule: no hyphens or dashes in any visible text; a minus
+   sign is U+2212.
+   ========================================================= */
+(function () {
+  'use strict';
+  const A = window.Studio.alg;
+  const term = (s) => `<span class="term">${s}</span>`;
+  /** Algebra in the maths font, with the letters in italics. */
+  const M = (s) => `<span class="m">${A.it(s)}</span>`;
+  const frac = (a, b) => `<span class="fr"><span>${a}</span><span>${b}</span></span>`;
+  const sv = (s) => s.replace(/([a-z])/g, '<tspan font-style="italic">$1</tspan>');
+
+  const triangle = `<svg viewBox="0 0 340 196" role="img" aria-label="A triangle with sides 2x + 1, 3x − 2 and x + 4 centimetres">
+    <path d="M44 166L296 166L128 34Z" style="fill:var(--soft);stroke:var(--subj);stroke-width:2.2;stroke-linejoin:round"/>
+    <g style="font:500 17px var(--math);fill:var(--ink)">
+      <text x="54" y="96" text-anchor="end">${sv('2x + 1')}</text>
+      <text x="222" y="92">${sv('3x − 2')}</text>
+      <text x="170" y="188" text-anchor="middle">${sv('x + 4')}</text>
+    </g></svg>`;
+  const trick = (last) => `<table class="sb-tab"><tr><td>Think of a number</td><td>${M('n')}</td></tr><tr><td>Double it</td><td>${M('2n')}</td></tr><tr><td>Add 6</td><td>${M('2n + 6')}</td></tr><tr><td>Halve it</td><td>${last ? M('n + 3') : '?'}</td></tr><tr><td>Take away the number you first thought of</td><td>${last ? M('3') : '?'}</td></tr></table>`;
+
+  window.Studio.topic({
+    id: 'm-alg', subject: 'maths', floor: 1,
+    unit: 'Sec 1: expressions and linear equations',
+    blurb: 'A letter can stand for any number, so algebra can say something about every number at once. This unit takes you from writing and simplifying expressions to solving linear equations, and to using them on problems in words.',
+    coming: ['The nth term', 'Solving linear equations', 'Equations with fractions', 'Equations from words'],
+
+    lessons: [
+      /* ---------------- 1 ---------------- */
+      {
+        id: 'letters', title: 'Letters for numbers', mins: 7, ideas: ['lm-expr'],
+        goal: 'Read and write algebra, and find the value of an expression.',
+        screens: [
+          { type: 'say', title: 'Think of a number',
+            text: 'Choose any starting number. Follow the steps and watch the last line. Then choose another.',
+            fig: { type: 'subst', vars: { n: [1, 40, 7] }, show: { n: (v) => `Your number: ${v}`, label: 'your number' },
+              rows: (v) => [['Think of a number', v.n], ['Double it', 2 * v.n], ['Add 6', 2 * v.n + 6], ['Halve it', v.n + 3], ['Take away the number you first thought of', 3]] } },
+          { type: 'choice',
+            fig: { type: 'subst', vars: { n: [1, 40, 12] }, show: { n: (v) => `Your number: ${v}`, label: 'your number' },
+              rows: (v) => [['Think of a number', v.n], ['Double it', 2 * v.n], ['Add 6', 2 * v.n + 6], ['Halve it', v.n + 3], ['Take away the number you first thought of', 3]] },
+            ask: 'What do you notice about the last line?',
+            options: ['It is always 3', 'It is always half your number', 'It depends on the number you choose', 'It is always 6'], answer: 0,
+            hint: 'Try a small number, then a large one. Compare the last lines.',
+            why: 'Whatever you start with, you end on 3. Trying numbers cannot show that it works for every number. For that you need a way to write any number at all.' },
+          { type: 'say', title: 'A letter for any number',
+            text: [`In algebra, a letter such as ${M('n')} stands for a number. It can stand for any number you like.`,
+              `${M('2n')} means ${M('2 × n')}, and ${M('2n + 6')} means 6 more than ${M('2n')}. Here is the trick so far, for any number ${M('n')}.`],
+            fig: trick(false) },
+          { type: 'fill', ask: 'Write each one the way algebra writes it.',
+            template: `${M('a × b')} is written {0}<br>${M('y + y + y')} is written {1}<br>${M('a × a × a')} is written {2}`,
+            bank: [M('ab'), M('3y'), M('y<sup>3</sup>'), M('a<sup>3</sup>'), M('3a'), M('a + b')],
+            answers: [M('ab'), M('3y'), M('a<sup>3</sup>')],
+            hint: 'Algebra leaves out the × sign, writes repeated adding as a number in front, and repeated multiplying as an index.',
+            why: `${M('ab')} means ${M('a × b')}. Three lots of ${M('y')} is ${M('3y')}. Three ${M('a')}s multiplied together is ${M('a<sup>3</sup>')}, just as ${M('2 × 2 × 2 = 2<sup>3</sup>')}.` },
+          { type: 'sort', ask: `Which of these mean the same as ${M(frac('3 + y', '5'))}?`,
+            bins: ['The same', 'Different'],
+            items: [[M('(3 + y) ÷ 5'), 0], [M(`${frac('1', '5')} × (3 + y)`), 0], [M('3 + y ÷ 5'), 1], [M(`3 + ${frac('y', '5')}`), 1], [M(`${frac('3', '5')} + y`), 1]],
+            hint: 'In a fraction, the line divides everything on top by everything underneath.',
+            why: `The fraction line acts like a bracket: ${M(frac('3 + y', '5'))} is ${M('(3 + y) ÷ 5')}, or ${M(frac('1', '5'))} of ${M('(3 + y)')}. Without the bracket, only the ${M('y')} is divided, or only the 3.` },
+          { type: 'say', title: 'Substitution',
+            text: [`To find the value of an expression, put a number in place of each letter. This is ${term('substitution')}.`,
+              'Then work it out in the usual order: brackets, then powers, then × and ÷, then + and −. Change the value and watch.'],
+            fig: { type: 'subst', vars: { a: [1, 6, 2] },
+              lines: (v) => [`${M('3a<sup>2</sup>')} = ${M(`3 × ${v.a}<sup>2</sup>`)}`, `= ${M(`3 × ${v.a * v.a}`)}`, `= ${M(String(3 * v.a * v.a))}`] } },
+          { type: 'number', ask: `Find the value of ${M('5p − 2q')} when ${M('p = 4')} and ${M('q = 3')}.`, answer: 14,
+            hint: `Put 4 in place of ${M('p')} and 3 in place of ${M('q')}: ${M('5 × 4 − 2 × 3')}.`,
+            why: `${M('5 × 4 − 2 × 3 = 20 − 6 = 14')}. Multiply before you subtract.` },
+          { type: 'choice', ask: `When ${M('a = 3')}, what is the value of ${M('2a<sup>2</sup>')}?`,
+            options: ['18', '36', '12', '9'], answer: 0, cols: true,
+            wrong: { 1: `That is ${M('(2a)<sup>2</sup> = 6<sup>2</sup>')}. The index belongs to ${M('a')} alone, so square the 3 first.`, 2: `${M('a<sup>2</sup>')} means ${M('a × a')}, not ${M('a × 2')}.`, 3: `That is ${M('a<sup>2</sup>')}. What does the 2 in front do?` },
+            hint: 'Powers come before multiplication. What is 3 squared?',
+            why: `${M('2a<sup>2</sup> = 2 × 3<sup>2</sup> = 2 × 9 = 18')}. The index applies only to the letter it is written on.` },
+          { type: 'choice', title: 'Use it: change from a note',
+            text: `Adult tickets cost $${M('x')} each and child tickets cost $${M('y')} each. A family buys 2 adult tickets and 3 child tickets, and pays with a $50 note.`,
+            ask: 'Which expression gives the change, in dollars?',
+            options: [M('50 − 2x + 3y'), M('50 − (2x + 3y)'), M('2x + 3y − 50'), M('50 − 5xy')], answer: 1,
+            wrong: { 0: 'This takes away the adult tickets but adds the child tickets. Both cost money, so both come off the 50.', 2: 'This is how much more than $50 the tickets would cost. The change is what is left of the 50.', 3: `${M('5xy')} multiplies the prices together. The tickets cost ${M('2x + 3y')} altogether.` },
+            why: `The tickets cost ${M('2x + 3y')} dollars, and the change is what is left of 50: ${M('50 − (2x + 3y)')}. The bracket makes sure the whole cost is taken away.` },
+          { type: 'fill', title: 'Use it: why the trick works',
+            fig: trick(false),
+            ask: 'Finish the trick in algebra.',
+            template: `Halve ${M('2n + 6')}: {0}<br>Take away ${M('n')}: {1}`,
+            bank: [M('n + 3'), M('n + 6'), M('2n + 3'), M('3'), M('6'), M('n')],
+            answers: [M('n + 3'), M('3')],
+            hint: `Halving ${M('2n + 6')} halves both parts of it.`,
+            why: `Half of ${M('2n')} is ${M('n')} and half of 6 is 3, so you have ${M('n + 3')}. Take away ${M('n')} and 3 is left, whatever ${M('n')} was. The letter shows that the trick works for every number, not only the ones you tried.` },
+        ],
+        takeaways: [
+          `A letter stands for a number: ${M('3y')} means ${M('3 × y')}, ${M('a<sup>2</sup>')} means ${M('a × a')} and ${M('3(x + y)')} means ${M('3 × (x + y)')}.`,
+          'To substitute, put each value in place of its letter, then work in order: brackets, powers, × and ÷, then + and −.',
+          'Because a letter can stand for any number, algebra can show that something is true for every number.',
+        ],
+        say: { prompt: `In your own words: what does a letter stand for in algebra, and what does ${M('3(x + y)')} mean?`,
+          ref: 'A letter stands for a number, and it can stand for any number. 3(x + y) means 3 multiplied by the sum of x and y.' },
+      },
+
+      /* ---------------- 2 ---------------- */
+      {
+        id: 'like', title: 'Like terms', mins: 7, ideas: ['lm-expr'],
+        goal: 'Collect like terms to simplify an expression, signs and all.',
+        screens: [
+          { type: 'say', title: 'Tiles for algebra',
+            text: `A long tile stands for an unknown number, ${M('x')}. A small square stands for 1. These tiles show ${M('2x + 3 + x + 1')}. Tap Group.`,
+            fig: { type: 'tiles', expr: '2x+3+x+1' } },
+          { type: 'choice', fig: { type: 'tiles', expr: '2x+3+x+1' },
+            ask: `What is ${M('2x + 3 + x + 1')} in its simplest form?`,
+            options: [M('3x + 4'), M('7x'), M('7'), M('3x + 3')], answer: 0, cols: true,
+            wrong: { 1: `The 3 and the 1 are small squares, not long tiles. Can they join the ${M('x')} tiles?`, 2: `An ${M('x')} tile is not a 1: ${M('x')} could be any number.`, 3: 'Count the small squares again: 3 of them, then 1 more.' },
+            why: `The long tiles make ${M('2x + x = 3x')} and the squares make ${M('3 + 1 = 4')}. They are different kinds of tile, so they stay apart: ${M('3x + 4')}.` },
+          { type: 'say', title: 'Like terms',
+            text: [`${term('Like terms')} have the same letters, to the same powers. ${M('2x')} and ${M('x')} are like terms; so are 3 and 1. ${M('x')} and ${M('y')} are not.`,
+              `The number in front of a letter is its ${term('coefficient')}. To collect like terms, add their coefficients: ${M('2x + x = 3x')}.`] },
+          { type: 'sort', ask: `Which of these are like terms with ${M('4a')}?`,
+            bins: ['Like terms', 'Not like terms'],
+            items: [[M('a'), 0], [M('−7a'), 0], [M('4b'), 1], [M('4'), 1], [M('a<sup>2</sup>'), 1], [M('0.5a'), 0]],
+            hint: 'Look only at the letters and their powers. The coefficient does not matter.',
+            why: `${M('a')}, ${M('−7a')} and ${M('0.5a')} each have the letter ${M('a')} to the power 1. ${M('4b')} has a different letter, 4 has no letter, and ${M('a<sup>2</sup>')} has a different power.` },
+          { type: 'widget',
+            text: `A striped tile with a dashed edge is negative: ${M('−x')} or ${M('−1')}. A tile and its negative cancel, because ${M('x + (−x) = 0')}.`,
+            ask: `These tiles show ${M('x + 1')}. Add tiles until they show ${M('2x − 3')}.`,
+            widget: { type: 'tiles', build: true, start: 'x+1', target: '2x−3' },
+            hint: `You need one more ${M('x')}. For the number part, the 1 that is already there has to be cancelled too.`,
+            hint2: `Add one ${M('x')} and four ${M('−1')} tiles.`,
+            why: `One more ${M('x')} makes ${M('2x')}. Of four ${M('−1')} tiles, one cancels the 1 and three are left, so the tiles show ${M('2x − 3')}.` },
+          { type: 'choice', fig: { type: 'tiles', expr: '5y−2−3y+6' },
+            ask: `Simplify ${M('5y − 2 − 3y + 6')}.`,
+            options: [M('2y + 4'), M('8y + 8'), M('2y − 8'), M('8y + 4')], answer: 0, cols: true,
+            wrong: { 1: `The minus sign in front of ${M('3y')} belongs to it: the term is ${M('−3y')}. Look at the striped tiles.`, 2: `${M('−2 + 6')}: start at ${M('−2')} and go up 6.`, 3: `The term is ${M('−3y')}, not ${M('3y')}: the sign in front goes with the term.` },
+            hint: 'Each sign belongs to the term just after it. Group the tiles and see which ones cancel.',
+            why: `${M('5y − 3y = 2y')} and ${M('−2 + 6 = 4')}. Each sign belongs to the term after it, which is why the tiles for ${M('3y')} and for 2 are striped.` },
+          { type: 'choice', ask: `Simplify ${M('7a + 3b − 2a − 5b')}.`,
+            options: [M('5a − 2b'), M('5a + 8b'), M('9a − 2b'), M('3ab')], answer: 0, cols: true,
+            wrong: { 1: `The term is ${M('−5b')}, so the ${M('b')} terms make ${M('3b − 5b')}.`, 2: `The term is ${M('−2a')}, so the ${M('a')} terms make ${M('7a − 2a')}.`, 3: `${M('a')} and ${M('b')} are unlike terms. They cannot be combined into one term.` },
+            why: `${M('7a − 2a = 5a')} and ${M('3b − 5b = −2b')}, so the expression is ${M('5a − 2b')}. The ${M('a')} terms and the ${M('b')} terms stay apart.` },
+          { type: 'fill', ask: `Look at ${M('7x − 3y + 2')}.`,
+            template: `The coefficient of ${M('x')} is {0}<br>The coefficient of ${M('y')} is {1}`,
+            bank: [M('7'), M('−3'), M('3'), M('2'), M('y')],
+            answers: [M('7'), M('−3')],
+            hint: 'The coefficient includes the sign in front of the term.',
+            why: `The terms are ${M('7x')}, ${M('−3y')} and 2. The coefficient of ${M('y')} is ${M('−3')}: the sign comes with it.` },
+          { type: 'choice', title: 'Use it: a perimeter',
+            fig: triangle, text: 'The lengths of the sides of this triangle are in cm.',
+            ask: 'What is its perimeter?',
+            options: [`${M('(6x + 3)')} cm`, `${M('(6x + 7)')} cm`, `${M('(6x − 3)')} cm`, `${M('9x')} cm`], answer: 0,
+            wrong: { 1: `One side is ${M('3x − 2')}: the 2 is taken away, not added.`, 2: `${M('1 + 4 − 2 = 3')}, which is positive.`, 3: `The numbers are not ${M('x')} terms. Collect them on their own.` },
+            hint: `Add the three sides. Collect the ${M('x')} terms, then the numbers.`,
+            why: `${M('2x + x + 3x = 6x')} and ${M('1 + 4 − 2 = 3')}, so the perimeter is ${M('(6x + 3)')} cm.` },
+          { type: 'multi', title: 'Use it: work backwards',
+            ask: `Which pairs of expressions add up to ${M('4x − 1')}?`,
+            options: [`${M('x + 2')} and ${M('3x − 3')}`, `${M('2x − 1')} and ${M('2x − 1')}`, `${M('3x')} and ${M('x + 1')}`, `${M('5x + 1')} and ${M('−x − 2')}`],
+            answers: [0, 3],
+            hint: `Add each pair: the ${M('x')} terms, then the numbers.`,
+            why: `${M('x + 3x = 4x')} and ${M('2 − 3 = −1')}. ${M('5x − x = 4x')} and ${M('1 − 2 = −1')}. The other pairs make ${M('4x − 2')} and ${M('4x + 1')}.` },
+        ],
+        takeaways: [
+          'Like terms have the same letters to the same powers. Collect them by adding their coefficients.',
+          `The sign in front of a term belongs to it: in ${M('5y − 3y')}, the second term is ${M('−3y')}.`,
+          `Unlike terms, such as ${M('x')} and ${M('y')}, or ${M('x')} and 4, cannot be combined into one term.`,
+        ],
+        say: { prompt: 'In your own words: what are like terms, and how do you collect them?',
+          ref: 'Like terms have the same letters raised to the same powers, such as 2x and 5x. You collect them by adding their coefficients, keeping each sign with its term.' },
+      },
+
+      /* ---------------- 3 ---------------- */
+      {
+        id: 'brackets', title: 'Expanding and factorising', mins: 8, ideas: ['lm-expr'],
+        goal: 'Expand a bracket, simplify the result, and take a common factor out of an expression.',
+        screens: [
+          { type: 'say', title: 'Rows of tiles',
+            text: `${M('3(x + 2)')} means 3 lots of ${M('x + 2')}. Here they are as 3 rows, each row one ${M('x')} tile and two 1s. Change the rows and the 1s.`,
+            fig: { type: 'areagrid', a: 3, k: 1, b: 2, vary: ['a', 'b'] } },
+          { type: 'choice', fig: { type: 'areagrid', a: 4, k: 1, b: 3, hide: true, static: true },
+            ask: `What is ${M('4(x + 3)')} without the bracket?`,
+            options: [M('4x + 12'), M('4x + 3'), M('x + 12'), M('7x')], answer: 0, cols: true,
+            wrong: { 1: 'Count the 1s: each of the 4 rows has 3 of them.', 2: `Count the ${M('x')} tiles: there is one in every row.`, 3: `The 1s are not ${M('x')} tiles, so they cannot join them.` },
+            why: `4 rows, each with an ${M('x')} and three 1s: 4 ${M('x')} tiles and 12 ones. So ${M('4(x + 3) = 4x + 12')}: the 4 multiplies both terms in the bracket.` },
+          { type: 'say', title: 'Expanding',
+            text: [`To ${term('expand')} a bracket, multiply every term inside it by the term outside: ${M('a(b + c) = ab + ac')}.`,
+              `So ${M('5(2y − 1) = 10y − 5')}: the 5 multiplies the ${M('2y')} and the 1, and the minus sign stays with the 5.`] },
+          { type: 'fill', ask: `Expand ${M('3(2x − 5)')}.`,
+            template: `${M('3(2x − 5)')} = {0} − {1}`,
+            bank: [M('6x'), M('5x'), M('15'), M('5'), M('2x'), M('8')],
+            answers: [M('6x'), M('15')],
+            hint: 'Multiply each term inside the bracket by 3.',
+            why: `${M('3 × 2x = 6x')} and ${M('3 × 5 = 15')}, so ${M('3(2x − 5) = 6x − 15')}.` },
+          { type: 'choice', fig: { type: 'tiles', expr: '−3x+5−3x+5' },
+            text: `${M('−2(3x − 5)')} means take away 2 lots of ${M('3x − 5')}. Taking away ${M('3x − 5')} is the same as adding its opposite, ${M('−3x + 5')}. The tiles show two lots of the opposite.`,
+            ask: `What is ${M('−2(3x − 5)')} expanded?`,
+            options: [M('−6x + 10'), M('−6x − 10'), M('6x − 10'), M('−6x − 5')], answer: 0, cols: true,
+            wrong: { 1: `Look at the 1s: taking away ${M('−5')} leaves a positive. ${M('−2 × −5 = 10')}.`, 2: `The ${M('x')} tiles are all striped: ${M('−2 × 3x = −6x')}.`, 3: 'Every term inside is multiplied by the number outside, the 5 as well.' },
+            hint: 'Group the tiles. Every term inside the bracket is multiplied by −2, sign and all.',
+            why: `${M('−2 × 3x = −6x')} and ${M('−2 × −5 = 10')}. With a negative number outside the bracket, every sign inside changes: ${M('−2(3x − 5) = −6x + 10')}.` },
+          { type: 'order', ask: `Put the working for ${M('−2(3x − 5) + 4x')} in order.`,
+            items: [M('−2(3x − 5) + 4x'), M('= −6x + 10 + 4x'), M('= −6x + 4x + 10'), M('= 10 − 2x')],
+            hint: 'Expand the bracket first. Then bring the like terms together, then collect them.',
+            why: `Expand, then collect: ${M('−6x + 4x = −2x')}, so the expression is ${M('10 − 2x')}, which is the same as ${M('−2x + 10')}.` },
+          { type: 'say', title: 'Factorising',
+            text: [`To ${term('factorise')}, go backwards: find the highest common factor of the terms and take it outside a bracket.`,
+              `In ${M('6x + 9')}, the HCF of ${M('6x')} and 9 is 3. So ${M('6x + 9 = 3(2x + 3)')}: 3 rows of ${M('2x + 3')}.`],
+            fig: { type: 'areagrid', a: 3, k: 2, b: 3, static: true } },
+          { type: 'choice', ask: `Factorise ${M('12y − 8')} completely.`,
+            options: [M('4(3y − 2)'), M('2(6y − 4)'), M('4(3y − 8)'), M('12(y − 8)')], answer: 0, cols: true,
+            wrong: { 1: `${M('2(6y − 4)')} does equal ${M('12y − 8')}, but it is not complete: 6 and 4 still share a factor of 2.`, 2: `Expand it to check: ${M('4 × 8 = 32')}, not 8.`, 3: `Expand it to check: ${M('12 × 8 = 96')}, not 8.` },
+            hint: 'Find the HCF of 12 and 8, and take all of it out.',
+            why: `The HCF of 12 and 8 is 4, so ${M('12y − 8 = 4(3y − 2)')}. Factorised completely means nothing inside the bracket shares a factor any more. Expand your answer to check it.` },
+          { type: 'choice', title: 'Use it: fractions',
+            ask: `Simplify ${M(`${frac('2x', '3')} − ${frac('3(x − 5)', '2')}`)}.`,
+            options: [M(frac('45 − 5x', '6')), M(frac('−5x − 45', '6')), M(frac('15 − x', '5')), M(frac('13x − 45', '6'))], answer: 0, cols: true,
+            wrong: { 1: `Look at ${M('−9 × −5')}: two negatives multiply to give a positive.`, 2: 'You cannot subtract the tops and the bottoms separately. Write both fractions over the same denominator first.', 3: `${M('4x − 9x')} is ${M('−5x')}.` },
+            hint: 'Write both fractions over the same denominator, 6. Then expand the bracket on top.',
+            hint2: `Over 6, the first is ${M(frac('4x', '6'))} and the second is ${M(frac('9(x − 5)', '6'))}.`,
+            why: `Over 6: ${M(frac('4x − 9(x − 5)', '6'))}. Expanding, ${M('−9(x − 5) = −9x + 45')}, so the top is ${M('4x − 9x + 45 = 45 − 5x')}.` },
+          { type: 'choice', title: 'Use it: always a multiple of 3',
+            text: `Take any whole number ${M('n')}. The next two whole numbers are ${M('n + 1')} and ${M('n + 2')}.`,
+            ask: 'Which line shows that the sum of any three whole numbers in a row is a multiple of 3?',
+            options: [`${M('n + (n + 1) + (n + 2)')} ${M('= 3n + 3')} ${M('= 3(n + 1)')}`, M('1 + 2 + 3 = 6 = 3 × 2'), M('n + n + n = 3n'), `${M('n + (n + 1) + (n + 2)')} ${M('= 3n + 2')}`], answer: 0,
+            wrong: { 1: 'That checks one case. It does not show that every case works.', 2: 'These are not three whole numbers in a row: all three are the same number.', 3: `Count the 1s: ${M('1 + 2 = 3')}.` },
+            why: `Factorising ${M('3n + 3')} puts the 3 outside the bracket: the sum is 3 times the whole number ${M('n + 1')}, which is the middle number. So it is a multiple of 3, whatever ${M('n')} is.` },
+        ],
+        takeaways: [
+          `To expand, multiply every term inside the bracket by the term outside: ${M('a(b + c) = ab + ac')}.`,
+          `A negative number outside changes every sign inside: ${M('−2(3x − 5) = −6x + 10')}.`,
+          `To factorise completely, take the HCF of the terms outside the bracket: ${M('12y − 8 = 4(3y − 2)')}. Expanding checks it.`,
+        ],
+        say: { prompt: 'In your own words: what is the difference between expanding and factorising? Give an example of each.',
+          ref: 'Expanding removes a bracket by multiplying every term inside it by the term outside, as in 3(2x − 5) = 6x − 15. Factorising puts a bracket back by taking out the highest common factor, as in 12y − 8 = 4(3y − 2).' },
+      },
+    ],
+
+    keyIdeas: [
+      { id: 'letter', text: `In algebra, a <b>letter</b> stands for a number. ${M('3y')} means ${M('3 × y')}, ${M('a<sup>2</sup>')} means ${M('a × a')}, and ${M('3(x + y)')} means ${M('3 × (x + y)')}.`, say: 'What does a letter stand for in algebra? What do 3y and a² mean?' },
+      { id: 'subst', text: 'To <b>evaluate</b> an expression, substitute a number for each letter, then work in order: brackets, powers, × and ÷, then + and −.', say: 'How do you find the value of an expression such as 2a² + b?' },
+      { id: 'like', text: `<b>Like terms</b> have the same letters to the same powers. Collect them by adding their coefficients, keeping each sign with its term: ${M('5y − 3y = 2y')}.`, say: 'What are like terms, and how do you collect them?' },
+      { id: 'expand', text: `To <b>expand</b> a bracket, multiply every term inside by the term outside: ${M('a(b + c) = ab + ac')}. A negative number outside changes every sign inside.`, say: 'How do you expand a bracket? What happens when the number outside is negative?' },
+      { id: 'factorise', text: `To <b>factorise</b>, take the highest common factor of the terms outside a bracket: ${M('12y − 8 = 4(3y − 2)')}. Factorising undoes expanding.`, say: 'How do you factorise an expression completely?' },
+      { id: 'proof', text: 'Because a letter can stand for every number at once, algebra can <b>show</b> that something is always true, where trying numbers only checks some cases.', say: 'Why can algebra show something is always true when trying numbers cannot?' },
+    ],
+
+    glossary: [
+      { term: 'Expression', def: `A combination of numbers, letters and operations, with no equals sign, such as ${M('3x + 2')}.` },
+      { term: 'Term', def: `One part of an expression, separated from the others by + or −. The terms of ${M('3x − 2y + 5')} are ${M('3x')}, ${M('−2y')} and 5.` },
+      { term: 'Coefficient', def: `The number that multiplies a letter in a term. In ${M('−2y')}, the coefficient of ${M('y')} is ${M('−2')}.` },
+      { term: 'Like terms', def: `Terms with the same letters raised to the same powers, such as ${M('4a')} and ${M('−7a')}.` },
+      { term: 'Substitution', def: 'Putting a number in place of a letter to find the value of an expression or formula.' },
+      { term: 'Expand', def: `To remove brackets by multiplying every term inside by the term outside: ${M('3(x + 2) = 3x + 6')}.` },
+      { term: 'Factorise', def: `To write an expression as a product, by taking a common factor outside a bracket: ${M('6x + 9 = 3(2x + 3)')}.` },
+    ],
+
+    quiz: [
+      { type: 'choice', lesson: 'letters', ask: `Which expression means "subtract 4 from the product of ${M('a')} and ${M('b')}"?`,
+        options: [M('ab − 4'), M('4 − ab'), M('a + b − 4'), M('a(b − 4)')], answer: 0, cols: true,
+        why: `The product of ${M('a')} and ${M('b')} is ${M('ab')}. Subtracting 4 from it gives ${M('ab − 4')}.` },
+      { type: 'number', lesson: 'letters', ask: `Find the value of ${M('2a<sup>2</sup> + b')} when ${M('a = 3')} and ${M('b = 5')}.`, answer: 23,
+        why: `${M('2 × 3<sup>2</sup> + 5 = 2 × 9 + 5 = 23')}. Square first: ${M('2a<sup>2</sup>')} is not ${M('(2a)<sup>2</sup>')}.` },
+      { type: 'choice', lesson: 'like', ask: `Simplify ${M('4p − 3q + 2p + 5q')}.`,
+        options: [M('6p + 2q'), M('6p − 8q'), M('2p + 2q'), M('8pq')], answer: 0, cols: true,
+        why: `${M('4p + 2p = 6p')} and ${M('−3q + 5q = 2q')}. The ${M('p')} terms and the ${M('q')} terms are unlike, so they stay apart.` },
+      { type: 'choice', lesson: 'like', text: `A rectangle is ${M('(3x + 2)')} cm long and ${M('(x − 1)')} cm wide.`, ask: 'What is its perimeter?',
+        options: [`${M('(8x + 2)')} cm`, `${M('(4x + 1)')} cm`, `${M('(8x + 6)')} cm`, `${M('(8x − 2)')} cm`], answer: 0, cols: true,
+        why: `Two lengths and two widths: ${M('2(3x + 2) + 2(x − 1)')} ${M('= 6x + 4 + 2x − 2')} ${M('= 8x + 2')}.` },
+      { type: 'choice', lesson: 'brackets', ask: `Expand and simplify ${M('5(x + 2) − 3(x − 4)')}.`,
+        options: [M('2x + 22'), M('2x − 2'), M('2x + 6'), M('8x + 22')], answer: 0, cols: true,
+        why: `${M('5(x + 2) = 5x + 10')} and ${M('−3(x − 4) = −3x + 12')}, since ${M('−3 × −4 = 12')}. Collecting: ${M('2x + 22')}.` },
+      { type: 'choice', lesson: 'brackets', ask: `Factorise ${M('15a − 10')} completely.`,
+        options: [M('5(3a − 2)'), M('5(3a − 10)'), M('3(5a − 2)'), M('15(a − 10)')], answer: 0, cols: true,
+        why: `The HCF of 15 and 10 is 5, so ${M('15a − 10 = 5(3a − 2)')}. Expanding gives back ${M('15a − 10')}.` },
+      { type: 'choice', lesson: 'brackets', text: `Take any whole number ${M('n')}.`, ask: `Which expression is the sum of ${M('n')} and the next two whole numbers?`,
+        options: [M('3n + 3'), M('3n'), M('n + 3'), M('3n + 2')], answer: 0, cols: true,
+        why: `${M('n + (n + 1) + (n + 2) = 3n + 3')}, which is ${M('3(n + 1)')}: three times the middle number.` },
+    ],
+
+    simulate: [
+      { title: 'Algebra tiles', intro: 'Build any expression, and watch a tile and its negative cancel.', widget: { type: 'tiles', build: true, letters: ['x', 'y'] },
+        prompts: ['Build 3x − 2. Then add tiles until it shows x + 1. What did you add?', 'Make the tiles show 0 using exactly six tiles. How many different ways can you find?'] },
+      { title: 'Rows of tiles', intro: 'Change the number of rows, the x tiles in each row and the 1s in each row.', widget: { type: 'areagrid', a: 3, k: 1, b: 2, vary: ['a', 'k', 'b'] },
+        prompts: ['Find two different sets of rows that both make 6x + 12. Write each one with a bracket.', 'Which of your brackets is factorised completely? How can you tell?'] },
+    ],
+  });
+})();
