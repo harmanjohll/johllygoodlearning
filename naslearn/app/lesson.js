@@ -253,6 +253,8 @@
       ta.addEventListener('input', () => { box.classList.remove('wrong'); ctx.changed(); });
       S.mic(box.querySelector('.mic'), { onFinal: (t) => { ta.value = (ta.value ? ta.value.trim() + ' ' : '') + t.trim(); ctx.changed(); } });
       const words = (s) => s.toLowerCase().replace(/[^a-z' ]/g, ' ').split(/\s+/).filter(Boolean);
+      // need: each entry is a word, or a list of words of which any one will do.
+      const missing = (full) => (sc.need || []).find((n) => !(Array.isArray(n) ? n : [n]).some((x) => words(full).includes(String(x).toLowerCase())));
       return {
         speak: () => (sc.starter ? `Finish the sentence: ${sc.starter}` : ''),
         ready: () => ta.value.trim().length > 0,
@@ -267,7 +269,7 @@
           else if (!sc.starter && !/^[A-Z]/.test(full)) msg = 'How does a sentence start? Look at the first letter.';
           else if (/(^|\s)i(\s|$|[.,?!])/.test(full)) msg = 'When you write about yourself, “I” is always a capital letter.';
           else if (sc.caps && !/^[A-Z]/.test(mine)) msg = sc.capsMsg || 'A name starts with a capital letter.';
-          else if ((sc.need || []).some((n) => !words(full).includes(n.toLowerCase()))) msg = `Use the word "${(sc.need || []).find((n) => !words(full).includes(n.toLowerCase()))}" in your sentence.`;
+          else if (missing(full)) { const n = missing(full); msg = Array.isArray(n) ? `Use one of these words in your sentence: ${n.map((x) => `“${x}”`).join(', ')}.` : `Use the word “${n}” in your sentence.`; }
           else if (!full.endsWith(end)) msg = end === '?' ? 'An asking sentence needs a mark at the end. Which one?' : 'How does a telling sentence end? Look at the very end.';
           box.classList.toggle('wrong', !!msg); box.classList.toggle('right', !msg);
           return { ok: !msg, msg };

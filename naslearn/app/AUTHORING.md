@@ -69,13 +69,13 @@ Common fields: `type`, `title`, `text` (string or array), `fig` (a picture), `as
 | type | fields | notes |
 |---|---|---|
 | `say` | none | Continue only. |
-| `choice` | `options`, `answer`, `cols: true`, `big: true` | `cols` for short options in two columns. |
+| `choice` | `options`, `answer`, `cols: true`, `big: true`, `keep: true` | `cols` for short options in two columns. The engine sets the order on screen: options that are all numbers or amounts go smallest first, others get a fixed shuffle. `answer` and `wrong` use the written index. `keep: true` keeps the written order (for options that refer to each other). |
 | `multi` | `options`, `answers` | Choose every one that fits. |
 | `number` | `answer`, `unit` | Typed on the on screen keypad. |
 | `fill` | `template` with `{0}`, `bank`, `answers`, `reuse`, `unordered` | Tap a word chip into the gap. |
 | `order` | `items` in the right order | Shown shuffled. |
 | `sort` | `bins`, `items: [['word', bin]]` | Two bins, four to six items. |
-| `write` | `starter`, `example`, `min`, `short`, `need`, `caps`, `capsMsg`, `end` | A sentence of her own, typed or spoken. Checked offline: enough words, a capital at the start, "I" as a capital, a name with a capital (`caps`), required words (`need`), the end mark (`end`, default full stop). `example` is shown on Show me. |
+| `write` | `starter`, `example`, `min`, `short`, `need`, `caps`, `capsMsg`, `end` | A sentence of her own, typed or spoken. Checked offline: enough words, a capital at the start, "I" as a capital, a name with a capital (`caps`), required words (`need`; an entry may be a list, of which any one word will do), the end mark (`end`, default full stop). `example` is shown on Show me. |
 | `widget` | `widget: { type, ...cfg }` | The interactive is the task and marks itself. |
 
 `fig` is `{ type: '<widget>', ...cfg, static: true }` or a raw SVG string. Use `static: true` for a picture that cannot be changed.

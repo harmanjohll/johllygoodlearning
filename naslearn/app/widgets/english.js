@@ -105,7 +105,7 @@
         let msg;
         if (extra) { msg = (cfg.wrong && cfg.wrong[extra]) || `“${extra}” does not belong in this sentence.`; lineTiles.forEach((b) => { if (tiles[+b.dataset.i] === extra) b.classList.add('wrong'); }); }
         else if (g.length && g[0] !== cfg.words[0] && g[0].toLowerCase() === cfg.words[0].toLowerCase()) msg = 'A sentence starts with a capital letter. Which tile has one?';
-        else if (g.length < cfg.words.length) msg = 'Some words are still waiting below. Every word belongs.';
+        else if (g.length < cfg.words.length) msg = (cfg.extra && cfg.extra.length) ? 'Some words you need are still waiting below.' : 'Some words are still waiting below. Every word belongs.';
         else if (PUNCT.test(end) && g[g.length - 1] !== end) msg = 'Look at the end. Which mark goes last?';
         else msg = cfg.hint || 'The right words, in a different order. Who is it about? Start there.';
         return { ok: false, msg };
