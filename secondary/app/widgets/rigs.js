@@ -23,6 +23,8 @@
    scalerig   one thermometer marked in °C and in °F, in a chamber (Mathematics)
    lumprig    pieces of one material: volume by displacement and mass on a balance (Physics)
    marblerig  marbles dropped into a measuring cylinder of water (Physics)
+   solrig     a solid added to 100 g of water at a chosen temperature until no more dissolves (Chemistry)
+   cuberig    a block of sugar cut into smaller cubes, then dissolved (Chemistry)
    A rig shows the apparatus and its controls and gives a reading
    when asked: read() for the current setting (or null while a run
    is going), at(x) for a setting chosen by code. See inquiry.js.
@@ -1547,5 +1549,150 @@
     };
   });
   S.marbleLevel = marbleLevel;
+
+  /** A small seeded source of random numbers, so a drawing is the same every time. */
+  const rngR = (seed) => { let s = (Math.floor(seed * 9973) >>> 0) || 1; return () => { s ^= s << 13; s >>>= 0; s ^= s >>> 17; s ^= s << 5; s >>>= 0; return s / 4294967296; }; };
+
+  /* ---------- solrig: how much dissolves in 100 g of water at each temperature ---------- */
+  // Standard solubility data in grams per 100 g of water, every 10 °C, joined by a smooth curve that never
+  // overshoots (monotone cubic). Readings carry a small fixed error, as a class's would.
+  const SOLT = {
+    kno3: { name: 'potassium nitrate', v: [13.3, 20.9, 31.6, 45.8, 63.9, 85.5, 110, 138, 169], err: [0.3, -0.4, 0.2, -0.5, 0.4, -0.3, 0.5, -0.4, 0.3] },
+    salt: { name: 'salt', v: [35.7, 35.8, 36.0, 36.3, 36.6, 37.0, 37.3, 37.8, 38.4], err: [0.1, -0.1, 0.1, 0, -0.1, 0.1, 0, -0.1, 0.1] },
+  };
+  function monotone(xs, ys) {
+    const n = xs.length, d = [], m = new Array(n).fill(0);
+    for (let k = 0; k < n - 1; k++) d.push((ys[k + 1] - ys[k]) / (xs[k + 1] - xs[k]));
+    m[0] = d[0]; m[n - 1] = d[n - 2];
+    for (let k = 1; k < n - 1; k++) m[k] = d[k - 1] * d[k] <= 0 ? 0 : (d[k - 1] + d[k]) / 2;
+    for (let k = 0; k < n - 1; k++) {
+      if (d[k] === 0) { m[k] = 0; m[k + 1] = 0; continue; }
+      const a = m[k] / d[k], b = m[k + 1] / d[k], s = a * a + b * b;
+      if (s > 9) { const t = 3 / Math.sqrt(s); m[k] = t * a * d[k]; m[k + 1] = t * b * d[k]; }
+    }
+    return (x) => {
+      const k = clamp(Math.floor((x - xs[0]) / (xs[1] - xs[0])), 0, n - 2), h = xs[k + 1] - xs[k], t = (x - xs[k]) / h;
+      const t2 = t * t, t3 = t2 * t;
+      return (2 * t3 - 3 * t2 + 1) * ys[k] + (t3 - 2 * t2 + t) * h * m[k] + (-2 * t3 + 3 * t2) * ys[k + 1] + (t3 - t2) * h * m[k + 1];
+    };
+  }
+  const SOLX = [0, 10, 20, 30, 40, 50, 60, 70, 80];
+  const solCurve = {}; Object.keys(SOLT).forEach((k) => { solCurve[k] = monotone(SOLX, SOLT[k].v); });
+  const solAt = (k, T) => solCurve[k](clamp(T, 0, 80));
+  const solRead = (k, T) => { const i = SOLX.indexOf(T); return Math.round((i >= 0 ? SOLT[k].v[i] + SOLT[k].err[i] : solAt(k, T)) * 10) / 10; };
+  S.rig('solrig', (host, cfg, api) => {
+    const W = 340, H = 226, sol = SOLT[cfg.solute] ? cfg.solute : 'kno3', N = SOLT[sol].name;
+    let T = cfg.T != null ? cfg.T : 20, added = cfg.added || 0, off = false;
+    const w = el('div', 'rg'); host.appendChild(w);
+    w.innerHTML = `<div class="rg-stage"><svg class="rg-svg" viewBox="0 0 ${W} ${H}" role="img"></svg></div>`;
+    const svg = w.querySelector('svg');
+    const read = el('div', 'rg-read'); w.appendChild(read);
+    const st = stepper(w, { label: 'Temperature of the water', fmt: (v) => `${+v.toFixed(1)} °C`, min: 0, max: 80, step: 10, value: T, minus: 'Cooler water', plus: 'Warmer water', onChange: (v) => { T = v; added = 0; draw(); api.changed(); } });
+    const row = el('div', 'rg-ctl', '<button class="btn small" type="button" data-g="1">Add 1 g</button><button class="btn small" type="button" data-g="10">Add 10 g</button><button class="btn small" type="button" data-g="50">Add 50 g</button><button class="btn small quiet" type="button" data-g="0">Fresh water</button>');
+    w.appendChild(row);
+    const note = el('div', 'rg-note'); w.appendChild(note);
+    w.appendChild(el('div', 'rg-small', `Each time: 100 g of fresh water, held at the temperature shown and stirred. Once some ${N} stays undissolved, it is filtered off, dried and weighed; the mass that dissolved is the mass added minus that. The values are standard data with a small error added, as a class’s readings would have.`));
+    row.addEventListener('click', (ev) => { const b = ev.target.closest('[data-g]'); if (!b || off) return; const g = +b.dataset.g; added = g ? Math.min(250, added + g) : 0; draw(); api.changed(); });
+    const cap = () => solRead(sol, T);
+    function draw() {
+      const c = cap(), und = Math.max(0, added - c), sat = und > 0;
+      let g = `<line class="bench" x1="10" y1="214" x2="330" y2="214"/>`;
+      g += `<path class="water" d="M60 86H216V206H60Z"/>`;
+      if (sat) {
+        const hh = clamp(5 + 5 * Math.log2(1 + und), 6, 34), R = rngR(T * 7 + und);
+        g += `<path d="M66 206C92 ${f1(206 - hh)} 184 ${f1(206 - hh)} 210 206Z" style="fill:var(--paper);stroke:var(--ink2);stroke-width:1"/>`;
+        for (let i = 0; i < 16; i++) { const x = 80 + R() * 116, top = 206 - hh * 0.72 * Math.sin(Math.PI * (x - 66) / 144); g += `<rect x="${f1(x)}" y="${f1(top + 2 + R() * Math.max(1, 202 - top - 3))}" width="2.8" height="2.8" style="fill:var(--paper);stroke:var(--ink2);stroke-width:.9"/>`; }
+      }
+      g += `<path class="glass" d="M54 50H60V206H216V50H222"/>`;
+      g += `<text x="138" y="78" text-anchor="middle">100 g of water</text>`;
+      const tx = 270, ty0 = 40, ty1 = 196, lev = ty1 - 12 - (T / 100) * (ty1 - ty0 - 26);
+      g += `<rect class="therm" x="${tx - 6}" y="${ty0}" width="12" height="${ty1 - ty0}" rx="6"/><circle class="therm" cx="${tx}" cy="${ty1}" r="10"/><circle class="merc" cx="${tx}" cy="${ty1}" r="7"/><rect class="merc" x="${tx - 2.5}" y="${f1(lev)}" width="5" height="${f1(ty1 - lev)}"/>`;
+      g += `<text class="num" x="${tx + 14}" y="${f1(lev + 4)}">${+T.toFixed(1)} °C</text>`;
+      svg.innerHTML = g;
+      svg.setAttribute('aria-label', `A beaker of 100 g of water at ${+T.toFixed(1)} degrees Celsius. ${added ? `${added} g of ${N} added; ${sat ? `some stays undissolved at the bottom` : 'all of it has dissolved'}.` : `No ${N} added yet.`}`);
+      read.innerHTML = `<span>Temperature</span><b>${+T.toFixed(1)} °C</b><span>${N.replace(/^./, (x) => x.toUpperCase())} added</span><b>${added} g</b><span>Dissolved</span><b>${sat ? `${c.toFixed(1)} g` : added ? `all ${added} g` : '0 g'}</b>`;
+      row.querySelectorAll('[data-g]').forEach((b) => { b.disabled = off || (+b.dataset.g ? added >= 250 : added === 0); });
+      note.textContent = sat ? `No more dissolves: ${und.toFixed(1)} g stays at the bottom, so ${c.toFixed(1)} g has dissolved. Record it, or change the temperature.` : added && c - added < 0.5 ? `All ${added} g has just dissolved, and not a gram more would: the solution is saturated.` : added ? `All ${added} g has dissolved. Add more until some stays undissolved.` : `Add ${N} until no more will dissolve.`;
+    }
+    draw();
+    return {
+      read: () => { const c = cap(); return added > c ? { x: T, y: c } : null; },
+      at: (x) => ({ x, y: solRead(sol, x) }),
+      set(x) { if (!(x >= 0 && x <= 80)) return null; T = x; added = cfg.aimAdd || 50; st.set(x); draw(); return { x, y: solRead(sol, x) }; },
+      lock(on) { off = on; st.lock(on); draw(); },
+    };
+  });
+  S.solAt = solAt;
+
+  /* ---------- cuberig: a block of sugar cut into smaller cubes, then dissolved ---------- */
+  // A 2 cm block cut k times along each edge gives k³ cubes, each 2/k cm wide, with a total surface area of 24k cm².
+  // Modelled, not measured: each piece dissolves inward from all its faces at the same rate, so a piece half as wide
+  // takes half as long, and the whole block, unstirred in water at 25 °C, takes 360 s. A small fixed error is added.
+  const CUBE_ERR = [0, 0.02, -0.025, 0.03, -0.02, 0.025, 0, 0.012, -0.01, 0.008, -0.006];
+  const cubeTime = (k) => Math.round(360 / k * (1 + (CUBE_ERR[k] || 0)));
+  const cubeRow = (k) => ({ x: 24 * k, y: cubeTime(k), k, pieces: k * k * k, list: k === 1 ? 'the whole block' : `${k * k * k} cubes` });
+  S.rig('cuberig', (host, cfg, api) => {
+    const W = 340, H = 216, max = cfg.max || 5, still = S.reducedMotion();
+    let k = cfg.k || 1, state = 'ready', p = 0, raf = 0, t0 = 0, off = false;
+    const w = el('div', 'rg'); host.appendChild(w);
+    w.innerHTML = `<div class="rg-stage"><svg class="rg-svg" viewBox="0 0 ${W} ${H}" role="img"></svg></div>`;
+    const svg = w.querySelector('svg');
+    const read = el('div', 'rg-read'); w.appendChild(read);
+    const st = stepper(w, { label: 'Slices along each edge', fmt: (v) => `${v}`, min: 1, max, step: 1, value: k, minus: 'Fewer slices', plus: 'More slices', onChange: (v) => { k = v; reset(); } });
+    const row = el('div', 'rg-ctl', '<button class="btn" type="button" data-go>Drop them in</button>'); w.appendChild(row);
+    const go = row.querySelector('[data-go]');
+    const note = el('div', 'rg-note'); w.appendChild(note);
+    w.appendChild(el('div', 'rg-small', 'A block of sugar 2 cm on each side, cut into equal cubes, dropped into 200 cm³ of water at 25 °C and not stirred. The clock is sped up. The times are modelled, not measured: each piece dissolves inward from all its faces at the same rate, so a piece half as wide takes half as long. Real pieces also clump together.'));
+    function reset() { cancelAnimationFrame(raf); raf = 0; state = 'ready'; p = 0; draw(); api.changed(); }
+    function frame(now) {
+      if (!host.isConnected) { raf = 0; return; }
+      p = clamp((now - t0) / (clamp(cubeTime(k) / 120, 0.8, 3) * 1000), 0, 1);
+      draw();
+      if (p < 1) raf = requestAnimationFrame(frame); else { raf = 0; state = 'done'; draw(); api.changed(); }
+    }
+    go.addEventListener('click', () => {
+      if (off || state === 'running') return;
+      if (state === 'done') { reset(); return; }
+      state = 'running'; api.changed();
+      if (still) { p = 1; state = 'done'; draw(); api.changed(); return; }
+      t0 = performance.now(); raf = requestAnimationFrame(frame);
+    });
+    function draw() {
+      const r = cubeRow(k), side = 2 / k;
+      let g = `<line class="bench" x1="10" y1="204" x2="330" y2="204"/>`;
+      // the block from above, with its cuts
+      const bx = 22, by = 54, bs = 110;
+      if (state === 'ready') {
+        g += `<rect x="${bx}" y="${by}" width="${bs}" height="${bs}" style="fill:var(--paper);stroke:var(--ink2);stroke-width:1.6"/>`;
+        for (let i = 1; i < k; i++) { const o = f1(bs * i / k); g += `<line x1="${f1(bx + +o)}" y1="${by}" x2="${f1(bx + +o)}" y2="${by + bs}" style="stroke:var(--ink3);stroke-width:1"/><line x1="${bx}" y1="${f1(by + +o)}" x2="${bx + bs}" y2="${f1(by + +o)}" style="stroke:var(--ink3);stroke-width:1"/>`; }
+        g += `<text x="${bx + bs / 2}" y="${by - 10}" text-anchor="middle">2 cm</text>`;
+      }
+      // the beaker
+      const x0 = 176, x1 = 316, yb = 198;
+      g += `<path class="water" d="M${x0} 70H${x1}V${yb}H${x0}Z"/>`;
+      if (state !== 'ready' && p < 1) {
+        const n = Math.min(r.pieces, 60), cols = Math.min(n, 12), sz = clamp(110 / (k * 2.4), 4, 26) * (1 - p * 0.92);
+        for (let i = 0; i < n; i++) { const c = i % cols, rw = Math.floor(i / cols); g += `<rect x="${f1(x0 + 10 + c * ((x1 - x0 - 20) / cols))}" y="${f1(yb - 2 - (rw + 1) * Math.max(sz, 4) * 1.05)}" width="${f1(sz)}" height="${f1(sz)}" style="fill:var(--paper);stroke:var(--ink2);stroke-width:1"/>`; }
+      }
+      g += `<path class="glass" d="M${x0 - 6} 46H${x0}V${yb}H${x1}V46H${x1 + 6}"/>`;
+      g += `<text x="${(x0 + x1) / 2}" y="34" text-anchor="middle">${state === 'ready' ? '200 cm³ of water' : `${Math.round(p * r.y)} s`}</text>`;
+      svg.innerHTML = g;
+      const pieces = r.pieces === 1 ? 'one block' : `${k} × ${k} × ${k} = ${r.pieces} cubes`;
+      svg.setAttribute('aria-label', `A block of sugar 2 cm on each side, cut into ${pieces}, each ${+side.toFixed(2)} cm wide, and a beaker of water.`);
+      read.innerHTML = `<span>Pieces</span><b class="w" style="font:600 15px var(--text)">${pieces}</b><span>Each piece</span><b>${+side.toFixed(2)} cm wide</b><span>Total surface area</span><b>${r.x} cm²</b><span>Time to dissolve</span><b>${state === 'done' ? `${r.y} s` : '?'}</b>`;
+      go.textContent = state === 'done' ? 'Start again' : state === 'running' ? 'Dissolving' : 'Drop them in';
+      go.disabled = off || state === 'running';
+      note.textContent = state === 'ready' ? 'Choose how many slices to cut along each edge, then drop the pieces in.' : state === 'running' ? 'The pieces dissolve from every face inward.' : `All the sugar has dissolved, after ${r.y} s. Record it, or cut it differently.`;
+    }
+    draw();
+    return {
+      read: () => (state === 'done' ? cubeRow(k) : null),
+      at: (x) => (x >= 1 && x <= 10 ? cubeRow(x) : null),
+      set(x) { if (!Number.isInteger(x) || x < 1 || x > 10) return null; cancelAnimationFrame(raf); raf = 0; k = x; st.set(Math.min(x, max)); state = 'done'; p = 1; draw(); return cubeRow(x); },
+      lock(on) { off = on; st.lock(on); go.disabled = on || state === 'running'; },
+      destroy() { cancelAnimationFrame(raf); raf = 0; },
+    };
+  });
+  S.cubeTime = cubeTime;
 
 })();

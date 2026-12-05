@@ -96,6 +96,14 @@ fs.mkdirSync(out, { recursive: true });
       }
       return;
     }
+    if (info.rig === 'solrig') { // set the temperature, add solute 50 g at a time until some stays undissolved, record; when wrong, five readings only 10 °C apart
+      for (const x of wrong ? [0, 10, 20, 30, 40].slice(0, info.need) : info.auto) {
+        await setStep(0, x);
+        for (let g = 0; g < 6 && (await p.$eval(rec, (e) => e.disabled)); g++) await p.click('.rg-ctl [data-g="50"]');
+        await p.click(rec); await p.waitForTimeout(30);
+      }
+      return;
+    }
     const pairs = Array.isArray(info.auto[0]);
     if (wrong && pairs) { // only pairs that share a prime: not every kind
       for (const pr of [[12, 18], [12, 20], [12, 22], [12, 24], [14, 18], [16, 18]].slice(0, info.need)) { await setStep(0, pr[0]); await setStep(1, pr[1]); await p.click(rec); await p.waitForTimeout(30); }
