@@ -68,7 +68,7 @@
 .dg-say{font-size:18px;line-height:1.4;text-align:center;min-height:2.8em;display:grid;place-items:center;max-width:36ch}
 .dg-tg,.dg-sp-row{display:flex;gap:8px;justify-content:center;width:100%}
 .dg-tg button,.dg-sp-row button{appearance:none;flex:1 1 0;max-width:180px;min-height:48px;padding:4px 8px;border-radius:10px;border:1.5px solid var(--line2);border-bottom-width:3px;background:var(--paper);font:700 16px/1.2 var(--text);color:var(--ink);cursor:pointer;touch-action:manipulation}
-.dg-sp-row button{max-width:118px;font-size:17px}
+.dg-sp-row button{max-width:118px;font-size:16px;padding:0 3px}
 .dg-tg button:active,.dg-sp-row button:active{transform:translateY(2px)}
 .dg-tg button[aria-pressed=true],.dg-sp-row button[aria-pressed=true]{border-color:var(--subj);background:var(--soft);box-shadow:inset 0 0 0 1px var(--subj)}
 .dg.lock .dg-tg{opacity:.45;pointer-events:none}
@@ -110,7 +110,7 @@
       : `<text x="${x}" y="${y + 1}">${esc(lines[0])}</text>`}</g>`;
   };
 
-  /* ---------- the body (viewBox 0 0 340 336) ---------- */
+  /* ---------- the body (viewBox 0 0 340 342) ---------- */
   const TORSO = 'M156 72V100C124 102 98 110 90 134C86 148 84 170 84 196V300Q84 330 114 330H226Q256 330 256 300V196C256 170 254 148 250 134C242 110 216 102 184 100V72Z';
   const HAIR = 'M137 40C138 20 152 10 170 10S202 20 203 40C196 30 184 25 170 25S144 30 137 40Z';
   const MOUTH = 'M157 60Q170 63 183 60Q181 76 170 76Q159 76 157 60Z';
@@ -203,7 +203,7 @@
     const toggles = free && !trip;
     const w = el('div', `dg${live ? ' live' : ' fig'}`);
     const groups = HIT_ORDER.map((o) => `<g class="dg-o" data-o="${o}"${live ? ` role="button" tabindex="0" aria-pressed="false" aria-label="${esc(cap(find ? ORG[o].where : ORG[o].the))}"` : ''}>${HIT[o]}</g>`).join('');
-    w.innerHTML = `<svg class="pic-svg dg-svg" viewBox="0 0 340 336" ${live ? `role="group" aria-label="${esc(alt)} Tap a part."` : `role="img" aria-label="${esc(alt)}"`}>${BODY}<g class="dg-trail"></g><g class="dg-hits">${groups}</g><g class="dg-lab"></g>${trip ? SPOON : ''}<g class="dg-food" style="opacity:0"><circle class="dg-fd" r="8"/></g><path class="dg-route" d="" style="fill:none;stroke:none"/></svg>
+    w.innerHTML = `<svg class="pic-svg dg-svg" viewBox="0 0 340 342" ${live ? `role="group" aria-label="${esc(alt)} Tap a part."` : `role="img" aria-label="${esc(alt)}"`}>${BODY}<g class="dg-trail"></g><g class="dg-hits">${groups}</g><g class="dg-lab"></g>${trip ? SPOON : ''}<g class="dg-food" style="opacity:0"><circle class="dg-fd" r="8"/></g><path class="dg-route" d="" style="fill:none;stroke:none"/></svg>
       ${live ? '<div class="dg-say" aria-live="polite"></div>' : ''}
       ${toggles ? '<div class="dg-tg" role="group" aria-label="Show more"><button type="button" data-t="path" aria-pressed="false">Show the path</button><button type="button" data-t="dig" aria-pressed="false">Where digestion happens</button></div>' : ''}
       ${trip && free ? '<div class="dg-tg"><button type="button" data-again hidden>Send another piece</button></div>' : ''}`;
@@ -341,7 +341,7 @@
       reveal() {
         if (trip) {
           cancelAnimationFrame(raf); busy = false; w.classList.remove('busy');
-          at = PATHWAY.length - 1; done = true; foodG.style.opacity = '0';
+          at = PATHWAY.length - 1; done = true; foodG.style.opacity = '0'; place(170, 360);
           if (spoon) spoon.style.display = 'none';
           if (again) again.hidden = false;
           paint(); if (say) say.textContent = ORG.anus.trip;
@@ -409,12 +409,13 @@
   };
   const APPLE_BITS = [[130, 86, 0.8, 10], [150, 80, 0.7, -20], [170, 90, 0.85, 30], [192, 82, 0.75, 5], [212, 88, 0.8, 40], [140, 96, 0.6, -10], [184, 96, 0.6, 20]];
   const appleBits = APPLE_BITS.map((c) => chunk(...c, 'dg-apple')).join('');
+  const big = (inner) => `<g transform="translate(170 86) scale(1.25) translate(-170 -86)">${inner}</g>`;
   const CHEW = [
     { label: 'Bite', say: 'Ali bites off a piece of apple.',
-      svg: `${teeth(36, 136)}<path class="dg-apple" d="M126 102Q170 54 214 102Z"/><path class="dg-peel" d="M128 101Q170 56 212 101"/>` },
-    { label: 'Chew', say: 'His teeth cut and grind it into small pieces.', svg: `${teeth(50, 122)}${appleBits}` },
+      svg: big(`${teeth(36, 136)}<path class="dg-apple" d="M126 102Q170 54 214 102Z"/><path class="dg-peel" d="M128 101Q170 56 212 101"/>`) },
+    { label: 'Chew', say: 'His teeth cut and grind it into small pieces.', svg: big(`${teeth(50, 122)}${appleBits}`) },
     { label: 'Wet', say: 'Saliva makes the pieces soft and wet.',
-      svg: `${teeth(50, 122)}${appleBits}${[[122, 98], [160, 74], [202, 98], [230, 80], [176, 104]].map(([x, y]) => drop(x, y)).join('')}` },
+      svg: big(`${teeth(50, 122)}${appleBits}${[[122, 98], [160, 74], [202, 98], [230, 80], [176, 104]].map(([x, y]) => drop(x, y)).join('')}`) },
     { label: 'Swallow', say: 'He swallows the soft, wet food. It goes down the gullet.',
       svg: `<circle class="dg-apple" cx="170" cy="70" r="24"/><path class="ink" d="M158 62q6-6 14-4" opacity=".5"/>${drop(142, 58)}${drop(200, 62)}${arrow(170, 102, 170, 140)}${label(170, 162, 'to the gullet')}` },
   ];
