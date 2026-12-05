@@ -517,7 +517,7 @@
           { type: 'sort', ask: 'Double the last letter, or just add ing?', bins: ['Double it', 'Just add ing'],
             items: [['hop', 0], ['jump', 1], ['clap', 0], ['read', 1], ['dig', 0], ['sing', 1]],
             hint: 'Say each word. Is there one short vowel, then just one last letter?',
-            why: 'Hop, clap and dig have one short vowel and one last letter: hopping, clapping, digging. Jump and sing end in two letters, and read has ea, so they just add ing.' },
+            why: 'Hop, clap and dig have one short vowel and one last letter: hopping, clapping, digging. Jump and sing have two letters after the vowel (mp, ng), and read has ea, so they just add ing.' },
           { type: 'widget', text: '“The children are … in the pool.”', ask: 'Make the ing word for swim.',
             widget: { type: 'ing-card', word: 'swim' },
             hint: 'Say swim. Listen for one short vowel, then count the letters after it.',

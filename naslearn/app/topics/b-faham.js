@@ -198,7 +198,7 @@
         }
         btns[sel].classList.add('wrong');
         say(`Ayat ${sel + 1} tidak ada jawapannya.`, `Sentence ${sel + 1} does not hold the answer.`);
-        return { ok: false, msg: (cfg.notes && cfg.notes[sel]) || g('Baca soalan sekali lagi. Cari perkataan dari soalan dalam petikan.', 'Read the question again. Look for its words in the passage.') };
+        return { ok: false, msg: (cfg.notes && cfg.notes[sel]) || g('Baca soalan sekali lagi. Cari perkataan daripada soalan dalam petikan.', 'Read the question again. Look for its words in the passage.') };
       },
       retry() {
         btns.forEach((b) => b.classList.remove('wrong', 'right'));
@@ -285,7 +285,7 @@
   const HUJAN = { t: 'Hari hujan', s: ['Pagi tadi, hujan turun dengan lebat.', 'Amin tidak dapat bermain di padang.', 'Dia membaca buku di perpustakaan.', 'Pada waktu rehat, hujan berhenti.'] };
   const NENEK = { t: 'Ke rumah nenek', s: ['Pada hari Ahad, Mira pergi ke rumah nenek.', 'Nenek tinggal di Tampines.', 'Nenek memasak mi goreng untuk Mira.', 'Pada waktu petang, mereka berjalan di taman.'] };
   const PAGI = { t: 'Pagi Isnin', s: ['Amin bangun pada pukul enam pagi.', 'Dia mandi dan memakai baju sekolah.', 'Selepas itu, dia makan roti dan minum susu.', 'Akhirnya, ayah menghantar Amin ke sekolah.'] };
-  const ADIK = { t: 'Adik menangis', s: ['Adik menangis di dalam bilik.', 'Dia menangis kerana dia lapar.', 'Kakak membuat susu untuk adik.', 'Selepas minum susu, adik tersenyum.'] };
+  const ADIK = { t: 'Adik menangis', s: ['Adik menangis di dalam bilik.', 'Dia menangis kerana dia lapar.', 'Kakak membancuh susu untuk adik.', 'Selepas minum susu, adik tersenyum.'] };
   const SEKOLAH = { t: 'Ke sekolah', s: ['Setiap pagi, Siti dan abang pergi ke sekolah.', 'Mereka berjalan kaki kerana rumah mereka dekat dengan sekolah.', 'Mereka sampai di sekolah sebelum pukul tujuh.', 'Siti suka berjalan bersama abang.'] };
   const LICIN = { t: 'Ali terjatuh', s: ['Ali menaiki basikal di taman.', 'Jalan di taman itu licin kerana hujan.', 'Ali terjatuh dan lututnya luka.', 'Ayah membawa Ali pulang dan membersihkan lukanya.'] };
   const RIUH = { t: 'Cikgu keluar', s: ['Cikgu keluar dari kelas sebentar.', `Kelas itu menjadi ${hl('riuh')}.`, 'Murid bercakap dan ketawa dengan kuat.', 'Apabila cikgu masuk, semua murid diam.'] };
@@ -345,7 +345,7 @@
             hint: g('Cari perkataan bulu dalam petikan.', 'Find the word bulu (fur) in the passage.'),
             why: g('“Bulunya putih dan matanya biru.” Bulu Comel berwarna putih.', 'Comel’s fur is white. Blue is the colour of the eyes.') },
           { type: 'fill', text: pass(KUCING),
-            ask: g('Isi tempat kosong dengan perkataan dari petikan.', 'Fill the gap with a word from the passage.'),
+            ask: g('Isi tempat kosong dengan perkataan daripada petikan.', 'Fill the gap with a word from the passage.'),
             template: 'Comel suka bermain {0}.', bank: ['bola', 'bakul', 'benang'], answers: ['bola'],
             wrong: { bakul: g('Bakul ada dalam petikan, tetapi bakul ialah tempat Comel tidur.', 'Bakul (basket) is in the passage, but it is where Comel sleeps.'),
               benang: g('Ramai kucing suka bermain benang. Adakah petikan menyebut benang?', 'Lots of cats like to play with yarn. Does the passage talk about yarn?') },
@@ -372,11 +372,11 @@
           g('Semak siapa yang membuat setiap perkara.', 'Check who did each thing.'),
         ],
         say: { prompt: g('Dengan perkataan kamu sendiri: di manakah kamu mencari jawapan untuk soalan tentang petikan?', 'In your own words: where do you look for the answer to a question about a passage?'),
-          ref: g('Saya mencari jawapan dalam petikan, bukan dalam gambar. Saya cari perkataan dari soalan dalam petikan.', 'I look for the answer in the passage, not in the picture. I find the question’s words in the passage.') },
+          ref: g('Saya mencari jawapan dalam petikan, bukan dalam gambar. Saya cari perkataan daripada soalan dalam petikan.', 'I look for the answer in the passage, not in the picture. I find the question’s words in the passage.') },
       },
       {
         id: 'mana-bila', title: 'Di mana dan bila?', mins: 5,
-        goal: g('Jawab di mana dengan tempat, dan bila dengan masa, dari petikan.', 'Answer where with a place, and when with a time, from the passage.'),
+        goal: g('Jawab di mana dengan tempat, dan bila dengan masa, daripada petikan.', 'Answer where with a place, and when with a time, from the passage.'),
         screens: [
           { type: 'choice', fig: pic('fhm-sukan', 'Hari Sukan. Tiga orang murid berlari di padang. Ada bendera kecil di atas.'), text: pass({ t: SUKAN.t, s: SUKAN.s.slice(0, 3) }),
             ask: g('Bilakah Hari Sukan?', 'When is Sports Day?'),
@@ -429,8 +429,8 @@
             ask: g('Sekarang tulis jawapan dengan ayat yang lengkap. Di manakah nenek tinggal?', 'Now write the answer as a whole sentence. Where does Grandma live?'),
             need: ['Tampines'], min: 3, example: 'Nenek tinggal di Tampines.',
             short: g('Tulis ayat yang lengkap. Kamu boleh mulakan dengan Nenek tinggal.', 'Write a whole sentence. You can start with Nenek tinggal.'),
-            hint: g('Gunakan perkataan dari soalan. Kamu boleh mulakan dengan Nenek tinggal.', 'Use words from the question. You can start with Nenek tinggal.'),
-            why: g('Jawapan yang lengkap menggunakan perkataan dari soalan dan jawapan dari petikan: Nenek tinggal di Tampines.', 'A whole answer uses words from the question and the answer from the passage.') },
+            hint: g('Gunakan perkataan daripada soalan. Kamu boleh mulakan dengan Nenek tinggal.', 'Use words from the question. You can start with Nenek tinggal.'),
+            why: g('Jawapan yang lengkap menggunakan perkataan daripada soalan dan jawapan daripada petikan: Nenek tinggal di Tampines.', 'A whole answer uses words from the question and the answer from the passage.') },
         ],
         takeaways: [
           g('Di mana: cari tempat dalam petikan.', 'Where: find a place in the passage.'),
@@ -565,7 +565,7 @@
       { id: 'petikan', text: g('Jawapan ada dalam <b>petikan</b>. Baca petikan sekali lagi untuk mencarinya.', 'The answer is in the passage. Read the passage again to find it.'),
         say: g('Di manakah kita mencari jawapan?', 'Where do we look for the answer?') },
       { id: 'gambar', text: g('Jawab dengan apa yang ditulis dalam petikan, bukan dengan apa yang ada dalam gambar atau apa yang kamu suka.', 'Answer with what the passage says, not with what is in the picture or what you like.'),
-        say: g('Mengapakah kita tidak menjawab dari gambar?', 'Why do we not answer from the picture?') },
+        say: g('Mengapakah kita tidak menjawab daripada gambar?', 'Why do we not answer from the picture?') },
       { id: 'sama', text: g('Cari perkataan dalam soalan yang sama dengan perkataan dalam petikan. Jawapannya dekat dengan perkataan itu.', 'Find the words in the question that match words in the passage. The answer is close to them.'),
         say: g('Bagaimanakah kamu mencari ayat yang ada jawapannya?', 'How do you find the sentence that holds the answer?') },
       { id: 'tanya', text: g('Kata tanya memberitahu apa yang dicari: <b>siapa</b> untuk orang, <b>di mana</b> untuk tempat, <b>bila</b> untuk masa, <b>mengapa</b> untuk sebab.', 'The question word tells you what to look for: a person, a place, a time, a reason.'),
@@ -597,10 +597,10 @@
         ask: g('Bilakah Mira pergi ke perpustakaan?', 'When did Mira go to the library?'),
         options: ['pada hari Rabu', 'pada waktu malam', 'di dalam bilik'], answer: 0,
         why: g('“Pada hari Rabu, Mira pergi ke perpustakaan.” Waktu malam ialah masa dia membaca buku itu.', 'Mira went on Wednesday. At night is when she read the book.') },
-      { type: 'fill', lesson: 'mana-bila', text: pass({ t: 'Berkelah', s: ['Pada hari Ahad, keluarga Ali berkelah di pantai.', 'Mereka makan nasi lemak di bawah pokok.', 'Ali bermain pasir bersama kakak.'] }),
+      { type: 'fill', lesson: 'mana-bila', text: pass({ t: 'Berkelah', s: ['Pada hari Ahad, keluarga Ali berkelah di pantai.', 'Sebelum itu, mereka membeli nasi lemak di pasar.', 'Ali bermain pasir bersama kakak.'] }),
         ask: g('Di manakah keluarga Ali berkelah? Isi tempat kosong.', 'Where did Ali’s family have a picnic? Fill the gap.'),
-        template: 'Keluarga Ali berkelah {0}.', bank: ['di pantai', 'di bawah pokok', 'pada hari Ahad'], answers: ['di pantai'],
-        why: g('“Keluarga Ali berkelah di pantai.” Di bawah pokok ialah tempat mereka makan.', 'Ali’s family had a picnic at the beach. Under the tree is where they ate.') },
+        template: 'Keluarga Ali berkelah {0}.', bank: ['di pantai', 'di pasar', 'pada hari Ahad'], answers: ['di pantai'],
+        why: g('“Keluarga Ali berkelah di pantai.” Di pasar ialah tempat mereka membeli nasi lemak.', 'Ali’s family had a picnic at the beach. The market is where they bought nasi lemak.') },
       { type: 'choice', lesson: 'betul-salah', text: pass({ t: 'Kucing Siti', s: ['Siti ada dua ekor kucing.', 'Kucing itu suka tidur di atas sofa.', 'Siti memberi kucingnya makan setiap pagi.'] }),
         ask: g('“Siti ada tiga ekor kucing.” Betul atau salah?', '“Siti has three cats.” True or false?'),
         options: ['Betul', 'Salah'], answer: 1, cols: true, keep: true,
