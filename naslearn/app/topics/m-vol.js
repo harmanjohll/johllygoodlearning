@@ -167,7 +167,7 @@
 .pic-svg .vol-sct{stroke:var(--ink2);stroke-width:1.8}
 .pic-svg .vol-st{font:700 15px var(--text);fill:var(--ink);text-anchor:middle;dominant-baseline:central}
 .pic-svg .vol-st.on{fill:var(--on)}
-.pic-svg .vol-st.sm{font-size:13px;text-anchor:start;paint-order:stroke;stroke:var(--paper);stroke-width:3px;stroke-linejoin:round}
+.pic-svg .vol-st.sm{font-size:13px;text-anchor:start;paint-order:stroke;stroke:var(--paper);stroke-width:5px;stroke-linejoin:round}
 `);
 
   /* ---------- vol-jug: fill a measuring jug, or read one ----------
@@ -602,7 +602,8 @@
       { id: 'volume', text: '<b>Volume</b> is how much water, or any other liquid, a container has in it.', say: 'What is volume?' },
       { id: 'same', text: 'To <b>compare</b> volumes, pour them into containers that are the same, like the same kind of jug or the same cups.', say: 'How can you find out which of two bottles has more water?',
         fig: pair({ kind: 'bottle', name: 'the bottle', v: 3 }, { kind: 'bowl', name: 'the bowl', v: 5 }, { poured: true, numbers: false, max: 6 }) },
-      { id: 'look', text: 'Higher water does <b>not</b> always mean more water. A tall, thin bottle can look full with only a little water in it.', say: 'Does higher water always mean more water? Why not?' },
+      { id: 'look', text: 'Higher water does <b>not</b> always mean more water. A tall, thin bottle can look full with only a little water in it.', say: 'Does higher water always mean more water? Why not?',
+        fig: pair({ kind: 'bottle', name: 'the bottle', fill: 0.84 }, { kind: 'bowl', name: 'the bowl', fill: 0.62 }) },
       { id: 'litre', text: 'We measure volume in <b>litres</b>. A big carton of milk holds 1 litre. 4 litres can be written 4ℓ.', say: 'What do we measure volume in?' },
       { id: 'steps', text: 'To read a jug, <b>count the steps</b> between two numbers first. Then count on to the top of the water.', say: 'How do you read a jug that does not show every number?',
         fig: jug(14, { max: 20, step: 2, label: 10, steps: [10, 20] }) },
