@@ -12,7 +12,7 @@
    newtons; compare weight and mass; investigate pressure with
    pressure = force/area, atmospheric pressure (suction cups,
    straws) and pressure in a liquid (submarine depth limits).
-   Work and the conservation of energy are still to come.
+   Work, energy and its conservation, and energy sources.
    Flagged, a little beyond the syllabus wording:
    - On Earth each kilogram weighs about 10 N (9.8 N rounded, as
      Lower Secondary books do). The pull on each kilogram is named
@@ -88,7 +88,6 @@
     id: 'p-dyn', subject: 'physics', floor: 1,
     unit: 'Lower Sec: forces, and the energy they transfer',
     blurb: 'A force is a push or a pull, and nothing changes its motion without one. This unit starts with a puck on ice, measures forces in newtons, weighs one bag on four worlds, finds why a door handle sits where it does, and why a knife cuts while a snowshoe holds you up.',
-    coming: ['Energy and work'],
 
     lessons: [
       /* ---------------- 1 ---------------- */
@@ -412,6 +411,75 @@
         takeaways: ['The air around us presses on every surface: atmospheric pressure.', 'A straw and a suction cup lower the pressure on one side, so the atmosphere pushes from the other.', 'Pressure in a liquid increases with depth, so a jet from a deeper hole spurts faster, and a dam is thickest at the bottom.'],
         say: { prompt: 'In your own words: how does a drink get up a straw?', ref: 'Sucking lowers the air pressure inside the straw. The atmosphere presses on the drink outside with a greater pressure, and pushes the drink up the straw.' },
       },
+
+      /* ---------------- 6 ---------------- */
+      {
+        id: 'energy', title: 'Work and energy', mins: 9, ideas: ['lp-work', 'lp-conv'],
+        goal: 'Follow energy as it changes form and passes from one object to another, and say when a force does work.',
+        screens: [
+          { type: 'choice', title: 'Let it go',
+            text: 'A ball is held on a smooth curved track. Let it go, and watch how high it rises on the far side.',
+            fig: { type: 'track', height: 1.2 },
+            ask: 'How high does it rise on the far side?',
+            options: ['To the height it started from', 'Higher than it started', 'Only about halfway up', 'It stops at the bottom'], answer: 0,
+            wrong: { 1: 'Watch the dashed line across the track. Does the ball pass above it?', 2: 'Let it go again and watch the dashed line.', 3: 'At the bottom it is moving fastest. What carries it up the other side?' },
+            why: 'On a smooth track it rises to the height it started from, then swings back, again and again. Its energy changes form, but none of it is lost.' },
+          { type: 'say', title: 'Energy',
+            text: [`${term('Energy')} is what makes things happen. It is measured in ${term('joules')} (J).`, 'It comes in many forms: kinetic energy in anything moving; gravitational potential energy in anything raised up; elastic potential energy in anything stretched or squashed; chemical energy in food, fuel and batteries; and electrical energy, light, sound and heat.'] },
+          { type: 'choice',
+            text: 'Watch the bars as the ball swings on the smooth track.',
+            fig: { type: 'track', height: 1.2 },
+            ask: 'Where does the ball have the most kinetic energy?',
+            options: ['At the bottom of the track', 'At the start, before it is let go', 'At its highest point on the far side', 'It has the same kinetic energy all the way'], answer: 0,
+            wrong: { 1: 'Before it is let go, it is not moving at all.', 2: 'At its highest point it stops for an instant before swinging back.', 3: 'Watch the kinetic bar: does it stay still?' },
+            why: 'Going down, gravitational potential energy is converted into kinetic energy, so the ball is fastest at the bottom. Going up the other side, the kinetic energy is converted back.' },
+          { type: 'choice',
+            text: 'Now try the rough track.',
+            fig: { type: 'track', height: 1.2, rough: true, tracks: true },
+            ask: 'Why does the ball rise less high each time, until it stops?',
+            options: ['Friction converts some of its energy into heat on every swing', 'Its energy is used up and disappears', 'The rough track makes the ball heavier', 'Gravity is stronger on the rough track'], answer: 0,
+            wrong: { 1: 'Watch the total bar. Does it ever fall?', 2: 'Its mass does not change.', 3: 'Gravity pulls the same on both tracks.' },
+            why: 'Friction between the ball and the rough track converts some of its energy into heat on every swing. The total stays 6 J, but less is left to lift the ball each time, until it is all heat.' },
+          { type: 'number',
+            text: 'On the rough track the ball starts with 6 J. At one moment it has 2 J of kinetic energy, and 1.5 J has become heat.',
+            ask: 'How much gravitational potential energy does it have at that moment?', answer: 2.5, tol: 0.01, unit: 'J',
+            hint: 'The total is still 6 J.',
+            why: 'Energy is conserved, so 6 = 2 + 1.5 + the gravitational potential energy, which is therefore 6 − 3.5 = 2.5 J.' },
+          { type: 'say', title: 'Energy is conserved',
+            text: ['Energy cannot be created or destroyed.', `It can be ${term('transferred')} from one object to another, or ${term('converted')} from one form to another, but the total stays the same.`, 'Energy that seems to be lost has usually become heat, spread out where it is hard to use again.'] },
+          { type: 'fill',
+            text: 'A torch is switched on.',
+            ask: 'Complete the energy chain.',
+            template: 'The {0} energy in the battery becomes {1} energy in the wires, which the bulb converts into {2} and heat.',
+            bank: ['chemical', 'electrical', 'light', 'kinetic', 'sound'],
+            answers: ['chemical', 'electrical', 'light'],
+            why: 'The battery stores chemical energy. Switched on, it drives electrical energy round the circuit, and the bulb converts that into light, and some heat.' },
+          { type: 'say', title: 'Work done',
+            text: [`When a force moves an object in the direction of the force, the force does ${term('work')}.`, 'Doing work transfers energy. Lifting a bag onto a shelf transfers chemical energy from your muscles to the bag, as gravitational potential energy.', 'Work is measured in joules, like energy.'] },
+          { type: 'sort', ask: 'Is work done on the object?',
+            bins: ['Work is done', 'No work is done'],
+            items: [['Lifting a box onto a shelf', 0], ['Pushing hard on a wall that does not move', 1], ['Pulling a suitcase along the floor', 0], ['Holding a heavy bag still', 1], ['A crane raising a steel beam', 0], ['A book resting on a table', 1]],
+            why: 'Work is done only when the object moves in the direction of the force. The wall, the held bag and the book do not move, so however tiring it feels, no work is done on them.' },
+          { type: 'choice',
+            text: 'A goalkeeper kicks a ball from the ground high into the air.',
+            ask: 'Which energy chain is right?',
+            options: ['Chemical energy in the goalkeeper’s muscles → kinetic energy of the ball → gravitational potential energy as it rises', 'Kinetic energy of the ball → chemical energy → heat', 'Gravitational potential energy → chemical energy in the ball', 'Heat → kinetic energy → chemical energy'], answer: 0,
+            wrong: { 1: 'Where did the ball’s energy come from in the first place?', 2: 'The ball starts on the ground. Where does its energy come from?', 3: 'Heat is not where the kick starts.' },
+            why: 'The kick does work on the ball, transferring chemical energy from the muscles into kinetic energy. As the ball rises, kinetic energy is converted into gravitational potential energy.' },
+          { type: 'sort', text: 'Electricity can be generated from many sources.', ask: 'Sort them: renewable or nonrenewable?',
+            bins: ['Renewable', 'Nonrenewable'],
+            items: [['Solar energy', 0], ['Natural gas', 1], ['Wind energy', 0], ['Coal', 1], ['Hydroelectric energy', 0], ['Nuclear energy', 1]],
+            why: 'Sunlight, wind and flowing water are replaced naturally, so they will not run out. Natural gas and coal took millions of years to form, and the uranium for nuclear energy is mined; all of them will run out.' },
+          { type: 'choice',
+            text: 'Most of Singapore’s electricity is generated by burning natural gas.',
+            ask: 'What is one cost to the environment?',
+            options: ['Burning it releases carbon dioxide, which adds to global warming', 'It blocks sunlight from solar panels', 'It floods valleys, as a dam does', 'There is none, because the gas cannot be seen'], answer: 0,
+            wrong: { 1: 'Burning gas does not shade anything.', 2: 'Flooding is a cost of hydroelectric dams.', 3: 'Being invisible does not make a gas harmless.' },
+            why: 'Burning natural gas, like any fossil fuel, releases carbon dioxide, a greenhouse gas. That is one reason solar panels now cover many of Singapore’s rooftops, and even a reservoir.' },
+        ],
+        takeaways: ['Energy is measured in joules (J). It can be transferred from one object to another and converted from one form to another.', 'Energy cannot be created or destroyed: the total stays the same, though some usually becomes heat.', 'A force does work when it moves an object in its direction; doing work transfers energy.'],
+        say: { prompt: 'In your own words: a ball swings on a rough track and comes to rest. Has its energy been destroyed?', ref: 'No. Energy cannot be created or destroyed. Friction converted the ball’s energy into heat in the ball and the track, so the total is the same, but it is spread out as heat.' },
+      },
     ],
 
     keyIdeas: [
@@ -424,6 +492,8 @@
       { id: 'pressure', text: '<b>Pressure</b> is the force on each unit of area: pressure = force ÷ area. The same force on a smaller area gives a larger pressure.', say: 'What is pressure, and how does the area change it?' },
       { id: 'atmos', text: 'The air presses on every surface: <b>atmospheric pressure</b>. A straw or a suction cup lowers the pressure on one side, and the atmosphere pushes from the other.', say: 'How does atmospheric pressure get a drink up a straw?' },
       { id: 'depth', text: 'Pressure in a liquid <b>increases with depth</b>, which is why a dam is thickest at the bottom and a submarine has a depth limit.', say: 'How does the pressure in water change as you go deeper? Give one example.' },
+      { id: 'conserve', text: 'Energy is measured in <b>joules</b> (J). It cannot be created or destroyed: it is transferred from one object to another, or converted from one form to another, and the total stays the same.', say: 'What happens to the total energy when energy changes form?' },
+      { id: 'work', text: 'A force does <b>work</b> when it moves an object in the direction of the force. Doing work transfers energy, and work is measured in joules.', say: 'When does a force do work, and what does doing work do?' },
     ],
 
     glossary: [
@@ -440,6 +510,13 @@
       { term: 'pressure', def: 'The force acting on each unit of area: pressure = force ÷ area. Measured in N/cm² or N/m².' },
       { term: 'atmospheric pressure', def: 'The pressure of the air around us, which presses on every surface it touches.' },
       { term: 'pressure in a liquid', def: 'The push of a liquid on everything in it and on the walls of its container. It increases with depth.' },
+      { term: 'energy', def: 'What makes things happen. Measured in joules (J). It comes in forms such as kinetic, gravitational potential, chemical, electrical, light, sound and heat.' },
+      { term: 'joule (J)', def: 'The SI unit of energy and of work.' },
+      { term: 'kinetic energy', def: 'The energy an object has because it is moving.' },
+      { term: 'gravitational potential energy', def: 'The energy an object has because it is raised up.' },
+      { term: 'conservation of energy', def: 'Energy cannot be created or destroyed. It is transferred or converted, and the total stays the same.' },
+      { term: 'work', def: 'Done when a force moves an object in the direction of the force. Doing work transfers energy.' },
+      { term: 'renewable', def: 'Of an energy source: replaced naturally, so it will not run out, such as solar, wind and hydroelectric energy.' },
     ],
 
     quiz: [
@@ -473,7 +550,51 @@
         why: 'The lowest hole is deepest below the surface, where the water pressure is greatest, so its water is pushed out fastest.' },
       { lesson: 'fluid', type: 'choice', text: 'A diver feels a growing push on the ears while swimming down to the bottom of a deep pool.', ask: 'Why does the push grow?', options: ['Water pressure increases with depth', 'The water gets colder', 'The diver gets heavier', 'There is less light'], answer: 0,
         why: 'The deeper the diver goes, the more water there is above, pressing down, so the pressure on the ears grows.' },
+      { lesson: 'energy', type: 'choice', text: 'A pendulum swings back and forth.', ask: 'Where is its kinetic energy greatest?', options: ['At the lowest point of its swing', 'At either end of its swing', 'Halfway up, on the way out', 'It is the same everywhere'], answer: 0,
+        why: 'Swinging down, gravitational potential energy is converted into kinetic energy, so the bob moves fastest at the lowest point. At each end it stops for an instant.' },
+      { lesson: 'energy', type: 'number', text: 'A ball dropped from a window has 12 J of energy. Just before it lands, 11 J is kinetic energy.', ask: 'How much energy has become heat and sound on the way down, through air resistance?', answer: 1, tol: 0.01, unit: 'J',
+        why: 'Just before it lands the ball is at the bottom, so it has almost no gravitational potential energy left. Energy is conserved: 12 − 11 = 1 J has become heat and sound.' },
+      { lesson: 'energy', type: 'choice', text: 'A boy pushes against a parked car with all his strength. The car does not move.', ask: 'How much work does his push do on the car?', options: ['None, because the car does not move', 'A lot, because he pushes hard', 'Some, because he gets tired', 'It depends on how long he pushes'], answer: 0,
+        why: 'Work is done only when the object moves in the direction of the force. The car does not move, so no work is done on it, however tired he gets.' },
     ],
+
+    explain: [
+      { q: 'Explain why a person in narrow high heels can dent a wooden floor that flat shoes would not dent.', marks: 2,
+        points: ['The person’s weight, the force on the floor, is about the same in both pairs of shoes',
+          'Narrow heels put that force on a much smaller area, so the pressure (force ÷ area) is much larger, enough to dent the wood'],
+        model: 'The force on the floor is the person’s weight, which is about the same in both pairs of shoes. Narrow heels put that force on a much smaller area, so the pressure, force ÷ area, is much larger, large enough to dent the wood.' },
+      { q: 'An astronaut has a mass of 70 kg on Earth. Explain whether the astronaut’s mass and weight change on the Moon.', marks: 2,
+        points: ['The mass stays 70 kg, because the astronaut is made of the same amount of matter',
+          'The weight is smaller, because the Moon’s gravitational pull on each kilogram is smaller than the Earth’s'],
+        model: 'The astronaut’s mass stays 70 kg, because mass is the amount of matter, which does not change. The weight, the gravitational force on the astronaut, is smaller on the Moon, because the Moon pulls each kilogram with about 1.6 N instead of about 10 N.' },
+      { q: 'Explain how a drink is pushed up a straw when you suck on it.', marks: 2,
+        points: ['Sucking lowers the air pressure inside the straw',
+          'The atmospheric pressure on the surface of the drink outside is now greater, so it pushes the drink up the straw'],
+        model: 'Sucking removes air from the straw and lowers the pressure inside it. The atmosphere presses on the surface of the drink outside with a greater pressure, so it pushes the drink up the straw.' },
+      { q: 'A ball is dropped onto a hard floor. It bounces lower each time, then stops. Explain this in terms of energy.', marks: 3,
+        points: ['As it falls, gravitational potential energy is converted into kinetic energy, and back again as it rises',
+          'At each bounce, and through air resistance, some energy is converted into heat and sound',
+          'Energy is not destroyed: the total stays the same, but less is left to lift the ball each time, until it is all heat and sound'],
+        model: 'As the ball falls, gravitational potential energy is converted into kinetic energy; as it rises again, kinetic energy is converted back. At each bounce, and through air resistance, some of the energy is converted into heat and sound. The energy is not destroyed, and the total stays the same, but less is left each time to lift the ball, so it bounces lower until all of it has become heat and sound.' },
+      { q: 'Explain why a long spanner makes a tight nut easier to undo than a short one.', marks: 2,
+        points: ['The nut is the pivot about which the spanner turns',
+          'With a long spanner the push acts further from the pivot, so the same push has a larger turning effect'],
+        model: 'The spanner turns about the nut, which is the pivot. With a long spanner, your push acts further from the pivot, and the further from the pivot a force acts, the larger its turning effect, so the same push undoes the nut more easily.' },
+    ],
+
+    mindmap: {
+      root: 'Forces',
+      nodes: ['Force', 'Newton', 'Friction', 'Weight', 'Mass', 'Pivot', 'Turning effect', 'Area', 'Pressure', 'Atmospheric pressure', 'Depth', 'Work', 'Energy', 'Heat'],
+      links: [['Forces', 'Force', 'are about'], ['Forces', 'Energy', 'transfer']],
+      required: ['Force', 'Newton', 'Friction', 'Weight', 'Mass', 'Pivot', 'Turning effect', 'Area', 'Pressure', 'Atmospheric pressure', 'Depth', 'Work', 'Energy', 'Heat'],
+      model: [
+        ['Force', 'Newton', 'is measured in the'], ['Friction', 'Force', 'is a contact'], ['Weight', 'Force', 'is the gravitational'],
+        ['Weight', 'Mass', 'depends on the'], ['Force', 'Turning effect', 'far from a pivot has a larger'], ['Turning effect', 'Pivot', 'is about a'],
+        ['Force', 'Pressure', 'divided by area gives'], ['Area', 'Pressure', 'made smaller raises the'], ['Atmospheric pressure', 'Pressure', 'is the air’s'],
+        ['Pressure', 'Depth', 'in a liquid increases with'], ['Force', 'Work', 'moving an object does'], ['Work', 'Energy', 'done transfers'],
+        ['Friction', 'Heat', 'converts energy into'], ['Energy', 'Heat', 'that seems lost has become'],
+      ],
+    },
 
     simulate: [
       { title: 'Pushes on ice and on a mat', intro: 'Push the puck in any direction, on smooth ice or on a rough mat. The blue arrow shows how it is moving.',
@@ -494,6 +615,9 @@
       { title: 'A tank with holes', intro: 'Open the holes and change the depth of the water. A tap keeps the level steady.',
         widget: { type: 'tank', level: 50 },
         prompts: ['Open all three holes. Which jet lands furthest, and why?', 'Lower the water until hole A stops. How deep is the water then?', 'Raise and lower the water. How does the jet from hole C change, and why?'] },
+      { title: 'A ball on a track', intro: 'Let the ball go from a height, on a smooth track or a rough one. Watch the bars: the total never changes.',
+        widget: { type: 'track', height: 1.2, tracks: true },
+        prompts: ['On the smooth track, how high does the ball rise on the far side? Try three different starting heights.', 'Where is the kinetic energy greatest, and where is it zero?', 'On the rough track, where does the energy go? How many swings before it stops, from 1.2 m and from 0.6 m?'] },
     ],
   });
 })();

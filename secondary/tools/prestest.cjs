@@ -1,6 +1,7 @@
 // The pressure widgets, with real clicks: the brick on foam (the deepest dent; a pressure of exactly 0.6 N/cm²
 // with the readout hidden; reveal), the straw (open glass and sealed bottle; get a drink by opening the lid) and
-// the water tank (jets from three depths; raise the level until hole A reaches 80 cm).
+// the water tank (jets from three depths; raise the level until hole A reaches 80 cm), and the energy track from
+// energy.js (smooth: back to the starting height; rough: lower each time, then at rest; the total stays 6 J).
 // Each widget is mounted on its own over the studio page, as the lesson player would mount it.
 // usage: node prestest.cjs [width] [--dark] [--shots] [--motion]
 const { chromium } = require('playwright');
@@ -21,6 +22,7 @@ const URL = 'http://localhost:8780/secondary/index.html';
   await p.goto(URL + '#/'); await p.waitForSelector('.hm-hello');
   if (!(await p.evaluate(() => !!Studio.fc))) await p.addScriptTag({ url: URL.replace('index.html', 'app/widgets/forces.js') });
   if (!(await p.evaluate(() => !!Studio.widgets.pressblock))) await p.addScriptTag({ url: URL.replace('index.html', 'app/widgets/pressure.js') });
+  if (!(await p.evaluate(() => !!Studio.widgets.track))) await p.addScriptTag({ url: URL.replace('index.html', 'app/widgets/energy.js') });
   const expect = (tag, cond, info) => { if (cond) ok.push(tag); else issues.push(`${tag}: ${info || ''}`); };
   const sfx = `${W}${DARK ? '-dark' : ''}${MOTION ? '-motion' : ''}`;
   const shot = async (name) => { if (SHOTS) await (await p.$('#mt-host')).screenshot({ path: path.join(out, `pressure-${name}-${sfx}.png`) }); };
@@ -136,6 +138,36 @@ const URL = 'http://localhost:8780/secondary/index.html';
   c = await call('check'); expect('tank: reveal passes', c && c.ok, JSON.stringify(c) + (await readout()));
   await mount('tank', { level: 40, open: ['A', 'B', 'C'], static: true });
   expect('tank static: no controls', !(await p.$('#mt-host .fc-chip')) && !(await p.$('#mt-host .fc-step')), '');
+
+  /* track: energy on a smooth and a rough track */
+  const bars = () => p.$eval('#mt-host .en-bars', (e) => [...e.children].filter((c) => !c.classList.contains('en-bar')).map((c) => c.textContent.replace(/ /g, ' ')).join(' | ')).catch(() => '');
+  await mount('track', { height: 1.2, tracks: true }, { free: true });
+  expect('track: held, all potential', /Gravitational potential \| 6 J \| Kinetic \| 0 J \| Heat \| 0 J \| Total \| 6 J/.test(await bars()) && /held 1\.2 m up/.test(await note()), (await bars()) + (await note()));
+  await shot('track-held'); await fits('track'); await dash('track');
+  if (!MOTION) {
+    await click('[data-b=go]');
+    expect('track smooth: rises to the start height', /rose to 1\.2 m on the far side/.test(await note()) && /Total \| 6 J/.test(await bars()) && /Heat \| 0 J/.test(await bars()), (await note()) + (await bars()));
+    expect('track smooth: height locked while moving', await p.$eval('#mt-host .fc-step [data-d="-1"]', (e) => e.disabled));
+    await shot('track-far');
+    await click('[data-b=again]');
+    expect('track: start again holds it', /held 1\.2 m up/.test(await note()), await note());
+    await click('[data-t=rough]'); await click('[data-b=go]');
+    const n1 = await note();
+    expect('track rough: rises lower, total kept', /rose only to 0\.\d m/.test(n1) && /Total \| 6 J/.test(await bars()) && !/Heat \| 0 J/.test(await bars()), n1 + (await bars()));
+    await shot('track-rough');
+    let k = 0; while (k++ < 30 && !(await p.$eval('#mt-host [data-b=go]', (e) => e.disabled))) await click('[data-b=go]');
+    expect('track rough: comes to rest, nearly all heat', /came to rest/.test(await note()) && /Kinetic \| 0 J/.test(await bars()) && /Total \| 6 J/.test(await bars()) && k < 30, (await note()) + (await bars()) + ' after ' + k);
+    await shot('track-rest');
+  } else {
+    await click('[data-b=go]'); await p.waitForTimeout(500);
+    const b1 = await bars();
+    expect('track motion: moving, total kept', /Total \| 6 J/.test(b1) && !/Kinetic \| 0 J/.test(b1), b1);
+    await click('[data-b=go]');
+    const b2 = await bars(); await p.waitForTimeout(300);
+    expect('track motion: pause holds still', b2 === (await bars()), b2);
+  }
+  await mount('track', { height: 1.2, at: 'bottom', static: true });
+  expect('track static at the bottom: all kinetic, no controls', /Gravitational potential \| 0 J \| Kinetic \| 6 J/.test(await bars()) && !(await p.$('#mt-host button')), await bars());
 
   console.log(JSON.stringify({ ok: ok.length, issues, errs }, null, 1));
   await b.close();

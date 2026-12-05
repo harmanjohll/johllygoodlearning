@@ -7,8 +7,9 @@
 (function () {
   'use strict';
   window.Studio.VERSION = {
-    n: 39, date: '5 Dec 2026',
+    n: 40, date: '5 Dec 2026',
     log: [
+      [40, '5 Dec 2026', 'Forces is complete with Work and energy: a ball let go on a smooth and a rough track, with energy bars that always total 6 J, the forms of energy, conservation, work done, energy chains, and renewable sources. Forces also gains written questions and a mind map.'],
       [39, '5 Dec 2026', 'Two pressure lessons in Forces: Pressure (a brick turned on soft foam, pressure = force ÷ area, a knife edge, a drawing pin, snowshoes) and Air and water press (a straw in an open glass and a sealed bottle, suction cups, a tank whose deepest jet lands furthest, dams and submarines).'],
       [38, '5 Dec 2026', 'Forces opens in Physics with three lessons: Pushes and pulls (a puck on ice and a mat, contact and noncontact forces, the newton meter and its zero screw); Mass and weight (one bag weighed on Earth, the Moon, Mars and Jupiter); and Turning forces (a door, spanners, a paint tin lid, a seesaw). Pressure and energy come next.'],
       [37, '5 Dec 2026', 'Five bridges from atoms and molecules, 33 in all: the hydrogen in a carbon chain as a sequence with nth term 2n + 2 (Algebra); what the gradient of the gold foil line counts (Functions and graphs); how many atoms span a cell, 100 000 (Cells); why gold is about 7 times as dense as aluminium though its atoms are the same size (Measurement and density); and atoms as like terms, 2(C + 2O) + (2H + O) (Algebra).'],
