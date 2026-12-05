@@ -31,6 +31,8 @@
    chainrig   a chain of carbon atoms with hydrogen atoms in every other place, counted (Chemistry)
    doorrig    a heavy door pulled open with a newton meter at a chosen distance from the hinge (Physics)
    bouncerig  a ball dropped from a chosen height onto a hard floor or carpet, its bounce read on a 2 m rule (Physics)
+   springrig  a spring loaded with 1 N weights, its pointer read against a rule (Physics)
+   depthrig   a pressure sensor lowered into a tall tank of water or salty water (Physics)
    A rig shows the apparatus and its controls and gives a reading
    when asked: read() for the current setting (or null while a run
    is going), at(x) for a setting chosen by code. See inquiry.js.
@@ -2119,4 +2121,114 @@
     };
   });
   S.bounceOf = bounceOf;
+  /* ---------- springrig: a spring loaded with 1 N weights, its pointer read against a rule ---------- */
+  // The spring stretches 1.5 cm for each newton up to 6 N, its limit of proportionality (beyond Lower Secondary). The
+  // pointer reads 10.0 cm with no load, and is read to the nearest millimetre with a small fixed error at each load.
+  const SPRING_K = 1.5, SPRING_0 = 10.0;
+  const SPE = { 0: 0, 1: 0.1, 2: -0.1, 3: 0, 4: 0.1, 5: -0.1, 6: 0.1 };
+  const springPos = (L) => Math.round((SPRING_0 + SPRING_K * L + (SPE[L] || 0)) * 10) / 10;
+  const springRow = (L) => { const pos = springPos(L); return { x: L, pos, y: Math.round((pos - SPRING_0) * 10) / 10 }; };
+  /** The spring, rule and weights as SVG: the pointer at pos cm on the rule, n weights on the hanger. */
+  function springSVG(o) { // { pos, n, x0 (left of the drawing), top, px (px per cm), label }
+    const x0 = o.x0 || 0, top = o.top || 22, PX = o.px || 8.6, Y = (cm) => top + cm * PX, cx = x0 + 70, RX = x0 + 112;
+    let g = `<rect x="${x0 + 20}" y="${top - 10}" width="${RX - x0}" height="8" rx="2" style="fill:color-mix(in srgb,var(--ink) 30%,var(--paper));stroke:var(--ink2);stroke-width:1.2"/>`;
+    // the rule, 0 to 25 cm, marked every centimetre
+    g += `<rect x="${RX}" y="${top}" width="16" height="${f1(25 * PX)}" style="fill:color-mix(in srgb,#D9B95E 30%,var(--paper));stroke:var(--ink2);stroke-width:1.2"/>`;
+    for (let c = 0; c <= 25; c++) g += `<line class="tick" x1="${RX}" y1="${f1(Y(c))}" x2="${RX + (c % 5 === 0 ? 9 : 5)}" y2="${f1(Y(c))}"/>` + (c % 5 === 0 ? `<text class="num" x="${RX + 21}" y="${f1(Y(c) + 4)}">${c}</text>` : '');
+    if (o.label !== false) g += `<text class="num" x="${RX + 21}" y="${f1(Y(25) + 18)}">cm</text>`;
+    // the spring: a zigzag from the clamp down to the pointer
+    const yb = Y(o.pos) - 4, turns = 16, sp = (yb - top - 8) / turns;
+    let d = `M${cx} ${top}V${top + 4}`;
+    for (let i = 0; i < turns; i++) d += `L${i % 2 ? cx - 9 : cx + 9} ${f1(top + 4 + sp * (i + 0.5))}`;
+    d += `L${cx} ${f1(yb)}`;
+    g += `<path class="spring" d="${d}" style="fill:none;stroke:var(--ink2);stroke-width:1.6;stroke-linejoin:round"/>`;
+    // the pointer, level with the reading, and the hanger with its weights
+    g += `<line x1="${cx}" y1="${f1(Y(o.pos))}" x2="${RX - 1}" y2="${f1(Y(o.pos))}" style="stroke:var(--shu);stroke-width:2"/><path d="M${RX - 1} ${f1(Y(o.pos) - 3)}L${RX + 3} ${f1(Y(o.pos))}L${RX - 1} ${f1(Y(o.pos) + 3)}Z" style="fill:var(--shu)"/>`;
+    g += `<line x1="${cx}" y1="${f1(Y(o.pos))}" x2="${cx}" y2="${f1(Y(o.pos) + 12)}" style="stroke:var(--ink2);stroke-width:1.6"/>`;
+    for (let i = 0; i < o.n; i++) { const yy = Y(o.pos) + 12 + i * 7.5; g += `<rect x="${cx - 17}" y="${f1(yy)}" width="34" height="6.5" rx="1.5" style="fill:color-mix(in srgb,var(--ink) 45%,var(--paper));stroke:var(--ink);stroke-width:1"/>`; }
+    g += `<line x1="${cx - 10}" y1="${f1(Y(o.pos) + 12 + o.n * 7.5)}" x2="${cx + 10}" y2="${f1(Y(o.pos) + 12 + o.n * 7.5)}" style="stroke:var(--ink2);stroke-width:2;stroke-linecap:round"/>`;
+    return g;
+  }
+  S.rig('springrig', (host, cfg, api) => {
+    const W = 340, H = 300, max = cfg.max || 6;
+    let L = cfg.L || 0, off = false, exact = false;
+    const row = () => { if (!exact) return springRow(L); const pos = Math.round((SPRING_0 + SPRING_K * L) * 10) / 10; return { x: L, pos, y: Math.round((pos - SPRING_0) * 10) / 10 }; };
+    const w = el('div', 'rg'); host.appendChild(w);
+    w.innerHTML = `<div class="rg-stage"><svg class="rg-svg" viewBox="0 0 ${W} ${H}" role="img"></svg></div>`;
+    const svg = w.querySelector('svg');
+    const read = el('div', 'rg-read'); w.appendChild(read);
+    const st = stepper(w, { label: 'Load on the spring', fmt: (v) => `${v} N`, min: 0, max, step: 1, value: L, minus: 'Take a weight off', plus: 'Add a weight', onChange: (v) => { L = v; exact = false; draw(); api.changed(); } });
+    w.appendChild(el('div', 'rg-small', 'A spring hangs from a clamp beside a rule. Each weight on the hanger is 1 N; the hanger itself is light. The pointer is read to the nearest millimetre, with your eye level with it. Each reading carries a small error, as a real one would.'));
+    function draw() {
+      const r = row();
+      let g = springSVG({ pos: r.pos, n: L, x0: 60 });
+      g += `<text class="key halo" x="104" y="${f1(22 + r.pos * 8.6 + 4)}" text-anchor="end">${r.pos.toFixed(1)} cm</text>`;
+      svg.innerHTML = g;
+      svg.setAttribute('aria-label', `A spring with ${L} weight${L === 1 ? '' : 's'} of 1 N on its hanger. Its pointer reads ${r.pos.toFixed(1)} cm on the rule.`);
+      read.innerHTML = `<span>Load</span><b>${L} N</b><span>Pointer reading</span><b>${r.pos.toFixed(1)} cm</b><span>Reading with no load</span><b>${SPRING_0.toFixed(1)} cm</b><span>Extension</span><b>${r.y.toFixed(1)} cm</b>`;
+    }
+    draw();
+    return {
+      read: () => row(),
+      at: (x) => springRow(x),
+      set(x) { if (!Number.isInteger(x) || x < 0 || x > max) return null; L = x; exact = true; st.set(x); draw(); return row(); },
+      lock(on) { off = on; st.lock(on); },
+    };
+  });
+  S.springRow = springRow;
+  /** Still figure: the spring loaded to 8 N, past its limit, then with the weights taken off. */
+  S.widget('springfig', (host) => {
+    const g = springSVG({ pos: 23.6, n: 8, x0: 20, top: 22, px: 7, label: false }) + springSVG({ pos: 11.2, n: 0, x0: 180, top: 22, px: 7, label: false })
+      + `<text class="key halo" x="68" y="${f1(22 + 23.6 * 7 + 4)}" text-anchor="end">23.6 cm</text><text class="key halo" x="228" y="${f1(22 + 11.2 * 7 + 4)}" text-anchor="end">11.2 cm</text>`
+      + `<text class="key" x="90" y="284" text-anchor="middle">8 N on</text><text class="key" x="250" y="284" text-anchor="middle">all taken off</text>`;
+    host.appendChild(el('div', 'rg', `<div class="rg-stage"><svg class="rg-svg" viewBox="0 0 340 292" role="img" aria-label="Left: the spring with 8 N on it, its pointer at 23.6 cm. Right: the same spring with every weight taken off, its pointer at 11.2 cm instead of 10.0 cm.">${g}</svg></div>`));
+    return { ready: () => true, check: () => ({ ok: true }) };
+  });
+
+  /* ---------- depthrig: a pressure sensor lowered into a tall tank of water or salty water ---------- */
+  // The sensor is zeroed at the surface, so it reads the extra pressure from the liquid above it: depth × density ×
+  // 10 N per kilogram, 0.01 N/cm² for each centimetre of water and 0.012 for salty water of 1.2 g/cm³. Readings to the
+  // nearest 0.01 N/cm² with a small fixed error at each depth. Modelled, not measured.
+  const LIQ = { water: { name: 'water', rho: 1.0, err: { 10: 0, 20: 0.01, 30: 0, 40: -0.01, 50: 0, 60: 0.01, 70: 0, 80: -0.01, 90: 0.01, 100: 0 } },
+    salty: { name: 'salty water', rho: 1.2, err: { 10: 0.01, 20: 0, 30: -0.01, 40: 0, 50: 0.01, 60: 0, 70: -0.01, 80: 0.01, 90: 0, 100: -0.01 } } };
+  const depthP = (liq, d) => { const Q = LIQ[liq] || LIQ.water; return Math.round((Q.rho * d / 100 + (Q.err[d] || 0)) * 100) / 100; };
+  S.rig('depthrig', (host, cfg, api) => {
+    const W = 340, H = 262, TY = 42, PX = 2, TX0 = 34, TX1 = 214;
+    const liq = LIQ[cfg.liquid] ? cfg.liquid : 'water', Q = LIQ[liq];
+    let d = cfg.d || 0, off = false, exact = false;
+    const w = el('div', 'rg'); host.appendChild(w);
+    w.innerHTML = `<div class="rg-stage"><svg class="rg-svg" viewBox="0 0 ${W} ${H}" role="img"></svg></div>`;
+    const svg = w.querySelector('svg');
+    const read = el('div', 'rg-read'); w.appendChild(read);
+    const st = stepper(w, { label: 'Depth of the sensor below the surface', fmt: (v) => `${v} cm`, min: 0, max: 100, step: 10, value: d, minus: 'Raise the sensor', plus: 'Lower the sensor', onChange: (v) => { d = v; exact = false; draw(); api.changed(); } });
+    w.appendChild(el('div', 'rg-small', `A pressure sensor on a rod is lowered into a tall tank of ${Q.name}${liq === 'salty' ? ', so salty that 1 cm³ has a mass of 1.2 g' : ''}. It was zeroed at the surface, so it reads only the extra pressure from the liquid above it, to the nearest 0.01 N/cm². Modelled, not measured, with a small error on each reading.`));
+    const P = () => (exact || !(d in Q.err) ? Math.round(Q.rho * d) / 100 : depthP(liq, d));
+    function draw() {
+      const p = P(), sy = TY + d * PX;
+      let g = `<rect x="${TX0}" y="${TY}" width="${TX1 - TX0}" height="${f1(108 * PX)}" style="fill:color-mix(in srgb,var(--physics) ${liq === 'salty' ? 20 : 11}%,var(--paper))"/>`;
+      g += `<path d="M${TX0} ${TY - 14}V${f1(TY + 108 * PX)}H${TX1}V${TY - 14}" style="fill:none;stroke:var(--ink2);stroke-width:2.4;stroke-linejoin:round"/>`;
+      g += `<line x1="${TX0}" y1="${TY}" x2="${TX1}" y2="${TY}" style="stroke:var(--physics);stroke-width:1.4"/>`;
+      // a depth scale down the inside of the tank, every 10 cm
+      for (let c = 0; c <= 100; c += 10) g += `<line class="tick" x1="${TX0}" y1="${TY + c * PX}" x2="${TX0 + (c % 50 === 0 ? 12 : 7)}" y2="${TY + c * PX}"/>` + (c % 20 === 0 && c ? `<text class="num" x="${TX0 + 16}" y="${TY + c * PX + 4}">${c} cm</text>` : '');
+      // the rod and the sensor
+      const sx = 124;
+      g += `<line x1="${sx}" y1="8" x2="${sx}" y2="${f1(sy - 7)}" style="stroke:var(--ink3);stroke-width:4;stroke-linecap:round"/>`;
+      g += `<rect x="${sx - 12}" y="${f1(sy - 8)}" width="24" height="10" rx="2" style="fill:var(--ink2)"/><line x1="${sx - 10}" y1="${f1(sy + 2)}" x2="${sx + 10}" y2="${f1(sy + 2)}" style="stroke:var(--shu);stroke-width:2.4"/>`;
+      g += `<path d="M${sx} 14H246V96" style="fill:none;stroke:var(--ink3);stroke-width:1.4;stroke-dasharray:3 3"/>`;
+      // the display
+      g += `<rect x="226" y="96" width="104" height="58" rx="8" style="fill:color-mix(in srgb,var(--ink) 8%,var(--paper));stroke:var(--ink2);stroke-width:1.4"/><rect x="234" y="104" width="88" height="30" rx="4" class="lcd"/><text class="lcdt" x="314" y="125" text-anchor="end">${p.toFixed(2)}</text><text x="278" y="148" text-anchor="middle" style="font-size:11px">N/cm²</text>`;
+      g += `<text class="halo" x="${TX1 - 8}" y="${TY + 18}" text-anchor="end">${Q.name}</text>`;
+      svg.innerHTML = g;
+      svg.setAttribute('aria-label', `A tall tank of ${Q.name} with a pressure sensor ${d} cm below the surface. The display reads ${p.toFixed(2)} N/cm².`);
+      read.innerHTML = `<span>Depth</span><b>${d} cm</b><span>Extra pressure</span><b>${p.toFixed(2)} N/cm²</b>`;
+    }
+    draw();
+    return {
+      read: () => ({ x: d, y: P() }),
+      at: (x) => ({ x, y: x in Q.err ? depthP(liq, x) : Math.round(Q.rho * x) / 100 }),
+      set(x) { if (!(x >= 0 && x <= 100)) return null; d = Math.round(x); exact = true; st.set(clamp(Math.round(d / 10) * 10, 0, 100)); draw(); return { x: d, y: P() }; },
+      lock(on) { off = on; st.lock(on); },
+    };
+  });
+  S.depthP = depthP;
 })();

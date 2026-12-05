@@ -138,6 +138,12 @@ const ok = (name, cond, extra) => res.push(`${cond ? 'PASS' : 'FAIL'} ${name}${e
   await p.click('.rg-ctl [data-go]');
   await p.waitForFunction((s) => !document.querySelector(s).disabled, recBtn, { timeout: 6000 });
   ok('bouncerig: dropped from 100 cm onto the hard floor it bounces to 61 cm', /100 cm.*61 cm/.test(await p.$eval('.rg-read', (e) => e.textContent)), await p.$eval('.rg-read', (e) => e.textContent));
+  await go('#/i/p-dyn/spring', { 'draft:p-dyn/spring': { i: 2, lab: { data: [] } } });
+  await p.click('.rg-ctl .nw-step[data-d="1"]'); await p.click('.rg-ctl .nw-step[data-d="1"]');
+  ok('springrig: 2 N moves the pointer to 12.9 cm, an extension of 2.9 cm', /Load2 N.*12\.9 cm.*10\.0 cm.*Extension2\.9 cm/.test(await p.$eval('.rg-read', (e) => e.textContent)) && !(await p.$eval(recBtn, (e) => e.disabled)), await p.$eval('.rg-read', (e) => e.textContent));
+  await go('#/i/p-dyn/depth', { 'draft:p-dyn/depth': { i: 3, lab: { data: [] } } });
+  for (let k = 0; k < 3; k++) await p.click('.rg-ctl .nw-step[data-d="1"]');
+  ok('depthrig: 30 cm down in water reads 0.30 N/cm²', /Depth30 cm.*0\.30 N\/cm²/.test(await p.$eval('.rg-read', (e) => e.textContent)), await p.$eval('.rg-read', (e) => e.textContent));
   ok('no console errors', errs.length === 0, errs.slice(0, 3).join(' | '));
   console.log(res.join('\n'));
   await b.close();
