@@ -33,7 +33,7 @@
 .pic-svg .plt-hit{fill:transparent;stroke:transparent;pointer-events:all;transition:fill .15s,stroke .15s}
 .plt.live:not(.lock) .plt-p:hover .plt-hit{fill:color-mix(in srgb,var(--subj) 8%,transparent);stroke:color-mix(in srgb,var(--subj) 8%,transparent)}
 .plt-p:focus-visible .plt-hit{stroke:color-mix(in srgb,var(--subj) 60%,transparent)}
-.pic-svg .plt-p.on .plt-hit,.pic-svg .plt-p.mark .plt-hit{fill:color-mix(in srgb,var(--subj) 20%,transparent);stroke:color-mix(in srgb,var(--subj) 20%,transparent)}
+.pic-svg .plt-p.on .plt-hit,.pic-svg .plt-p.mark .plt-hit{fill:color-mix(in srgb,var(--subj) 26%,transparent);stroke:color-mix(in srgb,var(--subj) 26%,transparent)}
 .pic-svg .plt-p.good .plt-hit{fill:color-mix(in srgb,var(--ok) 24%,transparent);stroke:color-mix(in srgb,var(--ok) 24%,transparent)}
 .pic-svg .plt-p.bad .plt-hit{fill:color-mix(in srgb,var(--shu) 20%,transparent);stroke:color-mix(in srgb,var(--shu) 20%,transparent)}
 .pic-svg .plt-pet{fill:color-mix(in srgb,var(--kin) 50%,var(--paper));stroke:var(--ink2);stroke-width:1.8}
