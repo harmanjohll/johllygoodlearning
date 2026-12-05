@@ -173,7 +173,7 @@
         const first = bad.find((s) => s.cur != null) || bad[0];
         const msg = first ? whyNot(first) : '';
         sel = -1; paint();
-        note.textContent = msg ? 'The words marked need another look.' : plain();
+        note.textContent = msg ? 'The words marked need another look.' : 'Every small word fits now.';
         return msg ? { ok: false, msg } : { ok: true };
       },
       retry() {
@@ -182,7 +182,7 @@
       },
       reveal() {
         slots.forEach((s) => { const fix = s.orig.toLowerCase() !== s.want; s.cur = fix ? s.want : null; s.mark = fix ? 'right' : ''; });
-        touched = true; sel = -1; note.textContent = plain(); paint();
+        touched = true; sel = -1; note.textContent = 'Every small word fits now.'; paint();
       },
       lock(on) { locked = !!on; if (locked) { sel = -1; paint(); } },
       destroy() {},
