@@ -54,17 +54,18 @@
 .pnc-page{display:grid;gap:4px;font-size:21px;line-height:1.5;padding:2px 0 2px 14px;border-left:3px solid var(--line2)}
 .pnc-ends{display:grid;gap:8px;width:100%}
 .pnc-ends>div{display:grid;grid-template-columns:52px minmax(0,1fr);align-items:center;gap:10px;padding:8px 12px;border-radius:12px;background:var(--paper);border:1.5px solid var(--line2)}
-.pnc-ends b{font:700 36px/1 var(--text);color:var(--subj);text-align:center}
+.pnc-ends b{font:700 46px/1 var(--text);color:var(--subj);text-align:center}
 .pnc-ends .w{font-size:15px;font-weight:700;color:var(--ink3);text-align:center;line-height:1.25}
 .pnc-ends small{display:block;font-size:14px;font-weight:700;color:var(--ink3)}
-.pnc-ends span{font-size:20px;line-height:1.35}
+.pnc-ends span{font-size:19px;line-height:1.35}
 .pnc-chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
 .pnc-chips span{font:700 20px var(--text);padding:8px 14px;border-radius:999px;background:var(--soft);border:1.5px solid var(--subj)}
 .pnc-sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;border:0;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}
 .q-chip:has(.pnc-p),.q-slot:has(.pnc-p),.q-opt:has(.pnc-sr){position:relative}
 .q-chip:has(.pnc-p){min-width:64px;font-size:32px;line-height:1}
 .q-slot:has(.pnc-p){font-size:30px}
-.q-opt:has(.pnc-p) .pnc-p{font-size:38px;font-weight:700;line-height:1}
+.q-opt:has(.pnc-p) .pnc-p{font-size:46px;font-weight:700;line-height:1}
+.q-sortrow .seg button:has(.pnc-p){position:relative;min-width:56px;font-size:30px;font-weight:700;line-height:1}
 .pic-svg .pnc-skin{fill:var(--paper)}
 .pic-svg .pnc-dash{fill:none;stroke:var(--ink3);stroke-width:2.5;stroke-dasharray:14 10}
 .pic-svg .pnc-app{fill:var(--shu);stroke:var(--ink2);stroke-width:2.2;stroke-linejoin:round}
@@ -77,7 +78,7 @@
 .pnc.caps .pnc-text{--o:3px}
 .pnc-u{display:inline-flex;align-items:center}
 .pnc-w{display:block;height:46px;line-height:46px;padding:0 2px;color:var(--ink);white-space:nowrap}
-button.pnc-w{appearance:none;font:inherit;line-height:46px;border:0;border-radius:8px;background:transparent;padding:0 6px;cursor:pointer;touch-action:manipulation}
+button.pnc-w{appearance:none;font:inherit;line-height:46px;min-width:46px;text-align:center;border:0;border-radius:8px;background:transparent;padding:0 6px;cursor:pointer;touch-action:manipulation}
 button.pnc-w:hover{background:var(--bg2)}
 .pnc-w.ch{color:var(--subj);font-weight:700}
 .pnc-w.right{box-shadow:inset 0 -3px var(--ok);background:color-mix(in srgb,var(--ok) 14%,transparent)}
@@ -88,7 +89,8 @@ button.pnc-w:hover{background:var(--bg2)}
 .pnc-g::before{content:"";position:absolute;left:50%;top:50%;width:12px;height:26px;margin:-13px 0 0 -6px;border:2px dashed var(--line2);border-radius:6px;box-sizing:border-box}
 .pnc-g:hover::before{border-color:var(--ink3)}
 .pnc-g.set::before{display:none}
-.pnc-k{font-size:34px;font-weight:700;line-height:0}
+.pnc-k{font-size:31px;font-weight:700;line-height:0;margin-left:-3px}
+.pnc.caps .pnc-k{margin-left:-5px}
 .pnc-g.right .pnc-k{color:var(--ok)}
 .pnc-g.wrong::before{display:block;border:2px solid var(--shu);background:color-mix(in srgb,var(--shu) 12%,transparent)}
 .pnc-g.wrong.set::before{left:calc(var(--o) - 5px);width:22px;margin-left:0}
@@ -315,11 +317,11 @@ button.pnc-w:hover{background:var(--bg2)}
     + '<path class="ink" d="M98 160L118 40L138 160M202 160L222 40L242 160M114 40H226"/><path class="ink" d="M148.4 40V118M191.6 40V118"/>'
     + P(170, 132, 0.9, { armUp: true, armUp2: true }) + '<rect class="paper" x="144" y="114" width="52" height="7" rx="2"/>');
 
-  S.scene('pnc-desk', ground(160) + '<path class="ink" d="M34 142V160M306 142V160"/><rect class="fill" x="18" y="132" width="304" height="10" rx="3"/>'
-    + '<rect class="dye" x="32" y="64" width="44" height="68" rx="3"/><path class="ink" d="M39 64v68"/><rect class="paper" x="46" y="78" width="24" height="14" rx="2"/>'
-    + '<rect class="pnc-app" x="88" y="118" width="10" height="12" rx="2"/><rect class="pnc-ban" x="98" y="118" width="74" height="12"/><path class="paper" d="M172 118L190 124L172 130Z"/><path class="dot" d="M185 122.4L190 124L185 125.6Z"/>'
-    + '<rect class="paper" x="200" y="108" width="34" height="24" rx="4"/><rect class="dye" x="200" y="115" width="34" height="9"/>'
-    + '<rect class="fill" x="244" y="120" width="76" height="12" rx="1"/>' + [252, 260, 268, 276, 284, 292, 300, 308].map((x, k) => `<path class="pnc-tick" d="M${x} 120v${k % 2 ? 4 : 7}"/>`).join(''));
+  S.scene('pnc-desk', ground(160) + '<path class="ink" d="M36 132V160M304 132V160"/><rect class="fill" x="16" y="120" width="308" height="12" rx="3"/>'
+    + '<rect class="dye" x="28" y="34" width="56" height="86" rx="4"/><path class="ink" d="M37 34v86"/><rect class="paper" x="46" y="52" width="30" height="18" rx="2"/>'
+    + '<rect class="pnc-app" x="96" y="100" width="14" height="20" rx="3"/><rect class="pnc-ban" x="110" y="100" width="78" height="20"/><path class="paper" d="M188 100L214 110L188 120Z"/><path class="dot" d="M206 107L214 110L206 113Z"/>'
+    + '<rect class="paper" x="222" y="88" width="34" height="32" rx="5"/><rect class="dye" x="222" y="98" width="34" height="12"/>'
+    + '<rect class="fill" x="264" y="102" width="56" height="18" rx="2"/>' + [270, 277, 284, 291, 298, 305, 312].map((x, k) => `<path class="pnc-tick" d="M${x} 102v${k % 2 ? 5 : 9}"/>`).join(''));
 
   const ends = (rows) => box(`<div class="pnc-ends">${rows.map(([m, lab, ex]) => `<div><b>${m}</b><span><small>${lab}</small>${ex}</span></div>`).join('')}</div>`);
   const pair = (rows) => box(`<div class="pnc-ends">${rows.map(([lab, ex]) => `<div><span class="w">${lab}</span><span>${ex}</span></div>`).join('')}</div>`);
@@ -359,7 +361,7 @@ button.pnc-w:hover{background:var(--bg2)}
           { type: 'say', title: 'Asking or telling?',
             text: 'A question word like where or why does not always make a question. “I wonder where my cat is.” tells what I am thinking.',
             fig: pair([['asks', `Where is my cat${hl('?')}`], ['tells', `I wonder where my cat is${hl('.')}`]]) },
-          { type: 'sort', ask: 'Full stop or question mark?', bins: ['Full stop', 'Question mark'],
+          { type: 'sort', ask: 'Which end mark does each one need?', bins: [mk('.'), mk('?')],
             items: [['Where is my cat', 1], ['I wonder where my cat is', 0], ['I know where the cat is', 0], ['Can you see my cat', 1], ['I wonder if it is hungry', 0], ['Is it under the bed', 1]],
             hint: 'Does it want an answer from someone?',
             why: 'Questions want an answer, so they end with a question mark. “I wonder” and “I know where” tell what someone thinks, so they end with a full stop.' },
