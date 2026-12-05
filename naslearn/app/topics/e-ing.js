@@ -90,7 +90,7 @@
 @keyframes ing-pop{from{transform:scale(1.12)}to{transform:none}}
 @media (prefers-reduced-motion:reduce){.ing-word.new{animation:none}}
 .ing-acts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:100%;max-width:440px}
-.ing-act{appearance:none;font:700 16px/1.2 var(--text);color:var(--ink);background:var(--paper);border:1.5px solid var(--line2);border-bottom-width:3.5px;border-radius:12px;min-height:64px;padding:6px;cursor:pointer;touch-action:manipulation}
+.ing-act{appearance:none;font:700 15.5px/1.2 var(--text);color:var(--ink);background:var(--paper);border:1.5px solid var(--line2);border-bottom-width:3.5px;border-radius:12px;min-height:64px;padding:4px;cursor:pointer;touch-action:manipulation}
 .ing-act:hover{border-color:var(--ink3)}
 .ing-act:active{transform:translateY(2px)}
 .ing-act[data-a=i]{border-color:var(--subj);color:var(--subj)}
@@ -123,7 +123,7 @@
     w.innerHTML = `${cfg.words ? `<div class="ing-pick" role="group" aria-label="Choose a word">${list.map((b) => `<button type="button" class="ing-chip" data-w="${esc(b)}" aria-pressed="false">${esc(b)}</button>`).join('')}</div>` : ''}
       <div class="ing-show"><div class="ing-word"></div></div>
       <div class="ing-acts" role="group" aria-label="Ways to change the word">
-        <button type="button" class="ing-act" data-a="e">Take away the e</button>
+        <button type="button" class="ing-act" data-a="e">Take away the&nbsp;e</button>
         <button type="button" class="ing-act" data-a="d">Double the last letter</button>
         <button type="button" class="ing-act" data-a="i">Add ing</button>
       </div>
@@ -341,13 +341,13 @@
   const DIVER = '<path class="paper" d="M-12 2q-4 -20 6 -30q10 8 14 28z"/><path class="kin" d="M-4 -30l-8 -8l6 -2zM4 -28l2 -10l5 4z"/>';
 
   /* ---------- scenes ---------- */
-  S.scene('ing-cot', ground(152)
-    + '<path class="kin" d="M304 20A20 20 0 0 0 304 60A10 20 0 0 1 304 20Z"/>'
+  S.scene('ing-cot', ground(156)
+    + '<path class="kin" d="M318 14A18 18 0 0 0 318 50A9 18 0 0 1 318 14Z"/><g transform="translate(170 156) scale(1.25) translate(-170 -152)">'
     + '<path class="ink" d="M70 64V150M270 64V150M70 74H270M70 140H270"/>'
     + '<path class="ink" d="M90 126v14M110 126v14M130 126v14M150 126v14M170 126v14M190 126v14M210 126v14M230 126v14M250 126v14"/>'
     + '<rect class="fill" x="74" y="114" width="192" height="12" rx="3"/><ellipse class="paper" cx="106" cy="110" rx="24" ry="8"/>'
     + head(106, 96, { shut: true }) + '<path class="dye" d="M122 114c0-18 10-24 30-24h80c14 0 26 8 26 24z"/>'
-    + ZZ(128, 70));
+    + ZZ(128, 70) + '</g>');
   S.scene('ing-read', ground(158) + '<ellipse class="soft" cx="130" cy="158" rx="74" ry="8"/>'
     + '<rect class="paper" x="226" y="36" width="92" height="122" rx="3"/><path class="ink" d="M226 78h92M226 118h92"/>'
     + [[234, 48, 10, 30, 'dye'], [247, 52, 9, 26, 'fill'], [259, 46, 12, 32, 'dye'], [274, 54, 8, 24, 'fill'], [286, 48, 11, 30, 'dye'], [301, 52, 9, 26, 'fill'],
@@ -355,27 +355,28 @@
       [236, 130, 11, 28, 'dye'], [250, 134, 9, 24, 'fill'], [262, 128, 12, 30, 'dye'], [278, 132, 10, 26, 'fill'], [292, 130, 11, 28, 'dye']]
       .map(([x, y, w, h, c]) => `<rect class="${c}" x="${x}" y="${y}" width="${w}" height="${h}" rx="1.5"/>`).join('')
     + kid(130, 158, 1.15, { down: true, arms: 'M-12 -42l-8 14M12 -42l8 14', front: BOOK }));
-  S.scene('ing-swim', '<circle class="kin" cx="296" cy="32" r="16"/><rect class="soft" x="10" y="100" width="320" height="60" rx="6"/>' + WAVES(124)
-    + [[80, {}], [170, { hair: 'long' }], [260, {}]].map(([x, o]) => `<path class="ink" d="M${x - 14} 106l-16 -24M${x + 14} 106l16 -24"/>${head(x, 90, o)}`
-      + `<path class="ink" d="M${x - 26} 106q7 -5 14 0q7 5 14 0q7 -5 14 0q7 5 14 0" opacity=".7"/>`).join(''));
+  S.scene('ing-swim', '<circle class="kin" cx="300" cy="30" r="16"/><rect class="soft" x="10" y="92" width="320" height="70" rx="6"/>'
+    + [[78, {}], [170, { hair: 'long' }], [262, {}]].map(([x, o]) => `<g transform="translate(${x} 104) scale(1.45)"><path class="ink" d="M-12 6l-14 -24M12 6l14 -24"/>${head(0, -8, o)}</g>`).join('')
+    + '<path class="soft" d="M10 106q11 -6 22 0t22 0 22 0 22 0 22 0 22 0 22 0 22 0 22 0 22 0 22 0 22 0 22 0 22 0 22 0V162H10Z"/>'
+    + '<path class="ink" d="M10 106q11 -6 22 0t22 0 22 0 22 0 22 0 22 0 22 0 22 0 22 0 22 0 22 0 22 0 22 0 22 0 22 0" opacity=".7"/>' + WAVES(134));
   S.scene('ing-jump', ground(156) + '<circle class="kin" cx="54" cy="36" r="16"/>'
-    + '<ellipse class="soft" cx="130" cy="156" rx="22" ry="4"/><ellipse class="soft" cx="220" cy="156" rx="22" ry="4"/>'
-    + kid(130, 132, 1, JUMP) + kid(220, 128, 1, Object.assign({ hair: 'long' }, JUMP))
-    + '<path class="ink" d="M120 140v7M130 141v7M140 140v7M210 136v7M220 137v7M230 136v7" opacity=".5"/>');
+    + '<ellipse class="soft" cx="126" cy="156" rx="24" ry="4"/><ellipse class="soft" cx="218" cy="156" rx="24" ry="4"/>'
+    + kid(126, 134, 1.2, JUMP) + kid(218, 130, 1.2, Object.assign({ hair: 'long' }, JUMP))
+    + '<path class="ink" d="M114 141v7M126 142v7M138 141v7M206 137v7M218 138v7M230 137v7" opacity=".5"/>');
   S.scene('ing-walk', ground(156)
     + '<rect class="fill" x="218" y="78" width="104" height="78"/><path class="dye" d="M210 80l60 -34 60 34z"/>'
     + '<rect class="paper" x="258" y="116" width="24" height="40"/><rect class="paper" x="230" y="92" width="18" height="16"/><rect class="paper" x="292" y="92" width="18" height="16"/>'
     + [[26, 24], [56, 58], [34, 96], [78, 30], [190, 26], [204, 66], [184, 108], [300, 18], [244, 30], [22, 132], [196, 140], [64, 120]]
       .map(([x, y]) => `<path class="ink" d="M${x} ${y}l-4 10"/>`).join('')
     + '<ellipse class="soft" cx="70" cy="156" rx="30" ry="5"/>'
-    + kid(120, 156, 1, { hair: 'long', arms: 'M-12 -42l-10 16M12 -42l4 -14', legs: 'M-7 -16l-10 16M7 -16l8 16', front: UMBRELLA }));
+    + kid(116, 156, 1.1, { hair: 'long', arms: 'M-12 -42l-10 16M12 -42l4 -14', legs: 'M-7 -16l-10 16M7 -16l8 16', front: UMBRELLA }));
   S.scene('ing-sing', ground(158)
-    + kid(90, 158, 1, { sing: true }) + kid(170, 158, 1, { sing: true, hair: 'long' }) + kid(250, 158, 1, { sing: true })
-    + note(46, 58) + note(124, 40) + note(208, 30) + note(290, 48));
-  S.scene('ing-ducks', '<circle class="kin" cx="44" cy="30" r="15"/><ellipse class="soft" cx="176" cy="122" rx="150" ry="40"/>'
+    + kid(84, 158, 1.2, { sing: true }) + kid(170, 158, 1.2, { sing: true, hair: 'long' }) + kid(256, 158, 1.2, { sing: true })
+    + note(30, 64) + note(122, 30) + note(210, 22) + note(304, 46));
+  S.scene('ing-ducks', '<circle class="kin" cx="40" cy="28" r="15"/><ellipse class="soft" cx="170" cy="124" rx="160" ry="42"/>'
     + '<path class="ink" d="M318 150V92M306 150V100M296 150V108"/><rect class="dye" x="314" y="80" width="8" height="18" rx="4"/><rect class="dye" x="302" y="88" width="8" height="18" rx="4"/>'
-    + `<g transform="translate(88 118)">${DUCK}</g><g transform="translate(168 132)">${DUCK}</g><g transform="translate(244 112)">${DIVER}</g>`
-    + '<path class="ink" d="M58 120q30 6 60 0M138 134q30 6 60 0M222 114q22 6 44 0M214 122q30 8 60 0" opacity=".6"/>');
+    + `<g transform="translate(78 120) scale(1.45)">${DUCK}</g><g transform="translate(176 136) scale(1.45)">${DUCK}</g><g transform="translate(262 116) scale(1.45)">${DIVER}</g>`
+    + '<path class="ink" d="M36 124q40 8 80 0M134 140q40 8 80 0M240 118q22 6 44 0M232 126q30 8 60 0" opacity=".6"/>');
 
   window.Studio.topic({
     id: 'e-ing', subject: 'english', title: 'Happening now',
@@ -446,7 +447,7 @@
           { type: 'say', title: 'Am, is and are',
             text: ['Use am with I.', 'Use is and are as you did in Is or are? Is for one, and are for you and for more than one.'],
             fig: lines(`I ${hl('am')} jumping.`, `She ${hl('is')} jumping.`, `They ${hl('are')} jumping.`) },
-          { type: 'fill', template: 'I {0} clapping. She {1} clapping. They {2} clapping.', bank: ['am', 'is', 'are'], answers: ['am', 'is', 'are'], reuse: true,
+          { type: 'fill', template: 'I {0} clapping.<br>She {1} clapping.<br>They {2} clapping.', bank: ['am', 'is', 'are'], answers: ['am', 'is', 'are'], reuse: true,
             ask: 'Fill in all three gaps.',
             wrong: { am: '“am” only goes with I. Look at who the marked gap is about.', is: '“is” is for one person or thing. Look at who the marked gap is about.', are: '“are” is for you, and for more than one. Look at who the marked gap is about.' },
             hint: 'Look at the word just before each gap: I, she, they.',
@@ -517,7 +518,7 @@
             items: [['hop', 0], ['jump', 1], ['clap', 0], ['read', 1], ['dig', 0], ['sing', 1]],
             hint: 'Say each word. Is there one short vowel, then just one last letter?',
             why: 'Hop, clap and dig have one short vowel and one last letter: hopping, clapping, digging. Jump and sing end in two letters, and read has ea, so they just add ing.' },
-          { type: 'widget', fig: pic('ing-swim', 'Three children splash and swim in a pool.'), text: '“The children are … in the pool.”', ask: 'Make the ing word for swim.',
+          { type: 'widget', text: '“The children are … in the pool.”', ask: 'Make the ing word for swim.',
             widget: { type: 'ing-card', word: 'swim' },
             hint: 'Say swim. Listen for one short vowel, then count the letters after it.',
             why: 'Swim becomes swimming. It has one short i and one last letter, so we double the m.' },
