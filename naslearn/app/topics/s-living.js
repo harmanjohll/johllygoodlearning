@@ -57,15 +57,18 @@
   };
   const WIN = '<rect class="paper" x="250" y="18" width="76" height="86" rx="2"/><path class="ink" d="M288 18v86M250 61h76"/><circle class="kin" cx="308" cy="39" r="10"/><rect class="fill" x="244" y="104" width="88" height="7" rx="2"/>';
   const RAYS = '<path class="ink" d="M244 44L214 58M244 70L216 80M244 94L218 100" style="stroke-dasharray:3 6" opacity=".6"/>';
-  const BEAN = 'M-30 0C-30-19 30-19 30 0C30 15 10 18 5 9C2 5-2 5-5 9C-10 18-30 15-30 0Z';
-  const bean = (x, y, k) => `<g transform="translate(${x} ${y}) scale(${k})"><path class="kin" d="${BEAN}"/><path class="ink" d="${BEAN}"/></g>`;
+  const BEAN = 'M-30 0C-30-14-18-18-6-14C0-12 6-12 12-15C24-20 32-10 30 2C28 14 14 18 0 18C-16 18-30 14-30 0Z';
+  const bean = (x, y, k) => `<g transform="translate(${x} ${y}) scale(${k})"><path class="kin" d="${BEAN}"/><path class="ink" d="${BEAN}"/><ellipse class="paper" cx="3" cy="-9" rx="6" ry="2.4"/></g>`;
   const ROCK = 'M-30 0C-34-14-18-30 0-30S32-22 32-6Q32 0 26 0Z';
-  const rock = (x, y, k) => `<g transform="translate(${x} ${y}) scale(${k})"><path class="soft" d="${ROCK}"/><path class="ink" d="${ROCK}"/><path class="ink" d="M-4-24l4 8-6 6" opacity=".6"/></g>`;
+  const rock = (x, y, k) => `<g transform="translate(${x} ${y}) scale(${k})"><path class="soft" d="${ROCK}"/><path class="ink" d="${ROCK}"/><path class="ink" d="M-14-18q8-6 16-4" opacity=".5"/></g>`;
   const CAT = '<path class="fill" d="M140 150c-6-30 6-50 30-50s38 20 32 50z"/><circle class="fill" cx="172" cy="86" r="22"/><path class="fill" d="M154 74l-4-20 16 10zM190 74l4-20-16 10z"/><circle class="dot" cx="164" cy="86" r="2.2"/><circle class="dot" cx="180" cy="86" r="2.2"/><path class="ink" d="M168 94q4 3 8 0M202 140c20 0 26-14 18-26"/>';
   const cat = (x, y, k) => `<g transform="translate(${x} ${y}) scale(${k}) translate(-171 -150)">${CAT}</g>`;
   const DRY = 'M-24 0q24-20 48 0q-24 20-48 0z';
   const dryLeaf = (x, y, r, k) => `<g transform="translate(${x} ${y}) rotate(${r}) scale(${k})"><path class="kin" d="${DRY}"/><path class="ink" d="${DRY}M-22 0h42M-8 0l7-7M6 0l7-6M-8 0l7 7M6 0l7 6"/></g>`;
-  const SOIL = '<rect class="soft" x="20" y="96" width="300" height="70" rx="4"/><line class="ground" x1="20" y1="96" x2="320" y2="96"/>';
+  /** A log for the fire, tilted by r degrees, with its cut end showing at the left or the right. */
+  const log = (r, left) => `<g transform="rotate(${r} 170 146)"><rect class="fill" x="104" y="137" width="132" height="18" rx="3"/><ellipse class="paper" cx="${left ? 104 : 236}" cy="146" rx="6" ry="9"/><ellipse class="ink" cx="${left ? 104 : 236}" cy="146" rx="2" ry="3.5"/><path class="ink" d="M${left ? 130 : 150} 143h34M${left ? 150 : 128} 149h26" opacity=".5"/></g>`;
+  const SOIL = '<rect class="soft" x="20" y="96" width="300" height="70" rx="4"/><line class="ground" x1="20" y1="96" x2="320" y2="96"/>'
+    + [[44, 112], [78, 140], [110, 120], [128, 154], [214, 116], [236, 146], [262, 128], [292, 152], [300, 110], [60, 156]].map(([x, y]) => `<circle class="dot" cx="${x}" cy="${y}" r="1.8" opacity=".4"/>`).join('');
 
   /* ---------- scenes ---------- */
   S.scene('lv-thirsty', `${G}${pot(100)}${plant(100, 0)}${pot(236)}
@@ -79,10 +82,10 @@
     <path class="ink" d="M72 58q12-6 24 0t24 0 24 0 24 0 24 0 24 0 24 0 24 0" opacity=".6"/>
     <path class="dye" d="M236 152c-10-20 8-32-2-54 16 18 4 34 12 54z"/><path class="dye" d="M252 152c-6-14 6-22 0-38 10 14 2 24 8 38z"/>
     <path class="kin" d="M120 110c14-20 46-20 60 0-14 20-46 20-60 0z"/><path class="kin" d="M178 110l22-14v28z"/>
-    <path class="ink" d="M120 110c14-20 46-20 60 0-14 20-46 20-60 0zM178 110l22-14v28z"/><circle class="dot" cx="134" cy="106" r="2.6"/><path class="ink" d="M150 110q6 6 14 2" opacity=".7"/>
+    <path class="ink" d="M120 110c14-20 46-20 60 0-14 20-46 20-60 0zM178 110l22-14v28z"/><circle class="dot" cx="134" cy="106" r="2.6"/><path class="ink" d="M146 100q5 10 0 20" opacity=".7"/>
     <circle class="ink" cx="112" cy="94" r="4"/><circle class="ink" cx="104" cy="80" r="5"/><circle class="ink" cx="110" cy="66" r="3.5"/>`);
-  S.scene('lv-grow', `${G}${S.PERSON(76, 160, 0.6)}${S.PERSON(168, 160, 0.8)}${S.PERSON(268, 160, 1)}
-    ${label(76, 102, 'age 2')}${label(168, 86, 'age 5')}${label(268, 70, 'age 8')}`);
+  S.scene('lv-grow', `${G}${S.PERSON(74, 160, 0.85)}${S.PERSON(170, 160, 1.1)}${S.PERSON(272, 160, 1.35)}
+    ${label(74, 82, 'age 2')}${label(170, 62, 'age 5')}${label(272, 42, 'age 8')}`);
   S.scene('lv-kittens', `${G}${cat(104, 160, 1.02)}${cat(206, 160, 0.46)}${cat(250, 160, 0.42)}${cat(294, 160, 0.48)}`);
   S.scene('lv-window', `${G}${WIN}${RAYS}${pot(150)}${plant(150, 44)}`);
   S.scene('lv-turned', `${G}${WIN}${RAYS}${pot(150)}${plant(150, -44)}
@@ -94,18 +97,17 @@
     <circle class="kin" cx="274" cy="124" r="5"/>`);
   S.scene('lv-fire', `${G}<path class="shu" d="M170 34c28 30 42 54 36 82-4 18-18 28-36 28s-32-10-36-28c-4-20 6-34 16-42 0 12 4 20 10 22-4-22 2-40 10-62z"/>
     <path class="kin" d="M170 80c14 16 22 30 18 44-2 9-9 14-18 14s-16-5-18-14c-3-12 6-26 18-44z"/>
-    <rect class="fill" x="104" y="136" width="132" height="16" rx="8" transform="rotate(-9 170 144)"/><rect class="fill" x="104" y="136" width="132" height="16" rx="8" transform="rotate(9 170 144)"/>
+    ${log(-9, true)}${log(9, false)}
     <circle class="kin" cx="136" cy="56" r="3"/><circle class="kin" cx="208" cy="44" r="2.6"/><circle class="kin" cx="200" cy="70" r="2.2"/>`);
-  S.scene('lv-seedstone', `${G}${bean(112, 134, 1.25)}${rock(232, 160, 1.15)}${label(112, 96, 'seed')}${label(232, 112, 'stone')}`);
+  S.scene('lv-seedstone', `${G}${bean(110, 132, 1.3)}${rock(234, 160, 1.2)}${label(110, 98, 'seed')}${label(234, 98, 'stone')}`);
   S.scene('lv-leaf', `${G}<rect class="fill" x="84" y="92" width="18" height="68" rx="3"/><circle class="dye" cx="93" cy="64" r="46"/>
-    ${dryLeaf(186, 74, 28, 1)}<path class="ink" d="M200 50q10 8 4 18" style="stroke-dasharray:2 5" opacity=".6"/>${dryLeaf(240, 151, -6, 1.4)}`);
+    ${dryLeaf(186, 74, 28, 1)}${dryLeaf(240, 151, -6, 1.4)}`);
   S.scene('lv-rock', `${G}${rock(168, 160, 1.9)}${rock(258, 160, 0.8)}${rock(84, 160, 0.6)}`);
-  const cup = (x) => `<path class="paper" d="M${x - 30} 150q-6-12 6-16q2-12 14-8q8-10 20 0q12-4 14 8q12 4 6 16z"/><path class="ink" d="M${x - 36} 66h72l-8 92h-56z"/>`;
-  S.scene('lv-cups', `${G}<rect class="soft" x="66" y="146" width="68" height="10" rx="2"/>${cup(100)}${cup(240)}
-    <path class="ink" d="M98 132q-2 10-8 14M98 134q3 8 9 11"/><path class="ink" d="M104 122q4-20-2-38"/>${leaf(102, 86, -60, 'dye', 0.75)}${leaf(102, 86, 240, 'dye', 0.75)}
-    ${bean(100, 130, 0.5)}${bean(240, 130, 0.5)}
-    <path class="fill" d="M60 92q4 6 4 9a4 4 0 0 1-8 0q0-3 4-9zM142 104q4 6 4 9a4 4 0 0 1-8 0q0-3 4-9z"/>
-    ${label(100, 54, 'wet')}${label(240, 54, 'dry')}`);
+  const cup = (x, wet) => `${wet ? `<path class="soft" d="M${x - 41} 136h82l-3 21h-76z"/>` : ''}<path class="paper" d="M${x - 38} 140q-8-14 6-20q2-14 18-10q12-12 28 0q16-6 18 10q14 6 6 20z"/><path class="ink" d="M${x - 50} 42h100l-10 116h-80z"/>`;
+  S.scene('lv-cups', `${G}${cup(96, true)}${cup(244, false)}
+    <path class="ink" d="M92 122q-3 10-10 14M92 124q4 8 10 10"/><path class="ink" d="M100 114q6-24-2-46"/>${leaf(98, 70, -62, 'dye', 0.9)}${leaf(98, 70, 242, 'dye', 0.9)}
+    ${bean(96, 118, 0.62)}${bean(244, 118, 0.62)}
+    ${label(96, 32, 'wet')}${label(244, 32, 'dry')}`);
 
   /* the bean seed, day by day (for lv-steps) */
   const BEAN_DAYS = [

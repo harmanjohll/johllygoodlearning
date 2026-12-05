@@ -27,19 +27,19 @@
   const desc = (a) => a.slice().sort((x, y) => y - x);
   const WORD = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen'];
   const ALL = [5, 10, 20, 50, 100, 200, 500, 1000, 5000];
-  const COIN_R = { 5: 17, 10: 18.5, 20: 20.5, 50: 22.5, 100: 24 };
+  const COIN_R = { 5: 19, 10: 20.5, 20: 22.5, 50: 25, 100: 27 };
   const GOLD = { 5: true, 100: true };
-  const NW = 76, NH = 40;
+  const NW = 68, NH = 38;
   const noun = (a) => { const n = a.filter(isNote).length; return n === 0 ? 'coins' : n === a.length ? 'notes' : 'coins and notes'; };
   const pieces = (a) => { const w = noun(a); return a.length === 1 ? `1 ${w.replace(/s$/, '')}` : `${a.length} ${w}`; };
 
   /** One coin or note, drawn to scale: coins as circles, notes as rectangles. */
   function itemSVG(d) {
     if (isNote(d)) {
-      return `<svg class="mny-n n${d}" width="${NW}" height="${NH}" viewBox="0 0 ${NW} ${NH}" aria-hidden="true" focusable="false"><rect class="bg" x="1" y="1" width="${NW - 2}" height="${NH - 2}" rx="4"/><rect class="in" x="5" y="5" width="${NW - 10}" height="${NH - 10}" rx="2"/><circle class="por" cx="${NW - 19}" cy="${NH / 2}" r="9"/><text x="26" y="${NH / 2 + 1}">${fmt(d)}</text></svg>`;
+      return `<svg class="mny-n n${d}" width="${NW}" height="${NH}" viewBox="0 0 ${NW} ${NH}" aria-hidden="true" focusable="false"><rect class="bg" x="1" y="1" width="${NW - 2}" height="${NH - 2}" rx="4"/><rect class="in" x="5" y="5" width="${NW - 10}" height="${NH - 10}" rx="2"/><circle class="por" cx="${NW - 15}" cy="${NH / 2}" r="7.5"/><text x="25" y="${NH / 2 + 1}">${fmt(d)}</text></svg>`;
     }
     const r = COIN_R[d], s = Math.ceil(r * 2 + 3), c = s / 2;
-    return `<svg class="mny-c ${GOLD[d] ? 'gold' : 'silver'}" width="${s}" height="${s}" viewBox="0 0 ${s} ${s}" aria-hidden="true" focusable="false"><circle class="rim" cx="${c}" cy="${c}" r="${r}"/><circle class="face" cx="${c}" cy="${c}" r="${r - 3.5}"/><text x="${c}" y="${c + 1}" style="font-size:${d === 10 || d === 20 ? 14 : 15}px">${fmt(d)}</text></svg>`;
+    return `<svg class="mny-c ${GOLD[d] ? 'gold' : 'silver'}" width="${s}" height="${s}" viewBox="0 0 ${s} ${s}" aria-hidden="true" focusable="false"><circle class="rim" cx="${c}" cy="${c}" r="${r}"/><circle class="face" cx="${c}" cy="${c}" r="${r - 3.5}"/><text x="${c}" y="${c + 1}" style="font-size:${d === 10 ? 15 : 16}px">${fmt(d)}</text></svg>`;
   }
 
   /** "$1, 50¢ and 20¢ make $1.70." Lists each piece, or groups them when there are many. */
@@ -52,7 +52,7 @@
     else {
       const groups = [];
       a.forEach((d) => { const g = groups.find((q) => q[0] === d); if (g) g[1]++; else groups.push([d, 1]); });
-      names = groups.map(([d, n]) => (n === 1 ? one(d) : `${WORD[n] || n} ${fmt(d)} ${kindOf(d)}s`));
+      names = groups.map(([d, n]) => (n === 1 ? fmt(d) : `${WORD[n] || n} ${fmt(d)} ${kindOf(d)}s`));
     }
     const t = sum(a), cents = a.every((d) => d < 100);
     return cap(`${andList(names)} make ${cents && t >= 100 ? `${t}¢, which is ${fmt(t)}` : fmt(t)}.`);
@@ -119,7 +119,7 @@
 .mny-note{font-size:16px;color:var(--ink2);min-height:22px;text-align:center}
 .mny-tray{width:100%;display:grid;gap:6px;padding-top:10px;border-top:1.5px solid var(--line)}
 .mny-tray .mny-lab{justify-content:center}
-.mny-row{display:flex;flex-wrap:wrap;gap:4px 6px;justify-content:center;align-items:center}
+.mny-row{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;align-items:center}
 .mny.lock .mny-tray{opacity:.45}
 .mny-clear{margin-top:2px}
 .mny-shop{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));width:100%;max-width:400px;margin:0 auto;row-gap:14px}
@@ -201,6 +201,8 @@
       paint(); ctx.changed();
       if (take || clr) { const f = purse.querySelector('[data-take]') || w.querySelector('[data-add]'); if (f) f.focus({ preventScroll: true }); }
     });
+    // Enter on a coin or note acts on that button, not on the lesson's Check button.
+    w.addEventListener('keydown', (ev) => { if (ev.key === 'Enter' && ev.target.closest('.mny-b,[data-clear]')) ev.stopPropagation(); });
     paint();
 
     return {
@@ -235,7 +237,7 @@
     eraser: '<path class="p" d="M8 26l30-9 18 8-30 9z"/><path class="p" d="M8 26l18 8v12L8 38z"/><path class="d" d="M26 34l30-9v12l-30 9z"/>',
     ruler: `<rect class="k" x="3" y="19" width="58" height="18" rx="2"/><path class="i" d="${[8, 12, 16, 20, 24, 28, 32, 36, 40, 44, 48, 52, 56].map((x, i) => `M${x} 19v${i % 2 ? 5 : 9}`).join('')}"/>`,
     book: '<path class="d" d="M14 6h32a4 4 0 0 1 4 4v32H18a4 4 0 0 0-4 4z"/><path class="p" d="M14 46a4 4 0 0 1 4-4h32v8H18a4 4 0 0 1-4-4z"/><rect class="p" x="24" y="14" width="18" height="9" rx="1.5"/>',
-    ball: '<circle class="p" cx="32" cy="28" r="21"/><path class="d" d="M32 19.5l8 5.8-3 9.4h-10l-3-9.4z"/><path class="i" d="M32 19.5V7M40 25.3l11.6-3.8M37 34.7l7.2 9.9M27 34.7l-7.2 9.9M24 25.3l-11.6-3.8"/>',
+    ball: '<circle class="p" cx="32" cy="28" r="21"/><path class="d" d="M32 7C23 13 20 21 20 28s3 15 12 21C20 48 11 39 11 28S20 8 32 7z"/><path class="k" d="M32 7c9 6 12 14 12 21s-3 15-12 21c12-1 21-10 21-21S44 8 32 7z"/><circle class="i" cx="32" cy="28" r="21"/>',
     kite: '<path class="d" d="M32 3l18 18-18 25-18-25z"/><path class="i" d="M32 3v43M14 21h36M32 46c-7 3 5 5-1 9"/>',
     drink: '<path class="f" d="M20 20l4-7h16l4 7z"/><rect class="f" x="20" y="20" width="24" height="32" rx="2"/><rect class="d" x="20" y="29" width="24" height="11"/><path class="i" d="M36 13l3-10h6"/>',
     car: '<path class="d" d="M5 40v-9l9-3 8-10h19l10 10 8 3v9z"/><path class="p" d="M24 21h7v7H18zM35 21h5l7 7H35z"/><circle class="p" cx="18" cy="41" r="6.5"/><circle class="p" cx="46" cy="41" r="6.5"/><circle class="dot" cx="18" cy="41" r="2"/><circle class="dot" cx="46" cy="41" r="2"/>',
@@ -427,7 +429,7 @@
             hint: 'Take what he spent away from what he had.',
             why: '90¢ − 35¢ = 55¢. Ben has 55¢ left.' },
           { type: 'say', title: 'Change',
-            text: `When you pay more than the price, you get money back. This is your ${term('change')}. Change = money paid − price.`,
+            text: `When you pay more than the price, you get money back. This is your ${term('change')}. Change = money paid&nbsp;−&nbsp;price.`,
             fig: { type: 'bar', kind: 'part', parts: [{ v: '$6', w: 6, label: 'price' }, { v: '$4', w: 4, label: 'change' }], total: '$10 paid' } },
           { type: 'number', text: 'Mei buys this book. She pays with a $10 note.', fig: shop(['book', 700]),
             ask: 'How much change does she get?', answer: 3, unit: 'dollars',
@@ -450,7 +452,7 @@
             hint: 'The $10 he paid is the whole bar. The change is one part.',
             why: '$10 − $4 = $6. The toy costs $6. Check: $6 + $4 = $10.' },
         ],
-        takeaways: ['Add and take away money like numbers: cents with cents, dollars with dollars.', 'Change = money paid − price.', '“How much more” means find the difference.'],
+        takeaways: ['Add and take away money like numbers: cents with cents, dollars with dollars.', 'Change = money paid&nbsp;−&nbsp;price.', '“How much more” means find the difference.'],
         say: { prompt: 'In your own words: how do you work out your change?', ref: 'Take the price away from the money I paid. If I pay $10 for a $7 book, my change is $10 − $7 = $3.' },
       },
     ],
@@ -462,7 +464,7 @@
       { id: 'write', text: '<b>$3.45</b> means 3 dollars and 45 cents. The dot splits the dollars from the cents, and the cents always have 2 digits.', say: 'What does $3.45 mean?' },
       { id: 'convert', text: 'To change dollars to <b>cents</b>, count each dollar as 100 cents: $2.50 is 250¢.', say: 'How many cents is $2.50?' },
       { id: 'compare', text: 'To <b>compare</b> amounts, look at the dollars first, then the cents.', say: 'Which is more, $3.50 or $3.05?' },
-      { id: 'change', text: '<b>Change</b> is the money you get back: money paid − price. $10 − $7 = $3.', say: 'You pay $10 for a $7 book. How much change do you get?' },
+      { id: 'change', text: '<b>Change</b> is the money you get back. Take the price away from the money you paid: pay $10 for a $7 book, and your change is $3.', say: 'You pay $10 for a $7 book. How much change do you get?' },
     ],
     glossary: [
       { term: 'cent, ¢', def: 'Small amounts of money are counted in cents. We write 50 cents as 50¢.' },

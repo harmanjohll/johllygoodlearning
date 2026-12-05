@@ -267,7 +267,7 @@
         const b = w.querySelector('[data-act="group"]');
         if (b) { b.textContent = `Make a group of ${size}`; b.disabled = locked || pile < size; }
       }
-      const deal = w.querySelector('[data-act="deal"]'); if (deal) deal.disabled = locked || pile === 0;
+      const deal = w.querySelector('[data-act="deal"]'); if (deal) deal.disabled = locked || pile < plates;
       const rs = w.querySelector('[data-act="reset"]'); if (rs) rs.disabled = locked || pile === total;
       w.querySelectorAll('[data-n]').forEach((b) => { b.textContent = { total, plates, size }[b.dataset.n]; });
       w.querySelectorAll('[data-d]').forEach((b) => {
@@ -299,10 +299,10 @@
         if (!a) return;
         const act = a.dataset.act;
         if (act === 'deal') {
-          let given = 0;
-          for (let i = 0; i < plates && pile > 0; i++) { on[i]++; pile--; given++; }
+          if (pile < plates) return;
+          for (let i = 0; i < plates; i++) { on[i]++; pile--; }
           touched = true; S.sfx('tap');
-          say(given === plates ? 'One more on each plate.' : `There were only ${given} left, so not every plate got one.`);
+          say(plates === 1 ? 'One more on the plate.' : 'One more on each plate.');
         } else if (act === 'group') {
           if (pile < size) return;
           pile -= size; groups++; touched = true; S.sfx('tap');
@@ -320,7 +320,7 @@
         if (!marked) return { ok: true };
         if (grouping) return pile === 0 ? { ok: true } : { ok: false, msg: `${pile} ${plural(pile, 'is', 'are')} not in a group yet.` };
         if (pile > 0) return { ok: false, msg: `There ${plural(pile, 'is', 'are')} still ${pile} to share. Keep going.` };
-        if (!equal()) return { ok: false, msg: 'The plates do not all have the same number. Sharing equally means every plate gets the same. Try again starts the sharing again.' };
+        if (!equal()) return { ok: false, msg: 'The plates do not all have the same number. Sharing equally means every plate gets the same. Press Try again to share them again.' };
         return { ok: true };
       },
       retry() { if (!grouping && pile === 0 && !equal()) reset(); paint(); },
@@ -410,7 +410,7 @@
           { type: 'say', title: 'Arrays',
             text: `Equal rows make an ${term('array')}. 3 rows of 5 make 15. We write 3 × 5 = 15, and say “3 times 5 equals 15”.`,
             fig: arr(3, 5, { sign: true }) },
-          { type: 'widget', text: `× is the sign to ${term('multiply')}. 2 × 6 means 2 rows of 6.`, ask: 'Make 2 × 6 with counters.',
+          { type: 'widget', text: `The × sign tells us to ${term('multiply')}. 2 × 6 means 2 rows of 6.`, ask: 'Make 2 × 6 with counters.',
             widget: { type: 'txarray', mode: 'array', rows: 1, cols: 1, sign: true, exact: { rows: 2, cols: 6 } },
             hint: 'Make the rows first. Then count across one row.',
             why: '2 rows of 6 make 12. 2 × 6 = 12.' },
@@ -454,7 +454,7 @@
             text: `Counting in 2s gives the ${term('times table')} of 2. 5 hops of 2 land on 10, so 5 × 2 = 10.`,
             fig: { type: 'numline', static: true, from: 0, to: 20, step: 1, major: 2, jumps: { from: 0, by: 2, count: 5 } } },
           { type: 'fill', text: 'Count in 5s.', template: '5, 10, {0}, 20, {1}', bank: ['15', '25', '11', '30'], answers: ['15', '25'],
-            wrong: { 11: '11 is only 1 more than 10. Counting in 5s adds 5 each time.', 30: '30 is 10 more than 20. Add just 5.' },
+            wrong: { 11: '11 is only 1 more than 10. Counting in 5s adds 5 each time.', 30: '30 is too big a step. Each number is just 5 more than the one before.' },
             hint: 'Each number is 5 more than the one before.',
             why: 'Counting in 5s: 5, 10, 15, 20, 25. The last digit goes 5, 0, 5, 0.' },
           { type: 'widget', text: 'Now hop in 4s.', ask: 'Start on 0. Hop to 20.',
@@ -509,7 +509,7 @@
             hint: 'What does the story tell you? What does it not tell you?',
             why: '15 ÷ 5 = 3. There are 3 teams of 5.' },
           { type: 'fill', mathy: true, text: 'Here are 3 rows of 4. 3 × 4 = 12.', fig: arr(3, 4, { line: false }),
-            template: '12 ÷ 3 = {0}, 12 ÷ 4 = {1}', bank: ['4', '3', '9', '12'], answers: ['4', '3'],
+            template: '12 ÷ 3 = {0}<br>12 ÷ 4 = {1}', bank: ['4', '3', '9', '12'], answers: ['4', '3'],
             wrong: { 9: '9 is 12 − 3. Dividing makes equal groups. Look at the rows.', 3: '12 ÷ 3: share the 12 into 3 rows. How many are in each row?', 12: '12 is all the counters. How many are in each row?' },
             hint: 'For 12 ÷ 3, count one row. For 12 ÷ 4, count one column, going down.',
             why: '3 rows of 4 make 12, so 12 ÷ 3 = 4. 4 columns of 3 make 12, so 12 ÷ 4 = 3.' },

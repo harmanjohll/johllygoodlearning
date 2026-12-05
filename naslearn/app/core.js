@@ -224,7 +224,7 @@
     .replace(/<[^>]+>/g, ' ')
     .replace(/&nbsp;/g, ' ').replace(/&amp;/g, ' and ').replace(/&gt;/g, ' is greater than ').replace(/&lt;/g, ' is smaller than ')
     .replace(/\{\d+\}|_{2,}/g, ' blank ')
-    .replace(/×/g, ' times ').replace(/÷/g, ' shared by ').replace(/−/g, ' take away ').replace(/\+/g, ' plus ').replace(/=/g, ' equals ')
+    .replace(/×/g, ' times ').replace(/÷/g, ' divided by ').replace(/−/g, ' take away ').replace(/\+/g, ' plus ').replace(/=/g, ' equals ')
     .replace(/(\d)\s*>\s*(\d)/g, '$1 is greater than $2').replace(/(\d)\s*<\s*(\d)/g, '$1 is smaller than $2')
     .replace(/\s+([.,?!])/g, '$1').replace(/([.?!])\s*\./g, '$1').replace(/\s{2,}/g, ' ').trim();
   Studio.canSpeak = () => !!(global.speechSynthesis && global.SpeechSynthesisUtterance);
