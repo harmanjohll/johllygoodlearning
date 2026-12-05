@@ -470,8 +470,8 @@
       { q: 'Lily wrote: “It was raining because I wore a raincoat.” What is wrong? Tell me why.',
         points: ['The two parts are the wrong way round.', 'A raincoat cannot make it rain.', 'The rain is the reason, so it goes after because: I wore a raincoat because it was raining.'],
         model: 'The sentence is the wrong way round. A raincoat cannot make it rain. The rain is the reason, so it should go after because: “I wore a raincoat because it was raining.”' },
-      { q: '“The cake looked nice ___ it tasted bad.” Which joining word fits best, and or but? Tell me why.',
-        points: ['but fits best.', 'The two ideas are different: it looked nice, but it tasted bad.', 'and only adds one more idea. It does not show the difference.'],
+      { q: '“The cake looked nice ___ it tasted bad.” Ali put and in the gap. Mei put but. Who chose better? Tell me why.',
+        points: ['Mei chose better: but fits best.', 'The two ideas are different: it looked nice, but it tasted bad.', 'and only adds one more idea. It does not show the difference.'],
         model: '“but” fits best: The cake looked nice but it tasted bad. The two ideas are different, and the second one is a surprise. “and” would only add one more idea.' },
     ],
     simulate: [
