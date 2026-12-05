@@ -2,6 +2,21 @@
 
 Every build is numbered and the number is shown in the product (Grown ups, and the foot of the home page).
 
+## v0.7 (5 Dec 2026)
+
+Look back, and eight new topics: 42 in all.
+
+- Look back: a card on the home page offers up to five quick questions a day from lessons she has already finished, mixed across topics and subjects. A question first comes back the day after its lesson, then after 2, 4, 8, 16 and 30 days while she keeps remembering it; a miss brings it back the next day. One try each, with the answer and the reason shown either way. No stars, nothing lost; a Good memory badge for looking back on five different days. Malay questions are read in the Malay voice.
+- Maths, Mental maths: Make a ten; Hopping in tens and hundreds; Only one digit changes (452 + 40 is 492, never 852); Doubles and quick facts. A ten frame with an open number line.
+- Maths, Story sums: Part and whole; More and fewer (the "more" trap); Two steps; Equal groups in stories. A bar model to label, with the question mark on what is missing.
+- English, A, an and the: A or an (listen to the first sound); A or the; This and that; These and those. Move balls near Mei or far away.
+- English, Is or are?: Is or are; Was or were; Has or have; One runs, two run. Tap who it is about and the sentences change to match.
+- English, Joining words: And; But; Because; Or and so. Tap the full stop away, the capital small, then choose the joining word.
+- Malay, Kata nama: Orang, haiwan, benda dan tempat; Kata nama am; Kata nama khas (huruf besar); Kata nama dalam ayat.
+- Malay, Kata kerja: Apa yang dia buat?; Di rumah dan di sekolah; Cari kata kerja; Akan, sedang dan sudah. A figure that acts out the sentence she builds.
+- Malay, Hari, bulan dan waktu: Hari dalam seminggu; Semalam, hari ini dan esok; Bulan dalam setahun; Pagi, tengah hari, petang dan malam. A calendar row and four skies to tap.
+- Tests: every lesson and quiz in all forty two topics walked at 390 px and at 1280 px in the dark theme; Look back run from start to finish with a made up history, in both themes.
+
 ## v0.6 (5 Dec 2026)
 
 Nine new topics. Every Maths and English topic in the catalogue is now in, with two more each in Science and Malay.

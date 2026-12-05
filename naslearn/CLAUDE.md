@@ -103,7 +103,7 @@ No framework. A static server runs from the repo root (`python3 -m http.server 8
 - 5 Dec 2026. v0.6: Picture graphs, Word meanings, Reading for meaning, Writing a story, Life cycles, The digestive system, Membina ayat, Keluarga dan rumah, Anggota badan dan pancaindera. Writing screens can collect sentences into "Your story" on the lesson end page. Every Malay topic calls the full stop "noktah".
 - 5 Dec 2026. Harman: open the pull request and merge after v0.6. NasLearn is then served by GitHub Pages at `/naslearn/index.html`; the root hub still does not link to it.
 - 5 Dec 2026. Harman: "Persist. Keep building." v0.7 builds on the branch and goes to the preview; the live site stays on v0.6 until Harman says to merge again.
-- 5 Dec 2026. v0.7: Look back, spaced and mixed review of finished lessons (retrieval a day later, then at widening gaps, is what makes learning stay). It reuses each topic's quiz questions, so quiz questions must stand alone.
+- 5 Dec 2026. v0.7: Look back, spaced and mixed review of finished lessons (retrieval a day later, then at widening gaps, is what makes learning stay). It reuses each topic's quiz questions, so quiz questions must stand alone. Eight topics: Mental maths, Story sums, A an and the, Is or are?, Joining words, Kata nama, Kata kerja, Hari bulan dan waktu. New catalogue sections: Thinking it through (Maths) and Using words well (English).
 - 5 Dec 2026. Words whose correct spelling needs a hyphen are avoided, not misspelt: Science writes "things that are not living" in place of the usual hyphenated term, and Malay topics avoid reduplicated words. To revisit with Harman (open items).
 
 ## 11. Open items
@@ -156,3 +156,4 @@ No framework. A static server runs from the repo root (`python3 -m http.server 8
 - A, an and the: "an hour" and "a uniform" are left out; "a red apple", "vowel" and "consonant", "the door" (both know which) and "That is the moon" may go beyond P2.
 - Kata nama: pet names, months and plants are left out; Kedai Murni and Sekolah Melati are invented names (Pasar Geylang Serai is real); emak and ayah stay in small letters in the middle of a sentence.
 - Kata kerja: akan, sedang and sudah may belong to P3 (not named kata bantu); menunggang may be a stretch.
+- Hari, bulan dan waktu: petang is glossed "afternoon"; Hari Guru in September and tengah hari as the time to come home from school are used as everyday facts; lusa, kelmarin, hujung minggu, siang and senja are left out.
