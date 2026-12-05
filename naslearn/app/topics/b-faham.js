@@ -344,7 +344,7 @@
               2: g('Ramai kucing berbulu hitam. Tetapi apakah yang ditulis dalam petikan?', 'Lots of cats have black fur. But what does the passage say?') },
             hint: g('Cari perkataan bulu dalam petikan.', 'Find the word bulu (fur) in the passage.'),
             why: g('“Bulunya putih dan matanya biru.” Bulu Comel berwarna putih.', 'Comel’s fur is white. Blue is the colour of the eyes.') },
-          { type: 'fill', fig: pic('cat', 'Seekor kucing duduk di atas tikar.'), text: pass(KUCING),
+          { type: 'fill', text: pass(KUCING),
             ask: g('Isi tempat kosong dengan perkataan dari petikan.', 'Fill the gap with a word from the passage.'),
             template: 'Comel suka bermain {0}.', bank: ['bola', 'bakul', 'benang'], answers: ['bola'],
             wrong: { bakul: g('Bakul ada dalam petikan, tetapi bakul ialah tempat Comel tidur.', 'Bakul (basket) is in the passage, but it is where Comel sleeps.'),
