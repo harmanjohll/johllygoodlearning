@@ -1,6 +1,7 @@
 // The heat transfer widgets, with real clicks: the block in water (heat flows from hotter to cooler; make
 // it flow into the block), the wax race along four rods, the particles passing on vibration in a metal and
-// a nonmetal, and convection (steer the dye; place a heater and an air conditioner).
+// a nonmetal, convection (steer the dye; place a heater and an air conditioner), and the cans of
+// radiation.js (which surface cools and warms fastest; set up a fair test).
 // Each widget is mounted on its own over the studio page, as the lesson player would mount it.
 // usage: node heattest.cjs [width] [--dark] [--shots] [--motion]
 const { chromium } = require('playwright');
@@ -20,6 +21,7 @@ const URL = 'http://localhost:8780/secondary/index.html';
   p.on('pageerror', (e) => errs.push('PAGEERROR ' + e.message));
   await p.goto(URL + '#/'); await p.waitForSelector('.hm-hello');
   if (!(await p.evaluate(() => !!Studio.widgets.mixheat))) await p.addScriptTag({ url: URL.replace('index.html', 'app/widgets/heat.js') });
+  if (!(await p.evaluate(() => !!Studio.widgets.cans))) await p.addScriptTag({ url: URL.replace('index.html', 'app/widgets/radiation.js') });
   const expect = (tag, cond, info) => { if (cond) ok.push(tag); else issues.push(`${tag}: ${info || ''}`); };
   const sfx = `${W}${DARK ? '-dark' : ''}${MOTION ? '-motion' : ''}`;
   const shot = async (name) => { if (SHOTS) await (await p.$('#mt-host')).screenshot({ path: path.join(out, `heat-${name}-${sfx}.png`) }); };
@@ -130,6 +132,57 @@ const URL = 'http://localhost:8780/secondary/index.html';
   expect('room: Simulate shows the device chips', !!(await p.$('#mt-host [data-d=cooler]')));
   await mount('convect', {}, { free: true });
   expect('convect: Simulate shows the flame chips', !!(await p.$('#mt-host [data-s=mid]')));
+
+  /* cans: which surfaces give out and take in radiation fastest */
+  await mount('cans', { goal: { run: true } });
+  expect('cans: not ready before the clock starts', !(await call('ready')));
+  expect('cans: three cans at 80 °C', /Dull black \| 80 °C \| Dull silver \| 80 °C \| Shiny silver \| 80 °C \| Time \| 0 min/.test(await readout()), await readout());
+  await shot('cans-start'); await fits('cans'); await dash('cans');
+  expect('cans: the model leaves dull black at 62 °C after 30 minutes', await p.evaluate(() => Math.round(Studio.canTemp('black', 80, 30))) === 62);
+  await click('[data-b=go]'); if (MOTION) await p.waitForTimeout(7000);
+  expect('cans: black cools most, shiny least', /Dull black \| 62 °C, fell 18 °C \| Dull silver \| 68 °C, fell 12 °C \| Shiny silver \| 71 °C, fell 9 °C \| Time \| 30 min/.test(await readout()), await readout());
+  expect('cans: the note names the coolest and warmest', /dull black can was coolest, at 62 °C, and the shiny silver can warmest, at 71 °C/.test(await note()), await note());
+  let k = await call('check'); expect('cans: passes after a run', (await call('ready')) && k && k.ok, JSON.stringify(k));
+  await shot('cans-end'); await dash('cans end');
+
+  await mount('cans', { mode: 'sun', goal: { run: true } });
+  await fits('cans sun'); await dash('cans sun');
+  await click('[data-b=go]'); if (MOTION) await p.waitForTimeout(7000);
+  expect('cans: in sunlight black warms most', /Dull black \| 40 °C, rose 10 °C \| Dull silver \| 35 °C, rose 5 °C \| Shiny silver \| 31 °C, rose 1 °C \| Time \| 60 min/.test(await readout()), await readout());
+  expect('cans: the sunlight note says shiny reflects', /warmed most, to 40 °C.*reflects most of it away/.test(await note()), await note());
+  await shot('cans-sun');
+
+  await mount('cans', { cans: [{ s: 'black', t0: 80 }, { s: 'shiny', t0: 60 }], edit: true, goal: { fair: 'surface' } });
+  await fits('cans fair'); await dash('cans fair');
+  await click('[data-b=go]'); if (MOTION) await p.waitForTimeout(7000);
+  expect('cans: two differences are named', /differ in two ways/.test(await note()), await note());
+  k = await call('check'); expect('cans: unequal starts are not fair', k && !k.ok && /different temperatures/.test(k.msg), JSON.stringify(k));
+  await click('[data-b=go]');
+  expect('cans: Start again clears the run', !(await call('ready')) && /Time \| 0 min/.test(await readout()), await readout());
+  await click('[data-c="1"]'); await times('.fc-step [data-d="1"]', 2);
+  expect('cans: the right can now starts at 80 °C', /Shiny silver \| 80 °C/.test(await readout()), await readout());
+  await click('[data-b=go]'); if (MOTION) await p.waitForTimeout(7000);
+  k = await call('check'); expect('cans: equal starts with different surfaces pass', k && k.ok && /coolest/.test(await note()), JSON.stringify(k) + (await note()));
+  await shot('cans-fair');
+  await mount('cans', { cans: [{ s: 'black', t0: 80 }, { s: 'shiny', t0: 60 }], edit: true, goal: { fair: 'surface' } }); await call('reveal');
+  k = await call('check'); expect('cans: reveal keeps the shiny can and evens the starts', k && k.ok && /Shiny silver \| 71 °C/.test(await readout()), JSON.stringify(k) + (await readout()));
+
+  await mount('cans', { cans: [{ s: 'black', t0: 80 }, { s: 'black', t0: 80 }], edit: true, goal: { fair: 'start' } });
+  await click('[data-b=go]');
+  k = await call('check'); expect('cans: equal starts cannot test the start', k && !k.ok && /same temperature/.test(k.msg), JSON.stringify(k));
+  await click('[data-b=go]'); await click('[data-c="1"]'); await times('.fc-step [data-d="-1"]', 3);
+  await click('[data-b=go]'); if (MOTION) await p.waitForTimeout(7000);
+  k = await call('check'); expect('cans: same surface, different starts pass', k && k.ok, JSON.stringify(k));
+  expect('cans: the hotter can falls further', /Left: dull black \| 62 °C, fell 18 °C \| Right: dull black \| 43 °C, fell 7 °C/.test(await readout()) && /started at 80 °C fell 7 °C, but the one that started at 50 °C fell only 3 °C/.test(await note()), (await readout()) + ' / ' + (await note()));
+  await click('[data-b=go]'); await click('[data-s=shiny]'); await click('[data-b=go]');
+  k = await call('check'); expect('cans: a changed surface spoils the start test', k && !k.ok && /different surfaces/.test(k.msg), JSON.stringify(k));
+
+  await mount('cans', {}, { free: true });
+  expect('cans: Simulate shows the can and surface chips, without white', !!(await p.$('#mt-host [data-c="2"]')) && !!(await p.$('#mt-host [data-s=dull]')) && !(await p.$('#mt-host [data-s=white]')));
+  await mount('cans', { mode: 'sun', cans: ['black', 'white', 'shiny'] }, { free: true });
+  expect('cans: white is offered in sunlight, without a start stepper', !!(await p.$('#mt-host [data-s=white]')) && !(await p.$('#mt-host .fc-step')));
+  await mount('cans', { static: true, at: 'end' });
+  expect('cans: static draws the end, with no buttons', !(await p.$('#mt-host button')) && /62 °C/.test(await readout()), await readout());
 
   console.log(JSON.stringify({ ok: ok.length, issues, errs }, null, 1));
   await b.close();

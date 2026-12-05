@@ -7,8 +7,9 @@
 (function () {
   'use strict';
   window.Studio.VERSION = {
-    n: 44, date: '5 Dec 2026',
+    n: 45, date: '5 Dec 2026',
     log: [
+      [45, '5 Dec 2026', 'Radiation joins Heat transfer: how the Sun’s heat crosses empty space; cans of hot water, dull black, dull silver and shiny silver, cooling on a live graph, then warming in sunlight; repair an unfair test and design your own (does a hotter can cool faster?); and why fridge pipes are black and firefighters wear silver.'],
       [44, '5 Dec 2026', 'Heat transfer opens in Physics with three lessons: Hot to cold (a hot block lowered into water, the kelvin, heat against temperature); Conduction (a wax race along copper, aluminium, iron and glass rods, and particles passing on vibration); and Convection (dye riding a current round a beaker, and where a heater and an air conditioner should go). Radiation, insulation and expansion come next.'],
       [43, '5 Dec 2026', 'Five bridges from Forces, 38 in all: how wide a camel’s feet must be (pressure and square roots); why a steeper spring makes a finer scale (gradient); where a bouncing ball’s energy ends up (particles warming); how the air presses (particles striking); and a bag of air taken 10 m under water, which halves (depth and Squash the air).'],
       [42, '5 Dec 2026', 'Two more investigations for Forces, which now has four. Make a newton meter: hang weights on a spring, find that each newton stretches it the same amount, use it to weigh an apple, and see what happens when it is stretched too far. Deeper and deeper: lower a pressure sensor into water and then salty water; the pressure grows in proportion to the depth, faster in the denser liquid.'],

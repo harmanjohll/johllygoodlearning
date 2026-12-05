@@ -23,7 +23,13 @@
    - In metals, free electrons also carry energy along. That is
      Upper Secondary; here conduction is vibrating particles only,
      and one screen says metals have an extra way that comes later.
-   Interactives are in widgets/heat.js.
+   - The cans in Radiation follow a model (widgets/radiation.js),
+     with real emissivities, rounded. White is used only for taking
+     in sunlight: white paint emits infrared about as well as black
+     paint, so the lesson never calls white a poor emitter.
+   - Infrared radiation is named as the form heat travels in by
+     radiation; waves themselves are Upper Secondary.
+   Interactives are in widgets/heat.js and widgets/radiation.js.
    Copy rule: no hyphens or dashes in any visible text.
    ========================================================= */
 (function () {
@@ -35,7 +41,7 @@
     id: 'p-tp', subject: 'physics', floor: 1,
     unit: 'Lower Sec: how heat travels, and what it does',
     blurb: 'Heat always flows from hotter to cooler, and it has three ways to travel. This unit drops a hot block into water, races wax beads along metal and glass, watches dye ride a current round a beaker, and works out where an air conditioner should go.',
-    coming: ['Radiation', 'Keeping heat in or out', 'Expansion at work'],
+    coming: ['Keeping heat in or out', 'Expansion at work'],
 
     lessons: [
       /* ---------------- 1 ---------------- */
@@ -218,6 +224,75 @@
         takeaways: ['In convection, a heated liquid or gas expands, becomes less dense and rises; cooler, denser fluid sinks to take its place.', 'This loop is a convection current. The fluid itself moves, carrying the heat, so convection happens only in liquids and gases.', 'Heaters go low and air conditioners high, so that a convection current reaches the whole room.'],
         say: { prompt: 'In your own words: why is an air conditioner fixed high on the wall?', ref: 'The air conditioner cools the air beside it. Cool air contracts and becomes denser, so it sinks, and warmer air rises to take its place. This sets up a convection current that cools the whole room. Placed low, the cool air would stay near the floor.' },
       },
+      {
+        id: 'radiate', title: 'Radiation', mins: 9, ideas: ['lp-3ways', 'lp-surf'],
+        goal: 'Explain how heat crosses empty space, and predict which surfaces give out and take in radiation fastest.',
+        screens: [
+          { type: 'choice',
+            text: 'Between the Sun and the Earth lie 150 million km of empty space, with almost no particles in it. Yet step out of the shade and the Sun warms your skin.',
+            ask: 'How does heat cross empty space?',
+            options: ['By radiation, which needs no particles to carry it', 'By conduction, from particle to particle', 'By convection, as hot gas rises off the Sun', 'It cannot: your skin warms itself'], answer: 0,
+            wrong: { 1: 'Conduction passes energy from particle to particle. What is missing in space?', 2: 'Convection needs a liquid or gas to move. Is there one between the Sun and the Earth?', 3: 'Step back into the shade and the warmth stops. Where was it coming from?' },
+            why: 'Conduction and convection both need particles. Radiation does not: the Sun gives out light and infrared radiation, which cross empty space and warm whatever absorbs them.' },
+          { type: 'say', title: 'Radiation',
+            text: [`In ${term('radiation')}, heat travels as waves, mainly ${term('infrared radiation')}, which you cannot see. It needs no medium: no particles to carry it. So it crosses empty space, and it travels at the speed of light.`, 'Every object gives out infrared radiation, and the hotter it is, the more it gives out. Stand beside a barbecue: the hot air rises straight up, away from you, yet your face still warms. That warmth arrives by radiation.'] },
+          { type: 'widget', title: 'Which cools fastest?',
+            text: 'Three cans hold the same amount of water at 80 °C, each with a lid. One is painted dull black, one is dull silver, and one is polished shiny silver.',
+            ask: 'Start the clock. Which can cools fastest?',
+            widget: { type: 'cans', goal: { run: true } },
+            why: 'The dull black can cooled fastest, to 62 °C, and the shiny silver can slowest, to 71 °C. All three lost the same heat to the air by conduction and convection; the extra loss from the black can was radiation.' },
+          { type: 'choice',
+            ask: 'Why did each can hold the same amount of water, start at the same temperature and have a lid on?',
+            options: ['So that the surface was the only difference between them: a fair test', 'So that the water would not boil', 'To make the cans cool faster', 'So that all the lines would start in the same place on the graph'], answer: 0,
+            wrong: { 1: 'At 80 °C the water is well below boiling. What was being compared?', 2: 'A lid slows cooling, if anything. What is it there for?', 3: 'The starting point matters, but why? What should be the only difference?' },
+            why: 'Change one thing and keep everything else the same. With the same water, the same starting temperature, and lids to stop the water evaporating, a difference in cooling can only come from the surface.' },
+          { type: 'widget', title: 'Make it fair',
+            text: 'Someone wants to know whether a dull black can cools faster than a shiny silver one. This is how they set it up.',
+            ask: 'Change one can so that the test shows only whether the surface matters, then start the clock.',
+            widget: { type: 'cans', cans: [{ s: 'black', t0: 80 }, { s: 'shiny', t0: 60 }], edit: true, goal: { fair: 'surface' } },
+            hint: 'Look at the temperatures the two cans start at.',
+            hint2: 'Choose one can, then use Starts at to give it the same starting temperature as the other.',
+            why: 'Started at the same temperature, the cans differ only in their surface, so the result can be trusted: the dull black can gives out heat faster.' },
+          { type: 'widget', title: 'Out in the sun',
+            text: 'Now the opposite way round: three cans of water at 30 °C, the temperature of the air, are left in sunlight.',
+            ask: 'Start the clock. Which can warms fastest?',
+            widget: { type: 'cans', mode: 'sun', goal: { run: true } },
+            why: 'The dull black can absorbed most of the sunlight that fell on it and warmed fastest, to 40 °C. The shiny silver can reflected most of the sunlight away, and barely warmed.' },
+          { type: 'say', title: 'Surfaces and radiation',
+            text: [`A dull black surface is a good ${term('emitter')} and a good ${term('absorber')} of radiation: it gives out heat by radiation quickly, and takes in most of the radiation that falls on it.`, 'A shiny silver surface is a poor emitter and a poor absorber. It reflects most of the radiation that falls on it, as a mirror reflects light. White and light colours absorb sunlight poorly too, which is why light clothes keep you cooler in the sun.'] },
+          { type: 'widget', title: 'Hotter, faster?',
+            text: 'Does a hotter can give out heat faster than a cooler one? Both these cans are dull black.',
+            ask: 'Set up a fair test to find out, then start the clock.',
+            widget: { type: 'cans', cans: [{ s: 'black', t0: 80 }, { s: 'black', t0: 80 }], edit: true, goal: { fair: 'start' } },
+            hint: 'Keep the surface the same. What must be different between the two cans?',
+            hint2: 'Choose one can and change its starting temperature with Starts at.',
+            why: 'Same surface, different starting temperatures: the hotter can fell further in the first 10 minutes. The hotter a surface, the faster it gives out heat. That is also why every cooling line on the graph flattens out as the can cools.' },
+          { type: 'sort', ask: 'Sort each surface.',
+            bins: ['Good absorber and emitter', 'Poor absorber and emitter'],
+            items: [['A dull black car', 0], ['Polished aluminium foil', 1], ['A pot coated in soot', 0], ['A shiny chrome kettle', 1], ['A matt black radiator', 0], ['A shiny silver car', 1]],
+            why: 'Dull, dark surfaces such as soot and matt black paint absorb and emit radiation well. Shiny, silvery surfaces such as foil and chrome reflect most radiation, so they absorb and emit it poorly.' },
+          { type: 'choice',
+            text: 'The pipes at the back of a fridge carry heat out of the fridge, into the kitchen. They are painted dull black.',
+            ask: 'Why dull black?',
+            options: ['Dull black is a good emitter, so the pipes give out their heat quickly', 'Dull black absorbs heat from the kitchen, which cools the fridge', 'Black paint stops the pipes conducting heat', 'So that dust does not show on them'], answer: 0,
+            wrong: { 1: 'The pipes are hotter than the kitchen. Which way does heat flow between them?', 2: 'The paint is on the outside of the pipes. What does a dull black surface do well?', 3: 'There is a better reason, to do with radiation. What is dull black good at?' },
+            why: 'The pipes are hotter than the kitchen, so they lose heat to it. A dull black surface is a good emitter, so the heat leaves the pipes quickly and the fridge works well.' },
+          { type: 'choice',
+            text: 'Firefighters who work close to fierce fires wear suits with a shiny silver outer layer.',
+            ask: 'How does the shiny layer protect them?',
+            options: ['It reflects most of the radiation from the fire, so little is absorbed', 'It is a good emitter, so it gives the fire’s heat back out', 'It conducts heat away from the firefighter quickly', 'It sets up a convection current around the body'], answer: 0,
+            wrong: { 1: 'A shiny silver surface is a poor emitter. What does it do with radiation that falls on it?', 2: 'Conducting heat quickly would be the opposite of protection. What does shiny silver do to radiation?', 3: 'The fire’s heat reaches the suit across the air as radiation. What does shiny silver do to it?' },
+            why: 'Shiny silver is a poor absorber: it reflects most of the infrared radiation from the fire away, so far less heat reaches the firefighter.' },
+          { type: 'choice',
+            text: 'Many HDB blocks, and houses in other hot places, have light coloured walls and roofs.',
+            ask: 'How does that help?',
+            options: ['Light colours absorb less of the sunlight that falls on them, so the walls and rooms warm less', 'Light colours give out cold', 'Light colours stop convection inside the rooms', 'Light colours conduct heat into the ground'], answer: 0,
+            wrong: { 1: 'Nothing gives out cold. What do light colours do with sunlight?', 2: 'This is about sunlight arriving at the walls. What do light colours do with it?', 3: 'Think about the sunlight falling on the walls and roof.' },
+            why: 'Sunlight carries heat by radiation. Light coloured walls and roofs reflect much of it and absorb little, so the building warms less and the rooms stay cooler.' },
+        ],
+        takeaways: ['Radiation carries heat as waves, mainly infrared. It needs no medium, so it crosses empty space at the speed of light.', 'Dull black surfaces are good emitters and good absorbers of radiation. Shiny silver surfaces are poor emitters and poor absorbers: they reflect most radiation.', 'The hotter a surface, the faster it gives out heat by radiation.'],
+        say: { prompt: 'In your own words: on a sunny day, why does a dull black car get hotter than a shiny silver one?', ref: 'Sunlight carries heat by radiation. The dull black car is a good absorber, so it takes in most of the radiation that falls on it and warms quickly. The shiny silver car is a poor absorber: it reflects most of the radiation away, so it warms more slowly.' },
+      },
     ],
 
     keyIdeas: [
@@ -226,6 +301,8 @@
       { id: 'conduction', text: 'In <b>conduction</b>, vibrating particles pass energy to their neighbours. The particles stay in place; only the energy travels. It happens mainly in solids.', say: 'How does heat travel by conduction?' },
       { id: 'conductors', text: 'Metals are good <b>conductors</b> of heat. Glass, wood, plastic, wool and air conduct heat poorly: they are insulators.', say: 'Name two good conductors and two insulators.' },
       { id: 'convection', text: 'In <b>convection</b>, a heated liquid or gas expands, becomes less dense and rises, while cooler, denser fluid sinks to take its place: a convection current.', say: 'What happens in a convection current?' },
+      { id: 'radiation', text: '<b>Radiation</b> carries heat as waves, mainly infrared radiation. It needs no medium, so it can cross empty space.', say: 'How is radiation different from conduction and convection?' },
+      { id: 'surfaces', text: 'Dull black surfaces are good <b>emitters</b> and <b>absorbers</b> of radiation; shiny silver surfaces are poor ones, and reflect it. The hotter a surface, the faster it radiates heat.', say: 'Which surfaces give out and take in radiation best?' },
     ],
 
     glossary: [
@@ -237,6 +314,10 @@
       { term: 'insulator', def: 'A material that conducts heat poorly, such as wood, plastic, wool or air.' },
       { term: 'convection', def: 'The transfer of heat by the movement of a heated liquid or gas, which expands, becomes less dense and rises.' },
       { term: 'convection current', def: 'The loop formed as heated fluid rises and cooler, denser fluid sinks to take its place.' },
+      { term: 'radiation', def: 'The transfer of heat as waves, mainly infrared radiation. It needs no medium, so it can cross empty space.' },
+      { term: 'infrared radiation', def: 'Invisible waves given out by every object, more strongly the hotter it is. You feel them as warmth.' },
+      { term: 'emitter', def: 'A surface that gives out radiation. Dull black surfaces are good emitters; shiny silver ones are poor emitters.' },
+      { term: 'absorber', def: 'A surface that takes in radiation. Dull black surfaces are good absorbers; shiny silver ones are poor absorbers, and reflect most radiation.' },
     ],
 
     quiz: [
@@ -258,6 +339,12 @@
         why: 'Convection needs the heated fluid itself to move, so it happens only in liquids and gases.' },
       { lesson: 'convect', type: 'choice', text: 'In older fridges, the freezer compartment is at the top.', ask: 'Why?', options: ['Air cooled by it becomes denser and sinks, setting up a convection current that cools the whole fridge', 'Cold rises to the top anyway', 'It is easier to reach', 'Heat cannot reach the top of a fridge'], answer: 0,
         why: 'Cooled air contracts, becomes denser and sinks. Warmer air rises to the freezer to be cooled in turn, so the current cools the whole fridge, just like an air conditioner placed high.' },
+      { lesson: 'radiate', type: 'choice', ask: 'Which way can heat travel through a vacuum, where there are no particles?', options: ['Radiation', 'Conduction', 'Convection', 'All three'], answer: 0,
+        why: 'Conduction and convection both need particles. Radiation needs no medium, which is how the Sun’s heat crosses space.' },
+      { lesson: 'radiate', type: 'choice', text: 'Two kettles hold the same amount of boiling water. One is dull black and the other is shiny silver. Both are switched off and left to cool.', ask: 'Which cools faster?', options: ['The dull black one, because it is the better emitter of radiation', 'The shiny one, because it reflects its heat outwards', 'Both the same, because they hold the same water', 'The dull black one, because it absorbs cold from the room'], answer: 0,
+        why: 'A dull black surface is a good emitter, so it gives out heat by radiation faster. Shiny silver is a poor emitter.' },
+      { lesson: 'radiate', type: 'choice', text: 'The same can of water is left to cool twice in the same room: once from 90 °C and once from 50 °C.', ask: 'When does it lose heat faster at the start?', options: ['From 90 °C', 'From 50 °C', 'The same both times', 'It loses no heat from 50 °C'], answer: 0,
+        why: 'The hotter a surface, the faster it gives out heat by radiation, and it loses heat to the air faster too.' },
     ],
 
     simulate: [
@@ -267,6 +354,12 @@
       { title: 'Which rod conducts best?', intro: 'Rods of four materials in boiling water, with wax beads that melt at 60 °C.',
         widget: { type: 'rods', mats: ['copper', 'aluminium', 'iron', 'wood'] },
         prompts: ['Rank the four rods from best conductor to worst.', 'What would you keep the same to make this a fair test?', 'Which material would you choose for the handle of a frying pan, and why?'] },
+      { title: 'Surfaces that cool', intro: 'Three cans of hot water. Choose each can’s surface and starting temperature, then start the clock.',
+        widget: { type: 'cans', edit: true },
+        prompts: ['Rank the three surfaces from fastest cooling to slowest.', 'Set up a fair test of whether a hotter can cools faster.', 'Which surface would you choose for a teapot, and why?'] },
+      { title: 'Surfaces in the sun', intro: 'Cans of water at 30 °C, left in sunlight. Choose their surfaces.',
+        widget: { type: 'cans', mode: 'sun', cans: ['black', 'white', 'shiny'], edit: true },
+        prompts: ['Which warms least in sunlight, white or shiny silver?', 'Which surface would you choose for the panel of a solar water heater, and why?', 'Why might a car with a white roof be cooler inside on a sunny day?'] },
       { title: 'Heat a room, cool a room', intro: 'A heater or an air conditioner, placed low or high. Switch it on and watch the air.',
         widget: { type: 'convect', fluid: 'room', devices: true },
         prompts: ['Find the two placements that move the air round the whole room.', 'Why does a heater placed near the ceiling leave the floor cold?', 'Where would you put the freezer in a fridge, and why?'] },

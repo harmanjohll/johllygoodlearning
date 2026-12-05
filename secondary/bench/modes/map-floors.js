@@ -117,7 +117,7 @@
   ]);
   add('p-tp', [
     ['lp-3ways', 'Three ways heat travels', 'Heat travels by conduction, mainly through solids; by convection, through liquids and gases; and by radiation, which needs no medium. Poor conductors such as air and plastic are used as insulators.', 'LSS 10'],
-    ['lp-surf', 'Surfaces and radiation', 'A dull black surface emits and absorbs radiation faster than a shiny white one, and a hotter surface emits radiation faster than a cooler one.', 'LSS 10'],
+    ['lp-surf', 'Surfaces and radiation', 'A dull black surface emits and absorbs radiation faster than a shiny silver one, and a hotter surface emits radiation faster than a cooler one.', 'LSS 10'],
   ]);
   add('p-tpm', [
     ['lp-melt', 'Melting and boiling', 'On heating, the particles of a solid gain energy until they break free of their fixed positions, and it melts. With still more energy, particles throughout the liquid break away from one another to form a gas, and it boils.', 'LSS 7'],
