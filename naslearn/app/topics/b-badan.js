@@ -44,8 +44,8 @@
 .pic-svg .bdn-tag circle{fill:var(--subj)}
 .bdn-tags{pointer-events:none}
 .pic-svg .bdn-lip{fill:color-mix(in srgb,var(--shu) 48%,var(--paper));stroke:var(--ink2);stroke-width:2.2;stroke-linejoin:round}
-.pic-svg .bdn-cav{fill:color-mix(in srgb,var(--shu) 38%,light-dark(var(--ink),var(--bg)))}
-.pic-svg .bdn-tongue{fill:color-mix(in srgb,var(--shu) 30%,var(--paper));stroke:var(--ink2);stroke-width:2;stroke-linejoin:round}
+.pic-svg .bdn-cav{fill:light-dark(color-mix(in srgb,var(--shu) 38%,var(--ink)),color-mix(in srgb,var(--shu) 22%,var(--bg)))}
+.pic-svg .bdn-tongue{fill:light-dark(color-mix(in srgb,var(--shu) 30%,var(--paper)),color-mix(in srgb,var(--shu) 50%,var(--ink2)));stroke:var(--ink2);stroke-width:2;stroke-linejoin:round}
 .pic-svg .bdn-cream{fill:color-mix(in srgb,var(--shu) 22%,var(--paper));stroke:var(--ink2);stroke-width:2}
 .pic-svg .bdn-cheek{fill:color-mix(in srgb,var(--shu) 20%,transparent)}
 .pic-svg .bdn-l0{fill:none;stroke:var(--ink2);stroke-linecap:round;stroke-linejoin:round}
@@ -176,7 +176,7 @@
         ['perut', '<rect class="bdn-hit" x="144" y="152" width="52" height="50" rx="12"/>'],
         ['kaki', '<path class="bdn-hit ln" style="stroke-width:46" d="M150 208L148 332M190 208L192 332"/>'],
         ['lutut', '<circle class="bdn-hit" cx="149" cy="272" r="24"/><circle class="bdn-hit" cx="191" cy="272" r="24"/>'],
-        ['tangan', `<path class="bdn-hit ln" style="stroke-width:38" d="${ARMS.map((A) => ln(A.s, A.w)).join('')}"/>`],
+        ['tangan', `<path class="bdn-hit ln" style="stroke-width:38;stroke-linecap:round" d="${ARMS.map((A) => ln(A.s, A.w)).join('')}"/>`],
         ['jari', ARMS.map((A) => `<circle class="bdn-hit" cx="${A.jc[0]}" cy="${A.jc[1]}" r="25"/>`).join('')],
         ['tangan', ARMS.map((A) => `<circle class="bdn-hit" cx="${A.P[0]}" cy="${A.P[1]}" r="11"/>`).join('')],
         ['bahu', '<circle class="bdn-hit" cx="136" cy="128" r="24"/><circle class="bdn-hit" cx="204" cy="128" r="24"/>'],
@@ -345,9 +345,9 @@
     + '<path class="ink" style="stroke-width:4" d="M157 80L140 89"/><rect class="paper" x="130" y="86" width="11" height="7" rx="2"/>'
     + '<circle class="paper" cx="124" cy="96" r="2.6"/><circle class="paper" cx="118" cy="92" r="2"/>');
   const sinkFront = (who) => GR + P(200, FL, 1.15, who.o)
-    + '<path class="ink" style="stroke-width:5" d="M240 118V104H212V110"/>' + SINK(146, 254, 118) + nm(200, who.name);
+    + '<path class="ink" style="stroke-width:5" d="M250 118V100H234V106"/>' + SINK(146, 254, 118) + nm(200, who.name);
   S.scene('bdn-cuci', sinkFront({ o: { hair: 'long' }, name: 'Siti' })
-    + '<path class="bdn-water" d="M212 112V118"/>'
+    + '<path class="bdn-water" d="M234 110V118"/>'
     + '<circle class="paper" cx="178" cy="114" r="4"/><circle class="paper" cx="186" cy="108" r="3"/><circle class="paper" cx="222" cy="110" r="3.4"/><circle class="paper" cx="230" cy="114" r="2.6"/>'
     + '<rect class="kin" x="150" y="110" width="16" height="8" rx="3"/>');
   S.scene('bdn-cucimuka', sinkFront({ o: { armUp: true, armUp2: true }, name: 'Ali' })

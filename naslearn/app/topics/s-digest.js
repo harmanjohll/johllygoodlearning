@@ -42,13 +42,13 @@
 .dg-o:focus-visible .dg-hit{stroke:color-mix(in srgb,var(--subj) 55%,transparent)}
 .pic-svg .dg-o.on .dg-hit,.pic-svg .dg-o.mark .dg-hit{fill:color-mix(in srgb,var(--subj) 26%,transparent);stroke:color-mix(in srgb,var(--subj) 26%,transparent)}
 .pic-svg .dg-o.dig .dg-hit{fill:color-mix(in srgb,var(--kin) 32%,transparent);stroke:color-mix(in srgb,var(--kin) 32%,transparent)}
-.pic-svg .dg-o.good .dg-hit{fill:color-mix(in srgb,var(--ok) 26%,transparent);stroke:color-mix(in srgb,var(--ok) 26%,transparent)}
-.pic-svg .dg-o.bad .dg-hit{fill:color-mix(in srgb,var(--shu) 22%,transparent);stroke:color-mix(in srgb,var(--shu) 22%,transparent)}
+.pic-svg .dg-o.good .dg-hit{fill:color-mix(in srgb,var(--ok) 34%,transparent);stroke:color-mix(in srgb,var(--ok) 34%,transparent)}
+.pic-svg .dg-o.bad .dg-hit{fill:color-mix(in srgb,var(--shu) 28%,transparent);stroke:color-mix(in srgb,var(--shu) 28%,transparent)}
 .pic-svg .dg-skin{fill:var(--paper);stroke:var(--ink2);stroke-width:2.2;stroke-linejoin:round}
 .pic-svg .dg-pink{fill:color-mix(in srgb,var(--shu) 36%,var(--paper));stroke:var(--ink2);stroke-width:2;stroke-linejoin:round}
 .pic-svg .dg-cheek{fill:color-mix(in srgb,var(--shu) 24%,transparent)}
 .pic-svg .dg-stom{fill:color-mix(in srgb,var(--kin) 44%,var(--paper));stroke:var(--ink2);stroke-width:2.2;stroke-linejoin:round}
-.pic-svg .dg-mixbag{fill:color-mix(in srgb,var(--kin) 62%,var(--shu));stroke:var(--ink2);stroke-width:2.2;stroke-linejoin:round}
+.pic-svg .dg-mixbag{fill:color-mix(in srgb,color-mix(in srgb,var(--kin) 72%,var(--shu)) 58%,var(--paper));stroke:var(--ink2);stroke-width:2.2;stroke-linejoin:round}
 .pic-svg .dg-t0{fill:none;stroke:var(--ink2);stroke-linecap:round;stroke-linejoin:round}
 .pic-svg .dg-t1{fill:none;stroke-linecap:round;stroke-linejoin:round}
 .pic-svg .dg-gul{stroke:color-mix(in srgb,var(--shu) 36%,var(--paper))}
@@ -67,8 +67,10 @@
 .pic-svg .dg-tag path{fill:none;stroke:var(--ink2);stroke-width:1.5;stroke-linecap:round}
 .dg-say{font-size:18px;line-height:1.4;text-align:center;min-height:2.8em;display:grid;place-items:center;max-width:36ch}
 .dg-tg,.dg-sp-row{display:flex;gap:8px;justify-content:center;width:100%}
+.dg-tg{flex-wrap:wrap}
 .dg-tg button,.dg-sp-row button{appearance:none;flex:1 1 0;max-width:180px;min-height:48px;padding:4px 8px;border-radius:10px;border:1.5px solid var(--line2);border-bottom-width:3px;background:var(--paper);font:700 16px/1.2 var(--text);color:var(--ink);cursor:pointer;touch-action:manipulation}
 .dg-sp-row button{max-width:118px;font-size:16px;padding:0 3px}
+.dg-tg button{flex:1 1 150px;max-width:220px}
 .dg-tg button:active,.dg-sp-row button:active{transform:translateY(2px)}
 .dg-tg button[aria-pressed=true],.dg-sp-row button[aria-pressed=true]{border-color:var(--subj);background:var(--soft);box-shadow:inset 0 0 0 1px var(--subj)}
 .dg.lock .dg-tg{opacity:.45;pointer-events:none}
@@ -148,12 +150,12 @@
   const HIT_ORDER = ['large', 'small', 'gullet', 'stomach', 'mouth', 'anus'];
   const DIGEST = ['mouth', 'stomach', 'small'];
   const HIT = {
-    large: `<path class="dg-hit dg-band" d="${LI}" stroke-width="46"/>`,
+    large: `<path class="dg-hit dg-band" d="${LI}" stroke-width="56"/>`,
     small: '<rect class="dg-hit" x="122" y="240" width="96" height="58" rx="14" stroke-width="3"/>',
-    gullet: `<path class="dg-hit dg-band" d="${GUL}" stroke-width="50"/>`,
+    gullet: `<path class="dg-hit dg-band" d="${GUL}" stroke-width="56"/>`,
     stomach: `<path class="dg-hit" d="${STOM}" stroke-width="16"/>`,
-    mouth: '<circle class="dg-hit" cx="170" cy="66" r="25" stroke-width="3"/>',
-    anus: '<circle class="dg-hit" cx="170" cy="322" r="22" stroke-width="3"/>',
+    mouth: '<circle class="dg-hit" cx="170" cy="66" r="28" stroke-width="3"/>',
+    anus: '<circle class="dg-hit" cx="170" cy="322" r="28" stroke-width="3"/>',
   };
   const TAGS = {
     mouth: { x: 50, y: 66, to: [154, 66] },
@@ -409,7 +411,7 @@
   };
   const APPLE_BITS = [[130, 86, 0.8, 10], [150, 80, 0.7, -20], [170, 90, 0.85, 30], [192, 82, 0.75, 5], [212, 88, 0.8, 40], [140, 96, 0.6, -10], [184, 96, 0.6, 20]];
   const appleBits = APPLE_BITS.map((c) => chunk(...c, 'dg-apple')).join('');
-  const big = (inner) => `<g transform="translate(170 86) scale(1.25) translate(-170 -86)">${inner}</g>`;
+  const big = (inner) => `<g transform="translate(170 86) scale(1.2) translate(-170 -86)">${inner}</g>`;
   const CHEW = [
     { label: 'Bite', say: 'Ali bites off a piece of apple.',
       svg: big(`${teeth(36, 136)}<path class="dg-apple" d="M126 102Q170 54 214 102Z"/><path class="dg-peel" d="M128 101Q170 56 212 101"/>`) },
@@ -429,7 +431,7 @@
     { label: 'Churn', say: 'The stomach squeezes and mixes the food, again and again. Digestive juices mix in.',
       svg: stomBig(`<path class="dg-stom" d="${STOM}"/>${IN_BAG.map(([x, y], i) => chunk(x, y, 0.28, i * 50)).join('')}${[[214, 156], [232, 178], [214, 194], [244, 160]].map(([x, y]) => `<path class="dg-drop" d="M${x} ${y - 4}q3.4 4 0 6.8q-3.4-2.8 0-6.8z"/>`).join('')}<path class="ink" d="M258 158q5 9 0 18M262 180q3 8-3 14M196 132q10-6 22-2M228 214q-10 4-20 0" opacity=".7"/>`) },
     { label: 'Mixed', say: 'The food is now a thick, soupy mix. It moves on into the small intestine.',
-      svg: `${stomBig(`<path class="dg-mixbag" d="${STOM}"/><path class="ink" d="M212 152q8-4 16 0M222 172q8-4 16 0M206 196q8-4 16 0" opacity=".45"/>`)}${arrow(110, 140, 122, 162)}` },
+      svg: `${stomBig(`<path class="dg-mixbag" d="${STOM}"/><path class="ink" d="M212 152q8-4 16 0M222 172q8-4 16 0M206 196q8-4 16 0" opacity=".45"/>`)}${arrow(104, 136, 104, 164)}` },
   ];
 
   const lump = (x, y, k) => `<ellipse class="dg-waste" cx="${x}" cy="${y}" rx="${f(9 * k)}" ry="${f(7 * k)}"/>`;

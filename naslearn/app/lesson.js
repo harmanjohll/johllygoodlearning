@@ -121,7 +121,7 @@
       host.appendChild(box);
       const want = new Set(sc.answers);
       return {
-        speak: () => 'Choose every one that fits. ' + order.map((i) => sc.options[i]).join('. '),
+        speak: () => (S.lang === 'ms' ? '' : 'Choose every one that fits. ') + order.map((i) => sc.options[i]).join('. '),
         ready: () => sel.size > 0,
         check() {
           const ok = sel.size === want.size && [...sel].every((i) => want.has(i));

@@ -69,7 +69,7 @@
 .lc-say{font-size:18px;line-height:1.4;text-align:center;min-height:2.8em;display:grid;place-items:center;max-width:36ch}
 .lc-row,.lc-pick{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;width:100%}
 .lc-row button,.lc-pick button{appearance:none;flex:1 1 0;max-width:150px;min-height:48px;padding:0 8px;border-radius:10px;border:1.5px solid var(--line2);border-bottom-width:3px;background:var(--paper);font:700 17px var(--text);color:var(--ink);cursor:pointer;touch-action:manipulation}
-.lc-pick button{flex:1 1 30%;max-width:136px;font-size:16px}
+.lc-pick button{flex:1 1 30%;max-width:136px;padding:0 4px;font-size:15px;line-height:1.2}
 .lc-row button:active,.lc-pick button:active{transform:translateY(2px)}
 .lc-row button:disabled{opacity:.4;cursor:default;transform:none}
 .lc-row .go{border-color:var(--subj);background:var(--soft)}

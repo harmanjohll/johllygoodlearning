@@ -67,7 +67,7 @@
 .klg-chip.quiet{font-size:16px;color:var(--ink2)}
 .klg-thing{display:flex;align-items:center;gap:12px;padding:6px 16px;border:1.5px solid var(--line2);border-radius:12px;background:var(--paper)}
 .klg-thing svg.pic-svg{width:66px;height:54px;margin:0}
-.klg-thing b{font:700 22px var(--text)}
+.klg-thing b{font:700 22px/1.25 var(--text)}
 .pic-svg .klg-k *{vector-effect:non-scaling-stroke}
 .pic-svg .klg-name{font:700 12.5px var(--text);fill:var(--ink);text-anchor:middle}
 .pic-svg .klg-sub{font:400 12px var(--text);fill:var(--ink2);text-anchor:middle}
@@ -144,10 +144,13 @@
   /** White hair and glasses for a grandparent, a walking stick for datuk. y0 is the head centre in local units. */
   const elderBits = (m, o, y0) => `<path class="klg-hair" transform="translate(0 ${y0 + 62})" d="${o.hair === 'long' ? HAIR_L : HAIR_S}"/>`
     + `<circle class="ink" cx="-4.6" cy="${y0}" r="3.8"/><circle class="ink" cx="4.6" cy="${y0}" r="3.8"/>`;
+  /** Hair falling past the cheeks, so girls and women read at a glance. dy moves it down (a seated person). */
+  const locks = (m, dy) => `<g transform="translate(0 ${dy})"><path class="${m.elder ? 'klg-hair' : 'dye'}" d="M-13.5 -66q-3.5 10-2 21h5q-1.5-9 0-17zM13.5 -66q3.5 10 2 21h-5q1.5-9 0-17z"/></g>`;
   function person(key, x, y, pose, z) {
     const m = FAM[key], k = +(m.k * (z || 1)).toFixed(3);
     const o = Object.assign(m.sex === 'f' ? { hair: 'long' } : {}, pose || {});
     let s = S.PERSON(x, y, k, o);
+    if (m.sex === 'f' && !o.run) s += `<g transform="translate(${x} ${y}) scale(${k})"><path class="fill" d="M-12 -46h24l9 32h-42z"/><path class="ink" d="M-12 -42l-12 ${o.armUp ? -22 : 18}M12 -42l12 ${o.armUp2 ? -22 : 18}"/>${locks(m, 0)}</g>`;
     if (m.elder) s += `<g transform="translate(${x} ${y}) scale(${k})">${elderBits(m, o, -62)}${m.sex === 'm' && !o.armUp2 && !o.run ? '<path class="ink" d="M17 -27q7 -5 7 3V0"/>' : ''}</g>`;
     return s;
   }
@@ -158,7 +161,7 @@
     return `<g transform="translate(${x} ${y}) scale(${k})"><circle class="paper" cx="0" cy="-48" r="13"/><path class="dye" transform="translate(0 14)" d="${hair}"/>`
       + '<circle class="dot" cx="-4.5" cy="-48" r="1.6"/><circle class="dot" cx="4.5" cy="-48" r="1.6"/><path class="ink" d="M-4 -42q4 3 8 0"/>'
       + `<path class="fill" d="M-12 -33h24l3 33h-30z"/><path class="ink" d="${o.hold ? 'M-12 -28l2 16M12 -28l-2 16' : 'M-12 -28l-6 22M12 -28l6 22'}M-6 0h22v26M6 0h22v26"/>`
-      + (m.elder ? elderBits(m, o, -48) : '') + '</g>';
+      + (m.sex === 'f' ? locks(m, 14) : '') + (m.elder ? elderBits(m, o, -48) : '') + '</g>';
   }
   /** A speech bubble with its tail on the head at x, headY. */
   function bub(x, headY, txt) {
@@ -182,7 +185,7 @@
   function famSVG(keys, o) {
     o = o || {};
     const two = o.labels !== 'none' && (o.ages || o.labels === 'roles');
-    const GY = o.labels === 'none' ? 160 : two ? 138 : 148;
+    const GY = o.labels === 'none' ? 160 : two ? 133 : 148;
     const z = o.zoom || 1;
     const slot = 320 / keys.length;
     const pos = keys.map((k, i) => ({ k, x: +(10 + slot * (i + 0.5)).toFixed(1) }));
@@ -209,7 +212,8 @@
     const kids = keys.filter((k) => FAM[k].gen === 2);
     let view = FAM[cfg.view] ? cfg.view : (kids.includes('siti') ? 'siti' : kids[0] || 'siti');
     const wrap = el('div', 'klg');
-    const opts = () => ({ labels: cfg.labels || 'names', ages: cfg.ages, view, say: cfg.say, pose: cfg.pose, zoom: cfg.zoom, deco: cfg.deco });
+    const zoom = cfg.zoom || (keys.length <= 4 ? 1.2 : keys.length === 5 ? 1.1 : 1);
+    const opts = () => ({ labels: cfg.labels || 'names', ages: cfg.ages, view, say: cfg.say, pose: cfg.pose, zoom, deco: cfg.deco });
     if (cfg.static) {
       wrap.innerHTML = `<svg class="pic-svg" viewBox="0 0 340 172" role="img" aria-label="${esc(cfg.alt || 'Gambar keluarga')}">${famSVG(keys, opts()).svg}</svg>`;
       host.appendChild(wrap);
@@ -524,14 +528,14 @@
      Scenes
      ========================================================= */
   const KIDS = ['aina', 'amir', 'siti', 'adam'];
-  const ketupat = (x) => `<path class="ink" d="M${x} 0v16"/><path class="kin" d="M${x} 16l11 13-11 13-11-13z"/><path class="ink" d="M${x - 5} 23l11 13M${x + 5} 23l-11 13M${x - 3} 42l-4 8M${x + 3} 42l4 8"/>`;
+  const ketupat = (x) => `<path class="ink" d="M${x} 0v8"/><path class="kin" d="M${x} 8l11 13-11 13-11-13z"/><path class="ink" d="M${x - 5} 15l11 13M${x + 5} 15l-11 13M${x - 3} 34l-4 8M${x + 3} 34l4 8"/>`;
   S.scene('klg-keluarga', famSVG(['datuk', 'nenek', 'ayah', 'ibu', 'aina', 'amir', 'siti', 'adam'], { labels: 'all', say: ['siti', 'Ini keluarga saya.'] }).svg);
   S.scene('klg-datuk', famSVG(['siti', 'datuk'], { labels: 'names', zoom: 1.15, say: ['siti', '…'], pose: { siti: { armUp2: true } } }).svg);
-  S.scene('klg-umur', famSVG(KIDS, { labels: 'names', ages: true }).svg);
-  S.scene('klg-peranan', famSVG(KIDS, { labels: 'roles', view: 'siti' }).svg);
-  S.scene('klg-cerita', famSVG(KIDS, { labels: 'names', ages: true, say: ['siti', '…'] }).svg);
-  S.scene('klg-adam', famSVG(KIDS, { labels: 'names', ages: true, say: ['adam', 'Siti … saya.'] }).svg);
-  S.scene('klg-raya', famSVG(['ayah', 'rahman', 'siti', 'ibu', 'zainab'], { labels: 'all', deco: ketupat(26) + ketupat(314) }).svg);
+  S.scene('klg-umur', famSVG(KIDS, { labels: 'names', ages: true, zoom: 1.2 }).svg);
+  S.scene('klg-peranan', famSVG(KIDS, { labels: 'roles', view: 'siti', zoom: 1.2 }).svg);
+  S.scene('klg-cerita', famSVG(KIDS, { labels: 'names', ages: true, zoom: 1.2, say: ['siti', '…'] }).svg);
+  S.scene('klg-adam', famSVG(KIDS, { labels: 'names', ages: true, zoom: 1.2, say: ['adam', 'Siti … saya.'] }).svg);
+  S.scene('klg-raya', famSVG(['ayah', 'rahman', 'siti', 'ibu', 'zainab'], { labels: 'all', zoom: 1.1, deco: ketupat(20) + ketupat(320) }).svg);
   S.scene('klg-btidur', roomScene('bilik tidur'));
   S.scene('klg-bdapur', roomScene('dapur'));
   S.scene('klg-bmandi', roomScene('bilik mandi'));
@@ -629,7 +633,7 @@
           { type: 'say', title: 'Abang dan kakak', fig: PERANAN,
             text: g(`Amir lelaki dan lebih tua daripada Siti. Amir ${term('abang')} Siti. Aina perempuan dan lebih tua. Aina ${term('kakak')} Siti.`, 'Amir is a boy and older than Siti, so he is her abang (older brother). Aina is a girl and older, so she is her kakak (older sister).') },
           { type: 'widget', ask: g('Tekan abang Siti.', 'Tap Siti’s older brother.'),
-            widget: { type: 'klg-keluarga', people: ['adam', 'aina', 'siti', 'ayah', 'amir'], view: 'siti', target: 'amir', ages: true },
+            widget: { type: 'klg-keluarga', people: ['adam', 'aina', 'siti', 'ayah', 'amir'], view: 'siti', target: 'amir', ages: true, labels: 'all' },
             hint: g('Abang lelaki, dan lebih tua daripada Siti.', 'An abang is a boy, and older than Siti.'),
             why: g('Amir lelaki dan berumur 10 tahun. Dia lebih tua daripada Siti, jadi Amir abang Siti.', 'Amir is a boy and he is 10. He is older than Siti, so he is her abang.') },
           { type: 'choice', text: g('Aina berumur 12 tahun. Siti berumur 7 tahun.', 'Aina is 12. Siti is 7.'),

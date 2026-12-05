@@ -93,7 +93,7 @@
     const got = () => placed.map((i) => tiles[i]);
     const same = (a, b) => a.length === b.length && a.every((x, k) => x === b[k]);
     return {
-      speak: () => 'The words are: ' + tiles.filter((t) => !PUNCT.test(t)).join(', '),
+      speak: () => (S.lang === 'ms' ? '' : 'The words are: ') + tiles.filter((t) => !PUNCT.test(t)).join(', '),
       ready: () => placed.length >= 2,
       check() {
         const g = got();
