@@ -107,6 +107,7 @@ No framework. A static server runs from the repo root (`python3 -m http.server 8
 - 5 Dec 2026. Words whose correct spelling needs a hyphen are avoided, not misspelt: Science writes "things that are not living" in place of the usual hyphenated term, and Malay topics avoid reduplicated words. To revisit with Harman (open items).
 - 5 Dec 2026. v0.8: an answer key review of every topic by subject (wrong keys, two right answers, hints that give the answer away, wording a seven year old could trip on), with fixes to live v0.6 content; four topics: Number patterns, Happening now, Commas and marks, Membaca dan memahami. Options on a choice screen must all end the same way, so punctuation never gives the answer away.
 - 5 Dec 2026. Harman: "Persist. Keep going. Audit intermittently." Each build after v0.8 adds topics and runs an answer key review of the topics added in the build before, so every topic is checked by a second reader within one build of being written.
+- 5 Dec 2026. Spoken answers on write screens: once she has used the mic, Check adds the capital at the start and the end mark, which cannot be spoken; everything else is checked as usual, so a list still needs commas she types in.
 
 ## 11. Open items
 
@@ -167,3 +168,4 @@ No framework. A static server runs from the repo root (`python3 -m http.server 8
 - Commas and marks: a comma before "and" in a list is marked wrong (accepted standard English, but most Singapore primary schools teach leaving it out); "order" for a short loud command and the word "punctuation" may go beyond P2.
 - Kata berlawan: tinggi and rendah are used for things only, and tinggi for people is left out (Kata hubung writes "adik rendah" for a person, which many books accept and some correct to pendek); lama is used only as old for things; cepat is paired with perlahan, where some books use lambat.
 - Maths puzzles: growing shape patterns and guess and check may go beyond P2; "figure" is used for each step of a pattern; tricycles and motorcycles may be unfamiliar words.
+- Talking about a picture: the MOE P2 speaking guidance has not been read here; "on a windy day" is treated as a when; "surprised" is used as a P2 feeling word; the show and tell order (what it is, what it looks like, what I do with it, why it is special) is assumed.

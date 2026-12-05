@@ -251,7 +251,22 @@
       const ta = box.querySelector('textarea'), ex = box.querySelector('.q-ex');
       let revealed = false;
       ta.addEventListener('input', () => { box.classList.remove('wrong'); ctx.changed(); });
-      S.mic(box.querySelector('.mic'), { onFinal: (t) => { ta.value = (ta.value ? ta.value.trim() + ' ' : '') + t.trim(); ctx.changed(); } });
+      // Speech is not writing: once she has used the mic on this screen, a spoken answer is not
+      // marked down for a capital or an end mark she could not say. Each piece heard is joined on,
+      // "i" becomes "I", and at Check the first letter is made a capital and the screen's end mark
+      // is added if it is missing (she sees the tidied sentence).
+      let heard = false;
+      S.mic(box.querySelector('.mic'), { onFinal: (t) => {
+        const x = t.trim().replace(/(^|\s)i(?=\s|$|[.,?!])/g, '$1I'); if (!x) return;
+        heard = true; ta.value = (ta.value.trim() ? ta.value.trim() + ' ' : '') + x; ctx.changed();
+      } });
+      const tidyHeard = () => {
+        if (!heard) return;
+        let v = ta.value.trim(); if (!v) return;
+        if (!sc.starter) v = v.charAt(0).toUpperCase() + v.slice(1);
+        if (!/[.?!]$/.test(v)) v += sc.end || '.';
+        ta.value = v;
+      };
       const words = (s) => s.toLowerCase().replace(/[^a-z' ]/g, ' ').split(/\s+/).filter(Boolean);
       // need: each entry is a word, or a list of words of which any one will do.
       const missing = (full) => (sc.need || []).find((n) => !(Array.isArray(n) ? n : [n]).some((x) => words(full).includes(String(x).toLowerCase())));
@@ -260,6 +275,7 @@
         ready: () => ta.value.trim().length > 0,
         check() {
           if (revealed) return { ok: true };
+          tidyHeard();
           const mine = ta.value.trim().replace(/\s+/g, ' ');
           const full = (sc.starter ? `${String(sc.starter).replace(/<[^>]+>/g, '')} ${mine}` : mine).trim();
           const end = sc.end || '.';

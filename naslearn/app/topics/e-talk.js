@@ -76,7 +76,7 @@
 .tlk-note{font-size:16.5px;line-height:1.45;color:var(--ink2);text-align:center;min-height:24px;max-width:44ch;margin:0 auto}
 .figbox:has(>.tlk-clue){padding:8px}
 .tlk-clue{display:grid;gap:10px}
-.tlk-pic{position:relative;width:100%;max-width:420px;margin:0 auto}
+.tlk-pic{position:relative;width:100%;max-width:420px;margin:0 auto;container-type:inline-size}
 .tlk-pic .pic-svg{max-width:none;width:100%}
 .tlk-spot{position:absolute;appearance:none;margin:0;padding:0;border:2.5px dashed var(--subj);border-radius:50%;background:color-mix(in srgb,var(--paper) 15%,transparent);cursor:pointer;touch-action:manipulation}
 .tlk-spot:hover{background:color-mix(in srgb,var(--subj) 12%,transparent)}
@@ -352,9 +352,13 @@
     const sel = new Set(), mk = spots.map(() => '');
     let locked = false;
     const pc = (v, of) => `${f1(v / of * 100)}%`;
+    // Each ring sits on its spot and is never smaller than 46 px across. The cqw lines follow the % lines as a fallback.
+    const cq = (v) => `${f1(v / 340 * 100)}cqw`;
+    const ring = (s) => `left:${pc(s.x - s.r, 340)};top:${pc(s.y - s.r, 172)};width:${pc(2 * s.r, 340)};height:${pc(2 * s.r, 172)};`
+      + `width:max(46px,${cq(2 * s.r)});height:max(46px,${cq(2 * s.r)});left:calc(${cq(s.x)} - max(23px,${cq(s.r)}));top:calc(${cq(s.y)} - max(23px,${cq(s.r)}))`;
     const w = el('div', 'tlk-clue');
     w.innerHTML = `<div class="tlk-pic"><svg class="pic-svg" viewBox="0 0 340 172" role="img" aria-label="${esc(cfg.alt || ALT[cfg.scene] || 'A picture')}">${SC[cfg.scene] || ''}</svg>`
-      + spots.map((s, i) => `<button type="button" class="tlk-spot" data-i="${i}" aria-pressed="false" aria-label="${esc(s.name)}" style="left:${pc(s.x - s.r, 340)};top:${pc(s.y - s.r, 172)};width:${pc(2 * s.r, 340)};height:${pc(2 * s.r, 172)}"></button>`).join('')
+      + spots.map((s, i) => `<button type="button" class="tlk-spot" data-i="${i}" aria-pressed="false" aria-label="${esc(s.name)}" style="${ring(s)}"></button>`).join('')
       + '</div><div class="tlk-note" aria-live="polite"></div>';
     host.appendChild(w);
     const btns = [...w.querySelectorAll('.tlk-spot')], noteEl = w.querySelector('.tlk-note');
@@ -607,7 +611,7 @@
         say: { prompt: 'In your own words: how do you talk about a feeling in a picture?', ref: 'Look at the clues, like a face. Say how the person feels, then give a reason with because.' },
       },
       {
-        id: 'show', title: 'Show and tell', mins: 5,
+        id: 'show', title: 'Show and tell', mins: 5, storyTitle: 'Your show and tell',
         goal: 'Tell the class about something special, in order, and speak clearly.',
         screens: [
           { type: 'choice', fig: pic('tlk-show'), text: 'Mei shows her teddy bear to the class. Here are three things she says.',
@@ -646,13 +650,13 @@
             wrong: { 1: 'If Mei looks down and speaks softly, can the children at the back hear her?', 2: 'If Mei goes very fast, can the class keep up?' },
             hint: 'Think about the children at the back of the class.',
             why: 'Look at the people listening and speak clearly, not too fast. Then everyone can hear and follow.' },
-          { type: 'write', starter: 'This is my',
+          { type: 'write', starter: 'This is my', story: true,
             ask: 'Think of something special of yours. Say or write what it is, and what it looks like.', min: 4,
             short: 'Add what it looks like: its colour, its size or its shape.',
             example: 'This is my water bottle. It is blue, with a white cat on it.',
             hint: 'Say what it is first. Then say its colour, or its shape.',
             why: 'First the class hears what it is. Then they can picture what it looks like.' },
-          { type: 'write', starter: 'It is special because',
+          { type: 'write', starter: 'It is special because', story: true,
             ask: 'Now say or write why it is special to you.', min: 3,
             short: 'Add a reason. Who gave it to you, or what does it remind you of?',
             example: 'It is special because my grandpa gave it to me.',
@@ -757,18 +761,23 @@
         screens: [
           { type: 'choice', ask: 'Teacher asks, “What is Grandma doing?” Which is the best answer?',
             options: ['Grandma is watering the plants.', 'Grandma, a can and some plants.', 'Plants.'], answer: 0,
+            wrong: { 1: 'That lists things. It does not say what Grandma is doing.', 2: 'One word does not say who, or what is happening.' },
             why: 'A whole sentence says who, and what she is doing.' },
           { type: 'choice', ask: 'Which answer says where and when?',
-            options: ['We had a picnic at the beach on Sunday.', 'We had a picnic.', 'A picnic, a mat and some food.'], answer: 0,
+            options: ['We had a picnic at the beach on Sunday.', 'We had a picnic and ate sandwiches.', 'A picnic, a mat and some food.'], answer: 0,
+            wrong: { 1: 'That says what you did. It does not say where or when.', 2: 'That lists things. It does not say where or when.' },
             why: 'At the beach tells where. On Sunday tells when.' },
           { type: 'choice', ask: 'Which answer gives a feeling and a reason?',
-            options: ['Ben is scared because it is thundering.', 'Ben is scared.', 'Ben is in his bed at night.'], answer: 0,
+            options: ['Ben is scared because it is thundering.', 'Ben is scared, and he is in his bed.', 'Ben is in his bed at night.'], answer: 0,
+            wrong: { 1: 'Scared is the feeling. Being in bed does not tell why he is scared.', 2: 'That tells where and when. It does not say how Ben feels.' },
             why: 'Scared is the feeling. “Because it is thundering” is the reason.' },
           { type: 'choice', ask: 'Which sentence tells why a toy is special?',
-            options: ['It is special because I made it with Dad.', 'It is green and yellow.', 'I play with it every day.'], answer: 0,
+            options: ['It is special because I made it with Dad.', 'It is green and yellow, with a long tail.', 'I play with it in the garden every day.'], answer: 0,
+            wrong: { 1: 'That tells what it looks like. Which one tells why it matters to you?', 2: 'That tells what you do with it. Which one tells why it matters to you?' },
             why: '“Because I made it with Dad” gives the reason it is special.' },
           { type: 'choice', ask: 'Which sentence tells what you do with a ball?',
-            options: ['I kick it in the garden with my brother.', 'It is round and orange.', 'It is special because it was a gift.'], answer: 0,
+            options: ['I kick it in the garden with my brother.', 'It is round and orange, with white spots.', 'It is special because it was a gift.'], answer: 0,
+            wrong: { 1: 'That tells what it looks like. Which one tells what you do with it?', 2: 'That tells why it is special. Which one tells what you do with it?' },
             why: 'Kicking it in the garden is what you do with it.' },
         ] },
     ],
