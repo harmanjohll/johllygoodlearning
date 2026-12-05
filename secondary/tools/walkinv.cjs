@@ -40,6 +40,7 @@ fs.mkdirSync(out, { recursive: true });
   const click = (sel) => p.click(sel);
   const main = () => p.$('.ls-acts .btn.main');
 
+  const STEPOF = { rodrig: (x) => x + 30 }; // rigs whose stepper shows something other than x: the rod's water temperature, not its rise
   async function setStep(k, x) { // walk the k-th stepper on the rig to x, using its displayed value
     for (let guard = 0; guard < 80; guard++) {
       const v = await p.evaluate((k) => { const el = document.querySelectorAll('.rg-ctl .val')[k]; if (!el) return NaN; const t = el.textContent.replace(/\s/g, ''); if (t.startsWith('×')) return [40, 100, 400].indexOf(+t.slice(1)); const h = t.includes('½'), n = parseFloat(t.replace('½', '').replace(/^[^\d.]+/, '')); return (isNaN(n) ? 0 : n) + (h ? 0.5 : 0); }, k);
@@ -120,7 +121,7 @@ fs.mkdirSync(out, { recursive: true });
     }
     for (const x of info.auto) {
       if (pairs) { await setStep(0, x[0]); await setStep(1, x[1]); }
-      else await setStep(0, x);
+      else await setStep(0, STEPOF[info.rig] ? STEPOF[info.rig](x) : x);
       const go = await p.$('.rg-ctl [data-go]');
       if (go) { const t = await go.textContent(); if (/refill|fresh/i.test(t)) { await go.click(); } await p.click('.rg-ctl [data-go]'); }
       await p.waitForFunction(() => { const b = document.querySelector('.iq-rec [data-rec]'); return b && !b.disabled; }, null, { timeout: 8000 });

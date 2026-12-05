@@ -33,6 +33,8 @@
    bouncerig  a ball dropped from a chosen height onto a hard floor or carpet, its bounce read on a 2 m rule (Physics)
    springrig  a spring loaded with 1 N weights, its pointer read against a rule (Physics)
    depthrig   a pressure sensor lowered into a tall tank of water or salty water (Physics)
+   canrig     a can of hot water left to cool for 10 minutes from a chosen temperature (Physics)
+   rodrig     a metal rod 1 m long in a water jacket, its growth read on a gauge (Physics)
    A rig shows the apparatus and its controls and gives a reading
    when asked: read() for the current setting (or null while a run
    is going), at(x) for a setting chosen by code. See inquiry.js.
@@ -2231,4 +2233,127 @@
     };
   });
   S.depthP = depthP;
+
+  /* ---------- canrig: a can of hot water left to cool for 10 minutes from a chosen starting temperature ---------- */
+  // The can follows the cans model in widgets/radiation.js (Studio.canTemp): 330 g of water, lid on, still air at
+  // 30 °C, losing heat to the air and by radiation. The fall in 10 minutes is read on a digital thermometer to the
+  // nearest 0.1 °C, with a small fixed error at each starting temperature. Modelled, not measured.
+  const CANR = { black: { name: 'dull black', err: { 40: 0, 50: 0.1, 60: -0.1, 70: 0, 80: 0.1, 90: -0.1 } },
+    shiny: { name: 'shiny silver', err: { 40: 0.1, 50: 0, 60: 0.1, 70: -0.1, 80: 0, 90: 0.1 } } };
+  const canEnd = (s, t0) => (S.canTemp ? S.canTemp(s, t0, 10) : t0 - (s === 'shiny' ? 0.063 : 0.135) * (t0 - 30));
+  const canRow = (s, t0, exact) => {
+    const fall = Math.round((t0 - canEnd(s, t0) + (exact ? 0 : (CANR[s].err[t0] || 0))) * 10) / 10;
+    return { x: t0, end: Math.round((t0 - fall) * 10) / 10, y: fall };
+  };
+  S.rig('canrig', (host, cfg, api) => {
+    const W = 340, H = 236, s = CANR[cfg.surface] ? cfg.surface : 'black', C = CANR[s], still = S.reducedMotion();
+    let t0 = cfg.t0 || 80, state = 'ready', t = 0, raf = 0, off = false, exact = false;
+    const w = el('div', 'rg'); host.appendChild(w);
+    w.innerHTML = `<div class="rg-stage"><svg class="rg-svg" viewBox="0 0 ${W} ${H}" role="img"></svg></div>`;
+    const svg = w.querySelector('svg');
+    const read = el('div', 'rg-read'); w.appendChild(read);
+    const st = stepper(w, { label: 'Fill it with water at', fmt: (v) => `${v} °C`, min: 40, max: 90, step: 10, value: t0, minus: 'Cooler water', plus: 'Hotter water', onChange: (v) => { t0 = v; exact = false; reset(); } });
+    const row = el('div', 'rg-ctl', '<button class="btn" type="button" data-go>Start the clock</button>'); w.appendChild(row);
+    const go = row.querySelector('[data-go]');
+    const note = el('div', 'rg-note'); w.appendChild(note);
+    w.appendChild(el('div', 'rg-small', `A ${C.name} can with a lid, holding 330 g of water, on a mat in a still room at 30 °C. The clock starts when the thermometer reads the starting temperature. The thermometer reads to 0.1 °C. Modelled, not measured, with a small error on each reading.`));
+    const res = () => canRow(s, t0, exact || !(t0 in C.err));
+    function reset() { cancelAnimationFrame(raf); raf = 0; state = 'ready'; t = 0; draw(); api.changed(); }
+    function frame(now) {
+      if (!host.isConnected) { raf = 0; return; }
+      t = Math.min(600, ((now - frame.t0) / 2400) * 600);
+      draw();
+      if (t < 600) raf = requestAnimationFrame(frame); else { raf = 0; state = 'done'; draw(); api.changed(); }
+    }
+    go.addEventListener('click', () => {
+      if (off || state === 'running') return;
+      if (state === 'done') { reset(); return; }
+      state = 'running'; t = 0; api.changed();
+      if (still) { t = 600; state = 'done'; draw(); api.changed(); return; }
+      frame.t0 = performance.now(); raf = requestAnimationFrame(frame);
+    });
+    const black = 'light-dark(color-mix(in srgb,var(--ink) 90%,var(--paper)),var(--on))';
+    const silver = 'light-dark(color-mix(in srgb,var(--ink) 9%,var(--paper)),color-mix(in srgb,var(--ink) 80%,var(--paper)))';
+    const band = 'light-dark(color-mix(in srgb,var(--ink) 30%,var(--paper)),color-mix(in srgb,var(--ink) 52%,var(--paper)))';
+    const glint = 'light-dark(var(--paper),var(--ink))';
+    function draw() {
+      const r = res(), shown = state === 'ready' ? t0 : Math.round((t0 - r.y * (1 - Math.exp(-2.2 * t / 600)) / (1 - Math.exp(-2.2))) * 10) / 10;
+      const temp = state === 'done' ? r.end : shown, mm = Math.floor(t / 60), ss = Math.floor(t % 60);
+      const L = 56, CX = L + 34, TOP = 82, BOT = 200;
+      let g = `<line class="bench" x1="16" y1="${BOT + 8}" x2="324" y2="${BOT + 8}"/>`;
+      g += `<text x="16" y="24">The room is at 30 °C</text>`;
+      // the can, its lid, and the thermometer probe through the lid
+      g += `<path d="M${L} ${TOP}V${BOT}A34 7 0 0 0 ${L + 68} ${BOT}V${TOP}" style="fill:${s === 'black' ? black : silver};stroke:var(--ink2);stroke-width:1.2;stroke-linejoin:round"/>`;
+      if (s === 'shiny') g += `<rect x="${L + 9}" y="${TOP + 1}" width="6" height="${BOT - TOP + 4}" style="fill:${band}"/><rect x="${L + 20}" y="${TOP + 1}" width="5" height="${BOT - TOP + 5}" style="fill:${glint}"/><rect x="${L + 50}" y="${TOP + 1}" width="4" height="${BOT - TOP + 4}" style="fill:${band}"/>`;
+      g += `<ellipse cx="${CX}" cy="${TOP}" rx="34" ry="7" style="fill:${s === 'black' ? black : silver};stroke:var(--ink2);stroke-width:1.2"/>`;
+      g += `<rect x="${CX - 24}" y="${TOP - 11}" width="48" height="9" rx="2" style="fill:var(--bg2);stroke:var(--ink2);stroke-width:1.1"/>`;
+      g += `<line x1="${CX + 10}" y1="${TOP - 40}" x2="${CX + 10}" y2="${BOT - 30}" style="stroke:var(--ink3);stroke-width:3;stroke-linecap:round"/>`;
+      g += `<path d="M${CX + 10} ${TOP - 40}V${TOP - 52}H${196}V${TOP - 40}" style="fill:none;stroke:var(--ink3);stroke-width:1.4;stroke-dasharray:3 3"/>`;
+      // the thermometer's display and the stopwatch
+      g += `<rect x="176" y="${TOP - 40}" width="140" height="58" rx="8" style="fill:color-mix(in srgb,var(--ink) 8%,var(--paper));stroke:var(--ink2);stroke-width:1.4"/><rect x="184" y="${TOP - 32}" width="124" height="30" rx="4" class="lcd"/><text class="lcdt" x="300" y="${TOP - 11}" text-anchor="end">${temp.toFixed(1)} °C</text><text x="246" y="${TOP + 12}" text-anchor="middle" style="font-size:11px">thermometer</text>`;
+      g += `<rect x="176" y="${TOP + 34}" width="140" height="58" rx="8" style="fill:color-mix(in srgb,var(--ink) 8%,var(--paper));stroke:var(--ink2);stroke-width:1.4"/><rect x="184" y="${TOP + 42}" width="124" height="30" rx="4" class="lcd"/><text class="lcdt" x="300" y="${TOP + 63}" text-anchor="end">${mm}:${String(ss).padStart(2, '0')}</text><text x="246" y="${TOP + 86}" text-anchor="middle" style="font-size:11px">minutes and seconds</text>`;
+      svg.innerHTML = g;
+      const done = state === 'done';
+      svg.setAttribute('aria-label', `A ${C.name} can of water, filled at ${t0} °C, with a thermometer through its lid and a stopwatch.${done ? ` After 10 minutes it reads ${r.end.toFixed(1)} °C.` : ''}`);
+      read.innerHTML = `<span>Started at</span><b>${t0.toFixed(1)} °C</b><span>After 10 minutes</span><b>${done ? `${r.end.toFixed(1)} °C` : state === 'running' ? 'cooling' : 'not yet'}</b><span>Fall in 10 minutes</span><b>${done ? `${r.y.toFixed(1)} °C` : ''}</b>`;
+      go.textContent = done ? 'Refill it' : state === 'running' ? 'Cooling' : 'Start the clock';
+      go.disabled = off || state === 'running';
+      note.textContent = state === 'ready' ? 'Choose the starting temperature, then start the clock.' : state === 'running' ? 'Ten minutes, speeded up.' : `It fell by ${r.y.toFixed(1)} °C in 10 minutes. Record it, or change the starting temperature.`;
+    }
+    draw();
+    return {
+      read: () => (state === 'done' ? res() : null),
+      at: (x) => canRow(s, x, !(x in C.err)),
+      set(x) { if (!(x >= 30 && x <= 100)) return null; cancelAnimationFrame(raf); raf = 0; t0 = Math.round(x); exact = true; st.set(clamp(Math.round(t0 / 10) * 10, 40, 90)); t = 600; state = 'done'; draw(); return res(); },
+      lock(on) { off = on; st.lock(on); go.disabled = on || state === 'running'; },
+      destroy() { cancelAnimationFrame(raf); raf = 0; },
+    };
+  });
+  S.canRow = canRow;
+
+  /* ---------- rodrig: a metal rod 1 m long in a water jacket, its growth read on a digital gauge ---------- */
+  // Brass grows by 19 millionths of its length for each °C, iron by 12 millionths, so a 1 m rod grows 0.019 mm or
+  // 0.012 mm for each °C of temperature rise. The gauge is zeroed with the rod at room temperature, 30 °C, and reads to
+  // the nearest 0.01 mm, with a small fixed error at each temperature. Modelled, not measured.
+  const RODS = { brass: { name: 'brass', k: 0.019, err: { 0: 0, 10: 0.01, 20: 0, 30: -0.01, 40: 0.01, 50: 0, 60: -0.01, 70: 0.01 } },
+    iron: { name: 'iron', k: 0.012, err: { 0: 0, 10: 0, 20: 0.01, 30: 0, 40: -0.01, 50: 0.01, 60: 0, 70: -0.01 } } };
+  const rodRow = (m, rise, exact) => { const R = RODS[m]; return { x: rise, temp: 30 + rise, y: Math.round((R.k * rise + (exact ? 0 : (R.err[rise] || 0))) * 100) / 100 }; };
+  S.rig('rodrig', (host, cfg, api) => {
+    const W = 340, H = 196, m = RODS[cfg.metal] ? cfg.metal : 'brass', R = RODS[m];
+    let T = cfg.temp || 30, off = false, exact = false;
+    const w = el('div', 'rg'); host.appendChild(w);
+    w.innerHTML = `<div class="rg-stage"><svg class="rg-svg" viewBox="0 0 ${W} ${H}" role="img"></svg></div>`;
+    const svg = w.querySelector('svg');
+    const read = el('div', 'rg-read'); w.appendChild(read);
+    const st = stepper(w, { label: 'Water through the jacket at', fmt: (v) => `${v} °C`, min: 30, max: 100, step: 10, value: T, minus: 'Cooler water', plus: 'Hotter water', onChange: (v) => { T = v; exact = false; draw(); api.changed(); } });
+    w.appendChild(el('div', 'rg-small', `${m === 'iron' ? 'An' : 'A'} ${R.name} rod, 1 m long at room temperature (30 °C), is clamped at its left end inside a jacket. Water at a chosen temperature flows through until the rod is at that temperature. Its right end pushes a gauge, zeroed at 30 °C, which reads to 0.01 mm. The movement is drawn far larger than it is. Modelled, not measured, with a small error on each reading.`));
+    const row = () => rodRow(m, T - 30, exact || !((T - 30) in R.err));
+    function draw() {
+      const r = row(), grow = r.y * 18, warm = Math.round(((T - 30) / 70) * 40);
+      const X0 = 30, X1 = 236 + grow, Y = 104;
+      let g = `<line class="bench" x1="10" y1="160" x2="330" y2="160"/>`;
+      // the clamp, the jacket with water flowing through it, and the rod
+      g += `<rect x="12" y="${Y - 30}" width="18" height="86" style="fill:color-mix(in srgb,var(--ink) 30%,var(--paper));stroke:var(--ink2);stroke-width:1.2"/>`;
+      g += `<rect x="44" y="${Y - 16}" width="180" height="32" rx="6" style="fill:color-mix(in srgb,var(--shu) ${warm}%,color-mix(in srgb,var(--physics) 14%,var(--paper)));stroke:var(--ink2);stroke-width:1.4"/>`;
+      g += `<path d="M64 ${Y - 16}V${Y - 34}M204 ${Y - 16}V${Y - 34}" style="stroke:var(--ink2);stroke-width:5;stroke-linecap:round"/><path d="M58 ${Y - 44}L64 ${Y - 34}L70 ${Y - 44}" style="fill:none;stroke:var(--ink3);stroke-width:1.4"/><path d="M198 ${Y - 36}L204 ${Y - 46}L210 ${Y - 36}" style="fill:none;stroke:var(--ink3);stroke-width:1.4"/>`;
+      g += `<text x="56" y="${Y - 50}">water in</text><text x="214" y="${Y - 50}" text-anchor="end">water out</text>`;
+      g += `<rect x="${X0}" y="${Y - 5}" width="${f1(X1 - X0)}" height="10" rx="2" style="fill:${m === 'brass' ? 'color-mix(in srgb,#C9A227 70%,var(--paper))' : 'color-mix(in srgb,var(--ink) 55%,var(--paper))'};stroke:var(--ink);stroke-width:1.2"/>`;
+      g += `<text class="halo" x="134" y="${Y + 34}" text-anchor="middle">${R.name} rod, 1 m</text>`;
+      // the gauge: a plunger pushed by the end of the rod, and its display
+      g += `<line x1="${f1(X1)}" y1="${Y}" x2="262" y2="${Y}" style="stroke:var(--ink2);stroke-width:3"/>`;
+      g += `<rect x="262" y="${Y - 32}" width="70" height="64" rx="8" style="fill:color-mix(in srgb,var(--ink) 8%,var(--paper));stroke:var(--ink2);stroke-width:1.4"/><rect x="268" y="${Y - 24}" width="58" height="28" rx="4" class="lcd"/><text class="lcdt" x="321" y="${Y - 4}" text-anchor="end">${r.y.toFixed(2)}</text><text x="297" y="${Y + 22}" text-anchor="middle" style="font-size:11px">mm</text>`;
+      g += `<text x="134" y="186" text-anchor="middle">Water at ${T} °C: ${T === 30 ? 'room temperature' : `${T - 30} °C above room temperature`}</text>`;
+      svg.innerHTML = g;
+      svg.setAttribute('aria-label', `A ${R.name} rod 1 m long in a water jacket at ${T} °C. The gauge at its end reads ${r.y.toFixed(2)} mm.`);
+      read.innerHTML = `<span>Water temperature</span><b>${T} °C</b><span>Temperature rise</span><b>${T - 30} °C</b><span>Gauge reading</span><b>${r.y.toFixed(2)} mm</b>`;
+    }
+    draw();
+    return {
+      read: () => row(),
+      at: (x) => rodRow(m, x, !(x in R.err)),
+      set(x) { if (!(x >= 0 && x <= 70)) return null; T = 30 + Math.round(x); exact = true; st.set(clamp(Math.round(T / 10) * 10, 30, 100)); draw(); return row(); },
+      lock(on) { off = on; st.lock(on); },
+    };
+  });
+  S.rodRow = rodRow;
 })();

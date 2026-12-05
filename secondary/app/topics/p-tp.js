@@ -36,6 +36,15 @@
      and iron (12 millionths); the drawings exaggerate the sizes and
      the bending, and say so. A thermostat is named as a use of the
      bimetallic strip; how it holds a set temperature is not modelled.
+   - Investigations (rigs canrig and rodrig in widgets/rigs.js):
+     How fast does it cool? follows the cans model; that the fall is
+     roughly proportional to how much hotter the can is than the room
+     goes beyond the syllabus, which says only that the rate depends
+     on the surface temperature. How much does a rod grow? uses the
+     same figures for brass and iron as Expansion; growth in
+     proportion to the temperature rise goes beyond the syllabus,
+     which asks only that solids expand when heated. Both modelled,
+     with a small fixed error on each reading.
    Interactives are in widgets/heat.js, widgets/radiation.js,
    widgets/insulate.js and widgets/expand.js.
    Copy rule: no hyphens or dashes in any visible text.
@@ -546,6 +555,274 @@
         ['Vacuum', 'Particles', 'has no'], ['Radiation', 'Vacuum', 'can cross a'], ['Particles', 'Expansion', 'moving further apart cause'],
       ],
     },
+
+    investigations: [
+      /* a can of hot water cooling: the rate depends on the surface and on how much hotter than the room it is (LSS 10);
+         the fall in proportion to that difference goes beyond Lower Secondary, and the screens say so */
+      { id: 'coolrate', shape: 'linear', title: 'How fast does it cool?', mins: 16,
+        question: 'How does the fall in temperature of a can of hot water in 10 minutes depend on how hot it starts?',
+        finding: 'The hotter the can starts, the more it cools in the same 10 minutes: a straight line that misses the origin. Followed back, the line meets the temperature axis at about 30 °C, the temperature of the room, where the can would not cool at all. So what matters is how much hotter the can is than the room: half the difference, about half the fall. The shiny silver can gave a less steep line, because it is a poor emitter of radiation, but its line met the axis at the same place.',
+        sets: { data: 'dull black', data2: 'shiny silver' },
+        vars: {
+          x: { label: 'starting temperature', unit: '°C', min: 0, max: 100, major: 10, minor: 5, dp: 0 },
+          y: { label: 'fall in 10 minutes', unit: '°C', min: 0, max: 10, major: 2, minor: 0.5, dp: 1 },
+          cols: [
+            { k: 'x', label: 'starting temperature', unit: '°C', dp: 0 },
+            { k: 'end', label: 'after 10 minutes', unit: '°C', dp: 1 },
+            { k: 'y', label: 'fall', unit: '°C', dp: 1 },
+          ],
+          key: 'tl',
+        },
+        model: (T) => 0.145 * T - 4.6, model2: (T) => 0.064 * T - 1.9,
+        links: [
+          { to: 'lp-surf', text: 'A hotter surface loses heat faster, and a dull black surface radiates faster than a shiny silver one: the two lines show both.' },
+          { to: 'lp-3ways', text: 'The can loses heat by radiation and to the air touching it. Both are faster the hotter the can is than the room.' },
+          { to: 'lm-linf', text: 'The fall is a linear function of the starting temperature, and its line meets the temperature axis at the room temperature, not at the origin.' },
+        ],
+        screens: [
+          { type: 'predict', title: 'Wonder',
+            text: 'A cup of tea left on the table cools quickly at first, then more and more slowly. You will fill a dull black can with water at different temperatures and measure how much it cools in 10 minutes.',
+            ask: 'How do you think the fall in 10 minutes will change as the starting temperature goes up?',
+            options: ['The hotter it starts, the more it falls', 'It falls by the same amount whatever it starts at', 'The hotter it starts, the less it falls', 'No clear pattern'],
+            after: 'Your prediction is saved. First, plan a fair test.' },
+
+          { type: 'sort', title: 'Plan a fair test',
+            ask: 'Sort each variable.',
+            bins: ['I change it', 'I measure it', 'I keep it the same'],
+            items: [['The starting temperature', 0], ['The fall in temperature in 10 minutes', 1], ['The can and its surface', 2], ['The amount of water', 2], ['The time, 10 minutes', 2], ['The temperature of the room', 2]],
+            hint: 'One thing you set when you fill the can, one thing you read on the thermometer. Everything else stays as it is.',
+            why: 'Change only the starting temperature and read the fall. With the same can, the same 330 g of water, the same 10 minutes and the same room, only the starting temperature can make the difference.' },
+
+          { type: 'run', title: 'Cool the black can',
+            ask: 'Fill the can, start the clock, and record the fall after 10 minutes. Take at least five readings, from 40 °C to 90 °C.',
+            rig: { type: 'canrig', surface: 'black' }, need: 5, max: 6, spread: 40,
+            start: 'Start the clock at 80 °C, then record.', more: 'Change the starting temperature, start the clock, then record.',
+            auto: [40, 50, 60, 70, 80, 90],
+            hint: 'Include 40 °C and 90 °C.',
+            why: 'Six starting temperatures from 40 °C to 90 °C: enough to see how the fall depends on how hot the can starts.' },
+
+          { type: 'plot', title: 'Plot your readings',
+            ask: 'Plot each reading as a cross: across to the starting temperature, then up to the fall.' },
+
+          { type: 'fitline', title: 'Draw the line of best fit',
+            ask: 'Drag the two ends of the line until it runs through the middle of your crosses.',
+            why: 'Each temperature was read to the nearest 0.1 °C, so a few crosses sit just off the line. The line shows the trend, and it can be followed beyond your readings.' },
+
+          { type: 'trend', title: 'The pattern',
+            ask: 'Describe the pattern.',
+            options: ['A straight line through the origin', 'A straight line that misses the origin', 'A curve that levels off', 'No clear pattern'],
+            answer: 1,
+            wrong: { 0: 'Follow your line down to the bottom axis. Does it reach it at 0 °C, or somewhere else?', 2: 'Does each 10 °C add a smaller fall than the one before? Check the steps in your table.', 3: 'Cover any one cross. Do the rest lie close to one straight line?' },
+            why: 'Each 10 °C hotter adds about the same extra fall, about 1.4 °C, so the crosses lie along a straight line. But the line does not pass through the origin: it meets the bottom axis well to the right of 0 °C.' },
+
+          { type: 'verdict', ask: 'Does your evidence support your prediction?', truth: [0],
+            yes: 'Your evidence supports it: the hotter the can starts, the more it cools in the same 10 minutes.',
+            no: 'Your evidence overturned it: the hotter the can started, the more it cooled in the same 10 minutes.' },
+
+          { type: 'number', title: 'Where it meets the axis',
+            fig: { type: 'iqgraph', fit: true },
+            ask: 'Follow your line down to the bottom axis, where the fall is 0. At what starting temperature would the can not cool at all?',
+            answer: (lab) => { const L = lab.fit && lab.fit.m > 0.02 ? lab.fit : { m: 0.145, c: -4.6 }; return Math.round(-L.c / L.m); }, tol: 3, unit: '°C',
+            hint: 'Where your line crosses the bottom axis, the fall is 0. Read the temperature there.',
+            why: (lab) => { const L = lab.fit && lab.fit.m > 0.02 ? lab.fit : { m: 0.145, c: -4.6 }; return `Your line meets the axis at about ${Math.round(-L.c / L.m)} °C, close to the room’s 30 °C. A can at room temperature is no hotter than the air around it, so no heat flows out of it, and it does not cool.`; } },
+
+          { type: 'choice', title: 'Explain it',
+            ask: 'Why does the can cool faster when it starts hotter?',
+            options: ['The hotter it is than the room, the faster heat flows out of it: a hotter surface radiates faster and loses heat to the air faster', 'Hot water holds more heat, so it always loses heat faster, whatever the room', 'Cold flows in from the room faster', 'The hotter can is a better emitter'],
+            answer: 0,
+            wrong: { 1: 'A can at 30 °C still holds plenty of energy, yet in a room at 30 °C it does not cool at all. What matters?', 2: 'Only heat flows, and it flows from hotter to cooler.', 3: 'It is the same can, with the same dull black surface, every time.' },
+            why: 'Heat flows from hotter to cooler, and the bigger the difference in temperature, the faster it flows. As the can cools towards room temperature the difference shrinks, so it cools more and more slowly. That is the cup of tea: quick at first, then slow.' },
+
+          { type: 'choice', title: 'Half as much hotter',
+            text: 'A can at 80 °C is 50 °C hotter than the room. A can at 55 °C is 25 °C hotter.',
+            fig: { type: 'iqgraph', fit: true },
+            ask: 'Using your line, how does the fall of the can at 55 °C compare with the fall of the can at 80 °C?',
+            options: ['About half as much', 'About the same', 'About twice as much', 'About a quarter as much'],
+            answer: 0,
+            wrong: { 1: 'Read your line at 55 °C and at 80 °C. Are the falls the same?', 2: 'Which can is hotter? Which should cool more?', 3: 'Read your line at both temperatures and compare.' },
+            why: 'Your line gives about 7 °C at 80 °C and a little under 3.5 °C at 55 °C: about half. Half as much hotter than the room, about half the fall. The fall is roughly proportional to the difference from the room, which is why the line meets the axis at room temperature. The exact rule goes beyond Lower Secondary.' },
+
+          { type: 'run', set: 'data2', title: 'Now a shiny silver can',
+            ask: 'The water goes into a shiny silver can of the same size. Take at least five readings again, from 40 °C to 90 °C.',
+            rig: { type: 'canrig', surface: 'shiny' }, need: 5, max: 6, spread: 40,
+            start: 'Start the clock at 80 °C, then record.', more: 'Change the starting temperature, start the clock, then record.',
+            auto: [40, 50, 60, 70, 80, 90],
+            why: 'The same starting temperatures as before, so the two cans can be compared.' },
+
+          { type: 'plot', set: 'data2', title: 'Plot them on the same graph',
+            ask: 'Your black can readings are already there, as crosses. Plot each shiny can reading as a ring.' },
+
+          { type: 'multi', title: 'Compare the two cans',
+            fig: { type: 'iqgraph', fit: true },
+            ask: 'Which of these are true? Choose every one that is.',
+            options: ['Both lines meet the bottom axis at about the room temperature', 'The black can’s line is steeper', 'At the same starting temperature, the black can cools more', 'The shiny can does not lose heat', 'For both cans, the hotter it starts, the more it cools'],
+            answers: [0, 1, 2, 4],
+            hint: 'Compare the two falls from 80 °C, then follow each line down to the axis.',
+            why: 'From 80 °C the black can fell about 7 °C in 10 minutes and the shiny can only about 3 °C. Dull black is a better emitter of radiation, so its line is steeper. But both lines head for the room temperature on the axis: whatever its surface, a can no hotter than the room does not cool.' },
+
+          { type: 'aim', title: 'Use it, then test it',
+            text: 'Use your line for the dull black can.',
+            ask: 'At what starting temperature will the black can fall by 4.7 °C in 10 minutes? Work it out from your graph, then the can is filled at that temperature.',
+            rig: { type: 'canrig', surface: 'black' }, range: [30, 100], whole: true, unit: '°C', notWhole: 'Give the temperature to the nearest degree.',
+            outside: (v) => `The kettle gives water from 30 °C to 100 °C, and ${v} °C is outside that.`,
+            answer: 65,
+            goal: (r) => (Math.abs(r.y - 4.7) <= 0.15 ? '' : `Filled at ${r.x} °C, it fell by ${r.y.toFixed(1)} °C: ${r.y < 4.7 ? 'not enough. Start it hotter.' : 'too much. Start it cooler.'}`),
+            hint: 'Find 4.7 °C on the side axis, go across to your line, then down to the bottom axis.',
+            hint2: 'It lies between your readings at 60 °C and 70 °C.',
+            why: 'About 65 °C, between your readings at 60 °C and 70 °C: the line read backwards, from a fall to a starting temperature.' },
+
+          { type: 'choice', title: 'Use it: an iced drink',
+            text: 'A can of iced water at 5 °C is left in the same room, at 30 °C.',
+            ask: 'When does it warm up fastest?',
+            options: ['At the start, when it is coldest', 'Just before it reaches room temperature', 'At the same rate all the time', 'Never, because cold cannot flow out of it'],
+            answer: 0,
+            wrong: { 1: 'Near the end it is almost at room temperature. How big is the difference then?', 2: 'Does the difference from the room stay the same as it warms?', 3: 'Heat flows into it from the warmer room. When is that flow fastest?' },
+            why: 'Heat flows in from the warmer room, fastest when the difference is biggest: at the start, when it is 25 °C colder. As it nears 30 °C it warms more and more slowly. The same rule, the other way round.' },
+
+          { type: 'write', title: 'Write your conclusion',
+            ask: 'Say how the fall in temperature depends on the starting temperature and on the surface, with evidence, and explain why.',
+            starters: ['The hotter the can started', 'My line met the temperature axis at', 'The shiny silver can', 'This is because'],
+            points: ['The hotter the can started, the more it fell in 10 minutes: a straight line that misses the origin.', 'Evidence: the line met the temperature axis at about 30 °C, the room temperature, where the can would not cool.', 'The shiny silver can gave a less steep line, heading for the same place on the axis.', 'Reason: heat flows faster the bigger the difference from the room, and a dull black surface radiates faster than a shiny one.'],
+            model: 'The hotter the can started, the more its temperature fell in 10 minutes: the graph is a straight line that misses the origin. My line met the temperature axis at about 30 °C, the temperature of the room, where the can would not cool at all. The shiny silver can gave a less steep line, falling only about 3 °C from 80 °C against about 7 °C for the black can, but it headed for the same place on the axis. This is because heat flows faster the more the can is hotter than the room, and a dull black surface is a better emitter of radiation than a shiny silver one.' },
+
+          { type: 'next', title: 'Your next question',
+            ask: 'What would you investigate next?',
+            ideas: ['Does a can with no lid give a steeper line?', 'Where would a line for a dull silver can lie?', 'In a colder room, where would the line meet the axis?', 'How does the temperature of a can change minute by minute as it cools?'] },
+        ] },
+
+      /* a rod in a water jacket: solids expand when heated (LSS 10); expansion in proportion to the temperature rise, and
+         the figures for brass and iron, go beyond Lower Secondary */
+      { id: 'rod', shape: 'direct', title: 'How much does a rod grow?', mins: 15,
+        question: 'How does the increase in length of a metal rod depend on its temperature rise, and does it depend on the metal?',
+        finding: 'The increase in length is directly proportional to the temperature rise: a straight line through the origin. A 1 m brass rod grew about 0.019 mm for each °C, and an iron rod about 0.012 mm. Brass expands more than iron for the same rise, which is why a bimetallic strip of the two bends, with the brass on the outside of the curve. The rod’s mass stays the same as it grows, so its density falls.',
+        sets: { data: 'brass', data2: 'iron' },
+        vars: {
+          x: { label: 'temperature rise', unit: '°C', min: 0, max: 70, major: 10, minor: 5, dp: 0 },
+          y: { label: 'increase in length', unit: 'mm', min: 0, max: 1.5, major: 0.25, minor: 0.05, dp: 2 },
+          cols: [
+            { k: 'temp', label: 'water temperature', unit: '°C', dp: 0 },
+            { k: 'x', label: 'temperature rise', unit: '°C', dp: 0 },
+            { k: 'y', label: 'increase in length', unit: 'mm', dp: 2 },
+          ],
+          key: 'tl',
+        },
+        model: (t) => 0.019 * t, model2: (t) => 0.012 * t,
+        links: [
+          { to: 'lp-expand', text: 'Heated, the rod’s particles vibrate more vigorously and move further apart, so it expands. Its mass stays the same and its density falls.' },
+          { to: 'm-prop', text: 'The increase in length is directly proportional to the temperature rise: twice the rise, twice the growth.' },
+          { to: 'm-grad', text: 'The gradient of each line is how much a 1 m rod of that metal grows for each °C.' },
+        ],
+        screens: [
+          { type: 'choice', title: 'Before you start',
+            text: 'Bridges and railways have gaps because metals grow when heated. But by how much? A rod 1 m long is clamped at one end, inside a jacket that hot water flows through, and its other end pushes a gauge that reads to 0.01 mm.',
+            ask: 'The gauge is zeroed with the rod at room temperature, 30 °C. What does the gauge show once hot water has flowed through?',
+            options: ['How much longer the rod has become', 'The whole length of the rod', 'The temperature of the rod', 'How much heat has flowed into the rod'],
+            answer: 0,
+            wrong: { 1: 'The gauge read 0 with the rod already 1 m long. What does a reading above 0 tell you?', 2: 'The gauge measures a distance, in millimetres.', 3: 'Heat is measured in joules, not millimetres. What does the end of the rod push against?' },
+            why: 'Zeroed at room temperature, the gauge reads only how far the free end has moved: how much longer the rod has become.' },
+
+          { type: 'number', title: 'The temperature rise',
+            ask: 'Water at 70 °C flows through the jacket until the rod is at 70 °C. The room is at 30 °C. What is the rod’s temperature rise?', answer: 40, tol: 0.01, unit: '°C',
+            hint: 'The new temperature minus the room temperature.',
+            why: '70 − 30 = 40 °C. The graph uses the rise, not the water temperature, so that 0 on it means the rod at room temperature, where the gauge reads 0.' },
+
+          { type: 'predict', title: 'Predict',
+            ask: 'How do you think the increase in length will change as the temperature rise grows?',
+            options: ['It grows in proportion: twice the rise, twice the increase', 'It grows quickly at first, then levels off', 'It stays at 0 until the rod is very hot, then grows', 'It is the same whatever the rise'] },
+
+          { type: 'sort', title: 'Plan a fair test',
+            ask: 'Sort each variable.',
+            bins: ['I change it', 'I measure it', 'I keep it the same'],
+            items: [['The temperature rise', 0], ['The increase in length on the gauge', 1], ['The metal of the rod', 2], ['The length of the rod at the start, 1 m', 2], ['Waiting until the rod is at the water’s temperature', 2]],
+            hint: 'One thing you set with the water, one thing you read on the gauge. Everything else stays as it is.',
+            why: 'Change the temperature rise and read the gauge, with the same rod, the same starting length, and a wait each time until the rod is at the water’s temperature.' },
+
+          { type: 'run', title: 'Heat the brass rod',
+            ask: 'Change the water temperature step by step and record the gauge each time. Take at least five readings, from 30 °C, no rise at all, up to 100 °C.',
+            rig: { type: 'rodrig', metal: 'brass' }, need: 5, max: 8, spread: 50,
+            start: 'Record the reading at 30 °C, then make the water hotter.', more: 'Change the water temperature, then record.',
+            auto: [0, 10, 20, 30, 40, 50, 60, 70],
+            hint: 'Include 30 °C and 100 °C: rises of 0 °C and 70 °C.',
+            why: 'Readings from no rise to a rise of 70 °C: enough to see how the growth depends on the rise.' },
+
+          { type: 'plot', title: 'Plot your readings',
+            ask: 'Plot each reading as a cross: across to the temperature rise, then up to the increase in length.' },
+
+          { type: 'fitline', title: 'Draw the line of best fit',
+            ask: 'Drag the two ends of the line until it runs through the middle of your crosses.',
+            why: 'Each reading was taken to the nearest 0.01 mm, so a few crosses sit just off the line. The line shows the trend.' },
+
+          { type: 'trend', title: 'The pattern',
+            ask: 'Describe the pattern.',
+            options: ['A straight line through the origin: twice the rise, twice the increase', 'A straight line that misses the origin', 'A curve that levels off', 'No clear pattern'],
+            answer: 0,
+            wrong: { 1: 'With no temperature rise, what does the gauge read?', 2: 'Does each 10 °C add less than the one before? Check the steps in your table.', 3: 'Cover any one cross. Do the rest lie close to one straight line?' },
+            why: 'Each 10 °C adds about the same growth, about 0.19 mm, so the crosses lie along a straight line; with no rise the rod has not grown, so the line passes through the origin.' },
+
+          { type: 'verdict', ask: 'Does your evidence support your prediction?', truth: [0],
+            yes: 'Your evidence supports it: the increase in length is directly proportional to the temperature rise.',
+            no: 'Your evidence overturned it. Each degree adds the same growth: a straight line through the origin.' },
+
+          { type: 'number', title: 'The gradient',
+            fig: { type: 'iqgraph', fit: true },
+            ask: 'Using your line, how much does the brass rod grow for each 1 °C rise?',
+            answer: (lab) => +((lab.fit || { m: 0.019 }).m).toFixed(3), tol: 0.002, unit: 'mm',
+            hint: 'Read the increase at a rise of 70 °C from your line, then divide by 70.',
+            why: (lab) => { const L = lab.fit || { m: 0.019, c: 0 }; return `Your line rises about ${(L.m * 70 + L.c).toFixed(2)} mm over 70 °C: about ${L.m.toFixed(3)} mm for each °C. That is about 19 millionths of its length, for each °C.`; } },
+
+          { type: 'choice', title: 'Mass and density',
+            ask: 'The brass rod has grown. What has happened to its density?',
+            options: ['It has fallen, because the same mass now takes up more volume', 'It has risen, because the rod is bigger', 'It is the same, because nothing was added', 'It has fallen, because some of its mass was lost'],
+            answer: 0,
+            wrong: { 1: 'Density is mass ÷ volume. Which of the two changed?', 2: 'The mass is the same. Is the volume?', 3: 'Nothing was taken away: the particles only moved further apart.' },
+            why: 'Nothing was added or taken away, so the mass is the same, but the volume is larger, so mass ÷ volume is smaller: the density has fallen, as the brass ball’s did.' },
+
+          { type: 'run', set: 'data2', title: 'Now an iron rod',
+            ask: 'An iron rod of the same length goes into the jacket. Take at least five readings again, from 30 °C to 100 °C.',
+            rig: { type: 'rodrig', metal: 'iron' }, need: 5, max: 8, spread: 50,
+            start: 'Record the reading at 30 °C, then make the water hotter.', more: 'Change the water temperature, then record.',
+            auto: [0, 10, 20, 30, 40, 50, 60, 70],
+            why: 'The same temperature rises as before, so the two metals can be compared.' },
+
+          { type: 'plot', set: 'data2', title: 'Plot them on the same graph',
+            ask: 'Your brass readings are already there, as crosses. Plot each iron reading as a ring.' },
+
+          { type: 'multi', title: 'Compare the two metals',
+            fig: { type: 'iqgraph', fit: true },
+            ask: 'Which of these are true? Choose every one that is.',
+            options: ['Both lines pass through the origin', 'The brass line is steeper', 'For the same temperature rise, brass grows more than iron', 'Iron does not expand', 'In a bimetallic strip of brass and iron, heated, the brass is on the outside of the curve'],
+            answers: [0, 1, 2, 4],
+            hint: 'Compare the two readings at a rise of 70 °C.',
+            why: 'At a rise of 70 °C the brass rod grew about 1.33 mm and the iron rod about 0.84 mm. Both lines start at the origin, but brass expands more for each °C, so its line is steeper. Fixed together in a bimetallic strip, the brass side grows longer, so it ends up on the outside of the curve.' },
+
+          { type: 'aim', title: 'Use it, then test it',
+            text: 'For the iron rod, each 1 °C rise adds about 0.012 mm.',
+            ask: 'What temperature rise makes the iron rod 0.54 mm longer? Work it out, then the water is set to give that rise.',
+            rig: { type: 'rodrig', metal: 'iron' }, range: [0, 70], whole: true, unit: '°C', notWhole: 'Give the rise to the nearest degree.',
+            outside: (v) => `The water can be from 30 °C to 100 °C, a rise of 0 °C to 70 °C, and ${v} °C is outside that.`,
+            answer: 45,
+            goal: (r) => (Math.abs(r.y - 0.54) <= 0.011 ? '' : `With a rise of ${r.x} °C the iron rod grew ${r.y.toFixed(2)} mm: ${r.y < 0.54 ? 'not enough. Heat it more.' : 'too much. Heat it less.'}`),
+            hint: 'How many lots of 0.012 make 0.54?',
+            hint2: 'Divide 0.54 by 0.012.',
+            why: '0.54 ÷ 0.012 = 45 °C, so the water is at 75 °C. The brass rod would grow as much with a rise of only about 28 °C.' },
+
+          { type: 'number', title: 'Use it: a railway line',
+            text: 'A steel rail is 25 m long. Steel is mostly iron and grows by about the same: 0.012 mm for each metre, for each °C. On a sunny afternoon the rail warms by 30 °C.',
+            ask: 'How much longer does the whole rail become?', answer: 9, tol: 0.1, unit: 'mm',
+            hint: 'Each metre grows 0.012 × 30 mm. There are 25 metres.',
+            why: '0.012 × 30 = 0.36 mm for each metre, and 0.36 × 25 = 9 mm for the whole rail. Without room to grow, rails pushing on each other could buckle.' },
+
+          { type: 'write', title: 'Write your conclusion',
+            ask: 'Say how the increase in length depends on the temperature rise and on the metal, with evidence, and explain it with particles.',
+            starters: ['The increase in length is', 'For brass, my line', 'The iron rod', 'This is because'],
+            points: ['The increase in length is directly proportional to the temperature rise: a straight line through the origin.', 'Evidence: about 0.019 mm for each °C for the brass rod, from your line.', 'The iron rod gave a less steep line, about 0.012 mm for each °C: brass expands more than iron.', 'Reason: heated, the particles vibrate more vigorously and move further apart; the mass stays the same.'],
+            model: 'The increase in length is directly proportional to the temperature rise: the graph is a straight line through the origin. For brass, my line rose about 0.019 mm for each °C, about 1.33 mm for a rise of 70 °C. The iron rod gave a less steep line, about 0.012 mm for each °C, so brass expands more than iron for the same rise. This is because, as the rod is heated, its particles vibrate more vigorously and move further apart, so it takes up more space. Its mass stays the same, so its density falls.' },
+
+          { type: 'next', title: 'Your next question',
+            ask: 'What would you investigate next?',
+            ideas: ['Does a rod twice as long grow twice as much?', 'Where would a line for aluminium lie?', 'Does the rod go back to exactly 1 m when it cools?', 'Do liquids expand in proportion to the temperature rise, as solids do?'] },
+        ] },
+    ],
 
     simulate: [
       { title: 'Hot meets cold', intro: 'Choose the temperature of the block and of the water, then lower the block in.',

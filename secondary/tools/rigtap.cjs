@@ -144,6 +144,16 @@ const ok = (name, cond, extra) => res.push(`${cond ? 'PASS' : 'FAIL'} ${name}${e
   await go('#/i/p-dyn/depth', { 'draft:p-dyn/depth': { i: 3, lab: { data: [] } } });
   for (let k = 0; k < 3; k++) await p.click('.rg-ctl .nw-step[data-d="1"]');
   ok('depthrig: 30 cm down in water reads 0.30 N/cm²', /Depth30 cm.*0\.30 N\/cm²/.test(await p.$eval('.rg-read', (e) => e.textContent)), await p.$eval('.rg-read', (e) => e.textContent));
+  await go('#/i/p-tp/coolrate', { 'draft:p-tp/coolrate': { i: 2, lab: { data: [] } } });
+  ok('canrig: record disabled before the clock runs', await p.$eval(recBtn, (e) => e.disabled));
+  await p.click('.rg-ctl [data-go]');
+  await p.waitForFunction((s) => !document.querySelector(s).disabled, recBtn, { timeout: 6000 });
+  ok('canrig: the black can from 80 °C falls 7.1 °C in 10 minutes', /80\.0 °C.*72\.9 °C.*7\.1 °C/.test(await p.$eval('.rg-read', (e) => e.textContent)), await p.$eval('.rg-read', (e) => e.textContent));
+  await p.click('.rg-ctl .nw-step[data-d="-1"]');
+  ok('canrig: a new starting temperature must be run again', await p.$eval(recBtn, (e) => e.disabled));
+  await go('#/i/p-tp/rod', { 'draft:p-tp/rod': { i: 4, lab: { data: [] } } });
+  await p.click('.rg-ctl .nw-step[data-d="1"]'); await p.click('.rg-ctl .nw-step[data-d="1"]');
+  ok('rodrig: brass with water at 50 °C, a rise of 20 °C, grows 0.38 mm', /50 °C.*Temperature rise20 °C.*0\.38 mm/.test(await p.$eval('.rg-read', (e) => e.textContent)) && !(await p.$eval(recBtn, (e) => e.disabled)), await p.$eval('.rg-read', (e) => e.textContent));
   ok('no console errors', errs.length === 0, errs.slice(0, 3).join(' | '));
   console.log(res.join('\n'));
   await b.close();

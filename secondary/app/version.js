@@ -7,8 +7,9 @@
 (function () {
   'use strict';
   window.Studio.VERSION = {
-    n: 48, date: '5 Dec 2026',
+    n: 49, date: '5 Dec 2026',
     log: [
+      [49, '5 Dec 2026', 'Two Heat transfer investigations: how fast a can of hot water cools against how hot it starts, where his own line meets the axis at room temperature, with a shiny can beside the black one; and how much a brass rod grows as it is heated, beside an iron rod, the reason a bimetallic strip bends.'],
       [48, '5 Dec 2026', 'Heat transfer gains five written questions (a metal spoon, a kettle element, black and silver cans, a vacuum flask, gaps in a bridge) and a mind map of 14 ideas, joined from particles through expansion and density to convection.'],
       [47, '5 Dec 2026', 'Expansion at work completes the Heat transfer lessons: make a brass ball too big for its ring, then get it through by heating the ring; watch its mass stay put while its density falls; bend a bimetallic strip of brass and iron; and wire a fire alarm the right way up so that a fire rings the bell.'],
       [46, '5 Dec 2026', 'Keeping heat in or out joins Heat transfer: take a vacuum flask apart, one part at a time, and watch where the heat escapes; see it keep an iced drink cold; then fix a solar water heater until its tank passes 60 °C by 4 pm. Also jumpers, radiant heaters and the fins that cool a computer chip.'],
