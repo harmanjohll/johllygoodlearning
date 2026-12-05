@@ -17,6 +17,8 @@
   /** A table of values, x across the top row and y below, for a figure. */
   const tab = (xl, xs, yl, ys) => `<table class="gp-tab"><tr><th>${xl}</th>${xs.map((v) => `<td>${typeof v === 'number' ? num(v) : v}</td>`).join('')}</tr><tr><th>${yl}</th>${ys.map((v) => `<td>${typeof v === 'number' ? num(v) : v}</td>`).join('')}</tr></table>`;
   const X = M('x'), Y = M('y');
+  /** Maths with the capital letters F and C as variables, in italics like the small ones. */
+  const FC = (s) => M(s.replace(/\b([FC])\b/g, '<i>$1</i>'));
 
   const candle = { type: 'plane', x: [0, 6], y: [0, 14], sq: false, h: 250, ly: 2, lines: [{ a: -2, b: 12 }],
     points: [[0, 12], [1, 10], [2, 8], [3, 6], [4, 4]].map(([x, y]) => ({ x, y })), aria: 'A straight line graph sloping down from 12 at x = 0 to 0 at x = 6, with readings marked from x = 0 to x = 4' };
@@ -500,6 +502,221 @@
         prompts: [`Make a line that passes through the origin. What must ${M('b')} be?`, `Make a level line. What must ${M('a')} be?`, `Find two different lines that both pass through ${M('(1, 3)')}.`, `Make ${M('y = 2x + 1')}, then ${M('y = −2x + 1')}. How are the two lines related?`] },
       { title: 'Gradient', intro: `The line ${M('y = 0.5x − 1')}, with a triangle under it. Move the triangle along the line, and make it wider or narrower.`, widget: { type: 'gradtri', a: 0.5, b: -1, x0: -4, run: 2 },
         prompts: ['Make the triangle 1 across, then 2, then 4. Write down how far up it goes each time. What stays the same?', 'Move the triangle as far along the line as it will go. Does the gradient change?', `How could you find the gradient of this line from its equation alone, without a triangle?`] },
+    ],
+
+    investigations: [
+      { id: 'walk', shape: 'direct', title: 'A walk against the clock', mins: 14,
+        question: 'How does a graph of distance against time show how fast someone walks?',
+        finding: 'A walk at a steady pace from the start line gives a straight line through the origin, and its gradient is the speed: 1.5 metres each second for the stroll, 2 metres each second for the brisk walk. The faster walk gives the steeper line. A walker who started ahead at the same pace would give a line just as steep, higher up.',
+        sets: { data: 'stroll', data2: 'brisk walk' },
+        vars: {
+          x: { label: 'time', unit: 's', min: 0, max: 20, major: 5, minor: 1, dp: 0 },
+          y: { label: 'distance from the start line', unit: 'm', min: 0, max: 40, major: 10, minor: 2, dp: 1 },
+          key: 'tl',
+        },
+        model: (t) => 1.5 * t, model2: (t) => 2 * t,
+        links: [
+          { to: 'm-grad', text: 'The gradient of a graph of distance against time is the speed: the metres covered in each second.' },
+          { to: 'm-prop', text: 'At a steady pace from the start line, the distance is directly proportional to the time: twice as long, twice as far, and the line passes through the origin.' },
+          { to: 'lm-linf', text: `A head start of 10 m gives ${M('d = 1.5t + 10')}: the same gradient, with the whole line moved up by 10.` },
+          { to: 'p-spd', text: 'Later, in Physics, speed is read as the gradient of a graph of distance against time, and a curved line means the speed is changing.' },
+        ],
+        screens: [
+          { type: 'predict', title: 'Wonder',
+            text: 'You will time a walker along a straight path twice: once at a steady stroll, then at a brisk walk. Each time you will plot the distance from the start line against the time.',
+            ask: 'On the graph, how do you think the brisk walk will look beside the stroll?',
+            options: ['A steeper straight line', 'A straight line just as steep, but higher up', 'A longer line, just as steep', 'A curve that bends upwards'],
+            after: 'Your prediction is saved. Now time the stroll.' },
+
+          { type: 'run', title: 'Time the stroll',
+            ask: 'Stop the stopwatch at different times, from 0 to 20 seconds, and record how far the walker is from the start line.',
+            rig: { type: 'walkrig', v: 1.5 }, need: 5, max: 10, spread: 10,
+            start: 'Record the reading at 0 seconds, then choose another time.', more: 'Choose another time, then record the distance.',
+            auto: [0, 4, 8, 12, 16, 20],
+            hint: 'Spread the times out, from 0 seconds to 20.',
+            why: 'Early times and late ones: enough to see how the distance grows.' },
+
+          { type: 'plot', title: 'Plot your readings' },
+
+          { type: 'trend', title: 'The pattern',
+            ask: 'Describe the pattern.',
+            options: ['Each second adds the same distance, so the points lie on a straight line through the origin', 'Each second adds the same distance, but the line misses the origin', 'Each second adds more distance than the one before, so the points curve upwards', 'The points have no pattern'],
+            answer: 0,
+            wrong: { 1: 'Where is the walker at 0 seconds?', 2: 'Read your table: does each second add more than the last, or the same?', 3: 'Each reading is further on than the one before, by a steady amount. That is a pattern.' },
+            why: 'A steady pace adds the same distance every second, so the points climb in equal steps along a straight line. At 0 seconds the walker is on the start line, so the line starts at the origin.' },
+
+          { type: 'number', title: 'Each second',
+            fig: { type: 'iqtable' },
+            ask: 'How far does the walker go each second?',
+            answer: 1.5, tol: 0, unit: 'm',
+            hint: 'Take two readings from your table. Divide the change in distance by the change in time.',
+            why: 'The walker is at 6 m after 4 s and at 18 m after 12 s: 12 m in 8 s, so 1.5 m each second. That is the gradient of your line, and it is also the walker\'s speed, 1.5 metres per second.' },
+
+          { type: 'run', set: 'data2', title: 'Now walk briskly',
+            ask: 'The same path and the same start line, at a brisk walk. Record at least five readings again, from 0 to 20 seconds.',
+            rig: { type: 'walkrig', v: 2, brisk: true }, need: 5, max: 10, spread: 10,
+            start: 'Record the reading at 0 seconds, then choose another time.', more: 'Choose another time, then record the distance.',
+            auto: [0, 4, 8, 12, 16, 20],
+            why: 'The same spread of times as before, so the two walks can be compared second by second.' },
+
+          { type: 'plot', set: 'data2', title: 'Plot them on the same graph',
+            ask: 'Your stroll is already there, as crosses. Plot each new reading as a ring.' },
+
+          { type: 'multi', title: 'Compare the two walks',
+            fig: { type: 'iqgraph', fit: true },
+            ask: 'Which of these are true? Choose every one that is.',
+            options: ['Both lines pass through the origin', 'The brisk walk gives the steeper line', 'The brisk walker goes 2 m each second', 'The two lines are parallel', 'The brisk line is higher only because the walk went on for longer'],
+            answers: [0, 1, 2],
+            hint: 'Look at where each line starts, then at how far each climbs in the same time.',
+            why: 'Both walks start on the start line at 0 seconds, so both lines start at the origin. In every second the brisk walker covers 2 m and the stroller 1.5 m, so the brisk line climbs faster: it is steeper, not parallel.' },
+
+          { type: 'verdict', ask: 'Does your evidence support your prediction?', truth: [0],
+            yes: 'Your evidence supports it: the faster walk gives the steeper line.',
+            no: 'Your evidence overturned it. Both walks set off from the same place at the same moment, so both lines start at the origin. The brisk one climbs faster, so it is steeper, not just higher.' },
+
+          { type: 'choice', title: 'What the gradient measures',
+            ask: 'On a graph of distance against time, what does the gradient of the line tell you?',
+            options: ['How far the walker goes in each second: the speed', 'How far the walker has gone altogether', 'How long the walk takes', 'Where the walker started'],
+            answer: 0,
+            wrong: { 1: 'That is read from the line at one moment. The gradient compares two moments.', 2: 'That is read along the time axis. The gradient compares a change in distance with a change in time.', 3: 'Where the walker started is where the line meets the distance axis.' },
+            why: 'Gradient = change in distance ÷ change in time: the distance for each second, which is the speed. You met speed = distance ÷ time in Primary 6; here the same idea is read from a graph.' },
+
+          { type: 'choice', title: 'A head start',
+            text: 'A third walker starts 10 m past the start line and strolls at the same pace as your first walker, 1.5 m each second.',
+            ask: 'How does her line compare with your stroll line?',
+            options: ['Parallel to it and 10 m higher: at 0 seconds it is already at 10 m', 'Steeper, because she is ahead', 'It is the same line', 'Parallel to it and 10 m lower'],
+            answer: 0,
+            wrong: { 1: 'Steepness comes from how far she goes each second. Is that more than the stroller?', 2: 'At 0 seconds the stroller is at 0 m. Where is she?', 3: 'She is ahead of the stroller, not behind.' },
+            why: `Her rule is ${M('d = 1.5t + 10')}: the same gradient, so the same steepness, but at ${M('t = 0')} she is at 10 m. A head start moves the line up; a faster pace makes it steeper.` },
+
+          { type: 'aim', title: 'Hunt it down',
+            text: 'The brisk walker sets off again from the start line.',
+            ask: 'How many seconds does the brisk walker take to reach the 30 m mark? Work it out, then the stopwatch is set to your answer.',
+            rig: { type: 'walkrig', v: 2, brisk: true, t: 0 }, range: [0, 30], whole: true, unit: 's', notWhole: 'The stopwatch here counts whole seconds. Type a whole number.',
+            outside: (v) => `The stopwatch here runs from 0 to 30 seconds, and ${v} s is outside that.`,
+            answer: 15,
+            goal: (r) => (r.y === 30 ? '' : r.y < 30 ? `After ${r.x} s the walker is at ${r.y} m: not there yet.` : `After ${r.x} s the walker is at ${r.y} m: past the mark.`),
+            hint: 'Each second covers 2 m. How many lots of 2 m make 30 m?',
+            hint2: `Solve ${M('2t = 30')}.`,
+            why: `${M('2t = 30')}, so ${M('t = 15')}: 15 seconds. The graph read backwards, from a distance to a time.` },
+
+          { type: 'choice', title: 'Use it: the sprint',
+            text: `A sprinter runs 100 m at a steady speed. The graph of her distance against time is a straight line through ${M('(0, 0)')} and ${M('(12.5, 100)')}, with time in seconds and distance in metres.`,
+            ask: 'How fast does she run?',
+            options: ['8 m each second', '12.5 m each second', '100 m each second', '0.125 m each second'],
+            answer: 0, cols: true,
+            wrong: { 1: '12.5 is the time the race takes, in seconds. Divide the change in distance by the change in time.', 2: '100 m is the whole race, not one second of it.', 3: 'That is time ÷ distance, upside down. The gradient is change in distance ÷ change in time.' },
+            why: 'Gradient = 100 ÷ 12.5 = 8, so 8 metres in each second. She is about four times as fast as the stroll.' },
+
+          { type: 'write', title: 'Write your conclusion',
+            ask: 'Say how the graph shows how fast someone walks, with evidence from your two walks.',
+            starters: ['Both walks gave', 'The gradient of each line is', 'The brisk walk', 'A head start would'],
+            points: ['Both walks gave straight lines through the origin: each second adds the same distance, and at 0 s the walker is on the start line.', 'The gradient is the speed: change in distance ÷ change in time, in metres per second.', 'Evidence: 1.5 m each second for the stroll and 2 m each second for the brisk walk, from your tables.', 'The faster walk gave the steeper line.'],
+            model: 'Both walks gave straight lines through the origin, because a steady pace adds the same distance every second and both walkers set off from the start line. The gradient of each line is the speed, the change in distance ÷ the change in time. From my tables, the stroll covered 1.5 m each second and the brisk walk 2 m each second, so the brisk walk gave the steeper line. A head start would move the line up without changing its gradient.' },
+
+          { type: 'next', title: 'Your next question',
+            ask: 'What would you investigate next?',
+            ideas: ['What would the graph look like if the walker stopped for 5 seconds halfway?', 'How would walking back towards the start line show on the graph?', 'How fast do you walk? Time yourself over 20 m.', 'Two walkers set off together at different paces. How far apart are they after 20 seconds?'] },
+        ] },
+
+      { id: 'scales', shape: 'linear', title: 'Two scales on one thermometer', mins: 13,
+        question: 'How does a temperature in degrees Fahrenheit depend on the same temperature in degrees Celsius?',
+        finding: `Each degree Celsius is 1.8 degrees Fahrenheit, and 0 °C is 32 °F, so ${FC('F = 1.8C + 32')}. The graph is a straight line that does not pass through the origin, so the two scales are not in proportion: 20 °C is 68 °F, not twice 50 °F. The two scales show the same number at one temperature only, −40 degrees.`,
+        vars: {
+          x: { label: 'temperature in degrees Celsius', unit: '°C', min: -40, max: 100, major: 20, minor: 10, dp: 0 },
+          y: { label: 'temperature in degrees Fahrenheit', unit: '°F', min: -40, max: 220, major: 40, minor: 10, dp: 0 },
+        },
+        model: (c) => 1.8 * c + 32,
+        links: [
+          { to: 'lm-linf', text: `${FC('F = 1.8C + 32')} is a linear function: 1.8 is its gradient, and 32 is its value at 0 °C.` },
+          { to: 'lm-lineq', text: `The temperature at which the scales agree came from solving ${M('x = 1.8x + 32')}, an equation with the unknown on both sides.` },
+          { to: 'm-grad', text: '1.8 is a rate: degrees Fahrenheit for each degree Celsius. It is 180 ÷ 100, the Fahrenheit degrees between freezing and boiling over the Celsius ones.' },
+          { to: 'lp-expand', text: 'A liquid thermometer works because the liquid expands by the same amount for each degree. That is why its marks are evenly spaced, on either scale.' },
+        ],
+        screens: [
+          { type: 'predict', title: 'Wonder',
+            text: 'Many thermometers are marked in two scales: degrees Celsius, which Singapore uses, and degrees Fahrenheit, still used in the United States.',
+            ask: 'Is there a temperature at which both scales show the same number?',
+            options: ['Yes, somewhere below 0 °C', 'Yes, at 0 °C', 'Yes, somewhere above 100 °C', 'No: the Fahrenheit number is always the bigger one'],
+            after: 'Your prediction is saved. Now take some readings.' },
+
+          { type: 'run', title: 'Read both scales',
+            ask: 'Set the chamber to different temperatures, from 0 °C to 100 °C, and record both readings each time.',
+            rig: { type: 'scalerig', C: 20 }, need: 5, max: 15, spread: 60,
+            start: 'Record the reading at 20 °C, then choose another temperature.', more: 'Choose another temperature, then record both readings.',
+            auto: [0, 20, 40, 60, 80, 100],
+            hint: 'Spread them out: some near 0 °C, some near 100 °C.',
+            why: 'Readings from cold to hot: enough to see how the two scales are related.' },
+
+          { type: 'plot', title: 'Plot your readings' },
+
+          { type: 'trend', title: 'The pattern',
+            ask: 'Describe the pattern.',
+            options: ['A straight line that does not pass through the origin', 'A straight line through the origin', 'A curve that gets steeper and steeper', 'A curve that levels off'],
+            answer: 0,
+            wrong: { 1: 'Read your table at 0 °C. Is the Fahrenheit reading 0?', 2: 'Each 20 °C adds the same number of degrees Fahrenheit. Check two steps in your table.', 3: 'Does the last step add less than the first? Check your table.' },
+            why: 'Each 10 °C adds the same amount, 18 °F, so the points lie on a straight line. At 0 °C the Fahrenheit scale reads 32, not 0, so the line misses the origin.' },
+
+          { type: 'number', title: 'The freezing point',
+            fig: { type: 'iqgraph', fit: true },
+            ask: 'What does the Fahrenheit scale read at 0 °C, the temperature at which water freezes?',
+            answer: 32, tol: 0, unit: '°F',
+            hint: 'Find 0 °C on the bottom axis, go up to the line, then across.',
+            why: '32 °F. The two scales put their zeros in different places, so the line is at 32 when the Celsius reading is 0.' },
+
+          { type: 'number', title: 'Each degree',
+            fig: { type: 'iqtable' },
+            ask: 'For each rise of 1 °C, by how many degrees does the Fahrenheit reading rise?',
+            answer: 1.8, tol: 0,
+            hint: 'Take two readings from your table. Divide the change in °F by the change in °C.',
+            why: 'From 0 °C to 100 °C the Fahrenheit reading rises from 32 to 212: 180 degrees for 100, so 1.8 for each degree Celsius. That is the gradient of your line.' },
+
+          { type: 'choice', title: 'The formula', cols: true,
+            ask: `Which formula gives the Fahrenheit reading ${FC('F')} for a Celsius reading ${FC('C')}?`,
+            options: [FC('F = 1.8C + 32'), FC('F = 1.8C'), FC('F = C + 32'), FC('F = 32C + 1.8')],
+            answer: 0,
+            wrong: { 1: `Try it for 0 °C: ${M('1.8 × 0 = 0')}, but the scale reads 32.`, 2: `Try it for 100 °C: ${M('100 + 32 = 132')}, but the scale reads 212.`, 3: `Try it for 0 °C: ${M('32 × 0 + 1.8 = 1.8')}, but the scale reads 32.` },
+            why: `32 at 0 °C, then 1.8 more for every degree: ${FC('F = 1.8C + 32')}. Check: ${M('1.8 × 100 + 32 = 212')}, the reading at 100 °C.` },
+
+          { type: 'aim', title: 'Hunt it down',
+            ask: 'Find the temperature at which both scales show the same number. Work it out, then the chamber is set to your answer.',
+            rig: { type: 'scalerig', C: 20 }, range: [-40, 100], whole: true, negative: true, unit: '°C', notWhole: 'The chamber is set in whole degrees. Type a whole number.',
+            outside: (v) => (v < -40 ? `The chamber goes down to −40 °C, and ${num(v)} °C is colder than that. Check your working.` : `The chamber goes up to 100 °C, and ${num(v)} °C is hotter than that. Check your working.`),
+            answer: -40,
+            goal: (r) => (r.y === r.x ? '' : r.y > r.x ? `At ${num(r.x)} °C the Fahrenheit scale reads ${num(r.y)}: still the bigger number.` : `At ${num(r.x)} °C the Fahrenheit scale reads ${num(r.y)}: now the smaller number.`),
+            hint: `Call the number ${M('x')}. If both scales show ${M('x')}, then ${M('x = 1.8x + 32')}. Solve it.`,
+            hint2: `Take ${M('1.8x')} from both sides: ${M('−0.8x = 32')}. Then divide both sides by ${M('−0.8')}.`,
+            why: `${M('x = 1.8x + 32')} gives ${M('−0.8x = 32')}, so ${M('x = −40')}. At −40 degrees the two scales agree: your line, carried on, passes through ${M('(−40, −40)')}, the corner of the graph.` },
+
+          { type: 'verdict', ask: 'Does your evidence support your prediction?', truth: [0],
+            yes: 'Your evidence supports it: the two scales agree at −40 degrees, below 0 °C.',
+            no: 'Your evidence overturned it. The two scales agree at one temperature only, −40 degrees. Below that, the Fahrenheit number is the smaller one.' },
+
+          { type: 'choice', title: 'Twice as hot?',
+            text: 'On Monday the air is at 10 °C. On Tuesday it is at 20 °C. Someone says that Tuesday is twice as hot.',
+            ask: 'What do the Fahrenheit readings show?',
+            options: ['10 °C is 50 °F and 20 °C is 68 °F: doubling one number does not double the other, because the line misses the origin', '20 °C is 100 °F, twice 50 °F, so Tuesday is twice as hot', 'One of the scales must be wrong', 'Both numbers double, so Tuesday is twice as hot'],
+            answer: 0,
+            wrong: { 1: `Work out ${M('1.8 × 20 + 32')}.`, 2: 'Both scales are right. They put their zero in different places.', 3: `Work out both: ${M('1.8 × 10 + 32')} and ${M('1.8 × 20 + 32')}.` },
+            why: 'Neither zero means no heat at all: 0 °C is where water freezes, and 0 °F is colder still. On a scale like that, twice the number is not twice as hot. A scale that starts from no heat at all, the kelvin, comes later in Physics.' },
+
+          { type: 'number', title: 'Use it: the oven',
+            text: 'A recipe from the United States says: bake at 350 °F.',
+            ask: 'What is that, to the nearest degree Celsius?',
+            answer: 177, tol: 1, unit: '°C',
+            hint: `Solve ${FC('1.8C + 32 = 350')}.`,
+            why: `${FC('1.8C + 32 = 350')}, so ${FC('1.8C = 318')} and ${FC('C = 318 ÷ 1.8')}, about 176.7: 177 °C to the nearest degree. Most ovens here would be set to 180 °C.` },
+
+          { type: 'write', title: 'Write your conclusion',
+            ask: 'State the rule, give your evidence, and say where the two scales agree.',
+            starters: ['A temperature of C degrees Celsius is', 'From my table,', 'The scales are not in proportion because', 'The two scales agree at'],
+            points: [`Rule: ${FC('F = 1.8C + 32')}: 32 at 0 °C, then 1.8 °F for each degree Celsius.`, 'Evidence: two or more readings from your table that fit the rule, such as 20 °C and 68 °F.', 'Graph: a straight line with gradient 1.8 that misses the origin, so the scales are not in proportion.', 'The two scales agree only at −40 degrees.'],
+            model: 'A temperature of C degrees Celsius is F = 1.8C + 32 degrees Fahrenheit. From my table, 0 °C read 32 °F and 100 °C read 212 °F: 180 degrees Fahrenheit for 100 degrees Celsius, so 1.8 for each degree. The graph is a straight line that misses the origin, so the scales are not in proportion: 20 °C is 68 °F, not twice 50 °F. Solving x = 1.8x + 32 gives x = −40, so the two scales agree only at −40 degrees.' },
+
+          { type: 'next', title: 'Your next question',
+            ask: 'What would you investigate next?',
+            ideas: ['Is there a temperature at which the Fahrenheit number is exactly twice the Celsius number?', 'Body temperature is about 37 °C. What is that in degrees Fahrenheit?', 'How could you turn a Fahrenheit reading into Celsius quickly, in your head?', 'What would the graph look like with the axes swapped, Celsius against Fahrenheit?'] },
+        ] },
     ],
 
     mindmap: {

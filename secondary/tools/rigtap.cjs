@@ -76,6 +76,18 @@ const ok = (name, cond, extra) => res.push(`${cond ? 'PASS' : 'FAIL'} ${name}${e
   ok('leave: card says Continue', /Continue/.test(await p.$eval('.iq-card', (e) => e.textContent)));
   await p.click('.iq-card'); await p.waitForSelector('.ls-screen'); await p.waitForTimeout(150);
   ok('resume: back at screen 7 with data', (await p.$eval('.ls-count', (e) => e.textContent)).startsWith('7 ') && (await p.$$('.iq-svg .x')).length === 3, await p.$eval('.ls-count', (e) => e.textContent));
+  // the Functions and graphs rigs, with real taps: the walker's stopwatch and the two scale thermometer down to −40
+  await go('#/i/m-func/walk', { 'draft:m-func/walk': { i: 1, lab: { data: [] } } });
+  await p.click('.rg-ctl .nw-step[data-d="5"]');
+  const wr = await p.$eval('.rg-read', (e) => e.textContent);
+  ok('walk: +5 s reads 7.5 m', /5 s.*7\.5 m/.test(wr), wr);
+  await p.click(recBtn);
+  ok('walk: reading recorded', (await p.$$(removeBtn)).length === 1);
+  await go('#/i/m-func/scales', { 'draft:m-func/scales': { i: 1, lab: { data: [] } } });
+  for (let k = 0; k < 6; k++) await p.click('.rg-ctl .nw-step[data-d="-1"]');
+  const sc = await p.$eval('.rg-read', (e) => e.textContent);
+  ok('scales: −40 °C reads −40 °F, with true minus signs', /−40 °C.*−40 °F/.test(sc) && !/-/.test(sc), sc);
+  ok('scales: no colder than −40', await p.$eval('.rg-ctl .nw-step[data-d="-1"]', (e) => e.disabled));
   ok('no console errors', errs.length === 0, errs.slice(0, 3).join(' | '));
   console.log(res.join('\n'));
   await b.close();

@@ -1,6 +1,6 @@
 #!/bin/bash
 cd "$(dirname "$0")"
-for t in "p-light shadow" "c-part warmdye" "b-cell agar" "m-num oddfactors" "p-light turn" "c-part thermo" "m-num hcflcm" "b-cell cellsize" "c-part cool" "m-num fold" "p-light ghost" "b-cell vary" "c-part coolwater" "b-cell agarwarm" "p-light turnwide" "m-num cutthree" "p-light hinge" "m-num decimals" "c-part squash" "b-cell potato" "m-alg sticks" "m-alg stickstri" "m-alg three" "m-alg fare" "m-alg grid"; do
+for t in "p-light shadow" "c-part warmdye" "b-cell agar" "m-num oddfactors" "p-light turn" "c-part thermo" "m-num hcflcm" "b-cell cellsize" "c-part cool" "m-num fold" "p-light ghost" "b-cell vary" "c-part coolwater" "b-cell agarwarm" "p-light turnwide" "m-num cutthree" "p-light hinge" "m-num decimals" "c-part squash" "b-cell potato" "m-alg sticks" "m-alg stickstri" "m-alg three" "m-alg fare" "m-alg grid" "m-func walk" "m-func scales"; do
   set -- $t
   node walkinv.cjs $1 $2 390 0 3 > reg-$2.json 2>&1
   node -e "const r=JSON.parse(require('fs').readFileSync('reg-$2.json','utf8'));console.log('$1/$2', r.issues.length||r.errs.length ? 'ISSUES '+JSON.stringify(r.issues)+JSON.stringify(r.errs) : 'OK')" 2>/dev/null || echo "$1/$2 WALK FAILED"

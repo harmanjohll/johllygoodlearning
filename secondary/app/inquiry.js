@@ -368,7 +368,8 @@
     const want = () => (typeof sc.answer === 'function' ? sc.answer(lab) : sc.answer);
     const u = sc.unit ? (/^[°%]$/.test(sc.unit) ? sc.unit : ` ${sc.unit}`) : '';
     let misses = 0;
-    const test = (v) => { const row = rig.set(v); status.textContent = `Set to ${v}${u}, from your answer.`; return row; };
+    const sv = (v) => String(v).replace(/^-/, '−'); // a true minus sign for a negative setting
+    const test = (v) => { const row = rig.set(v); status.textContent = `Set to ${sv(v)}${u}, from your answer.`; return row; };
     return {
       ready: num.ready,
       check() {
@@ -376,11 +377,11 @@
         if (!Number.isFinite(v)) return { ok: false, msg: 'Type a number.' };
         if (sc.whole && !Number.isInteger(v)) { box.classList.add('wrong'); return { ok: false, msg: sc.notWhole || 'Type a whole number.' }; }
         const [lo, hi] = sc.range || [-Infinity, Infinity];
-        if (v < lo || v > hi) { box.classList.add('wrong'); return { ok: false, msg: sc.outside ? sc.outside(v) : `The apparatus cannot be set to ${v}${u}. Check your working.` }; }
+        if (v < lo || v > hi) { box.classList.add('wrong'); return { ok: false, msg: sc.outside ? sc.outside(v) : `The apparatus cannot be set to ${sv(v)}${u}. Check your working.` }; }
         if (!rig) return num.check();
         const row = rig.set(v);
-        if (!row) { box.classList.add('wrong'); return { ok: false, msg: sc.outside ? sc.outside(v) : `The apparatus cannot be set to ${v}${u}. Check your working.` }; }
-        status.textContent = `Set to ${v}${u}, from your answer.`;
+        if (!row) { box.classList.add('wrong'); return { ok: false, msg: sc.outside ? sc.outside(v) : `The apparatus cannot be set to ${sv(v)}${u}. Check your working.` }; }
+        status.textContent = `Set to ${sv(v)}${u}, from your answer.`;
         const g = sc.goal ? sc.goal(row, v, lab) : (Math.abs(v - want()) <= (sc.tol || 0) + 1e-9 ? '' : 'Not on target.');
         const ok = g === true || g === '';
         box.classList.add(ok ? 'right' : 'wrong');
@@ -391,7 +392,7 @@
         return { ok: false, msg: h ? `${g} ${h}` : g };
       },
       retry() { box.classList.remove('wrong'); inp.focus(); },
-      reveal() { const v = want(); inp.value = String(v); box.classList.remove('wrong'); box.classList.add('right'); if (rig) test(v); },
+      reveal() { const v = want(); inp.value = sv(v); box.classList.remove('wrong'); box.classList.add('right'); if (rig) test(v); },
       lock(on) { inp.readOnly = on; },
       destroy() { if (rig && rig.destroy) rig.destroy(); },
     };
@@ -723,7 +724,7 @@
      in several sciences. Each investigation with a graph names its shape (inv.shape); the shapes are defined here. */
   const SHAPES = [
     { id: 'direct', name: 'A straight line through the origin', rule: 'y = kx', words: 'Direct proportion. Double one quantity and the other doubles, so y ÷ x is the same for every reading.', map: 'm-prop' },
-    { id: 'linear', name: 'A straight line that misses the origin', rule: 'y = mx + c', words: 'A linear relationship. Equal steps in x give equal steps in y, but y is not zero when x is zero, so y ÷ x changes from reading to reading.', map: 'lm-linf' },
+    { id: 'linear', name: 'A straight line that misses the origin', rule: 'y = ax + b', words: 'A linear relationship. Equal steps in x give equal steps in y, but y is not zero when x is zero, so y ÷ x changes from reading to reading.', map: 'lm-linf' },
     { id: 'inverse', name: 'A curve that falls steeply, then gently', rule: 'xy = k', words: 'Inverse proportion. Double one quantity and the other halves, so x × y is the same for every reading.', map: 'm-prop' },
     { id: 'exponential', name: 'A curve that climbs faster and faster', rule: 'y = 2<sup>x</sup>', words: 'Exponential growth. Each step multiplies by the same number, so each jump is bigger than the one before.', map: 'm-exp' },
     { id: 'curve', name: 'Curves with no simple rule, yet', rule: '', words: 'Not every pattern has a formula you know yet. Describe the shape in words: where it is steep, where it levels off, where it holds still. Later years give some of these curves names.' },

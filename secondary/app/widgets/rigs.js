@@ -19,6 +19,8 @@
    consecrig  three whole numbers in a row, drawn as columns, and their sum (Mathematics)
    farerig    a taxi meter: a made up fare for rides of whole kilometres (Mathematics)
    gridrig    a 2 by 2 window on a 100 square, and its total (Mathematics)
+   walkrig    a walker on a straight path, timed with a stopwatch (Mathematics)
+   scalerig   one thermometer marked in °C and in °F, in a chamber (Mathematics)
    A rig shows the apparatus and its controls and gives a reading
    when asked: read() for the current setting (or null while a run
    is going), at(x) for a setting chosen by code. See inquiry.js.
@@ -1382,4 +1384,82 @@
     };
   });
   S.gridRow = gridRow;
+  /* ---------- walkrig: a walker on a straight path, timed with a stopwatch ---------- */
+  // A made up walker who keeps a perfectly steady pace: cfg.v metres every second (1.5 for a stroll, 2 for a brisk walk),
+  // from cfg.from metres (0: the start line). The stepper sets the stopwatch, 0 to 20 s; set(t) takes 0 to 30 s.
+  const walkAt = (t, v, d0) => Math.round((d0 + v * t) * 100) / 100;
+  S.rig('walkrig', (host, cfg, api) => {
+    const W = 340, H = 150, V = cfg.v || 1.5, D0 = cfg.from || 0, LEN = cfg.len || 40;
+    let t = cfg.t || 0, off = false;
+    const w = el('div', 'rg'); host.appendChild(w);
+    const stage = el('div', 'rg-stage', `<svg class="rg-svg" viewBox="0 0 ${W} ${H}" role="img"></svg>`); w.appendChild(stage);
+    const svg = stage.querySelector('svg');
+    const read = el('div', 'rg-read'); w.appendChild(read);
+    const st = stepper(w, { label: 'Set the stopwatch, from 0 to 20 seconds', fmt: (v) => `${v} s`, min: 0, max: 20, step: 1, big: 5, value: t, minus: 'One second earlier', plus: 'One second later', onChange: (v) => { t = v; draw(); api.changed(); } });
+    w.appendChild(el('div', 'rg-small', `A made up walker who keeps a perfectly steady pace${cfg.brisk ? ', walking briskly' : ''}. The path is marked every metre, and the distance is read from the start line. A real walker takes a moment to get going, and the stopwatch and the marks each add a small error.`));
+    const row = (k) => ({ x: k, y: walkAt(k, V, D0) });
+    function draw() {
+      const L = 22, R = 318, X = (m) => L + (R - L) * m / LEN, y = 104, d = Math.min(walkAt(t, V, D0), LEN);
+      let g = `<rect class="lcd" x="112" y="8" width="116" height="34" rx="6"/><text class="lcdt" x="170" y="32" text-anchor="middle" style="font-size:19px">${t.toFixed(1)} s</text>`;
+      g += `<line class="bench" x1="${L}" y1="${y}" x2="${R}" y2="${y}"/>`;
+      for (let m = 0; m <= LEN; m++) { const big = m % 5 === 0; g += `<line class="tick" x1="${f1(X(m))}" y1="${y}" x2="${f1(X(m))}" y2="${y + (m % 10 === 0 ? 10 : big ? 7 : 4)}"/>`; if (m % 10 === 0) g += `<text class="num" x="${f1(X(m))}" y="${y + 24}" text-anchor="middle">${m}</text>`; }
+      g += `<text x="${R}" y="${y + 40}" text-anchor="end">metres from the start line</text>`;
+      g += `<line class="hatch" x1="${L}" y1="${y - 40}" x2="${L}" y2="${y}"/>`;
+      if (d > D0) g += `<line class="edge" x1="${f1(X(D0))}" y1="${y - 3}" x2="${f1(X(d))}" y2="${y - 3}"/>`;
+      const wx = X(d), step = Math.round(t) % 2 ? 6 : 3; // the walker, drawn plainly: a head, a body, two arms and two legs
+      g += `<circle class="head" cx="${f1(wx)}" cy="${y - 37}" r="5"/><line class="stk" style="stroke-width:3" x1="${f1(wx)}" y1="${y - 31}" x2="${f1(wx)}" y2="${y - 16}"/>`;
+      g += `<line class="stk" style="stroke-width:2.4" x1="${f1(wx)}" y1="${y - 27}" x2="${f1(wx - step)}" y2="${y - 19}"/><line class="stk" style="stroke-width:2.4" x1="${f1(wx)}" y1="${y - 27}" x2="${f1(wx + step)}" y2="${y - 19}"/>`;
+      g += `<line class="stk" style="stroke-width:2.6" x1="${f1(wx)}" y1="${y - 16}" x2="${f1(wx - step)}" y2="${y - 4}"/><line class="stk" style="stroke-width:2.6" x1="${f1(wx)}" y1="${y - 16}" x2="${f1(wx + step)}" y2="${y - 4}"/>`;
+      svg.innerHTML = g;
+      svg.setAttribute('aria-label', `A walker on a straight path, ${f1(d)} metres from the start line when the stopwatch reads ${t} seconds`);
+      read.innerHTML = `<span>Stopwatch</span><b>${t} s</b><span>Distance from the start line</span><b>${walkAt(t, V, D0)} m</b>`;
+    }
+    draw();
+    return {
+      read: () => row(t),
+      at: (x) => row(x),
+      set(x) { if (!Number.isInteger(x) || x < 0 || x > 30) return null; t = x; st.set(Math.min(x, 20)); draw(); return row(t); },
+      lock(on) { off = on; st.lock(on); },
+    };
+  });
+  S.walkAt = walkAt;
+
+  /* ---------- scalerig: one thermometer marked in °C and in °F ---------- */
+  // The chamber holds any temperature from −40 °C to 100 °C, in steps of 10 (set(C) takes any whole number in that range).
+  // The Fahrenheit marks follow the definition of the scale: water freezes at 32 °F and boils at 212 °F.
+  const toF = (c) => Math.round((1.8 * c + 32) * 100) / 100;
+  S.rig('scalerig', (host, cfg, api) => {
+    const W = 340, H = 268, y0 = 228, k = 1.45; // y0: −40 °C on the tube; k: pixels for each degree Celsius
+    let C = cfg.C != null ? cfg.C : 20, off = false;
+    const Yc = (c) => y0 - (c + 40) * k, Yf = (f) => Yc((f - 32) / 1.8);
+    const w = el('div', 'rg'); host.appendChild(w);
+    const stage = el('div', 'rg-stage', `<svg class="rg-svg" viewBox="0 0 ${W} ${H}" role="img"></svg>`); w.appendChild(stage);
+    const svg = stage.querySelector('svg');
+    const read = el('div', 'rg-read'); w.appendChild(read);
+    const st = stepper(w, { label: 'Temperature of the chamber', fmt: (v) => `${v} °C`, min: -40, max: 100, step: 10, value: C, minus: 'Colder', plus: 'Warmer', onChange: (v) => { C = v; draw(); api.changed(); } });
+    w.appendChild(el('div', 'rg-small', 'One thermometer, marked in degrees Celsius on the left and degrees Fahrenheit on the right, as many are. It sits in a chamber that can be held at any temperature from −40 °C to 100 °C. The Fahrenheit scale is still used in the United States, for weather and for ovens.'));
+    const row = (c) => ({ x: c, y: toF(c) });
+    function draw() {
+      const cx = 170, top = Yc(104), lev = Yc(C);
+      let g = `<rect class="therm" x="${cx - 7}" y="${f1(top)}" width="14" height="${f1(y0 + 12 - top)}" rx="7"/><circle class="therm" cx="${cx}" cy="${y0 + 20}" r="12"/>`;
+      g += `<circle class="merc" cx="${cx}" cy="${y0 + 20}" r="8.5"/><rect class="merc" x="${cx - 3}" y="${f1(lev)}" width="6" height="${f1(y0 + 20 - lev)}"/>`;
+      for (let c = -40; c <= 100; c += 5) { const y = f1(Yc(c)), big = c % 20 === 0; g += `<line class="tick" x1="${cx - 10}" y1="${y}" x2="${cx - (big ? 22 : c % 10 === 0 ? 18 : 14)}" y2="${y}"/>`; if (big) g += `<text class="num" x="${cx - 26}" y="${f1(+y + 4)}" text-anchor="end">${S.graphs ? S.graphs.num(c) : c}</text>`; }
+      for (let f = -40; f <= 210; f += 10) { const y = f1(Yf(f)), big = f % 40 === 0; g += `<line class="tick" x1="${cx + 10}" y1="${y}" x2="${cx + (big ? 22 : 16)}" y2="${y}"/>`; if (big) g += `<text class="num" x="${cx + 26}" y="${f1(+y + 4)}">${S.graphs ? S.graphs.num(f) : f}</text>`; }
+      g += `<text class="key" x="${cx - 26}" y="${f1(top - 6)}" text-anchor="end">°C</text><text class="key" x="${cx + 26}" y="${f1(top - 6)}">°F</text>`;
+      g += `<line class="lvl" x1="${cx - 40}" y1="${f1(lev)}" x2="${cx + 40}" y2="${f1(lev)}"/>`;
+      svg.innerHTML = g;
+      const n = S.graphs ? S.graphs.num : String;
+      svg.setAttribute('aria-label', `A thermometer marked in both scales. The liquid stands at ${n(C)} on the Celsius scale and ${n(toF(C))} on the Fahrenheit scale.`);
+      read.innerHTML = `<span>Celsius scale</span><b>${n(C)} °C</b><span>Fahrenheit scale</span><b>${n(toF(C))} °F</b>`;
+    }
+    draw();
+    return {
+      read: () => row(C),
+      at: (x) => row(x),
+      set(x) { if (!Number.isInteger(x) || x < -40 || x > 100) return null; C = x; st.set(x); draw(); return row(C); },
+      lock(on) { off = on; st.lock(on); },
+    };
+  });
+  S.toF = toF;
+
 })();

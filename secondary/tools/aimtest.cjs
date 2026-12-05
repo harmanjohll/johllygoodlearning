@@ -46,7 +46,7 @@ const { chromium } = require('playwright');
     const show = await p.$('.ls-acts .btn.quiet');
     if (show) { await show.click(); await p.waitForTimeout(120); }
     const after = await p.evaluate(() => ({ v: document.querySelector('.ls-ctl input').value, status: document.querySelector('.iq.aim .iq-status').textContent }));
-    if (String(after.v) !== String(info.ans)) issues.push(`${key}: Show me left ${after.v}`);
+    if (String(after.v).replace('−', '-') !== String(info.ans)) issues.push(`${key}: Show me left ${after.v}`); // Show me writes a negative answer with a true minus
     const over = await p.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
     if (over) issues.push(`${key}: horizontal overflow`);
     const dash = await p.evaluate(() => [...document.body.innerText.matchAll(/.{0,24}[‐-―-].{0,24}/g)].map((m) => m[0]).slice(0, 2));
