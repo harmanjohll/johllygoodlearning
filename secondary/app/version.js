@@ -7,8 +7,9 @@
 (function () {
   'use strict';
   window.Studio.VERSION = {
-    n: 30, date: '5 Dec 2026',
+    n: 31, date: '5 Dec 2026',
     log: [
+      [31, '5 Dec 2026', 'Experimental chemistry is complete with its last two lessons. Separating mixtures: a bench with a magnet, water, a filter funnel and an evaporating dish, where iron filings, sand and salt must all be got back, and the wrong order is explained, not just marked. Distillation and chromatography: pure water from salty water (with the cooling water left off to try), paper chromatography with its two classic mistakes to make, a banned food dye, and how Singapore makes drinking water and NEWater. Also written questions, a mind map, and sort questions that stack neatly on a phone.'],
       [30, '5 Dec 2026', 'Chemistry begins its second topic, Experimental chemistry (at Lower Secondary: elements, compounds, mixtures and separating them), with three lessons: elements and the Periodic Table (metals and nonmetals either side of the staircase line), mixtures (iron and sulfur: a magnet separates the mixture, but not the iron sulfide that forms on heating), and solutions (how fast a sugar cube dissolves, and how much salt or potassium nitrate 100 g of water can hold). Five new interactives: particle boxes, the Periodic Table, iron and sulfur, dissolving against the clock, and a saturated solution.'],
       [29, '5 Dec 2026', 'Five bridges join Measurement and density to the rest of the studio: the beaker line m = 0.92V + 50 (its gradient is the density, its 50 the empty beaker), what the 1 in 3n + 1 and the 50 in 1.2n + 50 have in common, why a heated steel ball becomes less dense, the density of squashed air, and measuring a stack of paper to find one sheet.'],
       [28, '5 Dec 2026', 'Two investigations for Measurement and density: Same stuff, different sizes (eight pieces of aluminium, then of a hard plastic, each measured by displacement and on a balance; the gradient of mass against volume is the density) and Marbles in a cylinder (the level climbs in a straight line that starts at 50 cm³, so it is not proportional).'],

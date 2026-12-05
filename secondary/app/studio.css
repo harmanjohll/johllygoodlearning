@@ -304,6 +304,7 @@ sup .q-slot{min-width:34px;min-height:30px;font-size:15px;padding:0 6px}
 .q-sortrow.wrong{border-color:var(--shu)}
 .q-sortrow .seg button{min-height:42px;padding:0 12px}
 .q-sortrow .seg button[aria-pressed=true]{background:var(--subj)}
+@media (max-width:560px){.q-sort.stack .q-sortrow{grid-template-columns:1fr;gap:8px;padding:10px 10px 10px 14px}.q-sort.stack .q-sortrow .seg{display:flex}.q-sort.stack .q-sortrow .seg button{flex:1 1 0;padding:4px 8px;line-height:1.2}}
 
 /* ---------- lesson end ---------- */
 .ls-end{text-align:left;gap:20px}

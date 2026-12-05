@@ -166,6 +166,76 @@ const URL = 'http://localhost:8780/secondary/index.html';
   r = await call('check'); expect('saturate task: too much left over', !r.ok && /use less/.test(r.msg), JSON.stringify(r));
   await call('reveal'); r = await call('check'); expect('saturate task: Show me leaves 1 g at the bottom', r.ok, JSON.stringify(r));
 
+  // 9. The separation bench: every wrong order gets its reason, and one right order gets all three back.
+  await mount('sepbench', { goal: true });
+  expect('sepbench: not ready before anything is done', !(await call('ready')));
+  await click('[data-a="filter"]');
+  n = await note(); expect('sepbench: filtering a dry mixture is refused with a reason', /no liquid to filter/.test(n), n);
+  await click('[data-a="evap"]');
+  n = await note(); expect('sepbench: evaporating a dry mixture is refused with a reason', /no liquid to boil away/.test(n), n);
+  await click('[data-a="water"]');
+  rd = await readout(); expect('sepbench: water dissolves the salt only', /In the beaker \| iron filings and sand in salt solution/.test(rd), rd);
+  await click('[data-a="evap"]');
+  rd = await readout(); n = await note();
+  expect('sepbench: evaporating too early leaves everything together', /In the dish \| iron filings, sand and salt crystals/.test(rd) && /keeps every solid/.test(n), rd + ' / ' + n);
+  r = await call('check'); expect('sepbench: salt mixed with sand fails with its reason', !r.ok && /evaporating keeps every solid/.test(r.msg), JSON.stringify(r));
+  await shot('sep-wrong');
+  await click('[data-a="reset"]');
+  await click('[data-a="water"]'); await click('[data-a="filter"]');
+  rd = await readout(); expect('sepbench: filtering leaves iron and sand on the paper, salt solution in the flask', /On the filter paper \| iron filings and sand \| In the flask \| salt solution/.test(rd), rd);
+  await click('[data-a="evap"]'); r = await call('check');
+  expect('sepbench: with the iron left in the sand, the sand is not pure', !r.ok && /still has iron filings/.test(r.msg), JSON.stringify(r));
+  await click('[data-a="mag"]');
+  n = await note(); expect('sepbench: the magnet can take iron off the filter paper', /off the filter paper/.test(n), n);
+  r = await call('check'); expect('sepbench: water, filter, evaporate, then the magnet on the residue works', r.ok, JSON.stringify(r));
+  await both('sepbench'); await shot('sep-done');
+  await mount('sepbench', { goal: true });
+  await click('[data-a="mag"]'); await click('[data-a="water"]'); await click('[data-a="filter"]');
+  r = await call('check'); expect('sepbench: salt still dissolved in the filtrate fails with its reason', !r.ok && /still dissolved/.test(r.msg), JSON.stringify(r));
+  await click('[data-a="filter"]');
+  n = await note(); expect('sepbench: filtering the filtrate again is explained', /filtered already/.test(n), n);
+  await click('[data-a="evap"]'); r = await call('check');
+  expect('sepbench: magnet, water, filter, evaporate gets all three back', r.ok, JSON.stringify(r));
+  await mount('sepbench', { mix: ['sand', 'salt'], goal: { get: ['salt'] } });
+  await click('[data-a="mag"]');
+  n = await note(); expect('sepbench: with no iron, the magnet attracts nothing', /Nothing here is attracted/.test(n), n);
+  await call('reveal'); r = await call('check'); expect('sepbench: Show me gets the salt back', r.ok, JSON.stringify(r));
+
+  // 10. Chromatography: the two classic mistakes, then a clean run.
+  await mount('chroma', { setup: true, line: 'ink', level: 'above', samples: [['X', ['blue', 'yellow']], ['Y', ['red', 'blue', 'yellow']]], goal: true });
+  expect('chroma: not ready before a run', !(await call('ready')));
+  await click('[data-run]');
+  n = await note(); r = await call('check');
+  expect('chroma: spots under the solvent wash away', /dissolved into the solvent/.test(n) && !r.ok, n);
+  await shot('chroma-washed');
+  await click('[data-lv="below"]'); await click('[data-run]');
+  n = await note(); r = await call('check');
+  expect('chroma: an ink start line runs', /ink start line has run/.test(n) && !r.ok && /drawn in/.test(r.msg), n);
+  await shot('chroma-ink');
+  await click('[data-ln="pencil"]'); await click('[data-run]');
+  rd = await readout(); r = await call('check');
+  expect('chroma: pencil and solvent below the line separates the dyes', /X \| two spots \| Y \| three spots/.test(rd) && r.ok, rd);
+  await both('chroma'); await shot('chroma-clean');
+  await mount('chroma', {}, { figure: true });
+  await click('[data-run]');
+  rd = await readout(); expect('chroma: the default samples give one, one, one, two and three spots', /A \| one spot \| B \| one spot \| C \| one spot \| X \| two spots \| Y \| three spots/.test(rd), rd);
+  await shot('chroma-figure');
+
+  // 11. Distillation: the thermometer holds at 100 °C, and the cooling water matters.
+  await mount('distil', { cool: false, goal: { collect: 20 } });
+  await click('[data-a="heat"]');
+  rd = await readout(); n = await note();
+  expect('distil: with no cooling water, only a little collects', /Thermometer \| 100 °C \| Distillate collected \| 7 cm³ \| Left in the flask \| 30 cm³/.test(rd), rd + ' / ' + n);
+  r = await call('check'); expect('distil: too little distillate, and the reason names the condenser', !r.ok && /condenser/.test(r.msg), JSON.stringify(r));
+  await shot('distil-nocool');
+  await click('[data-a="reset"]'); await click('[data-a="cool"]'); await click('[data-a="heat"]');
+  rd = await readout(); n = await note();
+  expect('distil: with cooling water, 70 cm³ collects and heating stops before the flask is dry', /Distillate collected \| 70 cm³ \| Left in the flask \| 30 cm³/.test(rd) && /never be boiled dry/.test(n), rd + ' / ' + n);
+  r = await call('check'); expect('distil: the task passes', r.ok, JSON.stringify(r));
+  await both('distil'); await shot('distil-done');
+  await mount('distil', { goal: { collect: 20 } });
+  await call('reveal'); r = await call('check'); expect('distil: Show me collects enough', r.ok, JSON.stringify(r));
+
   console.log(JSON.stringify({ ok, issues, errs: [...new Set(errs)] }, null, 1));
   await b.close();
 })().catch((e) => { console.error('FAILED', e.message); process.exit(1); });
