@@ -2,6 +2,19 @@
 
 Every build is numbered and the number is shown in the product (Grown ups, and the foot of the home page).
 
+## v0.8 (5 Dec 2026)
+
+An answer key review of every topic, and four new topics: 46 in all.
+
+- Answer key review: a second reader checked every question in every topic, subject by subject, for wrong keys, two right answers, hints that give the answer away and wording a seven year old could trip on. Fixed: Sentences marked "to" and "in" as the words needing capitals on two screens (now Sentosa and Tampines); a wrong message in Adding and subtracting pointed at the tens when the slip was in the hundreds; a pupa was said never to move (only a butterfly pupa keeps still); the stomach was "below the neck"; two Malay questions let the full stop give the answer away; a question in Joining words had two right answers; a capital letter question said "in the middle" for the last word; bar options in Story sums now say whose bar is longer when read aloud; and about twenty smaller wording fixes across all four subjects. Doubts that need a teacher are listed in CLAUDE.md.
+- Maths, Number patterns: What comes next?; Finding the rule; Going down; Odd and even. A number track with gaps to fill, a number square to tap, counters to share into two.
+- English, Happening now: What is happening now?; Am, is or are; Adding ing (take away the e, double the last letter); Every day or right now. A word card to change, and a sentence to fix.
+- English, Commas and marks: Which end mark?; Exclamation marks; Commas in a list; Fix the marks. Tap the gaps for marks and the words for capitals.
+- Malay, Membaca dan memahami: Siapa dan apa?; Di mana dan bila?; Betul atau salah?; Mengapa dan bagaimana? Short passages, with a widget to tap the sentence that holds the answer.
+- Writing her own sentence: the check now knows an exclamation mark, and can check the commas in a list.
+- Happening now, Naming and doing words and Writing a story agree: "happening now" means am, is or are with an ing word.
+- Tests: every lesson and quiz in all forty six topics walked at 390 px and at 1280 px in the dark theme.
+
 ## v0.7 (5 Dec 2026)
 
 Look back, and eight new topics: 42 in all.
