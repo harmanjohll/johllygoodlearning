@@ -112,5 +112,32 @@
       ask: 'About how many cells are in the row?',
       answer: 45,
       why: `Call the number of cells ${A('n')}. Then ${A('0.1n = 4.5')}, so ${A('n = 45')}. In How long is a cell? you ran the same equation the other way: you counted the cells, and found the length of one as 4.5 ÷ the number counted.` },
+    { id: 'mirror-gradient', name: 'The gradient of a turning mirror', subjects: ['maths', 'physics'], needs: ['m-func/gradient', 'p-light/inv:turn'],
+      type: 'number',
+      text: 'In Turn the mirror, you plotted the angle the reflected ray turned through against the angle the mirror turned through. Turning the mirror 10° turned the ray 20°, and turning it 25° turned the ray 50°.',
+      ask: 'What is the gradient of the graph?',
+      answer: 2,
+      why: `From the first reading to the second, the mirror turns 15° further and the ray 30° further: gradient = 30 ÷ 15 = 2. The line passes through the origin, so its rule is ${A('y = 2x')}: the 2 is the ${A('a')} of ${A('y = ax + b')}, and ${A('b')} is 0. In Physics the same 2 says that the ray always turns through twice the angle of the mirror.` },
+
+    { id: 'thermo-gradient', name: 'A steeper thermometer', subjects: ['maths', 'chemistry'], needs: ['m-func/gradient', 'c-part/inv:thermo'],
+      type: 'choice',
+      text: `In your thermometer, the liquid stood about ${A('1 + 0.25<i>T</i>')} cm high at ${A('<i>T</i>')} °C, so its graph of height against temperature has a gradient of 0.25. A second thermometer has a narrower tube, and its liquid rises 0.5 cm for each degree.`,
+      ask: 'How does the graph for the second thermometer compare, and what does that mean?',
+      options: ['Its line is twice as steep: a change of one degree moves the liquid twice as far, so small changes are easier to read', 'Its line is less steep, because a narrower tube holds less liquid', 'The two lines are parallel, because the liquid expands in the same way in both', 'Its line passes through the origin, because the tube is narrower'], answer: 0,
+      why: 'The gradient is the rise in height for each degree: 0.5 cm against 0.25 cm, so the second line is twice as steep. The liquid expands by the same volume for each degree, and in a narrower tube that volume stands taller. A steeper graph means a more sensitive thermometer: a small change in temperature shows as a bigger change in height.' },
+
+    { id: 'level-gradient', name: 'A gradient of zero', subjects: ['maths', 'chemistry'], needs: ['m-func/work', 'c-part/inv:cool'],
+      type: 'choice',
+      text: 'In The wax that stops cooling, the temperature of the stearic acid fell, then stayed at 69 °C for about five minutes while it froze, then fell again.',
+      ask: 'What is the gradient of the level part of the graph of temperature against time, and what does it tell you?',
+      options: ['0: the temperature did not change while the stearic acid froze', '69: the temperature at which it froze', 'Negative: the stearic acid was still cooling', '5: the number of minutes it took to freeze'], answer: 0,
+      why: 'A level line goes 0 up for any distance across, so its gradient is 0: the temperature changed by 0 °C each minute. A gradient is a rate of change, and a rate of 0 means no change at all. Before and after the level part the gradient is negative, because the temperature was falling. The 69 °C is a height on the graph, not a gradient.' },
+
+    { id: 'potato-axis', name: 'Below the axis', subjects: ['maths', 'biology'], needs: ['m-func/coords', 'b-cell/inv:potato'],
+      type: 'choice',
+      text: 'In Potato in salty water, you plotted the change in mass of each piece of potato against the salt in 100 cm³ of the solution it soaked in. Some points were above the horizontal axis and some below it.',
+      ask: 'What does a point below the horizontal axis show?',
+      options: ['A piece that lost mass: its change in mass was negative, because water left its cells by osmosis', 'A piece that gained mass', 'A mistake, because a mass cannot be negative', 'A piece soaked in a solution with less than no salt'], answer: 0,
+      why: 'Below the horizontal axis the second coordinate is negative, so the change in mass was negative: the piece lost mass, as water moved out of its cells into the stronger solution by osmosis. The mass itself was never negative, only the change in it. Where the curve crosses the axis, at about 0.9 g, the change is 0: there the solution is as concentrated as the sap in the cells.' },
   ];
 })();
