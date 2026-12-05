@@ -14,7 +14,7 @@ Nine new topics. Every Maths and English topic in the catalogue is now in, with 
 - Science, The digestive system: What digestion is; The mouth and gullet; Stomach and small intestine; The large intestine and the whole system. A body to tap, sending food along in order.
 - Malay, Membina ayat: Siapa buat apa?; Huruf besar dan noktah; Di mana dan bila?; Ayat tentang gambar.
 - Malay, Keluarga dan rumah: Keluarga saya; Siapa lebih tua? (abang, kakak, adik); Bilik di rumah; Apa di mana? A family to tap, and rooms to name and fill.
-- Malay, Anggota badan dan pancaindera: parts of the body and the senses.
+- Malay, Anggota badan dan pancaindera: Kepala dan muka; Badan, tangan dan kaki; Lima pancaindera; Saya melihat, saya mendengar. A body to tap, with close views of the face and mouth.
 - Lessons: a writing screen can collect her sentences into "Your story", shown on the lesson end page.
 - Malay: the full stop is called "noktah" in every Malay topic (Kata tanya and Kata hubung said "titik"). The English lead ins to read aloud ("The words are", "Choose every one that fits") are no longer spoken in the Malay voice.
 - Tests: every lesson and quiz in all thirty four topics walked at 390 px and at 1280 px in the dark theme.

@@ -145,3 +145,4 @@ No framework. A static server runs from the repo root (`python3 -m http.server 8
 - The digestive system: many schools teach it at P4; liver, pancreas and rectum are left out; "the blood carries it round the body" and the windpipe (named only to correct a misconception) may go beyond P3.
 - Membina ayat: the unit name "Membina ayat" may differ from the textbook's ("Membaca dan menulis"); "kata sifat" is avoided; the offline write check cannot test word order, so "baju merah" and "merah baju" both pass.
 - Keluarga dan rumah: pak cik and mak cik are taught only as a parent’s brother and sister; "kata kerja" is used as the P2 term; "bilik mandi" is used, not "bilik air"; the unit is "Kosa kata".
+- Anggota badan dan pancaindera: "menghidu" is used for smelling, because "mencium" also means to kiss; tangan and kaki are taught as the whole arm and the whole leg; "kulit untuk menyentuh", "merasa sup", mengiau, kuman and limau may go beyond P2; "belah" is avoided.
