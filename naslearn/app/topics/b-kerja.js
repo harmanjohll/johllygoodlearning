@@ -611,7 +611,7 @@
               sedang: g('Sedang untuk sesuatu yang berlaku sekarang. Lihat perkataan di awal ayat itu.', 'Sedang is for something happening now. Look at the word at the start of that sentence.') },
             hint: g('Sekarang atau esok? Lihat perkataan di awal setiap ayat.', 'Now or tomorrow? Look at the word at the start of each sentence.'),
             why: g('Sekarang: sedang. Esok: akan. “Sekarang Ali sedang membaca buku. Esok dia akan pergi ke taman.”', 'Now goes with sedang. Tomorrow goes with akan.') },
-          { type: 'choice', fig: RENANG_P, ask: g('Ayat manakah betul untuk gambar ini?', 'Which sentence is right for this picture?'),
+          { type: 'choice', fig: RENANG_P, ask: g('Ayat manakah yang betul untuk gambar ini?', 'Which sentence is right for this picture?'),
             options: ['Ali sedang berenang.', 'Ali akan berenang.', 'Ali sudah berenang.'], answer: 0,
             wrong: { 1: g('Akan bermaksud nanti. Adakah Ali belum masuk ke dalam air?', 'Akan means later. Is Ali still out of the water?'),
               2: g('Sudah bermaksud berenang itu selesai. Adakah Ali sudah keluar dari kolam?', 'Sudah means the swimming is finished. Has Ali got out of the pool?') },

@@ -51,11 +51,13 @@
 .msa-cal{display:grid;width:100%}
 .msa-cal.d7{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px 6px}
 .msa-cal.m12{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-@container (min-width:440px){.msa-cal.d7{grid-template-columns:repeat(7,minmax(0,1fr));gap:6px 4px}.d7 .msa-cell{font-size:clamp(15px,3.4cqw,19px)}.msa-cal.m12{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .msa-slot{display:grid;gap:3px;align-content:start}
 .msa-cell{appearance:none;margin:0;font:700 18px/1.15 var(--text);color:var(--ink);background:var(--paper);border:1.5px solid var(--line2);border-bottom-width:3.5px;border-radius:10px;min-height:56px;width:100%;padding:4px 2px;display:grid;place-items:center;align-content:center;gap:2px;text-align:center;cursor:pointer;touch-action:manipulation;overflow:hidden;transition:transform .1s}
 div.msa-cell{cursor:default}
-.m12 .msa-cell{padding:4px 6px}
+.d7 .msa-cell{font-size:clamp(12px,5.2cqw,18px)}
+.m12 .msa-cell{padding:4px 3px;font-size:clamp(12px,5cqw,18px)}
+@container (min-width:440px){.msa-cal.m12{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@container (min-width:520px){.msa-cal.d7{grid-template-columns:repeat(7,minmax(0,1fr));gap:6px 4px}.d7 .msa-cell{font-size:clamp(15px,3cqw,19px)}}
 .msa-cell small{font:600 12.5px/1 var(--mono);color:var(--ink3)}
 .msa-cell:active:not(:disabled):not(div){transform:translateY(2px)}
 .msa-cell.from{border:2px dashed var(--subj)}
@@ -64,7 +66,7 @@ div.msa-cell{cursor:default}
 .msa-cell.today[aria-pressed=true]{background:var(--subj);box-shadow:inset 0 0 0 3px var(--on)}
 .msa-cell.right{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 16%,var(--paper));color:var(--ink);box-shadow:none}
 .msa-cell.wrong{border-color:var(--shu);background:color-mix(in srgb,var(--shu) 10%,var(--paper));color:var(--ink);box-shadow:none}
-.msa-tag{font:700 15px/1.2 var(--text);color:var(--subj);text-align:center;min-height:1.2em}
+.msa-tag{font:700 clamp(12px,4.8cqw,15px)/1.2 var(--text);color:var(--subj);text-align:center;min-height:1.2em}
 .msa-line{font-size:19px;line-height:1.4;text-align:center;min-height:2.8em;max-width:36ch}
 .msa-line>span{display:block}
 .msa-w{color:var(--subj);font-weight:700}
@@ -89,6 +91,7 @@ div.msa-tile{cursor:default}
 .msa-row3>span{display:grid;gap:4px;justify-items:center;align-content:center;padding:12px 4px;border-radius:12px;border:1.5px solid var(--line2);background:var(--paper);font:700 20px/1.2 var(--text);text-align:center}
 .msa-row3>span small{font:400 15px/1.25 var(--text);color:var(--ink2)}
 .msa-row3>span.on{background:var(--subj);border-color:var(--subj);color:var(--on)}
+.msa-row3>span.on small{color:var(--on)}
 .pic-svg .msa-dawn{fill:color-mix(in srgb,var(--kin) 16%,var(--paper))}
 .pic-svg .msa-day{fill:color-mix(in srgb,var(--subj) 22%,var(--paper))}
 .pic-svg .msa-dusk{fill:color-mix(in srgb,var(--shu) 20%,var(--paper))}
@@ -422,6 +425,7 @@ div.msa-tile{cursor:default}
   const WEEK = (o) => Object.assign({ type: 'msa-kalendar', static: true }, o || {});
   const YEAR = { type: 'msa-kalendar', kind: 'bulan', static: true };
   const ROW3 = box(`<div class="msa-row3"><span>semalam<small>sudah berlalu</small></span><span class="on">hari ini</span><span>esok<small>belum tiba</small></span></div>`);
+  const ROW3D = box(`<div class="msa-row3" role="img" aria-label="Semalam hari Selasa. Hari ini hari Rabu. Esok hari Khamis."><span><small>semalam</small>Selasa</span><span class="on"><small>hari ini</small>Rabu</span><span><small>esok</small>Khamis</span></div>`);
   const PAGI = pic('msa-pagi', 'Matahari terbit. Siti bersarapan di meja.');
   const TGHARI = pic('msa-tghari', 'Matahari tinggi di langit. Ali berjalan pulang dari sekolah dengan begnya.');
   const PETANG = pic('msa-petang', 'Matahari sudah rendah, tetapi langit masih terang. Ali bermain bola.');
@@ -669,7 +673,7 @@ div.msa-tile{cursor:default}
       { id: 'hari', text: g('Seminggu ada tujuh hari: Isnin, Selasa, Rabu, Khamis, Jumaat, Sabtu dan Ahad. Selepas Ahad, Isnin datang semula.', 'A week has seven days, from Monday to Sunday. After Sunday, Monday comes again.'),
         say: g('Sebutkan hari dalam seminggu mengikut urutan.', 'Say the days of the week in order.') },
       { id: 'esok', text: g('Esok ialah hari selepas hari ini. Semalam ialah hari sebelum hari ini. Hari ini hari Rabu, jadi esok hari Khamis.', 'Tomorrow is the day after today. Yesterday is the day before today. Today is Rabu, so tomorrow is Khamis.'),
-        say: g('Apakah perbezaan antara semalam dengan esok?', 'What is the difference between semalam and esok?'), fig: { type: 'msa-kalendar', today: 'Rabu', tags: true } },
+        say: g('Apakah perbezaan antara semalam dengan esok?', 'What is the difference between semalam and esok?'), fig: ROW3D },
       { id: 'bulan', text: g('Setahun ada dua belas bulan, dari Januari hingga Disember.', 'A year has twelve months, from January to December.'),
         say: g('Berapakah bulan dalam setahun? Apakah bulan pertama?', 'How many months are in a year? Which is the first?') },
       { id: 'huruf', text: g('Nama hari dan nama bulan ialah kata nama khas. Kita menulisnya dengan huruf besar: pada hari Isnin, pada bulan Mei.', 'Days and months are proper nouns. We write them with a capital letter.'),
