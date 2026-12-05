@@ -150,3 +150,4 @@ No framework. A static server runs from the repo root (`python3 -m http.server 8
 - Keluarga dan rumah: pak cik and mak cik are taught only as a parent’s brother and sister; "kata kerja" is used as the P2 term; "bilik mandi" is used, not "bilik air"; the unit is "Kosa kata".
 - Anggota badan dan pancaindera: "menghidu" is used for smelling, because "mencium" also means to kiss; tangan and kaki are taught as the whole arm and the whole leg; "kulit untuk menyentuh", "merasa sup", mengiau, kuman and limau may go beyond P2; "belah" is avoided.
 - Mental maths: making a ten and doubles may be P1 strategies revisited; bridging a ten with 3 digit numbers is left out.
+- Joining words: "so" is treated as P2; "conjunction" is named once; joined sentences are written without a comma before the joining word (a comma before but or so is also correct, and Sentences shows one example with it); "because" is kept in the middle of a sentence without saying it can never start one.

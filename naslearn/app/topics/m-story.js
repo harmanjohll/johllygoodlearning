@@ -85,7 +85,7 @@
     }
     const byKey = {}; slots.forEach((s) => { byKey[s.k] = s; });
     const put = {}, mark = {};
-    let cur = slots.length ? slots[0].k : null, locked = false, touched = false;
+    let cur = slots.length ? slots[0].k : null, locked = false;
     let swapped = !!(cmp && cfg.swap && cfg.startSwapped && !picture);
 
     const w = el('div', 'sty');
@@ -165,7 +165,7 @@
         const sl = ev.target.closest('[data-slot]');
         if (sl) {
           const k = sl.dataset.slot, s = byKey[k];
-          S.sfx('tap'); touched = true;
+          S.sfx('tap');
           if (put[k] != null) { const v = chips[put[k]]; delete put[k]; delete mark[k]; cur = k; say(`Took ${spoken(v)} off ${s.name}.`); }
           else { cur = k; say(`Now tap what goes on ${s.name}.`); }
           refresh(); ctx.changed(); return;
@@ -175,13 +175,13 @@
           if (cur == null || put[cur] != null) cur = nextEmpty(cur);
           if (cur == null) { say('Every box has something in it. Tap a box to change it.'); return; }
           const i = +ch.dataset.chip, k = cur;
-          put[k] = i; delete mark[k]; touched = true; S.sfx('tap');
+          put[k] = i; delete mark[k]; S.sfx('tap');
           say(`${cap(spoken(chips[i]))} is on ${byKey[k].name}.`);
           cur = nextEmpty(k);
           refresh(); ctx.changed(); return;
         }
         if (ev.target.closest('[data-swap]')) {
-          swapped = !swapped; touched = true; S.sfx('tap');
+          swapped = !swapped; S.sfx('tap');
           build();
           const order = swapped ? [1, 0] : [0, 1];
           say(`Swapped. Now ${cfg.bars[order[0]].name} has the longer bar.`);
@@ -232,7 +232,7 @@
           if (i !== -1) put[s.k] = i;
           mark[s.k] = 'right';
         });
-        cur = null; touched = true;
+        cur = null;
         build();
         say('');
       },
@@ -309,7 +309,7 @@
   const STICK = cmpBar([{ name: 'Ali', v: '?', w: 45 }, { name: 'Ben', v: 30, w: 30 }], 15);
   const CARDS = cmpBar([{ name: 'Ken', v: 64, w: 64 }, { name: 'Sam', v: '?', w: 39 }], 25);
   const STEP1 = part([{ v: 245, w: 245, label: 'had' }, { v: 130, w: 130, label: 'bought' }], '?');
-  const STEP2 = part([{ v: 90, w: 90, label: 'gave away' }, { v: '?', w: 285, label: 'left' }], 375);
+  const STEP2 = part([{ v: 90, w: 130, label: 'gave away' }, { v: '?', w: 285, label: 'left' }], 375);
   const ORANGES = units(5, 4, '?', 'one bag');
   const SWEETS = units(3, '?', 24, 'one child');
   const STEPS = ['One step', 'Two steps'];
@@ -406,7 +406,8 @@
             hint: 'Ali’s bar is as long as Ben’s bar, and then the extra piece.',
             why: '30 + 15 = 45. Ali has 45 stickers.' },
           { type: 'say', title: 'Read the question',
-            text: 'The word “more” does not tell you to add. Draw the bars first. The model shows you whether to add or take away.' },
+            text: 'The word “more” does not tell you to add. Draw the bars first. The model shows you whether to add or take away.',
+            fig: STICK },
           { type: 'choice', text: 'Ken has 64 cards. He has 25 more cards than Sam. How many cards does Sam have?',
             ask: 'Which model fits the story?',
             options: [
@@ -506,8 +507,8 @@
             why: '3 × 8 = 24, so 24 ÷ 3 = 8. Each child gets 8 sweets.' },
           { type: 'say', title: 'Sharing and grouping',
             text: ['Sharing: you know how many groups. Find how many go in each.', 'Grouping: you know how many go in each. Find how many groups.', 'Both use ÷.'] },
-          { type: 'sort', text: 'Is each story sharing or grouping?', bins: ['Sharing', 'Grouping'],
-            items: [['20 pupils, 4 teams. How many in each team?', 0], ['20 pupils, 5 in each team. How many teams?', 1], ['18 buns, 6 in each box. How many boxes?', 1], ['15 stickers for 3 friends. How many each?', 0]],
+          { type: 'sort', text: 'Each story is missing a number. Is it sharing or grouping?', bins: ['Sharing', 'Grouping'],
+            items: [['20 pupils in 4 teams', 0], ['20 pupils, 5 in each team', 1], ['18 buns, 6 in each box', 1], ['15 stickers for 3 friends', 0]],
             hint: 'Does the story tell you how many groups, or how many go in each?',
             why: 'If you know how many groups, you share. If you know how many go in each group, you make groups.' },
           { type: 'number', text: 'The canteen has 18 eggs. The cook puts 3 eggs in each bowl.', ask: 'How many bowls does the cook fill?', answer: 6,

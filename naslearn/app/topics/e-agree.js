@@ -34,6 +34,7 @@
 .pic-svg .agr-ring{fill:none;stroke:var(--subj);stroke-width:2.2;stroke-dasharray:7 5}
 .pic-svg .agr-z{fill:none;stroke:var(--ink3);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .pic-svg .agr-br{stroke-width:6}
+.pic-svg .agr-mud{fill:var(--line2);stroke:var(--ink2);stroke-width:1}
 .pic-svg .agr-rope{fill:none;stroke:var(--subj);stroke-width:3;stroke-linecap:round}
 .agr-s{color:var(--subj);font-weight:700;border-bottom:3px solid var(--subj)}
 .agr{display:grid;gap:14px}
@@ -51,7 +52,7 @@
 .agr-chip:active{transform:translateY(2px)}
 .agr-chip[aria-pressed=true]{border-color:var(--subj);background:var(--soft);color:var(--subj)}
 .agr-lines{display:grid;gap:2px;justify-items:center}
-.agr-ln{font-size:24px;line-height:1.45;text-align:center}
+.agr-ln{font-size:22px;line-height:1.5;text-align:center}
 .agr-v{display:inline-block;color:var(--subj);font-weight:700;padding:0 3px;border-bottom:3px solid var(--subj)}
 .agr-v.new{animation:agr-pop .35s ease-out}
 @keyframes agr-pop{from{transform:scale(1.3)}to{transform:none}}
@@ -188,7 +189,7 @@
     + place(112, 116, 1.6, BIRD) + place(178, 117, 1.6, BIRD) + place(242, 119, 1.6, BIRD));
   S.scene('agr-mud', '<circle class="kin" cx="300" cy="36" r="16"/>' + ground(150) + '<ellipse class="soft" cx="166" cy="150" rx="104" ry="11"/>'
     + place(160, 150, 1.9, DOG)
-    + '<circle class="dot" cx="146" cy="100" r="4.5" opacity=".75"/><circle class="dot" cx="168" cy="93" r="3.5" opacity=".75"/><circle class="dot" cx="180" cy="106" r="4" opacity=".75"/><circle class="dot" cx="152" cy="111" r="3" opacity=".75"/><circle class="dot" cx="203" cy="80" r="3" opacity=".75"/>'
+    + '<circle class="agr-mud" cx="146" cy="100" r="4.5"/><circle class="agr-mud" cx="168" cy="93" r="3.5"/><circle class="agr-mud" cx="180" cy="106" r="4"/><circle class="agr-mud" cx="152" cy="111" r="3"/><circle class="agr-mud" cx="203" cy="80" r="3"/>'
     + '<path class="ink" d="M80 140q-6-8-2-14M254 140q6-8 2-14M96 132l-6-6M238 132l6-6" opacity=".6"/>');
   S.scene('agr-stars', ground(150) + '<path class="kin" d="M80 24A24 24 0 0 0 80 72A12 24 0 0 1 80 24Z"/>'
     + star(150, 40, 9) + star(204, 24, 7) + star(252, 54, 10) + star(304, 28, 8) + star(128, 88, 6) + star(312, 84, 7) + star(36, 100, 6)
@@ -242,10 +243,10 @@
     he: () => kid(170),
     she: () => kid(170, { hair: 'long' }),
     it: () => place(164, FG, 1.4, DOG),
-    we: () => '<ellipse class="agr-ring" cx="170" cy="50" rx="64" ry="44"/>' + kid(144, { hair: 'long' }) + kid(196) + talk(164),
+    we: () => '<ellipse class="agr-ring" cx="170" cy="50" rx="64" ry="44"/>' + kid(144, { hair: 'long' }) + kid(196),
     they: () => kid(110) + kid(170, { hair: 'long' }) + kid(230),
     dog: () => place(164, FG, 1.4, DOG),
-    dogs: () => place(86, FG, 1.2, DOG) + place(166, FG, 1.2, DOG) + place(246, FG, 1.2, DOG),
+    dogs: () => place(84, FG, 1.1, DOG) + place(166, FG, 1.1, DOG) + place(248, FG, 1.1, DOG),
   };
   const and = (list) => (list.length < 2 ? list.join('') : `${list.slice(0, -1).join(', ')} and ${list[list.length - 1]}`);
 
