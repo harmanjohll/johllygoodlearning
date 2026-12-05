@@ -48,10 +48,12 @@
 .sks-go{width:100%}
 .sks.right .sks-yn [aria-pressed=true]{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,var(--paper));box-shadow:none}
 .sks.wrong .sks-yn [aria-pressed=true]{border-color:var(--shu);box-shadow:none}
-.sks-rows{display:grid;gap:8px;width:100%}
-.sks-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;padding:6px 6px 6px 12px;background:var(--paper);border:1px solid var(--line);border-radius:var(--radius)}
-.sks-row>span{font:700 17px/1.2 var(--text)}
-.sks-row .seg button{min-height:46px;padding:0 11px;font:700 15.5px var(--text)}
+.sks-rows{display:grid;gap:8px;width:100%;container:sksrows/inline-size}
+.sks-row{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;padding:6px 6px 6px 12px;background:var(--paper);border:1px solid var(--line);border-radius:var(--radius)}
+.sks-row>span{flex:1 0 auto;font:700 17px/1.2 var(--text);white-space:nowrap}
+.sks-row .seg{margin-left:auto}
+.sks-row .seg button{min-height:46px;padding:0 8px;font:700 15px var(--text)}
+@container sksrows (max-width:275px){.sks-row>span{flex-basis:100%}}
 .sks-row .seg button[aria-pressed=true]{background:var(--subj);color:var(--on)}
 .sks.right .sks-row{border-color:var(--ok)}
 .sks.wrong .sks-row{border-color:color-mix(in srgb,var(--shu) 60%,var(--line))}
@@ -356,9 +358,9 @@
   };
   const FLOOR = { tiles: { name: 'tiles', k: 1 }, wood: { name: 'wood', k: 0.875 }, carpet: { name: 'carpet', k: 0.4 } };
   const FACT = [
-    { id: 'ball', label: 'The ball', change: ['tennis', 'rubber', 'pingpong'], same: 'tennis', word: 'the ball', plural: 'balls' },
-    { id: 'h', label: 'The height', change: [100, 80, 60], same: 100, word: 'the height', plural: 'heights' },
-    { id: 'floor', label: 'The floor', change: ['tiles', 'wood', 'carpet'], same: 'tiles', word: 'the floor', plural: 'floors' },
+    { id: 'ball', label: 'Ball', change: ['tennis', 'rubber', 'pingpong'], same: 'tennis', word: 'the ball', plural: 'balls' },
+    { id: 'h', label: 'Height', change: [100, 80, 60], same: 100, word: 'the height', plural: 'heights' },
+    { id: 'floor', label: 'Floor', change: ['tiles', 'wood', 'carpet'], same: 'tiles', word: 'the floor', plural: 'floors' },
   ];
   const bounceOf = (L) => Math.round((L.h * BALL[L.ball].k * FLOOR[L.floor].k) / 10) * 10;
   const Y0 = 166, PX = 1.35, yOf = (cm) => Y0 - cm * PX;
