@@ -1,6 +1,7 @@
 // The measurement widgets with real pointer events and keys: sliding the ruler (drag, keys, steppers), the eye on a
 // measuring cylinder (parallax above and below, then level), lowering a stone in, the balance (zero error, and zeroing
-// with the beaker on), repeated readings, and the displacement can.
+// with the beaker on), repeated readings, the displacement can, cubes of a material (density), the float tank and the
+// density column.
 // Each widget is mounted on its own over the studio page, as the lesson player would mount it.
 // usage: node measuretest.cjs [width] [--dark] [--shots]
 const { chromium } = require('playwright');
@@ -154,6 +155,68 @@ const URL = 'http://localhost:8780/secondary/index.html';
   expect('eureka: water collected after', after && /pushed out of the can/.test(await note()), await note());
   expect('eureka: the button is spent', await p.$eval('#mt-host [data-drop]', (e) => e.disabled));
   await dash('eureka'); await wide('eureka'); await shot('eureka');
+
+  // 8. Cubes of a material: make 15.8 g.
+  await mount('densblocks', { mats: ['wood', 'aluminium', 'iron'], goal: { mass: 15.8 } });
+  await p.click('#mt-host [data-n="1"]');
+  expect('cubes: one more cube says so', /One more cube: 1 cm³ more volume and 0\.5 g more mass/.test(await note()), await note());
+  r = await call('check');
+  expect('cubes: 1.0 g of wood refused', !r.ok && /That is 1\.0 g/.test(r.msg), JSON.stringify(r));
+  await p.click('#mt-host [data-mat="iron"]');
+  expect('cubes: iron readout', /Mass \| 15\.8 g \| Mass ÷ volume \| 7\.9 g\/cm³/.test(await readout()), await readout());
+  r = await call('check'); expect('cubes: 15.8 g of iron accepted', r.ok, JSON.stringify(r));
+  await p.click('#mt-host [data-mat="wood"]'); await call('reveal');
+  expect('cubes: reveal makes two iron cubes', /iron \| Volume \| 2 cm³ \| Mass \| 15\.8 g/.test(await readout()), await readout());
+  await call('lock'); await p.evaluate(() => window.__w.lock(true));
+  expect('cubes: locked', await p.$eval('#mt-host [data-n="1"]', (e) => e.disabled));
+  await dash('densblocks'); await wide('densblocks'); await shot('densblocks');
+
+  // 9. The float tank: neither mass nor volume decides.
+  await mount('floattank', {}, { figure: true });
+  expect('tank: asks for something first', /Choose something/.test(await note()), await note());
+  await p.click('#mt-host [data-thing="brick"]');
+  expect('tank: the brick sinks', /brick sinks/.test(await note()), await note());
+  await p.click('#mt-host [data-thing="block"]');
+  expect('tank: the block floats half under', /block floats, with about 5 tenths/.test(await note()), await note());
+  expect('tank: densities shown', /wooden block \| 0\.50 g\/cm³ \| Density of the water \| 1\.00 g\/cm³/.test(await readout()), await readout());
+  await p.click('#mt-host [data-thing="cork"]');
+  expect('tank: the cork floats high', /cork floats, with about 2 tenths/.test(await note()), await note());
+  await p.click('#mt-host [data-thing="ball"]');
+  expect('tank: the light steel ball sinks', /steel ball sinks/.test(await note()), await note());
+  await dash('floattank'); await wide('floattank'); await shot('floattank');
+
+  // 10. The egg: make it float.
+  await mount('floattank', { things: ['egg'], liquids: ['water', 'salt'], start: 'egg', goal: { thing: 'egg', floats: true } });
+  expect('egg: sinks in water at first', /egg sinks/.test(await note()), await note());
+  r = await call('check'); expect('egg: refused in water', !r.ok && /sinks in water/.test(r.msg), JSON.stringify(r));
+  await p.click('#mt-host [data-liq="salt"]');
+  r = await call('check'); expect('egg: floats in salty water', r.ok && /egg floats/.test(await note()), JSON.stringify(r) + await note());
+  await p.click('#mt-host [data-liq="water"]'); await call('reveal');
+  r = await call('check'); expect('egg: reveal floats it', r.ok, JSON.stringify(r));
+  await dash('egg'); await wide('egg'); await shot('egg');
+
+  // 11. The density column: rest the bead in the middle.
+  await mount('column', { liquids: ['oil', 'water', 'honey'], things: ['cork', 'bead', 'nut'], goal: { thing: 'bead' } });
+  r = await call('check'); expect('column: asks for the bead', !r.ok && /Drop the plastic bead in/.test(r.msg), JSON.stringify(r));
+  await p.click('#mt-host [data-thing="bead"]');
+  r = await call('check'); expect('column: empty cylinder', !r.ok && /empty cylinder/.test(r.msg), JSON.stringify(r));
+  await p.click('#mt-host [data-liq="oil"]');
+  r = await call('check'); expect('column: sinks through oil alone', !r.ok && /every liquid in the cylinder is less dense/.test(r.msg), JSON.stringify(r));
+  await p.click('#mt-host [data-liq="honey"]');
+  expect('column: honey goes under the oil', /honey sinks to the bottom, under the cooking oil/.test(await note()), await note());
+  r = await call('check'); expect('column: bead between oil and honey', r.ok, JSON.stringify(r));
+  await p.click('#mt-host [data-liq="water"]');
+  expect('column: water settles in the middle', /water sinks below the cooking oil and stays on the honey/.test(await note()), await note());
+  await p.click('#mt-host [data-thing="cork"]');
+  expect('column: the cork floats on top', /cork floats on top of the cooking oil/.test(await note()), await note());
+  await p.click('#mt-host [data-thing="nut"]');
+  expect('column: the nut sinks to the bottom', /nut sinks through every layer/.test(await note()), await note());
+  expect('column: used buttons are spent', await p.$eval('#mt-host [data-liq="oil"]', (e) => e.disabled));
+  await shot('column');
+  await p.click('#mt-host [data-empty]');
+  expect('column: emptied', (await p.$$eval('#mt-host svg rect', (x) => x.length)) === 0);
+  await call('reveal'); r = await call('check'); expect('column: reveal works', r.ok, JSON.stringify(r));
+  await dash('column'); await wide('column');
 
   console.log(issues.length || errs.length ? 'measure widgets FAIL' : 'measure widgets OK');
   console.log(JSON.stringify({ W, DARK, ok: ok.length, issues, errs }, null, 1));
