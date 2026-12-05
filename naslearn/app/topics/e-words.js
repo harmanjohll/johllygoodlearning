@@ -180,7 +180,7 @@
             hint: 'What did Mei do? Find two things.',
             why: 'Baked and ate show the past. Baked adds ed; ate is the special past of eat.' },
           { type: 'choice', ask: 'Which sentence tells about the past?', options: ['I eat rice.', 'I ate rice last night.', 'I will eat rice.'], answer: 1,
-            wrong: { 0: 'Eat is happening now.', 2: 'Will eat has not happened yet.' },
+            wrong: { 0: 'I eat rice does not tell us it is over. Which one says it already happened?', 2: 'Will eat has not happened yet.' },
             hint: 'Which one has already happened?',
             why: '“I ate rice last night.” Ate is the past of eat.' },
           { type: 'widget', ask: 'Make the sentence.',

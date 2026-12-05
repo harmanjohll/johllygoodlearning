@@ -373,7 +373,7 @@ button.wr-pan:disabled{cursor:default;color:var(--ink)}
         screens: [
           { type: 'choice', fig: panelPic('wr-rain2'), text: 'Yesterday, it rained at the park. Now Sam is telling Mum about it.',
             ask: 'What does Sam say?', options: ['It rained and I got wet.', 'It rains and I get wet.', 'It will rain and I will get wet.'], answer: 0,
-            wrong: { 1: 'That sounds as if it is happening now. When did it rain?', 2: 'That has not happened yet. Sam is telling Mum about yesterday.' },
+            wrong: { 1: 'That does not tell about the past. When did it rain?', 2: 'That has not happened yet. Sam is telling Mum about yesterday.' },
             hint: 'Did it happen yesterday, now, or later?',
             why: 'It happened yesterday, so Sam uses the past: rained, got.' },
           { type: 'say', title: 'Stories happen in the past',
