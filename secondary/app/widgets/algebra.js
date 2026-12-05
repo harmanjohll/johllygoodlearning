@@ -269,7 +269,7 @@
       if (st.l.x && st.r.x) ops.push(['x', `Take one ${it('x')} off each side`]);
       const g = [st.l.x, st.l.n, st.r.x, st.r.n].filter(Boolean).reduce(gcd, 0);
       if ((st.l.x > 1 || st.r.x > 1) && g > 1) for (let k = 2; k <= g; k++) if (g % k === 0) ops.push(['d' + k, `Split each side into ${k} equal parts and keep one`]);
-      btns.innerHTML = ops.map(([k, t]) => `<button type="button" class="al-b txt" data-op="${k}">${t}</button>`).join('') + `<button type="button" class="al-b txt" data-op="undo"${undo.length ? '' : ' disabled'}>Undo</button>`;
+      btns.innerHTML = ops.map(([k, t]) => `<button type="button" class="al-b txt" data-op="${k}"><span>${t}</span></button>`).join('') + `<button type="button" class="al-b txt" data-op="undo"${undo.length ? '' : ' disabled'}>Undo</button>`;
       if (!lv) [...btns.querySelectorAll('[data-op]:not([data-op=undo])')].forEach((b) => { b.disabled = true; });
       histEl.innerHTML = hist.map((h) => `<li><b>${h.t}</b>${it(h.eq)}</li>`).join('');
       settle();
@@ -405,7 +405,7 @@
       const st = sticksOf(kind, n);
       const xs = st.flatMap((q) => [q[0], q[2]]), ys = st.flatMap((q) => [q[1], q[3]]);
       const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
-      const span = Math.max(x1 - x0, 3), u = Math.min(46, 300 / span), pad = 16;
+      const span = Math.max(x1 - x0, 3), u = Math.min(62, 300 / span), pad = 16;
       const Wd = 340, Hd = (y1 - y0) * u + 2 * pad;
       const ox = (Wd - (x1 - x0) * u) / 2 - x0 * u, oy = pad - y0 * u;
       svg.setAttribute('viewBox', `0 0 ${Wd} ${Hd}`);

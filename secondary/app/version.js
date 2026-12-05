@@ -7,8 +7,9 @@
 (function () {
   'use strict';
   window.Studio.VERSION = {
-    n: 18, date: '5 Dec 2026',
+    n: 19, date: '5 Dec 2026',
     log: [
+      [19, '5 Dec 2026', 'Algebra is complete: the nth term from matchstick patterns, solving equations on a pan balance, equations with fractions and equations from words, with its quiz, written questions, simulations and mind map.'],
       [18, '5 Dec 2026', 'Algebra, the fifth topic, begins: three lessons (letters for numbers, like terms, expanding and factorising), with algebra tiles and rows of tiles to build with.'],
       [17, '5 Dec 2026', 'The version is shown here, with what changed in each one.'],
       [16, '5 Dec 2026', 'Keep slipping: each Quiz tab lists the questions you keep missing, with the lesson behind each, and lets you practise just those.'],

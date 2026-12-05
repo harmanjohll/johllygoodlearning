@@ -48,7 +48,7 @@ fs.mkdirSync(out, { recursive: true });
     if (sc.type === 'multi') { c.querySelectorAll('.q-opt[aria-pressed=true]').forEach(click); (wrong ? sc.answers.slice(0, 1) : sc.answers).forEach((k) => click(c.querySelectorAll('.q-opt')[k])); return 'multi'; }
     if (sc.type === 'number') { const inp = c.querySelector('input'); inp.value = String(wrong ? sc.answer + 1 : sc.answer); inp.dispatchEvent(new Event('input', { bubbles: true })); return 'number'; }
     if (sc.type === 'fill') {
-      c.querySelectorAll('.q-slot.filled').forEach(click);
+      [...c.querySelectorAll('.q-slot')].reverse().forEach(click); // empties every gap; the last click leaves the first gap current
       const used = [];
       sc.answers.forEach((a, k) => {
         let want = String(Array.isArray(a) ? a[0] : a);

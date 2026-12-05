@@ -127,7 +127,7 @@
         ready: () => inp.value.trim() !== '',
         check() { const v = parse(inp.value); const tol = typeof sc.tol === 'function' ? sc.tol(ctx.lab || {}) : sc.tol || 0; const ok = Number.isFinite(v) && Math.abs(v - want()) <= tol + 1e-9; box.classList.add(ok ? 'right' : 'wrong'); return { ok, msg: Number.isFinite(v) ? '' : 'Type a number.' }; },
         retry() { box.classList.remove('wrong'); inp.focus(); },
-        reveal() { inp.value = String(want()); box.classList.remove('wrong'); box.classList.add('right'); },
+        reveal() { inp.value = String(want()).replace('-', '−'); box.classList.remove('wrong'); box.classList.add('right'); },
         lock(on) { inp.readOnly = on; },
       };
     },
