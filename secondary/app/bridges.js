@@ -174,5 +174,39 @@
       ask: 'How thick is one sheet, in millimetres?',
       answer: 0.1, tol: 0.001, unit: 'mm',
       why: `5.0 cm is 50 mm, and 50 ÷ 500 = 0.1 mm: the thickness used in Fold it to the Moon. It is the same trick as dropping twenty marbles in and dividing the rise by twenty. Folded 10 times, a sheet makes ${m('2<sup>10</sup> = 1024')} layers, about 10 cm thick.` },
+
+    { id: 'sugar-agar', name: 'Cut it smaller, in two subjects', subjects: ['chemistry', 'biology'], needs: ['c-exp/inv:pieces', 'b-cell/inv:agar'],
+      type: 'choice',
+      text: `A cube 2 cm on each side is cut into 8 cubes 1 cm on each side. The volume stays at ${m('8 cm<sup>3</sup>')}, but the surface area doubles, from ${m('6 × 2<sup>2</sup> = 24 cm<sup>2</sup>')} to ${m('8 × 6 × 1<sup>2</sup> = 48 cm<sup>2</sup>')}.`,
+      ask: 'Which two results does this one fact explain?',
+      options: ['Cut sugar dissolves faster, and small agar cubes are coloured right through sooner', 'Cut sugar dissolves faster, and small agar cubes take in less dye', 'Sugar dissolves faster in warm water, and dye spreads faster in warm agar', 'Small cubes weigh less, so they sink more slowly'], answer: 0,
+      why: 'More surface for the same volume puts more of the solid in contact with the water at once, so cut sugar dissolves sooner (Cut it smaller); and each small piece is thinner, so dye soaking in from every face reaches the middle sooner (Why are cells so small?). The same arithmetic of cubes, in Chemistry and in Biology.' },
+
+    { id: 'egg-salt', name: 'Why the egg floats', subjects: ['chemistry', 'physics'], needs: ['c-exp/solutions', 'p-meas/float'],
+      type: 'choice',
+      text: 'An egg of 60 g and 58 cm³ sinks in a glass of tap water. Salt is stirred in until it dissolves: the volume of the liquid hardly changes, but its mass goes up.',
+      ask: 'Why does the egg float once enough salt has dissolved?',
+      options: ['The salty water now has a greater density than the egg: more mass in almost the same volume', 'The salt makes the egg lighter', 'The dissolved salt pushes the egg up from the bottom', 'The egg takes in salt and becomes less dense'], answer: 0,
+      why: `Dissolving adds the salt’s mass but barely any volume (Solutions and dissolving), so the density of the liquid rises. Once it is greater than the egg’s, ${m('60 ÷ 58 ≈ 1.03 g/cm<sup>3</sup>')}, the egg floats (Sink or float).` },
+
+    { id: 'curve-gradient', name: 'A curve has no single gradient', subjects: ['maths', 'chemistry'], needs: ['c-exp/inv:solcurve', 'm-func/gradient'],
+      type: 'choice',
+      text: 'The solubility of potassium nitrate rises by about 18 g from 0 °C to 20 °C, but by about 59 g from 60 °C to 80 °C.',
+      ask: `Why can no linear function, ${A('y = ax + b')}, describe this curve?`,
+      options: ['Its gradient keeps increasing, but a straight line has the same gradient everywhere', 'It does not pass through the origin', 'Its values are not whole numbers', 'It has two variables'], answer: 0,
+      why: `A linear function climbs by ${A('a')} for every step of 1 in ${A('x')}, the same everywhere along the line (Gradient). The solubility climbs faster and faster, so its gradient keeps changing, and it is read from the curve instead (Two salts, two curves). Missing the origin is no problem for ${A('y = ax + b')}: that is what ${A('b')} is for.` },
+
+    { id: 'sea-equation', name: 'Seawater as an equation', subjects: ['maths', 'chemistry'], needs: ['c-exp/inv:seasalt', 'm-alg/solve'],
+      type: 'number',
+      text: `The mass of solid left when ${A('V')} cm³ of seawater is evaporated is ${A('m = 0.035V')} grams.`,
+      ask: 'What volume of seawater leaves exactly 7 g of solid?', answer: 200, unit: 'cm³',
+      why: `Solve ${A('0.035V = 7')} by doing the same to both sides: divide by 0.035, so ${A('V = 7 ÷ 0.035 = 200')} (Solving linear equations). It is Salt from the sea read backwards, from a mass to a volume, with algebra instead of the graph.` },
+
+    { id: 'spots-gradient', name: 'Steeper line, further dye', subjects: ['maths', 'chemistry'], needs: ['c-exp/inv:spots', 'm-func/gradient'],
+      type: 'choice',
+      text: `On one graph of the distance a dye moves against the distance the solvent moves, dye P follows ${A('y = 0.52x')} and dye Q follows ${A('y = 0.84x')}.`,
+      ask: 'Which dye is more soluble in the solvent?',
+      options: ['Q, because its line is steeper: it moves further for every centimetre the solvent moves', 'P, because its line is less steep', 'Both the same, because both lines pass through the origin', 'It cannot be told from the lines'], answer: 0,
+      why: `The gradient is the fraction of the solvent’s distance the dye moves: 0.84 for Q against 0.52 for P (Gradient). The dye that is more soluble in the solvent is carried further, so the steeper line belongs to it (How far does each dye go?).` },
   ];
 })();
