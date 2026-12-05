@@ -459,3 +459,5 @@ a.hm-stat:hover{border-color:var(--ink3)}
 .mini .ls-fig:empty{display:none}
 .mini .ls-text{font-size:20px}
 .mini .ls-ask{font-size:21px}
+/* the story she wrote in a lesson, shown together at the end */
+.mystory p{font:400 1.1rem/1.6 var(--text);background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-top:6px}

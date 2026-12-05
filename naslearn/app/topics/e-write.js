@@ -20,6 +20,7 @@
 
   S.css('wr', `
 .wr{display:grid;gap:10px;width:100%}
+.figbox:has(>.wr){padding:8px}
 .wr-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;width:100%}
 .wr-grid.n3>.wr-pan:last-child{grid-column:1/-1;justify-self:center;width:calc(50% - 4px)}
 @media (min-width:700px){.wr-grid.n3{grid-template-columns:repeat(3,minmax(0,1fr))}.wr-grid.n3>.wr-pan:last-child{grid-column:auto;width:auto}}
@@ -119,6 +120,8 @@ button.wr-pan:disabled{cursor:default;color:var(--ink)}
           + '<circle class="dye" cx="206" cy="62" r="6"/>' },
     ],
   };
+  /** Each story's panels show only the part of the 340 by 172 picture that has the drawing in it, so the people are larger. */
+  const CROP = { kite: '24 14 300 152', rain: '16 0 308 166', plant: '86 14 230 152' };
   Object.values(STORIES).forEach((st) => st.forEach((p) => S.scene(p.id, p.svg)));
   const PANEL = Object.fromEntries([].concat(...Object.values(STORIES)).map((p) => [p.id, p]));
   const panelPic = (id) => pic(id, PANEL[id].alt);
@@ -134,6 +137,7 @@ button.wr-pan:disabled{cursor:default;color:var(--ink)}
             a number, and Mix them up starts again. */
   S.widget('wr-panels', (host, cfg, ctx) => {
     const st = STORIES[cfg.story] || STORIES.kite;
+    const vb = CROP[cfg.story] || CROP.kite;
     const N = st.length;
     const free = !!(ctx.free || cfg.free);
     const mode = cfg.static || (ctx.figure && !free) ? 'see' : (cfg.mode || 'see');
@@ -146,7 +150,7 @@ button.wr-pan:disabled{cursor:default;color:var(--ink)}
     const order = () => (mode === 'order' ? S.shuffled(st.map((p) => p.id), (cfg.story || '') + (cfg.seed || '') + round).map(([, i]) => i) : st.map((_, i) => i));
     function build() {
       shown = order();
-      w.innerHTML = `<div class="wr-grid n${N}">${shown.map((k) => `<${tag}${tag === 'button' ? ' type="button" aria-pressed="false"' : ''} class="wr-pan${cfg.hl === k ? ' hl' : ''}" data-k="${k}"${tag === 'div' ? ` role="img" aria-label="${esc(`Picture ${k + 1}: ${st[k].alt}`)}"` : ''}><span class="wr-n" aria-hidden="true">${mode === 'order' || cfg.nums === false ? '' : k + 1}</span><svg class="pic-svg" viewBox="0 0 340 172" aria-hidden="true">${st[k].svg}</svg>${cfg.labels && cfg.labels[k] ? `<span class="wr-lab">${cfg.labels[k]}</span>` : ''}</${tag}>`).join('')}</div>`
+      w.innerHTML = `<div class="wr-grid n${N}">${shown.map((k) => `<${tag}${tag === 'button' ? ' type="button" aria-pressed="false"' : ''} class="wr-pan${cfg.hl === k ? ' hl' : ''}" data-k="${k}"${tag === 'div' ? ` role="img" aria-label="${esc(`Picture ${k + 1}: ${st[k].alt}`)}"` : ''}><span class="wr-n" aria-hidden="true">${mode === 'order' || cfg.nums === false ? '' : k + 1}</span><svg class="pic-svg" viewBox="${vb}" aria-hidden="true">${st[k].svg}</svg>${cfg.labels && cfg.labels[k] ? `<span class="wr-lab">${cfg.labels[k]}</span>` : ''}</${tag}>`).join('')}</div>`
         + (mode === 'see' ? '' : '<div class="wr-line" aria-live="polite"></div>')
         + (free && mode === 'order' ? '<div class="wr-acts"><button type="button" class="btn wr-again">Mix them up</button></div>' : '');
     }
@@ -184,7 +188,7 @@ button.wr-pan:disabled{cursor:default;color:var(--ink)}
       lineTxt = mode === 'order' ? 'Tap the picture that happened first.' : 'Tap a picture to choose it.';
     }
     w.addEventListener('click', (ev) => {
-      if (ev.target.closest('.wr-again')) { round++; seq = []; done = false; build(); startLine(); S.sfx('tap'); paint(); return; }
+      if (ev.target.closest('.wr-again')) { const was = shown.join(); do round++; while (order().join() === was && round < 50); seq = []; done = false; build(); startLine(); S.sfx('tap'); paint(); return; }
       const b = ev.target.closest('.wr-pan');
       if (!b || locked || mode === 'see') return;
       const k = +b.dataset.k;
@@ -222,6 +226,8 @@ button.wr-pan:disabled{cursor:default;color:var(--ink)}
         if (mode === 'order') {
           const p = markOrder();
           if (p === -1) { lineTxt = 'That is the right order.'; paint(); return { ok: true }; }
+          lineTxt = `${p > 1 ? `Numbers 1 to ${p} are right.` : p === 1 ? 'Number 1 is right.' : 'Number 1 is not right yet.'} The red ${p ? 'numbers need' : 'numbers all need'} another look.`;
+          paint();
           return { ok: false, msg: (cfg.msgs && cfg.msgs[p]) || orderMsg(p) };
         }
         const ok = sel === cfg.answer;
@@ -233,7 +239,7 @@ button.wr-pan:disabled{cursor:default;color:var(--ink)}
         if (mode === 'order') {
           const p = firstBad();
           seq = p === -1 ? seq : seq.slice(0, p);
-          lineTxt = seq.length ? `Numbers 1${seq.length > 1 ? ` to ${seq.length}` : ''} stay. Now tap number ${seq.length + 1}.` : 'Tap the picture that happened first.';
+          lineTxt = seq.length ? `${seq.length > 1 ? `Numbers 1 to ${seq.length} stay` : 'Number 1 stays'}. Now tap number ${seq.length + 1}.` : 'Tap the picture that happened first.';
         } else { sel = null; startLine(); }
         paint();
       },
@@ -426,7 +432,7 @@ button.wr-pan:disabled{cursor:default;color:var(--ink)}
           { type: 'say', title: 'Four pictures, one story',
             text: 'Write a sentence or two for each picture. Join them with time words. Add describing words and feelings.',
             fig: panels('kite', { labels: ['One sunny morning', 'Then', 'After that', 'Finally'] }) },
-          { type: 'write', fig: panelPic('wr-kite1'), text: 'Picture 1. The boy is Ben.', starter: 'One sunny morning,',
+          { type: 'write', story: true, fig: panelPic('wr-kite1'), text: 'Picture 1. The boy is Ben.', starter: 'One sunny morning,',
             ask: 'Who is it, and where did he go? Start with Ben, and use went.', need: ['went'], min: 4,
             caps: true, capsMsg: 'Start with Ben. Ben is a name, so it starts with a capital letter.',
             short: 'Add a few more words. Where did Ben go, and what did he take?',
@@ -438,19 +444,19 @@ button.wr-pan:disabled{cursor:default;color:var(--ink)}
             wrong: { 1: 'Look at the doing words. Is this sentence in the past, like the rest of the story?', 2: 'This tells how Ben felt, and it is in the past. Which sentence also tells why?' },
             hint: 'Look for a feeling, a reason, and the past.',
             why: '“Ben was sad because his kite was stuck.” It tells his feeling and the reason, and it is in the past.' },
-          { type: 'write', fig: panelPic('wr-kite2'), text: 'Picture 2.', starter: 'Then,',
+          { type: 'write', story: true, fig: panelPic('wr-kite2'), text: 'Picture 2.', starter: 'Then,',
             ask: 'What happened to the kite? Use the word stuck. You can say how Ben felt too.', need: ['stuck'], min: 4,
             short: 'Add a few more words. What happened to the kite, and where?',
             example: 'Then, the wind blew his kite into a tall tree, and it got stuck. Ben was sad.',
             hint: 'Where is the kite in the picture?',
             why: 'This is the middle of the story: the problem.' },
-          { type: 'write', fig: panelPic('wr-kite3'), text: 'Picture 3. The girl is Mei.',
+          { type: 'write', story: true, fig: panelPic('wr-kite3'), text: 'Picture 3. The girl is Mei.',
             ask: 'How did Mei help? Start with After that, and use the word stick.', need: ['after', 'stick'], min: 6,
             short: 'Add a few more words. Who came, and what did she do with the stick?',
             example: 'After that, Mei came with a long stick and pushed the kite out of the tree.',
             hint: 'Look at what Mei is holding, and where it reaches.',
             why: 'This part tells how the problem was solved.' },
-          { type: 'write', fig: panelPic('wr-kite4'), text: 'Picture 4.', starter: 'Finally,',
+          { type: 'write', story: true, fig: panelPic('wr-kite4'), text: 'Picture 4.', starter: 'Finally,',
             ask: 'How did the story end? Say how Ben and Mei felt.', need: [['happy', 'glad', 'pleased', 'thankful', 'excited']], min: 4,
             short: 'Add a few more words. What did Ben get back, and how did they feel?',
             example: 'Finally, Ben got his kite back. He thanked Mei, and they were both happy.',
@@ -517,7 +523,7 @@ button.wr-pan:disabled{cursor:default;color:var(--ink)}
     simulate: [
       { title: 'Story order', intro: 'Put each story in order: the beginning, the problem, then the end.',
         screens: [
-          { type: 'widget', ask: 'Tap the pictures in order.', widget: panels('kite', { mode: 'order', seed: 'play' }),
+          { type: 'widget', ask: 'Tap the pictures in order.', widget: panels('kite', { mode: 'order', seed: 'p2' }),
             why: 'Ben flew his kite, it got stuck, Mei helped with a stick, and then they were happy.' },
           { type: 'order', ask: 'Tap the sentences in order.',
             items: ['One Sunday, Ali and Dad went to the beach.', 'Then, the wind blew Ali’s hat into the sea.', 'After that, Dad ran into the water and got the hat.', 'Finally, Ali put on his wet hat and laughed.'],

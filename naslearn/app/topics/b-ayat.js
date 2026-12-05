@@ -35,6 +35,7 @@
 
   S.css('b-ayat', `
 .ayt{display:grid;gap:12px}
+.ayt-last{white-space:nowrap}
 .ayt-line{font-size:16px;line-height:1.4;color:var(--ink2);min-height:24px}
 .ayt-say{font:400 23px/1.4 var(--text);text-align:center;padding:8px 6px 10px;border-bottom:2.5px solid var(--ink3);min-height:52px}
 .ayt-say .ayt-gap{color:var(--ink3);letter-spacing:.05em}
@@ -57,6 +58,7 @@
 .pic-svg .ayt-win{fill:color-mix(in srgb,var(--subj) 26%,var(--paper));stroke:var(--ink2);stroke-width:2.2}
 .pic-svg .ayt-red{fill:var(--shu);stroke:var(--ink2);stroke-width:2.2;stroke-linejoin:round}
 .pic-svg .ayt-ray{fill:none;stroke:var(--kin);stroke-width:2.6;stroke-linecap:round}
+.pic-svg .ayt-ray2{fill:none;stroke:var(--shu);stroke-width:2.6;stroke-linecap:round}
 .pic-svg .ayt-ring{fill:none;stroke:var(--ink3);stroke-width:2;stroke-dasharray:5 5}
 .pic-svg .ayt-drop{fill:var(--subj);opacity:.55}
 .pic-svg .ayt-thick{fill:none;stroke:var(--ink2);stroke-width:3.4;stroke-linecap:round}
@@ -107,7 +109,7 @@
     let s = '';
     if (c.time === 'pada waktu malam') s += `<rect class="ayt-sky" x="0" y="0" width="340" height="${FLOOR}"/>${moon(48, 40)}${star(96, 26)}${star(130, 52)}${star(186, 22)}${star(84, 74)}`;
     else if (c.time === 'pada waktu pagi') s += sun(50, 42);
-    else if (c.time === 'pada waktu petang') s += `<path class="shu" d="M28 ${FLOOR}a24 24 0 0 1 48 0z"/>`;
+    else if (c.time === 'pada waktu petang') s += `<path class="shu" d="M30 ${FLOOR}a22 22 0 0 1 44 0z"/><path class="ayt-ray2" d="M52 ${FLOOR - 28}v-9M33 ${FLOOR - 20}l-7-6M71 ${FLOOR - 20}l7-6M24 ${FLOOR - 4}h-9M80 ${FLOOR - 4}h9"/>`;
     s += GR;
     if (c.place === 'di taman') s += tree(292) + flower(234, 30) + flower(252, 22);
     else if (c.place === 'di rumah') s += house;
@@ -140,7 +142,7 @@
   const LUKIS = GR + P(120, FLOOR, 1, { hair: 'long', armUp2: true }) + '<path class="ink" d="M144 86l22-14"/>'
     + '<path class="ink" d="M178 150l16-84M252 150l-16-84M215 112v38"/><rect class="paper" x="166" y="50" width="98" height="64" rx="2"/><circle class="kin" cx="188" cy="68" r="7"/><path class="dye" d="M170 110q24-26 48-6q18-14 42 6z"/>'
     + nm(120, 'Siti');
-  const KUCING = GR + '<rect class="fill" x="206" y="56" width="10" height="94" rx="2"/><rect class="dye" x="108" y="104" width="108" height="10" rx="2"/><path class="ink" d="M118 114v36M200 114v36"/>'
+  const KUCING = GR + '<rect class="fill" x="204" y="44" width="12" height="106" rx="2"/><rect class="fill" x="198" y="44" width="24" height="12" rx="3"/><path class="ink" d="M204 70h12M204 84h12"/><rect class="dye" x="108" y="104" width="108" height="10" rx="2"/><path class="ink" d="M118 114v36M200 114v36"/>'
     + '<ellipse class="fill" cx="166" cy="92" rx="36" ry="13"/><path class="fill" d="M119 80l-3-15 12 8zM135 74l9-11 1 15z"/><circle class="fill" cx="130" cy="88" r="15"/>'
     + '<path class="ink" d="M122 89q3 3 6 0M133 89q3 3 6 0M200 96q18 2 14-14"/><circle class="dot" cx="130.5" cy="95" r="1.8"/><text class="ayt-z" x="134" y="62">Z z</text>';
   const bird = (x, y, k) => `<g transform="translate(${x} ${y}) scale(${k})"><path class="dye" d="M-8 -3l-8 -22 18 14z"/><path class="dye" d="M-20 0l-12 -7 2 13z"/><ellipse class="dye" cx="0" cy="0" rx="20" ry="9"/><circle class="dye" cx="18" cy="-6" r="8"/><path class="kin" d="M25 -8l9 3-9 3z"/><circle class="dot" cx="20" cy="-8" r="1.6"/><path class="dye" d="M0 -2l6 -26 12 19z"/></g>`;
@@ -204,8 +206,9 @@
     const show = (i) => (isCap[i] ? words[i][0].toUpperCase() : words[i][0].toLowerCase()) + words[i].slice(1);
     const fixed = () => words.map((_, i) => show(i)).join(' ') + end;
     function paint(focus) {
-      txt.innerHTML = words.map((_, i) => `<button type="button" class="mk-word ${marks && marks[i] ? marks[i] : ''}" data-i="${i}" aria-label="${esc(show(i))}${isCap[i] ? ', huruf besar' : ''}">${esc(show(i))}</button>`).join(' ')
-        + `<button type="button" class="fx-end ${end ? 'set' : ''} ${marks && marks.end ? marks.end : ''}" data-end aria-label="Tanda di hujung: ${end ? NAME[end] : 'kosong'}">${end || ' '}</button>`;
+      const wb = words.map((_, i) => `<button type="button" class="mk-word ${marks && marks[i] ? marks[i] : ''}" data-i="${i}" aria-label="${esc(show(i))}${isCap[i] ? ', huruf besar' : ''}">${esc(show(i))}</button>`);
+      const eb = `<button type="button" class="fx-end ${end ? 'set' : ''} ${marks && marks.end ? marks.end : ''}" data-end aria-label="Tanda di hujung: ${end ? NAME[end] : 'kosong'}">${end || ' '}</button>`;
+      txt.innerHTML = wb.slice(0, -1).join(' ') + ` <span class="ayt-last">${wb[wb.length - 1]}${eb}</span>`;
       const [ms, en] = said || ['Tekan perkataan untuk menukar huruf pertamanya. Tekan kotak di hujung untuk memilih tanda.', 'Tap a word to change its first letter. Tap the box at the end to choose a mark.'];
       lineEl.innerHTML = g(ms, en);
       if (focus) { const f = txt.querySelector(focus); if (f) f.focus(); }
@@ -638,7 +641,7 @@
         why: g('“Di mana kasut saya?” Huruf besar di awal. Ayat ini bertanya, jadi ada tanda soal.', 'A capital at the start. It asks, so it has a question mark.') },
       { type: 'choice', lesson: 'huruf', ask: g('Ayat manakah yang ditulis dengan betul?', 'Which sentence is written correctly?'),
         options: ['Siti tinggal di Tampines.', 'siti tinggal di Tampines.', 'Siti tinggal di tampines.'], answer: 0,
-        why: g('Siti memulakan ayat, dan Tampines ialah nama tempat. Kedua perkataan itu bermula dengan huruf besar.', 'Siti starts the sentence, and Tampines is a place name. Both start with a capital letter.') },
+        why: g('Siti memulakan ayat, dan Tampines ialah nama tempat. Jadi, Siti dan Tampines bermula dengan huruf besar.', 'Siti starts the sentence, and Tampines is a place name. So both start with a capital letter.') },
       { type: 'choice', lesson: 'manabila', text: g('Emak membeli ikan di pasar pada waktu pagi.', 'Mum buys fish at the market in the morning.'),
         ask: g('Perkataan manakah yang memberitahu bila?', 'Which words tell when?'),
         options: ['pada waktu pagi', 'di pasar', 'membeli ikan'], answer: 0,

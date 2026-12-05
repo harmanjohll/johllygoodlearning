@@ -355,6 +355,7 @@
             <li class="${own ? 'on' : ''}"><i>${G.STAR_SVG}</i><span>${second}</span></li>
             <li class="${L.say ? '' : 'na'}" data-third><i>${G.STAR_SVG}</i><span>${L.say ? 'Say the big idea back, below.' : ''}</span></li>
           </ol>
+          ${res.story && res.story.length ? `<div class="mystory"><div class="lab">Your story</div><p>${res.story.map((x) => esc(x)).join(' ')}</p></div>` : ''}
           ${L.takeaways && L.takeaways.length ? `<div><div class="lab">Remember</div><ul class="take">${L.takeaways.map((x) => `<li>${x}</li>`).join('')}</ul></div>` : ''}
           ${L.say ? '<div class="sayback"><h3>Say it back</h3><div class="sb"></div></div>' : ''}
           ${nextL ? `<p class="small">Next: ${esc(nextL.title)}. Or stop here; it will be waiting.</p>` : ''}`;

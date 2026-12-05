@@ -274,6 +274,7 @@
           box.classList.toggle('wrong', !!msg); box.classList.toggle('right', !msg);
           return { ok: !msg, msg };
         },
+        value: () => { const mine = ta.value.trim(); return revealed || !mine ? '' : (sc.starter ? `${String(sc.starter).replace(/<[^>]+>/g, '')} ${mine}` : mine).trim(); },
         retry() { box.classList.remove('wrong'); ta.focus(); },
         reveal() { revealed = true; ex.hidden = false; ex.innerHTML = `<span>One way to write it</span>${sc.example || ''}`; box.classList.remove('wrong'); },
         lock(on) { ta.readOnly = on; },
@@ -311,7 +312,7 @@
     view.innerHTML = ''; view.appendChild(root);
     const bar = root.querySelector('.ls-bar'), body = root.querySelector('.ls-body'), fbw = root.querySelector('.ls-fbwrap'), acts = root.querySelector('.ls-acts'), sayBtn = root.querySelector('.ls-say');
     bar.innerHTML = o.screens.map(() => '<i></i>').join('');
-    const res = { first: 0, questions: o.screens.filter(isQuestion).length, tries: 0, missed: [], fixed: 0, shown: 0 };
+    const res = { first: 0, questions: o.screens.filter(isQuestion).length, tries: 0, missed: [], fixed: 0, shown: 0, story: [] };
     let i = Math.min(Math.max(0, o.start || 0), o.screens.length - 1), ctl = null, state = 'answering', tries = 0, t0 = Date.now(), ended = false, figCtl = null;
 
     // An instant scroll also stops a smooth scroll still running from Check.
@@ -364,6 +365,7 @@
       tries++; res.tries++;
       if (r.ok) {
         if (tries === 1) res.first++; else res.fixed++;
+        if (sc.story && ctl.value && ctl.value()) res.story.push(ctl.value()); // her own sentences, shown together at the end
         state = 'correct'; lock(true); S.sfx('ok'); pop();
         foot(fbBox('ok', tries === 1 ? 'Correct.' : 'You fixed it.', sc.why || ''));
       } else if (quiz) {

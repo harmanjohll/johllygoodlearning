@@ -108,7 +108,7 @@
   const CATERPILLAR = `${[-19, -12.5, -6, 0.5, 7, 13.5].map((x, i) => `<circle class="dye" cx="${x}" cy="${i % 2 ? 8 : 9}" r="6.4"/>`).join('')}<circle class="dye" cx="20" cy="3" r="7.2"/><circle class="dot" cx="23" cy="1" r="1.6"/>
     <path class="ink" d="M-19 15v3M-12.5 15v3M-6 15v3M0.5 15v3M7 15v3M13.5 15v3"/>`;
   const PUPA = '<path class="fill" d="M0 -19C10 -15 12 5 2 22C0 25 -2 25 -4 22C-12 5 -10 -15 0 -19Z"/><path class="ink" d="M-8 0q8 3 17 0M-7 8q7 3 14 0M-5 15q5 2 9 0" opacity=".55"/>';
-  const LARVA = '<path class="lc-thick" d="M7 -18L4 -10C2 -2 0 6 -3 13"/><circle class="dot" cx="-4" cy="17" r="4"/><path class="lc-leg" d="M3 -6l5 -2M2 0l-5 -2M1 6l5 -1M0 10l-5 0"/>';
+  const LARVA = '<path class="lc-leg" d="M7 -18L5 -13M4 -9l5 -2M3 -3l-5 -1M2 3l5 0M-5 7l-5 -2M3 8l5 1"/><path class="lc-thick" d="M5 -13C4 -6 3 0 1 5" style="stroke-width:3.4"/><ellipse class="dot" cx="-0.5" cy="9" rx="4.6" ry="5.4" transform="rotate(12 -0.5 9)"/><circle class="dot" cx="-2.5" cy="16.5" r="3"/>';
   const MPUPA = '<circle class="dot" cx="-1" cy="-6" r="9"/><path class="lc-thick" d="M5 1C9 9 6 16 -3 19"/><path class="lc-leg" d="M-4 -14l-2 -4M2 -14l2 -4"/>';
   const MOSQUITO = `<path class="lc-leg" d="M-4 2L-13 12L-18 24M-1 3L-3 15L-6 26M2 2L9 13L14 24"/>
     <ellipse class="lc-glass" cx="7" cy="-12" rx="13" ry="4.2" transform="rotate(-26 7 -12)"/><ellipse class="lc-glass" cx="10" cy="-7" rx="11" ry="3.6" transform="rotate(-8 10 -7)"/>
@@ -122,9 +122,9 @@
   const TADPOLE = '<path class="dot" d="M2 -3C10 -9 18 4 27 -3C21 9 10 4 2 6Z"/><ellipse class="dot" cx="-6" cy="1" rx="10" ry="7.5"/><circle class="paper" cx="-11" cy="-1" r="1.8" style="stroke:none"/>';
   const YOUNGFROG = `<path class="dye" d="M9 -1q10 -1 15 4q-8 -1 -15 2z"/><path class="dye" d="M-18 3C-18 -7 -8 -12 2 -10C10 -9 13 -3 12 3C11 8 4 10 -4 10C-12 10 -18 8 -18 3Z"/>
     <path class="dye" d="M5 5C13 7 17 13 11 17C7 19 1 17 -1 13"/><path class="ink" d="M-12 9l-4 8M-8 10l-1 8"/><circle class="dye" cx="-11" cy="-8" r="4.4"/><circle class="dot" cx="-11" cy="-8" r="1.7"/><path class="ink" d="M-18 1q3 2 6 1"/>`;
-  const FROG = `<path class="dye" d="M-22 12C-24 -2 -14 -13 0 -13C12 -13 20 -5 20 6C20 14 14 18 6 18H-14C-19 18 -22 16 -22 12Z"/>
-    <path class="dye" d="M6 2C20 0 25 13 17 18C13 20 5 20 1 18Z"/><path class="ink" d="M-14 15l-5 6h7M-6 16l-2 6h7"/>
-    <circle class="dye" cx="-12" cy="-12" r="5.5"/><circle class="dot" cx="-12" cy="-12.5" r="2.2"/><path class="ink" d="M-22 3q7 4 14 2"/>`;
+  const FROG = `<path class="dye" d="M-21 8C-23 -2 -15 -10 -3 -10C9 -10 17 -3 17 7C17 13 12 16 4 16H-13C-18 16 -21 13 -21 8Z"/>
+    <path class="dye" d="M0 5C6 -3 19 0 20 9C21 15 14 18 6 16C1 15 -1 10 0 5Z"/><path class="dye" d="M2 15H19C23 15 24 19 21 19H0Z"/>
+    <path class="dye" d="M-14 10L-16 19H-9L-9 10Z"/><circle class="dye" cx="-12" cy="-10" r="5.5"/><circle class="dot" cx="-12.5" cy="-10.5" r="2.2"/><path class="ink" d="M-21 3q6 3 12 2"/>`;
   const CHICK = `<path class="ink" d="M-4 17v8M3 17v8M-7 25h6M0 25h6"/><circle class="lc-chick" cx="-3" cy="6" r="13"/><circle class="lc-chick" cx="8" cy="-10" r="8.5"/>
     <path class="lc-beak" d="M15.5 -12l7 2.5-7 3z"/><circle class="dot" cx="10" cy="-12" r="1.6"/><path class="ink" d="M-11 4q7 7 14 0" opacity=".7"/>`;
   const HEN = `<path class="ink" d="M-4 17v9M4 17v9M-8 26h6M0 26h6"/><path class="paper" d="M-14 -2C-24 -8 -24 -20 -16 -22C-14 -14 -10 -8 -6 -6Z"/>
@@ -210,7 +210,7 @@
   const CX = 170, CY = 124, RX = 112, RY = 84, NR = 32;
   const geom = (n) => Array.from({ length: n }, (_, i) => {
     const d = -90 + (i * 360) / n, r = (d * Math.PI) / 180;
-    return { x: f(CX + RX * Math.cos(r)), y: f(CY + RY * Math.sin(r)), bottom: Math.abs(d - 90) < 1 };
+    return { x: f(CX + RX * Math.cos(r)), y: f(CY + RY * Math.sin(r)), bottom: Math.abs(d - 90) < 1, side: Math.abs(d) < 1 ? 'r' : Math.abs(d - 180) < 1 ? 'l' : '' };
   });
   /** The arrow from stage i to the next one, along the ring, stopping short of both. */
   const arrow = (n, i) => {
@@ -225,12 +225,21 @@
     const h = (s) => `${f(ex - 10 * Math.cos(t + s))} ${f(ey - 10 * Math.sin(t + s))}`;
     return `M${pts.map(([x, y]) => `${f(x)} ${f(y)}`).join('L')}M${h(0.55)}L${f(ex)} ${f(ey)}L${h(-0.55)}`;
   };
-  const heightOf = (C) => Math.ceil(Math.max(...geom(C.stages.length).map((p, i) => (p.bottom ? p.y + NR + 6 : p.y + NR + 24 + (C.stages[i].sub ? 16 : 0)))));
-  /** One stage: its circle, its picture (or a question mark) and its name. The bottom stage has its name above. */
+  const heightOf = (C) => Math.ceil(Math.max(...geom(C.stages.length).map((p, i) => (p.bottom || p.side ? p.y + NR + 6 : p.y + NR + 24 + (C.stages[i].sub ? 16 : 0)))));
+  /** One stage: its circle, its picture (or a question mark) and its name. Names sit on the inside of the ring
+      wherever an arrow would cross them: above the bottom stage, and beside a stage at the left or right
+      (there, a name of two words takes two lines). Elsewhere the name sits below. */
   const nodeSVG = (p, key, cls, attrs, clip) => {
     const s = key ? stageOf(key) : null;
-    const ly = p.bottom ? -(NR + 10) - (s && s.sub ? 16 : 0) : NR + 18;
-    const lab = s ? `<text class="lc-lab" y="${ly}">${esc(s.name)}</text>${s.sub ? `<text class="lc-sub" y="${ly + 16}">${esc(s.sub)}</text>` : ''}` : '';
+    let lab = '';
+    if (s && p.side) {
+      const lines = s.name.split(' ').map((t) => ['lc-lab', t]).concat(s.sub ? [['lc-sub', s.sub]] : []);
+      const x = p.side === 'r' ? -(NR + 7) : NR + 7, y0 = 5 - (lines.length - 1) * 8;
+      lab = lines.map(([c, t], j) => `<text class="${c}" x="${x}" y="${y0 + j * 16}" style="text-anchor:${p.side === 'r' ? 'end' : 'start'}">${esc(t)}</text>`).join('');
+    } else if (s) {
+      const ly = p.bottom ? -(NR + 10) - (s.sub ? 16 : 0) : NR + 18;
+      lab = `<text class="lc-lab" y="${ly}">${esc(s.name)}</text>${s.sub ? `<text class="lc-sub" y="${ly + 16}">${esc(s.sub)}</text>` : ''}`;
+    }
     const inner = s ? `<g class="lc-ic" clip-path="url(#${clip})">${ICON[key]}</g>` : (/\bqm\b/.test(cls) ? '<text class="lc-q" y="1">?</text>' : '');
     return `<g class="lc-n ${cls}" transform="translate(${p.x} ${p.y})" ${attrs}><circle class="lc-node" r="${NR}"/>${inner}${lab}</g>`;
   };
@@ -298,7 +307,7 @@
         const attrs = live ? `data-i="${i}" role="button" tabindex="${locked ? -1 : 0}" aria-label="${esc(ariaNode(i, key))}"` : '';
         nodes += nodeSVG(p, key, cls, attrs, clip);
       });
-      svg.innerHTML = `<defs><clipPath id="${clip}"><circle r="${NR - 1.5}"/></clipPath></defs><text class="lc-mid" x="${CX}" y="${CY + 6}">${esc(C.name)}</text>${arrows}${nodes}`;
+      svg.innerHTML = `<defs><clipPath id="${clip}"><circle r="${NR - 1.5}"/></clipPath></defs>${n === 3 ? `<text class="lc-mid" x="${CX}" y="${CY + 6}">${esc(C.name)}</text>` : ''}${arrows}${nodes}`;
       const names = C.stages.map((s, i) => (mode === 'show' && cfg.q === i ? 'a missing stage' : s.name));
       svg.setAttribute('aria-label', `The life cycle of ${C.a}: ${names.join(', ')}, then back to the ${names[0]}.`);
       if (mode === 'step') {
@@ -428,9 +437,9 @@
     <path class="dye" d="M74 74C62 52 82 26 110 32C118 10 156 2 176 18C198 4 236 14 238 38C264 42 272 72 250 84C240 100 210 102 196 92C184 104 150 104 138 92C116 102 82 96 74 74Z"/>
     ${MANGO(108, 96, 10)}${MANGO(130, 102, -8)}${MANGO(200, 102, 6)}${MANGO(226, 94, -12)}${MANGO(168, 98, 0)}`);
   S.scene('lc-sprout', `<rect class="soft" x="20" y="94" width="300" height="72" rx="4"/><line class="ground" x1="20" y1="94" x2="320" y2="94"/>
-    <path class="ink" d="M166 124q-5 16 -3 36M165 136l-14 9M164 148l12 8M165 130l10 8"/>${stem('M174 112C182 88 178 64 170 44')}${leaf(170, 46, -38, 34, 9)}${leaf(170, 46, 218, 34, 9)}
-    ${BEAN(170, 116, 2)}<path class="ink" d="M118 150L150 140" opacity=".6"/>${label(98, 156, 'root')}<path class="ink" d="M236 64L192 72" opacity=".6"/>${label(260, 68, 'shoot')}`);
-  S.scene('lc-seedegg', `${G}${BEAN(96, 132, 3.2)}<ellipse class="paper" cx="244" cy="104" rx="38" ry="50"/><path class="ink" d="M226 76q8 -12 20 -14" opacity=".4"/>
+    ${stem('M176 104C184 82 178 62 170 44')}${leaf(170, 46, -38, 34, 9)}${leaf(170, 46, 218, 34, 9)}
+    <g class="lc-big">${BEAN(170, 112, 2)}</g><path class="ink" d="M166 126q-5 14 -3 34M164 140l-14 8M163 151l12 7M165 133l11 7"/><path class="ink" d="M118 150L150 140" opacity=".6"/>${label(98, 156, 'root')}<path class="ink" d="M236 64L192 72" opacity=".6"/>${label(260, 68, 'shoot')}`);
+  S.scene('lc-seedegg', `${G}<g class="lc-big">${BEAN(96, 132, 3.2)}</g><ellipse class="paper" cx="244" cy="104" rx="38" ry="50"/><path class="ink" d="M226 76q8 -12 20 -14" opacity=".4"/>
     ${label(96, 40, 'seed')}${label(244, 40, 'egg')}`);
 
   /* ---------- figures used below ---------- */

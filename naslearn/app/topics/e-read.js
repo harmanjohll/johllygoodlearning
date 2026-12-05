@@ -245,8 +245,8 @@
         goal: 'Tell the order things happened in a story, using order words, before and after.',
         screens: [
           { type: 'choice', fig: pic('rd-void', 'A boy at the void deck, near a bench. A cat peeks out from behind the letterboxes.'),
-            text: pass(LOST), ask: 'What did Sam do first?', options: ['He looked under his bed.', 'He went down to the void deck.', 'He found Tiger.'], answer: 0,
-            wrong: { 1: 'Sam did go to the void deck. Was that the first thing he did? Read from the start.', 2: 'Finding Tiger came at the end. Read from the start.' },
+            text: pass({ t: LOST.t, s: LOST.s.slice(0, 3) }), ask: 'What did Sam do first?', options: ['He looked under his bed.', 'He went down to the void deck.'], answer: 0,
+            wrong: { 1: 'Sam did go to the void deck. Was that the first thing he did? Read from the start.' },
             hint: 'Look for a word in the story that tells you the order.',
             why: 'The story says “First, Sam looked under his bed.” The word first tells us.' },
           { type: 'say', title: 'Order words',

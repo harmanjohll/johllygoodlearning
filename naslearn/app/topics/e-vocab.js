@@ -35,10 +35,10 @@
 .voc-new{font-weight:700;color:var(--subj);border-bottom:3px dashed var(--subj)}
 .voc-cl{background:var(--soft);border-radius:6px;padding:1px 5px;border-bottom:3px solid var(--subj)}
 .voc-key{display:flex;flex-wrap:wrap;gap:18px;justify-content:center;font-size:15.5px;color:var(--ink2);margin-top:10px}
-.voc-eq{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px;font-size:22px}
-.voc-eq span{padding:6px 12px;border-radius:10px;background:var(--paper);border:1.5px solid var(--line2)}
+.voc-eq{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px;font-size:20px}
+.voc-eq span{padding:5px 10px;border-radius:10px;background:var(--paper);border:1.5px solid var(--line2)}
 .voc-eq i{font-style:normal;font-weight:700;color:var(--ink3)}
-.voc-eq b{color:var(--subj);font-size:26px}
+.voc-eq b{color:var(--subj);font-size:24px}
 .pic-svg .voc-lbl{font:700 15px var(--text);fill:var(--ink2);text-anchor:middle}
 .pic-svg .voc-big{font:700 17px var(--text);fill:var(--ink);text-anchor:middle}
 .pic-svg .voc-op{font:700 30px var(--text);fill:var(--ink3);text-anchor:middle}
@@ -117,7 +117,6 @@
 
   S.scene('voc-doors', `<line class="ground" x1="10" y1="148" x2="330" y2="148"/>
     <rect class="soft" x="44" y="24" width="90" height="124"/><rect class="ink" x="44" y="24" width="90" height="124"/>
-    <path class="ink" d="M58 148l20-16h40l14 16" opacity=".5"/>
     <path class="dye" d="M44 24L18 34V156L44 148Z"/><circle class="kin" cx="25" cy="94" r="4"/>
     <rect class="dye" x="206" y="24" width="90" height="124"/>
     <rect class="ink" x="218" y="38" width="66" height="42" rx="3"/><rect class="ink" x="218" y="92" width="66" height="44" rx="3"/>
@@ -335,7 +334,7 @@
           { type: 'say', title: 'Opposites',
             text: `Hot and cold are ${term('opposites')}. An opposite means the other way round: big and small, open and shut, full and empty.`,
             fig: pairs([['hot', 'cold'], ['big', 'small'], ['open', 'shut'], ['full', 'empty']]) },
-          { type: 'sort', ask: 'Opposites, or almost the same?', bins: ['Opposites', 'Almost the same'],
+          { type: 'sort', ask: 'Opposites, or almost the same?', bins: ['Opposites', 'Same'],
             items: [['hot, cold', 0], ['big, large', 1], ['fast, slow', 0], ['happy, glad', 1], ['wet, dry', 0], ['little, small', 1]],
             hint: 'Is the second word the other way round, or nearly the same?',
             why: 'Hot and cold, fast and slow, wet and dry are opposites. Big and large, happy and glad, little and small mean almost the same.' },
@@ -389,8 +388,8 @@
             text: `A new word? Look at the words around it. They are ${term('clues')} that help you work out what it means.`,
             fig: box('<div class="voc-clue">Ali was so <span class="voc-new">famished</span> that he <span class="voc-cl">ate three bowls of rice</span>.</div><div class="voc-key"><span class="voc-new">new word</span><span class="voc-cl">clue</span></div>') },
           { type: 'choice', text: 'The sun was scorching, so we sat in the shade of a tree.', ask: 'What does scorching mean?',
-            options: ['very hot', 'very cold', 'very small'], answer: 0,
-            wrong: { 1: 'If the sun felt cold, would we hide from it under a tree?', 2: 'Scorching does not tell us the size of the sun. Why did we sit in the shade?' },
+            options: ['very hot', 'very cold', 'going down'], answer: 0,
+            wrong: { 1: 'If the sun felt cold, would we hide from it under a tree?', 2: 'If the sun was going down, would we need the shade? Why did we sit there?' },
             hint: 'Why do people sit in the shade on a sunny day?',
             why: 'Scorching means very hot. The clue is that we sat in the shade to keep cool.' },
           { type: 'widget', text: 'Here is a new word: timid.', ask: 'Tap the word that is the best clue to what timid means.',
@@ -417,7 +416,7 @@
             hint: 'Find the clue words. What is the sentence about?',
             why: 'It is the hard outside of the tree. The clue words tree and rough tell us.' },
           { type: 'sort', fig: RINGS, ask: 'Which ring is it?', bins: ['You wear it', 'A sound'],
-            items: [['Mum wears a gold ring.', 0], ['I heard the bell ring.', 1], ['The ring has a red stone.', 0], ['The phone will ring soon.', 1]],
+            items: [['Mum’s ring is gold.', 0], ['The bell will ring.', 1], ['My ring has a stone.', 0], ['The phone rings.', 1]],
             hint: 'Look for clue words in each sentence.',
             why: 'A ring you wear can be gold and have a stone. A bell and a phone ring with a sound.' },
         ],
@@ -441,7 +440,7 @@
             widget: { type: 'voc-join', first: ['sun', 'star', 'foot'], second: ['ball', 'shine', 'fish'], want: 'starfish' },
             hint: 'What shape is the animal? Where does it live?',
             why: 'Star and fish make starfish. A starfish is a sea animal shaped like a star.' },
-          { type: 'sort', ask: 'Is it made of two words?', bins: ['Two words in one', 'Just one word'],
+          { type: 'sort', ask: 'Is it made of two words?', bins: ['Two words', 'One word'],
             items: [['playground', 0], ['toothbrush', 0], ['teapot', 0], ['tiger', 1], ['purple', 1], ['window', 1]],
             hint: 'Can you split it into two words you know?',
             why: 'Play and ground, tooth and brush, tea and pot. Tiger, purple and window do not split into two words.' },
@@ -508,7 +507,7 @@
       { type: 'widget', lesson: 'parts', ask: 'Make a word for a place where children play.',
         widget: { type: 'voc-join', first: ['play', 'sea', 'foot'], second: ['shell', 'ball', 'ground'], want: 'playground' },
         why: 'Play and ground make playground: a place outside where children play.' },
-      { type: 'choice', lesson: 'parts', ask: 'What does retell mean?', options: ['tell again', 'not tell', 'tell a lie'], answer: 0, cols: true,
+      { type: 'choice', lesson: 'parts', ask: 'What does retell mean?', options: ['tell again', 'not tell'], answer: 0, cols: true,
         why: 'Re at the start of a word means again, so retell means tell again.' },
     ],
     explain: [

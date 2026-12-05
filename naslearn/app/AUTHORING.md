@@ -75,7 +75,7 @@ Common fields: `type`, `title`, `text` (string or array), `fig` (a picture), `as
 | `fill` | `template` with `{0}`, `bank`, `answers`, `reuse`, `unordered` | Tap a word chip into the gap. |
 | `order` | `items` in the right order | Shown shuffled. |
 | `sort` | `bins`, `items: [['word', bin]]` | Two bins, four to six items. |
-| `write` | `starter`, `example`, `min`, `short`, `need`, `caps`, `capsMsg`, `end` | A sentence of her own, typed or spoken. Checked offline: enough words, a capital at the start, "I" as a capital, a name with a capital (`caps`), required words (`need`; an entry may be a list, of which any one word will do), the end mark (`end`, default full stop). `example` is shown on Show me. |
+| `write` | `starter`, `example`, `min`, `short`, `need`, `caps`, `capsMsg`, `end` | A sentence of her own, typed or spoken. Checked offline: enough words, a capital at the start, "I" as a capital, a name with a capital (`caps`), required words (`need`; an entry may be a list, of which any one word will do), the end mark (`end`, default full stop). `example` is shown on Show me. `story: true` collects her sentence and shows the lesson’s collected sentences together as “Your story” at the end. |
 | `widget` | `widget: { type, ...cfg }` | The interactive is the task and marks itself. |
 
 `fig` is `{ type: '<widget>', ...cfg, static: true }` or a raw SVG string. Use `static: true` for a picture that cannot be changed.

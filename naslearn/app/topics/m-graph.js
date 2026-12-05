@@ -71,6 +71,13 @@
 .pgr-row.hl .pgr-name,.pgr-col.hl .pgr-cname{color:var(--subj)}
 .pgr-row.right{background:color-mix(in srgb,var(--ok) 13%,transparent)}
 .pgr-row.wrong{background:color-mix(in srgb,var(--shu) 10%,transparent);box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--shu) 70%,transparent)}
+.pgr.live{container-type:inline-size}
+@container (max-width:310px){
+  .pgr-row{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"n s" "p s";row-gap:2px;padding:4px 0 4px 2px}
+  .pgr-name{grid-area:n;justify-content:flex-start;text-align:left;border-right:0;padding:0 0 0 2px;font-size:15px}
+  .pgr-pics{grid-area:p;border-left:2px solid var(--ink3);padding:2px 0 2px 5px;min-height:30px}
+  .pgr-step{grid-area:s}
+}
 .pgr-val{font:700 18px var(--text);color:var(--subj);min-width:28px;text-align:right}
 .pgr-step{display:flex;gap:4px}
 .pgr-b{appearance:none;width:46px;height:46px;border-radius:50%;border:1.5px solid var(--line2);background:var(--paper);font:700 24px/1 var(--text);color:var(--ink);cursor:pointer;touch-action:manipulation;display:grid;place-items:center;padding:0}
