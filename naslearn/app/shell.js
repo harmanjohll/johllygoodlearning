@@ -127,6 +127,7 @@
         <div class="hm-stat"><span class="k">In a row</span><b class="big-n">${streak} ${streak === 1 ? 'day' : 'days'}</b><span class="s">${streak ? 'Missing one day is a rest day.' : 'Starts with today’s lesson.'}</span></div>
       </div>
       ${nextCard}
+      ${S.review ? S.review.card() : ''}
       <div class="hm-today sheet">
         <div class="hm-goal" role="img" aria-label="${today} of ${plural(goal, 'lesson')} today"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="26" fill="none" stroke="var(--line)" stroke-width="7"/><circle cx="32" cy="32" r="26" fill="none" stroke="var(--ok)" stroke-width="7" stroke-linecap="round" stroke-dasharray="${(c * fr).toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 32 32)"/></svg><b>${Math.min(today, 99)}</b></div>
         <div class="hm-goaltext"><b>Today’s goal: ${plural(goal, 'lesson')}</b><span class="small">${today >= goal ? 'Done for today.' : today ? `${goal - today} more to go.` : 'Not started yet.'}</span>
@@ -421,7 +422,7 @@
     const here = a === 's' ? cat.subject(b) : (a === 't' || a === 'l' || a === 'q') ? cat.topic(b) : null;
     S.setLang(here ? (here.subject || here.id) : null);
     S.$$('.cele').forEach((x) => x.remove());
-    G.onRoute(a === 'l' || a === 'q');
+    G.onRoute(a === 'l' || a === 'q' || a === 'r');
     view.innerHTML = '';
     try {
       if (a === 's') cleanup = subject(view, b);
@@ -429,12 +430,13 @@
       else if (a === 'l') cleanup = lesson(view, b, c);
       else if (a === 'q') cleanup = quiz(view, b);
       else if (a === 'badges') cleanup = badgesPage(view);
+      else if (a === 'r' && S.review) cleanup = S.review.page(view, b);
       else cleanup = home(view);
     } catch (e) { console.error(e); view.innerHTML = `<div class="wrap page"><p class="lede">This page did not open: ${esc(e.message)}</p><a class="btn" href="#/">Home</a></div>`; }
-    if (a !== 'l' && a !== 'q') window.scrollTo(0, 0);
+    if (a !== 'l' && a !== 'q' && a !== 'r') window.scrollTo(0, 0);
     G.paintTop();
     const t = a === 't' || a === 'l' || a === 'q' ? cat.topic(b) : a === 's' ? cat.subject(b) : null;
-    document.title = `${t ? t.name + ' | ' : a === 'badges' ? 'Stars and badges | ' : ''}NasLearn`;
+    document.title = `${t ? t.name + ' | ' : a === 'badges' ? 'Stars and badges | ' : a === 'r' ? 'Look back | ' : ''}NasLearn`;
   }
   S.rerender = route;
   S.start = () => {
