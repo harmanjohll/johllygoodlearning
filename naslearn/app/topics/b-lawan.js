@@ -43,6 +43,7 @@
   const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 
   S.css('b-lawan', `
+.lwn-nw{white-space:nowrap}
 .pic-svg .lwn-name{font:700 13.5px var(--text);fill:var(--ink2);text-anchor:middle}
 .pic-svg .lwn-lab{font:700 16px var(--text);fill:var(--ink);text-anchor:middle}
 .pic-svg .lwn-say{font:700 18px var(--text);fill:var(--ink);text-anchor:middle}
@@ -501,7 +502,7 @@
             hint: g('Pensel yang di bawah tidak panjang. Apakah kata untuknya?', 'The pencil at the bottom is not long. What word describes it?'),
             why: g('Lawan panjang ialah pendek. Pensel yang di bawah pendek.', 'The opposite of long is short. The bottom pencil is short.') },
           { type: 'fill', fig: BANGUNAN, ask: g('Isi tempat kosong dengan lawan tinggi.', 'Fill the gap with the opposite of tinggi (tall).'),
-            template: 'Bangunan itu tinggi. Rumah itu {0}.', bank: ['rendah', 'besar', 'tinggi'], answers: ['rendah'],
+            template: 'Bangunan itu tinggi. Rumah itu <span class="lwn-nw">{0}.</span>', bank: ['rendah', 'besar', 'tinggi'], answers: ['rendah'],
             wrong: { besar: g('Besar ialah lawan kecil. Kita mahu lawan tinggi.', 'Besar is the opposite of kecil. We want the opposite of tall.'),
               tinggi: g('Tinggi ialah kata yang sama. Kita mahu lawannya.', 'Tinggi is the same word. We want its opposite.') },
             hint: g('Lihat bumbung rumah itu. Adakah ia sampai ke atas seperti bangunan?', 'Look at the roof of the house. Does it reach up high like the building?'),
@@ -563,7 +564,7 @@
           { type: 'say', title: 'Setiap kata ada lawannya', fig: pairs([['panas', 'sejuk']]),
             text: g('Setiap kata berlawan ada pasangannya. Panas dan sejuk ialah satu pasangan. Kita sebut: panas lawannya sejuk.', 'Each opposite has its partner. Hot and cold are a pair. We say: the opposite of hot is cold.') },
           { type: 'fill', fig: ANGKAT, ask: g('Isi tempat kosong dengan lawan berat.', 'Fill the gap with the opposite of berat (heavy).'),
-            template: 'Kotak Ali berat. Bantal Siti {0}.', bank: ['ringan', 'kecil', 'berat'], answers: ['ringan'],
+            template: 'Kotak Ali berat. Bantal Siti <span class="lwn-nw">{0}.</span>', bank: ['ringan', 'kecil', 'berat'], answers: ['ringan'],
             wrong: { kecil: g('Kecil ialah lawan besar. Kita mahu lawan berat.', 'Small is the opposite of big. We want the opposite of heavy.'),
               berat: g('Berat ialah kata yang sama. Lihat Siti mengangkat bantalnya.', 'Berat is the same word. Look at Siti lifting her pillow.') },
             hint: g('Lihat Siti. Dia mengangkat bantal itu dengan satu tangan sahaja.', 'Look at Siti. She lifts the pillow with just one hand.'),
@@ -676,7 +677,7 @@
             text: [g('Kita boleh meletakkan dua kata berlawan dalam satu ayat.', 'We can put two opposites in one sentence.'),
               g(`Kata hubung ${term('tetapi')} menyambung dua perkara yang berbeza. Kamu sudah bertemu tetapi dalam Kata hubung.`, 'The joining word tetapi (but) joins two things that are different. You met tetapi in Kata hubung.')] },
           { type: 'fill', fig: MINUM, ask: FILL,
-            template: 'Teh itu panas tetapi air sirap itu {0}.', bank: ['sejuk', 'panas', 'ais'], answers: ['sejuk'],
+            template: 'Teh itu panas tetapi air sirap itu <span class="lwn-nw">{0}.</span>', bank: ['sejuk', 'panas', 'ais'], answers: ['sejuk'],
             wrong: { panas: g('Tetapi menyambung dua perkara yang berbeza. Adakah air sirap itu panas seperti teh?', 'Tetapi joins two things that are different. Is the syrup hot like the tea?'),
               ais: g('Ais ialah nama benda. Kita mahu lawan panas.', 'Ais names a thing. We want the opposite of hot.') },
             hint: g('Cari lawan panas.', 'Find the opposite of panas.'),
@@ -692,7 +693,7 @@
               2: g('Tetapi menyambung dua perkara yang berbeza. Adakah Siti membuat perkara yang sama dengan Ali?', 'Tetapi joins two things that are different. Is Siti doing the same as Ali?') },
             hint: g('Lihat anak panah di sebelah Ali dan di sebelah Siti.', 'Look at the arrows next to Ali and Siti.'),
             why: g('Ali naik tangga tetapi Siti turun tangga. Naik dan turun berlawan.', 'Ali goes up the stairs but Siti goes down. Up and down are opposites.') },
-          { type: 'sort', ask: g('Adakah ayat ini betul?', 'Is this sentence right?'), bins: ['Betul', 'Salah'],
+          { type: 'sort', ask: g('Adakah ayat ini mempunyai dua kata berlawan?', 'Does this sentence have two opposites?'), bins: ['Ya', 'Tidak'],
             items: [['Sup itu panas tetapi aiskrim itu sejuk.', 0], ['Beg saya berat tetapi beg adik berat.', 1], ['Bilik saya bersih tetapi bilik abang besar.', 1], ['Ali masuk ke dalam kelas tetapi Siti keluar.', 0]],
             hint: g('Cari dua kata yang berlawan dalam setiap ayat.', 'Look for two opposite words in each sentence.'),
             why: g('Berat dan berat sama, bukan berlawan. Besar bukan lawan bersih. Lawan bersih ialah kotor.', 'Heavy and heavy are the same, not opposites. Besar is not the opposite of bersih; the opposite of bersih is kotor.') },
@@ -747,7 +748,7 @@
         options: ['kecil', 'gajah', 'tinggi'], answer: 0, cols: true,
         why: g('Lawan besar ialah kecil. Gajah ialah nama haiwan, bukan lawan besar.', 'The opposite of big is small. Gajah names an animal; it is not the opposite of big.') },
       { type: 'fill', lesson: 'besar', fig: PENSEL, ask: g('Isi tempat kosong dengan lawan panjang.', 'Fill the gap with the opposite of panjang (long).'),
-        template: 'Pensel ini panjang. Pensel itu {0}.', bank: ['pendek', 'rendah', 'kecil'], answers: ['pendek'],
+        template: 'Pensel ini panjang. Pensel itu <span class="lwn-nw">{0}.</span>', bank: ['pendek', 'rendah', 'kecil'], answers: ['pendek'],
         why: g('Lawan panjang ialah pendek. Rendah ialah lawan tinggi.', 'The opposite of long is short. Rendah is the opposite of tinggi.') },
       { type: 'choice', lesson: 'panas', ask: g('Apakah lawan berat?', 'What is the opposite of berat (heavy)?'),
         options: ['ringan', 'kecil', 'batu'], answer: 0, cols: true,
@@ -768,7 +769,7 @@
         widget: { type: 'build', words: ['Sup', 'itu', 'panas', 'tetapi', 'aiskrim', 'itu', 'sejuk', '.'], extra: ['dan'],
           wrong: { dan: g('Soalan ini meminta kamu menggunakan tetapi.', 'The task asks you to use tetapi.') } },
         why: g('“Sup itu panas tetapi aiskrim itu sejuk.” Panas dan sejuk berlawan.', 'Hot and cold are opposites.') },
-      { type: 'choice', lesson: 'ayat', ask: g('Ayat manakah yang betul?', 'Which sentence is right?'),
+      { type: 'choice', lesson: 'ayat', ask: g('Ayat manakah yang mempunyai dua kata berlawan?', 'Which sentence has two opposites?'),
         options: ['Bilik saya bersih tetapi bilik abang kotor.', 'Bilik saya bersih tetapi bilik abang bersih.', 'Bilik saya bersih tetapi bilik abang besar.'], answer: 0,
         why: g('Bersih dan kotor berlawan, jadi tetapi sesuai. Besar bukan lawan bersih.', 'Clean and dirty are opposites, so tetapi fits. Besar is not the opposite of bersih.') },
     ],
@@ -812,7 +813,7 @@
       { title: 'Apakah lawannya?', intro: g('Baca ayat, kemudian pilih lawan yang betul.', 'Read the sentence, then choose the right opposite.'),
         screens: [
           { type: 'fill', ask: g('Isi tempat kosong dengan lawan kecil.', 'Fill the gap with the opposite of kecil (small).'),
-            template: 'Adik kecil tetapi abang {0}.', bank: ['besar', 'gajah', 'kecil'], answers: ['besar'],
+            template: 'Adik kecil tetapi abang <span class="lwn-nw">{0}.</span>', bank: ['besar', 'gajah', 'kecil'], answers: ['besar'],
             wrong: { gajah: g('Gajah ialah nama haiwan, bukan lawan kecil.', 'Gajah names an animal; it is not the opposite of small.'),
               kecil: g('Kecil ialah kata yang sama. Kita mahu lawannya.', 'Kecil is the same word. We want its opposite.') },
             hint: g('Abang lebih besar atau lebih kecil daripada adik?', 'Is big brother bigger or smaller than the little one?'),
@@ -837,7 +838,7 @@
             hint: g('Bas datang ke perhentian. Kemudian bas itu bergerak jauh. Apakah kata untuknya?', 'The bus comes to the stop. Then it moves away. What word is that?'),
             why: g('Lawan datang ialah pergi.', 'The opposite of come is go.') },
           { type: 'fill', ask: g('Isi tempat kosong dengan lawan cepat.', 'Fill the gap with the opposite of cepat (fast).'),
-            template: 'Kereta itu bergerak cepat tetapi basikal itu bergerak {0}.', bank: ['perlahan', 'cepat', 'laju'], answers: ['perlahan'],
+            template: 'Kereta itu bergerak cepat tetapi basikal itu bergerak <span class="lwn-nw">{0}.</span>', bank: ['perlahan', 'cepat', 'laju'], answers: ['perlahan'],
             wrong: { cepat: g('Cepat ialah kata yang sama. Kita mahu lawannya.', 'Cepat is the same word. We want its opposite.'),
               laju: g('Laju sama maknanya dengan cepat. Kita mahu lawan cepat.', 'Laju means the same as cepat. We want the opposite of fast.') },
             hint: g('Fikirkan siput.', 'Think of a snail.'),

@@ -26,7 +26,7 @@
 .tbl-svg .tbl-g{fill:var(--kin)}
 .tbl-svg .tbl-ring{fill:none;stroke:var(--subj);stroke-width:1.6;opacity:.6}
 .tbl-svg .tbl-ph{fill:var(--line2)}
-.tbl-svg .tbl-run{font:700 15px var(--text);fill:var(--ink3)}
+.tbl-svg .tbl-run{font:700 17px var(--text);fill:var(--ink3)}
 .tbl-svg .tbl-run.last{fill:var(--ink)}
 .tbl-new{animation:tblIn .28s ease-out both;transform-box:fill-box;transform-origin:center}
 @keyframes tblIn{from{opacity:0;transform:scale(.3)}}
@@ -138,7 +138,7 @@ button.tbl-gap:active{transform:scale(.96)}
       const span = cfg.turn ? Math.max(rows, cols) : dc;
       const slots = grow ? Math.max(max, rows) : cfg.turn ? Math.max(rows, cols) : rows;
       const avail = W - 12 - (showRun ? LAB : 0) - gapX;
-      const cell = Math.min(32, avail / span, 240 / slots);
+      const cell = Math.min(32, avail / span, 260 / slots);
       const gw = dc * cell + gapX, gh = rows * cell + gapY;
       const H = Math.max(56, slots * cell + gapY + 12);
       const x0 = (W - gw - (showRun ? LAB : 0)) / 2;
@@ -304,6 +304,7 @@ button.tbl-gap:active{transform:scale(.96)}
       w.querySelectorAll('.tbl-pad button').forEach((b) => { b.disabled = locked || done; });
       w.querySelectorAll('[data-t]').forEach((b) => { b.setAttribute('aria-pressed', String(+b.dataset.t === t)); });
       const ck = w.querySelector('[data-check]'); if (ck) ck.disabled = locked || done || !gaps.some((n) => val[n]);
+      const cl = w.querySelector('[data-clear]'); if (cl) cl.disabled = locked || (!done && !gaps.some((n) => val[n]));
     }
     const tell = (s, bad) => { said = s; if (note) { note.textContent = s; note.classList.toggle('bad', !!bad); } };
     function stepNote(n) {
