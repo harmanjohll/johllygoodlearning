@@ -29,6 +29,8 @@
    spotrig    a purple ink on chromatography paper, the solvent stopped at a chosen height (Chemistry)
    foilrig    tiny positive particles fired at gold foil, the bounce backs counted (Chemistry)
    chainrig   a chain of carbon atoms with hydrogen atoms in every other place, counted (Chemistry)
+   doorrig    a heavy door pulled open with a newton meter at a chosen distance from the hinge (Physics)
+   bouncerig  a ball dropped from a chosen height onto a hard floor or carpet, its bounce read on a 2 m rule (Physics)
    A rig shows the apparatus and its controls and gives a reading
    when asked: read() for the current setting (or null while a run
    is going), at(x) for a setting chosen by code. See inquiry.js.
@@ -1969,4 +1971,152 @@
       lock(on) { off = on; st.lock(on); },
     };
   });
+  /* ---------- doorrig: a heavy door pulled open with a newton meter at different distances from the hinge ---------- */
+  // The door needs a turning effect of 1400 N cm to open, the same door as the Turning forces lesson (Studio.DOOR_NEED),
+  // so the smallest force that opens it is 1400 ÷ distance. Pulled slowly at right angles, the meter is read to the
+  // nearest newton as the door just starts to move; each distance carries a small fixed error, as a class's would.
+  const DOOR_K = 1400;
+  const DOORE = { 10: 2, 20: -1, 30: 0.3, 40: 0, 50: 1, 60: -0.3, 70: 0, 80: 0.5 };
+  const doorF = (d) => Math.round(DOOR_K / d + (DOORE[d] || 0));
+  S.rig('doorrig', (host, cfg, api) => {
+    const W = 340, H = 236, HX = 40, HY = 186, SC = 3.2, still = S.reducedMotion(), fc = S.fc;
+    let d = cfg.d || 40, state = 'ready', F = 0, raf = 0, t0 = 0, off = false;
+    const w = el('div', 'rg'); host.appendChild(w);
+    w.innerHTML = `<div class="rg-stage"><svg class="rg-svg fc-svg" viewBox="0 0 ${W} ${H}" role="img"></svg></div>`;
+    const svg = w.querySelector('svg');
+    const read = el('div', 'rg-read'); w.appendChild(read);
+    const st = stepper(w, { label: 'Where the newton meter is hooked, from the hinge', fmt: (v) => `${v} cm`, min: 10, max: 80, step: 10, value: d, minus: 'Nearer the hinge', plus: 'Further from the hinge', onChange: (v) => { d = v; reset(); } });
+    const row = el('div', 'rg-ctl', '<button class="btn" type="button" data-go>Pull slowly</button>'); w.appendChild(row);
+    const go = row.querySelector('[data-go]');
+    const note = el('div', 'rg-note'); w.appendChild(note);
+    w.appendChild(el('div', 'rg-small', 'A heavy door, 80 cm wide, seen from above. The newton meter is pulled at right angles to the door, more and more firmly, and read to the nearest newton at the moment the door starts to move. Each reading carries a small error, as a real one would.'));
+    const need = () => (cfg.exact || !(d in DOORE) ? Math.round(DOOR_K / d) : doorF(d));
+    function reset() { cancelAnimationFrame(raf); raf = 0; state = 'ready'; F = 0; draw(); api.changed(); }
+    function frame(now) {
+      if (!host.isConnected) { raf = 0; return; }
+      const p = clamp((now - t0) / 1500, 0, 1);
+      F = need() * p;
+      if (p >= 1) { raf = 0; state = 'moved'; F = need(); draw(); api.changed(); return; }
+      draw(); raf = requestAnimationFrame(frame);
+    }
+    go.addEventListener('click', () => {
+      if (off || state === 'pulling') return;
+      if (state === 'moved') { reset(); return; }
+      state = 'pulling'; api.changed();
+      if (still) { F = need(); state = 'moved'; draw(); api.changed(); return; }
+      t0 = performance.now(); raf = requestAnimationFrame(frame);
+    });
+    function draw() {
+      const ang = state === 'moved' ? 7 : 0, a = (-ang * Math.PI) / 180, len = 80 * SC, dx = Math.cos(a), dy = Math.sin(a), nx = -dy, ny = dx;
+      const px = HX + d * SC * dx, py = HY + d * SC * dy;
+      let g = `<rect class="wall" x="0" y="${HY - 7}" width="${HX - 7}" height="14"/><rect class="wall" x="${HX + len + 7}" y="${HY - 7}" width="${W - HX - len - 7}" height="14"/>`;
+      // floor marks along the closed door, below it, every 10 cm from the hinge
+      for (let c = 10; c <= 80; c += 10) g += `<line class="ruler" x1="${HX + c * SC}" y1="${HY + 9}" x2="${HX + c * SC}" y2="${HY + (c % 20 === 0 ? 16 : 13)}"/>` + (c % 20 === 0 ? `<text class="num" x="${HX + c * SC}" y="${HY + 30}" text-anchor="middle" style="font-size:11px">${c} cm</text>` : '');
+      g += `<path class="door" d="M${f1(HX + nx * 4)} ${f1(HY + ny * 4)}L${f1(HX + len * dx + nx * 4)} ${f1(HY + len * dy + ny * 4)}L${f1(HX + len * dx - nx * 4)} ${f1(HY + len * dy - ny * 4)}L${f1(HX - nx * 4)} ${f1(HY - ny * 4)}Z"/><circle class="hinge" cx="${HX}" cy="${HY}" r="5"/>`;
+      g += `<text class="halo" x="${HX - 6}" y="${HY + 30}" text-anchor="middle">hinge</text>`;
+      // the newton meter, hooked on and pulled straight out from the door
+      const hx = px - nx * 5, hy = py - ny * 5, top = 28, bodyTop = 52, bodyBot = 132, bx = hx;
+      g += `<line class="hook" x1="${f1(hx)}" y1="${f1(hy)}" x2="${f1(bx)}" y2="${bodyBot}"/>`;
+      g += `<rect class="body" x="${f1(bx - 11)}" y="${bodyTop}" width="22" height="${bodyBot - bodyTop}" rx="5"/>`;
+      const s0 = bodyBot - 8, s1 = bodyTop + 8, Ys = (v) => s0 - (s0 - s1) * clamp(v, 0, 150) / 150;
+      for (let v = 0; v <= 150; v += 25) g += `<line class="tk${v % 50 === 0 ? ' big' : ''}" x1="${f1(bx - 6)}" y1="${f1(Ys(v))}" x2="${f1(bx + (v % 50 === 0 ? 6 : 3))}" y2="${f1(Ys(v))}"/>`;
+      g += `<path class="ptr" d="M${f1(bx - 9)} ${f1(Ys(F) - 3)}L${f1(bx - 3)} ${f1(Ys(F))}L${f1(bx - 9)} ${f1(Ys(F) + 3)}Z"/>`;
+      g += `<line class="hook" x1="${f1(bx)}" y1="${bodyTop}" x2="${f1(bx)}" y2="${top + 8}"/>` + fc.arrow(bx, top + 10, bx, top - 6, 'push');
+      const right = bx < W - 92, lx = bx + (right ? 18 : -18);
+      g += `<text class="key" x="${f1(lx)}" y="${f1(Ys(F) + 5)}" text-anchor="${right ? 'start' : 'end'}">${state === 'ready' ? '0 N' : `${Math.round(F)} N`}</text>`;
+      g += `<text class="halo" x="${f1(lx)}" y="${top + 4}" text-anchor="${right ? 'start' : 'end'}">pull</text>`;
+      svg.innerHTML = g;
+      svg.setAttribute('aria-label', `A door 80 cm wide, hinged at one end, seen from above, with a newton meter hooked on ${d} cm from the hinge.${state === 'moved' ? ` The door started to move when the meter read ${F} N.` : ''}`);
+      const done = state === 'moved';
+      read.innerHTML = `<span>Distance from the hinge</span><b>${d} cm</b><span>Newton meter</span><b>${state === 'ready' ? 'not yet pulled' : `${Math.round(F)} N`}</b><span>The door</span><b class="w" style="font:600 15px var(--text)">${done ? 'just started to move' : state === 'pulling' ? 'not moving yet' : 'shut'}</b>`;
+      go.textContent = done ? 'Let go' : state === 'pulling' ? 'Pulling' : 'Pull slowly';
+      go.disabled = off || state === 'pulling';
+      note.textContent = state === 'ready' ? 'Choose where to hook the meter, then pull slowly.' : state === 'pulling' ? 'Pulling more and more firmly.' : `The door started to move at ${F} N. Record it, or move the meter.`;
+    }
+    draw();
+    return {
+      read: () => (state === 'moved' ? { x: d, y: F } : null),
+      at: (x) => ({ x, y: x in DOORE ? doorF(x) : Math.round(DOOR_K / x) }),
+      set(x) { if (!(x >= 5 && x <= 80)) return null; cancelAnimationFrame(raf); raf = 0; d = Math.round(x * 10) / 10; st.set(clamp(Math.round(d / 10) * 10, 10, 80)); F = Math.round(DOOR_K / d); state = 'moved'; draw(); return { x: d, y: F }; },
+      lock(on) { off = on; st.lock(on); go.disabled = on || state === 'pulling'; },
+      destroy() { cancelAnimationFrame(raf); raf = 0; },
+    };
+  });
+  S.doorF = doorF;
+
+  /* ---------- bouncerig: a ball dropped from a chosen height, its bounce read against a 2 m rule ---------- */
+  // Each bounce keeps the same fraction of the height: 0.6 on a hard floor and 0.3 on carpet, modelled on a rubber ball,
+  // not measured. The bounce is read to the nearest centimetre at the bottom of the ball, from a video paused at the top,
+  // and each drop height carries a small fixed error, as a class's readings would. Air resistance is left out.
+  const FLOORS = { hard: { name: 'a hard floor', k: 0.6, err: { 20: 0.4, 40: -0.6, 60: 0.8, 80: -0.4, 100: 1.2, 120: -1, 140: 0.6, 160: -1.4, 180: 1, 200: -0.6 } },
+    carpet: { name: 'carpet', k: 0.3, err: { 20: -0.4, 40: 0.5, 60: -0.6, 80: 0.6, 100: -0.8, 120: 0.4, 140: -1, 160: 0.8, 180: -0.4, 200: 1 } } };
+  const bounceOf = (fl, h) => { const F = FLOORS[fl] || FLOORS.hard; return Math.round(F.k * h + (F.err[h] || 0)); };
+  S.rig('bouncerig', (host, cfg, api) => {
+    const W = 340, H = 276, FY = 254, PX = 1.1, BX = 140, R = 8, RX = 214, still = S.reducedMotion();
+    const fl = FLOORS[cfg.floor] ? cfg.floor : 'hard', FL = FLOORS[fl];
+    let h = cfg.h || 100, b = 0, state = 'ready', y = h, sq = 0, raf = 0, t0 = 0, off = false;
+    const w = el('div', 'rg'); host.appendChild(w);
+    w.innerHTML = `<div class="rg-stage"><svg class="rg-svg" viewBox="0 0 ${W} ${H}" role="img"></svg></div>`;
+    const svg = w.querySelector('svg');
+    const read = el('div', 'rg-read'); w.appendChild(read);
+    const st = stepper(w, { label: 'Drop it from a height of', fmt: (v) => `${v} cm`, min: 20, max: 200, step: 20, value: h, minus: 'Lower', plus: 'Higher', onChange: (v) => { h = v; reset(); } });
+    const row = el('div', 'rg-ctl', '<button class="btn" type="button" data-go>Drop it</button>'); w.appendChild(row);
+    const go = row.querySelector('[data-go]');
+    const note = el('div', 'rg-note'); w.appendChild(note);
+    w.appendChild(el('div', 'rg-small', `A rubber ball dropped onto ${FL.name} beside two metre rules. A phone films each bounce, and the video is paused at the top, so the bounce can be read to the nearest centimetre from the bottom of the ball. Modelled, not measured, with a small error on each reading.`));
+    const bnc = () => (cfg.exact || !(h in FL.err) ? Math.round(FL.k * h) : bounceOf(fl, h));
+    const Y = (cm) => FY - cm * PX;
+    function reset() { cancelAnimationFrame(raf); raf = 0; state = 'ready'; y = h; sq = 0; b = 0; draw(); api.changed(); }
+    function frame(now) {
+      if (!host.isConnected) { raf = 0; return; }
+      const t = (now - t0) / 1000, tf = 0.25 + Math.sqrt(h) * 0.05, tu = 0.22 + Math.sqrt(b) * 0.05, ts = 0.12;
+      if (t < tf) { const p = t / tf; y = h * (1 - p * p); sq = 0; }
+      else if (t < tf + ts) { y = 0; sq = Math.sin(((t - tf) / ts) * Math.PI); }
+      else if (t < tf + ts + tu) { const p = (t - tf - ts) / tu; y = b * (1 - (1 - p) * (1 - p)); sq = 0; }
+      else { y = b; sq = 0; raf = 0; state = 'done'; draw(); api.changed(); return; }
+      draw(); raf = requestAnimationFrame(frame);
+    }
+    go.addEventListener('click', () => {
+      if (off || state === 'falling') return;
+      if (state === 'done') { reset(); return; }
+      b = bnc(); state = 'falling'; api.changed();
+      if (still) { y = b; state = 'done'; draw(); api.changed(); return; }
+      t0 = performance.now(); raf = requestAnimationFrame(frame);
+    });
+    function draw() {
+      let g = '';
+      // the floor
+      if (fl === 'carpet') { g += `<rect x="20" y="${FY}" width="300" height="12" style="fill:color-mix(in srgb,var(--shu) 22%,var(--paper))"/>`; for (let x = 22; x < 320; x += 5) g += `<line x1="${x}" y1="${FY}" x2="${x + 1.5}" y2="${FY + 4}" style="stroke:color-mix(in srgb,var(--shu) 50%,var(--paper));stroke-width:1"/>`; }
+      else { g += `<rect x="20" y="${FY}" width="300" height="12" style="fill:color-mix(in srgb,var(--ink) 12%,var(--paper))"/>`; for (let x = 20; x <= 320; x += 50) g += `<line x1="${x}" y1="${FY}" x2="${x}" y2="${FY + 12}" style="stroke:var(--line2);stroke-width:1"/>`; }
+      g += `<line x1="20" y1="${FY}" x2="320" y2="${FY}" style="stroke:var(--ink2);stroke-width:1.4"/>`;
+      // two metre rules, end to end, marked every 10 cm
+      g += `<rect x="${RX}" y="${f1(Y(200))}" width="18" height="${f1(200 * PX)}" style="fill:color-mix(in srgb,#D9B95E 30%,var(--paper));stroke:var(--ink2);stroke-width:1.2"/>`;
+      g += `<line x1="${RX}" y1="${f1(Y(100))}" x2="${RX + 18}" y2="${f1(Y(100))}" style="stroke:var(--ink2);stroke-width:1.2"/>`;
+      for (let c = 0; c <= 200; c += 10) g += `<line class="tick" x1="${RX}" y1="${f1(Y(c))}" x2="${RX + (c % 50 === 0 ? 10 : 6)}" y2="${f1(Y(c))}"/>` + (c % 50 === 0 && c ? `<text class="num" x="${RX + 24}" y="${f1(Y(c) + 4)}">${c} cm</text>` : '');
+      // where it was let go, and, once paused, the top of the bounce
+      const ghost = state !== 'ready';
+      if (ghost) g += `<circle cx="${BX}" cy="${f1(Y(h) - R)}" r="${R}" style="fill:none;stroke:var(--ink3);stroke-width:1.2;stroke-dasharray:3 3"/><line x1="${BX + 12}" y1="${f1(Y(h))}" x2="${RX}" y2="${f1(Y(h))}" style="stroke:var(--ink3);stroke-width:1;stroke-dasharray:3 3"/>`;
+      if (state === 'done') g += `<line x1="${BX - 30}" y1="${f1(Y(b))}" x2="${RX}" y2="${f1(Y(b))}" style="stroke:var(--shu);stroke-width:1.4;stroke-dasharray:5 3"/><text class="key halo" x="${BX - 34}" y="${f1(Y(b) + 4)}" text-anchor="end">${b} cm</text>`;
+      g += `<text class="halo" x="${BX - 34}" y="${f1(Y(h) + 4)}" text-anchor="end"${state === 'done' && Math.abs(Y(h) - Y(b)) < 16 ? ' style="opacity:0"' : ''}>${h} cm</text>`;
+      // the ball, squashed for an instant as it hits the floor
+      const rx = R * (1 + 0.35 * sq), ry = R * (1 - 0.35 * sq);
+      g += `<ellipse cx="${BX}" cy="${f1(Y(y) - ry)}" rx="${f1(rx)}" ry="${f1(ry)}" style="fill:var(--shu);stroke:var(--ink);stroke-width:1.2"/>`;
+      svg.innerHTML = g;
+      const done = state === 'done';
+      svg.setAttribute('aria-label', `A ball dropped from ${h} cm onto ${FL.name}, beside two metre rules.${done ? ` It bounced to ${b} cm.` : ''}`);
+      read.innerHTML = `<span>Dropped from</span><b>${h} cm</b><span>Bounced to</span><b>${done ? `${b} cm` : state === 'falling' ? 'watching' : 'not yet dropped'}</b>`;
+      go.textContent = done ? 'Pick it up' : state === 'falling' ? 'Bouncing' : 'Drop it';
+      go.disabled = off || state === 'falling';
+      note.textContent = state === 'ready' ? 'Choose the height, then drop the ball.' : state === 'falling' ? 'Watch the top of the bounce.' : `Paused at the top: it bounced to ${b} cm. Record it, or change the height.`;
+    }
+    draw();
+    return {
+      read: () => (state === 'done' ? { x: h, y: b } : null),
+      at: (x) => ({ x, y: x in FL.err ? bounceOf(fl, x) : Math.round(FL.k * x) }),
+      set(x) { if (!(x >= 10 && x <= 200)) return null; cancelAnimationFrame(raf); raf = 0; h = Math.round(x); st.set(clamp(Math.round(h / 20) * 20, 20, 200)); b = Math.round(FL.k * h); y = b; state = 'done'; draw(); return { x: h, y: b }; },
+      lock(on) { off = on; st.lock(on); go.disabled = on || state === 'falling'; },
+      destroy() { cancelAnimationFrame(raf); raf = 0; },
+    };
+  });
+  S.bounceOf = bounceOf;
 })();

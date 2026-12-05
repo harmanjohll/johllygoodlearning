@@ -7,8 +7,9 @@
 (function () {
   'use strict';
   window.Studio.VERSION = {
-    n: 40, date: '5 Dec 2026',
+    n: 41, date: '5 Dec 2026',
     log: [
+      [41, '5 Dec 2026', 'Two investigations for Forces. Where to pull a door: pull a heavy door open with a newton meter at different distances from the hinge, and find that distance × force stays at about 1400, so half the distance needs twice the force. How high does it bounce?: drop a ball from different heights onto a hard floor and onto carpet; the bounce is a fixed fraction of the drop, and the energy it does not get back became heat and sound.'],
       [40, '5 Dec 2026', 'Forces is complete with Work and energy: a ball let go on a smooth and a rough track, with energy bars that always total 6 J, the forms of energy, conservation, work done, energy chains, and renewable sources. Forces also gains written questions and a mind map.'],
       [39, '5 Dec 2026', 'Two pressure lessons in Forces: Pressure (a brick turned on soft foam, pressure = force ÷ area, a knife edge, a drawing pin, snowshoes) and Air and water press (a straw in an open glass and a sealed bottle, suction cups, a tank whose deepest jet lands furthest, dams and submarines).'],
       [38, '5 Dec 2026', 'Forces opens in Physics with three lessons: Pushes and pulls (a puck on ice and a mat, contact and noncontact forces, the newton meter and its zero screw); Mass and weight (one bag weighed on Earth, the Moon, Mars and Jupiter); and Turning forces (a door, spanners, a paint tin lid, a seesaw). Pressure and energy come next.'],

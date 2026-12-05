@@ -33,6 +33,7 @@
   'use strict';
   const m = (s) => `<span class="m">${s}</span>`;
   const term = (s) => `<span class="term">${s}</span>`;
+  const sn = (v, dp = 1) => { const r = +v.toFixed(dp); return (r < 0 ? '−' : '') + Math.abs(r).toFixed(dp); };
 
   /* ---------- small drawings ---------- */
   const NUT = (x, y) => { let p = ''; for (let i = 0; i < 6; i++) { const a = (Math.PI / 3) * i + Math.PI / 6; p += `${i ? 'L' : 'M'}${(x + 15 * Math.cos(a)).toFixed(1)} ${(y + 15 * Math.sin(a)).toFixed(1)}`; } return `<path d="${p}Z" style="fill:color-mix(in srgb,var(--ink) 40%,var(--paper));stroke:var(--ink);stroke-width:1.3"/><circle cx="${x}" cy="${y}" r="5.5" style="fill:var(--paper);stroke:var(--ink);stroke-width:1"/>`; };
@@ -595,6 +596,237 @@
         ['Friction', 'Heat', 'converts energy into'], ['Energy', 'Heat', 'that seems lost has become'],
       ],
     },
+
+    investigations: [
+      /* the door: the turning effect (LSS 9); force × distance as a rule goes beyond Lower Secondary, and says so */
+      { id: 'doorpull', shape: 'inverse', title: 'Where to pull a door', mins: 14,
+        question: 'How does the force needed to open a heavy door depend on how far from the hinge you pull?',
+        finding: 'The further from the hinge, the smaller the force needed: halve the distance and the force doubles. Distance × force stayed at about 1400 N cm for every reading, so the force is inversely proportional to the distance. The turning effect of a force depends on both its size and its distance from the pivot.',
+        vars: {
+          x: { label: 'distance from the hinge', unit: 'cm', min: 0, max: 80, major: 10, minor: 5, dp: 0 },
+          y: { label: 'force to open it', unit: 'N', min: 0, max: 150, major: 25, minor: 5, dp: 0 },
+        },
+        model: (d) => 1400 / d, fitFrom: 9.4,
+        links: [
+          { to: 'lp-turn', text: 'The door turns about its hinge, the pivot. Further from the pivot, a smaller force has the same turning effect.' },
+          { to: 'm-prop', text: 'Distance × force stays the same: inverse proportion, the same shape as the shadow, the mirrors on a hinge and the squashed air.' },
+          { to: 'lp-force', text: 'A force can make an object turn, but here only once its turning effect is large enough to beat the door’s closer.' },
+        ],
+        screens: [
+          { type: 'choice', title: 'Wonder',
+            text: 'A heavy door has a closer at its hinge that holds it shut. You hook a newton meter onto the door, pull at right angles to it, more and more firmly, and read the meter at the moment the door starts to move.',
+            ask: 'What does that reading tell you?',
+            options: ['The smallest force that opens the door, pulling at that place', 'The weight of the door', 'The largest force the door can take', 'How fast the door opens'],
+            answer: 0,
+            wrong: { 1: 'You pull sideways, not upwards, and the hinge holds the door up. What is the meter measuring as its reading rises?', 2: 'The door moves as soon as the force is large enough. Is that the largest force, or the smallest that works?', 3: 'A newton meter measures a force, in newtons, not a speed.' },
+            why: 'Below that force the door stays shut; at it, the door just starts to turn. So the reading is the smallest force that opens the door when you pull at that distance from the hinge.' },
+
+          { type: 'sort', title: 'Plan a fair test',
+            ask: 'Sort each variable.',
+            bins: ['I change it', 'I measure it', 'I keep it the same'],
+            items: [['Distance from the hinge', 0], ['Force when the door starts to move', 1], ['The door', 2], ['Pulling at right angles to the door', 2]],
+            hint: 'One thing you choose, where to hook the meter; one thing you read on it. Everything else stays as it is.',
+            why: 'Change where you pull, read the force, and keep the same door and the same direction of pull. A slanting pull turns the door less, so it would need more force.' },
+
+          { type: 'predict', title: 'Predict',
+            ask: 'If you pull at half the distance from the hinge, the force needed will:',
+            options: ['Stay the same', 'Double', 'Halve', 'Go up a little'] },
+
+          { type: 'run', title: 'Pull the door open',
+            ask: 'Hook the meter on, pull slowly, and record the force when the door starts to move. Take at least six readings, from near the hinge to the far edge.',
+            rig: { type: 'doorrig', d: 40 }, need: 6, max: 8, spread: 50,
+            start: 'Pull slowly at 40 cm, then record.', more: 'Move the meter, pull again, and record.',
+            auto: [10, 20, 30, 40, 60, 80],
+            hint: 'Include 10 cm and 80 cm.',
+            why: 'Six or more distances, from close to the hinge to the far edge: enough to see the shape of the pattern.' },
+
+          { type: 'plot', title: 'Plot your graph',
+            ask: 'Plot each reading as a cross: across to the distance, then up to the force.' },
+
+          { type: 'trend', title: 'Find the pattern',
+            ask: 'Which description fits your graph?',
+            options: ['A straight line sloping down', 'A curve: steep near the hinge, flattening out further away', 'A straight line through the origin', 'No clear pattern'],
+            answer: 1,
+            wrong: { 0: 'Check the steps: from 10 cm to 20 cm the force falls by about 70 N, but from 60 cm to 80 cm by only about 5 N. Equal steps, unequal changes: is that a straight line?', 2: 'A line through the origin would need more force further out. Which way do your crosses go?', 3: 'Cover any one cross. Do the rest still lie along a smooth path?' },
+            why: 'Moving the meter from 10 cm to 20 cm saves about 70 N; moving it from 60 cm to 80 cm saves only about 5 N. Equal steps, shrinking changes: a curve, steep near the hinge.' },
+
+          { type: 'verdict', ask: 'Do your readings support your prediction?', truth: [1],
+            no: 'Find two of your readings where one distance is half the other, such as 40 cm and 20 cm, or 80 cm and 40 cm. What happened to the force?' },
+
+          { type: 'number', title: 'Look for a hidden rule',
+            fig: { type: 'iqtable' },
+            ask: (lab) => { const r = Studio.inq.mid(lab); return `Take your reading at ${r.x} cm. Multiply the distance by the force.`; },
+            answer: (lab) => { const r = Studio.inq.mid(lab); return r.x * r.y; }, tol: 1, unit: 'N cm',
+            hint: 'Distance × force, using the two numbers in that row of your table.',
+            why: (lab) => { const r = Studio.inq.mid(lab); return `${r.x} × ${r.y} = ${r.x * r.y} N cm.`; } },
+
+          { type: 'choice',
+            fig: { type: 'iqtable', extra: { label: 'distance × force', dp: 0, fn: (r) => r.x * r.y } },
+            ask: 'The last column is distance × force for every reading. What do you notice?',
+            options: ['It is about 1400 every time: the force is inversely proportional to the distance', 'It grows as the distance grows', 'It falls as the distance grows', 'It changes with no pattern'],
+            answer: 0,
+            wrong: { 1: 'Read down the last column. Do the numbers grow, or do they stay close to one value?', 2: 'Read down the last column. Do the numbers fall, or do they stay close to one value?', 3: 'Read down the last column. Which number do they all stay close to?' },
+            why: `The product stays close to 1400 N cm; the small differences come from reading the meter. So halving the distance doubles the force: inverse proportion, ${m('xy = k')}, the same shape as the shadow, the mirrors on a hinge and the squashed air. Force × distance from the pivot is the moment of the force, met again in Upper Secondary Physics.` },
+
+          { type: 'choice', title: 'Explain it',
+            ask: 'Why does a smaller force open the door when you pull further from the hinge?',
+            options: ['The turning effect of a force depends on its size and on its distance from the pivot, so further out a smaller force turns the door just as much', 'The door is lighter at its far edge', 'Pulling further out loosens the hinge', 'The force is spread over more of the door'],
+            answer: 0,
+            wrong: { 1: 'The door is the same all the way across. What changes is where the force acts.', 2: 'The hinge is the same whatever you do. What changes is your distance from it.', 3: 'You pull at one point each time. Think about how far that point is from the hinge.' },
+            why: 'The hinge is the pivot. The turning effect of a force grows with the size of the force and with its distance from the pivot. Twice the distance with half the force gives the same turning effect, which is why a door handle is fixed at the edge furthest from the hinge.' },
+
+          { type: 'aim', title: 'Use it, then test it',
+            text: 'Your rule: distance × force stays at about 1400 N cm.',
+            ask: 'A young child can pull with 56 N at most. What is the nearest point to the hinge where the child can just open the door? Work it out, then the meter is hooked on there and pulled.',
+            rig: { type: 'doorrig', d: 40 }, range: [5, 80], unit: 'cm',
+            outside: (v) => `The door is 80 cm wide, and ${v} cm is not on it. Check your working.`,
+            answer: 25,
+            goal: (r) => (Math.abs(r.y - 56) <= 2 ? '' : `At ${r.x} cm from the hinge the door needs ${r.y} N: ${r.y > 56 ? 'more than the child can pull. Hook on further from the hinge.' : 'the child could open it there, but nearer the hinge would still work. Find the nearest point.'}`),
+            hint: 'Distance × 56 = 1400. What distance makes that true?',
+            hint2: 'Divide 1400 by 56.',
+            why: '1400 ÷ 56 = 25, so 25 cm from the hinge. Any nearer and 56 N is not enough; any further and the door opens with less.' },
+
+          { type: 'choice', title: 'Use it: a seesaw',
+            text: 'A seesaw turns about a pivot in the middle. A girl weighing 300 N sits 2 m from the pivot.',
+            ask: 'Where must her father, weighing 600 N, sit on the other side to balance her?',
+            options: ['1 m from the pivot', '2 m from the pivot', '4 m from the pivot', '0.5 m from the pivot'],
+            answer: 0,
+            wrong: { 1: 'At 2 m his larger weight would turn the seesaw his way. Where would his turning effect match hers?', 2: 'Further out, his larger weight would turn it even more his way.', 3: 'Work out weight × distance for her, then for him at 0.5 m. Do they match?' },
+            why: 'Her weight × distance is 300 × 2 = 600. His must match: 600 × 1 = 600, so he sits 1 m from the pivot, half as far because he weighs twice as much. Balancing turning effects exactly goes beyond Lower Secondary; here it is the door’s rule used again.' },
+
+          { type: 'write', title: 'Write your conclusion',
+            ask: 'Claim, evidence from your own readings, then the reason.',
+            starters: ['The further from the hinge I pulled, the', 'For example, at', 'Distance × force stayed', 'This is because the turning effect'],
+            points: ['Claim: the further from the hinge, the smaller the force needed to open the door.', 'Evidence: two readings where one distance is about half the other, with units.', 'Pattern: distance × force stays at about 1400 N cm, so the force is inversely proportional to the distance.', 'Reason: the turning effect of a force depends on its size and on its distance from the pivot, the hinge.'],
+            model: (lab) => { const d = Studio.inq.sorted(lab); const a = d[0], b = d[d.length - 1]; return `The further from the hinge I pulled, the smaller the force needed to open the door. ${a && b ? `At ${a.x} cm it took ${a.y} N; at ${b.x} cm only ${b.y} N. ` : ''}Distance × force stayed at about 1400 N cm for every reading, so the force is inversely proportional to the distance: halving the distance doubles the force. This is because the turning effect of a force depends on both its size and its distance from the pivot, here the hinge, so further out a smaller force turns the door just as much.`; } },
+
+          { type: 'next', title: 'Your next question',
+            ask: 'What would you investigate next?',
+            ideas: ['How much more force is needed if you pull at a slant instead of at right angles?', 'Would a door with a stronger closer give the same shape of graph?', 'Why are the handles of a revolving door at its outer edge?', 'How long must a spanner be to undo a tight nut with half the force?'] },
+        ] },
+
+      /* the bouncing ball: energy conversion and conservation (LSS 9); modelled, not measured */
+      { id: 'bounce', shape: 'direct', title: 'How high does it bounce?', mins: 15,
+        question: 'How does the height a ball bounces to depend on the height it is dropped from?',
+        finding: 'The bounce height is directly proportional to the drop height: a straight line through the origin. On the hard floor the ball got back about 0.6 of the height it fell from, and on carpet only about 0.3. The rest of its gravitational potential energy was converted into heat and sound as it squashed and hit the floor: none of it was destroyed.',
+        sets: { data: 'hard floor', data2: 'carpet' },
+        vars: {
+          x: { label: 'drop height', unit: 'cm', min: 0, max: 200, major: 50, minor: 10, dp: 0 },
+          y: { label: 'bounce height', unit: 'cm', min: 0, max: 150, major: 25, minor: 5, dp: 0 },
+          key: 'tl',
+        },
+        model: (h) => 0.6 * h, model2: (h) => 0.3 * h,
+        links: [
+          { to: 'lp-conv', text: 'Energy is conserved: the height the ball does not get back was converted into heat and sound, not destroyed.' },
+          { to: 'm-prop', text: 'The bounce is directly proportional to the drop: twice the drop, twice the bounce, a straight line through the origin.' },
+          { to: 'm-grad', text: 'The gradient of each line is the fraction of its height the ball gets back at each bounce.' },
+        ],
+        screens: [
+          { type: 'predict', title: 'Wonder',
+            text: 'Drop a rubber ball onto a hard floor and it never bounces back up to your hand. You will drop it from different heights and read how high it bounces.',
+            ask: 'How do you think a graph of bounce height against drop height will look?',
+            options: ['A straight line through the origin: twice the drop, twice the bounce', 'A flat line: it bounces to the same height whatever the drop', 'A curve that flattens out at large drops', 'A straight line that starts above the origin'],
+            after: 'Your prediction is saved. First, plan a fair test.' },
+
+          { type: 'sort', title: 'Plan a fair test',
+            ask: 'Sort each variable.',
+            bins: ['I change it', 'I measure it', 'I keep it the same'],
+            items: [['The drop height', 0], ['The bounce height', 1], ['The ball', 2], ['The floor', 2], ['Letting go without a push', 2]],
+            hint: 'One thing you set, one thing you read off the rules. Everything else stays as it is.',
+            why: 'Change the drop height, read the bounce height, and keep the same ball, the same floor and the same way of letting go: a push would give the ball extra energy.' },
+
+          { type: 'run', title: 'Drop it on the hard floor',
+            ask: 'Choose a height, drop the ball, and record the drop and the bounce. Take at least five readings, from low drops to high ones.',
+            rig: { type: 'bouncerig', floor: 'hard', h: 100 }, need: 5, max: 10, spread: 120,
+            start: 'Drop the ball, then record the reading.', more: 'Change the height, drop it again, and record.',
+            auto: [40, 80, 120, 160, 200],
+            hint: 'Include drops near 20 cm and near 200 cm.',
+            why: 'Drops from low to high: enough to see how the bounce grows with the drop.' },
+
+          { type: 'plot', title: 'Plot your readings',
+            ask: 'Plot each reading as a cross: across to the drop height, then up to the bounce height.' },
+
+          { type: 'fitline', title: 'Draw the line of best fit',
+            ask: 'Drag the two ends of the line until it runs through the middle of your crosses.',
+            why: 'Each bounce was read to the nearest centimetre from a paused video, so the crosses sit a little either side of the line. The line shows the trend.' },
+
+          { type: 'trend', title: 'The pattern',
+            ask: 'Describe the pattern.',
+            options: ['A straight line through the origin: twice the drop, twice the bounce', 'A straight line that misses the origin', 'A curve that flattens out', 'No clear pattern'],
+            answer: 0,
+            wrong: { 1: 'Dropped from 0 cm, how high would the ball bounce?', 2: 'Lay a ruler along your crosses. Do the high drops fall below it?', 3: 'Cover any one cross. Do the rest lie close to one straight line?' },
+            why: 'The crosses lie along a straight line, and a ball dropped from no height at all does not bounce, so the line passes through the origin. Double the drop and the bounce doubles.' },
+
+          { type: 'verdict', ask: 'Does your evidence support your prediction?', truth: [0],
+            yes: 'Your evidence supports it: the bounce is directly proportional to the drop.',
+            no: 'Your evidence overturned it. The crosses lie on a straight line through the origin: twice the drop, twice the bounce.' },
+
+          { type: 'number', title: 'The gradient',
+            fig: { type: 'iqgraph', fit: true },
+            ask: 'Find the gradient of your line.',
+            answer: (lab) => +((lab.fit || { m: 0.6 }).m).toFixed(2), tol: 0.05, unit: '',
+            hint: 'Read the bounce height on your line at a drop of 200 cm, and at 0 cm. Divide the change by 200.',
+            why: (lab) => { const L = lab.fit || { m: 0.6, c: 0 }, a = L.c, b = L.m * 200 + L.c; return `Your line goes from ${sn(a, 0)} cm at a drop of 0 cm to ${sn(b, 0)} cm at a drop of 200 cm: a gradient of about ${sn(L.m, 2)}. Whatever the height, the ball gets back about 0.6 of the height it falls from.`; } },
+
+          { type: 'choice', title: 'Where did it go?',
+            ask: 'Held up, the ball has gravitational potential energy. Why does it not bounce back to the height it was dropped from?',
+            options: ['Some of its energy is converted into heat and sound as it squashes and hits the floor', 'Some of its energy is destroyed by the floor', 'Gravity pulls harder on the way up', 'The ball gets lighter at each bounce'],
+            answer: 0,
+            wrong: { 1: 'Energy cannot be destroyed. Where could it have gone?', 2: 'Gravity pulls the same way, just as hard, going down and coming up.', 3: 'Its mass does not change. Think about what you hear, and what the ball does as it hits.' },
+            why: 'Falling, its gravitational potential energy is converted into kinetic energy. As it squashes against the floor and springs back, some is converted into heat, in the ball and the floor, and into the sound you hear. Only what is left lifts it again. The total is the same: none is destroyed.' },
+
+          { type: 'number', title: 'Count the energy',
+            text: 'The higher the ball, the more gravitational potential energy it has, in proportion to its height. Dropped from 100 cm, this ball has 2 J. It bounces to 60 cm.',
+            ask: 'How much energy became heat and sound in that bounce?', answer: 0.8, tol: 0.01, unit: 'J',
+            hint: 'At 60 cm it has 0.6 of the height, so 0.6 of the 2 J. The rest became heat and sound.',
+            why: 'At 60 cm the ball has 0.6 × 2 J = 1.2 J of gravitational potential energy, so 2 − 1.2 = 0.8 J became heat and sound. The total is still 2 J.' },
+
+          { type: 'run', set: 'data2', title: 'Now on carpet',
+            ask: 'The same ball, dropped on carpet. Take at least five readings again, from low drops to high ones.',
+            rig: { type: 'bouncerig', floor: 'carpet', h: 100 }, need: 5, max: 10, spread: 120,
+            start: 'Drop the ball, then record the reading.', more: 'Change the height, drop it again, and record.',
+            auto: [40, 80, 120, 160, 200],
+            why: 'The same spread of drops as before, so the two floors can be compared.' },
+
+          { type: 'plot', set: 'data2', title: 'Plot them on the same graph',
+            ask: 'Your hard floor readings are already there, as crosses. Plot each carpet reading as a ring.' },
+
+          { type: 'multi', title: 'Compare the two floors',
+            fig: { type: 'iqgraph', fit: true },
+            ask: 'Which of these are true? Choose every one that is.',
+            options: ['Both sets lie close to straight lines through the origin', 'The carpet line is less steep', 'On carpet the ball gets back about 0.3 of its height', 'On carpet less of its energy becomes heat and sound', 'The carpet destroys some of the ball’s energy'],
+            answers: [0, 1, 2],
+            hint: 'Compare the bounces from a drop of 200 cm on each floor.',
+            why: 'From 200 cm the ball bounced to about 120 cm on the hard floor but only about 60 cm on carpet. Both are straight lines through the origin, but on carpet the gradient is about 0.3: the soft fibres squash and more of its energy becomes heat, so less is left to lift it. None is destroyed.' },
+
+          { type: 'aim', title: 'Use it, then test it',
+            text: 'On the hard floor, the ball bounces back to about 0.6 of the height it falls from.',
+            ask: 'From what height must you drop it on the hard floor so that it bounces to 90 cm? Work it out, then the ball is dropped from there.',
+            rig: { type: 'bouncerig', floor: 'hard', h: 100 }, range: [10, 200], whole: true, unit: 'cm', notWhole: 'Give the height to the nearest centimetre.',
+            outside: (v) => `The rules reach from 0 to 200 cm, and ${v} cm is outside that.`,
+            answer: 150,
+            goal: (r) => (Math.abs(r.y - 90) <= 1 ? '' : `Dropped from ${r.x} cm it bounced to ${r.y} cm: ${r.y < 90 ? 'not high enough. Drop it from higher.' : 'too high. Drop it from lower.'}`),
+            hint: '0.6 × the drop height = 90 cm.',
+            hint2: 'Divide 90 by 0.6.',
+            why: '0.6 × drop = 90, so the drop is 90 ÷ 0.6 = 150 cm. The line read backwards, from a bounce to a drop.' },
+
+          { type: 'number', title: 'Use it: the next bounce',
+            text: 'Dropped on the hard floor from 200 cm, the ball bounces to 120 cm. It falls again from there and bounces a second time.',
+            ask: 'How high is the second bounce?', answer: 72, tol: 1, unit: 'cm',
+            hint: 'Each bounce gets back 0.6 of the height it fell from. This time it falls from 120 cm.',
+            why: 'The second bounce gets back 0.6 of 120 cm, which is 72 cm. Each bounce keeps the same fraction, so the bounces shrink quickly: 120 cm, 72 cm, then about 43 cm.' },
+
+          { type: 'write', title: 'Write your conclusion',
+            ask: 'Say how the bounce height depends on the drop height, with evidence from both floors, and explain it with energy.',
+            starters: ['The bounce height is', 'On the hard floor', 'On carpet', 'The ball does not bounce back to its drop height because'],
+            points: ['The bounce height is directly proportional to the drop height: a straight line through the origin.', 'Evidence: a gradient of about 0.6 on the hard floor and about 0.3 on carpet, from your lines.', 'Some gravitational potential energy is converted into heat and sound at each bounce, so less is left to lift the ball.', 'No energy is destroyed: the total stays the same. More becomes heat on the soft carpet.'],
+            model: 'The bounce height is directly proportional to the drop height: the graph is a straight line through the origin. On the hard floor my line had a gradient of about 0.6, so the ball got back about 0.6 of the height it fell from; on carpet the gradient was only about 0.3. The ball does not bounce back to its drop height because some of its gravitational potential energy is converted into heat and sound as it squashes and hits the floor, so less is left to lift it. No energy is destroyed: the soft carpet converts more of it into heat, so the ball bounces lower.' },
+
+          { type: 'next', title: 'Your next question',
+            ask: 'What would you investigate next?',
+            ideas: ['Does a warm ball bounce higher than a cold one?', 'Would a tennis ball or a ping pong ball give a steeper line?', 'Does the line stay straight for drops from very high up, where the air slows the ball?', 'Which floor in your home gives the highest bounce, and why?'] },
+        ] },
+    ],
 
     simulate: [
       { title: 'Pushes on ice and on a mat', intro: 'Push the puck in any direction, on smooth ice or on a rough mat. The blue arrow shows how it is moving.',
