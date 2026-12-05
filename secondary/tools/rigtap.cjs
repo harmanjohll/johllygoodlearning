@@ -111,6 +111,16 @@ const ok = (name, cond, extra) => res.push(`${cond ? 'PASS' : 'FAIL'} ${name}${e
   await p.click('.rg-ctl [data-go]');
   await p.waitForFunction((s) => !document.querySelector(s).disabled, recBtn, { timeout: 6000 });
   ok('spotrig: solvent at 4 cm carries the pink dye 2.7 cm', /4\.0 cm.*2\.7 cm/.test(await p.$eval('.rg-read', (e) => e.textContent)));
+  await go('#/i/c-part/foil', { 'draft:c-part/foil': { i: 1, lab: { data: [] } } });
+  ok('foilrig: record disabled before firing', await p.$eval(recBtn, (e) => e.disabled));
+  await p.click('.rg-ctl [data-go]');
+  await p.waitForFunction((s) => !document.querySelector(s).disabled, recBtn, { timeout: 6000 });
+  ok('foilrig: foil 1000 atoms thick throws back 88 in a million', /1\s000 atoms thick.*Bounced back88$/.test(await p.$eval('.rg-read', (e) => e.textContent)), await p.$eval('.rg-read', (e) => e.textContent));
+  await p.click('.rg-ctl .nw-step[data-d="1"]');
+  ok('foilrig: a new thickness must be fired again', await p.$eval(recBtn, (e) => e.disabled));
+  await go('#/i/c-part/chains', { 'draft:c-part/chains': { i: 1, lab: { data: [] } } });
+  await p.click('.rg-ctl .nw-step[data-d="1"]'); await p.click('.rg-ctl .nw-step[data-d="1"]');
+  ok('chainrig: 3 carbon atoms hold 8 hydrogen atoms, C3H8', /Carbon atoms3Hydrogen atoms8FormulaC3H8/.test(await p.$eval('.rg-read', (e) => e.textContent)) && !(await p.$eval(recBtn, (e) => e.disabled)), await p.$eval('.rg-read', (e) => e.textContent));
   ok('no console errors', errs.length === 0, errs.slice(0, 3).join(' | '));
   console.log(res.join('\n'));
   await b.close();

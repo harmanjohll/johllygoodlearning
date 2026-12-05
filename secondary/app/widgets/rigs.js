@@ -27,6 +27,8 @@
    cuberig    a block of sugar cut into smaller cubes, then dissolved (Chemistry)
    searig     seawater measured out and evaporated to dryness in a weighed dish (Chemistry)
    spotrig    a purple ink on chromatography paper, the solvent stopped at a chosen height (Chemistry)
+   foilrig    tiny positive particles fired at gold foil, the bounce backs counted (Chemistry)
+   chainrig   a chain of carbon atoms with hydrogen atoms in every other place, counted (Chemistry)
    A rig shows the apparatus and its controls and gives a reading
    when asked: read() for the current setting (or null while a run
    is going), at(x) for a setting chosen by code. See inquiry.js.
@@ -1839,4 +1841,132 @@
     };
   });
   S.spotAt = spotAt;
+
+  /* ---------- foilrig: tiny positive particles fired at gold foil, counted where they land ---------- */
+  // Modelled on the gold foil experiment of 1909, simplified: a million particles are fired at foil a given number of
+  // atoms thick. Each layer of atoms gives the same tiny chance of a nucleus in the way, so the number bounced back is
+  // directly proportional to the thickness: 90 per million for every 1000 atoms. A small fixed error (up to 3%) is
+  // added at each thickness (in steps of 500 atoms), as a real count would scatter.
+  const FOIL_ERR = [0.03, -0.02, 0.025, -0.03, 0.015, -0.01, 0.02, -0.025, 0.01, -0.015, 0.02, -0.02, 0.025, -0.01, 0.015, -0.03, 0.01, -0.02, 0.03, -0.015, 0.02, -0.025, 0.01, -0.01];
+  const foilBack = (T) => Math.round(0.09 * T * (1 + (FOIL_ERR[Math.round(T / 500) - 1] || 0)));
+  const foilRow = (T) => ({ x: T, y: foilBack(T), on: 1000000 - foilBack(T) });
+  const grp3 = (v) => String(v).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+  S.rig('foilrig', (host, cfg, api) => {
+    const W = 340, H = 220, still = S.reducedMotion();
+    let T = cfg.T || 1000, state = 'ready', p = 0, raf = 0, t0 = 0, off = false;
+    const w = el('div', 'rg'); host.appendChild(w);
+    w.innerHTML = `<div class="rg-stage"><svg class="rg-svg" viewBox="0 0 ${W} ${H}" role="img"></svg></div>`;
+    const svg = w.querySelector('svg');
+    const read = el('div', 'rg-read'); w.appendChild(read);
+    const st = stepper(w, { label: 'Thickness of the gold foil', fmt: (v) => `${grp3(v)} atoms`, min: 500, max: cfg.max || 6000, step: 500, value: T, minus: 'Thinner foil', plus: 'Thicker foil', onChange: (v) => { T = v; reset(); } });
+    const row = el('div', 'rg-ctl', '<button class="btn" type="button" data-go>Fire a million</button>'); w.appendChild(row);
+    const go = row.querySelector('[data-go]');
+    const note = el('div', 'rg-note'); w.appendChild(note);
+    w.appendChild(el('div', 'rg-small', 'Tiny, fast, positively charged particles are fired at a thin gold foil in a vacuum. A screen all round the foil counts where each one lands. Modelled on the experiment of 1909 and simplified; a little scatter is added to each count.'));
+    // sample tracks for the drawing: most go straight on, a few turn aside, one in a great many comes back
+    const R = rngR(7), FX = 182, FY = 104, SX = 46;
+    const tracks = [...Array(22)].map((_, i) => ({ y: FY - 15 + (i / 21) * 30 + (R() - 0.5) * 1.5, a: (R() - 0.5) * 0.05, d: R() * 0.35 }));
+    tracks[4].a = -0.5; tracks[17].a = 0.65; tracks[10].a = 2.75; tracks[10].back = true; tracks[10].y = FY;
+    function reset() { cancelAnimationFrame(raf); raf = 0; state = 'ready'; p = 0; draw(); api.changed(); }
+    function frame(now) {
+      if (!host.isConnected) { raf = 0; return; }
+      p = clamp((now - t0) / 1800, 0, 1);
+      draw();
+      if (p < 1) raf = requestAnimationFrame(frame); else { raf = 0; state = 'done'; draw(); api.changed(); }
+    }
+    go.addEventListener('click', () => {
+      if (off || state === 'running') return;
+      if (state === 'done') { reset(); return; }
+      state = 'running'; api.changed();
+      if (still) { p = 1; state = 'done'; draw(); api.changed(); return; }
+      t0 = performance.now(); raf = requestAnimationFrame(frame);
+    });
+    function draw() {
+      const r = foilRow(T), th = 2 + T / 1000;
+      const ga = (13 * Math.PI) / 180, gx = f1(FX - 92 * Math.cos(ga)), gy = f1(92 * Math.sin(ga));
+      let g = `<path d="M${gx} ${f1(FY - gy)}A92 92 0 1 1 ${gx} ${f1(FY + gy)}" style="fill:none;stroke:var(--line2);stroke-width:5"/>`;
+      g += `<rect x="${SX - 34}" y="${FY - 16}" width="30" height="32" rx="3" style="fill:color-mix(in srgb,var(--ink) 30%,var(--paper));stroke:var(--ink2);stroke-width:1.4"/><rect x="${SX - 6}" y="${FY - 4}" width="8" height="8" style="fill:color-mix(in srgb,var(--ink) 30%,var(--paper));stroke:var(--ink2);stroke-width:1.4"/>`;
+      g += `<text x="${SX - 19}" y="${FY + 34}" text-anchor="middle">source</text>`;
+      // tracks: in to the foil, then on, aside or back
+      if (state !== 'ready') {
+        tracks.forEach((tk) => {
+          const q = clamp((p - tk.d) / 0.65, 0, 1); if (q <= 0) return;
+          const inLen = FX - SX, outLen = 84, tot = inLen + outLen, s = q * tot;
+          const y0 = tk.back ? FY : tk.y;
+          const cls = tk.back ? 'stroke:var(--shu);stroke-width:2' : Math.abs(tk.a) > 0.2 ? 'stroke:var(--ink);stroke-width:1.3' : 'stroke:color-mix(in srgb,var(--ink) 35%,var(--paper));stroke-width:1';
+          const sx2 = SX + Math.min(s, inLen);
+          let d = `M${SX} ${f1(y0)}L${f1(sx2)} ${f1(y0)}`;
+          let hx = sx2, hy = y0;
+          if (s > inLen) { const L = Math.min(s - inLen, outLen); hx = FX + L * Math.cos(tk.a); hy = y0 + L * Math.sin(tk.a); d += `L${f1(hx)} ${f1(hy)}`; }
+          g += `<path d="${d}" style="fill:none;${cls}"/>`;
+          if (q < 1) g += `<circle cx="${f1(hx)}" cy="${f1(hy)}" r="2.4" style="fill:${tk.back ? 'var(--shu)' : 'var(--ink)'}"/>`;
+          else if (Math.abs(tk.a) > 0.2) g += `<circle cx="${f1(hx)}" cy="${f1(hy)}" r="3" style="fill:${tk.back ? 'var(--shu)' : 'var(--ink)'}"/>`;
+        });
+      }
+      g += `<rect x="${f1(FX - th / 2)}" y="${FY - 46}" width="${f1(th)}" height="92" style="fill:color-mix(in srgb,var(--chemistry) 60%,var(--paper));stroke:var(--ink2);stroke-width:1"/>`;
+      g += `<text class="halo" x="${FX}" y="${FY - 54}" text-anchor="middle">gold foil</text><text class="halo" x="${FX}" y="212" text-anchor="middle">screen all round</text>`;
+      svg.innerHTML = g;
+      svg.setAttribute('aria-label', `Particles fired from a source at gold foil ${T} atoms thick, inside a ring shaped screen.${state === 'done' ? ` Almost all went straight through; ${r.y} in a million bounced back.` : ''}`);
+      const done = state === 'done';
+      read.innerHTML = `<span>Foil</span><b>${grp3(T)} atoms thick</b><span>Fired</span><b>1 000 000</b><span>Went on through</span><b>${done ? grp3(r.on) : state === 'running' ? 'counting' : 'not yet'}</b><span>Bounced back</span><b>${done ? grp3(r.y) : state === 'running' ? 'counting' : 'not yet'}</b>`;
+      go.textContent = done ? 'Start again' : state === 'running' ? 'Firing' : 'Fire a million';
+      go.disabled = off || state === 'running';
+      note.textContent = state === 'ready' ? 'Choose the thickness of the foil, then fire.' : state === 'running' ? 'Most particles pass straight through the foil.' : `Almost all went straight through, but ${r.y} in a million bounced back. Record it, or change the thickness.`;
+    }
+    draw();
+    return {
+      read: () => (state === 'done' ? foilRow(T) : null),
+      at: (x) => ({ x, y: foilBack(x) }),
+      set(x) { if (!(x >= 500 && x <= 20000)) return null; cancelAnimationFrame(raf); raf = 0; T = x; st.set(clamp(Math.round(x / 500) * 500, 500, cfg.max || 6000)); state = 'done'; p = 1; draw(); return foilRow(x); },
+      lock(on) { off = on; st.lock(on); go.disabled = on || state === 'running'; },
+      destroy() { cancelAnimationFrame(raf); raf = 0; },
+    };
+  });
+  S.foilBack = foilBack;
+
+  /* ---------- chainrig: a chain of carbon atoms, with hydrogen atoms in every other place ---------- */
+  // The rule given for this investigation: each carbon atom joins to four other atoms, and each hydrogen atom to one.
+  // A chain of n carbon atoms then holds 2n + 2 hydrogen atoms (the alkanes, met in Upper Secondary Chemistry).
+  // Counted, not measured, so there is no error. Drawn space filling: atoms that touch are joined.
+  const ALK = ['methane', 'ethane', 'propane', 'butane', 'pentane', 'hexane', 'heptane', 'octane', 'nonane', 'decane', 'undecane', 'dodecane'];
+  const chainRow = (n) => ({ x: n, y: 2 * n + 2, all: 3 * n + 2, name: ALK[n - 1] || '' });
+  S.rig('chainrig', (host, cfg, api) => {
+    const W = 340, H = 150, max = cfg.max || 12;
+    let n = clamp(cfg.n || 1, 1, max), off = false;
+    const w = el('div', 'rg'); host.appendChild(w);
+    w.innerHTML = `<div class="rg-stage"><svg class="rg-svg at-svg" viewBox="0 0 ${W} ${H}" role="img"></svg></div>`;
+    const svg = w.querySelector('svg');
+    const read = el('div', 'rg-read'); w.appendChild(read);
+    const st = stepper(w, { label: 'Carbon atoms in the chain', fmt: (v) => `${v}`, min: 1, max, step: 1, value: n, minus: 'One fewer carbon atom', plus: 'One more carbon atom', onChange: (v) => { n = v; draw(); api.changed(); } });
+    w.appendChild(el('div', 'rg-small', 'The rule for these chains: each carbon atom (C) joins to four other atoms, and each hydrogen atom (H) joins to one. Atoms drawn touching are joined.'));
+    function draw() {
+      const rC = 12, rH = 7.5, dCC = 0.95 * 2 * rC, dCH = 0.9 * (rC + rH);
+      const width = (n - 1) * dCC + 2 * (dCH + rH), k = Math.min(1.5, 316 / width), cy = 70;
+      const x0 = 170 - (k * (n - 1) * dCC) / 2;
+      const atoms = [];
+      for (let i = 0; i < n; i++) {
+        const x = x0 + k * i * dCC;
+        atoms.push(['H', x, cy - k * dCH], ['H', x, cy + k * dCH]);
+      }
+      atoms.push(['H', x0 - k * dCH, cy], ['H', x0 + k * (n - 1) * dCC + k * dCH, cy]);
+      for (let i = 0; i < n; i++) atoms.push(['C', x0 + k * i * dCC, cy]);
+      let g = '';
+      atoms.forEach(([e, x, y]) => {
+        const r = k * (e === 'C' ? rC : rH);
+        g += `<circle class="a${e}" cx="${f1(x)}" cy="${f1(y)}" r="${f1(r)}"/><text class="as ${e === 'H' ? 'dk' : 'lt'}" x="${f1(x)}" y="${f1(y + 0.5)}" style="font-size:${f1(Math.min(12.5, 9 + k * 2))}px">${e}</text>`;
+      });
+      const rw = chainRow(n);
+      g += `<text x="170" y="140" text-anchor="middle">${rw.name ? `${rw.name.replace(/^./, (c) => c.toUpperCase())}: ` : ''}a chain of ${n} carbon atom${n === 1 ? '' : 's'}</text>`;
+      svg.innerHTML = g;
+      svg.setAttribute('aria-label', `A molecule with ${n} carbon atom${n === 1 ? '' : 's'} in a chain and ${rw.y} hydrogen atoms around it.`);
+      read.innerHTML = `<span>Carbon atoms</span><b>${n}</b><span>Hydrogen atoms</span><b>${rw.y}</b><span>Formula</span><b class="w" style="font:600 15px var(--text)">${n === 1 ? 'C' : `C<sub>${n}</sub>`}H<sub>${rw.y}</sub></b>`;
+    }
+    draw();
+    return {
+      read: () => chainRow(n),
+      at: (x) => (Number.isInteger(x) && x >= 1 ? chainRow(x) : null),
+      set(x) { if (!Number.isInteger(x) || x < 1 || x > max) return null; n = x; st.set(n); draw(); return chainRow(x); },
+      lock(on) { off = on; st.lock(on); },
+    };
+  });
 })();
