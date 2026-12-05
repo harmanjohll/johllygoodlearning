@@ -60,7 +60,7 @@ A lesson:
 
 In a practice set, give every screen an `ask` unless the widget explains itself (sentence tiles, a column sum). A `simulate` entry is either a free interactive, `{ title, intro, widget: { type, ...cfg }, prompts: ['…'] }`, or a short practice set, `{ title, intro, screens: [ ... ] }`, run one screen at a time with Check and Next, unmarked and without stars.
 
-`quiz` questions get one try each; `lesson` says where to go back if she misses it. `explain` answers are read by the Coach; `points` are never shown before she answers; `model` is a full answer.
+`quiz` questions get one try each; `lesson` says where to go back if she misses it. Quiz questions also come back in Look back (`app/review.js`) a day after their lesson is finished, then after 2, 4, 8, 16 and 30 days, mixed with other topics and shown with only the topic name as a title. So every quiz question must stand alone (no "the picture above", no reference to another question), and every one should name its `lesson`. `explain` answers are read by the Coach; `points` are never shown before she answers; `model` is a full answer.
 
 ## 4. Screens
 

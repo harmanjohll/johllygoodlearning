@@ -23,7 +23,8 @@ A calm, joyful place to learn Primary 2 Maths and English, one short lesson at a
 
 ## 3. Structure
 
-- Home: a greeting, three tiles (level, stars, days in a row), the one lesson to do next, today's goal and the week, the four subjects (each with its level), four badges.
+- Home: a greeting, three tiles (level, stars, days in a row), the one lesson to do next, Look back (when at least three questions are due), today's goal and the week, the four subjects (each with its level), four badges.
+- Look back (`#/r`, `app/review.js`): up to five quiz questions a day from lessons finished on an earlier day, taking turns across topics and subjects. One try each, with the answer and reason shown either way. A question returns after 1, 2, 4, 8, 16 and 30 days while she remembers it, and the next day after a miss. No stars; a Good memory badge for five days of looking back. It counts as a day studied, not as a lesson for the daily goal.
 - Subject: its topics in syllabus order, grouped (Numbers, Measuring, Shapes and graphs; Grammar, Words and sounds, Reading and writing). Topics with lessons come first under "Ready now"; the rest are shown as coming. Malay: Tatabahasa, Kosa kata, Membaca dan menulis. Science: the MOE themes (Diversity, Cycles, Systems, Interactions), Primary 3 topics only.
 - Topic: four tabs. Learn (a path of lessons), Play (interactives and short practice sets, nothing marked), Quiz (a quick quiz for stars, then "Tell me why" written answers read by the Coach), Remember (the big ideas, each with "Say it back", and words to know).
 - Stars and badges: how stars are earned, every badge, stars by topic.
@@ -56,14 +57,14 @@ A lesson is 8 or 9 screens and takes about five minutes. Each screen holds one i
 ## 5. Architecture
 
 - Static HTML, CSS and JS. No build step and no framework. Served by GitHub Pages from `main` at `/naslearn/index.html`.
-- `index.html` is the studio: one page with hash routing. Routes: `#/` home, `#/s/<subject>`, `#/t/<topic>/<tab>` (learn, play, quiz, remember), `#/l/<topic>/<lesson>`, `#/q/<topic>`, `#/badges`.
+- `index.html` is the studio: one page with hash routing. Routes: `#/` home, `#/s/<subject>`, `#/t/<topic>/<tab>` (learn, play, quiz, remember), `#/l/<topic>/<lesson>`, `#/q/<topic>`, `#/badges`, `#/r` (Look back).
 - `app/core.js`: helpers, storage, the AI adapter, the Coach voice, read aloud (`Studio.speak`), sounds, the mic, Grown ups settings, `Studio.VERSION`. The global is `Studio`.
 - `app/lesson.js`: the lesson player, the question types, `Studio.topic()`, `Studio.widget()`, progress, "say it back".
 - `app/play.js`: the game (`Studio.game`): stars, levels, days in a row, the daily goal, badges and the celebration cards.
 - `app/shell.js`: the catalogue of topics, the router and the pages.
 - `app/topics/<topic id>.js`: one file per topic. A topic may register its own widgets (`Studio.widget`) and drawn scenes (`Studio.scene`) at the top of its file, so topics can be written in parallel without touching shared files. `app/widgets/maths.js` and `app/widgets/english.js`: the shared interactives (the `pic` widget and `S.PERSON` live in english.js).
 - `tools/walk.cjs` and `tools/pages.cjs`: the test walkers (see section 9).
-- Storage: one localStorage key, `jgl.naslearn`, with namespaces `me`, `lessons`, `quiz`, `effort`, `log`, `count`, `badges`, `ideas`, `explain`.
+- Storage: one localStorage key, `jgl.naslearn`, with namespaces `me`, `lessons`, `quiz`, `effort`, `log`, `count`, `badges`, `ideas`, `explain`, `review`.
 - AI, in this order: Claude through `claude.use('sample')` when run as a claude.ai artifact; Gemini with the shared key `jgl.geminiKey`; a scripted offline path (the reference is shown and she checks herself). The whole studio works without AI.
 
 ## 6. Coach voice
@@ -101,6 +102,8 @@ No framework. A static server runs from the repo root (`python3 -m http.server 8
 - 5 Dec 2026. v0.5: Length and mass, Volume of liquid, Shapes and patterns, Sounds and spelling, Materials, Parts of a plant, Kata hubung, Kata sendi nama.
 - 5 Dec 2026. v0.6: Picture graphs, Word meanings, Reading for meaning, Writing a story, Life cycles, The digestive system, Membina ayat, Keluarga dan rumah, Anggota badan dan pancaindera. Writing screens can collect sentences into "Your story" on the lesson end page. Every Malay topic calls the full stop "noktah".
 - 5 Dec 2026. Harman: open the pull request and merge after v0.6. NasLearn is then served by GitHub Pages at `/naslearn/index.html`; the root hub still does not link to it.
+- 5 Dec 2026. Harman: "Persist. Keep building." v0.7 builds on the branch and goes to the preview; the live site stays on v0.6 until Harman says to merge again.
+- 5 Dec 2026. v0.7: Look back, spaced and mixed review of finished lessons (retrieval a day later, then at widening gaps, is what makes learning stay). It reuses each topic's quiz questions, so quiz questions must stand alone.
 - 5 Dec 2026. Words whose correct spelling needs a hyphen are avoided, not misspelt: Science writes "things that are not living" in place of the usual hyphenated term, and Malay topics avoid reduplicated words. To revisit with Harman (open items).
 
 ## 11. Open items
@@ -108,7 +111,6 @@ No framework. A static server runs from the repo root (`python3 -m http.server 8
 - Harman's verdict on v0.1 and v0.2.
 - Read the MOE P2 syllabus documents, or the school's scheme of work, once supplied.
 - The live Coach paths (say it back, Tell me why) have only been run offline here. They need one pass with a real key or in the artifact preview.
-- Spaced review of finished lessons and a daily mix across subjects are proposed but not built.
 - Where to link NasLearn from (root hub, Nas World, or neither).
 - Hyphenated words that are correct spelling (the usual Science term for things that are not living; Malay reduplication such as the word for children). Allow them as an exception to the no hyphen rule, or keep avoiding them? Recommended: allow them inside a word where the spelling needs it, never as punctuation.
 - Malay content needs a check by a Malay teacher or a fluent adult, and against the school's textbook. Science P3 and P4 topics are split differently by schools; check against the school's scheme of work.
