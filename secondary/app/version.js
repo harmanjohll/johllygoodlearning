@@ -7,8 +7,9 @@
 (function () {
   'use strict';
   window.Studio.VERSION = {
-    n: 25, date: '5 Dec 2026',
+    n: 26, date: '5 Dec 2026',
     log: [
+      [26, '5 Dec 2026', 'Physics: Measurement and density begins, with three lessons: reading a ruler, a measuring cylinder and a balance; accuracy, precision, zero error and parallax; and the volume of a solid by displacement.'],
       [25, '5 Dec 2026', 'Four bridges from Functions and graphs to the sciences: the gradient of a turning mirror, a steeper thermometer, a gradient of zero while wax freezes, and potato points below the axis.'],
       [24, '5 Dec 2026', 'Two investigations for Functions and graphs: A walk against the clock, where the gradient is the speed, and Two scales on one thermometer, where Celsius and Fahrenheit meet at −40.'],
       [23, '5 Dec 2026', 'Functions and graphs is complete: Gradient and Straight lines at work, with a triangle you slide along a line, four new quiz questions, three written ones, and a mind map.'],

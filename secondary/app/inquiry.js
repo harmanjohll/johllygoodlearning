@@ -18,7 +18,7 @@
 
   S.rigs = {};
   /** Register a rig: factory(host, cfg, api) -> { read(), at(x), lock(on), destroy() }. api: { lab, changed(), free } */
-  S.rig = (name, factory) => { S.rigs[name] = factory; };
+  S.rig = (name, factory) => { if (S.rigs[name]) console.error(`Studio: two rigs are named ${name}`); S.rigs[name] = factory; };
 
   S.css('inquiry', `
 .iq{display:grid;gap:14px;width:100%;justify-items:stretch}

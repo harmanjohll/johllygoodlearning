@@ -97,8 +97,11 @@
 
   /* Physics: Lower Secondary Science */
   add('p-meas', [
+    ['lp-meas', 'Measuring length, mass and volume', 'Choose the instrument for the size of what you measure: a measuring tape, metre rule or digital calipers for length, an electronic balance for mass, a measuring cylinder for the volume of a liquid. Read a liquid at the bottom of its meniscus.', 'LSS 1 and 2'],
     ['lp-acc', 'Accuracy and precision', 'Accuracy is how close a measurement is to the true value. Precision is how close repeated measurements of the same quantity are to one another.', 'LSS 1'],
     ['lp-errs', 'Zero error and parallax error', 'A zero error is a reading the instrument shows when there should be none, so every reading is off by the same amount. Parallax error comes from reading a scale at an angle instead of straight on, at eye level.', 'LSS 1'],
+    ['lp-displ', 'Volume by displacement', 'A solid that sinks pushes aside its own volume of water. Its volume is the rise in the level in a measuring cylinder, or the water it pushes out of a displacement can.', 'LSS 2'],
+    ['lp-dens', 'Density', 'Density is mass per unit volume, ρ = m/V, in g/cm³ or kg/m³. An object sinks if it is denser than the liquid or gas around it, and floats if it is less dense.', 'LSS 2'],
   ]);
   add('p-dyn', [
     ['lp-force', 'Forces and their effects', 'A force can change an object’s state of rest or motion, or change its shape or size. Friction is a contact force; gravitational and magnetic forces act without contact.', 'LSS 9'],
@@ -109,7 +112,6 @@
   ]);
   add('p-pres', [
     ['lp-press', 'Pressure in everyday life', 'Pressure = force ÷ area, so the same force on a smaller area gives a larger pressure, which is why a sharp knife cuts. Air and water press too: atmospheric pressure works a drinking straw, and water pressure rises with depth.', 'LSS 9'],
-    ['lp-dens', 'Density', 'Density is mass per unit volume, ρ = m/V, in g/cm³ or kg/m³. An object sinks if it is denser than the liquid or gas around it, and floats if it is less dense.', 'LSS 2'],
   ]);
   add('p-en', [
     ['lp-work', 'Work done', 'Work is done when a force moves an object in the direction of the force, and doing work transfers energy. Work and energy are both measured in joules.', 'LSS 9'],

@@ -14,7 +14,8 @@
   /** Register a topic's content. See AUTHORING.md for the shape. */
   S.topic = (t) => { S.TOPICS[t.id] = t; };
   /** Register a custom interactive: factory(host, cfg, ctx) -> { ready(), check(), reveal(), retry(), destroy() } */
-  S.widget = (name, factory) => { S.widgets[name] = factory; };
+  // A second widget under a name already taken would silently replace the first, so say so loudly.
+  S.widget = (name, factory) => { if (S.widgets[name]) console.error(`Studio: two widgets are named ${name}`); S.widgets[name] = factory; };
 
   const el = (tag, cls, html) => { const n = document.createElement(tag); if (cls) n.className = cls; if (html != null) n.innerHTML = html; return n; };
   S.el = el;
