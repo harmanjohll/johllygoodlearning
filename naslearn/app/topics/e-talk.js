@@ -160,7 +160,7 @@
   const scene = (name, alt, svg) => { SC[name] = svg; ALT[name] = alt; S.scene(name, svg); };
   const pic = (name, alt) => ({ type: 'pic', scene: name, alt: alt || ALT[name] });
 
-  scene('tlk-park', 'A windy day in the park. A boy flies a kite. A girl walks her dog. A man sits on a bench and reads a book under a tree.',
+  scene('tlk-park', 'A windy day in the park. A boy flies a kite. A girl walks her dog, and the dog wags its tail. A man sits on a bench and reads a book under a tree.',
     ground(160) + SUN(226, 28, 13) + BIRDS(156, 24)
     + '<rect class="paper" x="304" y="72" width="14" height="44" rx="2"/><circle class="fill" cx="311" cy="56" r="24"/>'
     + '<ellipse class="fill" cx="276" cy="30" rx="4.5" ry="2.6" transform="rotate(-24 276 30)"/><ellipse class="fill" cx="262" cy="48" rx="4.5" ry="2.6" transform="rotate(18 262 48)"/><ellipse class="fill" cx="250" cy="66" rx="4.5" ry="2.6" transform="rotate(-30 250 66)"/>'
@@ -520,7 +520,7 @@
               wrong: { 'at the beach': 'Look at the ground. Can you see sand or the sea?', 'in his bedroom': 'Look at the sky and the tree. Is the boy inside?',
                 'on a rainy day': 'Look at the sky. Can you see any rain?', 'at night': 'Look at the sky. Is it dark, with the moon out?' } },
             hint: 'Look at the sky, and at what is around the boy.',
-            why: '“A boy is flying a kite in the park on a windy day.” The grass, the tree and the bench show the park. The kite and the blowing leaves show the wind.' },
+            why: '“A boy is flying a kite in the park on a windy day.” The tree and the bench show the park. The kite and the blowing leaves show the wind.' },
           { type: 'choice', fig: pic('tlk-night'), ask: 'When is it? How do you know?',
             options: ['At night. The moon is in the window.', 'In the morning. The girl is in bed.', 'At night. The girl has a book.'], answer: 0,
             wrong: { 1: 'People are in bed at night too. Look out of the window. What is in the sky?', 2: 'Yes, it is night. But you can read a book at any time. Which clue shows it is night?' },

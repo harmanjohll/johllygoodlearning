@@ -515,7 +515,7 @@
             wrong: { besar: g('Besar ialah lawan kecil. Kita mahu lawan tinggi.', 'Besar is the opposite of kecil. We want the opposite of tall.'),
               tinggi: g('Tinggi ialah kata yang sama. Kita mahu lawannya.', 'Tinggi is the same word. We want its opposite.') },
             hint: g('Lihat bumbung rumah itu. Adakah ia sampai ke atas seperti bangunan?', 'Look at the roof of the house. Does it reach up high like the building?'),
-            why: g('Bangunan itu tinggi. Rumah itu rendah. Rendah ialah lawan tinggi.', 'The building is tall. The house is low. Low is the opposite of tall.') },
+            why: g('Bangunan itu tinggi. Rumah itu rendah. Rendah ialah lawan tinggi.', 'The building is tall. The house is low. Rendah is the opposite of tinggi.') },
           { type: 'choice', fig: KUCING, text: g('Kucing ini gemuk.', 'This cat is fat.'),
             ask: g('Apakah lawan gemuk?', 'What is the opposite of gemuk (fat)?'),
             options: ['kurus', 'kecil', 'pendek'], answer: 0, cols: true,

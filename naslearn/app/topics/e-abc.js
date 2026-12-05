@@ -456,7 +456,7 @@ button.abc-l:active{transform:translateY(2px)}
             fig: PAIRS },
           { type: 'choice', ask: 'Which small letter goes with Q?', options: ['q', 'p', 'g'], answer: 0, cols: true, big: true,
             wrong: { 1: 'p looks like q, but it faces the other way. P and p go together.', 2: 'g hangs below the line too, but it goes with G.' },
-            hint: 'Q has a tail on the right. Which small letter hangs down on the right?',
+            hint: 'Q has a tail. Which small letter looks most like a small Q, with its stick on the right?',
             why: 'Q and q go together. The small q has its stick on the right, and it hangs below the line.' },
           { type: 'widget', text: 'b and d are easy to mix up. Look at which way each one faces.',
             ask: 'Put the missing letters in the gaps.',

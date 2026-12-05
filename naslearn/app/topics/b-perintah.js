@@ -211,7 +211,7 @@
       draw: GR + school(276, 0.76) + who('Siti', 80, { armUp: true }) + who('Mira', 172) },
     bunga: { from: ['Siti', 'Siti'], sx: 70, sk: kOf('Siti'), alt: 'Di taman. Amin mahu memetik bunga. Siti berdiri di sebelahnya.',
       draw: GR + tufts([20, 40, 118, 140, 316]) + flower(244, 30) + flower(268, 40) + flower(294, 28) + who('Siti', 70) + who('Amin', 204) },
-    tidur: { from: ['Siti', 'Siti'], sx: 54, sk: kOf('Siti'), alt: 'Adik tidur di atas katil. Ali bermain dengan bising. Siti berdiri di sebelahnya.',
+    tidur: { from: ['Siti', 'Siti'], sx: 54, sk: kOf('Siti'), alt: 'Adik tidur di atas katil. Ali membuat bising. Siti berdiri di sebelahnya.',
       draw: GR + '<rect class="fill" x="196" y="96" width="12" height="54" rx="3"/><rect class="fill" x="202" y="118" width="124" height="14" rx="3"/><path class="ink" d="M212 132v18M316 132v18"/>'
         + '<rect class="paper" x="208" y="104" width="34" height="14" rx="7"/><circle class="paper" cx="226" cy="102" r="11"/><path class="dye" d="M215 99c1-7 6-10 11-10s10 3 11 10c-3-3-7-4-11-4s-8 1-11 4z"/>'
         + '<path class="ink" d="M220 104q2 2 4 0M228 104q2 2 4 0" style="stroke-width:1.8"/><path class="dye" d="M238 118c0-10 6-16 16-16h60q8 0 8 16z"/>'
@@ -436,7 +436,7 @@
             text: g('Buku Siti di atas rak yang tinggi. Abang lebih tinggi daripada Siti.', 'Siti’s book is on a high shelf. Her big brother is taller than her.'),
             ask: g('Siti mahu abang menolongnya. Ayat manakah yang sopan?', 'Siti wants her brother to help her. Which sentence is polite?'),
             options: ['Abang, ambil buku itu sekarang.', 'Abang, tolong ambil buku itu.'], answer: 1,
-            wrong: { 0: g('Ayat ini menyuruh abang sahaja. Bunyinya kurang sopan. Apakah yang boleh Siti tambah?', 'This sentence only orders her brother about. It does not sound polite. What could Siti add?') },
+            wrong: { 0: g('Ayat ini hanya menyuruh abang. Bunyinya kurang sopan. Apakah yang boleh Siti tambah?', 'This sentence only orders her brother about. It does not sound polite. What could Siti add?') },
             hint: g('Siti meminta bantuan. Cari kata yang menjadikan ayat itu sopan.', 'Siti is asking for help. Find the word that makes the sentence polite.'),
             why: g('“Abang, tolong ambil buku itu.” Kata tolong menjadikan permintaan Siti sopan.', 'The word tolong makes Siti’s request polite.') },
           { type: 'say', title: 'Tolong',
@@ -619,8 +619,8 @@
               hint: g('Mulakan dengan kata untuk perkara yang tidak boleh dibuat.', 'Start with the word for something that must not be done.'),
               wrong: { Tidak: g('Tidak untuk ayat yang memberitahu, seperti “Amin tidak memetik bunga.” Siti mahu Amin berhenti.', 'Tidak is for telling sentences. Siti wants Amin to stop.') } },
             why: g('“Jangan petik bunga itu.” Bunga di taman tidak boleh dipetik, jadi Siti berkata jangan.', 'Flowers in the park must not be picked, so Siti says jangan.') },
-          { type: 'fill', fig: pic('prt-tidur', 'Adik tidur di atas katil. Ali bermain dengan bising. Siti berdiri di sebelahnya.'),
-            text: g('Adik sedang tidur. Ali bermain dengan bising.', 'Their little brother is asleep. Ali is playing noisily.'),
+          { type: 'fill', fig: pic('prt-tidur', 'Adik tidur di atas katil. Ali membuat bising. Siti berdiri di sebelahnya.'),
+            text: g('Adik sedang tidur. Ali membuat bising.', 'Their little brother is asleep. Ali is making a noise.'),
             ask: g('Isi tempat kosong dalam ayat Siti.', 'Fill in the gaps in what Siti says.'),
             template: '“{0} bising, Ali. Adik sedang tidur. {1} kita bermain di luar.”',
             bank: ['Jangan', 'Mari', 'Tidak', 'Sila'], answers: ['Jangan', 'Mari'],
