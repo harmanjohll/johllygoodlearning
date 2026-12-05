@@ -2,6 +2,21 @@
 
 Every build is numbered and the number is shown in the product (Grown ups, and the foot of the home page).
 
+## v0.9 (5 Dec 2026)
+
+Seven new topics, 53 in all, and a second reader for the topics added in v0.8.
+
+- Maths, Times tables: The 2s, 4s and 10s; The 5s and the 3s; Turn it round; Facts that help, and dividing. An array that grows a row at a time, and a table strip to fill. Nothing timed.
+- Maths, Maths puzzles: Draw it; Look for a pattern; Make a list; Guess and check. Act out a queue, count legs, build a growing pattern, list every way to pay, and check each guess against both facts. Every puzzle has one answer, each checked.
+- English, ABC order: The alphabet; By the first letter; By the second letter; Using a dictionary. An alphabet strip and a dictionary page to tap.
+- English, Talking about a picture (a new Speaking section): Who and what; Where and when; Feelings and reasons; Show and tell. Say or write each answer; show and tell collects her sentences at the end.
+- Malay, Tolong, sila dan jangan: Tolong dan terima kasih; Sila; Jangan dan mari; Papan tanda dan arahan. A sign or speech bubble that changes as she picks the word.
+- Malay, Kata berlawan: Besar dan kecil; Panas dan sejuk; Buka dan tutup; Dalam ayat. Pairs to match and pictures that flip to their opposite.
+- Science, Thinking like a scientist (a new Being a scientist section): Observing; Comparing and classifying; Predicting and testing; A fair test. A hand lens, predict and test, and a fair test where she chooses what changes and what stays the same.
+- Answer key review of the v0.8 topics: in Commas and marks, two right options gave themselves away by their length, and a correct comma after a time word was marked wrong; in Membaca dan memahami, daripada for a source, membancuh susu, and one right place only in the picnic question; small wording fixes in Number patterns and Happening now.
+- Speaking an answer: on a write screen, once she has used the mic, Check adds the capital and the end mark she cannot say. Everything else is checked as before.
+- Tests: every lesson and quiz in all fifty three topics walked at 390 px and at 1280 px in the dark theme; Look back run end to end.
+
 ## v0.8 (5 Dec 2026)
 
 An answer key review of every topic, and four new topics: 46 in all.

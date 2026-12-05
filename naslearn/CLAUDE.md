@@ -108,6 +108,7 @@ No framework. A static server runs from the repo root (`python3 -m http.server 8
 - 5 Dec 2026. v0.8: an answer key review of every topic by subject (wrong keys, two right answers, hints that give the answer away, wording a seven year old could trip on), with fixes to live v0.6 content; four topics: Number patterns, Happening now, Commas and marks, Membaca dan memahami. Options on a choice screen must all end the same way, so punctuation never gives the answer away.
 - 5 Dec 2026. Harman: "Persist. Keep going. Audit intermittently." Each build after v0.8 adds topics and runs an answer key review of the topics added in the build before, so every topic is checked by a second reader within one build of being written.
 - 5 Dec 2026. Spoken answers on write screens: once she has used the mic, Check adds the capital at the start and the end mark, which cannot be spoken; everything else is checked as usual, so a list still needs commas she types in.
+- 5 Dec 2026. v0.9: Times tables, Maths puzzles, ABC order, Talking about a picture, Tolong sila dan jangan, Kata berlawan, Thinking like a scientist (53 topics); the answer key review of the v0.8 topics. New catalogue sections: Speaking (English) and Being a scientist (Science).
 
 ## 11. Open items
 
@@ -170,3 +171,4 @@ No framework. A static server runs from the repo root (`python3 -m http.server 8
 - Maths puzzles: growing shape patterns and guess and check may go beyond P2; "figure" is used for each step of a pattern; tricycles and motorcycles may be unfamiliar words.
 - Talking about a picture: the MOE P2 speaking guidance has not been read here; "on a windy day" is treated as a when; "surprised" is used as a P2 feeling word; the show and tell order (what it is, what it looks like, what I do with it, why it is special) is assumed.
 - Tolong, sila dan jangan: the names ayat suruhan, permintaan, silaan and larangan are left out as beyond P2, and so are jemput, minta, dilarang, lah and the tanda seru; "Mari masuk" and tolong on a sign are marked only as less fitting; Datuk appears as a guest at the door.
+- Thinking like a scientist: to infer is taught as "a guess from what you observe"; melting, falling paper and drying towels are observed, not explained; bounce heights are invented round numbers; "heavier than 1 kg" assumes kilograms (P2 Maths).
