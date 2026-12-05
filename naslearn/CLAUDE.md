@@ -97,6 +97,7 @@ No framework. A static server runs from the repo root (`python3 -m http.server 8
 - 5 Dec 2026. v0.2: Adding and subtracting (Maths) and Naming and doing words (English). Word problems stay at one or two steps, with bar models. P2 English uses "naming word" and "doing word", with noun and verb named once alongside.
 - 5 Dec 2026. Harman: "Persist. Update with versioning or version numbers. Add more modules/topics. Add P3 Science, and P2 Malay." Builds continue unattended in numbered batches (v0.3 onwards), each tested, committed, pushed and published to the preview.
 - 5 Dec 2026. v0.3: the engine takes four subjects, each with its level. Malay pages read aloud in a Malay voice (Indonesian as a fallback where a device has no Malay voice) and show English help lines. The Coach answers Malay work in simple Malay, then in English. The "Mix it up" badge now means lessons in any two subjects on one day.
+- 5 Dec 2026. v0.4: Fractions, Time, He she it and they, Where words, Classifying living things, Magnets, Kata tanya. The engine sets the order of multiple choice options (numbers smallest first, others a fixed shuffle), because writers tended to put the right answer first.
 - 5 Dec 2026. Words whose correct spelling needs a hyphen are avoided, not misspelt: Science writes "things that are not living" in place of the usual hyphenated term, and Malay topics avoid reduplicated words. To revisit with Harman (open items).
 
 ## 11. Open items
@@ -118,3 +119,10 @@ No framework. A static server runs from the repo root (`python3 -m http.server 8
 - Penjodoh bilangan: roti and kertas, which take more than one counting word, are avoided.
 - Kata ganti nama diri: aku is noted as for close friends only (a simplification); "orang yang mendengar" is used, not "dilawan bercakap"; beliau is left out; mereka is used for people only.
 - Living things: the characteristics taught are needs food, air and water; grows; reproduces; responds. Moving is a support only (plants move parts slowly; moving alone is not enough). Plants making food and the wet and dry cotton wool test may sit at P3 or P4.
+- Fractions: "quarter" rather than "fourth"; > and < used with fractions; no answer needs simplifying; only wholes of the same size are compared.
+- Time: "25 minutes past 3" is used as a way to say a time; "quarter past" and "quarter to" are left out; finding a start or end time, durations across the hour and 12 o’clock with a.m. or p.m. are left out.
+- He, she, it and they: "before the doing word, after the doing word" (I and me) is a P2 simplification; "it’s" is left out.
+- Where words: prepositions of time and "over" are left out.
+- Plants, animals, fungi and bacteria: whether all six animal groups are in the P3 syllabus; mould on old food counted as harmful.
+- Magnets: the electrical method of making a magnet is left out; the usual hyphenated term is written as "not magnetic".
+- Kata tanya: kah is taught as having the same meaning; kenapa, ke mana and dari mana are left out; "titik" is used where the school may say "noktah".

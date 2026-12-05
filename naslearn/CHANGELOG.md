@@ -2,6 +2,22 @@
 
 Every build is numbered and the number is shown in the product (Grown ups, and the foot of the home page).
 
+## v0.4 (5 Dec 2026)
+
+Seven new topics, at least one in every subject, and fairer multiple choice.
+
+- Maths, Fractions: Equal parts; Naming fractions; Bigger or smaller; Adding and taking away parts (2/7 + 3/7 = 5/7, never 5/14). Tap to shade a shape; two strips to compare. Fractions are written stacked and read aloud as words.
+- Maths, Time: Reading the clock; Five minute steps; Morning or afternoon (a.m. and p.m.); How long does it take. A clock she sets an hour or 5 minutes at a time.
+- English, He, she, it and they: Who is it?; I, you and we; Me, him, her and them; Whose is it? Tap a repeated name, then the word that takes its place.
+- English, Where words: In, on and under; Behind, in front of and next to; Between, above and below; Where words in sentences. Tap a spot in a picture to put a ball, a cat or a bird there.
+- Science, Plants, animals, fungi and bacteria: Sorting living things; Plants: flowers or not; Animal groups; Fungi and bacteria. A yes or no key to sort animals.
+- Science, Magnets: What a magnet attracts; Poles; Pushing and pulling; Strength and making magnets. Test things against a magnet, turn magnets round, hang a magnet, count paper clips.
+- Malay, Kata tanya: Apa dan siapa; Di mana dan bila; Berapa, mengapa dan bagaimana; Bertanya dan menjawab. Match questions to answers.
+- Multiple choice: the engine now sets the order of the options. Writers had put the right answer first most of the time, which a child soon notices. Number options go smallest first; others get a fixed shuffle for each question.
+- Read aloud: times (3.25, 7.00 a.m.) and units after a number (h, min, cm, m, kg, g, ℓ) are read as words on English pages.
+- Fixed: sentence building no longer says every word belongs when there are spare tiles; a writing task can accept any one of several words; curly quotes in the capital I message.
+- Tests: every lesson and quiz in all seventeen topics walked at 390 px and at 1280 px in the dark theme.
+
 ## v0.3 (5 Dec 2026)
 
 Two new subjects, Malay (Primary 2) and Science (Primary 3), and six new topics.
