@@ -7,8 +7,9 @@
 (function () {
   'use strict';
   window.Studio.VERSION = {
-    n: 45, date: '5 Dec 2026',
+    n: 46, date: '5 Dec 2026',
     log: [
+      [46, '5 Dec 2026', 'Keeping heat in or out joins Heat transfer: take a vacuum flask apart, one part at a time, and watch where the heat escapes; see it keep an iced drink cold; then fix a solar water heater until its tank passes 60 °C by 4 pm. Also jumpers, radiant heaters and the fins that cool a computer chip.'],
       [45, '5 Dec 2026', 'Radiation joins Heat transfer: how the Sun’s heat crosses empty space; cans of hot water, dull black, dull silver and shiny silver, cooling on a live graph, then warming in sunlight; repair an unfair test and design your own (does a hotter can cool faster?); and why fridge pipes are black and firefighters wear silver.'],
       [44, '5 Dec 2026', 'Heat transfer opens in Physics with three lessons: Hot to cold (a hot block lowered into water, the kelvin, heat against temperature); Conduction (a wax race along copper, aluminium, iron and glass rods, and particles passing on vibration); and Convection (dye riding a current round a beaker, and where a heater and an air conditioner should go). Radiation, insulation and expansion come next.'],
       [43, '5 Dec 2026', 'Five bridges from Forces, 38 in all: how wide a camel’s feet must be (pressure and square roots); why a steeper spring makes a finer scale (gradient); where a bouncing ball’s energy ends up (particles warming); how the air presses (particles striking); and a bag of air taken 10 m under water, which halves (depth and Squash the air).'],

@@ -29,7 +29,11 @@
      paint, so the lesson never calls white a poor emitter.
    - Infrared radiation is named as the form heat travels in by
      radiation; waves themselves are Upper Secondary.
-   Interactives are in widgets/heat.js and widgets/radiation.js.
+   - The flask and the solar water heater (widgets/insulate.js) follow
+     simple models with illustrative numbers, chosen so that each part
+     matters by a believable amount.
+   Interactives are in widgets/heat.js, widgets/radiation.js and
+   widgets/insulate.js.
    Copy rule: no hyphens or dashes in any visible text.
    ========================================================= */
 (function () {
@@ -41,7 +45,7 @@
     id: 'p-tp', subject: 'physics', floor: 1,
     unit: 'Lower Sec: how heat travels, and what it does',
     blurb: 'Heat always flows from hotter to cooler, and it has three ways to travel. This unit drops a hot block into water, races wax beads along metal and glass, watches dye ride a current round a beaker, and works out where an air conditioner should go.',
-    coming: ['Keeping heat in or out', 'Expansion at work'],
+    coming: ['Expansion at work'],
 
     lessons: [
       /* ---------------- 1 ---------------- */
@@ -293,6 +297,72 @@
         takeaways: ['Radiation carries heat as waves, mainly infrared. It needs no medium, so it crosses empty space at the speed of light.', 'Dull black surfaces are good emitters and good absorbers of radiation. Shiny silver surfaces are poor emitters and poor absorbers: they reflect most radiation.', 'The hotter a surface, the faster it gives out heat by radiation.'],
         say: { prompt: 'In your own words: on a sunny day, why does a dull black car get hotter than a shiny silver one?', ref: 'Sunlight carries heat by radiation. The dull black car is a good absorber, so it takes in most of the radiation that falls on it and warms quickly. The shiny silver car is a poor absorber: it reflects most of the radiation away, so it warms more slowly.' },
       },
+      {
+        id: 'keep', title: 'Keeping heat in or out', mins: 9, ideas: ['lp-3ways', 'lp-surf'],
+        goal: 'Use conduction, convection and radiation together to explain how things keep heat in, or keep it out.',
+        screens: [
+          { type: 'choice',
+            text: 'A woolly jumper keeps you warm on a cold day.',
+            ask: 'What does most of the work?',
+            options: ['The air trapped between the fibres: air is a poor conductor, and trapped air cannot move in convection currents', 'The wool makes heat of its own', 'Wool is a good conductor, so it spreads your heat around you', 'Wool reflects the cold away from you'], answer: 0,
+            wrong: { 1: 'A jumper on a chair stays at room temperature. Where does the warmth come from?', 2: 'A good conductor would carry your heat away faster. What is trapped between the fibres?', 3: 'Cold is not a thing that travels. What does the jumper do to the heat leaving you?' },
+            why: 'Most of a jumper is air, held still in tiny pockets between the fibres. Air is a very poor conductor, and air that cannot move cannot carry heat away by convection, so your heat escapes slowly.' },
+          { type: 'say', title: 'Insulators trap air',
+            text: [`Still air is one of the best insulators, but air that can move carries heat away by convection. So most ${term('insulation')} works by trapping air in small pockets: wool, feathers, foam, and the polystyrene of a cup or an ice box.`, 'Insulation slows heat in both directions. An ice box keeps drinks cold for the same reason that a polystyrene cup keeps noodles hot: heat crosses it slowly, whichever way it is flowing.'] },
+          { type: 'widget', title: 'Inside a vacuum flask',
+            text: 'A vacuum flask keeps a drink hot for hours. Here is one cut in half: a glass bottle with double walls, a gap between them, a stopper and a plastic case.',
+            ask: 'Fill it with a drink at 90 °C and wait 6 hours.',
+            widget: { type: 'flask', goal: { run: true } },
+            why: 'In 6 hours the drink cooled by only 10 °C. Each part of the flask blocks a different way for heat to escape.' },
+          { type: 'widget', title: 'Take it apart',
+            text: 'Find out what each part does by taking it away.',
+            ask: 'Take away one part at a time, and fill the flask each time, until you have tried without each of the three.',
+            widget: { type: 'flask', goal: { each: true } },
+            hint: 'Tap a part to take it away, and tap it again to put it back before you take away the next.',
+            why: 'Without the stopper, heat escaped through the open top by convection. With air in the gap, it crossed between the walls by conduction and convection. With plain glass walls, it crossed the gap by radiation.' },
+          { type: 'choice',
+            ask: 'Why is the space between the two walls a vacuum?',
+            options: ['A vacuum has no particles, so heat cannot cross it by conduction or convection', 'A vacuum reflects radiation back to the drink', 'A vacuum makes the flask lighter to carry', 'A vacuum stops the glass from cracking'], answer: 0,
+            wrong: { 1: 'Radiation crosses a vacuum easily: that is how sunlight reaches us. What does a vacuum lack?', 2: 'Air weighs very little. What does it do when it fills the gap?', 3: 'Think about the ways heat travels. Which ones need particles?' },
+            why: 'Conduction and convection both need particles, and a vacuum has none. Radiation can still cross a vacuum, which is why the walls are silvered as well.' },
+          { type: 'choice',
+            text: 'The two glass walls facing the gap are silvered, shiny like a mirror.',
+            ask: 'What does the silvering do?',
+            options: ['Shiny surfaces are poor emitters, and they reflect radiation back towards the drink', 'It stops heat being conducted through the glass', 'It absorbs the drink’s heat and stores it', 'It lets you see how full the flask is'], answer: 0,
+            wrong: { 1: 'Silvering is a thin coat on the surface. Which way of heat transfer depends on a surface?', 2: 'A good absorber would take heat from the drink. What does shiny silver do instead?', 3: 'Silvered glass is a mirror: you cannot see through it. What does a mirror do to radiation?' },
+            why: 'Radiation is the one way across a vacuum. Shiny silver is a poor emitter, so the inner wall gives out little radiation, and the outer wall reflects most of what does reach it straight back.' },
+          { type: 'sort', ask: 'Sort each by what it mainly cuts down.',
+            bins: ['Conduction and convection', 'Radiation'],
+            items: [['The vacuum between the walls', 0], ['The silvered walls', 1], ['The plastic stopper', 0], ['Foam in an ice box', 0], ['Shiny foil round a baked potato', 1], ['A silvery emergency blanket', 1]],
+            why: 'The vacuum, the stopper and foam all stop heat being carried by particles: no particles, a poor conductor, or air that cannot move. Shiny surfaces such as silvering and foil emit little radiation and reflect it back.' },
+          { type: 'widget', title: 'And a cold drink?',
+            text: 'Now fill the same flask with an iced drink at 5 °C. The room is at 30 °C.',
+            ask: 'Fill it and wait 6 hours.',
+            widget: { type: 'flask', cold: true, goal: { run: true } },
+            why: 'In 6 hours the iced drink warmed by only 4 °C. This time heat flows in from the warm room, by the same three ways, and the same parts block them. A flask keeps things as they are.' },
+          { type: 'widget', title: 'Design a solar water heater',
+            text: 'A solar water heater warms water with sunlight. Water flows through pipes in a panel on the roof, then up to a tank. Its first design does not work well.',
+            ask: 'Choose the parts so that the water in the tank is at 60 °C or more by 4 pm.',
+            widget: { type: 'solar', goal: { hot: 60 } },
+            hint: 'Take each part in turn: what absorbs sunlight best, what shelters the hot pipes, and what keeps the tank hot.',
+            hint2: 'You need all three: black pipes, a glass cover and an insulated tank.',
+            why: 'Black pipes absorb most of the sunlight that falls on them. The glass cover lets the sunlight in but shelters the hot pipes from wind and convection. Insulation round the tank slows the heat it loses to the air all afternoon.' },
+          { type: 'choice',
+            text: 'An electric radiant heater has a shiny, curved metal surface behind its hot, glowing bar.',
+            ask: 'What is the shiny surface for?',
+            options: ['It reflects the radiation from the bar forward, into the room', 'It absorbs the heat so that the wall behind does not burn', 'It conducts heat into the room', 'It cools the bar so that it lasts longer'], answer: 0,
+            wrong: { 1: 'A shiny surface is a poor absorber. What does it do with radiation instead?', 2: 'The surface does not touch the people being warmed. How does the heat reach them?', 3: 'The bar is meant to stay hot. What does the shiny surface do with its radiation?' },
+            why: 'Shiny surfaces are poor absorbers and good reflectors. The curved reflector sends the radiation forward, towards the people in front of the heater, instead of into the wall behind it.' },
+          { type: 'choice',
+            text: 'A computer chip gets hot as it works. It is fixed to a block of aluminium with many thin fins.',
+            ask: 'How does the block keep the chip cool?',
+            options: ['The metal conducts heat away from the chip, and the many fins give a large surface for the air to carry the heat away', 'The fins stop air reaching the chip', 'The fins reflect the heat back into the chip', 'Aluminium is an insulator, so heat cannot reach the chip'], answer: 0,
+            wrong: { 1: 'Air carries heat away. Would keeping it out help?', 2: 'The aim is to get heat out of the chip. What does the metal do?', 3: 'Aluminium is a metal. Is it a good or a poor conductor?' },
+            why: 'Heat is conducted from the chip into the aluminium, and the fins spread it over a large surface. Air touching the fins warms, rises and is replaced by cooler air, so convection carries the heat away. The bigger the surface, the faster the heat goes.' },
+        ],
+        takeaways: ['Most insulators work by trapping air, a poor conductor, in small pockets where it cannot move in convection currents.', 'A vacuum flask blocks all three ways: the vacuum stops conduction and convection, the silvered walls cut down radiation, and the stopper stops convection out of the top.', 'Designs that heat or cool use the same ideas: black to absorb, shiny to reflect, metal fins to lose heat fast, and insulation to keep it in.'],
+        say: { prompt: 'In your own words: explain how a vacuum flask keeps a hot drink hot.', ref: 'The vacuum between the double walls has no particles, so heat cannot cross it by conduction or convection. The silvered walls are poor emitters and reflect radiation back towards the drink. The stopper, made of a poor conductor, stops hot air rising out of the top by convection.' },
+      },
     ],
 
     keyIdeas: [
@@ -303,6 +373,7 @@
       { id: 'convection', text: 'In <b>convection</b>, a heated liquid or gas expands, becomes less dense and rises, while cooler, denser fluid sinks to take its place: a convection current.', say: 'What happens in a convection current?' },
       { id: 'radiation', text: '<b>Radiation</b> carries heat as waves, mainly infrared radiation. It needs no medium, so it can cross empty space.', say: 'How is radiation different from conduction and convection?' },
       { id: 'surfaces', text: 'Dull black surfaces are good <b>emitters</b> and <b>absorbers</b> of radiation; shiny silver surfaces are poor ones, and reflect it. The hotter a surface, the faster it radiates heat.', say: 'Which surfaces give out and take in radiation best?' },
+      { id: 'insulation', text: '<b>Insulators</b> such as wool and foam trap air, a poor conductor, where it cannot move. A vacuum flask blocks conduction, convection and radiation together.', say: 'How does a vacuum flask block all three ways heat travels?' },
     ],
 
     glossary: [
@@ -318,6 +389,8 @@
       { term: 'infrared radiation', def: 'Invisible waves given out by every object, more strongly the hotter it is. You feel them as warmth.' },
       { term: 'emitter', def: 'A surface that gives out radiation. Dull black surfaces are good emitters; shiny silver ones are poor emitters.' },
       { term: 'absorber', def: 'A surface that takes in radiation. Dull black surfaces are good absorbers; shiny silver ones are poor absorbers, and reflect most radiation.' },
+      { term: 'insulation', def: 'Material that slows the flow of heat, usually by trapping air where it cannot move.' },
+      { term: 'vacuum', def: 'A space with no particles in it. Heat can cross a vacuum only by radiation, never by conduction or convection.' },
     ],
 
     quiz: [
@@ -345,6 +418,12 @@
         why: 'A dull black surface is a good emitter, so it gives out heat by radiation faster. Shiny silver is a poor emitter.' },
       { lesson: 'radiate', type: 'choice', text: 'The same can of water is left to cool twice in the same room: once from 90 °C and once from 50 °C.', ask: 'When does it lose heat faster at the start?', options: ['From 90 °C', 'From 50 °C', 'The same both times', 'It loses no heat from 50 °C'], answer: 0,
         why: 'The hotter a surface, the faster it gives out heat by radiation, and it loses heat to the air faster too.' },
+      { lesson: 'keep', type: 'choice', ask: 'Birds fluff up their feathers on cold days. Why does that keep them warmer?', options: ['More air is trapped between the feathers, and trapped air is a poor conductor', 'Fluffed feathers make heat', 'Fluffed feathers absorb more cold', 'It lets cold air out from under the feathers'], answer: 0,
+        why: 'Fluffing up traps a thicker layer of still air. Air is a poor conductor, and air that cannot move cannot carry heat away by convection.' },
+      { lesson: 'keep', type: 'choice', ask: 'Which part of a vacuum flask mainly cuts down heat transfer by radiation?', options: ['The silvered walls', 'The vacuum between the walls', 'The stopper', 'The plastic case'], answer: 0,
+        why: 'Shiny silvered walls are poor emitters and reflect radiation back. The vacuum stops conduction and convection, but radiation crosses a vacuum.' },
+      { lesson: 'keep', type: 'choice', text: 'The pipes in the panel of a solar water heater are painted black.', ask: 'Why black?', options: ['Black absorbs most of the sunlight that falls on it', 'Black reflects sunlight onto the water', 'Black stops the water boiling', 'Black conducts heat out of the water'], answer: 0,
+        why: 'A dull black surface is a good absorber of radiation, so the pipes take in most of the sunlight and pass its heat to the water inside.' },
     ],
 
     simulate: [
@@ -360,6 +439,12 @@
       { title: 'Surfaces in the sun', intro: 'Cans of water at 30 °C, left in sunlight. Choose their surfaces.',
         widget: { type: 'cans', mode: 'sun', cans: ['black', 'white', 'shiny'], edit: true },
         prompts: ['Which warms least in sunlight, white or shiny silver?', 'Which surface would you choose for the panel of a solar water heater, and why?', 'Why might a car with a white roof be cooler inside on a sunny day?'] },
+      { title: 'Take a flask apart', intro: 'Take away the stopper, the vacuum or the silvering, then fill the flask with a hot drink and wait 6 hours.',
+        widget: { type: 'flask', parts: true },
+        prompts: ['Which single part, taken away, lets the drink cool fastest?', 'Take away two parts at once. Can you still tell which one made the difference?', 'Which way of heat transfer does each part block?'] },
+      { title: 'Design a solar water heater', intro: 'Choose the pipes, the cover and the tank, then leave it in the sun from 10 am to 4 pm.',
+        widget: { type: 'solar' },
+        prompts: ['Which single change makes the biggest difference?', 'How hot does the water get with black pipes, but no cover and a bare tank?', 'The tank sits above the panel. Hot water rises: how might the water move between them without a pump?'] },
       { title: 'Heat a room, cool a room', intro: 'A heater or an air conditioner, placed low or high. Switch it on and watch the air.',
         widget: { type: 'convect', fluid: 'room', devices: true },
         prompts: ['Find the two placements that move the air round the whole room.', 'Why does a heater placed near the ceiling leave the floor cold?', 'Where would you put the freezer in a fridge, and why?'] },

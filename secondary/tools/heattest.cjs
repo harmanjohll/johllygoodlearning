@@ -1,7 +1,8 @@
 // The heat transfer widgets, with real clicks: the block in water (heat flows from hotter to cooler; make
 // it flow into the block), the wax race along four rods, the particles passing on vibration in a metal and
 // a nonmetal, convection (steer the dye; place a heater and an air conditioner), and the cans of
-// radiation.js (which surface cools and warms fastest; set up a fair test).
+// radiation.js (which surface cools and warms fastest; set up a fair test), and the vacuum flask and
+// solar water heater of insulate.js.
 // Each widget is mounted on its own over the studio page, as the lesson player would mount it.
 // usage: node heattest.cjs [width] [--dark] [--shots] [--motion]
 const { chromium } = require('playwright');
@@ -22,6 +23,7 @@ const URL = 'http://localhost:8780/secondary/index.html';
   await p.goto(URL + '#/'); await p.waitForSelector('.hm-hello');
   if (!(await p.evaluate(() => !!Studio.widgets.mixheat))) await p.addScriptTag({ url: URL.replace('index.html', 'app/widgets/heat.js') });
   if (!(await p.evaluate(() => !!Studio.widgets.cans))) await p.addScriptTag({ url: URL.replace('index.html', 'app/widgets/radiation.js') });
+  if (!(await p.evaluate(() => !!Studio.widgets.flask))) await p.addScriptTag({ url: URL.replace('index.html', 'app/widgets/insulate.js') });
   const expect = (tag, cond, info) => { if (cond) ok.push(tag); else issues.push(`${tag}: ${info || ''}`); };
   const sfx = `${W}${DARK ? '-dark' : ''}${MOTION ? '-motion' : ''}`;
   const shot = async (name) => { if (SHOTS) await (await p.$('#mt-host')).screenshot({ path: path.join(out, `heat-${name}-${sfx}.png`) }); };
@@ -183,6 +185,56 @@ const URL = 'http://localhost:8780/secondary/index.html';
   expect('cans: white is offered in sunlight, without a start stepper', !!(await p.$('#mt-host [data-s=white]')) && !(await p.$('#mt-host .fc-step')));
   await mount('cans', { static: true, at: 'end' });
   expect('cans: static draws the end, with no buttons', !(await p.$('#mt-host button')) && /62 °C/.test(await readout()), await readout());
+
+  /* flask: what each part of a vacuum flask stops */
+  await mount('flask', { goal: { run: true } });
+  expect('flask: no part chips in a plain run', !(await p.$('#mt-host [data-p]')) && !(await call('ready')));
+  await shot('flask-start'); await fits('flask'); await dash('flask');
+  await click('[data-b=go]'); if (MOTION) await p.waitForTimeout(4800);
+  expect('flask: every part keeps it at 80 °C', /Drink \| 80 °C \| Time \| 6 h \| Heat escapes \| slowly, through the stopper and up the glass neck/.test(await readout()) && /cooled by only 10 °C/.test(await note()), (await readout()) + ' / ' + (await note()));
+  let q = await call('check'); expect('flask: a plain run passes', (await call('ready')) && q && q.ok, JSON.stringify(q));
+  await mount('flask', { goal: { each: true } });
+  await click('[data-b=go]');
+  q = await call('check'); expect('flask: each part must be tried', q && !q.ok && /without the stopper, or without the vacuum, or without the silvering/.test(q.msg), JSON.stringify(q));
+  const tryOut = async (part, re, tag) => {
+    await click('[data-b=go]'); await click(`[data-p=${part}]`);
+    expect(`flask: ${tag} chip shows the part as gone`, (await p.$eval(`#mt-host [data-p=${part}]`, (b) => b.getAttribute('aria-pressed'))) === 'false');
+    await click('[data-b=go]'); if (MOTION) await p.waitForTimeout(4800);
+    expect(`flask: ${tag}`, re.test(await readout() + ' / ' + await note()), (await readout()) + ' / ' + (await note()));
+    await shot(`flask-${part}`); await dash(`flask ${part}`);
+    await click('[data-b=go]'); await click(`[data-p=${part}]`);
+  };
+  await tryOut('stopper', /Drink \| 37 °C.*through the open top, by convection/, 'no stopper loses most, by convection');
+  await tryOut('vacuum', /Drink \| 50 °C.*across the air between the walls, by conduction and convection/, 'air in the gap conducts and convects');
+  await tryOut('silver', /Drink \| 65 °C.*across the gap, by radiation/, 'plain glass radiates');
+  await click('[data-b=go]'); if (MOTION) await p.waitForTimeout(4800);
+  q = await call('check'); expect('flask: all three tried passes', q && q.ok, JSON.stringify(q));
+  await mount('flask', { goal: { each: true } }); await call('reveal');
+  q = await call('check'); expect('flask: reveal passes and shows the open top', q && q.ok && /Drink \| 37 °C/.test(await readout()), JSON.stringify(q) + (await readout()));
+  await mount('flask', { cold: true, goal: { run: true } });
+  await click('[data-b=go]'); if (MOTION) await p.waitForTimeout(4800);
+  expect('flask: a cold drink warms only 4 °C', /Drink \| 9 °C/.test(await readout()) && /Heat gets in/.test(await readout()) && /warmed by only 4 °C/.test(await note()), (await readout()) + ' / ' + (await note()));
+  await shot('flask-cold');
+  await mount('flask', {}, { free: true });
+  expect('flask: Simulate shows the part chips', !!(await p.$('#mt-host [data-p=silver]')));
+
+  /* solar: design a solar water heater */
+  await mount('solar', { goal: { hot: 60 } });
+  await shot('solar-start'); await fits('solar'); await dash('solar');
+  expect('solar: starts at 30 °C at 10 am', /Water in the tank \| 30 °C \| Time \| 10 am/.test(await readout()), await readout());
+  await click('[data-b=go]'); if (MOTION) await p.waitForTimeout(4800);
+  expect('solar: shiny pipes reach only 32 °C', /32 °C \| Time \| 4 pm/.test(await readout()), await readout());
+  q = await call('check'); expect('solar: shiny pipes are named', q && !q.ok && /Shiny pipes reflect/.test(q.msg), JSON.stringify(q));
+  await click('[data-b=go]'); await click('[data-k=pipes][data-v=black]'); await click('[data-b=go]'); if (MOTION) await p.waitForTimeout(4800);
+  q = await call('check'); expect('solar: black pipes alone reach 49 °C; the cover is next', q && !q.ok && /^49 °C/.test(q.msg) && /shelter/.test(q.msg), JSON.stringify(q));
+  await click('[data-b=go]'); await click('[data-k=cover][data-v=true]'); await click('[data-b=go]'); if (MOTION) await p.waitForTimeout(4800);
+  q = await call('check'); expect('solar: with a cover, 58 °C; the tank is next', q && !q.ok && /^58 °C/.test(q.msg) && /tank/.test(q.msg), JSON.stringify(q));
+  await click('[data-b=go]'); await click('[data-k=lagged][data-v=true]'); await click('[data-b=go]'); if (MOTION) await p.waitForTimeout(4800);
+  q = await call('check'); expect('solar: all three reach 73 °C and pass', q && q.ok && /73 °C/.test(await readout()) && /Hot enough for a shower/.test(await note()), JSON.stringify(q) + (await readout()));
+  await shot('solar-end'); await dash('solar end');
+  expect('solar: the model gives 73 °C for the best design', await p.evaluate(() => Math.round(Studio.solarTemp({ pipes: 'black', cover: true, lagged: true }, 6))) === 73);
+  await mount('solar', { goal: { hot: 60 } }); await call('reveal');
+  q = await call('check'); expect('solar: reveal passes', q && q.ok, JSON.stringify(q));
 
   console.log(JSON.stringify({ ok: ok.length, issues, errs }, null, 1));
   await b.close();
