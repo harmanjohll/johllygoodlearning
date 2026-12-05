@@ -18,4 +18,6 @@ node mixtest.cjs 390 | node -e "let s='';process.stdin.on('data',d=>s+=d).on('en
 node bridgetest.cjs 390 | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>{const r=JSON.parse(s);console.log('bridges', r.issues.length||r.errs.length ? 'ISSUES '+JSON.stringify(r.issues)+JSON.stringify(r.errs) : 'OK')})"
 node sliptest.cjs 390 | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>{const r=JSON.parse(s);console.log('slip', r.issues.length||r.errs.length ? 'ISSUES '+JSON.stringify(r.issues)+JSON.stringify(r.errs) : 'OK')})"
 node algtest.cjs 390 | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>{const r=JSON.parse(s);console.log('algebra widgets', r.issues.length||r.errs.length ? 'ISSUES '+JSON.stringify(r.issues)+JSON.stringify(r.errs) : 'OK')})"
+node graphtest.cjs 390 | grep -q 'graph widgets OK' && echo 'graph widgets OK' || echo 'graph widgets ISSUES'
+bash walkall.sh m-func
 echo done
