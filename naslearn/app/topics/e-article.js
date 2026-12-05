@@ -37,8 +37,8 @@
 .pic-svg .art-hill{fill:var(--bg2);stroke:var(--line2);stroke-width:2.4;stroke-linejoin:round}
 .pic-svg .art-str{fill:none;stroke:var(--ink3);stroke-width:1.4}
 .pic-svg .art-seam{fill:none;stroke:var(--paper);stroke-width:2;opacity:.75}
-.pic-svg .art-ban{fill:none;stroke:var(--ink2);stroke-width:15;stroke-linecap:round}
-.pic-svg .art-ban2{fill:none;stroke:var(--kin);stroke-width:10.5;stroke-linecap:round}
+.pic-svg .art-ban{fill:none;stroke:var(--ink2);stroke-width:21;stroke-linecap:round}
+.pic-svg .art-ban2{fill:none;stroke:var(--kin);stroke-width:16.5;stroke-linecap:round}
 .pic-svg .art-ray{stroke:var(--kin);stroke-width:3;stroke-linecap:round}
 .pic-svg .art-div{stroke:var(--line2);stroke-width:1.6;stroke-dasharray:4 5}
 .pic-svg .art-tag{fill:var(--subj)}
@@ -202,14 +202,12 @@
   const locks = (x, k) => `<g transform="translate(${x} ${F}) scale(${k})"><path class="dye" d="M-12 -71C-18 -64 -19 -50 -17 -38H-9C-10 -48 -10 -58 -8 -64Z"/><path class="dye" d="M12 -71C18 -64 19 -50 17 -38H9C10 -48 10 -58 8 -64Z"/></g>`;
   const ARMS = 'M-12 -42l-12 18M12 -42l12 18';
   /** Mei, drawn with S.PERSON. o.point [x, y]: her arm on the right points there, with a dotted line
-      to it. o.hold: her hand on the right is held out (see HAND); o.holdL: the same on the left;
-      o.front: both hands hold something in front of her, at [x, F − 24]. */
+      to it. o.hold: her hand on the right is held out (see HAND); o.holdL: the same on the left. */
   function mei(x, o) {
     o = o || {};
     const k = o.k || 1;
     let left = 'M-12 -42l-12 18', right = 'M12 -42l12 18', look = '';
     if (o.holdL) left = 'M-12 -42l-9 14l-13 -3';
-    if (o.front) { left = 'M-12 -42l2 16l8 2'; right = 'M12 -42l-2 16l-8 2'; }
     if (o.hold) right = 'M12 -42l9 14l13 -3';
     if (o.point) {
       const sx = x + 12 * k, sy = F - 42 * k, dx = o.point[0] - sx, dy = o.point[1] - sy, L = Math.hypot(dx, dy) || 1;
@@ -225,9 +223,9 @@
   const ball = (x, y, r) => `<circle class="shu" cx="${x}" cy="${y}" r="${r}"/>` + (r > 7 ? `<path class="art-seam" d="M${x - r + 2} ${y - 2}q${r - 2} ${r * 0.7} ${2 * r - 4} 0"/>` : '');
   const cupAt = (cx, cy) => `<path class="dye" d="M${cx - 10} ${cy - 11}h20l-3 22h-14z"/><path class="ink" d="M${cx + 9} ${cy - 6}q8 0 7 6t-8 5"/><path class="ink" d="M${cx - 4} ${cy - 16}q-3-4 0-8M${cx + 3} ${cy - 16}q-3-4 0-8" opacity=".6"/>`;
   const bookAt = (cx, cy) => `<rect class="dye" x="${cx - 12}" y="${cy - 15}" width="24" height="30" rx="2"/><path class="ink" d="M${cx - 7} ${cy - 15}v30"/><rect class="paper" x="${cx - 3}" y="${cy - 9}" width="11" height="6" rx="1"/>`;
-  const shellAt = (x, y) => `<path class="paper" d="M${x} ${y}L${x - 9} ${y - 9}A13 13 0 0 1 ${x + 9} ${y - 9}Z"/><path class="ink" d="M${x} ${y}V${y - 15}M${x} ${y}L${x - 5} ${y - 13}M${x} ${y}L${x + 5} ${y - 13}"/>`;
+  const shellAt = (x, y, k) => { const q = k || 1; return `<path class="paper" d="M${x} ${y}L${x - 9 * q} ${y - 9 * q}A${13 * q} ${13 * q} 0 0 1 ${x + 9 * q} ${y - 9 * q}Z"/><path class="ink" d="M${x} ${y}L${x - 4 * q} ${y - 13 * q}M${x} ${y}L${x + 4 * q} ${y - 13 * q}" opacity=".55"/>`; };
   const tree = (x, y, k) => `<rect class="fill" x="${x - 4 * k}" y="${y - 22 * k}" width="${8 * k}" height="${22 * k}" rx="2"/><circle class="dye" cx="${x}" cy="${y - 34 * k}" r="${15 * k}"/>`;
-  const bird = (x, y) => `<path class="ink" d="M${x - 4} ${y}l-5 3"/><ellipse class="dot" cx="${x}" cy="${y}" rx="5" ry="3.4"/><circle class="dot" cx="${x + 4.5}" cy="${y - 3.5}" r="2.6"/>`;
+  const bird = (x, y) => `<path class="ink" d="M${x - 5} ${y + 1}l-6 3"/><ellipse class="dot" cx="${x}" cy="${y}" rx="6.5" ry="4.4"/><circle class="dot" cx="${x + 5.5}" cy="${y - 4.5}" r="3.4"/><path class="kin" d="M${x + 8.5} ${y - 5.5}l4.5 1.5-4.5 1.5z"/>`;
   const star = (x, y, s) => { const k = s || 1; return `<path class="kin" d="M${x} ${y - 6 * k}l${1.8 * k} ${4.2 * k} ${4.2 * k} ${1.8 * k}-${4.2 * k} ${1.8 * k}-${1.8 * k} ${4.2 * k}-${1.8 * k}-${4.2 * k}-${4.2 * k}-${1.8 * k} ${4.2 * k}-${1.8 * k}z"/>`; };
   /** A crescent moon, open to the right. */
   const moon = (x, y, r) => { const ex = x + 0.36 * r, ty = y - 0.93 * r, by = y + 0.93 * r; return `<path class="kin" d="M${ex} ${ty}A${r} ${r} 0 1 0 ${ex} ${by}A${0.95 * r} ${0.95 * r} 0 0 1 ${ex} ${ty}Z"/>`; };
@@ -239,28 +237,28 @@
   const catAt = (x, y, k) => `<g transform="translate(${(x - 172 * k).toFixed(1)} ${(y - 150 * k).toFixed(1)}) scale(${k})"><path class="fill" d="M140 150c-6-30 6-50 30-50s38 20 32 50z"/><circle class="fill" cx="172" cy="86" r="22"/><path class="fill" d="M154 74l-4-20 16 10zM190 74l4-20-16 10z"/><circle class="dot" cx="164" cy="86" r="2.2"/><circle class="dot" cx="180" cy="86" r="2.2"/><path class="ink" d="M168 94q4 3 8 0M202 140c20 0 26-14 18-26"/></g>`;
   const tag = (x, y, t) => `<circle class="art-tag" cx="${x}" cy="${y}" r="11"/><text class="art-tagt" x="${x}" y="${y + 4.5}">${t}</text>`;
   /** Three birds sitting on a small tree far away on the hill. */
-  const FARBIRDS = HILL + tree(270, 122, 1) + bird(258, 70) + bird(271, 67) + bird(284, 70);
+  const FARBIRDS = HILL + tree(270, 122, 1.25) + bird(252, 68) + bird(268, 59) + bird(285, 67);
 
-  S.scene('art-fruit', `${GR}<rect class="soft" x="40" y="132" width="260" height="12" rx="3"/><path class="ink" d="M66 144v16M274 144v16"/>
-    <ellipse class="paper" cx="170" cy="126" rx="84" ry="10"/>
-    <path class="art-ban" d="M106 100q30 26 66 2"/><path class="art-ban2" d="M106 100q30 26 66 2"/><path class="ink" d="M101 95l5 5M172 102l5-6"/>
-    <circle class="dye" cx="216" cy="102" r="18"/><path class="ink" d="M216 84q1-9 8-12"/><path class="fill" d="M219 83q10-10 19-4q-9 9-19 4z"/>`);
+  S.scene('art-fruit', `${GR}<rect class="soft" x="30" y="132" width="280" height="12" rx="3"/><path class="ink" d="M56 144v16M284 144v16"/>
+    <ellipse class="paper" cx="170" cy="124" rx="112" ry="12"/>
+    <path class="art-ban" d="M78 86q44 40 96 4"/><path class="art-ban2" d="M78 86q44 40 96 4"/><path class="ink" d="M72 79l6 7M174 90l6-8"/>
+    <circle class="dye" cx="234" cy="90" r="26"/><path class="ink" d="M234 64q1-12 11-16"/><path class="fill" d="M238 62q13-14 26-6q-13 13-26 6z"/>`);
   S.scene('art-owl', `${NIGHT}${moon(282, 40, 20)}${star(50, 28)}${star(214, 26, 0.8)}${star(310, 96, 0.8)}${star(40, 108, 0.7)}
     <path class="fill" d="M100 150V64h20v86z"/><circle class="dye" cx="110" cy="50" r="38"/><rect class="fill" x="116" y="100" width="90" height="9" rx="4"/>
     ${owl(176, 100, 1.35)}<line class="ground" x1="10" y1="${F}" x2="330" y2="${F}"/>`);
-  S.scene('art-hen', `${GR}<g transform="translate(118 150)"><path class="paper" d="M-22 -32l-18-18q-3 20 6 30z"/><ellipse class="paper" cx="0" cy="-26" rx="28" ry="20"/>
+  S.scene('art-hen', `${GR}<g transform="translate(120 150) scale(1.45)"><path class="paper" d="M-22 -32l-18-18q-3 20 6 30z"/><ellipse class="paper" cx="0" cy="-26" rx="28" ry="20"/>
     <path class="shu" d="M13 -60q2-8 6-4q2-7 6-2q3-5 6 1q-8 5-18 5z"/><circle class="paper" cx="20" cy="-49" r="11"/><path class="kin" d="M30 -51l10 3-10 3z"/><circle class="dot" cx="23" cy="-51" r="1.8"/><path class="shu" d="M28 -43q3 6-2 8q-3-4 2-8z"/>
     <path class="ink" d="M-12 -28q11 11 24 0M-6 -7v7M6 -7v7M-11 0h9M1 0h9"/></g>
-    <path class="ink" d="M184 150l12-7M236 150l-10-7M196 150q14-8 28 0" opacity=".7"/><ellipse class="paper" cx="210" cy="133" rx="12" ry="15"/>`);
+    <path class="ink" d="M196 150l14-8M258 150l-12-8M208 150q18-10 36 0" opacity=".7"/><ellipse class="paper" cx="226" cy="127" rx="16" ry="21"/>`);
   S.scene('art-cat', `<line class="art-div" x1="170" y1="10" x2="170" y2="162"/>
     <line class="ground" x1="10" y1="${F}" x2="158" y2="${F}"/><rect class="paper" x="32" y="44" width="56" height="106"/><circle class="dot" cx="80" cy="100" r="3"/>
     ${catAt(124, F, 0.62)}<path class="ink" d="M96 120h-10M98 132h-8" opacity=".6"/>${tag(22, 22, '1')}
     <line class="ground" x1="182" y1="${F}" x2="330" y2="${F}"/><rect class="dye" x="204" y="142" width="104" height="8" rx="3"/>${catAt(256, 142, 0.8)}${tag(192, 22, '2')}`);
   S.scene('art-sky', `${GR}${sun(86, 58, 20)}${lab(86, 128, 'the sun')}
     <rect class="soft" x="176" y="6" width="156" height="144" rx="10"/>${moon(252, 58, 22)}${star(204, 30, 0.8)}${star(304, 40)}${star(300, 100, 0.7)}${lab(252, 128, 'the moon')}`);
-  S.scene('art-books', `${GR}<rect class="soft" x="70" y="128" width="200" height="10" rx="3"/><path class="ink" d="M90 138v22M250 138v22"/>
-    <rect class="dye" x="120" y="108" width="100" height="20" rx="3"/><rect class="paper" x="128" y="90" width="86" height="18" rx="3"/><rect class="fill" x="122" y="74" width="92" height="16" rx="3"/>
-    <path class="ink" d="M130 108v20M138 90v18M132 74v16"/>`);
+  S.scene('art-books', `${GR}<rect class="soft" x="50" y="120" width="240" height="11" rx="3"/><path class="ink" d="M74 131v29M266 131v29"/>
+    <rect class="dye" x="98" y="94" width="144" height="26" rx="3"/><rect class="paper" x="110" y="70" width="122" height="24" rx="3"/><rect class="fill" x="102" y="48" width="132" height="22" rx="3"/>
+    <path class="ink" d="M112 94v26M124 70v24M116 48v22"/>`);
   S.scene('art-ball', `${GR}${mei(140, { hold: true })}${ball(HAND(140)[0] + 6, HAND(140)[1] - 10, 12)}${nm(140, 'Mei')}`);
   S.scene('art-book', `${GR}${mei(150, { hold: true })}${bookAt(HAND(150)[0] + 6, HAND(150)[1] - 6)}${nm(150, 'Mei')}`);
   S.scene('art-cup', `${GR}${mei(150, { hold: true })}${cupAt(HAND(150)[0] + 8, HAND(150)[1] - 4)}${nm(150, 'Mei')}`);
@@ -268,9 +266,9 @@
     <path class="dye" d="M258 14l13 14-13 18-13-18z"/><path class="ink" d="M258 14v32M245 28h26M258 46c-5 6 5 9 0 15"/>${mei(70, { point: [258, 30], gap: 18 })}${nm(70, 'Mei')}`);
   S.scene('art-two', `${GR}${HILL}${tree(306, 133, 0.6)}${ball(263, 117, 5)}${mei(100, { holdL: true, point: [263, 117], gap: 14 })}${ball(HANDL(100)[0] - 6, HANDL(100)[1] - 10, 12)}${lab(58, 168, 'this ball')}${lab(263, 168, 'that ball')}`);
   S.scene('art-moon', `${NIGHT}${GR}${moon(268, 44, 20)}${star(40, 30)}${star(150, 22, 0.8)}${star(206, 52, 0.7)}${star(310, 104, 0.8)}${mei(90, { point: [262, 44], gap: 26 })}${nm(90, 'Mei')}`);
-  S.scene('art-shells', `${GR}${mei(150, { front: true })}${shellAt(138, 124)}${shellAt(150, 121)}${shellAt(162, 124)}<path class="dye" d="M127 120h46q-3 18-23 18t-23-18z"/>${nm(150, 'Mei')}`);
-  S.scene('art-birds', `${GR}${FARBIRDS}${mei(80, { point: [271, 70], gap: 18 })}${nm(80, 'Mei')}`);
-  S.scene('art-mix', `${GR}${FARBIRDS}${mei(104, { holdL: true, point: [271, 70], gap: 18 })}${cupAt(HANDL(104)[0] - 8, HANDL(104)[1] - 4)}${nm(104, 'Mei')}`);
+  S.scene('art-shells', `${GR}${mei(120, { hold: true })}<path class="ink" d="M152 116Q182 72 212 116"/>${shellAt(161, 121, 1.3)}${shellAt(182, 119, 1.3)}${shellAt(203, 121, 1.3)}<path class="dye" d="M148 116h68l-7 22h-54z"/><path class="ink" d="M152 125h60" opacity=".5"/>${nm(120, 'Mei')}`);
+  S.scene('art-birds', `${GR}${FARBIRDS}${mei(80, { point: [268, 64], gap: 22 })}${nm(80, 'Mei')}`);
+  S.scene('art-mix', `${GR}${FARBIRDS}${mei(104, { holdL: true, point: [268, 64], gap: 22 })}${cupAt(HANDL(104)[0] - 8, HANDL(104)[1] - 4)}${nm(104, 'Mei')}`);
 
   /* ---------- art-near: near or far, one or more ----------
      cfg: target ('this' | 'that' | 'these' | 'those'): in a lesson she makes the picture match
@@ -345,7 +343,7 @@
   const KITE = pic('art-kite', 'Mei points at a kite high in the sky. A child far away on a hill flies it.');
   const TWO = pic('art-two', 'Mei holds a ball in one hand. With the other hand she points at a ball far away on a hill.');
   const MOON = pic('art-moon', 'At night, Mei points up at the moon.');
-  const SHELLS = pic('art-shells', 'Mei holds a bowl with three shells in it.');
+  const SHELLS = pic('art-shells', 'Mei holds a basket with three shells in it.');
   const BIRDS = pic('art-birds', 'Mei points at three birds on a tree far away on a hill.');
   const MIX = pic('art-mix', 'Mei holds a hot cup in one hand. With the other hand she points at three birds on a tree far away.');
   const RAIN = pic('rain', 'A child holds an umbrella in the rain.');
@@ -498,7 +496,7 @@
         id: 'these', title: 'These and those', mins: 5,
         goal: 'Use these for more than one thing near you, and those for more than one far away.',
         screens: [
-          { type: 'choice', fig: SHELLS, text: 'Mei holds a bowl of shells.', ask: 'What does she say?',
+          { type: 'choice', fig: SHELLS, text: 'Mei holds a basket of shells.', ask: 'What does she say?',
             options: ['These shells are pretty.', 'This shells are pretty.'], answer: 0,
             wrong: { 1: 'This is for one thing. How many shells are there?' },
             hint: 'Count the shells. Is there one, or more than one?',
@@ -527,7 +525,7 @@
           { type: 'widget', ask: 'Two small words are wrong. Tap each one, then choose the right word.',
             widget: { type: 'art-fix', text: '[These|This] cup in my hand is hot. [This|Those] stars in the sky are bright. [These] sweets in my hand are for you.', bank: ['this', 'that', 'these', 'those'] },
             why: '“This cup” is one thing, near. “Those stars” are more than one, far away. “These sweets” are more than one, near.' },
-          { type: 'fill', fig: MIX, title: 'All four', template: '“{0} cup in my hand is hot. {1} birds on the tree are noisy.”', bank: ['This', 'That', 'These', 'Those'], answers: ['This', 'Those'],
+          { type: 'fill', fig: MIX, title: 'All four', template: '{0} cup in my hand is hot. {1} birds on the tree are noisy.', bank: ['This', 'That', 'These', 'Those'], answers: ['This', 'Those'],
             ask: 'What does Mei say? Fill in both gaps.',
             wrong: {
               This: 'This is for one thing near you. Look at each gap: near or far? One, or more than one?',

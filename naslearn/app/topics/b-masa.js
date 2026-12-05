@@ -49,11 +49,13 @@
   S.css('b-masa', `
 .msa{display:grid;gap:12px;justify-items:center;width:100%;container-type:inline-size}
 .msa-cal{display:grid;width:100%}
-.msa-cal.d7{grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}
+.msa-cal.d7{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px 6px}
 .msa-cal.m12{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.msa-cell{appearance:none;margin:0;font:700 clamp(12px,3.6cqw,19px)/1.15 var(--text);letter-spacing:-.01em;color:var(--ink);background:var(--paper);border:1.5px solid var(--line2);border-bottom-width:3.5px;border-radius:10px;min-height:60px;padding:4px 0;display:grid;place-items:center;align-content:center;gap:2px;text-align:center;cursor:pointer;touch-action:manipulation;overflow:hidden;transition:transform .1s}
+@container (min-width:440px){.msa-cal.d7{grid-template-columns:repeat(7,minmax(0,1fr));gap:6px 4px}.d7 .msa-cell{font-size:clamp(15px,3.4cqw,19px)}.msa-cal.m12{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.msa-slot{display:grid;gap:3px;align-content:start}
+.msa-cell{appearance:none;margin:0;font:700 18px/1.15 var(--text);color:var(--ink);background:var(--paper);border:1.5px solid var(--line2);border-bottom-width:3.5px;border-radius:10px;min-height:56px;width:100%;padding:4px 2px;display:grid;place-items:center;align-content:center;gap:2px;text-align:center;cursor:pointer;touch-action:manipulation;overflow:hidden;transition:transform .1s}
 div.msa-cell{cursor:default}
-.m12 .msa-cell{font-size:clamp(16px,4.8cqw,20px);min-height:58px;padding:4px 6px}
+.m12 .msa-cell{padding:4px 6px}
 .msa-cell small{font:600 12.5px/1 var(--mono);color:var(--ink3)}
 .msa-cell:active:not(:disabled):not(div){transform:translateY(2px)}
 .msa-cell.from{border:2px dashed var(--subj)}
@@ -62,8 +64,7 @@ div.msa-cell{cursor:default}
 .msa-cell.today[aria-pressed=true]{background:var(--subj);box-shadow:inset 0 0 0 3px var(--on)}
 .msa-cell.right{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 16%,var(--paper));color:var(--ink);box-shadow:none}
 .msa-cell.wrong{border-color:var(--shu);background:color-mix(in srgb,var(--shu) 10%,var(--paper));color:var(--ink);box-shadow:none}
-.msa-tags{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;width:100%;min-height:2.5em;margin-top:-6px}
-.msa-tags span{font:700 clamp(11.5px,3.3cqw,16px)/1.15 var(--text);color:var(--subj);text-align:center}
+.msa-tag{font:700 15px/1.2 var(--text);color:var(--subj);text-align:center;min-height:1.2em}
 .msa-line{font-size:19px;line-height:1.4;text-align:center;min-height:2.8em;max-width:36ch}
 .msa-line>span{display:block}
 .msa-w{color:var(--subj);font-weight:700}
@@ -89,7 +90,7 @@ div.msa-tile{cursor:default}
 .msa-row3>span small{font:400 15px/1.25 var(--text);color:var(--ink2)}
 .msa-row3>span.on{background:var(--subj);border-color:var(--subj);color:var(--on)}
 .pic-svg .msa-dawn{fill:color-mix(in srgb,var(--kin) 16%,var(--paper))}
-.pic-svg .msa-day{fill:color-mix(in srgb,var(--subj) 13%,var(--paper))}
+.pic-svg .msa-day{fill:color-mix(in srgb,var(--subj) 22%,var(--paper))}
 .pic-svg .msa-dusk{fill:color-mix(in srgb,var(--shu) 20%,var(--paper))}
 .pic-svg .msa-night{fill:var(--fill,var(--subj))}
 .pic-svg .msa-ray{fill:none;stroke:var(--kin);stroke-width:2.6;stroke-linecap:round}
@@ -139,16 +140,16 @@ div.msa-tile{cursor:default}
     const withTags = !isB && (today >= 0 || free);
     const alt = cfg.alt || (isB ? 'Kalendar dua belas bulan, dari Januari hingga Disember.' : `Kalendar seminggu, dari Isnin hingga Ahad.${today >= 0 ? ` Hari ini hari ${N[today]}.` : ''}`);
     wrap.innerHTML = `<div class="msa-cal ${isB ? 'm12' : 'd7'}" ${stat ? `role="img" aria-label="${esc(alt)}"` : `role="group" aria-label="${isB ? 'Bulan dalam setahun' : 'Hari dalam seminggu'}"`}>`
-      + N.map((v, i) => `<${tag} class="msa-cell" data-i="${i}"${stat ? '' : ' type="button" aria-pressed="false"'}>${isB ? `<small>${i + 1}</small>` : ''}<span>${v}</span></${tag}>`).join('')
-      + `</div>${withTags ? '<div class="msa-tags" aria-hidden="true"></div>' : ''}${stat ? '' : '<div class="msa-line" aria-live="polite"></div>'}`;
+      + N.map((v, i) => `<div class="msa-slot"><${tag} class="msa-cell" data-i="${i}"${stat ? '' : ' type="button" aria-pressed="false"'}>${isB ? `<small>${i + 1}</small>` : ''}<span>${v}</span></${tag}>${withTags ? '<span class="msa-tag" aria-hidden="true"></span>' : ''}</div>`).join('')
+      + `</div>${stat ? '' : '<div class="msa-line" aria-live="polite"></div>'}`;
     host.appendChild(wrap);
     const cells = [...wrap.querySelectorAll('.msa-cell')];
-    const tagsEl = wrap.querySelector('.msa-tags'), lineEl = wrap.querySelector('.msa-line');
+    const tagEls = [...wrap.querySelectorAll('.msa-tag')], lineEl = wrap.querySelector('.msa-line');
 
     function tagsArr() {
       const a = new Array(n).fill('');
       if (isB || today < 0) return a;
-      a[today] = 'hari<br>ini';
+      a[today] = 'hari ini';
       if ((stat && cfg.tags) || free || (settled && anchor === today)) { a[(today + n - 1) % n] = 'semalam'; a[(today + 1) % n] = 'esok'; }
       return a;
     }
@@ -213,7 +214,7 @@ div.msa-tile{cursor:default}
         c.setAttribute('aria-label', N[i] + (i === today ? ', hari ini' : ''));
         c.disabled = locked;
       });
-      if (tagsEl) tagsEl.innerHTML = tagsArr().map((t) => `<span>${t}</span>`).join('');
+      if (tagEls.length) tagsArr().forEach((t, i) => { tagEls[i].textContent = t; });
       if (lineEl) { const [ms, en] = words(); lineEl.innerHTML = `<span>${ms}</span><span class="gloss">${en}</span>`; }
     }
     paint();
@@ -519,7 +520,7 @@ div.msa-tile{cursor:default}
             hint: g('Cari kad hari ini. Semalam ada di sebelah yang mana?', 'Find today’s card. Which side is yesterday on?'),
             why: g('Hari ini hari Khamis. Semalam hari Rabu.', 'Today is Khamis. Yesterday was Rabu.') },
           { type: 'fill', fig: WEEK({ today: 'Selasa' }), text: g('Hari ini hari Selasa.', 'Today is Selasa.'), ask: g('Isi tempat kosong.', 'Fill in the gaps.'),
-            template: 'Semalam hari {0}. Esok hari {1}.', bank: ['Isnin', 'Rabu', 'Khamis', 'Ahad'], answers: ['Isnin', 'Rabu'],
+            template: 'Semalam hari {0}.<br>Esok hari {1}.', bank: ['Isnin', 'Rabu', 'Khamis', 'Ahad'], answers: ['Isnin', 'Rabu'],
             wrong: { Rabu: g('Rabu datang selepas Selasa. Semalam datang sebelum hari ini.', 'Rabu comes after Selasa. Yesterday comes before today.'),
               Isnin: g('Isnin datang sebelum Selasa. Esok datang selepas hari ini.', 'Isnin comes before Selasa. Tomorrow comes after today.'),
               Khamis: g('Khamis ialah dua hari selepas Selasa. Esok hanya satu hari selepas hari ini.', 'Khamis is two days after Selasa. Tomorrow is only one day after today.'),
