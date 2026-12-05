@@ -7,8 +7,9 @@
 (function () {
   'use strict';
   window.Studio.VERSION = {
-    n: 22, date: '5 Dec 2026',
+    n: 23, date: '5 Dec 2026',
     log: [
+      [23, '5 Dec 2026', 'Functions and graphs is complete: Gradient and Straight lines at work, with a triangle you slide along a line, four new quiz questions, three written ones, and a mind map.'],
       [22, '5 Dec 2026', 'Functions and graphs, the sixth topic, begins: coordinates, a table becomes a graph, and linear functions, on a grid you plot on and a line you steer.'],
       [21, '5 Dec 2026', 'Two more Algebra investigations, The taxi meter and Windows on a 100 square, and five bridges where Algebra meets the sciences.'],
       [20, '5 Dec 2026', 'Algebra gets its first investigations: Matchstick squares (with A row of triangles to follow it up) and Three in a row, where a table of evidence becomes a proof.'],

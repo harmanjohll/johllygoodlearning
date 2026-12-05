@@ -2,6 +2,7 @@
    Secondary Studio: widgets for Functions and graphs (Sec 1, N6)
    plane    a coordinate grid: points to read, points to plot, a point to move
    linefn   the line y = ax + b, with a and b on steppers, and a table of values
+   gradtri  a line with a right angled triangle under it: the gradient as vertical change ÷ horizontal change
    ========================================================= */
 (function () {
   'use strict';
@@ -125,6 +126,7 @@
 .gp-axl{font:italic 500 16px var(--math);fill:var(--ink2)}
 .gp-pt{fill:var(--subj)}
 .gp-me{fill:var(--ink);stroke:var(--paper);stroke-width:1.5}
+.gp-pt2{fill:var(--shu)}
 .gp-me.bad{fill:var(--shu)}
 .gp-pl{font:600 13px var(--text);fill:var(--ink)}
 .gp-guide{stroke:var(--ink3);stroke-width:1.1;stroke-dasharray:3 3}
@@ -145,6 +147,12 @@
 .gp-val{font:500 19px var(--math);min-width:96px;text-align:center}
 .gp-val i{font-style:italic}
 .gp .nw-note i{font-style:italic}
+.gp-run{stroke:var(--ink);stroke-width:2}
+.gp-rise{stroke:var(--shu);stroke-width:2.4}
+.gp-tl{font:600 13px var(--text);fill:var(--ink);paint-order:stroke;stroke:var(--paper);stroke-width:4px;stroke-linejoin:round}
+.gp-tl.r{fill:var(--shu)}
+.gp-txt{font:500 16px var(--text);min-width:130px}
+.gp-txt i{font-style:italic}
 `);
 
   /** One stepper row for a letter, with its own step size. */
@@ -175,8 +183,8 @@
     let probe = cfg.start ? cfg.start.slice() : null;
     let cur = [F.ay, F.ax];
     const w = el('div', 'nw gp');
-    const labelled = (cfg.lines || []).filter((L) => L.label);
-    const keyHTML = labelled.length ? `<div class="gp-key">${labelled.map((L) => `<span><b class="sw${L.cls === 'gp-ln2' ? ' two' : ''}"></b><span class="m">${it(L.label)}</span></span>`).join('')}</div>` : '';
+    const labelled = (cfg.lines || []).filter((L) => L.label || L.name); // label: an equation, set as maths; name: plain words
+    const keyHTML = labelled.length ? `<div class="gp-key">${labelled.map((L) => `<span><b class="sw${L.cls === 'gp-ln2' ? ' two' : ''}"></b>${L.label ? `<span class="m">${it(L.label)}</span>` : S.esc(L.name)}</span>`).join('')}</div>` : '';
     w.innerHTML = `${cfg.table ? tableHTML(cfg.table) : ''}<svg class="gp-svg" viewBox="0 0 ${F.W} ${F.H}" ${live ? 'tabindex="0" role="group"' : 'role="img"'} aria-label="${S.esc(cfg.aria || (live ? 'A coordinate grid. Tap where two grid lines cross. Arrow keys move, Enter places a point.' : 'A coordinate grid'))}"></svg>${keyHTML}<div class="nw-note" aria-live="polite"></div>`;
     host.appendChild(w);
     const svg = w.querySelector('svg'), note = w.querySelector('.nw-note');
@@ -325,6 +333,77 @@
       reveal() { a = want.a; b = want.b; touched = true; if (rows.a) rows.a.set(a); if (rows.b) rows.b.set(b); paint(); },
       lock(on) { w.querySelectorAll('.gp-ctl button').forEach((x) => { x.disabled = on || x.disabled; }); if (!on) { if (rows.a) rows.a.set(a); if (rows.b) rows.b.set(b); } },
     };
+  });
+
+  /* ---------- gradtri: the gradient of a line, as the vertical change over the horizontal change ----------
+     cfg: a, b (the line) or two: [[x1, y1], [x2, y2]] (the line through two points, with the triangle between them);
+     x0 (where the triangle starts), run (how far across it goes), vary: ['x0', 'run'] (steppers; none when static), runMax (4),
+     x, y (the frame), hide: true (no labels and no gradient: read them from the grid) or 'value' (labels, but no gradient). */
+  S.widget('gradtri', (host, cfg, ctx) => {
+    const F = frame(cfg);
+    const L = cfg.two ? fromTwo(cfg.two) : { a: cfg.a, b: cfg.b };
+    const vary = cfg.static ? [] : cfg.vary || ['x0', 'run'];
+    let x0 = cfg.x0 != null ? cfg.x0 : cfg.two ? cfg.two[0][0] : 0;
+    let run = cfg.run || (cfg.two ? cfg.two[1][0] - cfg.two[0][0] : 1);
+    const runMax = cfg.runMax || 4;
+    const yAt = (x) => fix(L.a * x + L.b);
+    const fits = (s, r) => r >= 1 && r <= runMax && [s, s + r].every((x) => x >= F.x[0] - 1e-9 && x <= F.x[1] + 1e-9 && yAt(x) >= F.y[0] - 1e-9 && yAt(x) <= F.y[1] + 1e-9);
+    const w = el('div', 'nw gp');
+    w.innerHTML = `<svg class="gp-svg" viewBox="0 0 ${F.W} ${F.H}" role="img"></svg><div class="nw-line"></div><div class="gp-ctl"></div><div class="nw-note" aria-live="polite"></div>`;
+    host.appendChild(w);
+    const svg = w.querySelector('svg'), line = w.querySelector('.nw-line'), note = w.querySelector('.nw-note'), ctl = w.querySelector('.gp-ctl');
+    const rows = {};
+    const mkRow = (k, label, show) => {
+      const box = el('div', 'nw-ctl gp-row');
+      box.innerHTML = `<button class="nw-step" type="button" data-d="-1" aria-label="${label}, less">${MINUS}</button><span class="gp-val gp-txt" aria-live="polite"></span><button class="nw-step" type="button" data-d="1" aria-label="${label}, more">+</button>`;
+      box.addEventListener('click', (ev) => {
+        const bt = ev.target.closest('[data-d]'); if (!bt || bt.disabled) return;
+        const d = +bt.dataset.d;
+        if (k === 'x0' && fits(x0 + d, run)) x0 += d;
+        if (k === 'run' && fits(x0, run + d)) run += d;
+        paint(); ctx.changed();
+      });
+      rows[k] = { box, show, label };
+      ctl.appendChild(box);
+    };
+    if (vary.includes('x0')) mkRow('x0', 'Move the triangle', () => `start at ${it('x')} = ${num(x0)}`);
+    if (vary.includes('run')) mkRow('run', 'Width of the triangle', () => `across ${num(run)}`);
+    function paint() {
+      const x1 = x0 + run, y0 = yAt(x0), y1 = yAt(x1), rise = fix(y1 - y0);
+      let s = gridSVG(F, cfg) + lineSVG(F, L.a, L.b, 'gp-ln');
+      s += `<line class="gp-run" x1="${F.X(x0)}" y1="${F.Y(y0)}" x2="${F.X(x1)}" y2="${F.Y(y0)}"/><line class="gp-rise" x1="${F.X(x1)}" y1="${F.Y(y0)}" x2="${F.X(x1)}" y2="${F.Y(y1)}"/>`;
+      if (cfg.hide !== true) {
+        // Keep the labels off the x axis and its numbers: a text line runs from its baseline 11 above to 2 below.
+        const axY = F.Y(F.ax), hits = (b) => b + 2 > axY - 5 && b - 11 < axY + 18;
+        const below = F.Y(y0) + 17, above = F.Y(y0) - 8, tall = Math.abs(F.Y(y1) - F.Y(y0)) > 30;
+        let ly = rise >= 0 ? below : above;
+        if (hits(ly) && tall && !hits(rise >= 0 ? above : below)) ly = rise >= 0 ? above : below;
+        const lx = (F.X(x0) + F.X(x1)) / 2;
+        const top = Math.min(F.Y(y0), F.Y(y1)), bot = Math.max(F.Y(y0), F.Y(y1));
+        const vx = F.X(x1) + 7, mid = (top + bot) / 2 + 5;
+        let vy = mid;
+        if (hits(vy)) {
+          const fit = [axY - 7, axY + 29].filter((b) => b - 11 >= top - 2 && b + 2 <= bot + 2);
+          if (fit.length) vy = fit.sort((p, q) => Math.abs(p - mid) - Math.abs(q - mid))[0];
+        }
+        const right = vx < F.W - 52;
+        s += `<text class="gp-tl" x="${lx}" y="${ly}" text-anchor="middle">across ${num(run)}</text>`;
+        if (rise !== 0) s += `<text class="gp-tl r" x="${right ? vx : F.X(x1) - 7}" y="${vy}" text-anchor="${right ? 'start' : 'end'}">${rise > 0 ? 'up' : 'down'} ${num(Math.abs(rise))}</text>`;
+      }
+      s += dot(F, x0, y0, 'gp-pt', null, false) + dot(F, x1, y1, 'gp-pt', null, false);
+      svg.innerHTML = s;
+      svg.setAttribute('aria-label', `A straight line with a right angled triangle under it, from ${pair(x0, y0)} to ${pair(x1, y1)}`);
+      line.innerHTML = cfg.hide === true ? '' : cfg.hide === 'value' ? `gradient = ${num(rise)} ÷ ${num(run)}` : `gradient = ${num(rise)} ÷ ${num(run)} = ${num(rise / run)}`;
+      note.innerHTML = cfg.hide === true ? (cfg.note || '') : `From ${pair(x0, y0)} to ${pair(x1, y1)}: ${num(run)} across, ${rise > 0 ? `up ${num(rise)}` : rise < 0 ? `down ${num(-rise)}` : 'no change up or down'}.${ctx.free ? ' Move the triangle or widen it, and watch the gradient.' : ''}`;
+      Object.entries(rows).forEach(([k, r]) => {
+        r.box.querySelector('.gp-val').innerHTML = r.show();
+        const can = (d) => (k === 'x0' ? fits(x0 + d, run) : fits(x0, run + d));
+        r.box.querySelector('[data-d="-1"]').disabled = !can(-1);
+        r.box.querySelector('[data-d="1"]').disabled = !can(1);
+      });
+    }
+    paint();
+    return { ready: () => true, check: () => ({ ok: true }), retry() {}, reveal() {} };
   });
 
   S.graphs = { eqText, num, pair, frame, tableHTML, where };

@@ -1,5 +1,5 @@
 // The Functions and graphs widgets with real taps and keys: plotting points on the plane (right, swapped, wrong sign,
-// too many, joined), the keyboard path, exploring, and matching a line with the a and b steppers.
+// too many, joined), the keyboard path, exploring, matching a line with the a and b steppers, and the gradient triangle.
 // Each widget is mounted on its own over the studio page, as the lesson player would mount it.
 // usage: node graphtest.cjs [width] [--dark]
 const { chromium } = require('playwright');
@@ -113,6 +113,43 @@ const URL = 'http://localhost:8780/secondary/index.html';
   await call('reveal'); r = await call('check'); expect('line: reveal is accepted', r.ok && (await call('ready')), JSON.stringify(r));
   await mount('plane', { plot: [[1, 2], [3, -1]], join: true });
   await call('reveal'); r = await call('check'); expect('plot: reveal is accepted', r.ok, JSON.stringify(r));
+
+  // 11. The gradient triangle: steppers, labels, a falling line, hidden values, and labels clear of the axis numbers.
+  const gline = () => p.evaluate(() => document.querySelector('#gt-host .nw-line').textContent.trim());
+  const tls = () => p.evaluate(() => [...document.querySelectorAll('#gt-host .gp-tl')].map((t) => t.textContent));
+  const clash = () => p.evaluate(() => {
+    const box = (e) => e.getBBox(), cut = (a, b) => a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
+    const nums = [...document.querySelectorAll('#gt-host .gp-n')].map(box);
+    return [...document.querySelectorAll('#gt-host .gp-tl')].filter((t) => nums.some((n) => cut(box(t), n))).map((t) => t.textContent);
+  });
+  const gstep = (row, d) => p.click(`#gt-host .gp-row:nth-child(${row}) [data-d="${d}"]`);
+  await mount('gradtri', { a: 0.5, b: 1, x0: 1, run: 2 });
+  expect('grad: reads 1 ÷ 2', (await gline()) === 'gradient = 1 ÷ 2 = 0.5', await gline());
+  expect('grad: labels across and up', JSON.stringify(await tls()) === '["across 2","up 1"]', JSON.stringify(await tls()));
+  await gstep(2, 1);
+  expect('grad: wider, same gradient', (await gline()) === 'gradient = 1.5 ÷ 3 = 0.5', await gline());
+  await gstep(1, 1);
+  expect('grad: no room to move further right', await p.evaluate(() => document.querySelector('#gt-host .gp-row:nth-child(1) [data-d="1"]').disabled));
+  expect('grad: changed() called', (await p.evaluate(() => window.__changed)) === 2);
+  r = await call('check'); expect('grad: a figure, always accepted', r.ok && (await call('ready')), JSON.stringify(r));
+  expect('grad: labels clear of the numbers (rising)', !(await clash()).length, JSON.stringify(await clash()));
+  await mount('gradtri', { vary: ['x0'], a: -2, b: 3, x0: 1, run: 1 });
+  expect('grad: falling line, negative gradient', (await gline()) === 'gradient = −2 ÷ 1 = −2', await gline());
+  expect('grad: falling line says down', (await tls()).includes('down 2'), JSON.stringify(await tls()));
+  expect('grad: labels clear of the numbers (falling, across the axis)', !(await clash()).length, JSON.stringify(await clash()));
+  await mount('gradtri', { static: true, a: 2, b: -1, x0: 1, run: 2 });
+  expect('grad: static has no steppers', await p.evaluate(() => !document.querySelector('#gt-host .gp-row')));
+  expect('grad: labels clear of the numbers (lesson figure)', !(await clash()).length, JSON.stringify(await clash()));
+  await mount('gradtri', { static: true, hide: true, two: [[-4, 3], [2, 0]], note: 'Two points.' });
+  expect('grad: hidden values, no labels and no gradient', !(await tls()).length && (await gline()) === '', JSON.stringify(await tls()));
+  const ends = await p.evaluate(() => [...document.querySelectorAll('#gt-host .gp-pt')].map((c) => [+c.getAttribute('cx'), +c.getAttribute('cy')]));
+  const want = [await p.evaluate(() => { const F = Studio.graphs.frame(window.__cfg); return [[F.X(-4), F.Y(3)], [F.X(2), F.Y(0)]]; })][0];
+  expect('grad: two points mark the triangle', JSON.stringify(ends) === JSON.stringify(want), JSON.stringify([ends, want]));
+  await mount('gradtri', { static: true, hide: 'value', two: [[0, -1], [2, 5]] });
+  expect('grad: value hidden, division shown', (await gline()) === 'gradient = 6 ÷ 2', await gline());
+  await mount('gradtri', { a: 0.5, b: -1, x0: -2, run: 2 }, { free: true });
+  const d3 = await dash(); expect('grad: no hyphens', !d3.length, JSON.stringify(d3));
+  await p.screenshot({ path: path.join(out, `graph-grad-${W}${DARK ? '-dark' : ''}.png`), clip: { x: 0, y: 0, width: W, height: 560 } });
 
   console.log(JSON.stringify({ ok: ok.length, issues, errs: [...new Set(errs)] }, null, 1));
   if (!issues.length && !errs.length) console.log('graph widgets OK');
