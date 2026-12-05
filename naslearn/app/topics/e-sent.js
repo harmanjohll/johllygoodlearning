@@ -121,7 +121,7 @@
           { type: 'write', text: 'Write about yourself.', starter: 'My name is', ask: 'Finish the sentence with your name.',
             min: 1, caps: true, capsMsg: 'Your name is a name, so it starts with a capital letter.', short: 'Write your name.', example: 'My name is Nas.',
             why: 'Your name starts with a capital letter, and the sentence ends with a full stop.' },
-          { type: 'choice', text: '“we visited our grandma in malaysia.”', ask: 'Which word in the middle needs a capital letter?', options: ['visited', 'grandma', 'malaysia'], answer: 2,
+          { type: 'choice', text: '“we visited our grandma in malaysia.”', ask: 'Which other word needs a capital letter?', options: ['visited', 'grandma', 'malaysia'], answer: 2,
             wrong: { 1: 'Here grandma is a family word, not her name. “Our grandma” is like “our teacher”.' },
             hint: 'Which one is the name of a place?',
             why: 'Malaysia is the name of a country, so it needs a capital letter. We needs one too, because it starts the sentence.' },

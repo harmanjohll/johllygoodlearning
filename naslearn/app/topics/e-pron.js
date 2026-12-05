@@ -323,7 +323,7 @@
             ask: 'Fill in both gaps.',
             hint: 'The first gap is about Mei. The second gap is about Ali.',
             why: '“I have a new pencil. Do you want to see it?” Mei says I for herself and you for Ali.' },
-          { type: 'choice', fig: pic('prn-teach', 'Miss Tan, a teacher, talks to three children.'), text: 'Miss Tan talks to her class.', ask: 'Which word fits?',
+          { type: 'choice', fig: pic('prn-teach', 'Miss Tan, a teacher, talks to three children. She says: “… must line up now.”'), text: 'Miss Tan says to her class, “… must line up now.”', ask: 'Which word fits the gap?',
             options: ['You', 'We', 'They'], answer: 0, cols: true,
             wrong: { 1: 'We would mean Miss Tan lines up too. Who must line up?', 2: 'They is for people you talk about. Miss Tan is talking to the children.' },
             hint: 'Who is Miss Tan talking to?',

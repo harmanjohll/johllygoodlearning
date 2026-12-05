@@ -133,7 +133,7 @@
     gullet: { tag: ['gullet'], the: 'the gullet', is: 'This is the gullet.', where: 'the tube in the neck',
       job: 'It is a tube. It carries food from the mouth to the stomach.',
       trip: 'The food goes down the gullet to the stomach. No digestion happens in the gullet.' },
-    stomach: { tag: ['stomach'], the: 'the stomach', is: 'This is the stomach.', where: 'the bag below the neck',
+    stomach: { tag: ['stomach'], the: 'the stomach', is: 'This is the stomach.', where: 'the bag at the top of the belly',
       job: 'It churns the food and mixes it with digestive juices.',
       trip: 'The stomach churns the food and mixes it with digestive juices. Digestion goes on.' },
     small: { tag: ['small', 'intestine'], the: 'the small intestine', is: 'This is the small intestine.', where: 'the long, folded tube in the middle',

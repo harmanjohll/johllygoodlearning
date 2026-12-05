@@ -387,7 +387,7 @@
           { type: 'choice', fig: { type: 'cls-look', frames: YOG, alt: 'A drop of yoghurt, seen with your eyes and then with a microscope' },
             text: `A ${term('microscope')} makes tiny things look much bigger. Tap to look at a drop of yoghurt.`,
             ask: 'What does the microscope show?', options: ['Nothing, the yoghurt is just white', 'Bits of dirt', 'Tiny living things in the yoghurt'], answer: 2,
-            wrong: { 0: 'Tap Microscope, and look closely inside the circle.', 1: 'These tiny things are meant to be in yoghurt. Look at their shapes: are they all the same kind?' },
+            wrong: { 0: 'Tap Microscope, and look closely inside the circle.', 1: 'Dirt would be bits of all kinds. These tiny things all look alike, and they belong in yoghurt. What could they be?' },
             hint: 'Tap Microscope. What is inside the circle?',
             why: 'The microscope shows tiny living things in the yoghurt. They are too small to see with your eyes alone.' },
           { type: 'choice', fig: pic('cls-four', 'Four groups: plants, animals, fungi and bacteria'),
