@@ -98,7 +98,7 @@
         goal: 'Use capital letters for names of people, places, days and months, and for I.',
         screens: [
           { type: 'widget', text: 'Look closely at this sentence.', ask: 'Tap every word that starts with a capital letter.',
-            widget: { type: 'mark', text: 'On Monday, Nas and Ali went to Sentosa.', answers: [0, 1, 2, 4, 6], what: 'word with a capital letter', whats: 'words with a capital letter', notes: { and: '“and” starts with a small a.', went: '“went” starts with a small w.', to: '“to” starts with a small t.' } },
+            widget: { type: 'mark', text: 'On Monday, Nas and Ali went to Sentosa.', answers: [0, 1, 2, 4, 7], what: 'word with a capital letter', whats: 'words with a capital letter', notes: { and: '“and” starts with a small a.', went: '“went” starts with a small w.', to: '“to” starts with a small t.' } },
             why: 'On starts the sentence. Monday, Nas, Ali and Sentosa are all names.' },
           { type: 'say', title: 'Names get capitals',
             text: 'Names start with a capital letter: names of people, places, days and months. The word I is always a capital letter.',
@@ -114,7 +114,7 @@
             hint: 'Which words are names?',
             why: 'May is a month, so it needs a capital letter. Birthday is not a name.' },
           { type: 'widget', ask: 'Tap every word that should have a capital letter.',
-            widget: { type: 'mark', text: 'my friend lily lives in tampines.', answers: [0, 2, 4], what: 'word that needs a capital', whats: 'words that need a capital', notes: { friend: '“friend” is not a name. Lily is her name.', lives: '“lives” is not a name.', in: '“in” is not a name.' } },
+            widget: { type: 'mark', text: 'my friend lily lives in tampines.', answers: [0, 2, 5], what: 'word that needs a capital', whats: 'words that need a capital', notes: { friend: '“friend” is not a name. Lily is her name.', lives: '“lives” is not a name.', in: '“in” is not a name.' } },
             why: 'My starts the sentence. Lily is a person and Tampines is a place.' },
           { type: 'widget', ask: 'Fix this sentence.', widget: { type: 'fix', text: 'is your party on saturday', caps: [0, 4], end: '?' },
             why: '“Is your party on Saturday?” A capital to start, Saturday is a day, and it asks something.' },

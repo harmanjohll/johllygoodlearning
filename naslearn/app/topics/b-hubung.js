@@ -474,7 +474,7 @@
           { type: 'widget', fig: pic('hbg-baju', 'Ali memakai baju yang bersih. Amin memakai baju yang kotor.'),
             text: g('Baju Ali bersih. Baju Amin kotor.', 'Ali’s shirt is clean. Amin’s shirt is dirty.'), ask: JOIN,
             widget: { type: 'build', words: ['Baju', 'Ali', 'bersih', 'tetapi', 'baju', 'Amin', 'kotor', '.'], alts: [['Baju', 'Amin', 'kotor', 'tetapi', 'baju', 'Ali', 'bersih', '.']], extra: ['dan'],
-              hint: g('Mulakan dengan baju Ali. Hanya perkataan pertama ada huruf besar.', 'Start with Ali’s shirt. Only the first word has a capital letter.'),
+              hint: g('Mulakan dengan baju Ali. Perkataan baju yang kedua bermula dengan huruf kecil.', 'Start with Ali’s shirt. The second baju starts with a small letter.'),
               wrong: { dan: g('Bersih dan kotor berlawanan. Dan tidak menunjukkan perbezaan itu.', 'Clean and dirty are opposites. Dan does not show that difference.') } },
             why: g('“Baju Ali bersih tetapi baju Amin kotor.” Bersih dan kotor berlawanan.', 'Clean and dirty are opposites.') },
           { type: 'sort', ask: g('Dan atau tetapi?', 'Dan or tetapi?'), bins: ['dan', 'tetapi'],

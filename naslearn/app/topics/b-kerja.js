@@ -572,7 +572,7 @@
           g('Satu ayat boleh ada dua kata kerja: Siti makan dan minum.', 'One sentence can have two doing words.'),
         ],
         say: { prompt: g('Dengan perkataan kamu sendiri: bagaimanakah kamu mencari kata kerja dalam ayat?', 'In your own words: how do you find the doing word in a sentence?'),
-          ref: g('Saya tanya, apakah yang dia buat? Perkataan yang menjawab soalan itu ialah kata kerja. Contohnya, minum dalam ayat Adik minum susu.', 'I ask, what does he or she do? The word that answers is the doing word.') },
+          ref: g('Saya bertanya, apakah yang dia buat? Perkataan yang menjawab soalan itu ialah kata kerja. Contohnya, minum dalam ayat Adik minum susu.', 'I ask, what does he or she do? The word that answers is the doing word.') },
       },
       {
         id: 'masa', title: 'Akan, sedang dan sudah', mins: 5,
@@ -670,7 +670,7 @@
         why: g('Amin menulis di dalam kelas. Menulis ialah kata kerja. Pensel ialah kata nama.', 'Amin writes in the classroom. Menulis is the doing word. Pensel is a naming word.') },
       { type: 'fill', lesson: 'tempat', ask: g('Isi tempat kosong.', 'Fill in the gap.'),
         template: 'Kami {0} di kolam renang.', bank: ['berenang', 'memasak', 'air'], answers: ['berenang'],
-        why: g('Kita berenang di kolam renang. Berenang ialah kata kerja.', 'We swim at the swimming pool. Berenang is the doing word.') },
+        why: g('Kami berenang di kolam renang. Berenang ialah kata kerja.', 'We swim at the swimming pool. Berenang is the doing word.') },
       { type: 'widget', lesson: 'cari', ask: g('Tekan kata kerja dalam ayat ini.', 'Tap the doing word in this sentence.'),
         widget: { type: 'mark', text: 'Kakak membaca buku cerita.', answers: [1], what: 'kata kerja', whats: 'kata kerja' },
         why: g('Membaca ialah kata kerja. Ia memberitahu apa yang kakak buat.', 'Membaca (reads) tells what Kakak does.') },

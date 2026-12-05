@@ -712,7 +712,7 @@ div.msa-tile{cursor:default}
         widget: { type: 'msa-kalendar', kind: 'bulan', from: 'Mac', target: 'Februari' },
         why: g('Januari, Februari, Mac. Bulan sebelum Mac ialah Februari.', 'The month before March is February.') },
       { type: 'choice', lesson: 'waktu', fig: MALAM, text: g('Langit gelap. Ada bulan dan bintang.', 'The sky is dark. There is a moon and stars.'),
-        ask: g('Bilakah Adik tidur?', 'When does Adik sleep?'),
+        ask: g('Bilakah adik tidur?', 'When does Adik sleep?'),
         options: ['pada waktu malam', 'pada waktu petang', 'pada waktu tengah hari'], answer: 0,
         why: g('Langit gelap pada waktu malam. Adik tidur pada waktu malam.', 'The sky is dark at night. Adik sleeps at night.') },
       { type: 'fill', lesson: 'waktu', ask: RIGHT,

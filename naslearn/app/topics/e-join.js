@@ -461,7 +461,7 @@
       { type: 'choice', lesson: 'because', ask: 'Which is the right way to write it?',
         options: ['We stayed in because it was wet.', 'We stayed in. Because it was wet.', 'Because it was wet.'], answer: 0,
         why: '“Because it was wet.” on its own leaves us waiting. Keep because in the middle.' },
-      { type: 'fill', lesson: 'orso', template: 'Would you like an apple {0} a pear?', bank: ['or', 'and', 'so'], answers: ['or'],
+      { type: 'fill', lesson: 'orso', text: 'You may have only one fruit.', template: 'Would you like an apple {0} a pear?', bank: ['or', 'and', 'so'], answers: ['or'],
         why: '“or” gives a choice: you pick one.' },
       { type: 'fill', lesson: 'orso', template: 'It was dark {0} Dad turned on the light.', bank: ['so', 'because', 'or'], answers: ['so'],
         why: 'The dark came first. Turning on the light is what happened as a result, so we use so.' },
