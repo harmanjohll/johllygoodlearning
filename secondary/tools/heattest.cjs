@@ -1,0 +1,136 @@
+// The heat transfer widgets, with real clicks: the block in water (heat flows from hotter to cooler; make
+// it flow into the block), the wax race along four rods, the particles passing on vibration in a metal and
+// a nonmetal, and convection (steer the dye; place a heater and an air conditioner).
+// Each widget is mounted on its own over the studio page, as the lesson player would mount it.
+// usage: node heattest.cjs [width] [--dark] [--shots] [--motion]
+const { chromium } = require('playwright');
+const path = require('path');
+const fs = require('fs');
+const W = +(process.argv[2] || 390), DARK = process.argv.includes('--dark'), SHOTS = process.argv.includes('--shots'), MOTION = process.argv.includes('--motion');
+const out = path.join(__dirname, 'shots', 'studio');
+fs.mkdirSync(out, { recursive: true });
+const URL = 'http://localhost:8780/secondary/index.html';
+
+(async () => {
+  const b = await chromium.launch();
+  const ctx = await b.newContext({ viewport: { width: W, height: 900 }, deviceScaleFactor: 1, colorScheme: DARK ? 'dark' : 'light', reducedMotion: MOTION ? 'no-preference' : 'reduce' });
+  const p = await ctx.newPage();
+  const errs = [], issues = [], ok = [];
+  p.on('console', (m) => { if (m.type() === 'error' && !/404|Failed to load resource/.test(m.text())) errs.push(m.text()); });
+  p.on('pageerror', (e) => errs.push('PAGEERROR ' + e.message));
+  await p.goto(URL + '#/'); await p.waitForSelector('.hm-hello');
+  if (!(await p.evaluate(() => !!Studio.widgets.mixheat))) await p.addScriptTag({ url: URL.replace('index.html', 'app/widgets/heat.js') });
+  const expect = (tag, cond, info) => { if (cond) ok.push(tag); else issues.push(`${tag}: ${info || ''}`); };
+  const sfx = `${W}${DARK ? '-dark' : ''}${MOTION ? '-motion' : ''}`;
+  const shot = async (name) => { if (SHOTS) await (await p.$('#mt-host')).screenshot({ path: path.join(out, `heat-${name}-${sfx}.png`) }); };
+  const mount = (name, cfg, extra = {}) => p.evaluate(([name, cfg, extra]) => {
+    document.querySelectorAll('#mt-host').forEach((x) => { if (window.__w && window.__w.destroy) window.__w.destroy(); x.remove(); });
+    const host = document.createElement('div'); host.id = 'mt-host'; host.className = 's-physics';
+    host.style.cssText = `position:absolute;left:10px;top:10px;width:${Math.min(350, window.innerWidth - 40)}px;z-index:9999;padding:8px;background:var(--paper)`;
+    document.body.appendChild(host);
+    window.__changed = 0;
+    window.__w = Studio.widgets[name](host, cfg, Object.assign({ subject: 'physics', changed() { window.__changed++; } }, extra));
+    window.scrollTo(0, 0);
+  }, [name, cfg, extra]);
+  const call = (fn) => p.evaluate((fn) => { const r = window.__w[fn](); return r === undefined ? null : r; }, fn);
+  const note = () => p.$eval('#mt-host .nw-note', (e) => e.textContent.replace(/\u00a0/g, ' ')).catch(() => '');
+  const readout = () => p.$eval('#mt-host .fc-read', (e) => e.innerText.replace(/\u00a0/g, ' ').replace(/\s*\n+\s*/g, ' | ')).catch(() => '');
+  const click = (sel) => p.click(`#mt-host ${sel}`);
+  const times = async (sel, n) => { for (let i = 0; i < n; i++) await click(sel); };
+  const dash = async (tag) => { const d = await p.evaluate(() => [...document.querySelector('#mt-host').innerText.matchAll(/.{0,16}[‐-―-].{0,16}/g)].map((m) => m[0])); if (d.length) issues.push(`${tag}: dash in visible text ${JSON.stringify(d)}`); };
+  const fits = async (tag) => {
+    const r = await p.evaluate(() => {
+      const host = document.querySelector('#mt-host'), hb = host.getBoundingClientRect();
+      const wide = [...host.querySelectorAll('*')].filter((e) => !e.ownerSVGElement).filter((e) => { const b = e.getBoundingClientRect(); return b.width && (b.right > hb.right + 1 || b.left < hb.left - 1); }).map((e) => e.className && e.className.baseVal !== undefined ? e.tagName : `${e.tagName}.${e.className}`).slice(0, 4);
+      const small = [...host.querySelectorAll('button')].filter((e) => { const b = e.getBoundingClientRect(); return b.width && (b.width < 43.5 || b.height < 43.5); }).map((e) => `${e.textContent.trim() || e.getAttribute('aria-label')} ${Math.round(e.getBoundingClientRect().width)}x${Math.round(e.getBoundingClientRect().height)}`).slice(0, 4);
+      return { wide, small };
+    });
+    if (r.wide.length) issues.push(`${tag}: runs past its box ${JSON.stringify(r.wide)}`);
+    if (r.small.length) issues.push(`${tag}: buttons under 44 px ${JSON.stringify(r.small)}`);
+  };
+
+  /* mixheat: heat flows from the hotter block into the cooler water */
+  await mount('mixheat', { goal: { into: 'block' } });
+  expect('mixheat: not ready before the block goes in', !(await call('ready')));
+  expect('mixheat: starts 80 °C and 20 °C, with kelvin', /Block \| 80 °C \(353 K\) \| Water \| 20 °C \(293 K\) \| Heat flows \| none yet/.test(await readout()), await readout());
+  await shot('mix-start'); await fits('mixheat'); await dash('mixheat');
+  await click('[data-b=go]'); if (MOTION) await p.waitForTimeout(6500);
+  expect('mixheat: both end at 35 °C', /Block \| 35 °C \(308 K\) \| Water \| 35 °C \(308 K\) \| Heat flows \| none: the same temperature/.test(await readout()), await readout());
+  expect('mixheat: says heat flowed from the block', /from the hotter block into the cooler water until both were at 35 °C/.test(await note()), await note());
+  expect('mixheat: ready after the run', await call('ready'));
+  let c = await call('check'); expect('mixheat: heat into the water is not into the block', c && !c.ok && /into the water/.test(c.msg), JSON.stringify(c));
+  await shot('mix-end'); await dash('mixheat end');
+  await click('[data-b=go]');
+  expect('mixheat: lifting out restores the start', /Block \| 80 °C/.test(await readout()), await readout());
+  await times('.fc-step >> nth=0 >> [data-d="-1"]', 7);
+  expect('mixheat: block set to 10 °C', /Block \| 10 °C \(283 K\)/.test(await readout()), await readout());
+  await click('[data-b=go]'); if (MOTION) await p.waitForTimeout(6500);
+  expect('mixheat: a 10 °C block in 20 °C water ends at 18 °C', /Block \| 18 °C \(291 K\) \| Water \| 18 °C/.test(await readout()), await readout());
+  c = await call('check'); expect('mixheat: a colder block passes', c && c.ok, JSON.stringify(c));
+  await mount('mixheat', { goal: { into: 'block' } }); await call('reveal');
+  c = await call('check'); expect('mixheat: reveal passes, at 50 °C', c && c.ok && /Block \| 50 °C/.test(await readout()), JSON.stringify(c) + (await readout()));
+  await mount('mixheat', { block: 90, water: 30, static: true, at: 'end' });
+  expect('mixheat: static has no buttons', !(await p.$('#mt-host button')) && /45 °C/.test(await readout()), await readout());
+  await mount('mixheat', { block: 80, water: 20, vary: [], goal: { run: true } });
+  expect('mixheat: no steppers when vary is empty', !(await p.$('#mt-host .fc-step')) && /^Lower the block into the water\.$/.test(await note()), await note());
+
+  /* rods: the wax race */
+  await mount('rods', { goal: { all: true } });
+  expect('rods: not ready before heating', !(await call('ready')));
+  await shot('rods-start'); await fits('rods'); await dash('rods');
+  expect('rods: copper drops its last bead at about 46 s', await p.evaluate(() => Math.round(Studio.rodMelt('copper', 8))) === 46);
+  await click('[data-b=go]'); if (MOTION) await p.waitForTimeout(12500);
+  expect('rods: after 5 minutes, metals all fall and glass none', /copper \| 4 of 4 beads fallen \| aluminium \| 4 of 4 beads fallen \| iron \| 4 of 4 beads fallen \| glass \| 0 of 4 beads fallen/.test(await readout()), await readout());
+  expect('rods: the summary names each rod', /After 5 minutes.*copper, all four \(the last at 46 s\).*glass, none/.test(await note()), await note());
+  c = await call('check'); expect('rods: passes once a rod has dropped all four', (await call('ready')) && c && c.ok, JSON.stringify(c));
+  await shot('rods-end'); await dash('rods end');
+  await click('[data-b=go]');
+  expect('rods: Start again cools the rods', /Time heated \| 0 s/.test(await readout()), await readout());
+
+  /* vibes: particles pass the vibration along */
+  await mount('vibes', { mats: true, goal: { both: true } });
+  await shot('vibes-start'); await fits('vibes'); await dash('vibes');
+  await click('[data-b=go]'); if (MOTION) await p.waitForTimeout(5500);
+  expect('vibes: the metal passes it all the way along', /all the way along/.test(await note()), await note());
+  c = await call('check'); expect('vibes: one material is not both', c && !c.ok && /other material/.test(c.msg), JSON.stringify(c));
+  await click('[data-b=go]'); await click('[data-m=nonmetal]'); await click('[data-b=go]'); if (MOTION) await p.waitForTimeout(5500);
+  expect('vibes: the nonmetal passes it only a short way', /only a short way along: the far end is still at 30 °C/.test(await note()), await note());
+  c = await call('check'); expect('vibes: both materials pass', (await call('ready')) && c && c.ok, JSON.stringify(c));
+  await shot('vibes-nonmetal');
+
+  /* convect: steer the dye */
+  await mount('convect', { heat: 'left', goal: { rise: 'right' } });
+  await shot('water-start'); await fits('convect water'); await dash('convect water');
+  await click('[data-b=go]'); if (MOTION) await p.waitForTimeout(5000);
+  expect('convect: heated at the left, the dye rises on the left', /rises on the left, sinks on the right/.test(await readout()), await readout());
+  c = await call('check'); expect('convect: rising on the left is not on the right', c && !c.ok && /left corner/.test(c.msg), JSON.stringify(c));
+  await click('[data-s=right]');
+  expect('convect: moving the flame resets the run', !(await call('ready')));
+  await click('[data-b=go]'); if (MOTION) await p.waitForTimeout(5000);
+  c = await call('check'); expect('convect: the right corner passes', c && c.ok && /rises on the right/.test(await readout()), JSON.stringify(c) + (await readout()));
+  await shot('water-right'); await dash('convect right');
+  await click('[data-b=go]'); await click('[data-s=none]'); await click('[data-b=go]'); if (MOTION) await p.waitForTimeout(5000);
+  expect('convect: no flame, the dye only spreads', /spreads slowly where it is/.test(await readout()), await readout());
+
+  /* convect: place a heater, then an air conditioner */
+  await mount('convect', { fluid: 'room', device: 'heater', place: 'high', goal: { warm: true } });
+  expect('room: only the place chips in the task', !(await p.$('#mt-host [data-d]')) && !!(await p.$('#mt-host [data-p]')));
+  await shot('room-start'); await fits('room'); await dash('room');
+  await click('[data-b=go]'); if (MOTION) await p.waitForTimeout(5000);
+  c = await call('check'); expect('room: a heater high leaves the floor cold', c && !c.ok && /ceiling/.test(c.msg) && /warm at the ceiling, cold at the floor/.test(await readout()), JSON.stringify(c) + (await readout()));
+  await click('[data-p=low]'); await click('[data-b=go]'); if (MOTION) await p.waitForTimeout(5000);
+  c = await call('check'); expect('room: a heater low warms the room', c && c.ok && /warmed all through/.test(await readout()), JSON.stringify(c) + (await readout()));
+  await shot('room-warm'); await dash('room warm');
+  await mount('convect', { fluid: 'room', device: 'cooler', place: 'low', goal: { cool: true } });
+  await click('[data-b=go]'); if (MOTION) await p.waitForTimeout(5000);
+  c = await call('check'); expect('room: an air conditioner low leaves the top hot', c && !c.ok && /sinks/.test(c.msg), JSON.stringify(c));
+  await call('reveal');
+  c = await call('check'); expect('room: reveal puts the air conditioner high', c && c.ok && /high, near the ceiling/.test(await readout()), JSON.stringify(c) + (await readout()));
+  await mount('convect', { fluid: 'room' }, { free: true });
+  expect('room: Simulate shows the device chips', !!(await p.$('#mt-host [data-d=cooler]')));
+  await mount('convect', {}, { free: true });
+  expect('convect: Simulate shows the flame chips', !!(await p.$('#mt-host [data-s=mid]')));
+
+  console.log(JSON.stringify({ ok: ok.length, issues, errs }, null, 1));
+  await b.close();
+})();

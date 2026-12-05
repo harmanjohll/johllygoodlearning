@@ -1,0 +1,275 @@
+/* =========================================================
+   Physics · Heat transfer · Lower Secondary
+   Unit: heat flows from hotter to cooler; temperature and the
+   kelvin; conduction; convection; radiation and surfaces; keeping
+   heat in or out; expansion at work.
+   Source: MOE G2/G3 Lower Secondary Science syllabus (2021),
+   topic 10, "Transfer of Heat Energy and its Effects": the SI
+   unit of temperature is the kelvin (K); effects and applications
+   of expansion and contraction; transfer of heat energy through
+   conduction, convection and radiation; the rate of heat energy
+   loss or gain through radiation depends on the colour and texture
+   of a surface and on its temperature; applications in cooling,
+   heating and insulation, radiant heaters and solar radiation;
+   infer that expansion changes volume and so density; infer from
+   experiments that materials transfer heat at different rates.
+   Flagged, a little beyond the syllabus wording:
+   - Readings show kelvin beside °C (°C + 273). The syllabus asks
+     only that the kelvin is the SI unit; converting is Upper
+     Secondary, so it is shown and never asked.
+   - The block in water ends nearer the water's temperature because
+     there is more water to warm. Why that decides it (heat
+     capacity) is Upper Secondary and is not named.
+   - In metals, free electrons also carry energy along. That is
+     Upper Secondary; here conduction is vibrating particles only,
+     and one screen says metals have an extra way that comes later.
+   Interactives are in widgets/heat.js.
+   Copy rule: no hyphens or dashes in any visible text.
+   ========================================================= */
+(function () {
+  'use strict';
+  const m = (s) => `<span class="m">${s}</span>`;
+  const term = (s) => `<span class="term">${s}</span>`;
+
+  window.Studio.topic({
+    id: 'p-tp', subject: 'physics', floor: 1,
+    unit: 'Lower Sec: how heat travels, and what it does',
+    blurb: 'Heat always flows from hotter to cooler, and it has three ways to travel. This unit drops a hot block into water, races wax beads along metal and glass, watches dye ride a current round a beaker, and works out where an air conditioner should go.',
+    coming: ['Radiation', 'Keeping heat in or out', 'Expansion at work'],
+
+    lessons: [
+      /* ---------------- 1 ---------------- */
+      {
+        id: 'flow', title: 'Hot to cold', mins: 7, ideas: ['lp-3ways'],
+        goal: 'Say which way heat flows and when it stops, and name the SI unit of temperature.',
+        screens: [
+          { type: 'widget', title: 'Into the water',
+            text: 'A metal block at 80 °C hangs above a beaker of water at 20 °C. A thermometer reads each.',
+            ask: 'Lower the block into the water and watch both thermometers.',
+            widget: { type: 'mixheat', block: 80, water: 20, vary: [], goal: { run: true } },
+            why: 'The block cooled and the water warmed, until both read 35 °C. After that, neither changed.' },
+          { type: 'choice',
+            text: 'The block cooled from 80 °C to 35 °C. The water warmed from 20 °C to 35 °C.',
+            ask: 'Which way did the heat go?',
+            options: ['From the hotter block into the cooler water', 'From the water into the block', 'Both ways, equally', 'Nowhere: only the temperatures changed'], answer: 0,
+            wrong: { 1: 'The water got warmer. Did it gain energy or lose it?', 2: 'If equal amounts flowed both ways, would either temperature change?', 3: 'A temperature changes because energy arrives or leaves. Which one lost energy?' },
+            why: 'The block lost energy and cooled; the water gained it and warmed. The energy went from the hotter object to the cooler one.' },
+          { type: 'say', title: 'Heat and temperature',
+            text: [`${term('Heat')} is energy that moves from a hotter place to a cooler one. ${term('Temperature')} tells you how hot something is.`, 'Heat keeps flowing until both are at the same temperature. Then it stops: there is no longer a hotter side.'] },
+          { type: 'widget', title: 'Turn it round',
+            text: 'Now you choose both temperatures.',
+            ask: 'Make heat flow from the water into the block.',
+            widget: { type: 'mixheat', block: 80, water: 20, goal: { into: 'block' } },
+            hint: 'Heat flows from hotter to cooler. Which one must be hotter?',
+            hint2: 'Make the water hotter than the block, then lower the block in.',
+            why: 'With the water hotter, heat flowed from the water into the block. The rule never changes: from hotter to cooler.' },
+          { type: 'choice',
+            text: 'You take a cold can of drink out of the fridge on a hot afternoon and leave it on the table.',
+            ask: 'What happens?',
+            options: ['Heat flows from the warm air into the can, so the drink warms up', 'Cold flows out of the can into the air', 'The can gives out coldness until the air is cold', 'Nothing, because the can is sealed'], answer: 0,
+            wrong: { 1: 'Is there anything called cold that can flow? Only one thing moves: which is it?', 2: 'Does the room get colder, or does the can get warmer?', 3: 'Heat can pass through metal. A sealed can still warms up.' },
+            why: 'Only heat moves, and it moves from hotter to cooler: from the air into the can. Cold is not a thing that flows; a cold object is one that has less energy to give.' },
+          { type: 'choice',
+            text: 'A bowl of hot soup is left on the table in a room at 30 °C.',
+            ask: 'What happens to its temperature over the next two hours?',
+            options: ['It falls until it reaches 30 °C, then stays there', 'It falls to 0 °C', 'It keeps falling for as long as it is left', 'It stays hot, because the bowl holds the heat in'], answer: 0,
+            wrong: { 1: 'Heat flows only while the soup is hotter than the room. When does that stop?', 2: 'Once the soup and the room are at the same temperature, is there a hotter side?', 3: 'A bowl slows the flow but cannot stop it.' },
+            why: 'Heat flows from the soup to the cooler air until the soup is at the temperature of the room. Then there is no hotter side, so it stops cooling.' },
+          { type: 'say', title: 'Measuring temperature',
+            text: [`In everyday life, temperature is measured in degrees Celsius (°C). Water freezes at 0 °C and boils at 100 °C.`, `The SI unit of temperature is the ${term('kelvin')} (K). Its scale starts at the coldest anything can be, so 0 °C is about 273 K. A rise of 1 °C is a rise of 1 K. The readouts in this unit show both.`] },
+          { type: 'choice',
+            ask: 'What is the SI unit of temperature?',
+            options: ['The kelvin (K)', 'The degree Celsius (°C)', 'The joule (J)', 'The newton (N)'], answer: 0,
+            wrong: { 1: 'Degrees Celsius are used every day, but they are not the SI unit.', 2: 'The joule measures energy, and heat is energy. Temperature is something else.', 3: 'The newton measures force.' },
+            why: 'The kelvin is the SI unit of temperature. The joule is the unit of energy, and so of heat: heat and temperature are not the same thing.' },
+          { type: 'choice',
+            text: 'A nurse puts a thermometer under your tongue and waits a minute before reading it.',
+            ask: 'Why wait?',
+            options: ['Heat must flow from your mouth into the thermometer until both are at the same temperature', 'The thermometer has to cool your mouth first', 'The reading is only correct after exactly one minute, whatever the temperature', 'Your mouth must warm up to the thermometer'], answer: 0,
+            wrong: { 1: 'Which is hotter at first, your mouth or the thermometer?', 2: 'What is the thermometer waiting for?', 3: 'Which is hotter, and so which way does the heat go?' },
+            why: 'A thermometer shows its own temperature. Heat flows from your mouth into it until they are the same, and only then does it show your temperature.' },
+          { type: 'say', title: 'Three ways to travel',
+            text: ['Heat can travel in three ways: by conduction, through a material; by convection, carried by a moving liquid or gas; and by radiation, which needs nothing to travel through.', 'The next two lessons take conduction and convection in turn. Radiation comes after them.'] },
+        ],
+        takeaways: ['Heat is energy that flows from a hotter place to a cooler one, until both are at the same temperature.', 'Cold does not flow: a cold object warms because heat flows into it.', 'Temperature is measured in °C every day; its SI unit is the kelvin (K).'],
+        say: { prompt: 'In your own words: a hot block is lowered into cool water. What happens, and when does it stop?', ref: 'Heat flows from the hotter block into the cooler water, so the block cools and the water warms. It stops when both are at the same temperature, because there is no longer a hotter side.' },
+      },
+
+      /* ---------------- 2 ---------------- */
+      {
+        id: 'conduct', title: 'Conduction', mins: 8, ideas: ['lp-3ways'],
+        goal: 'Explain conduction with particles, and tell good conductors from insulators.',
+        screens: [
+          { type: 'widget', title: 'The wax race',
+            text: 'Rods of copper, aluminium, iron and glass, all the same size, are held in boiling water. Wax beads are stuck along each rod.',
+            ask: 'Heat the rods until every bead on one rod has fallen.',
+            widget: { type: 'rods', goal: { all: true } },
+            why: 'Heat travelled along each rod from the hot end, melting the wax as it went. It travelled fastest along copper, then aluminium, then iron; along glass it hardly moved at all.' },
+          { type: 'choice',
+            text: 'After 5 minutes, all four beads had fallen from copper (the last at 46 s), aluminium (53 s) and iron (222 s). None had fallen from glass.',
+            ask: 'Which of these materials passes heat along best?',
+            options: ['Copper', 'Aluminium', 'Iron', 'Glass'], answer: 0,
+            wrong: { 1: 'Aluminium came close. Which rod dropped its last bead first?', 2: 'Iron got there in the end. Which was fastest?', 3: 'Not one bead fell from the glass. What does that tell you?' },
+            why: 'Copper dropped its last bead first, so heat travelled along it fastest. The rods were the same size and in the same water, so the material was the only difference: a fair test.' },
+          { type: 'widget', title: 'Look inside',
+            text: 'Zoom in on a rod. Its particles sit in fixed positions, each vibrating a little.',
+            ask: 'Heat the left end and watch the particles.',
+            widget: { type: 'vibes', mat: 'metal', goal: { run: true } },
+            why: 'The particles at the heated end vibrated more vigorously. They knocked into their neighbours, which began to vibrate more vigorously too, and so on along the rod.' },
+          { type: 'say', title: 'Conduction',
+            text: [`In ${term('conduction')}, heat is passed from particle to particle. Particles at the hot end gain energy and vibrate more vigorously; they knock into their neighbours and pass the energy along.`, 'The particles stay where they are. Only the energy travels. That is why conduction happens mainly in solids, where the particles are packed closely together.'] },
+          { type: 'order', ask: 'Put the explanation of conduction in order, from the cause to what you notice.',
+            items: ['One end of the rod is heated', 'Its particles gain energy and vibrate more vigorously', 'They knock into their neighbours', 'The neighbours vibrate more vigorously too', 'The energy is passed along, and the far end gets hot'],
+            hint: 'Start with what is done to the rod. End with what you would feel at the far end.',
+            why: 'Each link matters: energy gained at one end, more vigorous vibration, knocks passed to neighbours, and only then the far end warming.' },
+          { type: 'widget', title: 'Metal and nonmetal',
+            text: 'Now compare a rod of a metal with a rod of a nonmetal, such as glass.',
+            ask: 'Heat each one for the same time, 10 s.',
+            widget: { type: 'vibes', mat: 'metal', mats: true, goal: { both: true } },
+            hint: 'Heat the metal, then choose Nonmetal and heat that.',
+            why: 'In the same 10 s the vibration reached the far end of the metal but went only a little way into the nonmetal. Metals are good conductors. They also have an extra way of carrying energy, which Upper Secondary explains.' },
+          { type: 'say', title: 'Conductors and insulators',
+            text: [`Metals are good ${term('conductors')} of heat. Materials that conduct heat poorly are called ${term('insulators')}: glass, wood, plastic, wool and, best of all, air.`, 'Liquids are poor conductors, and gases are very poor ones: their particles are far apart, so they rarely knock into one another.'] },
+          { type: 'sort', ask: 'Sort each material.',
+            bins: ['Good conductor', 'Insulator'],
+            items: [['Copper', 0], ['Wood', 1], ['Steel', 0], ['Plastic', 1], ['Air', 1], ['Aluminium', 0]],
+            why: 'The metals, copper, steel and aluminium, are good conductors. Wood, plastic and air are insulators.' },
+          { type: 'choice',
+            text: 'A saucepan has a copper base and a plastic handle.',
+            ask: 'Why is each part made of that material?',
+            options: ['Copper conducts heat from the flame into the food quickly; plastic is an insulator, so the handle stays cool to hold', 'Copper is an insulator that keeps the heat in the pan; plastic conducts the heat away from your hand', 'Both are chosen only for how they look', 'Plastic is a good conductor, so it cools the handle'], answer: 0,
+            wrong: { 1: 'Which dropped its beads first, metal or glass? Which is the conductor?', 2: 'What does each part have to do?', 3: 'Plastic is an insulator. What does that mean for your hand?' },
+            why: 'The base should pass heat into the food quickly, so it is a good conductor. The handle should pass as little heat as possible to your hand, so it is an insulator.' },
+          { type: 'choice',
+            text: 'In the morning shade, a metal railing and a wooden bench have both been at 25 °C for hours. The railing feels much colder to touch.',
+            ask: 'Why?',
+            options: ['Metal conducts heat away from your hand much faster than wood does', 'The railing is at a lower temperature than the bench', 'Metal gives out cold', 'Wood is warmer because it is alive'], answer: 0,
+            wrong: { 1: 'They have stood side by side in the same air for hours. What does that mean for their temperatures?', 2: 'Cold does not flow. What flows, and which way?', 3: 'A bench is dead wood, and both have had hours to reach the same temperature.' },
+            why: 'Both are at 25 °C, cooler than your hand. Heat flows from your hand into each, but metal conducts it away so fast that your skin cools quickly and feels cold. Your hand senses heat leaving it, not the temperature of what you touch.' },
+          { type: 'choice',
+            text: 'A woollen jumper keeps you warm on a cold day.',
+            ask: 'How?',
+            options: ['Wool traps air, a very poor conductor, so heat leaves your body slowly', 'Wool makes heat of its own', 'Wool keeps the cold out', 'Wool conducts heat into your body from the air'], answer: 0,
+            wrong: { 1: 'Put a jumper on a stone. Does the stone warm up?', 2: 'Cold does not flow. What does the jumper slow down?', 3: 'On a cold day the air is cooler than you. Which way does heat flow?' },
+            why: 'Your body is warmer than the air, so heat flows out of it. Wool and the air trapped between its fibres are insulators, so they slow that flow. The jumper keeps your heat in; it adds none.' },
+        ],
+        takeaways: ['In conduction, vibrating particles pass energy to their neighbours; the particles stay in place and only the energy travels.', 'Conduction happens mainly in solids. Metals are good conductors of heat.', 'Insulators, such as wood, plastic, wool and air, conduct heat poorly.'],
+        say: { prompt: 'In your own words: one end of a metal rod is held in a flame. Explain how the other end gets hot.', ref: 'The particles at the heated end gain energy and vibrate more vigorously. They knock into their neighbours, which vibrate more vigorously too, so the energy is passed from particle to particle along the rod until the far end is hot. The particles stay in place; only the energy travels. This is conduction.' },
+      },
+
+      /* ---------------- 3 ---------------- */
+      {
+        id: 'convect', title: 'Convection', mins: 8, ideas: ['lp-3ways'],
+        goal: 'Explain a convection current, and use it to place a heater or an air conditioner.',
+        screens: [
+          { type: 'widget', title: 'Follow the dye',
+            text: 'A crystal of purple dye lies at the bottom of a beaker of water, in the left corner. A small flame heats that corner.',
+            ask: 'Light the flame and watch the dye.',
+            widget: { type: 'convect', heat: 'left', goal: { run: true } },
+            why: 'The dye rose straight up above the flame, crossed the top, sank down the far side and came back along the bottom: a loop.' },
+          { type: 'choice',
+            text: 'The water just above the flame rose to the top of the beaker.',
+            ask: 'Why did it rise?',
+            options: ['It warmed and expanded, so it became less dense than the cooler water around it', 'Heat always rises, by itself', 'The flame pushed it upwards', 'The dye is lighter than water'], answer: 0,
+            wrong: { 1: 'Heat is energy, not a thing that floats. What happened to the water itself?', 2: 'The flame is outside the glass. What changed in the water above it?', 3: 'The water rose with or without dye in it. The dye only lets you see it.' },
+            why: 'Heated water expands: the same mass takes up more volume, so its density falls. Less dense than the water around it, it floats up, as a cork does.' },
+          { type: 'say', title: 'Convection',
+            text: [`In ${term('convection')}, a liquid or gas is heated, expands and becomes less dense, so it rises. Cooler, denser fluid sinks to take its place, is heated in turn, and rises too.`, `This loop is a ${term('convection current')}. Unlike conduction, the fluid itself moves, carrying the heat with it. That is why convection happens only in liquids and gases.`] },
+          { type: 'widget', title: 'Steer the current',
+            text: 'Now you choose where to heat the beaker.',
+            ask: 'Make the dye rise up the right hand side of the beaker.',
+            widget: { type: 'convect', heat: 'left', goal: { rise: 'right' } },
+            hint: 'The dye rises above the flame.',
+            why: 'Under the right corner, the flame warmed the water there; it became less dense and rose up the right side, and the current turned the other way.' },
+          { type: 'order', ask: 'Put the convection current in order, starting at the flame.',
+            items: ['Water near the flame is heated', 'It expands and becomes less dense', 'It rises', 'Cooler, denser water sinks to take its place', 'That water is heated in turn, and the loop goes on'],
+            hint: 'What happens to the water before it rises?',
+            why: 'Heating, expanding, becoming less dense, rising, and cooler water sinking in its place: each step causes the next, round and round.' },
+          { type: 'choice',
+            ask: 'Why can there be no convection in a solid?',
+            options: ['Its particles cannot move from place to place, so no part of it can rise or sink', 'A solid cannot be heated', 'A solid has no density', 'Heat cannot travel through a solid'], answer: 0,
+            wrong: { 1: 'The copper rod was heated. What could its particles not do?', 2: 'Every material has a density. What would have to move?', 3: 'Heat crossed the copper rod by conduction. What does convection need that a solid lacks?' },
+            why: 'Convection needs the heated part of the material itself to move. In a solid the particles only vibrate in fixed positions, so heat crosses a solid by conduction instead.' },
+          { type: 'widget', title: 'Warm a room',
+            text: 'A cold room, in a country with winters, has one heater. It can go low, near the floor, or high, near the ceiling.',
+            ask: 'Place the heater so that it warms the whole room.',
+            widget: { type: 'convect', fluid: 'room', device: 'heater', place: 'high', goal: { warm: true } },
+            hint: 'Warm air rises. Where must it start, to rise through the whole room?',
+            why: 'Low down, the heater warms the air beside it, which rises; cooler air sinks on the far side and comes back to be warmed. A convection current carries the heat round the whole room.' },
+          { type: 'widget', title: 'Cool a room',
+            text: 'A hot room on a Singapore afternoon has one air conditioner. It can go low or high.',
+            ask: 'Place the air conditioner so that it cools the whole room.',
+            widget: { type: 'convect', fluid: 'room', device: 'cooler', place: 'low', goal: { cool: true } },
+            hint: 'Cooled air becomes denser. Which way does it move?',
+            why: 'High up, the air conditioner cools the air beside it, which becomes denser and sinks; warmer air rises to take its place. That is why air conditioners are fixed high on the wall.' },
+          { type: 'choice',
+            text: 'On a sunny afternoon at the beach, the land warms up much faster than the sea. The air above the land is warmed by it.',
+            ask: 'Which way does the breeze blow at the beach?',
+            options: ['From the sea towards the land', 'From the land out to sea', 'Straight down onto the beach', 'There is no breeze in the afternoon'], answer: 0,
+            wrong: { 1: 'The air over the land is warmed, so it rises. What flows in to take its place?', 2: 'Which air rises, and which flows sideways to replace it?', 3: 'Warm air rising over the land leaves a gap. What fills it?' },
+            why: 'The warm air over the land expands, becomes less dense and rises. Cooler, denser air from over the sea flows in to take its place: a sea breeze, a convection current as big as the coast.' },
+          { type: 'choice',
+            text: 'In an electric kettle, the heating element is at the very bottom.',
+            ask: 'Why there, and not near the top?',
+            options: ['Water heated at the bottom rises, and cooler water sinks to be heated, so a convection current heats all of it', 'Heat can only travel downwards through water', 'The bottom is where the water is coldest, so heat flows there', 'So that the element is never seen'], answer: 0,
+            wrong: { 1: 'Which way does heated water move?', 2: 'An element at the top would heat only the water at the top. Why?', 3: 'Think about the current the element sets up.' },
+            why: 'Heated at the bottom, the water rises and cooler water sinks to take its place, so a convection current carries the heat through all the water. An element at the top would leave the cooler, denser water lying underneath it.' },
+        ],
+        takeaways: ['In convection, a heated liquid or gas expands, becomes less dense and rises; cooler, denser fluid sinks to take its place.', 'This loop is a convection current. The fluid itself moves, carrying the heat, so convection happens only in liquids and gases.', 'Heaters go low and air conditioners high, so that a convection current reaches the whole room.'],
+        say: { prompt: 'In your own words: why is an air conditioner fixed high on the wall?', ref: 'The air conditioner cools the air beside it. Cool air contracts and becomes denser, so it sinks, and warmer air rises to take its place. This sets up a convection current that cools the whole room. Placed low, the cool air would stay near the floor.' },
+      },
+    ],
+
+    keyIdeas: [
+      { id: 'hotcold', text: '<b>Heat</b> is energy that flows from a hotter place to a cooler one. It flows until both are at the same temperature.', say: 'Which way does heat flow, and when does it stop?' },
+      { id: 'kelvin', text: 'The SI unit of temperature is the <b>kelvin</b> (K). In everyday life, temperature is measured in degrees Celsius (°C).', say: 'What is the SI unit of temperature?' },
+      { id: 'conduction', text: 'In <b>conduction</b>, vibrating particles pass energy to their neighbours. The particles stay in place; only the energy travels. It happens mainly in solids.', say: 'How does heat travel by conduction?' },
+      { id: 'conductors', text: 'Metals are good <b>conductors</b> of heat. Glass, wood, plastic, wool and air conduct heat poorly: they are insulators.', say: 'Name two good conductors and two insulators.' },
+      { id: 'convection', text: 'In <b>convection</b>, a heated liquid or gas expands, becomes less dense and rises, while cooler, denser fluid sinks to take its place: a convection current.', say: 'What happens in a convection current?' },
+    ],
+
+    glossary: [
+      { term: 'heat', def: 'Energy that flows from a hotter place to a cooler one. Measured in joules (J).' },
+      { term: 'temperature', def: 'How hot something is. Measured in degrees Celsius (°C) every day, and in kelvin (K), the SI unit.' },
+      { term: 'kelvin (K)', def: 'The SI unit of temperature. 0 °C is about 273 K, and a rise of 1 °C is a rise of 1 K.' },
+      { term: 'conduction', def: 'The transfer of heat from particle to particle through a material, mainly a solid, as vibrating particles knock into their neighbours.' },
+      { term: 'conductor', def: 'A material that conducts heat well, such as a metal.' },
+      { term: 'insulator', def: 'A material that conducts heat poorly, such as wood, plastic, wool or air.' },
+      { term: 'convection', def: 'The transfer of heat by the movement of a heated liquid or gas, which expands, becomes less dense and rises.' },
+      { term: 'convection current', def: 'The loop formed as heated fluid rises and cooler, denser fluid sinks to take its place.' },
+    ],
+
+    quiz: [
+      { lesson: 'flow', type: 'choice', text: 'A metal spoon at 25 °C is put into a cup of tea at 70 °C.', ask: 'Which way does heat flow?', options: ['From the tea into the spoon', 'From the spoon into the tea', 'Cold flows from the spoon into the tea', 'No heat flows, because both are in the same cup'], answer: 0,
+        why: 'Heat flows from hotter to cooler: from the tea into the spoon, until both are at the same temperature.' },
+      { lesson: 'flow', type: 'choice', text: 'An ice cube is dropped into a glass of water at 30 °C.', ask: 'Why does the water get colder?', options: ['Heat flows from the water into the ice', 'Cold flows from the ice into the water', 'The ice adds coldness to the water', 'The water gives the ice its cold'], answer: 0,
+        why: 'Only heat flows, from hotter to cooler. The water loses heat to the ice, so the water cools and the ice warms and melts.' },
+      { lesson: 'flow', type: 'choice', ask: 'Which is the SI unit of temperature?', options: ['Kelvin (K)', 'Degree Celsius (°C)', 'Joule (J)', 'Watt (W)'], answer: 0,
+        why: 'The kelvin is the SI unit of temperature. Degrees Celsius are used every day; the joule measures energy, including heat.' },
+      { lesson: 'conduct', type: 'choice', text: 'You stand barefoot on a tiled floor with a rug on part of it. The tiles and the rug have both been in the room all night.', ask: 'Why do the tiles feel colder than the rug?', options: ['Tile conducts heat away from your feet faster than the rug does', 'The tiles are at a lower temperature than the rug', 'The tiles give out cold', 'The rug makes heat'], answer: 0,
+        why: 'Both are at room temperature, but tile is the better conductor, so heat leaves your feet faster through it and they feel colder.' },
+      { lesson: 'conduct', type: 'choice', ask: 'Which of these is the best insulator?', options: ['Air', 'Copper', 'Iron', 'Aluminium'], answer: 0,
+        why: 'Gases are very poor conductors, because their particles are far apart. The three metals are good conductors.' },
+      { lesson: 'conduct', type: 'choice', text: 'One end of a steel rod is heated in a flame. Soon the far end is too hot to touch.', ask: 'What travelled along the rod?', options: ['Energy, passed from particle to particle', 'The particles from the hot end', 'Hot air inside the steel', 'Cold, from the far end to the flame'], answer: 0,
+        why: 'In conduction the particles stay where they are, vibrating more vigorously; only the energy is passed along.' },
+      { lesson: 'convect', type: 'choice', text: 'Smoke from a candle flame rises straight up.', ask: 'Why?', options: ['The air above the flame is heated, expands and becomes less dense, so it rises, carrying the smoke', 'Heat always moves upwards', 'Smoke is pulled up by the ceiling', 'Smoke has no mass'], answer: 0,
+        why: 'Warmed air expands and becomes less dense than the cooler air around it, so it rises, and the smoke goes with it: convection.' },
+      { lesson: 'convect', type: 'choice', ask: 'In which of these can heat travel by convection?', options: ['Water and air', 'Copper and glass', 'Wood and steel', 'Only in empty space'], answer: 0,
+        why: 'Convection needs the heated fluid itself to move, so it happens only in liquids and gases.' },
+      { lesson: 'convect', type: 'choice', text: 'In older fridges, the freezer compartment is at the top.', ask: 'Why?', options: ['Air cooled by it becomes denser and sinks, setting up a convection current that cools the whole fridge', 'Cold rises to the top anyway', 'It is easier to reach', 'Heat cannot reach the top of a fridge'], answer: 0,
+        why: 'Cooled air contracts, becomes denser and sinks. Warmer air rises to the freezer to be cooled in turn, so the current cools the whole fridge, just like an air conditioner placed high.' },
+    ],
+
+    simulate: [
+      { title: 'Hot meets cold', intro: 'Choose the temperature of the block and of the water, then lower the block in.',
+        widget: { type: 'mixheat', block: 80, water: 20 },
+        prompts: ['Make the block and the water end at 50 °C. Is there more than one way?', 'Start them at the same temperature. What happens, and why?', 'Which ends up changing more, the block or the water? Why might that be?'] },
+      { title: 'Which rod conducts best?', intro: 'Rods of four materials in boiling water, with wax beads that melt at 60 °C.',
+        widget: { type: 'rods', mats: ['copper', 'aluminium', 'iron', 'wood'] },
+        prompts: ['Rank the four rods from best conductor to worst.', 'What would you keep the same to make this a fair test?', 'Which material would you choose for the handle of a frying pan, and why?'] },
+      { title: 'Heat a room, cool a room', intro: 'A heater or an air conditioner, placed low or high. Switch it on and watch the air.',
+        widget: { type: 'convect', fluid: 'room', devices: true },
+        prompts: ['Find the two placements that move the air round the whole room.', 'Why does a heater placed near the ceiling leave the floor cold?', 'Where would you put the freezer in a fridge, and why?'] },
+    ],
+  });
+})();

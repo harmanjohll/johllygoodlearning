@@ -93,7 +93,7 @@
   I('p-states', 'Particles in solids, liquids and gases', 'How particles are arranged and how they move explains shape, volume and compressibility.');
   I('p-gasp', 'Gas pressure', 'Gas particles hitting the walls exert a force; more frequent or harder collisions mean a higher pressure.');
   I('p-temp', 'Temperature and particle motion', 'A higher temperature means a higher average kinetic energy of the particles.');
-  T('p-tp', 'physics', 'Thermal processes');
+  T('p-tp', 'physics', 'Heat transfer', 'Thermal processes: how heat travels');
   I('p-cond', 'Conduction', 'Energy passed along by vibrating particles and, in metals, by free electrons.');
   I('p-conv', 'Convection', 'Warmer fluid expands, becomes less dense and rises, setting up a convection current.');
   I('p-radn', 'Radiation', 'Infrared waves carry energy with no medium; dull black surfaces are the best emitters and absorbers.');
