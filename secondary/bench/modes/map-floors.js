@@ -152,7 +152,11 @@
 
   /* Chemistry: Lower Secondary Science */
   add('c-exp', [
+    ['lc-elem', 'Elements', 'Elements are the basic building blocks of all matter, living and nonliving. The Periodic Table lists every element and separates the metals from the nonmetals.', 'LSS 3'],
+    ['lc-cpd', 'Compounds', 'A compound is two or more elements chemically combined, and it behaves differently from them: sodium, a reactive metal, and chlorine, a poisonous gas, combine to form table salt.', 'LSS 3'],
     ['lc-mix', 'Mixtures', 'A mixture contains two or more substances that are not chemically combined, so each keeps its own properties. A solution, made when a solute dissolves in a solvent, is a mixture, and so is a suspension.', 'LSS 3'],
+    ['lc-dissolve', 'Rate of dissolving', 'Stirring, warming the solvent and breaking the solute into smaller pieces all make it dissolve faster. Dissolving is a physical change, but temperature and particle size matter again for the speed of chemical reactions.', 'LSS 3'],
+    ['lc-solub', 'Solubility', 'The solubility of a substance is the greatest mass of it that dissolves in 100 g of a solvent at a given temperature; the solution is then saturated. For most solids it rises as the temperature rises, though for salt only a little.', 'LSS 3'],
     ['lc-sep', 'Choosing a separation method', 'Each method uses a property that differs: a magnet pulls out iron, filtration holds back an insoluble solid, evaporation leaves a dissolved solid behind, and paper chromatography separates dyes.', 'LSS 4'],
     ['lc-dist', 'Distillation and clean water', 'Distillation boils a solution and condenses the vapour to collect the pure solvent. Desalination turns seawater into drinking water by distillation or by reverse osmosis, one source of Singapore’s water.', 'LSS 4'],
   ]);
@@ -163,7 +167,6 @@
   ]);
   add('c-bond', [
     ['lc-props', 'Physical properties', 'Electrical and thermal conductivity, melting and boiling point, strength, hardness, flexibility and density can be observed or measured. Data on them tell you which material suits a job.', 'LSS 2'],
-    ['lc-cpd', 'Compounds', 'A compound is two or more elements chemically combined, and it behaves differently from them: sodium, a reactive metal, and chlorine, a poisonous gas, combine to form table salt.', 'LSS 3'],
     ['lc-mol', 'Molecules', 'A molecule is a group of two or more atoms chemically combined. A water molecule has two hydrogen atoms and one oxygen atom; an oxygen molecule has two oxygen atoms.', 'LSS 8'],
   ]);
   add('c-calc', [
@@ -179,15 +182,9 @@
     ['lc-oxid', 'Oxidation in everyday life', 'Oxidation is a chemical change in which a substance combines with oxygen. Rusting and cellular respiration are both oxidation reactions.', 'LSS 11'],
     ['lc-plate', 'Electroplating', 'Passing an electric current through a suitable solution can coat an object with a thin layer of metal. It is a chemical change caused by electricity.', 'LSS 11'],
   ]);
-  add('c-pt', [
-    ['lc-elem', 'Elements', 'Elements are the basic building blocks of all matter, living and nonliving. The Periodic Table lists every element and separates the metals from the nonmetals.', 'LSS 3'],
-  ]);
   add('c-en', [
     ['lc-comb', 'Combustion', 'Combustion is burning: a substance reacts with oxygen and gives out heat and light. When natural gas burns, methane + oxygen → carbon dioxide + water.', 'LSS 11'],
     ['lc-decomp', 'Thermal decomposition', 'Heating breaks some compounds down into two or more simpler substances: calcium carbonate → calcium oxide + carbon dioxide.', 'LSS 11'],
-  ]);
-  add('c-rate', [
-    ['lc-dissolve', 'Rate of dissolving', 'Stirring, warming the solvent and breaking the solute into smaller pieces all make it dissolve faster. Dissolving is a physical change, but temperature and particle size matter again for the speed of chemical reactions.', 'LSS 3'],
   ]);
 
   /* Biology: Lower Secondary Science */
