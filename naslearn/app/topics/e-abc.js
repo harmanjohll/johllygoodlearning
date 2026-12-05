@@ -274,7 +274,7 @@ button.abc-l:active{transform:translateY(2px)}
     function aboutGap(g) {
       const t = bank[put[g]];
       if (cfg.wrong && cfg.wrong[t]) return cfg.wrong[t];
-      if (LOOK[t] === g) return `Look closely at ${q(t)}. It is easy to mix up with a letter that faces the other way.`;
+      if (LOOK[t] === g) return `Look closely at ${q(t)}. It is easy to mix up with a letter that ${'mnuw'.includes(t) ? 'is turned upside down' : 'faces the other way'}.`;
       if (gaps.includes(t)) return `${q(t)} belongs in this strip, but in a different gap. Say the letters slowly, one at a time.`;
       return `${q(t)} is not in this part of the alphabet.${idx(t) > 0 ? ` It comes after ${q(prevOf(t))}.` : ''}`;
     }
