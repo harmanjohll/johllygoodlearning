@@ -25,6 +25,8 @@
    marblerig  marbles dropped into a measuring cylinder of water (Physics)
    solrig     a solid added to 100 g of water at a chosen temperature until no more dissolves (Chemistry)
    cuberig    a block of sugar cut into smaller cubes, then dissolved (Chemistry)
+   searig     seawater measured out and evaporated to dryness in a weighed dish (Chemistry)
+   spotrig    a purple ink on chromatography paper, the solvent stopped at a chosen height (Chemistry)
    A rig shows the apparatus and its controls and gives a reading
    when asked: read() for the current setting (or null while a run
    is going), at(x) for a setting chosen by code. See inquiry.js.
@@ -1695,4 +1697,146 @@
   });
   S.cubeTime = cubeTime;
 
+  /* ---------- searig: seawater measured out and evaporated to dryness in a weighed dish ---------- */
+  // Modelled on typical seawater: about 3.5 g of dissolved solids in every 100 cm³. The dish is weighed empty, then
+  // again with the dry solid; a small fixed error (up to 0.04 g) is added at each volume, as a class's readings would have.
+  const SEA_ERR = [0.02, -0.03, 0.01, 0.04, -0.02, 0.03, -0.04, 0.01, 0.03, -0.01];
+  const DISH = 48.62;
+  const seaSalt = (V) => Math.round((0.035 * V + (SEA_ERR[Math.round(V / 20) - 1] || 0)) * 100) / 100;
+  const seaRow = (V) => ({ x: V, y: seaSalt(V), both: Math.round((DISH + seaSalt(V)) * 100) / 100 });
+  let seaSeq = 0;
+  S.rig('searig', (host, cfg, api) => {
+    const W = 340, H = 222, still = S.reducedMotion(), cid = `seaclip${++seaSeq}`;
+    let V = cfg.V || 40, state = 'ready', p = 0, raf = 0, t0 = 0, off = false;
+    const w = el('div', 'rg'); host.appendChild(w);
+    w.innerHTML = `<div class="rg-stage"><svg class="rg-svg ms-svg" viewBox="0 0 ${W} ${H}" role="img"></svg></div>`;
+    const svg = w.querySelector('svg');
+    const read = el('div', 'rg-read'); w.appendChild(read);
+    const st = stepper(w, { label: 'Seawater measured out', fmt: (v) => `${v} cm³`, min: 20, max: 200, step: 20, value: V, minus: 'Less seawater', plus: 'More seawater', onChange: (v) => { V = v; reset(); } });
+    const row = el('div', 'rg-ctl', '<button class="btn" type="button" data-go>Evaporate to dryness</button>'); w.appendChild(row);
+    const go = row.querySelector('[data-go]');
+    const note = el('div', 'rg-note'); w.appendChild(note);
+    w.appendChild(el('div', 'rg-small', 'Each time: the seawater is measured with a measuring cylinder, poured into an evaporating dish that was weighed empty, and heated gently until only dry solid is left; the dish is cooled and weighed again. The clock is sped up. The masses are modelled on typical seawater, with a small error added, as a class’s readings would have.'));
+    function reset() { cancelAnimationFrame(raf); raf = 0; state = 'ready'; p = 0; draw(); api.changed(); }
+    function frame(now) {
+      if (!host.isConnected) { raf = 0; return; }
+      p = clamp((now - t0) / 1600, 0, 1); draw();
+      if (p < 1) raf = requestAnimationFrame(frame); else { raf = 0; state = 'done'; draw(); api.changed(); }
+    }
+    go.addEventListener('click', () => {
+      if (off || state === 'running') return;
+      if (state === 'done') { reset(); return; }
+      state = 'running'; api.changed();
+      if (still) { p = 1; state = 'done'; draw(); api.changed(); return; }
+      t0 = performance.now(); raf = requestAnimationFrame(frame);
+    });
+    // an evaporating dish, rim at y, centred on cx: a shallow bowl 116 wide and 30 deep
+    const bowl = (cx, y) => `M${cx - 58} ${y}Q${cx} ${y + 60} ${cx + 58} ${y}Z`;
+    function dish(cx, y, fill, salt) {
+      let g = `<clipPath id="${cid}-${cx}"><path d="${bowl(cx, y)}"/></clipPath>`;
+      const depth = 30, full = Math.min(1, 0.25 + V / 260);
+      if (fill > 0.01) { const top = y + depth * (1 - full * fill); g += `<rect class="water" clip-path="url(#${cid}-${cx})" x="${cx - 60}" y="${f1(top)}" width="120" height="${f1(y + depth + 2 - top)}"/>`; }
+      if (salt > 0) {
+        const R = rngR(V + cx), n = Math.round(4 + salt * Math.min(40, V / 4));
+        for (let i = 0; i < n; i++) { const u = R() * 2 - 1, x = cx + u * 40, bot = y + depth * (1 - u * u) - 3; g += `<rect x="${f1(x - 1.6)}" y="${f1(bot - R() * 5 * salt)}" width="3.2" height="3.2" style="fill:var(--paper);stroke:var(--ink2);stroke-width:.9"/>`; }
+      }
+      return g + `<path d="${bowl(cx, y)}" style="fill:none;stroke:var(--ink2);stroke-width:2.4;stroke-linejoin:round"/>`;
+    }
+    function draw() {
+      const r = seaRow(V), done = state === 'done', heat = state === 'running';
+      let g = `<line class="bench" x1="8" y1="210" x2="332" y2="210"/>`;
+      // tripod and gauze, with a flame while heating
+      g += `<line class="tick" x1="22" y1="118" x2="170" y2="118" style="stroke-width:2"/><path class="glass" style="stroke-width:2" d="M40 118L28 210M152 118L164 210"/>`;
+      g += `<path class="glass" style="stroke-width:2" d="M90 208V170H102V208M78 208H114"/>`;
+      if (heat) g += `<path d="M96 168C84 156 90 142 96 128C102 142 108 156 96 168Z" style="fill:var(--shu);opacity:.75"/><path d="M96 166C91 158 93 150 96 143C99 150 101 158 96 166Z" style="fill:var(--paper);opacity:.8"/>`;
+      if (!done) g += dish(96, 88, 1 - p, p);
+      // the balance: the empty dish's mass is shown until the dry dish is on it
+      g += `<rect class="body" x="190" y="160" width="140" height="48" rx="10"/><rect class="pan" x="206" y="146" width="108" height="12" rx="4"/>`;
+      g += `<rect class="lcd" x="206" y="168" width="108" height="30" rx="5"/><text class="lcdt" x="306" y="190" text-anchor="end">${done ? r.both.toFixed(2) : '0.00'} g</text>`;
+      if (done) g += dish(260, 116, 0, 1);
+      g += `<text x="96" y="30" text-anchor="middle">${V} cm³ of seawater</text><text x="260" y="30" text-anchor="middle">Empty dish: ${DISH.toFixed(2)} g</text>`;
+      svg.innerHTML = g;
+      svg.setAttribute('aria-label', done ? `The dry dish is on the balance, reading ${r.both.toFixed(2)} g. The empty dish was ${DISH.toFixed(2)} g, so ${r.y.toFixed(2)} g of solid was left from ${V} cubic centimetres of seawater.` : `${V} cubic centimetres of seawater in an evaporating dish on a tripod${heat ? ', being heated' : ''}. The empty dish weighed ${DISH.toFixed(2)} g.`);
+      read.innerHTML = `<span>Seawater</span><b>${V} cm³</b><span>Empty dish</span><b>${DISH.toFixed(2)} g</b><span>Dish and dry solid</span><b>${done ? `${r.both.toFixed(2)} g` : '?'}</b><span>Solid left</span><b>${done ? `${r.y.toFixed(2)} g` : '?'}</b>`;
+      go.textContent = heat ? 'Heating' : done ? 'Start again' : 'Evaporate to dryness';
+      go.disabled = off || heat;
+      note.textContent = done ? `The dish and solid weigh ${r.both.toFixed(2)} g, so ${r.both.toFixed(2)} − ${DISH.toFixed(2)} = ${r.y.toFixed(2)} g was left. Record it, or measure out a different volume.` : heat ? 'Heating gently until only dry solid is left.' : 'Evaporate the water away, then weigh the dish.';
+    }
+    draw();
+    return {
+      read: () => (state === 'done' ? seaRow(V) : null),
+      at: (x) => seaRow(x),
+      set(x) { if (!(x >= 20 && x <= 400)) return null; cancelAnimationFrame(raf); raf = 0; V = x; if (x <= 200 && x % 20 === 0) st.set(x); state = 'done'; p = 1; draw(); return seaRow(x); },
+      lock(on) { off = on; st.lock(on); draw(); },
+      destroy() { cancelAnimationFrame(raf); },
+    };
+  });
+  S.seaSalt = seaSalt;
+
+  /* ---------- spotrig: a purple ink on chromatography paper, the solvent stopped at a chosen height ---------- */
+  // The ink holds a pink dye and a blue dye. Each dye moves a fixed fraction of the distance the solvent moves:
+  // pink 0.68, blue 0.30 (chosen to read clearly, the same values as the chromatography widget). The spot is
+  // measured to its centre, to 0.1 cm, with a small fixed error.
+  const SPOT = { pink: { name: 'pink', f: 0.68, c: '#C2547A', err: [0.1, -0.1, 0, 0.1, 0, -0.1, 0.1, 0, -0.1, 0, 0.1] }, blue: { name: 'blue', f: 0.30, c: '#3E62A8', err: [0, 0.1, -0.1, 0, 0.1, 0, -0.1, 0.1, 0, -0.1, 0] } };
+  const spotAt = (dye, s) => Math.round((SPOT[dye].f * s + (Number.isInteger(s) ? SPOT[dye].err[s - 2] || 0 : 0)) * 10) / 10;
+  S.rig('spotrig', (host, cfg, api) => {
+    const W = 340, H = 236, dye = SPOT[cfg.dye] ? cfg.dye : 'pink', still = S.reducedMotion();
+    let s = cfg.s || 4, state = 'ready', p = 0, raf = 0, t0 = 0, off = false;
+    const w = el('div', 'rg'); host.appendChild(w);
+    w.innerHTML = `<div class="rg-stage"><svg class="rg-svg" viewBox="0 0 ${W} ${H}" role="img"></svg></div>`;
+    const svg = w.querySelector('svg');
+    const read = el('div', 'rg-read'); w.appendChild(read);
+    const st = stepper(w, { label: 'Stop the solvent at', fmt: (v) => `${v} cm`, min: 2, max: 12, step: 1, value: s, minus: 'Stop it lower', plus: 'Stop it higher', onChange: (v) => { s = v; reset(); } });
+    const row = el('div', 'rg-ctl', '<button class="btn" type="button" data-go>Run it</button>'); w.appendChild(row);
+    const go = row.querySelector('[data-go]');
+    const note = el('div', 'rg-note'); w.appendChild(note);
+    w.appendChild(el('div', 'rg-small', `Each run uses a fresh strip of paper with a pencil start line and one spot of the same purple ink, dipped in the same solvent. The paper is taken out when the solvent reaches the height chosen, and each distance is measured from the start line to the centre of the spot, to 0.1 cm. The dyes are chosen to read clearly; they are not a real ink.`));
+    function reset() { cancelAnimationFrame(raf); raf = 0; state = 'ready'; p = 0; draw(); api.changed(); }
+    function frame(now) {
+      if (!host.isConnected) { raf = 0; return; }
+      p = clamp((now - t0) / (700 + 140 * s), 0, 1); draw();
+      if (p < 1) raf = requestAnimationFrame(frame); else { raf = 0; state = 'done'; draw(); api.changed(); }
+    }
+    go.addEventListener('click', () => {
+      if (off || state === 'running') return;
+      if (state === 'done') { reset(); return; }
+      state = 'running'; api.changed();
+      if (still) { p = 1; state = 'done'; draw(); api.changed(); return; }
+      t0 = performance.now(); raf = requestAnimationFrame(frame);
+    });
+    const Y0 = 206, CM = 13.4, Y = (d) => Y0 - d * CM; // 12 cm reaches y 45
+    function draw() {
+      const done = state === 'done', now = done ? s : s * p, px = 160, pw = 64;
+      let g = `<line class="bench" x1="8" y1="226" x2="332" y2="226"/>`;
+      // beaker of solvent, the strip hanging in it from a rod
+      g += `<path class="water" d="M130 ${Y0 + 8}H294V222H130Z"/><path class="glass" d="M124 186V222H300V186"/>`;
+      g += `<line class="tick" x1="140" y1="24" x2="244" y2="24" style="stroke-width:3"/>`;
+      g += `<rect x="${px}" y="24" width="${pw}" height="${Y0 + 12 - 24}" style="fill:var(--paper);stroke:var(--ink3);stroke-width:1.2"/>`;
+      if (now > 0) g += `<rect x="${px + 0.6}" y="${f1(Y(now))}" width="${pw - 1.2}" height="${f1(Y0 + 12 - Y(now))}" style="fill:color-mix(in srgb,var(--physics) 10%,transparent)"/><line x1="${px}" x2="${px + pw}" y1="${f1(Y(now))}" y2="${f1(Y(now))}" style="stroke:var(--ink3);stroke-width:1;stroke-dasharray:3 3"/>`;
+      g += `<line x1="${px}" x2="${px + pw}" y1="${Y0}" y2="${Y0}" style="stroke:var(--ink3);stroke-width:1"/>`;
+      ['blue', 'pink'].forEach((k) => { const d = SPOT[k].f * now, cy = Y(d), spread = 3.4 + d * 0.35; g += `<ellipse cx="${px + pw / 2}" cy="${f1(cy)}" rx="${f1(spread + 1.5)}" ry="${f1(spread)}" style="fill:${SPOT[k].c};opacity:${now > 0 ? 0.78 : 0.5}"/>`; });
+      // a ruler beside the strip, 0 at the start line
+      g += `<rect x="${px + pw + 10}" y="${f1(Y(12.6))}" width="26" height="${f1(Y(-0.4) - Y(12.6))}" style="fill:var(--paper);stroke:var(--ink3);stroke-width:1"/>`;
+      for (let c = 0; c <= 12; c++) g += `<line class="tick" x1="${px + pw + 10}" x2="${px + pw + (c % 2 ? 16 : 20)}" y1="${f1(Y(c))}" y2="${f1(Y(c))}"/>${c % 2 ? '' : `<text class="num" x="${px + pw + 34}" y="${f1(Y(c) + 4)}" text-anchor="end" style="font-size:9.5px">${c}</text>`}`;
+      const labs = [{ y: Y0 + 4, t: 'start line' }];
+      if (done) labs.push({ y: Y(spotAt(dye, s)) + 4, t: `${SPOT[dye].name} spot`, key: true }, { y: Y(s) + 4, t: 'solvent front' });
+      labs.forEach((l, i) => { if (i) l.y = Math.min(l.y, labs[i - 1].y - 14); g += `<line x1="118" x2="${px - 3}" y1="${f1(l.y - 4)}" y2="${f1(l.y - 4)}" style="stroke:var(--ink3);stroke-width:.8"/><text${l.key ? ' class="key"' : ''} x="114" y="${f1(l.y)}" text-anchor="end">${l.t}</text>`; });
+      svg.innerHTML = g;
+      const d = spotAt(dye, s);
+      svg.setAttribute('aria-label', done ? `The solvent stopped ${s} cm above the start line. The ${dye} spot is ${d.toFixed(1)} cm above the start line.` : `A strip of chromatography paper with a spot of purple ink on its start line, standing in solvent. The solvent will be stopped at ${s} cm.`);
+      read.innerHTML = `<span>Solvent moved</span><b>${done ? `${s.toFixed(1)} cm` : '?'}</b><span>${SPOT[dye].name.replace(/^./, (x) => x.toUpperCase())} dye moved</span><b>${done ? `${d.toFixed(1)} cm` : '?'}</b>`;
+      go.textContent = state === 'running' ? 'Running' : done ? 'Fresh paper' : 'Run it';
+      go.disabled = off || state === 'running';
+      note.textContent = done ? `Measured from the start line: the solvent moved ${s.toFixed(1)} cm and the ${dye} dye ${d.toFixed(1)} cm. Record it, or try a fresh paper.` : state === 'running' ? 'The solvent soaks up the paper, carrying the dyes.' : `Choose where to stop the solvent, then run it.`;
+    }
+    draw();
+    return {
+      read: () => (state === 'done' ? { x: s, y: spotAt(dye, s) } : null),
+      at: (x) => ({ x, y: spotAt(dye, x) }),
+      set(x) { if (!(x >= 2 && x <= 12)) return null; cancelAnimationFrame(raf); raf = 0; s = x; if (Number.isInteger(x)) st.set(x); state = 'done'; p = 1; draw(); return { x, y: spotAt(dye, x) }; },
+      lock(on) { off = on; st.lock(on); draw(); },
+      destroy() { cancelAnimationFrame(raf); },
+    };
+  });
+  S.spotAt = spotAt;
 })();

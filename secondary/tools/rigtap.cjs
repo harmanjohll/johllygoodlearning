@@ -101,6 +101,16 @@ const ok = (name, cond, extra) => res.push(`${cond ? 'PASS' : 'FAIL'} ${name}${e
   await p.click('.rg-ctl [data-go]');
   await p.waitForFunction((s) => !document.querySelector(s).disabled, recBtn, { timeout: 6000 });
   ok('cuberig: 2 slices reads 48 cm² and 176 s', /48 cm².*176 s/.test(await p.$eval('.rg-read', (e) => e.textContent)));
+  await go('#/i/c-exp/seasalt', { 'draft:c-exp/seasalt': { i: 1, lab: { data: [] } } });
+  ok('searig: record disabled before evaporating', await p.$eval(recBtn, (e) => e.disabled));
+  await p.click('.rg-ctl [data-go]');
+  await p.waitForFunction((s) => !document.querySelector(s).disabled, recBtn, { timeout: 6000 });
+  ok('searig: 40 cm³ leaves 1.37 g, by difference', /49\.99 g.*1\.37 g/.test(await p.$eval('.rg-read', (e) => e.textContent)), await p.$eval('.rg-read', (e) => e.textContent));
+  await go('#/i/c-exp/spots', { 'draft:c-exp/spots': { i: 1, lab: { data: [] } } });
+  ok('spotrig: record disabled before the paper is run', await p.$eval(recBtn, (e) => e.disabled));
+  await p.click('.rg-ctl [data-go]');
+  await p.waitForFunction((s) => !document.querySelector(s).disabled, recBtn, { timeout: 6000 });
+  ok('spotrig: solvent at 4 cm carries the pink dye 2.7 cm', /4\.0 cm.*2\.7 cm/.test(await p.$eval('.rg-read', (e) => e.textContent)));
   ok('no console errors', errs.length === 0, errs.slice(0, 3).join(' | '));
   console.log(res.join('\n'));
   await b.close();

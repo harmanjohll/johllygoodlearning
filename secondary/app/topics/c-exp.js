@@ -30,13 +30,19 @@
    heights in chromatography are chosen to read clearly.
    Left out on purpose: atoms, molecules and formulae (topic 8),
    word equations and chemical change in general (topic 11), and
-   crystallisation and Rf values (Sec 3 and 4 Chemistry).
+   crystallisation and Rf values (Sec 3 and 4 Chemistry). Two
+   investigations touch them and say so: Two salts, two curves reads
+   how much solid comes out on cooling from the graph, and How far does
+   each dye go? finds that each dye moves a fixed fraction of the
+   solvent's distance and names it once as the Rf value.
    Interactives are in widgets/mixtures.js.
    Copy rule: no hyphens or dashes in any visible text.
    ========================================================= */
 (function () {
   'use strict';
   const term = (s) => `<span class="term">${s}</span>`;
+  /** The line he drew for Salt from the sea, or the model if he has not drawn one. */
+  const seaLine = (lab) => (lab && lab.fit ? (x) => lab.fit.m * x + lab.fit.c : (x) => 0.035 * x);
 
   window.Studio.topic({
     id: 'c-exp', subject: 'chemistry', floor: 1,
@@ -682,6 +688,212 @@
           { type: 'next', title: 'Your next question',
             ask: 'What would you investigate next?',
             ideas: ['Would stirring change the shape of the graph, or only the times?', 'Does crushing the sugar to powder follow the same rule?', 'Why do real pieces take longer than the rule says when they clump together?', 'Would the rule hold for salt as well as sugar?'] },
+        ] },
+      { id: 'seasalt', shape: 'direct', title: 'Salt from the sea', mins: 14,
+        question: 'How does the mass of solid left behind depend on the volume of seawater evaporated?',
+        finding: 'The mass of solid left is directly proportional to the volume of seawater evaporated: a straight line through the origin. About 3.5 g of solid is dissolved in every 100 cm³, so 140 cm³ leaves 4.9 g and a litre about 35 g. The solid is a mixture, mostly common salt, because evaporation leaves behind everything that was dissolved.',
+        vars: {
+          x: { label: 'volume of seawater', unit: 'cm³', min: 0, max: 200, major: 40, minor: 20, dp: 0 },
+          y: { label: 'mass of solid left', unit: 'g', min: 0, max: 8, major: 1, minor: 0.5, dp: 2 },
+        },
+        model: (V) => 0.035 * V,
+        links: [
+          { to: 'lc-sep', text: 'Evaporation leaves a dissolved solid behind: the method for getting salt from salty water.' },
+          { to: 'lc-mix', text: 'The solid is a mixture, mostly common salt, because every dissolved substance is left behind.' },
+          { to: 'm-prop', text: 'The mass left is directly proportional to the volume: twice the seawater, twice the solid, y = kx.' },
+        ],
+        screens: [
+          { type: 'predict', title: 'Wonder',
+            text: 'Seawater tastes salty because solids are dissolved in it. Evaporate the water and they are left behind.',
+            ask: 'If you evaporate twice as much seawater, what do you think happens to the mass of solid left?',
+            options: ['It doubles', 'It goes up, but less than double', 'It stays the same', 'It more than doubles'],
+            after: 'Your prediction is saved. Now evaporate some seawater.' },
+
+          { type: 'run', title: 'Evaporate it',
+            ask: 'Measure out some seawater, evaporate it to dryness and record the mass of solid left. Take at least five readings, from small volumes to large.',
+            rig: { type: 'searig' }, need: 5, max: 10, spread: 120,
+            start: 'Evaporate the seawater, then record the mass left.', more: 'Measure out a different volume, then evaporate and record again.',
+            auto: [40, 80, 120, 160, 200],
+            hint: 'Try 40, 80, 120, 160 and 200 cm³.',
+            why: 'Readings from 40 cm³ to 200 cm³: wide enough to show the pattern.' },
+
+          { type: 'plot', title: 'Plot your readings',
+            ask: 'Plot each reading as a cross: across to the volume of seawater, then up to the mass of solid left.' },
+
+          { type: 'fitline', title: 'Draw the line of best fit',
+            ask: 'Your crosses lie roughly along a straight line. Drag the two ends of the line until it runs through the middle of them.',
+            why: 'About as many crosses lie above your line as below it. A line of best fit need not pass through any one cross: it shows the trend and smooths out the small error in each weighing.' },
+
+          { type: 'trend', title: 'The pattern',
+            ask: 'Which description fits your graph?',
+            options: ['A straight line through the origin', 'A straight line that misses the origin', 'A curve that levels off', 'No clear pattern'],
+            answer: 0,
+            wrong: { 1: 'Follow your line back to 0 cm³ of seawater. How much solid would be left?', 2: 'Lay a ruler along your crosses. Do they bend away from it?', 3: 'Cover any one cross. Do the rest lie close to one straight line?' },
+            why: 'Each extra 40 cm³ of seawater leaves about the same extra mass, about 1.4 g, and no seawater leaves nothing, so the line passes through the origin. The mass left is directly proportional to the volume.' },
+
+          { type: 'verdict', ask: 'Does your evidence support your prediction?', truth: [0],
+            yes: 'Your evidence supports it: twice the seawater leaves twice the solid.',
+            no: 'Your evidence overturned it. The mass left doubles when the volume doubles: about 2.8 g from 80 cm³, and about 5.6 g from 160 cm³.' },
+
+          { type: 'number', title: 'Read your line',
+            fig: { type: 'iqgraph', fit: true },
+            ask: 'Using your line, what mass of solid is dissolved in 100 cm³ of seawater?',
+            answer: (lab) => +seaLine(lab)(100).toFixed(2), tol: 0.25, unit: 'g',
+            hint: 'Find 100 cm³ on the bottom axis, go up to your line, then across to the side axis.',
+            why: (lab) => `Your line gives about ${seaLine(lab)(100).toFixed(1)} g at 100 cm³. Seawater holds about 3.5 g of dissolved solid in every 100 cm³, which is why it must be treated before anyone can drink it.` },
+
+          { type: 'choice', title: 'Weigh it twice',
+            ask: 'Why is the dish weighed empty, before the seawater goes in?',
+            options: ['So the mass of the solid alone can be found: the dish and solid, minus the dish', 'To check that the balance works', 'Because the dish gets lighter when it is heated', 'So the seawater can be measured by mass instead of volume'],
+            answer: 0,
+            wrong: { 1: 'Zeroing checks a balance. What does knowing the empty mass let you subtract?', 2: 'The dish has the same mass before and after. What would be mixed into the reading if you did not know it?', 3: 'The seawater was measured in a measuring cylinder. What is the empty mass for?' },
+            why: 'The balance weighs the dish and the solid together. Subtracting the empty dish leaves the solid alone: a mass found by difference, like a liquid weighed in a beaker.' },
+
+          { type: 'number', title: 'Go further',
+            ask: 'Twice the seawater leaves twice the solid. Using your answer for 100 cm³, what mass would a litre, 1000 cm³, leave?',
+            answer: (lab) => +(10 * seaLine(lab)(100)).toFixed(1), tol: 3, unit: 'g',
+            hint: '1000 cm³ is ten lots of 100 cm³.',
+            why: 'Ten times the volume leaves ten times the mass, about 35 g. Direct proportion lets you go well beyond your readings, as long as it is the same seawater.' },
+
+          { type: 'aim', title: 'Hunt it down',
+            fig: { type: 'iqgraph', fit: true },
+            ask: 'How much seawater must be evaporated to leave 4.9 g of solid? Work it out; then that volume is evaporated.',
+            rig: { type: 'searig' }, range: [20, 400], unit: 'cm³',
+            outside: (v) => `The dish holds from 20 cm³ to 400 cm³, and ${v} is outside that.`,
+            answer: 140,
+            goal: (r) => (Math.abs(r.y - 4.9) <= 0.15 ? '' : r.y < 4.9 ? `${r.x} cm³ leaves only ${r.y.toFixed(2)} g: not enough.` : `${r.x} cm³ leaves ${r.y.toFixed(2)} g: more than you need.`),
+            hint: 'Every 100 cm³ leaves about 3.5 g. How many lots of 3.5 g make 4.9 g?',
+            hint2: '4.9 ÷ 3.5 = 1.4, so 1.4 lots of 100 cm³.',
+            why: '4.9 ÷ 3.5 = 1.4, so 1.4 × 100 = 140 cm³ of seawater leaves 4.9 g. Your line read backwards: from a mass to a volume.' },
+
+          { type: 'choice', title: 'Use it: salt pans',
+            text: 'Where the sun is strong, salt is made by letting seawater evaporate in wide, shallow ponds.',
+            ask: 'Why wide and shallow, rather than deep?',
+            options: ['More surface is exposed to the air, so the water evaporates faster', 'A shallow pond holds more salt', 'Deep water does not evaporate at all', 'Salt sinks in deep water and cannot be collected'],
+            answer: 0,
+            wrong: { 1: 'For the same volume of seawater, the salt is the same. What is different about a wide pond?', 2: 'Deep water evaporates too, only more slowly. Why more slowly?', 3: 'The salt stays dissolved until the water has gone. What makes the water go faster?' },
+            why: 'Water evaporates only from its surface, so the more surface exposed, the faster it goes. The same idea as cutting the sugar smaller: more surface, a faster change.' },
+
+          { type: 'choice', title: 'Is it pure?',
+            ask: 'Is the white solid left in the dish pure salt?',
+            options: ['No: it is mostly common salt, with small amounts of other substances that were dissolved in the seawater', 'Yes: seawater is only salt and water', 'No: it is mostly sand', 'Yes: evaporation always leaves a pure substance'],
+            answer: 0,
+            wrong: { 1: 'Seawater holds more than one dissolved substance. Which of them does evaporation leave behind?', 2: 'Sand does not dissolve, so it would have settled out or been filtered off.', 3: 'Evaporation leaves behind every substance that was dissolved, not just one.' },
+            why: 'Evaporation leaves behind every dissolved solid, so the solid is a mixture: mostly common salt, with small amounts of other substances. Salt for the table is usually purified further.' },
+
+          { type: 'write', title: 'Write your conclusion',
+            ask: 'Say how the mass of solid left depends on the volume of seawater, with evidence from your readings.',
+            starters: ['As the volume of seawater increased, the mass of solid left', 'For example,', 'So every 100 cm³ of seawater', 'This is because'],
+            points: ['The mass of solid left increased in direct proportion to the volume: a straight line through the origin.', 'Evidence: two readings with units, such as about 1.4 g from 40 cm³ and about 7 g from 200 cm³.', 'About 3.5 g of solid is dissolved in every 100 cm³ of seawater.', 'Each cm³ of the same seawater holds the same mass of dissolved solid, so twice the volume leaves twice the mass.'],
+            model: (lab) => { const d = Studio.inq.sorted(lab); const a = d[0], b = d[d.length - 1]; return `As the volume of seawater increased, the mass of solid left increased in direct proportion: the graph is a straight line through the origin.${a && b ? ` ${a.x} cm³ left ${a.y.toFixed(2)} g, and ${b.x} cm³ left ${b.y.toFixed(2)} g.` : ''} From my line, about ${seaLine(lab)(100).toFixed(1)} g of solid is dissolved in every 100 cm³. Each cm³ of the same seawater holds the same mass of dissolved solid, so twice the volume leaves twice the mass.`; } },
+
+          { type: 'next', title: 'Your next question',
+            ask: 'What would you investigate next?',
+            ideas: ['Would water from a river or a tap leave any solid at all?', 'Does seawater from different places hold the same mass of solid?', 'How fast does a dish of seawater evaporate in the sun, compared with in the shade?', 'How much seawater would a family need for a year of cooking salt?'] },
+        ] },
+
+      { id: 'spots', shape: 'direct', title: 'How far does each dye go?', mins: 14,
+        question: 'How does the distance a dye moves up chromatography paper depend on how far the solvent moves?',
+        finding: 'Each dye moves a fixed fraction of the distance the solvent moves, so its distance is directly proportional to the solvent’s: a straight line through the origin, steeper for the dye that goes further. The pink dye always moves about 0.68 of the solvent’s distance and the blue about 0.30, however far the solvent is allowed to rise. That fraction, not the distance itself, identifies a dye on papers that were run for different lengths of time.',
+        sets: { data: 'pink dye', data2: 'blue dye' },
+        vars: {
+          x: { label: 'distance moved by the solvent', unit: 'cm', min: 0, max: 12, major: 2, minor: 1, dp: 1 },
+          y: { label: 'distance moved by the dye', unit: 'cm', min: 0, max: 10, major: 2, minor: 1, dp: 1 },
+          key: 'tl',
+        },
+        model: (s) => 0.68 * s,
+        model2: (s) => 0.3 * s,
+        links: [
+          { to: 'lc-sep', text: 'Paper chromatography separates dyes because each is carried a different fraction of the way the solvent goes.' },
+          { to: 'm-prop', text: 'Each dye’s distance is directly proportional to the solvent’s: y = kx, with a different k for each dye.' },
+          { to: 'm-grad', text: 'The gradient of each line is the fraction of the solvent’s distance that the dye moves.' },
+        ],
+        screens: [
+          { type: 'predict', title: 'Wonder',
+            text: 'A spot of purple ink on chromatography paper splits into a pink dye and a blue dye as the solvent rises.',
+            ask: 'If the solvent is allowed to rise twice as far, how far do you think the pink dye moves?',
+            options: ['Twice as far', 'The same distance', 'Further, but less than twice as far', 'More than twice as far'],
+            after: 'Your prediction is saved. Now run some papers.' },
+
+          { type: 'run', title: 'Run the papers',
+            ask: 'Choose where to stop the solvent, run a fresh paper, and record how far the solvent and the pink dye moved from the start line. Take at least five readings.',
+            rig: { type: 'spotrig', dye: 'pink' }, need: 5, max: 11, spread: 6,
+            start: 'Run the paper, then record the two distances.', more: 'Choose a different height, then run a fresh paper.',
+            auto: [3, 5, 7, 9, 11],
+            hint: 'Try stopping the solvent at 3, 5, 7, 9 and 11 cm.',
+            why: 'Short runs and long ones, so the pattern has room to show.' },
+
+          { type: 'plot', title: 'Plot your readings',
+            ask: 'Plot each reading as a cross: across to the distance the solvent moved, then up to the distance the pink dye moved.' },
+
+          { type: 'trend', title: 'The pattern',
+            ask: 'Which description fits your graph?',
+            options: ['A straight line through the origin', 'A straight line that misses the origin', 'A curve that levels off', 'No clear pattern'],
+            answer: 0,
+            wrong: { 1: 'Before the solvent moves at all, where is the pink dye?', 2: 'Compare the rise from 3 cm to 5 cm with the rise from 9 cm to 11 cm. Are they about the same?', 3: 'Cover any one cross. Do the rest lie close to one straight line?' },
+            why: 'Each extra 2 cm of solvent carries the pink dye about 1.4 cm further, and before the solvent moves the dye sits on the start line, so the line passes through the origin. The dye’s distance is directly proportional to the solvent’s.' },
+
+          { type: 'verdict', ask: 'Does your evidence support your prediction?', truth: [0],
+            yes: 'Your evidence supports it: twice as far for the solvent, twice as far for the dye.',
+            no: 'Your evidence overturned it. When the solvent goes twice as far, so does the dye: about 3.4 cm at 5 cm, and about 6.8 cm at 10 cm.' },
+
+          { type: 'run', set: 'data2', title: 'Now the blue dye',
+            ask: 'Run fresh papers to the same kind of heights, and measure the blue spot this time.',
+            rig: { type: 'spotrig', dye: 'blue' }, need: 5, max: 11, spread: 6,
+            start: 'Run the paper, then record the two distances.', more: 'Choose a different height, then run a fresh paper.',
+            auto: [3, 5, 7, 9, 11],
+            why: 'The same range as before, so the two dyes can be compared on one graph.' },
+
+          { type: 'plot', set: 'data2', title: 'Plot them on the same graph',
+            ask: 'Your pink dye is already there, as crosses. Plot each reading for the blue dye as a ring.' },
+
+          { type: 'trend', set: 'data2', title: 'Two dyes',
+            ask: 'Compare the blue dye’s line with the pink dye’s.',
+            options: ['Also straight through the origin, but less steep', 'Steeper than the pink line', 'A curve that levels off', 'The same line as the pink dye'],
+            answer: 0,
+            wrong: { 1: 'At 11 cm of solvent, which dye has moved further?', 2: 'Lay a ruler along the rings. Do they bend away from it?', 3: 'Compare a ring and a cross at the same solvent distance. Are they at the same height?' },
+            why: 'The blue dye also moves in proportion to the solvent, but only about 0.3 of its distance, so its line is less steep. The steeper line belongs to the dye that travels further.' },
+
+          { type: 'number', title: 'Divide them',
+            fig: { type: 'iqtable', extra: { label: 'dye ÷ solvent', dp: 2, fn: (r) => r.y / r.x } },
+            ask: 'For the pink dye, the last column is the distance the dye moved ÷ the distance the solvent moved. Roughly what number does it stay close to?',
+            answer: 0.68, tol: 0.04,
+            hint: 'Read the last column. Are the numbers close to each other?',
+            why: 'Every time, the pink dye moved close to 0.68 of the distance the solvent moved, give or take a little error in measuring a spot. That fixed fraction is the gradient of the pink line.' },
+
+          { type: 'choice', title: 'Why they separate',
+            ask: 'Why does the pink dye move further than the blue dye in the same solvent?',
+            options: ['The pink dye is more soluble in the solvent, so it is carried further', 'The pink dye was put on the paper first', 'The pink dye is heavier', 'The pink dye is less soluble, so it rises above the solvent'],
+            answer: 0,
+            wrong: { 1: 'Both dyes were in the same spot of ink, put on at the same moment.', 2: 'A heavier particle would be harder to carry, not easier. What carries the dyes?', 3: 'No dye moves above the solvent front: the solvent carries them.' },
+            why: 'A dye that is more soluble in the solvent is carried further up the paper; a less soluble dye stays closer to the start line. That difference is what pulls the dyes apart.' },
+
+          { type: 'aim', title: 'Hunt it down',
+            ask: 'At what height must the solvent be stopped for the pink spot to end 6.8 cm above the start line? Work it out; then a fresh paper is run to your height.',
+            rig: { type: 'spotrig', dye: 'pink' }, range: [2, 12], unit: 'cm',
+            outside: (v) => `The paper is marked from 2 cm to 12 cm, and ${v} is outside that.`,
+            answer: 10,
+            goal: (r) => (Math.abs(r.y - 6.8) <= 0.2 ? '' : r.y < 6.8 ? `Stopped at ${r.x} cm, the pink spot is ${r.y.toFixed(1)} cm up: not far enough.` : `Stopped at ${r.x} cm, the pink spot is ${r.y.toFixed(1)} cm up: too far.`),
+            hint: 'The pink dye moves about 0.68 of the solvent’s distance. Which distance has 0.68 of it equal to 6.8 cm?',
+            hint2: '6.8 ÷ 0.68 = 10.',
+            why: '6.8 ÷ 0.68 = 10, so the solvent must rise 10 cm. Then the pink spot ends 0.68 × 10 = 6.8 cm above the start line.' },
+
+          { type: 'choice', title: 'Use it: name the dye',
+            text: 'On a shorter paper, the solvent was stopped at 6.0 cm and an unknown dye moved 3.1 cm. Each dye moves its own fraction of the solvent’s distance: yellow 0.84, pink 0.68, red 0.52, blue 0.30.',
+            ask: 'Which dye is it?',
+            options: ['Red', 'Pink', 'Blue', 'Yellow'], answer: 0, cols: true,
+            wrong: { 1: 'Work out 3.1 ÷ 6.0. Is it close to 0.68?', 2: 'Work out 3.1 ÷ 6.0. Is it close to 0.30?', 3: 'Work out 3.1 ÷ 6.0. Is it close to 0.84?' },
+            why: '3.1 ÷ 6.0 is about 0.52, the red dye’s fraction. The distance alone, 3.1 cm, tells you nothing unless you know how far the solvent went; the fraction stays the same however far it goes. Chemists call it the Rf value, which you will meet again in Sec 3 and 4.' },
+
+          { type: 'write', title: 'Write your conclusion',
+            ask: 'Say how the distance each dye moves depends on the distance the solvent moves, with evidence from your readings.',
+            starters: ['As the solvent moved further, the distance moved by each dye', 'The pink dye always moved about', 'The blue dye', 'So a dye can be identified by'],
+            points: ['Each dye’s distance increased in direct proportion to the solvent’s: a straight line through the origin.', 'The pink dye moved about 0.68 of the solvent’s distance, and the blue dye about 0.30.', 'The pink line is steeper because the pink dye is more soluble in the solvent and is carried further.', 'The fraction stays the same however far the solvent goes, so it identifies a dye; the distance alone does not.'],
+            model: 'As the solvent moved further, the distance moved by each dye increased in direct proportion: both graphs are straight lines through the origin. The pink dye always moved about 0.68 of the solvent’s distance and the blue dye about 0.30, so the pink line is steeper: the pink dye is more soluble in the solvent and is carried further. Because the fraction stays the same however far the solvent goes, it identifies a dye even on a paper run for a shorter time; the distance alone does not.' },
+
+          { type: 'next', title: 'Your next question',
+            ask: 'What would you investigate next?',
+            ideas: ['Would the fractions change with a different solvent, such as alcohol?', 'Does a warmer room change how far the dyes go?', 'Which dyes are in a green or a black felt tip pen?', 'Why does each spot spread out as it moves?'] },
         ] },
     ],
 
