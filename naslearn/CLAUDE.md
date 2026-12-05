@@ -155,3 +155,4 @@ No framework. A static server runs from the repo root (`python3 -m http.server 8
 - Story sums: a comparison followed by "altogether" (two screens), finding the whole after "got off", 400 − 270 (regrouping across a zero) and naming sharing and grouping as separate ideas may be P3.
 - A, an and the: "an hour" and "a uniform" are left out; "a red apple", "vowel" and "consonant", "the door" (both know which) and "That is the moon" may go beyond P2.
 - Kata nama: pet names, months and plants are left out; Kedai Murni and Sekolah Melati are invented names (Pasar Geylang Serai is real); emak and ayah stay in small letters in the middle of a sentence.
+- Kata kerja: akan, sedang and sudah may belong to P3 (not named kata bantu); menunggang may be a stretch.
