@@ -7,8 +7,9 @@
 (function () {
   'use strict';
   window.Studio.VERSION = {
-    n: 42, date: '5 Dec 2026',
+    n: 43, date: '5 Dec 2026',
     log: [
+      [43, '5 Dec 2026', 'Five bridges from Forces, 38 in all: how wide a camel’s feet must be (pressure and square roots); why a steeper spring makes a finer scale (gradient); where a bouncing ball’s energy ends up (particles warming); how the air presses (particles striking); and a bag of air taken 10 m under water, which halves (depth and Squash the air).'],
       [42, '5 Dec 2026', 'Two more investigations for Forces, which now has four. Make a newton meter: hang weights on a spring, find that each newton stretches it the same amount, use it to weigh an apple, and see what happens when it is stretched too far. Deeper and deeper: lower a pressure sensor into water and then salty water; the pressure grows in proportion to the depth, faster in the denser liquid.'],
       [41, '5 Dec 2026', 'Two investigations for Forces. Where to pull a door: pull a heavy door open with a newton meter at different distances from the hinge, and find that distance × force stays at about 1400, so half the distance needs twice the force. How high does it bounce?: drop a ball from different heights onto a hard floor and onto carpet; the bounce is a fixed fraction of the drop, and the energy it does not get back became heat and sound.'],
       [40, '5 Dec 2026', 'Forces is complete with Work and energy: a ball let go on a smooth and a rough track, with energy bars that always total 6 J, the forms of energy, conservation, work done, energy chains, and renewable sources. Forces also gains written questions and a mind map.'],

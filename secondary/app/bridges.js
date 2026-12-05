@@ -241,5 +241,39 @@
       ask: 'Two molecules of carbon dioxide and one molecule of water: which atoms do they hold altogether?',
       options: [m('2C + 2H + 5O'), m('2C + 2H + 3O'), m('C + 2H + 3O'), m('4C + 2H + 5O')], answer: 0,
       why: `Expand the bracket, then collect like terms (Expanding and factorising): ${m('2(C + 2O) + (2H + O)')} ${m('= 2C + 4O + 2H + O')} ${m('= 2C + 2H + 5O')}. Atoms of one element are like terms: oxygen adds to oxygen, never to carbon (Atoms and molecules).` },
+
+    { id: 'camel-roots', name: 'Feet for soft sand', subjects: ['maths', 'physics'], needs: ['p-dyn/press', 'm-num/roots'],
+      type: 'number',
+      text: 'A camel weighs 6400 N, spread evenly over its four feet. Suppose soft sand holds it up only while the pressure is no more than 4 N/cm².',
+      ask: 'Each foot is a square pad. At least how long must each side be?', answer: 20, unit: 'cm',
+      why: `Pressure = force ÷ area, so the four feet need at least ${m('6400 ÷ 4 = 1600 cm<sup>2</sup>')}, which is ${m('400 cm<sup>2</sup>')} for each foot (Pressure). A square of 400 cm² has sides of ${m('√400 = 20 cm')}: ${m('400 = (2 × 2 × 5) × (2 × 2 × 5)')} (Squares, cubes and roots). Wide feet spread the weight over a large area, which is why a camel does not sink.` },
+
+    { id: 'spring-scale', name: 'Steeper spring, finer scale', subjects: ['maths', 'physics'], needs: ['p-dyn/inv:spring', 'm-func/gradient'],
+      type: 'choice',
+      text: `Two springs are tested as you tested yours. Spring A follows ${A('e = 1.5<i>L</i>')} and spring B follows ${A('e = 0.5<i>L</i>')}, where ${A('e')} is the extension in cm and ${A('<i>L</i>')} is the load in N.`,
+      ask: 'Each is made into a newton meter. Which shows a change of 0.2 N more clearly?',
+      options: ['A, because its line is steeper: each newton stretches it 1.5 cm, so the marks on its scale are further apart', 'B, because its line is less steep', 'Both the same, because both lines pass through the origin', 'B, because a stiffer spring is always more accurate'], answer: 0,
+      why: `The gradient is the extension for each newton (Gradient): 1.5 cm for A, 0.5 cm for B. On A, 0.2 N moves the pointer ${m('0.2 × 1.5 = 0.3 cm')}; on B, only ${m('0.2 × 0.5 = 0.1 cm')}, a single millimetre. The steeper spring spreads its scale out, as yours did (Make a newton meter). Newton meters for large forces use stiffer springs, like B, so that the pointer stays on the scale.` },
+
+    { id: 'bounce-warm', name: 'Where the bounce goes', subjects: ['physics', 'chemistry'], needs: ['p-dyn/inv:bounce', 'c-part/heat'],
+      type: 'choice',
+      text: 'A ball is dropped and left to bounce. Each bounce is lower than the last, until the ball lies still on the floor. A very sensitive thermometer shows that the ball and the floor beneath it are slightly warmer.',
+      ask: 'What has happened to the particles of the ball and the floor?',
+      options: ['They vibrate a little more vigorously: the ball’s energy is now spread among them', 'They have grown slightly bigger', 'Some of them have been destroyed, along with the ball’s energy', 'They have stopped moving, now that the ball is still'], answer: 0,
+      why: 'At each bounce some of the ball’s energy is converted into heat and sound (How high does it bounce?). Heating gives particles energy, so they vibrate more vigorously; their size and number stay the same (Heating and cooling). The ball’s gravitational potential energy ends up spread among the particles of the ball, the floor and the air, far too thinly to lift anything again. None of it is destroyed.' },
+
+    { id: 'air-hits', name: 'How the air presses', subjects: ['physics', 'chemistry'], needs: ['p-dyn/fluid', 'c-part/model'],
+      type: 'choice',
+      text: 'The air presses on every surface around you, about 10 N on each cm²: atmospheric pressure. Yet you cannot see or feel the air doing it.',
+      ask: 'Which explains, with particles, how the air presses on a surface?',
+      options: ['Air particles move at random and keep striking the surface; each hit is a tiny push, and an enormous number of hits on each cm² every second add up to the pressure', 'Air particles stick to the surface and pull on it', 'Air particles stand still, packed tightly against the surface', 'Air presses only when it moves, as a wind'], answer: 0,
+      why: 'Air is made of particles in constant, random motion: the same hits that made the speck jiggle (Matter is made of particles). You do not feel atmospheric pressure because the hits on one side of a surface are balanced by hits on the other. Make one side weaker, as inside a straw when you suck, and the air outside pushes the drink up (Air and water press).' },
+
+    { id: 'dive-squash', name: 'A bag of air goes diving', subjects: ['physics', 'chemistry'], needs: ['p-dyn/inv:depth', 'c-part/inv:squash'],
+      type: 'choice',
+      text: 'A soft, sealed bag holds 2000 cm³ of air at the surface of a lake, where the atmosphere presses with about 10 N/cm². A diver takes it down 10 m, where the water adds about 10 N/cm² more.',
+      ask: 'About what volume does the air in the bag take up at 10 m?',
+      options: ['About 1000 cm³: the total pressure is now about 20 N/cm², twice as much, so the volume halves', 'Still 2000 cm³: the bag is sealed, so it holds the same air', 'Almost nothing: the pressure has gone up from 0 to 10 N/cm²', 'About 4000 cm³: more pressure pushes more air into the bag'], answer: 0,
+      why: `The sensor in Deeper and deeper was zeroed at the surface, so it read only the extra pressure; the bag already had the atmosphere pressing on it. At 10 m the total is about ${m('10 + 10 = 20 N/cm<sup>2</sup>')}, twice as much. In Squash the air, volume × pressure stayed the same, so doubling the pressure halves the volume: ${m('2000 × 10 = 1000 × 20')}. The air is all still there; its particles are more crowded.` },
   ];
 })();
