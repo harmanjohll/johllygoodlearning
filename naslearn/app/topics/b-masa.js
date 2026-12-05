@@ -87,9 +87,9 @@ div.msa-tile{cursor:default}
 .msa-chip:active{transform:translateY(2px)}
 .msa-chip[aria-pressed=true]{border-color:var(--subj);background:var(--soft);box-shadow:inset 0 0 0 1.5px var(--subj)}
 .msa-chip.quiet{font-weight:400;color:var(--ink2)}
-.msa-row3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:100%}
-.msa-row3>span{display:grid;gap:4px;justify-items:center;align-content:center;padding:12px 4px;border-radius:12px;border:1.5px solid var(--line2);background:var(--paper);font:700 20px/1.2 var(--text);text-align:center}
-.msa-row3>span small{font:400 15px/1.25 var(--text);color:var(--ink2)}
+.msa-row3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;width:100%}
+.msa-row3>span{display:grid;gap:4px;justify-items:center;align-content:center;padding:12px 3px;border-radius:12px;border:1.5px solid var(--line2);background:var(--paper);font:700 clamp(14px,6.4cqw,20px)/1.2 var(--text);text-align:center}
+.msa-row3>span small{font:400 clamp(12px,5cqw,15px)/1.25 var(--text);color:var(--ink2)}
 .msa-row3>span.on{background:var(--subj);border-color:var(--subj);color:var(--on)}
 .msa-row3>span.on small{color:var(--on)}
 .pic-svg .msa-dawn{fill:color-mix(in srgb,var(--kin) 16%,var(--paper))}
@@ -424,8 +424,8 @@ div.msa-tile{cursor:default}
   /* ---------- figures used more than once ---------- */
   const WEEK = (o) => Object.assign({ type: 'msa-kalendar', static: true }, o || {});
   const YEAR = { type: 'msa-kalendar', kind: 'bulan', static: true };
-  const ROW3 = box(`<div class="msa-row3"><span>semalam<small>sudah berlalu</small></span><span class="on">hari ini</span><span>esok<small>belum tiba</small></span></div>`);
-  const ROW3D = box(`<div class="msa-row3" role="img" aria-label="Semalam hari Selasa. Hari ini hari Rabu. Esok hari Khamis."><span><small>semalam</small>Selasa</span><span class="on"><small>hari ini</small>Rabu</span><span><small>esok</small>Khamis</span></div>`);
+  const ROW3 = box(`<div class="msa"><div class="msa-row3"><span>semalam<small>sudah berlalu</small></span><span class="on">hari ini</span><span>esok<small>belum tiba</small></span></div></div>`);
+  const ROW3D = box(`<div class="msa"><div class="msa-row3" role="img" aria-label="Semalam hari Selasa. Hari ini hari Rabu. Esok hari Khamis."><span><small>semalam</small>Selasa</span><span class="on"><small>hari ini</small>Rabu</span><span><small>esok</small>Khamis</span></div></div>`);
   const PAGI = pic('msa-pagi', 'Matahari terbit. Siti bersarapan di meja.');
   const TGHARI = pic('msa-tghari', 'Matahari tinggi di langit. Ali berjalan pulang dari sekolah dengan begnya.');
   const PETANG = pic('msa-petang', 'Matahari sudah rendah, tetapi langit masih terang. Ali bermain bola.');
