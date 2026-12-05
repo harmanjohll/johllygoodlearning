@@ -16,8 +16,9 @@
              (numbers the steps between a and b); jugs: [{ name, level, ... }]
              draws a row of jugs.
    vol-pour  two containers that look different. Tap Pour under each to empty it
-             into the same kind of jug (or into cups that are the same), then
-             tap the one that had more or less, or Both the same. Picture:
+             into the same kind of jug (or into cups that are the same). Then
+             the Pour buttons turn into answer buttons: tap the one that had
+             more (or less) water, or Both the same. Picture:
              static: true, before pouring, or poured: true; arrow: true draws a
              before and after.
    scenes    vol-carton (a 1 litre carton beside a jug), vol-tank (small jugs
@@ -123,7 +124,6 @@
 .vol-b b{font-size:26px;line-height:1;color:var(--subj)}
 .vol-b span{display:grid;text-align:left;line-height:1.2}
 .vol-b small{font-size:14.5px;font-weight:400;color:var(--ink2)}
-.vol-b:hover{background:var(--soft)}
 .vol-b:active{transform:scale(.96)}
 .vol-b:disabled{opacity:.38;pointer-events:none}
 .vol-b:focus-visible,.vol-chip:focus-visible{outline:3px solid var(--subj);outline-offset:2px}
@@ -153,15 +153,13 @@
 .vol-cup{display:block;width:30px;height:32px}
 .vol-cup.big{width:44px;height:40px}
 .vol-cupw{fill:color-mix(in srgb,var(--subj) 36%,var(--paper))}
-.vol-pick{display:grid;gap:6px;justify-items:center;width:100%}
-.vol-plab{font:700 17px var(--text);color:var(--ink2);text-align:center}
-.vol-chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
 .vol-chip{appearance:none;min-height:48px;padding:0 16px;border:1.5px solid var(--line2);border-radius:999px;background:var(--paper);font:700 17px var(--text);color:var(--ink);cursor:pointer;touch-action:manipulation}
-.vol-chip:hover{background:var(--bg2)}
+@media (hover:hover){.vol-b:hover{background:var(--soft)}.vol-chip:hover{background:var(--bg2)}}
 .vol-chip[aria-pressed=true]{border-color:var(--subj);background:var(--soft);box-shadow:inset 0 0 0 1px var(--subj)}
 .vol-chip.right{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,var(--paper));box-shadow:none}
 .vol-chip.wrong{border-color:var(--shu);background:color-mix(in srgb,var(--shu) 9%,var(--paper));box-shadow:none}
 .vol-chip:disabled{opacity:.4;pointer-events:none}
+.vol-pk{width:100%;max-width:160px;padding:0 8px}
 .vol.lock .vol-b,.vol.lock .vol-chip,.vol.lock .vol-again{pointer-events:none}
 @media (prefers-reduced-motion:reduce){.vol-w,.vol-surf{transition:none}.vol-cups span{animation:none}}
 .pic-svg .vol-scw{fill:color-mix(in srgb,var(--subj) 36%,var(--paper))}
@@ -282,23 +280,24 @@
         <div class="vol-name">${esc(cap(it.name))}</div>
         ${boxSVG(it.kind, poured[i] ? 0 : fillOf(it), cap(it.name))}
         ${live ? `<button type="button" class="vol-b vol-pb" data-pour="${i}">Pour ${esc(it.name)}</button>` : ''}
+        ${marked ? `<button type="button" class="vol-chip vol-pk" data-pick="${i}" aria-pressed="false" hidden>${esc(cap(it.name))}</button>` : ''}
         ${showMeas ? `<div class="vol-meas">${meas(it, i)}</div>` : ''}
       </div>`;
     const cols = items.map(col);
     const w = el('div', 'vol vol-pour');
     w.innerHTML = `<div class="vol-cols${cfg.arrow ? ' arrow' : ''}" style="--n:${items.length}">${cfg.arrow && cols.length === 2 ? cols[0] + ARROW + cols[1] : cols.join('')}</div>`
       + (live ? `<div class="vol-line" aria-live="polite">${cups ? 'Tap Pour to pour each one into cups.' : 'Tap Pour to pour each one into a jug.'}</div>` : '')
-      + (marked ? `<div class="vol-pick" role="group" aria-label="Choose your answer"><div class="vol-plab"></div><div class="vol-chips">${items.map((it, i) => `<button type="button" class="vol-chip" data-pick="${i}" aria-pressed="false">${esc(cap(it.name))}</button>`).join('')}${cfg.same !== false ? '<button type="button" class="vol-chip" data-pick="same" aria-pressed="false">Both the same</button>' : ''}</div></div>` : '')
+      + (marked && cfg.same !== false ? '<button type="button" class="vol-chip" data-pick="same" aria-pressed="false">Both the same</button>' : '')
       + (free ? '<button type="button" class="btn vol-again" hidden>Fill them again</button>' : '');
     host.appendChild(w);
     if (!live) return { speak: () => '', ready: () => true, check: () => ({ ok: true }) };
 
-    const colEls = [...w.querySelectorAll('.vol-col')], line = w.querySelector('.vol-line'), plab = w.querySelector('.vol-plab'), again = w.querySelector('.vol-again');
+    const colEls = [...w.querySelectorAll('.vol-col')], line = w.querySelector('.vol-line'), again = w.querySelector('.vol-again');
     const question = cfg.pick === 'less' ? 'Which had less water?' : 'Which had more water?';
     /** What the jugs or cups show once both are poured. */
     const summary = (last) => (cups ? items.map((it) => `${cap(it.name)} filled ${it.v} ${cupWord(it, it.v)}.`).join(' ')
       : nums ? items.map((it) => `${cap(it.name)} had ${lit(it.v)}.`).join(' ')
-        : `${last ? `You poured ${last.name} into a jug. ` : ''}Now compare the two jugs.`);
+        : `${last ? `You poured ${last.name} into a jug. ` : ''}Now compare the two jugs.`) + (marked ? ` ${question} Tap one.` : '');
     function show(i) {
       const it = items[i], c = colEls[i];
       setWater(c.querySelector('.vol-box'), poured[i] ? 0 : fillOf(it));
@@ -311,9 +310,8 @@
     }
     function paint() {
       const all = poured.every(Boolean);
-      w.querySelectorAll('[data-pour]').forEach((b) => { const i = +b.dataset.pour; b.disabled = poured[i]; b.textContent = poured[i] ? 'Poured' : `Pour ${items[i].name}`; });
-      if (plab) plab.textContent = all ? question : 'Pour both, then choose.';
-      w.querySelectorAll('[data-pick]').forEach((b) => { b.disabled = !all; b.setAttribute('aria-pressed', String(b.dataset.pick === pick)); });
+      w.querySelectorAll('[data-pour]').forEach((b) => { const i = +b.dataset.pour; b.disabled = poured[i]; b.hidden = marked && all; b.textContent = poured[i] ? 'Poured' : `Pour ${items[i].name}`; });
+      w.querySelectorAll('[data-pick]').forEach((b) => { b.disabled = !all; if (b.dataset.pick !== 'same') b.hidden = !all; b.setAttribute('aria-pressed', String(b.dataset.pick === pick)); });
       if (again) again.hidden = !poured.some(Boolean);
     }
     w.addEventListener('click', (ev) => {
@@ -324,8 +322,7 @@
         if (poured[i]) return;
         poured[i] = true; show(i);
         line.textContent = poured.every(Boolean) ? summary(it) : cups ? `You poured ${it.name} into ${cupWord(it, 2)}. It filled ${it.v} ${cupWord(it, it.v)}.` : nums ? `You poured ${it.name} into a jug. It had ${lit(it.v)} of water.` : `You poured ${it.name} into a jug.`;
-        const n = w.querySelector('[data-pour]:not(:disabled)');
-        if (n && n !== p) requestAnimationFrame(() => n.focus({ preventScroll: true }));
+        requestAnimationFrame(() => { const n = w.querySelector('[data-pour]:not(:disabled):not([hidden])') || w.querySelector(`[data-pick="${i}"]:not([hidden])`); if (n) n.focus({ preventScroll: true }); });
       } else if (c) {
         if (!poured.every(Boolean)) return;
         pick = c.dataset.pick;
@@ -349,7 +346,7 @@
       return `Look at the jugs, not at how full the containers looked. Which jug has ${cfg.pick === 'less' ? 'less' : 'more'} water?`;
     }
     return {
-      speak: () => `${line.textContent} ${plab ? plab.textContent : ''}`.trim(),
+      speak: () => line.textContent,
       ready: () => (marked ? poured.every(Boolean) && pick != null : true),
       check() {
         if (!marked) return { ok: true };
@@ -561,7 +558,7 @@
             why: 'Jug B has 3 litres, Jug A has 7 litres and Jug C has 10 litres. In order: 3, 7, 10.' },
           { type: 'widget', text: 'The bottle looks full. The tub does not.',
             ask: 'Pour each one into a jug. Which had less water?',
-            widget: { type: 'vol-pour', items: [{ kind: 'bottle', name: 'the bottle', v: 4, fill: 0.9 }, { kind: 'tub', name: 'the tub', v: 7, fill: 0.42 }], max: 10, label: 2, pick: 'less',
+            widget: { type: 'vol-pour', items: [{ kind: 'bottle', name: 'the bottle', v: 4, fill: 0.9 }, { kind: 'tub', name: 'the tub', v: 7, fill: 0.42 }], max: 8, label: 2, pick: 'less',
               wrong: { 1: 'The tub looked less full. Read the litres in each jug after pouring. Which is the smaller number?' } },
             hint: 'Read the litres in each jug after you pour.',
             why: 'The bottle had 4 litres and the tub had 7 litres. 4 is less than 7, so the bottle had less, even though it looked full.' },
@@ -655,7 +652,7 @@
         widget: { type: 'vol-jug', max: 10, step: 1, label: 2, level: 0 },
         prompts: ['Fill the jug to 7 litres. How many times did you pour?', 'Fill the jug to the top. How many litres does it hold when it is full?', 'Start at 10 litres and pour out 4 litres. How much is left?'] },
       { title: 'Pour and compare', intro: 'Pour the bottle and the bowl into jugs that are the same. Then fill them again.',
-        widget: { type: 'vol-pour', items: [{ kind: 'bottle', name: 'the bottle', v: 4, fill: 0.86 }, { kind: 'bowl', name: 'the bowl', v: 6, fill: 0.58 }], max: 10, label: 2 },
+        widget: { type: 'vol-pour', items: [{ kind: 'bottle', name: 'the bottle', v: 4, fill: 0.86 }, { kind: 'bowl', name: 'the bowl', v: 6, fill: 0.58 }], max: 8, label: 2 },
         prompts: ['Before you pour: which one looks as if it has more water?', 'Pour both. Which one really had more?', 'How many more litres did it have?'] },
       { title: 'Read the jug', intro: 'Count the steps between two numbers first. Then read the water.',
         screens: [

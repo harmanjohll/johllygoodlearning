@@ -303,7 +303,7 @@
       const key = `${t.id}:${k.id || n}`;
       const li = el('li', secure[key] ? 'secure' : '', `<div><div class="row" style="flex-wrap:nowrap;align-items:flex-start;justify-content:space-between"><p>${k.text}</p>${speakBtn(String(k.text))}</div>${k.fig ? '<div class="ls-fig"></div>' : ''}<div class="acts"><div class="row"><button class="btn small" type="button" data-say>Say it back</button><span class="tick" ${secure[key] ? '' : 'hidden'}>Said back</span></div><div class="sb" hidden></div></div></div>`);
       ol.appendChild(li);
-      if (k.fig) S.mountFig(li.querySelector('.ls-fig'), Object.assign({ static: true }, k.fig), { subject: t.subject });
+      if (k.fig) S.mountFig(li.querySelector('.ls-fig'), typeof k.fig === 'string' ? k.fig : Object.assign({ static: true }, k.fig), { subject: t.subject });
       const sb = li.querySelector('.sb');
       li.querySelector('[data-say]').addEventListener('click', (ev) => {
         sb.hidden = !sb.hidden; ev.currentTarget.textContent = sb.hidden ? 'Say it back' : 'Hide';

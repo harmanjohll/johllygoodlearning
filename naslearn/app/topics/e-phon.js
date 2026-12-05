@@ -80,7 +80,7 @@
 .phn-dots i{width:22px;height:22px;border-radius:50%;background:var(--subj)}
 .phn-cl.right .phn-dots i{background:var(--ok)}
 .phn-cl.wrong .phn-dots i{background:var(--shu)}
-@media (prefers-reduced-motion:no-preference){.phn-dots i:last-child{animation:phn-pop .25s ease-out}}
+@media (prefers-reduced-motion:no-preference){.phn-dots i.new{animation:phn-pop .25s ease-out}}
 @keyframes phn-pop{from{transform:scale(.3)}to{transform:scale(1)}}
 `);
 
@@ -295,8 +295,9 @@
     const TAP = 'Say the word slowly. Tap Clap once for each beat.';
     const note = (t) => { noteEl.textContent = t; };
     const times = (k) => `${k} ${k === 1 ? 'time' : 'times'}`;
-    function paint(mark) {
+    function paint(mark, added) {
       dots.innerHTML = '<i></i>'.repeat(n);
+      if (added && dots.lastChild) dots.lastChild.className = 'new';
       w.classList.remove('right', 'wrong'); if (mark) w.classList.add(mark);
       again.hidden = n === 0 || !!mark;
     }
@@ -309,7 +310,7 @@
       if (n >= MAX) { note('That is a lot of claps. Tap Start again to count again.'); return; }
       n++; S.sfx('tap');
       note(`${n} ${n === 1 ? 'clap' : 'claps'}.`);
-      paint(); ctx.changed();
+      paint('', true); ctx.changed();
     });
     note(TAP); paint();
     return {
@@ -583,7 +584,7 @@
             ask: 'Spell the word for the picture. One box for each beat.',
             widget: boxes(['let', 'ter'], ['let', 'ter', 'tur', 'tir'], 'letter', {
               unit: 'beat', cues: { let: 'let', ter: 'T E R', tur: 'T U R', tir: 'T I R' },
-              wrong: { tur: '“ur” can make this sound. But at the end of a word, it is most often spelt like the end of sister and winter.', tir: '“ir” can make this sound. But at the end of a word, it is most often spelt like the end of sister and winter.' } }),
+              wrong: { tur: '“tur” sounds right. But at the end of a word, this sound is most often spelt like the end of sister and winter.', tir: '“tir” sounds right. But at the end of a word, this sound is most often spelt like the end of sister and winter.' } }),
             hint: 'Clap the word first. Then spell one beat at a time.',
             why: 'Let, ter: letter. At the end of a word, this sound is most often spelt er, as in sister, winter and water.' },
         ],

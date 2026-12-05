@@ -47,6 +47,7 @@
 .pic-svg .plt-orange{fill:color-mix(in srgb,var(--shu) 45%,var(--kin));stroke:var(--ink2);stroke-width:2}
 .pic-svg .plt-yellow{fill:color-mix(in srgb,var(--kin) 55%,var(--paper));stroke:var(--ink2);stroke-width:2}
 .pic-svg .plt-pink{fill:color-mix(in srgb,var(--shu) 32%,var(--paper));stroke:var(--ink2);stroke-width:1.6}
+.pic-svg .plt-bark{fill:color-mix(in srgb,var(--kin) 40%,var(--ink3));stroke:var(--ink2);stroke-width:2.2;stroke-linejoin:round}
 .pic-svg .plt-cat{fill:var(--kin);stroke:var(--ink2);stroke-width:1.5}
 .pic-svg .plt-bite{fill:var(--paper)}
 .pic-svg .plt-pipe{fill:none;stroke:var(--paper);stroke-width:6.5;stroke-linecap:round;opacity:.9}
@@ -121,7 +122,8 @@
     flower: { label: 'flower', is: 'This is the flower.', job: 'It makes a fruit. The fruit grows where the flower was.', where: 'the part at the very top', the: 'the flower' },
     fruit: { label: 'fruit', is: 'This is a fruit.', job: 'It holds the seeds. Seeds can grow into new plants.', where: 'the round part on a branch', the: 'a fruit' },
   };
-  const ORDER = ['root', 'stem', 'leaf', 'fruit', 'flower'];
+  // drawing order: the stem's touch area sits over the leaf bases, and the fruit and flower over the stem
+  const ORDER = ['root', 'leaf', 'stem', 'fruit', 'flower'];
   const LEAVES = [{ x: 167, y: 128, a: 192, L: 80, h: 15 }, { x: 173, y: 150, a: -10, L: 76, h: 14 }, { x: 167, y: 92, a: 202, L: 54, h: 11 }];
   const at = (q) => `translate(${q.x} ${q.y}) rotate(${q.a})`;
   const ROOTS = 'M170 176C170 192 168 208 170 228M170 182C156 188 140 194 120 206M146 191C138 198 134 208 132 222M170 196C160 204 152 212 148 228M170 186C186 192 202 198 222 210M200 197C208 204 212 214 214 226M170 204C178 210 186 218 190 230M128 202l-8-2M124 210l-6 6M214 206l8-2M218 214l6 6M152 220l-6 4M188 222l6 4M134 216l-6 2M210 220l6 2';
@@ -129,7 +131,7 @@
     + [[30, 196], [58, 222], [84, 204], [262, 196], [292, 224], [314, 202], [104, 228], [246, 230]].map(([x, y]) => `<circle class="dot" cx="${x}" cy="${y}" r="1.8" opacity=".4"/>`).join('');
   const PART_SVG = {
     root: { hit: '<rect class="plt-hit" x="100" y="178" width="140" height="58" rx="10" stroke-width="2.5"/>', body: `<path class="plt-root" d="${ROOTS}"/>` },
-    stem: { hit: '<rect class="plt-hit" x="145" y="60" width="50" height="118" rx="10" stroke-width="2.5"/>',
+    stem: { hit: '<rect class="plt-hit" x="147" y="60" width="46" height="118" rx="10" stroke-width="2.5"/>',
       body: `<path class="dye" d="M165.5 177C164 140 167 100 166.5 66H173.5C173 100 176 140 174.5 177Z"/>${twig('M172 110C192 98 218 86 244 88')}` },
     leaf: { hit: LEAVES.map((q) => `<path class="plt-hit" d="${leafD(q.L, q.h)}" transform="${at(q)}" stroke-width="20"/>`).join(''),
       body: LEAVES.map((q) => leaf(q.x, q.y, q.a, q.L, q.h)).join('') },
@@ -164,7 +166,7 @@
 
   /* cfg: tap 'name' | 'job' (tap a part to see its name, or its name and function); find '<part>' (marked:
           tap the right part), wrong { part: 'message' }, again (added after "That is the stem.");
-          static (a picture), labels (true or a list of parts), mark '<part>' (glow and a "?" tag),
+          static (a picture), labels (true or a list of parts), mark '<part>' (a glow; with q: true, a "?" tag too),
           flow 'water' | 'food' | 'both', alt. In the Play tab: tap shows the function, with water and food buttons. */
   S.widget('plt-parts', (host, cfg, ctx) => {
     const free = !!(ctx.free || cfg.free);
@@ -196,7 +198,7 @@
       const labs = new Set(shown);
       if (sel && tapMode !== 'find') labs.add(sel);
       let out = ORDER.filter((p) => labs.has(p)).map((p) => tag(p, PARTS[p].label)).join('');
-      if (cfg.mark && !labs.has(cfg.mark)) out += tag(cfg.mark, '?');
+      if (cfg.mark && cfg.q && !labs.has(cfg.mark)) out += tag(cfg.mark, '?');
       labG.innerHTML = out;
       flowG.innerHTML = (flows.has('water') ? WATER : '') + (flows.has('food') ? FOOD : '');
       key.hidden = !flows.size;
@@ -255,35 +257,36 @@
   const dyeGlass = (p, level) => {
     const [lx, rx] = glassAt(level);
     return `${G}<path class="paper" d="M134 92L140 160H200L206 92Z" style="stroke:none"/>
-      <path d="M${lx} ${level}L140 160H200L${rx} ${level}Z" style="fill:color-mix(in srgb,var(--shu) 50%,var(--paper))"/>
+      <path d="M${lx} ${level}L140 160H200L${rx} ${level}Z" style="fill:color-mix(in srgb,var(--shu) 72%,var(--paper))"/>
       ${twig('M172 156C168 124 174 84 170 50')}${leaf(171, 112, -35, 36, 8)}${leaf(171, 86, 210, 32, 7)}${carnation(170, 38, p)}
       <path class="ink" d="M134 92L140 160H200L206 92M${lx} ${level}H${rx}"/>`;
   };
   const DYE = [
     { label: 'Day 1', say: 'Mei stands a white flower in red coloured water.', svg: dyeGlass(0, 102) },
-    { label: 'Day 2', say: 'The petals start to turn red. The water has gone down a little.', svg: dyeGlass(26, 111) },
-    { label: 'Day 3', say: 'The petals are red now. The water has gone down even more.', svg: dyeGlass(60, 120) },
+    { label: 'Day 2', say: 'The petals start to turn red. The water has gone down a little.', svg: dyeGlass(32, 111) },
+    { label: 'Day 3', say: 'The petals are red now. The water has gone down even more.', svg: dyeGlass(78, 120) },
     { label: 'Cut it', say: 'Mei cuts across the stem, high above the water. Inside, there are tiny red dots.',
-      svg: `${G}<g transform="translate(-48 40) scale(.75)">${dyeGlass(60, 120).replace(G, '')}</g>
+      svg: `${G}<g transform="translate(-48 40) scale(.75)">${dyeGlass(78, 120).replace(G, '')}</g>
         <path class="ink" d="M66 92H96" style="stroke-dasharray:4 3"/><path class="ink" d="M100 92H190" opacity=".5"/><path class="ink" d="M190 92l-8-5M190 92l-8 5" opacity=".5"/>
         <circle class="dye" cx="252" cy="88" r="52"/><circle class="paper" cx="252" cy="88" r="44"/>
         ${Array.from({ length: 9 }, (_, k) => { const a = (k * 40 * Math.PI) / 180; return `<circle class="shu" cx="${f(252 + 30 * Math.cos(a))}" cy="${f(88 + 30 * Math.sin(a))}" r="5"/>`; }).join('')}
-        ${label(252, 160, 'inside the stem')}` },
+        ${label(252, 24, 'inside the stem')}` },
   ];
   /* one flower on a chilli plant becomes a fruit */
-  const BRANCH = `${twig('M14 44C90 28 220 28 326 50')}${leaf(60, 38, 128, 44, 10)}${leaf(116, 33, 64, 40, 9)}${leaf(236, 34, 112, 44, 10)}${leaf(292, 42, 58, 40, 9)}${twig('M170 32C172 46 170 58 170 66')}`;
+  const BRANCH = `${twig('M40 160C42 120 46 80 60 46')}${twig('M60 46C110 30 220 30 326 52')}${leaf(98, 38, 120, 54, 13)}${leaf(132, 33, 62, 48, 12)}${leaf(244, 36, 114, 54, 13)}${leaf(298, 46, 60, 46, 11)}${twig('M170 32C172 46 170 58 170 66')}`;
+  const CALYX = '<path class="dye" d="M160 70q10-10 20 0q-10 5-20 0z"/>';
   const FRUIT = [
-    { label: 'Day 1', say: 'A white flower opens on Mei’s chilli plant.', svg: `${G}${BRANCH}<path class="dye" d="M162 68q8-8 16 0q-8 4-16 0z"/>${ring(170, 82, 5, 11, 11, 6.5, 'class="paper"')}<circle class="kin" cx="170" cy="82" r="5"/><circle class="ink" cx="170" cy="82" r="5"/>` },
+    { label: 'Day 1', say: 'A white flower opens on Mei’s chilli plant.', svg: `${G}${BRANCH}${ring(170, 88, 5, 15, 15, 9, 'class="paper"')}<circle class="kin" cx="170" cy="88" r="6"/><circle class="ink" cx="170" cy="88" r="6"/>${CALYX}` },
     { label: 'Day 3', say: 'The petals fall off. A tiny green bump is left where the flower was.',
-      svg: `${G}${BRANCH}<ellipse class="dye" cx="170" cy="74" rx="4.5" ry="6.5"/><path class="dye" d="M162 68q8-8 16 0q-8 4-16 0z"/>
-        <ellipse class="paper" cx="146" cy="156" rx="8" ry="4" transform="rotate(-14 146 156)"/><ellipse class="paper" cx="172" cy="157" rx="8" ry="4" transform="rotate(8 172 157)"/><ellipse class="paper" cx="196" cy="155" rx="8" ry="4" transform="rotate(-24 196 155)"/>` },
-    { label: 'Day 14', say: 'The bump has grown into a small green chilli.', svg: `${G}${BRANCH}${chilli(170, 66, 40, 'dye')}` },
-    { label: 'Day 50', say: 'The chilli is long and red. It is a fruit, with seeds inside.', svg: `${G}${BRANCH}${chilli(170, 66, 84, 'plt-fru')}` },
+      svg: `${G}${BRANCH}<ellipse class="dye" cx="170" cy="77" rx="5" ry="7.5"/>${CALYX}
+        <ellipse class="paper" cx="146" cy="155" rx="10" ry="5" transform="rotate(-14 146 155)"/><ellipse class="paper" cx="174" cy="156" rx="10" ry="5" transform="rotate(8 174 156)"/><ellipse class="paper" cx="200" cy="154" rx="10" ry="5" transform="rotate(-24 200 154)"/>` },
+    { label: 'Day 14', say: 'The bump has grown into a small green chilli.', svg: `${G}${BRANCH}${chilli(170, 68, 44, 'dye')}` },
+    { label: 'Day 50', say: 'The chilli is long and red. It is a fruit, with seeds inside.', svg: `${G}${BRANCH}${chilli(170, 68, 86, 'plt-fru')}` },
   ];
   /* a chilli seed grows into a new plant */
-  const SEEDB = (x, y) => `<ellipse class="plt-seed" cx="${x}" cy="${y}" rx="6.5" ry="4.2" transform="rotate(-20 ${x} ${y})"/>`;
+  const SEEDB = (x, y) => `<ellipse class="plt-seed" cx="${x}" cy="${y}" rx="9" ry="6" transform="rotate(-20 ${x} ${y})"/>`;
   const SEED = [
-    { label: 'Day 1', say: 'Mei plants a seed from her chilli. She waters it.', svg: `${SOIL(100)}${SEEDB(170, 128)}` },
+    { label: 'Day 1', say: 'Mei plants a seed from her chilli. She waters it.', svg: `${SOIL(100)}${SEEDB(170, 128)}${drop(158, 52)}${drop(176, 66)}${drop(164, 82)}` },
     { label: 'Day 7', say: 'A root grows down, and a shoot comes up.',
       svg: `${SOIL(100)}<path class="plt-root" d="M168 132q-2 12 -4 26M166 146l-7 5"/>${twig('M172 125C176 110 172 96 170 86')}${leaf(170, 86, -40, 16, 4)}${leaf(170, 86, 220, 16, 4)}${SEEDB(170, 128)}` },
     { label: 'Day 21', say: 'The young plant has roots, a stem and leaves.',
@@ -324,42 +327,46 @@
 
   /* ---------- scenes for the pic widget ---------- */
   const ROOTBED = (y) => `<rect class="soft" x="10" y="${y}" width="320" height="${170 - y}" rx="4"/><line class="ground" x1="10" y1="${y}" x2="330" y2="${y}"/>`;
+  const PULLER = (x, y) => `<g transform="translate(${x} ${y}) rotate(-12)">
+      <path class="ink" d="M-7 -16l-10 16M7 -16l1 16"/><path class="fill" d="M-12 -46h24l4 30h-32z"/>
+      <circle class="paper" cx="0" cy="-62" r="13"/><path class="dye" d="M-13 -64c0-12 7-18 13-18s13 6 13 18c-3-6-8-9-13-9s-10 3-13 9z"/>
+      <circle class="dot" cx="-4.5" cy="-62" r="1.6"/><circle class="dot" cx="4.5" cy="-62" r="1.6"/><path class="ink" d="M-4 -55h8"/>
+      <path class="ink" d="M10 -42L37 -39M10 -36L37 -34"/><circle class="paper" cx="38" cy="-38" r="3.6"/><circle class="paper" cx="38" cy="-33" r="3.6"/></g>`;
   S.scene('plt-pull', `${ROOTBED(118)}
-    <path class="plt-root" d="M206 118C206 132 204 148 206 166M206 122C190 128 172 134 148 146M166 138C158 144 154 152 152 162M206 126C222 132 240 138 266 148M244 140C252 146 256 154 258 164M206 134C196 144 186 154 178 166M206 138C216 146 226 156 234 166M150 146l-10 2M266 148l10 0M186 156l-8 6M226 158l8 6"/>
-    ${twig('M206 120C205 96 207 70 206 40')}${leaf(206, 98, -12, 44, 10)}${leaf(206, 80, 18, 40, 9)}${leaf(206, 60, -38, 34, 8)}${leaf(206, 46, 222, 30, 7)}
-    ${S.PERSON(176, 118, 0.82, { armUp2: true, hair: 'long' })}<circle class="paper" cx="197" cy="66" r="3.5"/>
-    <path class="ink" d="M222 30v-16M216 20l6-6 6 6" opacity=".7"/>`);
+    <path class="plt-root" d="M206 118C206 132 204 148 206 166M206 122C190 128 172 134 148 146M166 138C158 144 154 152 152 162M206 126C222 132 240 138 266 148M244 140C252 146 256 154 258 164M206 134C196 144 186 154 178 166M206 138C216 146 226 156 234 166M150 146l-10 2M266 148l10 0M186 156l-8 6M226 158l8 6M120 150l-8 4M290 152l8 4"/>
+    ${twig('M206 120C205 96 207 64 206 30')}${leaf(206, 100, -12, 48, 11)}${leaf(206, 84, 22, 42, 10)}${leaf(206, 58, -36, 38, 9)}${leaf(206, 44, 218, 34, 8)}${leaf(206, 32, -70, 26, 6)}
+    ${PULLER(174, 118)}
+    <path class="ink" d="M136 46q-6 4-8 10M130 40q-8 4-11 12" opacity=".5"/>`);
   S.scene('plt-perk', `${G}${pot(100)}${pot(252)}
     ${twig('M100 121C100 98 106 82 122 80C132 80 136 88 135 98')}${leaf(102, 106, 150, 30, 7, 'fill')}${leaf(110, 88, 104, 28, 6, 'fill')}${leaf(135, 98, 96, 24, 6, 'fill')}
-    <g transform="rotate(25 40 72)"><rect class="fill" x="20" y="60" width="40" height="28" rx="4"/><path class="ink" d="M60 68l22-12M24 60q16-18 32 0"/></g>
-    ${drop(90, 88)}${drop(86, 102)}${drop(93, 112)}
+    <g transform="rotate(22 46 74)"><path class="fill" d="M62 72l26-13 3 6-27 15z"/><path class="ink" d="M30 62q16-20 32 0"/><path class="fill" d="M24 62h40l-4 28H28z"/><rect class="paper" x="86" y="53" width="8" height="13" rx="2" transform="rotate(-26 90 60)"/></g>
+    ${drop(95, 92)}${drop(100, 104)}${drop(94, 113)}
     <path class="ink" d="M156 112h40M196 112l-8-5M196 112l-8 5"/>${label(176, 100, 'later')}
     ${twig('M252 121C251 98 253 76 252 54')}${leaf(252, 104, 200, 32, 7)}${leaf(252, 92, -20, 32, 7)}${leaf(252, 74, 210, 28, 6)}${leaf(252, 62, -32, 26, 6)}`);
-  S.scene('plt-broken', `${G}${pot(150)}
-    ${twig('M150 121C150 106 150 94 150 84')}${leaf(150, 110, 195, 36, 8)}${leaf(150, 100, -15, 34, 8)}
-    ${twig('M150 84C160 86 178 96 186 114C190 124 190 134 188 142')}
-    ${leaf(166, 89, 82, 26, 6, 'fill')}${leaf(181, 104, 112, 24, 6, 'fill')}${leaf(189, 126, 64, 22, 5, 'fill')}
-    ${ring(188, 150, 5, 7, 7, 4.5, 'class="plt-pet"', 90)}
-    <path class="ink" d="M143 80l6 3-3 3 7 2"/><path class="ink" d="M126 66L142 78" opacity=".6"/>${label(104, 62, 'broken')}
-    ${drop(132, 118)}${drop(168, 118)}`);
+  S.scene('plt-broken', `${G}${pot(140)}
+    ${twig('M140 121C140 100 140 80 140 62')}${leaf(140, 108, 192, 46, 10)}${leaf(140, 94, -14, 44, 10)}${leaf(140, 78, 198, 38, 9)}
+    ${twig('M140 62C156 60 182 66 196 86C206 100 210 116 210 132')}
+    ${leaf(158, 61, 72, 32, 7, 'fill')}${leaf(184, 72, 104, 30, 7, 'fill')}${leaf(203, 96, 38, 28, 6, 'fill')}${leaf(208, 114, 130, 26, 6, 'fill')}
+    ${ring(210, 142, 5, 8, 8, 5, 'class="plt-pet"', 90)}<circle class="kin" cx="210" cy="140" r="3"/>
+    <path class="ink" d="M132 57l7 4-4 3 8 3"/><path class="ink" d="M98 44L130 56" opacity=".6"/>${label(74, 42, 'broken')}`);
   S.scene('plt-dark', `${G}<rect class="paper" x="18" y="18" width="76" height="86" rx="2"/><path class="ink" d="M56 18v86M18 61h76"/><circle class="kin" cx="76" cy="39" r="10"/><rect class="fill" x="12" y="104" width="88" height="7" rx="2"/>
     <path class="ink" d="M98 44L118 56M98 70L116 78" style="stroke-dasharray:3 6" opacity=".6"/>
     ${pot(140)}${twig('M140 121C139 98 141 74 140 46')}${leaf(140, 104, 200, 34, 8)}${leaf(140, 92, -20, 34, 8)}${leaf(140, 72, 210, 30, 7)}${leaf(140, 58, -30, 28, 7)}
     <rect class="fill" x="196" y="22" width="126" height="138" rx="3"/><rect class="soft" x="206" y="32" width="106" height="122"/><path class="ink" d="${hatch(206, 32, 106, 122, 12)}" opacity=".28"/>
     <path class="paper" d="M322 22l12 6v126l-12 6z"/>
     ${pot(259, 154)}${twig('M259 115C258 102 262 92 272 88C280 86 284 92 284 100')}${leaf(260, 104, 158, 26, 6, 'paper')}${leaf(270, 90, 110, 22, 5, 'paper')}${leaf(284, 100, 92, 20, 5, 'paper')}`);
-  const eaten = (x, y, a, L, h) => `<g transform="translate(${x} ${y}) rotate(${a})"><path class="dye" d="${leafD(L, h)}"/><circle class="plt-bite" cx="${f(L * 0.42)}" cy="${f(-h * 0.95)}" r="${f(h * 0.8)}"/><circle class="plt-bite" cx="${f(L * 0.74)}" cy="${f(h * 0.7)}" r="${f(h * 0.75)}"/><circle class="plt-bite" cx="${f(L * 0.2)}" cy="${f(h * 1)}" r="${f(h * 0.6)}"/><circle class="plt-bite" cx="${f(L * 0.95)}" cy="0" r="${f(h * 0.6)}"/><path class="plt-vein" d="M3 0H${f(L * 0.88)}" style="opacity:1"/></g>`;
-  const cater = (x, y, a) => `<g transform="translate(${x} ${y}) rotate(${a})">${[0, 1, 2, 3, 4].map((i) => `<circle class="plt-cat" cx="${i * 7}" cy="${i % 2 ? -1.5 : 0}" r="4.6"/>`).join('')}<circle class="dot" cx="30" cy="-1.5" r="1.3"/></g>`;
-  S.scene('plt-eaten', `${G}${pot(170)}${twig('M170 121C170 96 171 70 170 44')}
-    ${eaten(170, 106, 198, 44, 10)}${eaten(170, 92, -18, 44, 10)}${eaten(170, 70, 208, 36, 8)}${eaten(170, 56, -30, 32, 7)}
-    ${cater(118, 98, 10)}${cater(196, 82, -14)}${cater(146, 64, 30)}`);
-  const papayaD = 'M40 96C40 66 70 52 100 54C134 56 160 72 160 96C160 120 134 136 100 138C70 140 40 126 40 96Z';
-  const seedsIn = (cx, cy, rx, ry, n) => Array.from({ length: n }, (_, i) => { const a = i * 2.4, r = Math.sqrt((i + 0.5) / n); return `<circle class="dot" cx="${f(cx + Math.cos(a) * r * rx)}" cy="${f(cy + Math.sin(a) * r * ry)}" r="3.2"/>`; }).join('');
-  S.scene('plt-fruits', `<path class="plt-yellow" d="${papayaD}"/><path class="plt-orange" d="${papayaD}" transform="translate(100 96) scale(.88) translate(-100 -96)" style="stroke-width:1.2"/>
-    <ellipse cx="104" cy="96" rx="34" ry="17" style="fill:color-mix(in srgb,var(--shu) 25%,var(--paper))"/>${seedsIn(104, 96, 28, 13, 22)}
-    <g transform="rotate(-10 252 96)"><ellipse class="dye" cx="252" cy="96" rx="60" ry="42"/><ellipse class="plt-yellow" cx="252" cy="96" rx="53" ry="36" style="stroke-width:1.2"/>
-    <ellipse class="paper" cx="252" cy="96" rx="34" ry="14"/><path class="ink" d="M226 92h52M230 100h44" opacity=".35"/></g>
-    ${label(100, 162, 'papaya')}${label(252, 162, 'mango')}`);
+  const eaten = (x, y, a, L, h) => `<g transform="translate(${x} ${y}) rotate(${a})"><path class="dye" d="${leafD(L, h)}"/>${[[0.42, -0.95, 0.7], [0.72, 0.8, 0.62], [0.2, 0.95, 0.48], [0.62, -0.15, 0.28]].map(([u, v, r]) => `<circle class="plt-bite" cx="${f(L * u)}" cy="${f(h * v)}" r="${f(h * r)}"/>`).join('')}<path class="plt-vein" d="M3 0H${f(L * 0.88)}" style="opacity:1"/></g>`;
+  const cater = (x, y, a) => `<g transform="translate(${x} ${y}) rotate(${a})">${[0, 1, 2, 3, 4].map((i) => `<circle class="plt-cat" cx="${i * 6}" cy="${i % 2 ? -1.2 : 0}" r="3.8"/>`).join('')}<circle class="dot" cx="25" cy="-1.2" r="1.1"/></g>`;
+  S.scene('plt-eaten', `${G}${pot(170)}${twig('M170 121C170 96 171 64 170 30')}
+    ${eaten(170, 110, 196, 62, 14)}${eaten(170, 94, -16, 60, 13)}${eaten(170, 72, 204, 50, 11)}${eaten(170, 56, -26, 46, 10)}${eaten(170, 38, 230, 30, 7)}
+    ${cater(118, 106, 6)}${cater(200, 92, -18)}${cater(132, 70, 20)}`);
+  const papayaD = 'M18 96C18 64 48 50 82 52C118 54 150 70 170 88C175 94 175 100 170 106C150 124 118 138 82 140C48 142 18 128 18 96Z';
+  const seedsIn = (cx, cy, rx, ry, n) => Array.from({ length: n }, (_, i) => { const a = i * 2.4, r = Math.sqrt((i + 0.5) / n); return `<circle class="dot" cx="${f(cx + Math.cos(a) * r * rx)}" cy="${f(cy + Math.sin(a) * r * ry)}" r="3.4"/>`; }).join('');
+  S.scene('plt-fruits', `<path class="plt-yellow" d="${papayaD}"/><path class="plt-orange" d="${papayaD}" transform="translate(92 96) scale(.9) translate(-92 -96)" style="stroke-width:1.2"/>
+    <path d="M44 96C44 82 62 76 86 77C110 78 130 86 140 96C130 106 110 114 86 115C62 116 44 110 44 96Z" style="fill:color-mix(in srgb,var(--shu) 22%,var(--paper))"/>${seedsIn(90, 96, 40, 15, 26)}
+    <g transform="rotate(-10 258 96)"><ellipse class="dye" cx="258" cy="96" rx="64" ry="46"/><ellipse class="plt-yellow" cx="258" cy="96" rx="57" ry="40" style="stroke-width:1.2"/>
+    <ellipse class="paper" cx="258" cy="96" rx="38" ry="16"/><path class="ink" d="M230 92h56M234 100h48" opacity=".35"/></g>
+    ${label(94, 164, 'papaya')}${label(258, 164, 'mango')}`);
   S.scene('plt-chilli', `<path class="plt-fru" d="M64 72C120 58 220 62 306 100C230 110 130 118 64 112C52 104 52 80 64 72Z"/>
     <path class="paper" d="M74 82C130 72 210 76 270 98C210 104 130 108 74 102C66 96 66 88 74 82Z"/>
     ${[[84, 88], [92, 96], [98, 86], [106, 94], [112, 85], [120, 93], [128, 87], [136, 95], [144, 89], [90, 80], [104, 101], [124, 100]].map(([x, y], i) => `<ellipse class="plt-seed" cx="${x}" cy="${y}" rx="4.8" ry="3.4" transform="rotate(${(i * 37) % 80 - 40} ${x} ${y})"/>`).join('')}
@@ -369,7 +376,7 @@
     <circle class="plt-fru" cx="100" cy="106" r="42"/><path class="dye" d="M84 66l16 6 16-6-6 10 10 4-14 2-6 8-6-8-14-2 10-4z"/>${twig('M100 70V56')}
     <ellipse class="paper" cx="86" cy="94" rx="8" ry="5" style="stroke:none;opacity:.6"/>
     <circle class="plt-fru" cx="240" cy="106" r="42"/><circle class="plt-pink" cx="240" cy="106" r="35"/>
-    ${[0, 120, 240].map((a) => { const r = ((a - 90) * Math.PI) / 180, cx = f(240 + 18 * Math.cos(r)), cy = f(106 + 18 * Math.sin(r)); return `<ellipse cx="${cx}" cy="${cy}" rx="13" ry="10" transform="rotate(${a} ${cx} ${cy})" style="fill:color-mix(in srgb,var(--shu) 14%,var(--paper))"/>${ring(+cx, +cy, 5, 6, 3, 2, 'class="plt-seed"', a)}`; }).join('')}
+    ${[0, 120, 240].map((a) => { const r = ((a - 90) * Math.PI) / 180, cx = f(240 + 18 * Math.cos(r)), cy = f(106 + 18 * Math.sin(r)); return `<ellipse cx="${cx}" cy="${cy}" rx="13" ry="10" transform="rotate(${a} ${cx} ${cy})" style="fill:color-mix(in srgb,var(--shu) 14%,var(--paper))"/>${[[-5, -2, 30], [3, -4, -20], [-2, 4, 60], [6, 2, 10]].map(([dx, dy, r2]) => `<ellipse class="plt-seed" cx="${f(+cx + dx)}" cy="${f(+cy + dy)}" rx="3" ry="2" transform="rotate(${a + r2} ${f(+cx + dx)} ${f(+cy + dy)})"/>`).join('')}`; }).join('')}
     <circle cx="240" cy="106" r="6" style="fill:color-mix(in srgb,var(--shu) 40%,var(--paper))"/>`);
   const frond = (x0, y0, cx, cy, x1, y1, n, len) => {
     let s = twig(`M${x0} ${y0}Q${cx} ${cy} ${x1} ${y1}`);
@@ -386,10 +393,10 @@
   const rambutan = (x, y) => `<circle class="plt-fru" cx="${x}" cy="${y}" r="6"/>${ring(x, y, 8, 7.5, 2, 0.6, 'class="ink"')}`;
   S.scene('plt-tree', `${ROOTBED(132)}
     <path class="plt-root" d="M172 132C170 146 172 158 170 170M170 136C150 144 130 150 104 158M174 136C196 144 218 150 244 158M168 140C156 152 146 160 136 170M176 140C188 152 198 160 210 170M118 154l-8 6M232 154l8 6"/>
-    <path class="fill" d="M156 132C162 110 164 88 162 66H182C180 88 182 110 188 132Z"/>
+    <path class="plt-bark" d="M156 132C162 110 164 88 162 66H182C180 88 182 110 188 132Z"/>
     <path class="dye" d="M100 76C88 56 106 34 128 40C134 18 166 10 182 26C200 12 232 22 232 44C252 50 254 78 234 86C222 98 196 96 186 88C176 98 150 98 140 88C122 96 100 92 100 76Z"/>
     ${rambutan(124, 94)}${rambutan(136, 99)}${rambutan(128, 106)}${rambutan(212, 96)}${rambutan(224, 92)}${rambutan(218, 104)}
-    <path class="ink" d="M190 112L240 112" opacity=".6"/>${label(268, 117, 'trunk')}`);
+    <path class="ink" d="M188 122L238 122" opacity=".6"/>${label(266, 127, 'trunk')}`);
 
   /* ---------- figures used below ---------- */
   const pic = (scene, alt) => ({ type: 'pic', scene, alt });
@@ -634,7 +641,7 @@
       { term: 'system', def: 'Parts that work together. The parts of a plant work together, and each part needs the others.' },
     ],
     quiz: [
-      { type: 'choice', lesson: 'parts', fig: plant({ mark: 'stem' }), ask: 'What is the marked part called?', options: ['The stem', 'A root', 'A leaf'], answer: 0,
+      { type: 'choice', lesson: 'parts', fig: plant({ mark: 'stem', q: true }), ask: 'What is the marked part called?', options: ['The stem', 'A root', 'A leaf'], answer: 0,
         why: 'The stem stands up from the soil and holds up the leaves, the flower and the fruit.' },
       { type: 'choice', lesson: 'parts', ask: 'What is the function of a part?', options: ['The job it does for the plant', 'Its name', 'Its colour'], answer: 0,
         why: 'A function is the job a part does. Holding the plant in the soil is a function of the roots.' },

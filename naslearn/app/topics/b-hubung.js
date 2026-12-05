@@ -296,7 +296,7 @@
       b: { solo: 'Adik rendah.', first: 'Adik rendah', next: 'adik rendah' },
       says: {
         tetapi: [2, 'Tetapi menyambung dua perkara yang berlawanan: tinggi dan rendah.', 'Tetapi joins two opposite things: tall and short.'],
-        'tetapi~': [2, 'Susunan bertukar, dan ayat ini masih masuk akal. Rendah dan tinggi berlawanan.', 'The order changed, and it still makes sense. Short and tall are opposites.'],
+        'tetapi~': [2, 'Susunan bertukar. Rendah dan tinggi masih berlawanan.', 'The order changed. Short and tall are still opposites.'],
         dan: [1, 'Tinggi dan rendah berlawanan. Dan tidak menunjukkan perbezaan itu.', 'Tall and short are opposites. Dan does not show that difference.'],
         kerana: [0, 'Adakah abang tinggi sebab adik rendah? Tidak. Di sini tiada sebab.', 'Is big brother tall because the little one is short? No. There is no reason here.'],
         'kerana~': [0, 'Adakah adik rendah sebab abang tinggi? Tidak. Di sini tiada sebab.', 'Is the little one short because big brother is tall? No. There is no reason here.'],
@@ -307,7 +307,7 @@
       b: { solo: 'Kita boleh berenang.', first: 'Kita boleh berenang', next: 'berenang' },
       says: {
         atau: [2, 'Atau memberi pilihan. Kita memilih satu permainan sahaja.', 'Atau gives a choice. We pick just one game.'],
-        dan: [2, 'Dan bermaksud kita membuat dua perkara itu. Ayat ini masuk akal juga, tetapi maksudnya lain.', 'Dan means we do both. This makes sense too, but it means something different.'],
+        dan: [2, 'Dan bermaksud kita membuat dua perkara itu. Maksudnya lain daripada atau.', 'Dan means we do both. It means something different from atau.'],
         tetapi: [0, 'Bermain bola dan berenang tidak berlawanan. Bunyi ayat ini pelik.', 'Playing football and swimming are not opposites. This sounds odd.'],
         kerana: [0, 'Adakah berenang menjadi sebab kita boleh bermain bola? Tidak.', 'Is swimming the reason we can play football? No.'],
         'kerana~': [0, 'Adakah bermain bola menjadi sebab kita boleh berenang? Tidak.', 'Is playing football the reason we can swim? No.'],

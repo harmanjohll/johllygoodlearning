@@ -45,22 +45,22 @@
 .lm-tick.five{stroke:var(--ink);stroke-width:1.9}
 .lm-num{font:600 12.5px var(--mono);fill:var(--ink);text-anchor:middle}
 .lm-guide{stroke:var(--ink3);stroke-width:1.1;stroke-dasharray:3 3}
-.lm-svg .lm-dye{fill:var(--subj);stroke:var(--ink2);stroke-width:1.4;stroke-linejoin:round}
-.lm-svg .lm-soft{fill:var(--soft);stroke:var(--ink2);stroke-width:1.4;stroke-linejoin:round}
-.lm-svg .lm-pap{fill:var(--paper);stroke:var(--ink2);stroke-width:1.4;stroke-linejoin:round}
-.lm-svg .lm-gold{fill:color-mix(in srgb,var(--kin) 48%,var(--paper));stroke:var(--ink2);stroke-width:1.4;stroke-linejoin:round}
-.lm-svg .lm-wood{fill:color-mix(in srgb,var(--kin) 24%,var(--paper));stroke:var(--ink2);stroke-width:1.2;stroke-linejoin:round}
-.lm-svg .lm-red{fill:color-mix(in srgb,var(--shu) 62%,var(--paper));stroke:var(--ink2);stroke-width:1.4;stroke-linejoin:round}
-.lm-svg .lm-pink{fill:color-mix(in srgb,var(--shu) 28%,var(--paper));stroke:var(--ink2);stroke-width:1.3;stroke-linejoin:round}
-.lm-svg .lm-grey{fill:color-mix(in srgb,var(--ink3) 38%,var(--paper));stroke:var(--ink2);stroke-width:1.4;stroke-linejoin:round}
-.lm-svg .lm-leaf{fill:color-mix(in srgb,var(--science) 55%,var(--paper));stroke:var(--ink2);stroke-width:1.4;stroke-linejoin:round}
-.lm-svg .lm-ink{fill:var(--ink2)}
-.lm-svg .lm-ln{fill:none;stroke:var(--ink2);stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
-.lm-svg .lm-stripe{stroke:var(--subj);stroke-width:2.4}
-.lm-svg .lm-mel{fill:none;stroke:color-mix(in srgb,var(--science) 70%,var(--ink));stroke-width:3;stroke-linecap:round}
-.lm-svg .lm-r0{fill:var(--soft);stroke:var(--subj);stroke-width:1.5}
-.lm-svg .lm-r1{fill:color-mix(in srgb,var(--subj) 30%,var(--paper));stroke:var(--subj);stroke-width:1.5}
-.lm-svg .lm-r2{fill:color-mix(in srgb,var(--kin) 34%,var(--paper));stroke:var(--subj);stroke-width:1.5}
+.lm-dye{fill:var(--subj);stroke:var(--ink2);stroke-width:1.4;stroke-linejoin:round}
+.lm-soft{fill:var(--soft);stroke:var(--ink2);stroke-width:1.4;stroke-linejoin:round}
+.lm-pap{fill:var(--paper);stroke:var(--ink2);stroke-width:1.4;stroke-linejoin:round}
+.lm-gold{fill:color-mix(in srgb,var(--kin) 48%,var(--paper));stroke:var(--ink2);stroke-width:1.4;stroke-linejoin:round}
+.lm-wood{fill:color-mix(in srgb,var(--kin) 24%,var(--paper));stroke:var(--ink2);stroke-width:1.2;stroke-linejoin:round}
+.lm-red{fill:color-mix(in srgb,var(--shu) 62%,var(--paper));stroke:var(--ink2);stroke-width:1.4;stroke-linejoin:round}
+.lm-pink{fill:color-mix(in srgb,var(--shu) 28%,var(--paper));stroke:var(--ink2);stroke-width:1.3;stroke-linejoin:round}
+.lm-grey{fill:color-mix(in srgb,var(--ink3) 38%,var(--paper));stroke:var(--ink2);stroke-width:1.4;stroke-linejoin:round}
+.lm-leaf{fill:color-mix(in srgb,var(--science) 55%,var(--paper));stroke:var(--ink2);stroke-width:1.4;stroke-linejoin:round}
+.lm-ink{fill:var(--ink2)}
+.lm-ln{fill:none;stroke:var(--ink2);stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
+.lm-stripe{stroke:var(--subj);stroke-width:2.4}
+.lm-mel{fill:none;stroke:color-mix(in srgb,var(--science) 70%,var(--ink));stroke-width:3;stroke-linecap:round}
+.lm-r0{fill:var(--soft);stroke:var(--subj);stroke-width:1.5}
+.lm-r1{fill:color-mix(in srgb,var(--subj) 30%,var(--paper));stroke:var(--subj);stroke-width:1.5}
+.lm-r2{fill:color-mix(in srgb,var(--kin) 34%,var(--paper));stroke:var(--subj);stroke-width:1.5}
 .lm-lab{font:700 13.5px var(--text);fill:var(--ink)}
 .lm-len{font:600 15px var(--mono);fill:var(--subj);text-anchor:middle}
 .lm-brace{fill:none;stroke:var(--subj);stroke-width:1.6}
@@ -106,22 +106,22 @@
 
   /* ---------- things to measure, weigh and balance: each drawn with its bottom centre at 0 0 ---------- */
   const THING = {
-    pillow: { name: 'pillow', g: 300, w: 86, svg: '<path class="lm-soft" d="M-42 -1Q-48 -19 -42 -37Q0 -43 42 -37Q48 -19 42 -1Q0 3 -42 -1Z"/><path class="lm-ln" d="M-30 -19H30" stroke-dasharray="4 5" opacity=".6"/>' },
-    stone: { name: 'stone', g: 800, w: 32, svg: '<path class="lm-grey" d="M-15 0C-18 -8 -10 -17 0 -17S17 -9 15 0Z"/><path class="lm-ln" d="M-6 -12q4 -2 7 0" opacity=".6"/>' },
-    ball: { name: 'ball', g: 200, w: 56, svg: '<circle class="lm-pap" cx="0" cy="-27" r="27"/><path class="lm-dye" d="M0 -54C-13 -44 -13 -10 0 0C-15 -1 -27 -13 -27 -27S-15 -53 0 -54Z"/><path class="lm-gold" d="M0 -54C13 -44 13 -10 0 0C15 -1 27 -13 27 -27S15 -53 0 -54Z"/>' },
-    apple: { name: 'apple', g: 150, w: 30, svg: '<path class="lm-red" d="M0 -23c-6 -4 -14 -2 -14 7 0 8 6 16 10 16 2 0 3 -1 4 -1s2 1 4 1c4 0 10 -8 10 -16 0 -9 -8 -11 -14 -7z"/><path class="lm-ln" d="M0 -23c0 -4 1 -6 3 -8"/><path class="lm-leaf" d="M2 -28c4 -4 9 -3 10 -1 -3 3 -7 3 -10 1z"/>' },
-    orange: { name: 'orange', g: 150, w: 30, svg: '<circle class="lm-gold" cx="0" cy="-13.5" r="13.5"/><path class="lm-leaf" d="M0 -27c3 -4 7 -4 9 -2 -3 3 -6 3 -9 2z"/><circle class="lm-ink" cx="-4" cy="-17" r="1"/><circle class="lm-ink" cx="4" cy="-10" r="1"/>' },
-    pineapple: { name: 'pineapple', g: 1500, w: 34, svg: '<ellipse class="lm-gold" cx="0" cy="-19" rx="15" ry="19"/><path class="lm-ln" d="M-11 -30l20 20M-14 -20l15 15M-6 -36l18 18M11 -30l-20 20M14 -20l-15 15M6 -36l-18 18" opacity=".55"/><path class="lm-leaf" d="M0 -37L-11 -56L-3 -45L0 -59L3 -45L11 -56Z"/>' },
-    kg1: { name: '1 kg weight', g: 1000, w: 40, svg: '<rect class="lm-grey" x="-6" y="-30" width="12" height="8" rx="2.5"/><path class="lm-grey" d="M-19 0l4 -24h30l4 24z"/><text class="lm-wt" x="0" y="-11">1 kg</text>' },
-    book: { name: 'book', g: 500, w: 62, svg: '<rect class="lm-dye" x="-31" y="-15" width="62" height="15" rx="2"/><rect class="lm-pap" x="-27" y="-12" width="55" height="7" rx="1"/>' },
-    melon: { name: 'watermelon', g: 2000, w: 76, svg: '<ellipse class="lm-leaf" cx="0" cy="-23" rx="37" ry="23"/><path class="lm-mel" d="M-22 -40q-6 17 0 34M-8 -45q-4 22 0 44M8 -45q4 22 0 44M22 -40q6 17 0 34"/>' },
-    strawberry: { name: 'strawberry', g: 15, w: 18, svg: '<path class="lm-red" d="M0 0C-8 -4 -9 -12 -7 -16H7C9 -12 8 -4 0 0Z"/><path class="lm-leaf" d="M-7 -16l3 -4 4 2 4 -2 3 4z"/>' },
-    rice: { name: 'bag of rice', g: 5000, w: 46, svg: '<path class="lm-pap" d="M-20 0c-4 -14 -2 -28 6 -34l-4 -8h36l-4 8c8 6 10 20 6 34z"/><path class="lm-ln" d="M-13 -34h26"/><rect class="lm-dye" x="-19" y="-24" width="38" height="11" rx="2"/>' },
-    pumpkin: { name: 'pumpkin', g: 4000, w: 66, svg: '<ellipse class="lm-gold" cx="-15" cy="-19" rx="18" ry="19"/><ellipse class="lm-gold" cx="15" cy="-19" rx="18" ry="19"/><ellipse class="lm-gold" cx="0" cy="-20" rx="16" ry="20"/><path class="lm-leaf" d="M-2 -39c0 -5 2 -9 7 -10l2 3c-3 1 -5 4 -5 7z"/>' },
-    box: { name: 'parcel', g: 3000, w: 62, svg: '<rect class="lm-gold" x="-31" y="-40" width="62" height="40" rx="2"/><path class="lm-ln" d="M-31 -29H31M0 -40V-29"/>' },
-    egg: { name: 'egg', g: 55, w: 24, svg: '<ellipse class="lm-pap" cx="0" cy="-15" rx="11" ry="15"/>' },
-    fish: { name: 'fish', g: 900, w: 66, svg: '<path class="lm-grey" d="M-20 -12C-10 -26 14 -26 24 -12C14 2 -10 2 -20 -12Z"/><path class="lm-grey" d="M-20 -12L-33 -23V-1Z"/><circle class="lm-ink" cx="15" cy="-14" r="2"/><path class="lm-ln" d="M2 -20q-4 8 0 16" opacity=".6"/>' },
-    bag: { name: 'bag of sweets', g: 35, w: 34, svg: '<path class="lm-pink" d="M-14 0l-2 -26h32l-2 26z"/><path class="lm-pink" d="M-11 -26l-3 -7h28l-3 7z"/><circle class="lm-gold" cx="-5" cy="-13" r="3.5"/><circle class="lm-red" cx="5" cy="-9" r="3.5"/>' },
+    pillow: { name: 'pillow', g: 300, w: 86, h: 40, svg: '<path class="lm-soft" d="M-42 -1Q-48 -19 -42 -37Q0 -43 42 -37Q48 -19 42 -1Q0 3 -42 -1Z"/><path class="lm-ln" d="M-30 -19H30" stroke-dasharray="4 5" opacity=".6"/>' },
+    stone: { name: 'stone', g: 800, w: 32, h: 17, svg: '<path class="lm-grey" d="M-15 0C-18 -8 -10 -17 0 -17S17 -9 15 0Z"/><path class="lm-ln" d="M-6 -12q4 -2 7 0" opacity=".6"/>' },
+    ball: { name: 'ball', g: 200, w: 56, h: 54, svg: '<circle class="lm-pap" cx="0" cy="-27" r="27"/><path class="lm-dye" d="M0 -54C-13 -44 -13 -10 0 0C-15 -1 -27 -13 -27 -27S-15 -53 0 -54Z"/><path class="lm-gold" d="M0 -54C13 -44 13 -10 0 0C15 -1 27 -13 27 -27S15 -53 0 -54Z"/>' },
+    apple: { name: 'apple', g: 150, w: 30, h: 31, svg: '<path class="lm-red" d="M0 -23c-6 -4 -14 -2 -14 7 0 8 6 16 10 16 2 0 3 -1 4 -1s2 1 4 1c4 0 10 -8 10 -16 0 -9 -8 -11 -14 -7z"/><path class="lm-ln" d="M0 -23c0 -4 1 -6 3 -8"/><path class="lm-leaf" d="M2 -28c4 -4 9 -3 10 -1 -3 3 -7 3 -10 1z"/>' },
+    orange: { name: 'orange', g: 150, w: 30, h: 29, svg: '<circle class="lm-gold" cx="0" cy="-13.5" r="13.5"/><path class="lm-leaf" d="M0 -27c3 -4 7 -4 9 -2 -3 3 -6 3 -9 2z"/><circle class="lm-ink" cx="-4" cy="-17" r="1"/><circle class="lm-ink" cx="4" cy="-10" r="1"/>' },
+    pineapple: { name: 'pineapple', g: 1500, w: 34, h: 59, svg: '<ellipse class="lm-gold" cx="0" cy="-19" rx="15" ry="19"/><path class="lm-ln" d="M-11 -30l20 20M-14 -20l15 15M-6 -36l18 18M11 -30l-20 20M14 -20l-15 15M6 -36l-18 18" opacity=".55"/><path class="lm-leaf" d="M0 -37L-11 -56L-3 -45L0 -59L3 -45L11 -56Z"/>' },
+    kg1: { name: '1 kg weight', g: 1000, w: 40, h: 30, svg: '<rect class="lm-grey" x="-6" y="-30" width="12" height="8" rx="2.5"/><path class="lm-grey" d="M-19 0l4 -24h30l4 24z"/><text class="lm-wt" x="0" y="-11">1 kg</text>' },
+    book: { name: 'book', g: 500, w: 62, h: 15, svg: '<rect class="lm-dye" x="-31" y="-15" width="62" height="15" rx="2"/><rect class="lm-pap" x="-27" y="-12" width="55" height="7" rx="1"/>' },
+    melon: { name: 'watermelon', g: 2000, w: 76, h: 46, svg: '<ellipse class="lm-leaf" cx="0" cy="-23" rx="37" ry="23"/><path class="lm-mel" d="M-22 -40q-6 17 0 34M-8 -45q-4 22 0 44M8 -45q4 22 0 44M22 -40q6 17 0 34"/>' },
+    strawberry: { name: 'strawberry', g: 15, w: 18, h: 20, svg: '<path class="lm-red" d="M0 0C-8 -4 -9 -12 -7 -16H7C9 -12 8 -4 0 0Z"/><path class="lm-leaf" d="M-7 -16l3 -4 4 2 4 -2 3 4z"/>' },
+    rice: { name: 'bag of rice', g: 5000, w: 52, h: 46, svg: '<path class="lm-pap" d="M-22 0C-30 -16 -25 -32 -10 -37L-16 -45L-6 -41L0 -46L6 -41L16 -45L10 -37C25 -32 30 -16 22 0Z"/><path class="lm-ln" d="M-10 -37H10"/><rect class="lm-dye" x="-20" y="-24" width="40" height="11" rx="2"/>' },
+    pumpkin: { name: 'pumpkin', g: 4000, w: 66, h: 40, svg: '<ellipse class="lm-gold" cx="-15" cy="-19" rx="18" ry="19"/><ellipse class="lm-gold" cx="15" cy="-19" rx="18" ry="19"/><ellipse class="lm-gold" cx="0" cy="-20" rx="16" ry="20"/><path class="lm-leaf" d="M-2 -39c0 -5 2 -9 7 -10l2 3c-3 1 -5 4 -5 7z"/>' },
+    box: { name: 'parcel', g: 3000, w: 62, h: 40, svg: '<rect class="lm-gold" x="-31" y="-40" width="62" height="40" rx="2"/><path class="lm-ln" d="M-31 -29H31M0 -40V-29"/>' },
+    egg: { name: 'egg', g: 55, w: 24, h: 30, svg: '<ellipse class="lm-pap" cx="0" cy="-15" rx="11" ry="15"/>' },
+    fish: { name: 'fish', g: 900, w: 66, h: 24, svg: '<path class="lm-grey" d="M-20 -12C-10 -26 14 -26 24 -12C14 2 -10 2 -20 -12Z"/><path class="lm-grey" d="M-20 -12L-33 -23V-1Z"/><circle class="lm-ink" cx="15" cy="-14" r="2"/><path class="lm-ln" d="M2 -20q-4 8 0 16" opacity=".6"/>' },
+    bag: { name: 'bag of sweets', g: 35, w: 34, h: 33, svg: '<path class="lm-pink" d="M-14 0l-2 -26h32l-2 26z"/><path class="lm-pink" d="M-11 -26l-3 -7h28l-3 7z"/><circle class="lm-gold" cx="-5" cy="-13" r="3.5"/><circle class="lm-red" cx="5" cy="-9" r="3.5"/>' },
   };
   const tname = (k, cfgName) => cfgName || (THING[k] ? THING[k].name : k);
 
@@ -132,7 +132,7 @@
     const L = f1(x1 - x0), a = f1(x0), b = f1(x1);
     switch (kind) {
       case 'pencil': return `<rect class="lm-pink" x="${a}" y="${y - 7}" width="9" height="14" rx="2.5"/><rect class="lm-grey" x="${f1(a + 8)}" y="${y - 7}" width="5" height="14"/><rect class="lm-dye" x="${f1(a + 13)}" y="${y - 7}" width="${f1(L - 29)}" height="14"/><path class="lm-wood" d="M${f1(b - 16)} ${y - 7}L${f1(b - 4.5)} ${y - 1.8}V${y + 1.8}L${f1(b - 16)} ${y + 7}Z"/><path class="lm-ink" d="M${f1(b - 5)} ${y - 2.1}L${b} ${y}L${f1(b - 5)} ${y + 2.1}Z"/>`;
-      case 'crayon': return `<path class="lm-red" d="M${f1(a + 3)} ${y - 7}H${f1(b - 10)}L${f1(b - 2)} ${y - 2.5}Q${b} ${y} ${f1(b - 2)} ${y + 2.5}L${f1(b - 10)} ${y + 7}H${f1(a + 3)}Q${a} ${y + 7} ${a} ${y + 4}V${y - 4}Q${a} ${y - 7} ${f1(a + 3)} ${y - 7}Z"/><rect class="lm-pap" x="${f1(a + L * 0.22)}" y="${y - 5}" width="${f1(L * 0.42)}" height="10" rx="1"/><path class="lm-ln" d="M${f1(a + L * 0.22)} ${y - 7}v14M${f1(a + L * 0.64)} ${y - 7}v14" opacity=".5"/>`;
+      case 'crayon': return `<path class="lm-red" d="M${f1(a + 3)} ${y - 7}H${f1(b - 10)}L${f1(b - 2)} ${y - 2.5}Q${b} ${y} ${f1(b - 2)} ${y + 2.5}L${f1(b - 10)} ${y + 7}H${f1(a + 3)}Q${a} ${y + 7} ${a} ${y + 4}V${y - 4}Q${a} ${y - 7} ${f1(a + 3)} ${y - 7}Z"/><rect class="lm-wood" x="${f1(a + L * 0.22)}" y="${y - 4}" width="${f1(L * 0.42)}" height="8" rx="1"/><path class="lm-ln" d="M${f1(a + L * 0.22)} ${y - 7}v14M${f1(a + L * 0.64)} ${y - 7}v14" opacity=".5"/>`;
       case 'ribbon': return `<rect class="lm-r${k % 3}" x="${a}" y="${y - 9}" width="${L}" height="18" rx="1"/>`;
       case 'straw': {
         let s = `<rect class="lm-pap" x="${a}" y="${y - 5}" width="${L}" height="10" rx="1.5"/>`;
@@ -307,8 +307,8 @@
     const live = !cfg.static && (free || !ctx.figure);
     const marked = live && !free && cfg.target != null;
     const max = cfg.max || 10, step = cfg.step || 1, lab = cfg.label || step, unit = cfg.unit || 'kg';
-    const R = 86, n = Math.round(max / step);
-    const TO = R - 26, NR = R - 14;   // the tick ring ends at TO; the numbers sit outside it, so the pointer never covers them
+    const R = 88, n = Math.round(max / step);
+    const TO = R - 31, NR = (R - 31 + R - 1) / 2;   // the tick ring ends at TO; the numbers sit outside it, so the pointer never covers them
     let v = cfg.value || 0, touched = false, locked = false, said = '';
     const ang = (x) => (x / max) * SWEEP;
     const pt = (r, a) => [f1(r * Math.sin((a * Math.PI) / 180)), f1(-r * Math.cos((a * Math.PI) / 180))];
@@ -319,7 +319,7 @@
       const val = i * step, big = val % lab === 0, a = ang(val);
       const [x1, y1] = pt(TO - (big ? 13 : 8), a), [x2, y2] = pt(TO, a);
       ticks += `<line class="lm-dt${big ? ' big' : ''}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`;
-      if (big) { const [x, y] = pt(NR, a); ticks += `<text class="lm-dn" x="${x}" y="${y}">${val}</text>`; }
+      if (big) { const [x, y] = pt(NR, a); ticks += `<text class="lm-dn" x="${x}" y="${y}"${String(val).length > 2 ? ' style="font-size:13.5px"' : ''}>${val}</text>`; }
     }
     let wedge = '';
     if (cfg.shade) {
@@ -347,11 +347,11 @@
 
     const sv = w.querySelector('svg'), ptr = w.querySelector('.lm-ptr'), say = w.querySelector('.lm-words');
     function where() {
-      if (v % lab === 0) return `The pointer is on ${V(v)}.`;
+      if (v % lab === 0) return `on ${V(v)}.`;
       const b = Math.floor(v / lab) * lab;
-      return `The pointer is ${plural(Math.round((v - b) / step), 'step', 'steps')} after ${V(b)}.`;
+      return `${plural(Math.round((v - b) / step), 'step', 'steps')} after ${V(b)}.`;
     }
-    const words = () => (touched ? `${said}${where()}${free ? ` It shows ${V(`${v} ${unit}`)}.` : ''}` : 'Use the buttons to move the pointer.');
+    const words = () => (touched ? `${said ? `${said} It is now` : 'The pointer is'} ${where()}${free ? ` It shows ${V(`${v} ${unit}`)}.` : ''}` : 'Use the buttons to move the pointer.');
     function paint() {
       ptr.style.transform = `rotate(${ang(v)}deg)`;
       say.innerHTML = words();
@@ -364,7 +364,7 @@
     w.addEventListener('click', (ev) => {
       const b = ev.target.closest('[data-d]'); if (!b || locked) return;
       const d = +b.dataset.d;
-      setTo(v + d * step, `The pointer moved ${d > 0 ? 'on' : 'back'} 1 step. `);
+      setTo(v + d * step, `The pointer moved ${d > 0 ? 'on' : 'back'} 1 step.`);
     });
     w.addEventListener('keydown', (ev) => { if (ev.key === 'Enter' && ev.target.closest('.lm-b')) ev.stopPropagation(); });
     sv.addEventListener('pointerdown', (ev) => {
@@ -451,6 +451,12 @@
       sideG.L.innerHTML = plate(PX - HALF) + pile(side.L, PX - HALF);
       sideG.R.innerHTML = plate(PX + HALF) + pile(side.R, PX + HALF);
       labG.L.textContent = label(side.L); labG.R.textContent = label(side.R);
+      if (!live) {
+        // trim the empty sky above the things, so the picture is no taller than it needs to be
+        const tops = ['L', 'R'].map((k) => 82 + (k === 'L' ? -dy : dy) - Math.max(10, ...side[k].map((q) => (THING[q] ? THING[q].h : 30))));
+        const y0 = Math.max(0, Math.floor(Math.min(...tops) - 8));
+        sv.setAttribute('viewBox', `0 ${y0} 340 ${192 - y0}`);
+      }
       sv.setAttribute('aria-label', `A balance. On the left: ${label(side.L) || 'nothing'}. On the right: ${label(side.R) || 'nothing'}. ${t < 0 ? 'The left side is lower.' : t > 0 ? 'The right side is lower.' : 'The two sides are level.'}`);
       if (say) say.textContent = note || words();
       w.querySelectorAll('[data-k]').forEach((b) => b.setAttribute('aria-pressed', String(side.L.includes(b.dataset.k) || side.R.includes(b.dataset.k))));
@@ -738,6 +744,7 @@
         points: ['No, the crayon is 7 cm long.', 'The crayon does not start at 0.', 'Count the steps from 1 to 8, or line the crayon up with 0 first.'],
         model: 'Ken is not right. The crayon starts at 1, not at 0, so 8 is not its length. From 1 to 8 is 7 steps, so the crayon is 7 cm long.' },
       { q: 'A big pillow and a small stone are on a balance. The side with the stone goes down. Ali says the pillow must be heavier, because it is bigger. Is he right? Tell me why.',
+        fig: B(['pillow'], ['stone']),
         points: ['No, the stone is heavier.', 'On a balance, the heavier side goes down.', 'A bigger thing is not always heavier.'],
         model: 'Ali is not right. The side with the stone went down, and the heavier side of a balance goes down. So the stone is heavier. A big thing can be light.' },
     ],

@@ -30,7 +30,7 @@
 .mat-say{font:700 18px/1.4 var(--text);text-align:center;min-height:2.8em;display:grid;place-items:center;max-width:36ch}
 .mat-grid{display:grid;gap:8px;width:100%;max-width:420px}
 .mat-ob{appearance:none;display:grid;justify-items:center;align-content:start;gap:2px;padding:6px 4px 7px;min-height:46px;border-radius:12px;border:1.5px solid var(--line2);border-bottom-width:3px;background:var(--paper);font:700 15.5px/1.2 var(--text);color:var(--ink);cursor:pointer;touch-action:manipulation;text-align:center}
-.mat-ob .mat-ic{width:64px;height:40px;max-width:none;margin:0}
+.mat-ob .mat-ic{width:58px;height:34px;max-width:none;margin:0}
 .mat-ob .mat-res{font-weight:400;font-size:14.5px;color:var(--ink3);min-height:1.25em}
 .mat-ob.done .mat-res{color:var(--subj);font-weight:700}
 .mat-ob.cur{border-color:var(--subj);background:var(--soft)}
@@ -57,6 +57,8 @@
 .pic-svg .mat-drop{fill:color-mix(in srgb,var(--malay) 40%,var(--paper));stroke:color-mix(in srgb,var(--malay) 70%,var(--ink2));stroke-width:1.4}
 .pic-svg .mat-beam{fill:var(--kin);opacity:.32}
 .pic-svg .mat-glint{fill:none;stroke:var(--paper);stroke-width:3;stroke-linecap:round}
+.pic-svg .mat-dark{fill:light-dark(color-mix(in srgb,var(--ink) 22%,transparent),color-mix(in srgb,var(--bg) 62%,transparent))}
+.pic-svg .mat-cut{fill:none;stroke:light-dark(var(--ink2),var(--bg));stroke-width:2.6;stroke-linecap:round}
 @media (prefers-reduced-motion:reduce){.mat-mv,.mat-mv.sink{transition:none}.mat-bd.pop{animation:none}}
 `);
 
@@ -124,7 +126,7 @@
     ${torch(126)}<path class="mat-beam" d="M68 111V141L150 150V102z"/>${solid('kin', rectD(150, 96, 12, 60))}<path class="ink" d="M154 104q4 12 0 24t0 22" opacity=".5"/>
     ${label(154, 15, 'glass')}${label(156, 170, 'wood')}`);
   S.scene('mat-scratch', `<g transform="translate(36 30) rotate(38)">${solid('soft', 'M-24 -2.5h38l8 2.5-8 2.5h-38zM-29 -7h5v14h-5z')}</g>
-    ${solid('kin', rectD(45, 72, 70, 70))}<path class="ink" d="M53 96q20-8 40-4M55 120q22-6 46-2" opacity=".35"/><path class="ink" d="M58 84l38 18M60 104l34 16M70 124l30 12" style="stroke-width:2.6"/>
+    ${solid('kin', rectD(45, 72, 70, 70))}<path class="ink" d="M53 96q20-8 40-4M55 120q22-6 46-2" opacity=".35"/><path class="mat-cut" d="M58 84l38 18M60 104l34 16M70 124l30 12"/>
     <rect class="dye" x="135" y="72" width="70" height="70"/><path d="M146 86l40 16M150 108l38 14M158 126l30 10" style="fill:none;stroke:var(--paper);stroke-width:2.6;stroke-linecap:round"/>
     <rect class="paper" x="225" y="72" width="70" height="70"/><path class="ink" d="M260 86l14 21-14 21-14-21z" opacity=".55"/>
     ${label(80, 164, 'wood')}${label(170, 164, 'plastic')}${label(260, 164, 'ceramic')}`);
@@ -334,7 +336,7 @@
       },
       draw(m) {
         if (m === 'glass') return `${ROOM}${WIN_OUT}<path class="mat-glint" d="M70 64l22 -22M78 72l12 -12M146 116l22 -22"/>${BARS}${WIN_FRAME}<path class="ink" d="M206 40L246 150M206 72L232 150M206 104L218 150" style="stroke-dasharray:3 6" opacity=".5"/><ellipse class="kin" cx="236" cy="161" rx="32" ry="4" opacity=".45"/>`;
-        if (m === 'wood') return `${ROOM}${solid('kin', rectD(60, 22, 140, 104))}<path class="ink" d="M68 40q30 -6 60 0t60 0M68 58q30 6 60 0t60 0M68 92q30 -6 60 0t60 0M68 110q30 6 60 0t60 0" opacity=".4"/>${BARS}${WIN_FRAME}<rect class="dot" x="0" y="0" width="340" height="172" opacity=".14"/>`;
+        if (m === 'wood') return `${ROOM}${solid('kin', rectD(60, 22, 140, 104))}<path class="ink" d="M68 40q30 -6 60 0t60 0M68 58q30 6 60 0t60 0M68 92q30 -6 60 0t60 0M68 110q30 6 60 0t60 0" opacity=".4"/>${BARS}${WIN_FRAME}<path class="mat-dark" d="M0 0h340v172h-340z"/>`;
         if (m === 'paper') return `${ROOM}${WIN_OUT}<rect class="paper" x="60" y="22" width="140" height="104" opacity=".93"/><circle class="kin" cx="92" cy="52" r="17" opacity=".22"/><ellipse class="mat-water" cx="104" cy="96" rx="20" ry="14"/><ellipse class="mat-water" cx="168" cy="48" rx="14" ry="10"/><path class="soft" d="M150 74l6 12-4 10 8 12-4 16h-12l2-16-6-12 4-10z"/><path class="ink" d="M150 74l6 12-4 10 8 12-4 16M146 124l2-16-6-12 4-10 4-12" style="stroke-width:1.6"/>${BARS}${WIN_FRAME}`;
         return `${ROOM}${WIN_OUT}${WIN_FRAME}`;
       },
