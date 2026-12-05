@@ -7,8 +7,9 @@
 (function () {
   'use strict';
   window.Studio.VERSION = {
-    n: 38, date: '5 Dec 2026',
+    n: 39, date: '5 Dec 2026',
     log: [
+      [39, '5 Dec 2026', 'Two pressure lessons in Forces: Pressure (a brick turned on soft foam, pressure = force ÷ area, a knife edge, a drawing pin, snowshoes) and Air and water press (a straw in an open glass and a sealed bottle, suction cups, a tank whose deepest jet lands furthest, dams and submarines).'],
       [38, '5 Dec 2026', 'Forces opens in Physics with three lessons: Pushes and pulls (a puck on ice and a mat, contact and noncontact forces, the newton meter and its zero screw); Mass and weight (one bag weighed on Earth, the Moon, Mars and Jupiter); and Turning forces (a door, spanners, a paint tin lid, a seesaw). Pressure and energy come next.'],
       [37, '5 Dec 2026', 'Five bridges from atoms and molecules, 33 in all: the hydrogen in a carbon chain as a sequence with nth term 2n + 2 (Algebra); what the gradient of the gold foil line counts (Functions and graphs); how many atoms span a cell, 100 000 (Cells); why gold is about 7 times as dense as aluminium though its atoms are the same size (Measurement and density); and atoms as like terms, 2(C + 2O) + (2H + O) (Algebra).'],
       [36, '5 Dec 2026', 'Two investigations for Particles and atoms, which now has six. Through the gold foil: fire a million tiny particles at gold foil and count how many bounce back. Almost all go straight through, but a few come straight back, which the old model of the atom cannot explain: the evidence for a tiny, heavy nucleus, and twice the foil throws back twice as many. Count the hydrogen: build chains of carbon atoms, find that they hold 2C + 2 hydrogen atoms, explain why from the drawing, and run the rule backwards as an equation.'],

@@ -422,6 +422,8 @@
     };
   });
   S.WORLDS = WORLDS;
+  /** Shared with pressure.js and later forces files. */
+  S.fc = { f, rows, n1, nb, cap, stageOf, stepper, arrow };
 
   /* ---------- door: the turning effect of a force ---------- */
   const NEED = 1400; // N cm: the door opens when force × distance from the hinge reaches this

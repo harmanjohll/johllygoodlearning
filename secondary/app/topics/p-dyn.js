@@ -9,8 +9,10 @@
    (magnetic, gravitational); interactions change the state of
    rest or motion of an object, turning effects (spanners, levers
    to open tins), size and shape, and pressure; measure force in
-   newtons; compare weight and mass. Pressure, work and the
-   conservation of energy are the lessons still to come.
+   newtons; compare weight and mass; investigate pressure with
+   pressure = force/area, atmospheric pressure (suction cups,
+   straws) and pressure in a liquid (submarine depth limits).
+   Work and the conservation of energy are still to come.
    Flagged, a little beyond the syllabus wording:
    - On Earth each kilogram weighs about 10 N (9.8 N rounded, as
      Lower Secondary books do). The pull on each kilogram is named
@@ -52,11 +54,41 @@
     <text x="112" y="120" text-anchor="middle" ${LBL}>tin of paint</text>
   </svg>`;
 
+  const ARR = (x1, y1, x2, y2) => { const a = Math.atan2(y2 - y1, x2 - x1), bx = x2 - 7 * Math.cos(a), by = y2 - 7 * Math.sin(a), r = (v) => v.toFixed(1); return `<line x1="${x1}" y1="${y1}" x2="${r(bx)}" y2="${r(by)}" style="stroke:var(--subj);stroke-width:2.6;stroke-linecap:round"/><path d="M${r(x2)} ${r(y2)}L${r(bx + 6 * Math.cos(a + 1.75))} ${r(by + 6 * Math.sin(a + 1.75))}L${r(bx + 6 * Math.cos(a - 1.75))} ${r(by + 6 * Math.sin(a - 1.75))}Z" style="fill:var(--subj)"/>`; };
+  const FIG_PIN = `<svg viewBox="0 0 340 120" role="img" aria-label="A thumb pushes on the flat head of a drawing pin with a force of 20 N. The head has an area of 1 square centimetre; the point, pressing into a board, has an area of 0.01 square centimetres.">
+    <rect x="252" y="14" width="22" height="96" style="fill:color-mix(in srgb,var(--shu) 22%,var(--paper));stroke:var(--ink2);stroke-width:1.3"/>
+    <rect x="128" y="36" width="9" height="50" rx="2" style="fill:color-mix(in srgb,var(--ink) 40%,var(--paper));stroke:var(--ink);stroke-width:1.2"/>
+    <path d="M137 59H236L262 61L236 63H137Z" style="fill:color-mix(in srgb,var(--ink) 40%,var(--paper));stroke:var(--ink);stroke-width:1.1;stroke-linejoin:round"/>
+    <line x1="56" y1="61" x2="114" y2="61" style="stroke:var(--shu);stroke-width:4;stroke-linecap:round"/><path d="M126 61L112 54V68Z" style="fill:var(--shu)"/>
+    <text x="70" y="50" style="font:600 13px var(--text);fill:var(--ink)">20 N</text>
+    <text x="132" y="26" text-anchor="middle" style="font:500 12.5px var(--text);fill:var(--ink2)">head: 1 cm²</text>
+    <text x="246" y="94" text-anchor="end" style="font:500 12.5px var(--text);fill:var(--ink2)">point: 0.01 cm²</text>
+    <text x="263" y="10" text-anchor="middle" style="font:500 12.5px var(--text);fill:var(--ink2)">board</text>
+  </svg>`;
+  const FIG_CUP = `<svg viewBox="0 0 340 162" role="img" aria-label="A rubber suction cup pressed flat against a smooth tile. Very little air is left under it. The air outside presses on the cup from all round.">
+    <rect x="236" y="8" width="18" height="134" style="fill:color-mix(in srgb,var(--ink) 12%,var(--paper));stroke:var(--ink2);stroke-width:1.3"/>
+    <path d="M236 30Q206 34 196 75Q206 116 236 120Z" style="fill:color-mix(in srgb,var(--subj) 40%,var(--paper));stroke:var(--ink);stroke-width:1.4;stroke-linejoin:round"/>
+    <rect x="170" y="68" width="28" height="14" rx="5" style="fill:color-mix(in srgb,var(--subj) 40%,var(--paper));stroke:var(--ink);stroke-width:1.3"/>
+    ${ARR(150, 36, 205, 50)}${ARR(130, 75, 165, 75)}${ARR(150, 114, 205, 100)}
+    <text x="20" y="22" style="font:500 12.5px var(--text);fill:var(--ink2)">the air outside presses</text>
+    <text x="245" y="157" text-anchor="middle" style="font:500 12.5px var(--text);fill:var(--ink2)">tile</text>
+    <path d="M226 52V98" style="stroke:var(--ink3);stroke-width:1;stroke-dasharray:2 3"/>
+    <text x="260" y="62" style="font:500 12.5px var(--text);fill:var(--ink2)">very little</text><text x="260" y="77" style="font:500 12.5px var(--text);fill:var(--ink2)">air under</text><text x="260" y="92" style="font:500 12.5px var(--text);fill:var(--ink2)">the cup</text>
+  </svg>`;
+  const FIG_DAM = `<svg viewBox="0 0 340 170" role="img" aria-label="A dam seen in cross section. Deep water presses on its upright face. The arrows showing the push of the water grow longer with depth. The dam is narrow at the top and wide at the bottom.">
+    <rect x="14" y="34" width="186" height="118" style="fill:color-mix(in srgb,var(--physics) 26%,var(--paper))"/>
+    <path d="M200 20H218L290 152H200Z" style="fill:color-mix(in srgb,var(--ink) 18%,var(--paper));stroke:var(--ink);stroke-width:1.4;stroke-linejoin:round"/>
+    <line x1="8" y1="152" x2="332" y2="152" style="stroke:var(--ink2);stroke-width:1.4"/>
+    ${ARR(184, 52, 197, 52)}${ARR(168, 80, 197, 80)}${ARR(150, 108, 197, 108)}${ARR(132, 136, 197, 136)}
+    <text x="24" y="54" style="font:500 12.5px var(--text);fill:var(--ink2)">water</text>
+    <text x="236" y="120" style="font:500 12.5px var(--text);fill:var(--ink)">dam</text>
+  </svg>`;
+
   window.Studio.topic({
     id: 'p-dyn', subject: 'physics', floor: 1,
     unit: 'Lower Sec: forces, and the energy they transfer',
-    blurb: 'A force is a push or a pull, and nothing changes its motion without one. This unit starts with a puck on ice, then measures forces in newtons, weighs one bag on four worlds to separate mass from weight, and finds why a door handle sits where it does.',
-    coming: ['Pressure', 'Energy and work'],
+    blurb: 'A force is a push or a pull, and nothing changes its motion without one. This unit starts with a puck on ice, measures forces in newtons, weighs one bag on four worlds, finds why a door handle sits where it does, and why a knife cuts while a snowshoe holds you up.',
+    coming: ['Energy and work'],
 
     lessons: [
       /* ---------------- 1 ---------------- */
@@ -247,6 +279,139 @@
         takeaways: ['A force can make an object turn about a pivot, as a door turns about its hinge.', 'The turning effect is larger when the force is larger, or when it acts further from the pivot.', 'So a long handle, a long spanner or a lever lets a small push turn something stiff.'],
         say: { prompt: 'In your own words: why is a door handle placed far from the hinges?', ref: 'The hinge is the pivot. A push far from the pivot has a larger turning effect than the same push close to it, so the door opens with a smaller push at the handle.' },
       },
+
+      /* ---------------- 4 ---------------- */
+      {
+        id: 'press', title: 'Pressure', mins: 8, ideas: ['lp-press'],
+        goal: 'Work out a pressure as force ÷ area, and explain why a knife cuts and a snowshoe does not sink.',
+        screens: [
+          { type: 'widget', title: 'Make a dent',
+            text: 'A brick weighing 20 N rests on soft foam. You can stand it three ways.',
+            ask: 'Make the deepest dent you can with the brick alone.',
+            widget: { type: 'pressblock', face: 'flat', maxMasses: 0, goal: { maxP: true } },
+            hint: 'The force on the foam is the brick’s weight, 20 N, whichever way up it stands. What changes when you turn it?',
+            why: 'On its end the brick touches only 50 cm² of foam, a quarter of the area it touches lying flat. The same 20 N on a quarter of the area makes a much deeper dent.' },
+          { type: 'choice',
+            text: 'The readout said 20 N whichever way up the brick stood.',
+            ask: 'Why was the dent deepest with the brick on its end?',
+            options: ['The same force pressed on a smaller area', 'The brick is heavier on its end', 'The brick is taller on its end, so it pushes harder', 'The foam is softer under the end'], answer: 0,
+            wrong: { 1: 'Its weight stayed 20 N: the force on the foam never changed.', 2: 'Standing taller adds no force: it stayed 20 N.', 3: 'The foam is the same all over, and the brick sat in the same place.' },
+            why: 'The force stayed 20 N, but on its end that force was spread over less foam. Each square centimetre carried more of the force, so the foam sank further.' },
+          { type: 'say', title: 'Pressure',
+            text: [`${term('Pressure')} is the force acting on each unit of area.`, m('pressure = force ÷ area'), 'With the force in newtons and the area in square centimetres, the pressure is in newtons per square centimetre, N/cm². With the area in square metres, it is in N/m².', 'The same force on a smaller area gives a larger pressure.'] },
+          { type: 'number',
+            text: 'The brick stands on its side, with two masses of 10 N on top.',
+            fig: { type: 'pressblock', face: 'side', masses: 2, show: false, static: true },
+            ask: 'What pressure does it put on the foam?', answer: 0.4, tol: 0.001, unit: 'N/cm²',
+            hint: 'The force is 20 N + 20 N. The face touching the foam is 20 cm long and 5 cm deep.',
+            why: 'The force is 40 N and the area is 20 × 5 = 100 cm², so the pressure is 40 ÷ 100 = 0.4 N/cm².' },
+          { type: 'widget', title: 'Exactly 0.6 N/cm²',
+            text: 'This time the readout will not show you the pressure.',
+            ask: 'Make the pressure on the foam exactly 0.6 N/cm². Work it out first, then build it.',
+            widget: { type: 'pressblock', face: 'flat', show: false, goal: { p: 0.6 } },
+            hint: 'Force = pressure × area. Lying flat, 0.6 N/cm² on 200 cm² would need 120 N, more than you have. Try a smaller face.',
+            hint2: 'On its end the area is 50 cm², so the force must be 0.6 × 50 = 30 N: the brick and one mass.',
+            why: 'Two set ups give 0.6 N/cm²: 30 N on 50 cm² (on its end with one mass), or 60 N on 100 cm² (on its side with four masses).' },
+          { type: 'choice',
+            text: 'A chef presses down on a knife with the same force each time. A sharp knife slices a tomato; a blunt one squashes it.',
+            ask: 'Why does the sharp knife cut?',
+            options: ['Its thin edge has a tiny area, so the same force gives a very large pressure', 'A sharp knife is heavier', 'A sharp knife pushes with more force', 'A blunt edge has a smaller area'], answer: 0,
+            wrong: { 1: 'Its weight is not the difference: the chef’s push is the same.', 2: 'The force is the same each time. What is different about the edge?', 3: 'A blunt edge is wider, so its area is larger, not smaller.' },
+            why: 'A sharp edge touches the tomato along a very thin line. The same force on that tiny area gives a pressure large enough to break the skin.' },
+          { type: 'number',
+            text: 'A thumb pushes a drawing pin into a board with a force of 20 N.',
+            fig: FIG_PIN,
+            ask: 'What pressure does the point put on the board?', answer: 2000, tol: 0.5, unit: 'N/cm²',
+            hint: 'Pressure = force ÷ area = 20 ÷ 0.01.',
+            why: '20 ÷ 0.01 = 2000 N/cm² on the board. The same 20 N on the 1 cm² head is only 20 N/cm² on the thumb, a hundred times less, so the pin goes into the board and not into the thumb.' },
+          { type: 'choice',
+            text: 'A woman crosses a soft lawn, first in flat shoes, then in high heels with narrow tips.',
+            ask: 'Why do the high heels sink into the grass?',
+            options: ['Her weight presses on a much smaller area, so the pressure is larger', 'She is heavier in high heels', 'Taller shoes push harder', 'High heels push sideways on the grass'], answer: 0,
+            wrong: { 1: 'Shoes change her weight by very little. What else changes?', 2: 'Height adds no force, as the brick on its end showed.', 3: 'Her weight pushes straight down in both pairs.' },
+            why: 'Her weight is about the same in both pairs. On narrow heels it presses on a much smaller area, so the pressure is much larger and the heels sink in.' },
+          { type: 'choice',
+            text: 'People who walk on deep snow strap wide, flat snowshoes to their boots.',
+            ask: 'How do snowshoes stop them sinking?',
+            options: ['They spread the same weight over a larger area, so the pressure is smaller', 'They make the walker lighter', 'They make the snow harder', 'They grip the snow with friction'], answer: 0,
+            wrong: { 1: 'A snowshoe adds a little weight, if anything.', 2: 'The snow is the same snow. What changes is how the weight meets it.', 3: 'Grip stops slipping, not sinking.' },
+            why: 'A snowshoe does not change the walker’s weight. It spreads that force over a much larger area, so the pressure on the snow is small enough for it to hold them up.' },
+          { type: 'sort', ask: 'Each design changes the pressure on purpose. Sort them.',
+            bins: ['Makes the pressure larger', 'Makes the pressure smaller'],
+            items: [['The point of a nail', 0], ['Wide tyres on a tractor', 1], ['The blade of an ice skate', 0], ['Wide straps on a school bag', 1], ['The teeth of a saw', 0], ['A camel’s broad feet', 1]],
+            why: 'A nail, a skate blade and a saw’s teeth put a force on a tiny area, so the pressure is large. Wide tyres, wide straps and broad feet spread a force over a large area, so the pressure is small.' },
+        ],
+        takeaways: ['Pressure is the force on each unit of area: pressure = force ÷ area, in N/cm² or N/m².', 'The same force on a smaller area gives a larger pressure; on a larger area, a smaller pressure.', 'Knives, nails and pins put a force on a tiny area; snowshoes, wide tyres and wide straps spread it out.'],
+        say: { prompt: 'In your own words: why does a sharp knife cut better than a blunt one?', ref: 'The edge of a sharp knife has a much smaller area. The same force on a smaller area gives a larger pressure, large enough to cut.' },
+      },
+
+      /* ---------------- 5 ---------------- */
+      {
+        id: 'fluid', title: 'Air and water press', mins: 8, ideas: ['lp-press'],
+        goal: 'Explain how the air pushes a drink up a straw and holds a suction cup, and why water pressure rises with depth.',
+        screens: [
+          { type: 'choice',
+            text: 'Try the straw: suck gently, then harder, then stop.',
+            fig: { type: 'straw', lid: 'open' },
+            ask: 'What actually pushes the drink up the straw?',
+            options: ['The air outside, pressing down on the drink in the glass', 'Your mouth, pulling the drink up', 'The straw, squeezing the drink', 'Nothing: the drink rises by itself'], answer: 0,
+            wrong: { 1: 'Sucking takes air out of the straw. Then what is left to push on the drink?', 2: 'The straw keeps the same shape.', 3: 'When you stop sucking, the drink falls back.' },
+            why: 'Sucking lowers the air pressure in the straw. The air outside presses down on the drink in the glass with a larger pressure, and pushes it up the straw.' },
+          { type: 'widget', title: 'A sealed bottle',
+            text: 'Now the drink is in a full bottle with an airtight lid. The straw passes through a tight hole in the lid.',
+            ask: 'Get a drink.',
+            widget: { type: 'straw', lid: 'sealed', lids: true, goal: { drink: true } },
+            hint: 'In the sealed bottle the drink rose a little, then stopped. What did the open glass have that the bottle does not?',
+            hint2: 'The air outside cannot reach the drink through the lid. Open it.',
+            why: 'Only when the air outside could press on the drink did it rise to your mouth. Sucking does not pull a drink up; the atmosphere pushes it.' },
+          { type: 'say', title: 'Atmospheric pressure',
+            text: [`The air around us presses on every surface it touches. This is ${term('atmospheric pressure')}.`, 'We do not feel it, because it presses on us from every side, and the air inside us presses back.', 'Lower the air pressure on one side of something, and the atmosphere on the other side pushes it.'] },
+          { type: 'choice',
+            text: 'You press a rubber suction cup flat onto a smooth tile. It sticks, and is hard to pull off.',
+            fig: FIG_CUP,
+            ask: 'What holds it on?',
+            options: ['Pressing it flat pushed out the air under it, and the air outside presses it onto the tile', 'The rubber is sticky', 'The cup pulls on the tile', 'Friction between the rubber and the tile'], answer: 0,
+            wrong: { 1: 'A clean suction cup is not sticky to touch.', 2: 'The cup is pushed, not pulled. By what?', 3: 'Friction stops it sliding, but what presses it on in the first place?' },
+            why: 'Pressing the cup flat pushed most of the air out from under it, so the pressure there is low. The atmosphere outside presses the cup onto the tile with a much larger pressure.' },
+          { type: 'choice',
+            text: 'The same suction cup falls off a rough brick wall within seconds.',
+            ask: 'Why?',
+            options: ['Air leaks in through the gaps, until the pressure under the cup matches the air outside', 'A brick wall is heavier than a tile', 'There is no air next to a brick wall', 'The cup is too small for the wall'], answer: 0,
+            wrong: { 1: 'The weight of the wall does not act on the cup.', 2: 'The air presses on every surface, rough or smooth.', 3: 'The same cup held on the tile.' },
+            why: 'On a rough wall, air seeps in through the gaps under the rim. Once the pressure under the cup matches the air outside, nothing presses it on, and it falls.' },
+          { type: 'choice',
+            text: 'A tank of water stands on a stand, with three plugged holes in its side. A tap keeps the water level steady. Open the holes.',
+            fig: { type: 'tank', level: 50, open: ['A'] },
+            ask: 'From which hole does the water spurt out fastest?',
+            options: ['Hole C, the deepest below the surface', 'Hole A, nearest the surface', 'All three the same, as it is the same water', 'Hole B, in the middle'], answer: 0,
+            wrong: { 1: 'Open all three and compare where the jets land.', 2: 'Open all three: do the jets land in the same place?', 3: 'Open all three and compare where the jets land.' },
+            why: 'The deeper a hole is below the surface, the greater the water pressure there, so the faster the water is pushed out. Hole C’s jet lands furthest.' },
+          { type: 'say', title: 'Pressure in a liquid',
+            text: ['A liquid presses on everything in it and on the walls of its container.', `${term('Pressure in a liquid')} increases with depth: the deeper you go, the more liquid there is above, pressing down.`] },
+          { type: 'widget', title: 'Reach 80 cm',
+            text: 'The water is 50 cm deep, and hole A is open.',
+            ask: 'Make the jet from hole A land at least 80 cm from the tank.',
+            widget: { type: 'tank', level: 50, open: ['A'], vary: ['level'], goal: { reach: { hole: 'A', cm: 80 } } },
+            hint: 'What makes water spurt from a hole faster?',
+            hint2: 'Make hole A deeper below the surface: raise the water level.',
+            why: 'Raising the level put hole A deeper below the surface, where the water pressure is greater, so the water spurted out faster and further.' },
+          { type: 'choice',
+            text: 'The wall of a dam is much thicker at the bottom than at the top.',
+            fig: FIG_DAM,
+            ask: 'Why is it built like that?',
+            options: ['The water pressure is greatest at the bottom, where the water is deepest', 'Concrete is cheaper at the bottom', 'The water is colder at the bottom', 'Fish push on the bottom of the wall'], answer: 0,
+            wrong: { 1: 'Concrete costs the same at any height.', 2: 'Temperature is not what the wall must hold back.', 3: 'Fish are not what the wall must hold back.' },
+            why: 'Pressure in water increases with depth, so the water pushes hardest on the bottom of the wall. The wall is thickest where the push is greatest.' },
+          { type: 'choice',
+            text: 'Every submarine has a depth limit, below which it must not dive.',
+            ask: 'Why?',
+            options: ['Deeper down, the water pressure on its hull is greater, and could crush it', 'Deep water is too cold for its engines', 'There is no light deep down', 'The water is saltier deep down'], answer: 0,
+            wrong: { 1: 'Cold is not what limits the depth.', 2: 'A submarine does not need daylight to dive.', 3: 'Salt is not what limits the depth.' },
+            why: 'Water pressure increases with depth. Below its limit, the pressure on the hull would be more than it is built to withstand.' },
+        ],
+        takeaways: ['The air around us presses on every surface: atmospheric pressure.', 'A straw and a suction cup lower the pressure on one side, so the atmosphere pushes from the other.', 'Pressure in a liquid increases with depth, so a jet from a deeper hole spurts faster, and a dam is thickest at the bottom.'],
+        say: { prompt: 'In your own words: how does a drink get up a straw?', ref: 'Sucking lowers the air pressure inside the straw. The atmosphere presses on the drink outside with a greater pressure, and pushes the drink up the straw.' },
+      },
     ],
 
     keyIdeas: [
@@ -256,6 +421,9 @@
       { id: 'massweight', text: '<b>Mass</b> is the amount of matter in an object, measured in kilograms, and it is the same everywhere. Weight is the gravitational force on the object, measured in newtons.', say: 'How is mass different from weight?' },
       { id: 'perkg', text: 'On Earth, each kilogram <b>weighs</b> about 10 N; on the Moon, about 1.6 N. The mass is the same on both.', say: 'How much does each kilogram weigh on Earth, and on the Moon?' },
       { id: 'turning', text: 'A force can turn an object about a <b>pivot</b>. Its turning effect is larger when the force is larger, or when it acts further from the pivot.', say: 'What makes the turning effect of a force larger?' },
+      { id: 'pressure', text: '<b>Pressure</b> is the force on each unit of area: pressure = force ÷ area. The same force on a smaller area gives a larger pressure.', say: 'What is pressure, and how does the area change it?' },
+      { id: 'atmos', text: 'The air presses on every surface: <b>atmospheric pressure</b>. A straw or a suction cup lowers the pressure on one side, and the atmosphere pushes from the other.', say: 'How does atmospheric pressure get a drink up a straw?' },
+      { id: 'depth', text: 'Pressure in a liquid <b>increases with depth</b>, which is why a dam is thickest at the bottom and a submarine has a depth limit.', say: 'How does the pressure in water change as you go deeper? Give one example.' },
     ],
 
     glossary: [
@@ -269,6 +437,9 @@
       { term: 'weight', def: 'The gravitational force on an object, measured in newtons. It is smaller on the Moon than on Earth.' },
       { term: 'pivot', def: 'The fixed point about which an object turns, such as the hinge of a door.' },
       { term: 'turning effect', def: 'How strongly a force turns an object about a pivot. It is larger for a larger force, or a force further from the pivot.' },
+      { term: 'pressure', def: 'The force acting on each unit of area: pressure = force ÷ area. Measured in N/cm² or N/m².' },
+      { term: 'atmospheric pressure', def: 'The pressure of the air around us, which presses on every surface it touches.' },
+      { term: 'pressure in a liquid', def: 'The push of a liquid on everything in it and on the walls of its container. It increases with depth.' },
     ],
 
     quiz: [
@@ -290,6 +461,18 @@
         why: 'The hinges are the pivot. The further from the pivot a force acts, the larger its turning effect, so the push at the handle turns the door more easily.' },
       { lesson: 'turn', type: 'choice', text: 'A spanner will not undo a tight nut.', ask: 'Which change is most likely to help?', options: ['Use a longer spanner and push at the end of its handle', 'Push on the spanner close to the nut', 'Use a shorter spanner', 'Push along the handle, towards the nut'], answer: 0,
         why: 'A longer handle lets your push act further from the nut, the pivot, so the same push has a larger turning effect. A push close to the nut, or along the handle towards it, turns it less.' },
+      { lesson: 'press', type: 'number', text: 'A crate weighing 600 N rests on the floor on a base of 3000 cm².', ask: 'What pressure does it put on the floor?', answer: 0.2, tol: 0.001, unit: 'N/cm²',
+        why: 'Pressure = force ÷ area = 600 ÷ 3000 = 0.2 N/cm².' },
+      { lesson: 'press', type: 'choice', text: 'Tractors that work on soft, muddy fields have very wide tyres.', ask: 'Why?', options: ['The tractor’s weight is spread over a larger area, so the pressure on the mud is smaller', 'Wide tyres make the tractor lighter', 'Wide tyres push harder on the mud', 'Wide tyres make the mud harder'], answer: 0,
+        why: 'The weight of the tractor is the same either way. Wide tyres spread it over a larger area, so the pressure is smaller and the tractor does not sink in.' },
+      { lesson: 'press', type: 'number', text: 'A pressure of 4 N/cm² acts on an area of 25 cm².', ask: 'What is the force on that area?', answer: 100, tol: 0.01, unit: 'N',
+        why: 'Pressure = force ÷ area, so force = pressure × area = 4 × 25 = 100 N.' },
+      { lesson: 'fluid', type: 'choice', text: 'A full carton of juice has its straw pushed through a tight hole, and you seal round the straw with your lips and the hole with tape. Sucking hard, you get only a sip.', ask: 'Why so little?', options: ['The outside air cannot press on the juice, so nothing pushes it up', 'The straw is too long', 'Juice is too thick to suck', 'Sucking pulls the juice down'], answer: 0,
+        why: 'A drink is pushed up a straw by the atmosphere pressing on it. Sealed in, the juice has only a little trapped air above it, whose pressure falls as soon as some juice leaves.' },
+      { lesson: 'fluid', type: 'choice', text: 'Three holes are made down the side of a tall bottle of water, one above the other.', ask: 'Which hole’s water spurts out fastest?', options: ['The lowest hole', 'The highest hole', 'All three the same', 'The middle hole'], answer: 0,
+        why: 'The lowest hole is deepest below the surface, where the water pressure is greatest, so its water is pushed out fastest.' },
+      { lesson: 'fluid', type: 'choice', text: 'A diver feels a growing push on the ears while swimming down to the bottom of a deep pool.', ask: 'Why does the push grow?', options: ['Water pressure increases with depth', 'The water gets colder', 'The diver gets heavier', 'There is less light'], answer: 0,
+        why: 'The deeper the diver goes, the more water there is above, pressing down, so the pressure on the ears grows.' },
     ],
 
     simulate: [
@@ -302,6 +485,15 @@
       { title: 'Open the door', intro: 'Choose where to push and how hard. Find what opens the door, and what does not.',
         widget: { type: 'door', at: 40, F: 20 },
         prompts: ['Find the smallest push that opens the door at each distance from 20 cm to 80 cm. What happens to the push as you move away from the hinge?', 'Multiply each smallest push by its distance from the hinge. What do you notice?', 'Why are door handles never put next to the hinges?'] },
+      { title: 'A brick on foam', intro: 'Stand the brick three ways and add masses on top. Watch the force, the area and the dent.',
+        widget: { type: 'pressblock', face: 'flat' },
+        prompts: ['With no masses, find the pressure for each way up. How do the three compare, and why?', 'Find two different set ups that give the same pressure.', 'Lying flat with four masses, or on its end with none: which dents more? Predict, then test.'] },
+      { title: 'A drinking straw', intro: 'Drink from an open glass or a sealed bottle. Watch what pushes on the drink.',
+        widget: { type: 'straw', lid: 'open', lids: true },
+        prompts: ['In the open glass, what happens to the drink when you stop sucking? Why?', 'Why does the drink in the sealed bottle rise only a little, however hard you suck?', 'Where else does the air push something into a space with lower pressure?'] },
+      { title: 'A tank with holes', intro: 'Open the holes and change the depth of the water. A tap keeps the level steady.',
+        widget: { type: 'tank', level: 50 },
+        prompts: ['Open all three holes. Which jet lands furthest, and why?', 'Lower the water until hole A stops. How deep is the water then?', 'Raise and lower the water. How does the jet from hole C change, and why?'] },
     ],
   });
 })();
