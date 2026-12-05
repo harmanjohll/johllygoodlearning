@@ -2,6 +2,21 @@
 
 Every build is numbered and the number is shown in the product (Grown ups, and the foot of the home page).
 
+## v0.5 (5 Dec 2026)
+
+Eight new topics: every Maths topic in the catalogue but picture graphs, and two each in Malay and Science.
+
+- Maths, Length and mass: Metres and centimetres (read a ruler from 0); Kilograms and grams (the heavier side goes down); Reading scales; Comparing and story sums. A ruler, a weighing scale dial and a balance.
+- Maths, Volume of liquid: How much water? (a taller level can fool the eye); Litres; Reading the jug; Comparing and story sums. A jug to pour into and a pour to compare.
+- Maths, Shapes and patterns: Flat shapes (still a square when turned); Semicircles and quarter circles; Solid shapes; Patterns. Spot the shapes, make shapes from pieces, fill the gap in a pattern.
+- English, Sounds and spelling: Two letters, one sound; Long vowel sounds; The magic e; The bossy r and beats. Sound boxes that speak, a magic e to add and take away, clap the beats.
+- Science, Materials: Objects and materials; Properties; Testing materials (a fair test); Choosing materials, always with the reason. Test things in water and by bending; make a raincoat or a window from each material.
+- Science, Parts of a plant: The parts of a plant; Roots and stem (the coloured water test); Leaves; Flowers, fruits and seeds. A plant to tap for names and jobs.
+- Malay, Kata hubung: Dan; Atau; Tetapi; Kerana. Join two sentences with the right word.
+- Malay, Kata sendi nama: Di; Di atas, di bawah, di dalam; Ke dan dari; Menulis dengan betul (di rumah apart, dimakan joined). A street to tap where someone is, goes to or comes from.
+- Fixed: pressing Continue straight after Check could leave the next screen scrolled down; a key idea picture can now be a drawn picture as well as an interactive.
+- Tests: every lesson and quiz in all twenty five topics walked at 390 px and at 1280 px in the dark theme.
+
 ## v0.4 (5 Dec 2026)
 
 Seven new topics, at least one in every subject, and fairer multiple choice.

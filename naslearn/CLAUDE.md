@@ -98,6 +98,7 @@ No framework. A static server runs from the repo root (`python3 -m http.server 8
 - 5 Dec 2026. Harman: "Persist. Update with versioning or version numbers. Add more modules/topics. Add P3 Science, and P2 Malay." Builds continue unattended in numbered batches (v0.3 onwards), each tested, committed, pushed and published to the preview.
 - 5 Dec 2026. v0.3: the engine takes four subjects, each with its level. Malay pages read aloud in a Malay voice (Indonesian as a fallback where a device has no Malay voice) and show English help lines. The Coach answers Malay work in simple Malay, then in English. The "Mix it up" badge now means lessons in any two subjects on one day.
 - 5 Dec 2026. v0.4: Fractions, Time, He she it and they, Where words, Classifying living things, Magnets, Kata tanya. The engine sets the order of multiple choice options (numbers smallest first, others a fixed shuffle), because writers tended to put the right answer first.
+- 5 Dec 2026. v0.5: Length and mass, Volume of liquid, Shapes and patterns, Sounds and spelling, Materials, Parts of a plant, Kata hubung, Kata sendi nama.
 - 5 Dec 2026. Words whose correct spelling needs a hyphen are avoided, not misspelt: Science writes "things that are not living" in place of the usual hyphenated term, and Malay topics avoid reduplicated words. To revisit with Harman (open items).
 
 ## 11. Open items
@@ -126,3 +127,12 @@ No framework. A static server runs from the repo root (`python3 -m http.server 8
 - Plants, animals, fungi and bacteria: whether all six animal groups are in the P3 syllabus; mould on old food counted as harmful.
 - Magnets: the electrical method of making a magnet is left out; the usual hyphenated term is written as "not magnetic".
 - Kata tanya: kah is taught as having the same meaning; kenapa, ke mana and dari mana are left out; "titik" is used where the school may say "noktah".
+- Length and mass: two step story sums may be P3; scale steps of 2 and 5 may be much for P2; some masses are approximate (a strawberry about 15 g); estimating and changing units are left out.
+- Volume of liquid: "capacity" is left out as probably P3 ("can hold when it is full" instead); comparing with cups of the same size; one two step sum.
+- Shapes and patterns: the sphere is left out; "face", "curved face" and "can roll" may go beyond P2; a square is never called a rectangle.
+- Sounds and spelling: "syllable" is used alongside "beat"; the sound tiles are read as letter names plus a word ("S H, as in sheep") because speech engines cannot say bare sounds: to hear on a real device.
+- Materials: translucent and opaque are left out; "does not melt easily" for a pot goes beyond the six properties.
+- Parts of a plant: flowers, fruits and seeds may sit under Cycles; a white flower is used for the coloured water test, not celery; "leaves make food using light" leaves out water and air.
+- Kata hubung: kemudian and lalu are left out.
+- Kata sendi nama: kepada, daripada and pada are left out; "di depan" is used where some schools teach "di hadapan".
+- Malay pages: the engine's own messages (Check, Not yet, the build and write checks) stay in English. Should they have a Malay line too?
