@@ -288,7 +288,7 @@
           else if (missing(full)) { const n = missing(full); msg = Array.isArray(n) ? `Use one of these words in your sentence: ${n.map((x) => `“${x}”`).join(', ')}.` : `Use the word “${n}” in your sentence.`; }
           else if (sc.list && !/,/.test(mine)) msg = 'Put a comma between the first things in your list.';
           else if (sc.list && /,\s*and\b/i.test(mine)) msg = 'No comma goes just before “and”.';
-          else if (!full.endsWith(end)) msg = end === '?' ? 'An asking sentence needs a mark at the end. Which one?' : end === '!' ? 'This sentence shows a strong feeling. Which mark goes at the very end?' : 'How does a telling sentence end? Look at the very end.';
+          else if (!full.endsWith(end)) msg = end === '?' ? 'An asking sentence needs a mark at the end. Which one?' : end === '!' ? 'This sentence shows a strong feeling. Which mark goes at the very end?' : 'How does this sentence end? Look at the very end.';
           box.classList.toggle('wrong', !!msg); box.classList.toggle('right', !msg);
           return { ok: !msg, msg };
         },
