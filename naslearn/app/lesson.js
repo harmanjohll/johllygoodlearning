@@ -427,7 +427,7 @@
       try {
         const r = await S.ai.ask({
           json: true, temperature: 0.3, maxTokens: 300,
-          system: S.VOICE + '\n\nYou are checking whether a seven year old can say one idea back in their own words. Be generous about spelling and grammar; look only at the idea. ' + (o.context || ''),
+          system: S.voiceFor(S.lang === 'ms' ? 'malay' : '') + '\n\nYou are checking whether a young child can say one idea back in their own words. Be generous about spelling and grammar; look only at the idea. ' + (o.context || ''),
           prompt: `The idea, as the app states it: "${String(o.ref).replace(/<[^>]+>/g, '')}"\n\nThe child was asked: "${String(o.prompt).replace(/<[^>]+>/g, '')}"\nThe child wrote or said: "${ta.value.trim().slice(0, 400)}"\n\nReturn JSON: {"verdict":"secure" or "close" or "not_yet","say":"one or two short sentences a seven year old can read: say what is right in the answer; if the main idea is missing, ask one small question that points at it without giving the answer"}.`,
         });
         const say = S.undash((r && r.say) || '');

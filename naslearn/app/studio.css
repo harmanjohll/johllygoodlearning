@@ -23,6 +23,8 @@
   --line2:light-dark(#BDB29E,#514D45);
   --maths:light-dark(#6B4F66,#CFAFC7);
   --english:light-dark(#A65733,#E39E7B);
+  --science:light-dark(#62723C,#B7C68C);
+  --malay:light-dark(#3D5A73,#9FBBD2);
   --kin:light-dark(#B07A1E,#E2B65A);
   --shu:light-dark(#B5412D,#EA8873);
   --ok:light-dark(#3F6B47,#9DC59F);
@@ -47,7 +49,7 @@ a{color:inherit}
 p{margin:0}
 ::selection{background:color-mix(in srgb,var(--subj) 25%,transparent)}
 :focus-visible{outline:2px solid var(--subj);outline-offset:3px;border-radius:3px}
-.s-maths{--subj:var(--maths);--fill:light-dark(#6B4F66,#56404F)}.s-english{--subj:var(--english);--fill:light-dark(#A65733,#86482B)}.s-all{--subj:var(--ink);--fill:light-dark(#211F1B,#33302B)}
+.s-maths{--subj:var(--maths);--fill:light-dark(#6B4F66,#56404F)}.s-english{--subj:var(--english);--fill:light-dark(#A65733,#86482B)}.s-science{--subj:var(--science);--fill:light-dark(#62723C,#4A5630)}.s-malay{--subj:var(--malay);--fill:light-dark(#3D5A73,#2F4759)}.s-all{--subj:var(--ink);--fill:light-dark(#211F1B,#33302B)}
 /* large blocks of dye: the same deep colour in both themes, with light text on it */
 .band,.hm-next,.hm-subj{--on:#FBF9F4;background:var(--fill,var(--subj));color:var(--on)}
 
@@ -143,6 +145,10 @@ dialog::backdrop{background:rgba(20,18,15,.45)}
 .hm-days span.on{background:var(--ink);border-color:var(--ink);color:var(--on)}
 .hm-days span.today{border-color:var(--ink)}
 .hm-subjects{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media(min-width:900px){.hm-subjects{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.hm-subj small{font:700 12.5px var(--text);opacity:.8;display:block;margin-top:2px}
+.gloss{display:block;font:400 .8em/1.35 var(--text);color:var(--ink3);margin-top:3px}
+.band .gloss,.hm-next .gloss{color:inherit;opacity:.8}
 .hm-subj{display:grid;gap:6px;align-content:space-between;min-height:132px;border-radius:12px;padding:16px 16px 14px;text-decoration:none;transition:transform .15s}
 .hm-subj:hover{transform:translateY(-2px)}
 .hm-subj b{font:600 clamp(20px,3.4vw,26px)/1.15 var(--display)}

@@ -107,3 +107,24 @@ From the repo root, with `python3 -m http.server 8790` running:
 - `node naslearn/tools/pages.cjs 390 learn=#/t/<topic>/learn play=#/t/<topic>/play quiz=#/t/<topic>/quiz remember=#/t/<topic>/remember` screenshots the tabs. Run at 1280 and with `--dark` as well.
 
 Screenshots go to `$SHOTS` if set, otherwise to a `naslearn-shots` folder in the system temp directory.
+
+## 7. Topic widgets and scenes
+
+A topic may register its own interactives and pictures at the top of its file, before `Studio.topic(...)`:
+
+- `S.widget('name', factory)` and `S.css('id', cssText)`, following section 5. Give the widget and its classes a distinctive prefix, and grep first that the name is free. If a second topic needs the same widget, move it into `widgets/maths.js` or `widgets/english.js`.
+- `S.scene('name', svgText)` adds a picture for the `pic` widget. The viewBox is `0 0 340 172`; use the classes `ground`, `ink`, `fill`, `dye`, `soft`, `paper`, `dot`, `kin` and `shu` so both themes work (`dye` takes the subject colour). `S.PERSON(x, y, scale, { armUp, armUp2, run, hair: 'long' })` draws a child standing on `y`.
+
+## 8. Malay topics
+
+- Write in simple, standard Malay as used in Singapore schools. Keep to common Primary 2 words.
+- End every ask, hint, why, takeaway, key idea, say prompt, goal and the blurb with a short English help line: `<span class="gloss">Choose the right counting word.</span>`. It shows as a small grey line; the Malay voice skips it. Options, chips, sort items and sentences to build are Malay only.
+- Lesson titles are Malay. Glossary terms are Malay, with the definition in Malay and a gloss.
+- Avoid reduplicated words: they need a hyphen. With a number and a counting word Malay does not reduplicate anyway (tiga ekor kucing).
+- Tell me why answers may come in Malay or English; the Coach replies in Malay, then in English.
+
+## 9. Science topics
+
+- Primary 3, MOE Primary Science Syllabus 2023, by theme. The learner is eight: exact science words, each defined in plain words where it first appears.
+- Ask for the cause, not only the observation. Wrong options are the real misconceptions (moving means living; a magnet attracts every metal).
+- Write "things that are not living", and the bin label "Not living", in place of the usual hyphenated term.

@@ -100,7 +100,7 @@
     { id: 'fixer', name: 'Fixer', how: 'Fix five of your own mistakes.', glyph: 'fix', test: (s) => s.fixed >= 5 },
     { id: 'three', name: 'Three days', how: 'Learn on three different days.', glyph: 'three', test: (s) => s.days >= 3 },
     { id: 'teller', name: 'Teller', how: 'Say five ideas back in your own words.', glyph: 'say', test: (s) => s.said >= 5 },
-    { id: 'mix', name: 'Mix it up', how: 'Do a Maths lesson and an English lesson on the same day.', glyph: 'mix', test: (s) => s.mix },
+    { id: 'mix', name: 'Mix it up', how: 'Do lessons in two subjects on the same day.', glyph: 'mix', test: (s) => s.mix },
     { id: 'ten', name: 'Ten stars', how: 'Collect ten stars.', glyph: 'star', test: (s) => s.stars >= 10 },
     { id: 'quiz', name: 'Full marks', how: 'Get every question right in a quiz.', glyph: 'quiz', test: (s) => s.full },
     { id: 'week', name: 'Seven days', how: 'Learn on seven different days.', glyph: 'week', test: (s) => s.days >= 7 },
@@ -121,7 +121,7 @@
     return {
       lessons, stars: G.total(), days: G.daysCount(), fixed: G.count('fixed'), said: G.count('said'),
       full: quizzes.some((q) => q && q.best && q.best === q.questions),
-      mix: Object.values(days).some((d) => d.maths && d.english),
+      mix: Object.values(days).some((d) => ['maths', 'english', 'malay', 'science'].filter((k) => d[k]).length >= 2),
     };
   };
   G.earned = () => S.store.all('badges');

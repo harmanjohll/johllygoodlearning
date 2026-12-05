@@ -15,8 +15,10 @@
 
   /* ---------- the catalogue: Primary 2, in the order of the year ---------- */
   const SUBJECTS = [
-    { id: 'maths', name: 'Maths' },
-    { id: 'english', name: 'English' },
+    { id: 'maths', name: 'Maths', level: 'Primary 2' },
+    { id: 'english', name: 'English', level: 'Primary 2' },
+    { id: 'malay', name: 'Malay', level: 'Primary 2' },
+    { id: 'science', name: 'Science', level: 'Primary 3', ahead: true },
   ];
   const SECTIONS = {
     maths: [
@@ -28,6 +30,17 @@
       ['Grammar', [['e-sent', 'Sentences'], ['e-words', 'Naming and doing words'], ['e-desc', 'Describing words'], ['e-pron', 'He, she, it and they'], ['e-prep', 'Where words: in, on, under']]],
       ['Words and sounds', [['e-phon', 'Sounds and spelling'], ['e-vocab', 'Word meanings']]],
       ['Reading and writing', [['e-read', 'Reading for meaning'], ['e-write', 'Writing a story']]],
+    ],
+    malay: [
+      ['Tatabahasa', [['b-bilangan', 'Penjodoh bilangan'], ['b-ganti', 'Kata ganti nama diri'], ['b-tanya', 'Kata tanya'], ['b-sendi', 'Kata sendi nama'], ['b-hubung', 'Kata hubung']]],
+      ['Kosa kata', [['b-keluarga', 'Keluarga dan rumah'], ['b-badan', 'Anggota badan dan pancaindera']]],
+      ['Membaca dan menulis', [['b-ayat', 'Membina ayat']]],
+    ],
+    science: [
+      ['Diversity', [['s-living', 'Living things'], ['s-classify', 'Plants, animals, fungi and bacteria'], ['s-materials', 'Materials']]],
+      ['Cycles', [['s-cycles', 'Life cycles']]],
+      ['Systems', [['s-plants', 'Parts of a plant'], ['s-digest', 'The digestive system']]],
+      ['Interactions', [['s-magnets', 'Magnets']]],
     ],
   };
   const cat = {
@@ -58,9 +71,12 @@
     const last = S.store.get('me', 'last', null);
     const order = [];
     if (last && S.TOPICS[last]) order.push(S.TOPICS[last]);
-    // Alternate subjects: after a Maths lesson, offer English first, and the other way round.
+    // Take turns: after a lesson in one subject, offer the next subject first. Subjects that are a
+    // year ahead (Science, Primary 3) come last.
     const lastSubj = S.store.get('me', 'lastSubject', null);
-    const subs = lastSubj === 'maths' ? ['english', 'maths'] : ['maths', 'english'];
+    const core = SUBJECTS.filter((s) => !s.ahead).map((s) => s.id), ahead = SUBJECTS.filter((s) => s.ahead).map((s) => s.id);
+    const at = core.indexOf(lastSubj);
+    const subs = [...core.slice(at + 1), ...core.slice(0, at + 1), ...ahead];
     if (lastSubj) order.length = 0;
     subs.forEach((s) => cat.ready(s).forEach((t) => order.push(S.TOPICS[t.id])));
     for (const T of order) { const k = P.nextIndex(T); if (k !== -1) return { T, k, resumed: false }; }
@@ -93,7 +109,7 @@
       const ready = cat.ready(s.id).map((t) => S.TOPICS[t.id]);
       const got = ready.reduce((a, T) => a + topicStars(T), 0), max = ready.reduce((a, T) => a + topicMax(T), 0);
       const done = ready.reduce((a, T) => a + P.count(T), 0), all = ready.reduce((a, T) => a + T.lessons.length, 0);
-      return `<a class="hm-subj s-${s.id}" href="#/s/${s.id}"><b>${esc(s.name)}</b><span>${all ? `${done} of ${plural(all, 'lesson')} · ${got} of ${max} stars` : 'Lessons coming'}<span class="hm-bar"><i style="width:${all ? Math.round(done / all * 100) : 0}%"></i></span></span></a>`;
+      return `<a class="hm-subj s-${s.id}" href="#/s/${s.id}"><b>${esc(s.name)}<small>${esc(s.level)}</small></b><span>${all ? `${done} of ${plural(all, 'lesson')} · ${got} of ${max} stars` : 'Lessons coming'}<span class="hm-bar"><i style="width:${all ? Math.round(done / all * 100) : 0}%"></i></span></span></a>`;
     }).join('');
     const earned = G.earned();
     const badges = G.badges();
@@ -150,7 +166,7 @@
     };
     const ready = cat.ready(sid);
     view.innerHTML = `<div class="s-${sid}">
-      <div class="band"><div class="wrap"><a class="back" href="#/">${ARROW} Home</a><h1>${esc(s.name)}</h1><p>Primary 2. ${ready.length ? `${plural(ready.length, 'topic')} ready so far. The rest of the year is below, in order.` : 'Lessons are coming. The year is laid out below.'}</p></div></div>
+      <div class="band"><div class="wrap"><a class="back" href="#/">${ARROW} Home</a><h1>${esc(s.name)}</h1><p>${esc(s.level)}. ${ready.length ? `${plural(ready.length, 'topic')} ready so far. The rest of the year is below, in order.` : 'Lessons are coming. The year is laid out below.'}</p></div></div>
       <div class="wrap page">
         ${ready.length ? `<section class="sj-sec"><h2>Ready now</h2><div class="sj-list">${ready.map(row).join('')}</div></section>` : ''}
         ${SECTIONS[sid].map(([name, list]) => { const rest = list.map(([id]) => cat.topic(id)).filter((t) => !ready.includes(t) && !ready.some((r) => r.id === t.id)); return rest.length ? `<section class="sj-sec"><h2>${esc(name)}</h2><div class="sj-list">${rest.map(row).join('')}</div></section>` : ''; }).join('')}
@@ -167,7 +183,7 @@
     S.store.set('me', 'last', tid);
     view.innerHTML = `<div class="s-${t.subject}">
       <div class="band"><div class="wrap"><a class="back" href="#/s/${t.subject}">${ARROW} ${esc(cat.subject(t.subject).name)}</a><h1>${esc(t.name)}</h1>${T && T.blurb && tab === 'learn' ? `<p>${T.blurb}</p>` : ''}
-        <div class="tp-chips"><span>Primary 2</span>${T ? `<span><span class="star-ico" aria-hidden="true"></span>${topicStars(T)} of ${topicMax(T)}</span>` : ''}</div></div></div>
+        <div class="tp-chips"><span>${esc((T && T.level) || cat.subject(t.subject).level)}</span>${T ? `<span><span class="star-ico" aria-hidden="true"></span>${topicStars(T)} of ${topicMax(T)}</span>` : ''}</div></div></div>
       <div class="tabs"><div class="wrap tabs-in" role="tablist">${TABS.map(([k, l]) => `<a role="tab" href="#/t/${tid}/${k}" ${k === tab ? 'aria-current="page"' : ''}>${l}</a>`).join('')}</div></div>
       <div class="wrap"><div class="tp-body"></div></div></div>`;
     const body = view.querySelector('.tp-body');
@@ -260,7 +276,7 @@
         go.disabled = true; out.innerHTML = '<div class="cb"></div>';
         const strip = (h) => String(h).replace(/<[^>]+>/g, '');
         const r = await S.probe(out.querySelector('.cb'), {
-          system: S.VOICE + `\n\nThe child is answering a "tell me why" question in Primary 2 ${cat.subject(t.subject).name} (${t.name}). You have the points a good answer makes. Do not list them or give the answer. Say in one sentence what the answer already does well. If an important point is missing, ask one small question that points at it. If every point is there, say so plainly.`,
+          system: S.voiceFor(t.subject) + `\n\nThe child is answering a "tell me why" question in ${cat.subject(t.subject).level} ${cat.subject(t.subject).name} (${t.name}). You have the points a good answer makes. Do not list them or give the answer. Say in one sentence what the answer already does well. If an important point is missing, ask one small question that points at it. If every point is there, say so plainly.`,
           prompt: `Question: ${strip(q.q)}\nPoints a good answer makes: ${q.points.map(strip).join(' | ')}\n\nThe child's answer: "${ta.value.trim().slice(0, 600)}"`,
           fallback: () => '', label: 'Coach',
         });
@@ -397,6 +413,8 @@
     S.hush();
     document.body.classList.remove('in-lesson');
     const [a, b, c] = parts;
+    const here = a === 's' ? cat.subject(b) : (a === 't' || a === 'l' || a === 'q') ? cat.topic(b) : null;
+    S.setLang(here ? (here.subject || here.id) : null);
     S.$$('.cele').forEach((x) => x.remove());
     G.onRoute(a === 'l' || a === 'q');
     view.innerHTML = '';

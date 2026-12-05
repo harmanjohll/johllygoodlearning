@@ -65,8 +65,8 @@
 
   /* ---------- the Coach voice (Primary 2 edition) ---------- */
   Studio.VOICE = [
-    'You are the Coach inside a learning app for a seven year old child in Primary 2 in Singapore, learning Maths and English.',
-    'You are a kind, calm teacher. Use short sentences and everyday words a seven year old can read.',
+    'You are the Coach inside a learning app for a young child in Singapore, aged seven or eight, learning Maths, English, Malay and Science.',
+    'You are a kind, calm teacher. Use short sentences and everyday words a young child can read.',
     'Reply in one to three short sentences and ask at most one question.',
     'Praise what the child did, never the child: say what was good about the answer. Never open with "Great job", "Wonderful" or similar.',
     'If something is missing, point at it gently with a question. Do not give the answer.',
@@ -74,6 +74,11 @@
     'Do not describe your own feelings. Keep the focus on the child.',
     'If the child writes something that suggests they are sad, scared or hurt, reply once, gently, and suggest telling a grown up they trust.',
   ].join(' ');
+
+  /** The Coach voice for a subject. Malay: reply in simple Malay, then the same in simple English. */
+  Studio.voiceFor = (subject) => Studio.VOICE + (subject === 'malay'
+    ? ' This is a Malay lesson for a Primary 2 child who may not speak Malay at home. Reply in simple Malay that a Primary 2 child can read, then give the same reply in simple English on a new line that starts with "In English:". Correct Malay spelling gently by showing the right word.'
+    : subject === 'science' ? ' This is a Primary 3 Science lesson. Use exact science words, and ask for the cause when the child gives only what happened.' : '');
 
   /* ---------- AI adapter (as in the Secondary Studio) ---------- */
   const GEMINI_BASE = 'https://generativelanguage.googleapis.com/v1beta/models';
@@ -227,19 +232,29 @@
   function pickVoice() {
     if (!Studio.canSpeak()) return null;
     const vs = speechSynthesis.getVoices() || [];
-    const pref = ['en-GB', 'en-SG', 'en-AU', 'en-IE', 'en-NZ', 'en-US', 'en'];
+    const pref = Studio.lang === 'ms' ? ['ms-MY', 'ms', 'id-ID', 'id'] : ['en-GB', 'en-SG', 'en-AU', 'en-IE', 'en-NZ', 'en-US', 'en'];
     for (const p of pref) { const v = vs.find((x) => x.lang && x.lang.replace('_', '-').startsWith(p)); if (v) return v; }
     return null;
   }
+  /** The language of the page: 'ms' on Malay pages, else 'en'. Read aloud and the mic follow it. */
+  Studio.lang = 'en';
+  Studio.setLang = (subject) => {
+    const l = subject === 'malay' ? 'ms' : 'en';
+    if (l === Studio.lang) return;
+    Studio.lang = l; voice = pickVoice();
+    document.documentElement.lang = l === 'ms' ? 'ms' : 'en-GB';
+  };
   if (Studio.canSpeak()) { voice = pickVoice(); speechSynthesis.onvoiceschanged = () => { voice = pickVoice(); }; }
   /** speak(text|html, { onEnd }) : stops whatever was being said first. */
   Studio.speak = (text, o) => {
     if (!Studio.canSpeak()) return false;
     try {
       speechSynthesis.cancel();
-      const u = new SpeechSynthesisUtterance(Studio.speakable(text));
+      // On Malay pages the English help lines are for reading, not for the Malay voice.
+      const src = Studio.lang === 'ms' ? String(text == null ? '' : text).replace(/<span class="gloss">[\s\S]*?<\/span>/g, '') : text;
+      const u = new SpeechSynthesisUtterance(Studio.speakable(src));
       if (voice) u.voice = voice;
-      u.lang = (voice && voice.lang) || 'en-GB'; u.rate = 0.88; u.pitch = 1.05;
+      u.lang = (voice && voice.lang) || (Studio.lang === 'ms' ? 'ms-MY' : 'en-GB'); u.rate = 0.88; u.pitch = 1.05;
       if (o && o.onEnd) { u.onend = o.onEnd; u.onerror = o.onEnd; }
       speechSynthesis.speak(u);
       return true;
@@ -297,7 +312,7 @@
     let rec = null;
     btn.onclick = () => {
       if (rec) { rec.stop(); return; }
-      rec = new SR(); rec.lang = 'en-SG'; rec.interimResults = true; rec.continuous = true;
+      rec = new SR(); rec.lang = Studio.lang === 'ms' ? 'ms-MY' : 'en-SG'; rec.interimResults = true; rec.continuous = true;
       rec.onresult = (ev) => {
         let interim = '';
         for (let i = ev.resultIndex; i < ev.results.length; i++) {

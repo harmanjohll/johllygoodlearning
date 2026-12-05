@@ -248,6 +248,10 @@
     swim: `<rect class="soft" x="10" y="100" width="320" height="60" rx="6"/><path class="ink" d="M20 112q15-8 30 0t30 0 30 0 30 0 30 0 30 0 30 0 30 0 30 0 30 0" opacity=".7"/>
       <circle class="paper" cx="170" cy="96" r="13"/><path class="dye" d="M158 92c2-9 8-12 12-12s10 3 12 12c-4-3-8-4-12-4s-8 1-12 4z"/><path class="ink" d="M150 110l-18-24M190 110l18-24"/><circle class="kin" cx="282" cy="38" r="16"/>`,
   };
+  /** scene(name, svg): add a drawn scene for the pic widget. Use the classes ground, ink, fill, dye, soft,
+      paper, dot, kin and shu so both themes work. S.PERSON(x, y, scale, { armUp, armUp2, run, hair }) draws a child. */
+  S.scene = (name, svgText) => { SCENES[name] = svgText; };
+  S.PERSON = PERSON;
   S.widget('pic', (host, cfg) => {
     const box = el('div', 'nw');
     box.innerHTML = `<svg class="pic-svg" viewBox="0 0 340 172" role="img" aria-label="${esc(cfg.alt || 'A picture')}">${SCENES[cfg.scene] || ''}</svg>`;

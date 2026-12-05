@@ -14,7 +14,8 @@ A calm, joyful place to learn Primary 2 Maths and English, one short lesson at a
 
 ## 2. Scope and sources
 
-- Primary 2, Singapore. Maths and English first; other subjects later, if Harman asks.
+- Four subjects. Maths, English and Malay at Primary 2 (her year from January 2027). Science at Primary 3, a year ahead, because Science starts at Primary 3 in Singapore; it comes last in the "next lesson" turn order.
+- Malay is her mother tongue subject at school, and she may not speak it at home. Malay topics are written in simple standard Malay, with a short English help line (`.gloss`) under each instruction, hint and reason. On Malay pages the read aloud voice and the mic switch to Malay, and the voice skips the English lines. Engine words (Check, Correct, Not yet) stay in English.
 - Sources, in order:
   1. MOE Primary Mathematics Syllabus (2021) and English Language Syllabus (2020), Primary 2 content. The PDFs have not been read directly in this environment. Content follows the known P2 scope and the P2 scope already set out in Nas World (`nasworld/CHANGELOG.md`, v3.3). If Harman supplies the syllabus documents or the school's scheme of work, read them and correct the content.
   2. Singapore school conventions: bar models, place value with hundreds, tens and ones, the column method with regrouping, "naming words" and "doing words" as the P2 names for nouns and verbs.
@@ -22,8 +23,8 @@ A calm, joyful place to learn Primary 2 Maths and English, one short lesson at a
 
 ## 3. Structure
 
-- Home: a greeting, three tiles (level, stars, days in a row), the one lesson to do next, today's goal and the week, the two subjects, four badges.
-- Subject: its topics in syllabus order, grouped (Numbers, Measuring, Shapes and graphs; Grammar, Words and sounds, Reading and writing). Topics with lessons come first under "Ready now"; the rest are shown as coming.
+- Home: a greeting, three tiles (level, stars, days in a row), the one lesson to do next, today's goal and the week, the four subjects (each with its level), four badges.
+- Subject: its topics in syllabus order, grouped (Numbers, Measuring, Shapes and graphs; Grammar, Words and sounds, Reading and writing). Topics with lessons come first under "Ready now"; the rest are shown as coming. Malay: Tatabahasa, Kosa kata, Membaca dan menulis. Science: the MOE themes (Diversity, Cycles, Systems, Interactions), Primary 3 topics only.
 - Topic: four tabs. Learn (a path of lessons), Play (interactives and short practice sets, nothing marked), Quiz (a quick quiz for stars, then "Tell me why" written answers read by the Coach), Remember (the big ideas, each with "Say it back", and words to know).
 - Stars and badges: how stars are earned, every badge, stars by topic.
 
@@ -47,7 +48,7 @@ A lesson is 8 or 9 screens and takes about five minutes. Each screen holds one i
 
 ## 4. Design
 
-- The Secondary Studio's Japandi look: washi ground, sumi ink, subject colour in full blocks, large type, one strong action on each screen. Maths uses nasu `#6B4F66`, English uses kaki `#A65733`. Shu `#B5412D` for corrections, kin (gold) for stars.
+- The Secondary Studio's Japandi look: washi ground, sumi ink, subject colour in full blocks, large type, one strong action on each screen. Maths uses nasu `#6B4F66`, English uses kaki `#A65733`. Shu `#B5412D` for corrections, kin (gold) for stars. Malay uses ai indigo `#3D5A73`; Science uses matcha `#62723C`.
 - Fonts: Shippori Mincho (display), Andika (text: made for early readers, with a single storey a and g), IBM Plex Mono (figures).
 - Larger targets than Secondary (at least 46 px), a number keypad instead of the system keyboard, read aloud on every screen.
 - Light and dark themes, reduced motion respected, no horizontal scroll at 390 px, keyboard reachable.
@@ -60,7 +61,7 @@ A lesson is 8 or 9 screens and takes about five minutes. Each screen holds one i
 - `app/lesson.js`: the lesson player, the question types, `Studio.topic()`, `Studio.widget()`, progress, "say it back".
 - `app/play.js`: the game (`Studio.game`): stars, levels, days in a row, the daily goal, badges and the celebration cards.
 - `app/shell.js`: the catalogue of topics, the router and the pages.
-- `app/topics/<topic id>.js`: one file per topic. `app/widgets/maths.js` and `app/widgets/english.js`: the interactives.
+- `app/topics/<topic id>.js`: one file per topic. A topic may register its own widgets (`Studio.widget`) and drawn scenes (`Studio.scene`) at the top of its file, so topics can be written in parallel without touching shared files. `app/widgets/maths.js` and `app/widgets/english.js`: the shared interactives (the `pic` widget and `S.PERSON` live in english.js).
 - `tools/walk.cjs` and `tools/pages.cjs`: the test walkers (see section 9).
 - Storage: one localStorage key, `jgl.naslearn`, with namespaces `me`, `lessons`, `quiz`, `effort`, `log`, `count`, `badges`, `ideas`, `explain`.
 - AI, in this order: Claude through `claude.use('sample')` when run as a claude.ai artifact; Gemini with the shared key `jgl.geminiKey`; a scripted offline path (the reference is shown and she checks herself). The whole studio works without AI.
@@ -94,6 +95,9 @@ No framework. A static server runs from the repo root (`python3 -m http.server 8
 - 5 Dec 2026. v0.1: Numbers to 1000 (Maths) and Sentences (English), four lessons each, with quiz, Tell me why, Play and Remember.
 - 5 Dec 2026. The root hub does not link to NasLearn yet. Harman to decide where it is linked from.
 - 5 Dec 2026. v0.2: Adding and subtracting (Maths) and Naming and doing words (English). Word problems stay at one or two steps, with bar models. P2 English uses "naming word" and "doing word", with noun and verb named once alongside.
+- 5 Dec 2026. Harman: "Persist. Update with versioning or version numbers. Add more modules/topics. Add P3 Science, and P2 Malay." Builds continue unattended in numbered batches (v0.3 onwards), each tested, committed, pushed and published to the preview.
+- 5 Dec 2026. v0.3: the engine takes four subjects, each with its level. Malay pages read aloud in a Malay voice (Indonesian as a fallback where a device has no Malay voice) and show English help lines. The Coach answers Malay work in simple Malay, then in English. The "Mix it up" badge now means lessons in any two subjects on one day.
+- 5 Dec 2026. Words whose correct spelling needs a hyphen are avoided, not misspelt: Science writes "things that are not living" in place of the usual hyphenated term, and Malay topics avoid reduplicated words. To revisit with Harman (open items).
 
 ## 11. Open items
 
@@ -102,3 +106,6 @@ No framework. A static server runs from the repo root (`python3 -m http.server 8
 - The live Coach paths (say it back, Tell me why) have only been run offline here. They need one pass with a real key or in the artifact preview.
 - Spaced review of finished lessons and a daily mix across subjects are proposed but not built.
 - Where to link NasLearn from (root hub, Nas World, or neither).
+- Hyphenated words that are correct spelling (the usual Science term for things that are not living; Malay reduplication such as the word for children). Allow them as an exception to the no hyphen rule, or keep avoiding them? Recommended: allow them inside a word where the spelling needs it, never as punctuation.
+- Malay content needs a check by a Malay teacher or a fluent adult, and against the school's textbook. Science P3 and P4 topics are split differently by schools; check against the school's scheme of work.
+- Should a grown up be able to hide a subject (for example Science until Primary 3)?
