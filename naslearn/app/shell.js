@@ -61,7 +61,9 @@
   const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
   const topicStars = (T) => T.lessons.reduce((a, L) => a + P.stars(T.id, L.id), 0) + ((S.store.get('quiz', T.id, null) || {}).stars || 0);
   const topicMax = (T) => T.lessons.length * 3 + (T.quiz && T.quiz.length ? 3 : 0);
-  const speakBtn = (text) => (S.canSpeak() ? `<button class="say-btn" type="button" data-speak="${esc(text)}" aria-label="Hear it">${S.SPEAK_SVG}</button>` : '');
+  const noGloss = (h) => String(h == null ? '' : h).replace(/<span class="gloss">[\s\S]*?<\/span>/g, '').replace(/<[^>]+>/g, ' ').replace(/\s{2,}/g, ' ').trim();
+  // English help lines (.gloss) are for reading; they are not spoken.
+  const speakBtn = (text) => (S.canSpeak() ? `<button class="say-btn" type="button" data-speak="${esc(noGloss(text))}" aria-label="Hear it">${S.SPEAK_SVG}</button>` : '');
   function wireSpeak(root) { root.addEventListener('click', (ev) => { const b = ev.target.closest('[data-speak]'); if (b) { ev.preventDefault(); S.speak(b.dataset.speak); } }); }
 
   /** The lesson to offer next: the one in hand, else the first unfinished lesson anywhere. */
@@ -196,8 +198,8 @@
     const items = T.lessons.map((L, i) => {
       const done = P.done(T.id, L.id), open = P.isOpen(T, i), next = i === nx;
       const meta = `${plural(L.screens.length, 'step')} · about ${L.mins || 5} minutes`;
-      if (done) return `<li class="done"><span class="num">✓</span><a class="card" href="#/l/${T.id}/${L.id}"><b>${esc(L.title)}</b><span>${esc(L.goal || meta)}</span><span class="row" style="gap:8px">${G.stars(P.stars(T.id, L.id))}<span class="small">${P.stars(T.id, L.id) < 3 ? 'Play again for more stars.' : 'All three stars.'}</span></span></a></li>`;
-      if (open) return `<li class="${next ? 'next' : ''}"><span class="num">${i + 1}</span><a class="card" href="#/l/${T.id}/${L.id}"><b>${esc(L.title)}</b><span>${esc(L.goal || '')}</span><span class="small">${meta}</span><span class="btn subj go">${(S.store.get('me', 'resume', {}) || {}).l === L.id ? 'Continue' : 'Start'}</span></a></li>`;
+      if (done) return `<li class="done"><span class="num">✓</span><a class="card" href="#/l/${T.id}/${L.id}"><b>${esc(L.title)}</b><span>${L.goal || meta}</span><span class="row" style="gap:8px">${G.stars(P.stars(T.id, L.id))}<span class="small">${P.stars(T.id, L.id) < 3 ? 'Play again for more stars.' : 'All three stars.'}</span></span></a></li>`;
+      if (open) return `<li class="${next ? 'next' : ''}"><span class="num">${i + 1}</span><a class="card" href="#/l/${T.id}/${L.id}"><b>${esc(L.title)}</b><span>${L.goal || ''}</span><span class="small">${meta}</span><span class="btn subj go">${(S.store.get('me', 'resume', {}) || {}).l === L.id ? 'Continue' : 'Start'}</span></a></li>`;
       return `<li class="locked"><span class="num">${i + 1}</span><div class="card"><b>${esc(L.title)}</b><span class="lk">${LOCK}Opens after lesson ${i}</span></div></li>`;
     }).join('');
     const soon = (T.coming || []).map((c, k) => `<li class="soon"><span class="num">${T.lessons.length + k + 1}</span><div class="card"><b>${esc(c)}</b><span class="small">Coming</span></div></li>`).join('');
@@ -261,7 +263,7 @@
       ${ex.length ? `<div><h2>Tell me why</h2><p class="small" style="margin-top:4px">Write or say your answer. ${'The Coach reads it, or you check it against the list.'}</p></div>` : ''}`;
     ex.forEach((q, k) => {
       const id = `ex${k}`;
-      const box = el('div', 'explain-q', `<div class="row" style="justify-content:space-between;flex-wrap:nowrap;align-items:flex-start"><div class="q">${q.q}</div>${speakBtn(String(q.q).replace(/<[^>]+>/g, ''))}</div>${q.fig ? '<div class="ls-fig"></div>' : ''}
+      const box = el('div', 'explain-q', `<div class="row" style="justify-content:space-between;flex-wrap:nowrap;align-items:flex-start"><div class="q">${q.q}</div>${speakBtn(String(q.q))}</div>${q.fig ? '<div class="ls-fig"></div>' : ''}
         <div class="row sb-in"><textarea class="field" id="${id}" maxlength="600" rows="3" placeholder="Write or say your answer."></textarea><button class="btn mic" type="button" hidden></button></div>
         <div class="row"><button class="btn subj" type="button" data-check disabled>Check my answer</button></div><div class="out"></div>`);
       body.appendChild(box);
@@ -295,11 +297,11 @@
     const gl = T.glossary || [];
     const secure = S.store.get('ideas', 'secure', {});
     body.innerHTML = `<p class="lede">The big ideas of this topic. Read one, hide it, then say it back.</p><ol class="ki"></ol>
-      ${gl.length ? `<div><h2 style="margin-bottom:10px">Words to know</h2><div class="gloss">${gl.map((g) => `<details><summary><span>${g.term}</span></summary><div class="row" style="flex-wrap:nowrap;align-items:flex-start;justify-content:space-between"><p>${g.def}</p>${speakBtn(`${String(g.term).replace(/<[^>]+>/g, '')}. ${String(g.def).replace(/<[^>]+>/g, '')}`)}</div></details>`).join('')}</div></div>` : ''}`;
+      ${gl.length ? `<div><h2 style="margin-bottom:10px">Words to know</h2><div class="wordlist">${gl.map((g) => `<details><summary><span>${g.term}</span></summary><div class="row" style="flex-wrap:nowrap;align-items:flex-start;justify-content:space-between"><p>${g.def}</p>${speakBtn(`${noGloss(g.term)}. ${g.def}`)}</div></details>`).join('')}</div></div>` : ''}`;
     const ol = body.querySelector('.ki');
     list.forEach((k, n) => {
       const key = `${t.id}:${k.id || n}`;
-      const li = el('li', secure[key] ? 'secure' : '', `<div><div class="row" style="flex-wrap:nowrap;align-items:flex-start;justify-content:space-between"><p>${k.text}</p>${speakBtn(String(k.text).replace(/<[^>]+>/g, ''))}</div>${k.fig ? '<div class="ls-fig"></div>' : ''}<div class="acts"><div class="row"><button class="btn small" type="button" data-say>Say it back</button><span class="tick" ${secure[key] ? '' : 'hidden'}>Said back</span></div><div class="sb" hidden></div></div></div>`);
+      const li = el('li', secure[key] ? 'secure' : '', `<div><div class="row" style="flex-wrap:nowrap;align-items:flex-start;justify-content:space-between"><p>${k.text}</p>${speakBtn(String(k.text))}</div>${k.fig ? '<div class="ls-fig"></div>' : ''}<div class="acts"><div class="row"><button class="btn small" type="button" data-say>Say it back</button><span class="tick" ${secure[key] ? '' : 'hidden'}>Said back</span></div><div class="sb" hidden></div></div></div>`);
       ol.appendChild(li);
       if (k.fig) S.mountFig(li.querySelector('.ls-fig'), Object.assign({ static: true }, k.fig), { subject: t.subject });
       const sb = li.querySelector('.sb');

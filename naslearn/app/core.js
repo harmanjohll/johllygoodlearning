@@ -12,7 +12,7 @@
 
   const Studio = {};
   global.Studio = Studio;
-  Studio.VERSION = 'v0.2';
+  Studio.VERSION = 'v0.3';
 
   /* ---------- small helpers ---------- */
   Studio.esc = (s) => String(s == null ? '' : s)
@@ -222,6 +222,9 @@
     .replace(/<sup>2<\/sup>/g, ' squared')
     .replace(/<(br|\/p|\/li|\/div)[^>]*>/gi, '. ')
     .replace(/<[^>]+>/g, ' ')
+    .replace(/\$(\d+)\.(\d{2})/g, (m, d, c) => `${+d} dollar${+d === 1 ? '' : 's'}${+c ? ` and ${+c} cent${+c === 1 ? '' : 's'}` : ''}`)
+    .replace(/\$(\d+)/g, (m, d) => `${+d} dollar${+d === 1 ? '' : 's'}`)
+    .replace(/(\d+)\s*¢/g, (m, c) => `${+c} cent${+c === 1 ? '' : 's'}`)
     .replace(/&nbsp;/g, ' ').replace(/&amp;/g, ' and ').replace(/&gt;/g, ' is greater than ').replace(/&lt;/g, ' is smaller than ')
     .replace(/\{\d+\}|_{2,}/g, ' blank ')
     .replace(/×/g, ' times ').replace(/÷/g, ' divided by ').replace(/−/g, ' take away ').replace(/\+/g, ' plus ').replace(/=/g, ' equals ')

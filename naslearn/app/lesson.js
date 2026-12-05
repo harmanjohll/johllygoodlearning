@@ -295,14 +295,14 @@
     root.querySelector('.ls-x').addEventListener('click', leave);
     const readScreen = () => {
       const sc = o.screens[i]; if (!sc) return;
-      const fb = fbw.textContent.trim();
+      const fbc = fbw.cloneNode(true); fbc.querySelectorAll('.gloss').forEach((g) => g.remove()); const fb = fbc.textContent.trim();
       const parts = fb ? [fb] : [sc.title, ...(Array.isArray(sc.text) ? sc.text : [sc.text]), sc.fig && sc.fig.cap, sc.ask, ctl && ctl.speak ? ctl.speak() : ''];
       sayBtn.classList.add('on');
       S.speak(parts.filter(Boolean).join('. '), { onEnd: () => sayBtn.classList.remove('on') });
     };
     sayBtn.addEventListener('click', () => { if (sayBtn.classList.contains('on')) { S.hush(); sayBtn.classList.remove('on'); } else readScreen(); });
     const onKey = (ev) => {
-      if (ev.key !== 'Enter' || ev.target.tagName === 'TEXTAREA' || ev.target.closest('.q-opt,.q-chip,.q-slot,.q-pick,[data-b],[data-d],.wd-tile,.mk-word')) return;
+      if (ev.key !== 'Enter' || ev.target.tagName === 'TEXTAREA' || ev.target.closest('.q-opt,.q-chip,.q-slot,.q-pick,[data-b],[data-d],.wd-tile,.mk-word,.ls-ctl button,.ls-fig button')) return;
       const b = acts.querySelector('.btn.main:not(:disabled)'); if (b) { ev.preventDefault(); b.click(); }
     };
     document.addEventListener('keydown', onKey);

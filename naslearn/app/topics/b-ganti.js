@@ -66,11 +66,12 @@
     + bub(70, TEACH, t) + nm(70, 'Cikgu Rahmah') + nm(246, 'murid');
   const swimmer = (x) => `<g transform="translate(${x - 170} 0)"><circle class="paper" cx="170" cy="96" r="13"/><path class="dye" d="M158 92c2-9 8-12 12-12s10 3 12 12c-4-3-8-4-12-4s-8 1-12 4z"/><path class="ink" d="M150 110l-18-24M190 110l18-24"/></g>`;
   const panel = (cx, title, inRing) => {
-    const xs = [cx - 45, cx - 3, cx + 50];
-    const ring = inRing === 3 ? `<ellipse class="gn-ring" cx="${cx + 2}" cy="104" rx="66" ry="40"/>` : `<ellipse class="gn-ring" cx="${cx - 24}" cy="104" rx="40" ry="40"/>`;
-    return `<text class="gn-big" x="${cx}" y="30">${title}</text><line class="ground" x1="${cx - 72}" y1="138" x2="${cx + 72}" y2="138"/>`
-      + P(xs[0], 138, 0.62) + P(xs[1], 138, 0.62, { hair: 'long' }) + P(xs[2], 138, 0.62) + ring
-      + ['saya', 'dia', 'kamu'].map((t, i) => `<text class="gn-name" x="${xs[i]}" y="162">${t}</text>`).join('');
+    const xs = [cx - 50, cx - 4, cx + 48], k = 0.72, fl = 136;
+    const last = inRing === 3 ? xs[2] : xs[1];
+    const ring = `<ellipse class="gn-ring" cx="${(xs[0] + last) / 2}" cy="104" rx="${(last - xs[0]) / 2 + 26}" ry="42"/>`;
+    return `<text class="gn-big" x="${cx}" y="30">${title}</text><line class="ground" x1="${cx - 74}" y1="${fl}" x2="${cx + 74}" y2="${fl}"/>`
+      + P(xs[0], fl, k) + P(xs[1], fl, k, { hair: 'long' }) + P(xs[2], fl, k) + ring
+      + ['saya', 'dia', 'kamu'].map((t, i) => `<text class="gn-name" x="${xs[i]}" y="164">${t}</text>`).join('');
   };
 
   S.scene('gn-saya', saya('Saya suka bermain bola.'));
@@ -168,7 +169,7 @@
             why: '“Saya suka buku kamu.” Saya ialah Siti, yang bercakap. Kamu ialah Ali, yang mendengar.' + g('Saya is Siti, who is speaking. Kamu is Ali, who is listening.') },
           { type: 'choice', fig: pic('gn-beri', 'Mira memegang bola dan bercakap kepada Amin. Mira berkata: Amin, ini bola …'),
             text: 'Ini bola Amin. Mira memberikan bola itu kepada Amin.' + g('This is Amin’s ball. Mira gives it back to Amin.'),
-            ask: '“Amin, ini bola ….” Kata manakah yang betul?' + g('“Amin, this is … ball.” Which word is right?'),
+            ask: '“Amin, ini bola …” Kata manakah yang betul?' + g('“Amin, this is … ball.” Which word is right?'),
             options: ['awak', 'saya'], answer: 0, cols: true,
             wrong: { 1: 'Bola itu bukan milik Mira. Mira bercakap kepada siapa?' + g('The ball is not Mira’s. Who is Mira talking to?') },
             hint: 'Bola itu milik siapa?' + g('Whose ball is it?'),

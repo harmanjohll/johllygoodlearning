@@ -341,12 +341,12 @@ sup .q-slot{min-width:34px;min-height:30px;font-size:15px;padding:0 6px}
 .ki .acts{margin-top:10px;display:grid;gap:10px}
 .ki li.secure{border-color:var(--ok)}
 .ki .tick{font-size:13.5px;font-weight:600;color:var(--ok)}
-.gloss{display:grid;gap:0;border-top:1px solid var(--line)}
-.gloss details{border-bottom:1px solid var(--line)}
-.gloss summary{cursor:pointer;font:700 20px var(--text);padding:13px 2px;list-style:none;display:flex;justify-content:space-between;gap:12px}
-.gloss summary::after{content:"+";font:400 20px var(--text);color:var(--ink3)}
-.gloss details[open] summary::after{content:"−"}
-.gloss p{padding:0 2px 14px;color:var(--ink2);font-size:17px}
+.wordlist{display:grid;gap:0;border-top:1px solid var(--line)}
+.wordlist details{border-bottom:1px solid var(--line)}
+.wordlist summary{cursor:pointer;font:700 20px var(--text);padding:13px 2px;list-style:none;display:flex;justify-content:space-between;gap:12px}
+.wordlist summary::after{content:"+";font:400 20px var(--text);color:var(--ink3)}
+.wordlist details[open] summary::after{content:"−"}
+.wordlist p{padding:0 2px 14px;color:var(--ink2);font-size:17px}
 .panel{display:grid;gap:12px;padding:18px;background:var(--paper);border:1px solid var(--line);border-radius:var(--radius)}
 .panel h3{font-size:21px}
 .panel .meta{font-size:14.5px;color:var(--ink2)}
@@ -441,8 +441,8 @@ a.hm-stat:hover{border-color:var(--ink3)}
 .say-btn{appearance:none;flex:none;width:44px;height:44px;border-radius:50%;border:1.5px solid var(--line2);background:var(--paper);color:var(--ink2);display:grid;place-items:center;cursor:pointer}
 .say-btn:hover{color:var(--ink);border-color:var(--ink3)}
 .say-btn svg{width:20px;height:20px}
-.gloss summary{align-items:center}
-.gloss p{flex:1}
+.wordlist summary{align-items:center}
+.wordlist p{flex:1}
 
 /* writing */
 .q-write{display:grid;gap:10px}
