@@ -127,6 +127,8 @@ div.msa-tile{cursor:default}
     const N = isB ? MONTHS : DAYS, EN = isB ? MONTH_EN : DAY_EN, n = N.length, H = isB ? 5 : 3;
     const U = isB ? ['bulan', 'month'] : ['hari', 'day'];
     const ix = (v) => N.indexOf(v);
+    /** The Malay name with its English name after it, unless they are the same. */
+    const both = (i) => (N[i] === EN[i] ? N[i] : `${N[i]} (${EN[i]})`);
     const stat = !!cfg.static;
     const free = !stat && !!(ctx.free || cfg.free || !cfg.target);
     let today = isB ? -1 : ix(cfg.today);
@@ -155,7 +157,7 @@ div.msa-tile{cursor:default}
     }
     /** What the line says once the right card is tapped: [Malay html, English]. */
     function done() {
-      const T = N[target], Te = `${T} (${EN[target]})`;
+      const T = N[target], Te = both(target);
       if (anchor < 0) return [`Ini ${U[0]} ${hw(T)}.`, `This is ${Te}.`];
       const r = rel(target), A = N[anchor];
       if (!isB && anchor === today && r === 1) return [`Hari ini hari ${A}. Esok hari ${hw(T)}.`, `Today is ${A}. Tomorrow is ${Te}.`];
@@ -170,17 +172,17 @@ div.msa-tile{cursor:default}
         if (sel == null) return ['Tekan satu bulan.', 'Tap a month.'];
         const p = (sel + n - 1) % n, q = (sel + 1) % n, M = N[sel];
         return [`${hw(M)} ialah bulan ${ORD[sel]}. Sebelum ${M} ialah ${N[p]}${sel === 0 ? ' tahun lalu' : ''}. Selepas ${M} ialah ${N[q]}${sel === n - 1 ? ' tahun depan' : ''}.`,
-          `${M} (${EN[sel]}) is the ${ORD_EN[sel]} month. Before it comes ${N[p]}${sel === 0 ? ' of last year' : ''}. After it comes ${N[q]}${sel === n - 1 ? ' of next year' : ''}.`];
+          `${both(sel)} is the ${ORD_EN[sel]} month. Before it comes ${N[p]}${sel === 0 ? ' of last year' : ''}. After it comes ${N[q]}${sel === n - 1 ? ' of next year' : ''}.`];
       }
       if (free) {
         if (today < 0) return ['Tekan satu hari. Hari itu menjadi hari ini.', 'Tap a day. That day becomes today.'];
         const y = (today + n - 1) % n, t = (today + 1) % n;
         return [`Hari ini hari ${hw(N[today])}. Semalam hari ${N[y]}. Esok hari ${N[t]}.`,
-          `Today is ${N[today]} (${EN[today]}). Yesterday was ${N[y]} (${EN[y]}). Tomorrow is ${N[t]} (${EN[t]}).`];
+          `Today is ${both(today)}. Yesterday was ${both(y)}. Tomorrow is ${both(t)}.`];
       }
       if (settled) return done();
       if (sel == null) return [`Tekan satu ${U[0]}.`, `Tap a ${U[1]}.`];
-      return [`Kamu memilih ${N[sel]}.`, `You chose ${N[sel]} (${EN[sel]}).`];
+      return [`Kamu memilih ${N[sel]}.`, `You chose ${both(sel)}.`];
     }
     /** A kind reason why card i is not the one asked for. Never names the answer. */
     function explain(i) {

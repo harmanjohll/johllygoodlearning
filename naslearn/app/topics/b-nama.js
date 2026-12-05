@@ -338,7 +338,7 @@
         said = ['Lihat perkataan yang bertanda merah.', 'Look at the words marked in red.'];
         paint();
         const it = items[first], cl = it[2] || ['', ''], b = where[first];
-        return { ok: false, msg: g(`${cap(esc(it[0]))} bukan ${b}. ${cl[0]}`.trim(), `${esc(it[0])} is not ${JEN[b][1]}. ${cl[1]}`.trim()) };
+        return { ok: false, msg: g(`${cap(esc(it[0]))} bukan ${b}. ${cl[0]}`.trim(), `${cap(esc(it[0]))} is not ${JEN[b][1]}. ${cl[1]}`.trim()) };
       },
       retry() { order.forEach((i) => { if (marks && marks[i] === 'wrong') where[i] = null; }); marks = null; said = null; nextCur(); paint(); },
       reveal() { items.forEach((it, i) => { where[i] = it[1]; }); marks = {}; items.forEach((_, i) => { marks[i] = 'right'; }); cur = null; said = ['Inilah kotak untuk setiap perkataan.', 'Here is the box for each word.']; paint(); },
