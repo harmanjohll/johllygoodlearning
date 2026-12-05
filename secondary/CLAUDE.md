@@ -26,7 +26,7 @@ The thesis: at Secondary level, the gap is no longer vocabulary. It is moving fl
 
 The same structure as the primary studio, so it is familiar:
 
-- Home: a greeting, the one lesson to do next, the week, the four subjects, the map.
+- Home: a greeting, today's mix when one is due, the one lesson to do next, the week, the four subjects, the map.
 - Subject: its topics in syllabus order. Topics with lessons come first.
 - Topic: five tabs. Learn (a path of lessons), Simulate (the interactives, free to play with, and the investigations), Quiz (a quick quiz, then written "Explain it" questions read by the Coach), Mind Map (he builds it), Key Ideas (exact wording, each with "Say it back", and a glossary).
 - The map: every topic and idea across the four subjects, and the threads between them.
@@ -44,6 +44,10 @@ Plan it: any question in his lab book can become a plan of his own, in seven scr
 Follow it up: an investigation can carry a follow up that tests one of its own next question ideas on the same apparatus with one thing changed (one in each subject: stearic acid cooled in cold water, the agar cubes in warm dye, the mirror with the ray started at 40°, the sheet cut into three instead of folded). His first readings are kept, the new ones are taken beside them, and the two sets are compared on one graph with a key: what changed, what stayed the same, and why. The idea is marked on the next question screen, offered on the end screen and in the lab book, and appears on the Simulate tab once the first investigation is done.
 
 The lab book (`#/book`): one page across all four subjects, reached from home and from each Simulate tab. It keeps every question he has asked (each with Plan it) and every investigation he has finished, opened in place: his question, prediction, graph with his own line, table and conclusion. Below them, Shapes across subjects groups his own graphs by the shape they make (a straight line through the origin, a straight line that misses it, inverse proportion, exponential growth, and curves with no simple rule yet), each with its algebra and a link to the map, beside the investigations of that shape he has not done.
+
+### The daily mix (spaced, interleaved retrieval)
+
+Every quiz question becomes a card once its lesson is done. It joins the mix the day after, so the first retrieval comes after a gap. Right first time, it comes back after 2, 4, 8, 16, then 30 days; missed, it comes back tomorrow. A round is six questions: those due again first (most overdue first), then new ones spread across topics and lessons, ordered so that no two in a row share a topic where that can be helped, each screen in its own subject's colour. The end screen says when each question returns and links the lessons behind any misses. Taking a topic's quiz counts as a review of its questions, once a day at most. The home page shows the round when one is due (above the next lesson, with "a few questions to warm up, then one short lesson") and otherwise one quiet line about the next. Nothing is lost by skipping a day: due questions wait.
 
 ### Levels and unlocking
 
@@ -67,17 +71,18 @@ The lab book (`#/book`): one page across all four subjects, reached from home an
 ## 5. Architecture
 
 - Static HTML, CSS and JS. No build step and no framework. Served by GitHub Pages from `main`.
-- `index.html` is the studio: one page with hash routing. Routes: `#/` home, `#/s/<subject>`, `#/t/<topic>/<tab>`, `#/l/<topic>/<lesson>`, `#/q/<topic>`, `#/i/<topic>/<investigation>`, `#/p/<topic>/<investigation>` (a plan), `#/book` (the lab book), `#/map`, `#/map/<node>`.
+- `index.html` is the studio: one page with hash routing. Routes: `#/` home, `#/s/<subject>`, `#/t/<topic>/<tab>`, `#/l/<topic>/<lesson>`, `#/q/<topic>`, `#/mix` (the daily mix), `#/i/<topic>/<investigation>`, `#/p/<topic>/<investigation>` (a plan), `#/book` (the lab book), `#/map`, `#/map/<node>`.
 - `app/core.js`: helpers, storage, the AI adapter, the Coach voice, the mic, settings. The global is `Studio`.
 - `app/lesson.js`: the lesson player, the built in question types, `Studio.topic()`, `Studio.widget()`, progress, "say it back".
 - `app/shell.js`: the router and the pages (home, subject, topic and its tabs, lesson, quiz).
 - `app/inquiry.js`: the investigation engine (its screen types, the results table, the graph paper, the Investigate section and lab book on the Simulate tab, and the whole lab book page, `Studio.labBook`).
 - `app/plan.js`: Plan it, his own investigation planned from a lab book question.
+- `app/review.js`: the daily mix (`#/mix`), its schedule, and its home card.
 - `app/mindmap.js`: the per topic mind map builder. `app/map.js` and `app/map.css`: the big map.
 - `app/topics/<topic id>.js`: one file per topic (lessons, key ideas, glossary, quiz, explain questions, simulations, mind map seed).
 - `app/widgets/*.js`: the interactives. `number.js` (maths), `light.js` (physics), `particles.js` (chemistry), `cells.js` (biology). `rigs.js` holds the apparatus for investigations (`Studio.rig()`), across all four subjects.
 - The catalogue of all topics, ideas, cross subject threads and everyday observations is still `bench/modes/map-data.js` plus `bench/modes/map-floors.js`. They set `Bench.MAP`; `core.js` aliases `Bench` to `Studio` so they load unchanged.
-- Storage: one localStorage key, `jgl.sec`, with namespaces `me`, `lessons`, `effort`, `quiz`, `ideas`, `explain`, `mindmap`, `map`, `inquiry` (finished investigations by `<topic>/<id>`, and drafts by `draft:<topic>/<id>`) and `notebook` (his next questions in `list`, and his plans by `plan:<topic>/<id>`).
+- Storage: one localStorage key, `jgl.sec`, with namespaces `me`, `lessons`, `effort`, `quiz`, `ideas`, `explain`, `mindmap`, `map`, `inquiry` (finished investigations by `<topic>/<id>`, and drafts by `draft:<topic>/<id>`) and `notebook` (his next questions in `list`, and his plans by `plan:<topic>/<id>`) and `review` (each quiz question's schedule by `<topic>:<lesson>:<hash>`, `{ s, due, seen, ok, last }`, and the last round in `last`). Days are counted in local time (`Studio.progress.iso`), so a day starts at his midnight.
 - AI, in this order:
   1. Claude through `claude.use('sample')` when the page runs as a claude.ai artifact.
   2. Gemini with the shared key `jgl.geminiKey` (the same key as the primary studio).
@@ -133,11 +138,14 @@ No framework. Before a change is called done: walk every lesson and quiz it touc
 - 4 Dec 2026. A fourth Chemistry investigation, Squash the air: air sealed in a syringe with a pressure gauge, squashed from 60 cm³ to 20 cm³. Volume × pressure stays at about 5000, so the pressure is inversely proportional to the volume, and the particle model explains it (the same particles in less space hit each part of the wall more often; they do not shrink, which is the misconception the explain screen targets). The gauge overshoots after each push (the air warms) and the reading can be taken only once it settles, so keeping the temperature the same is felt, not just stated. Inverse proportion is now found in Physics and Chemistry in the lab book's Shapes across subjects. That a gas can be compressed is Lower Secondary; the exact rule goes beyond it, and the screen says so. Readings carry a small fixed error of up to 2 kPa.
 - 4 Dec 2026. A fourth Biology investigation, Potato in salty water: pieces of potato weighed, soaked for 30 minutes in salt solutions from pure water to 5 g in 100 cm³, and weighed again. They gain mass in weak solutions and lose it in strong ones (osmosis), and he reads off where his own curve crosses zero (about 0.9 g, as concentrated as the cell sap), then tests that solution on the apparatus. A screen on why the change is a percentage of the starting mass uses his own figures. The results are modelled on typical class results, not measured, and the rig says so; osmosis is named in Lower Secondary (water entering root hair cells), and measuring it this way goes beyond it, which the screen says. The graph engine now draws a zero line when an axis goes below zero and writes negatives with a true minus sign. Every topic now has four investigations.
 
+- 5 Dec 2026. Harman asked again for the SEAB syllabuses, saying the PDFs are on SEAB's site. The listing page reads fine, but every PDF link points to `isomer-user-content.by.gov.sg`, which this environment cannot reach, and the older `seab.gov.sg/files/...` paths for the 2027 codes (K310, K341, K323, K324, K325) all return 404. Not proposed again (section 2). He can allow that host in the environment's network settings, or upload the PDFs.
+- 5 Dec 2026. The daily mix (section 3): spaced, interleaved retrieval across subjects from the quiz questions of finished lessons. Retrieval after a gap is the strongest study strategy the research knows (Bjork; the root contract, section 7), and interleaving subjects makes him choose the idea before using it, which is the transfer an exam rewards. It also fixes a quiet bug: days were counted in Greenwich time, so in Singapore a new day began at 8 am. They are now local.
+
 ## 11. Open items
 
 - Read the SEAB SEC examination syllabuses once Harman supplies them.
 - Should the primary studio stop greeting Alexey by name now that other children will use it? The greeting is in `studio/index.html`, `studio/shared/jarvis.js` and `studio/compass/index.html`. Not decided.
 - Harman's verdict on the first slice (four topics) and on the investigations is pending. He asked for building to continue meanwhile (4 Dec 2026), so the four topics are being deepened; new topics wait for his next topic order.
 - Next topics for Sec 1, in each subject. Suggested order follows the school's scheme of work once Harman has it.
-- Spaced review of finished lessons, a daily mix across subjects, and an error log are proposed but not built.
+- An error log (the questions he keeps missing, with the lesson behind each) is proposed but not built. The daily mix's records hold what it needs.
 - The live Coach paths (say it back, Explain it, Check my map, the map's questions) have only been exercised offline in this environment. They need one pass with a real key or in the artifact preview.

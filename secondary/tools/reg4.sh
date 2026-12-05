@@ -14,4 +14,5 @@ node followtest.cjs | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end
 node booktest.cjs | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>{const r=JSON.parse(s);console.log('book', r.issues.length||r.errs.length ? 'ISSUES '+JSON.stringify(r.issues)+JSON.stringify(r.errs) : 'OK')})"
 node aimtest.cjs | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>{const r=JSON.parse(s);console.log('aim', r.issues.length||r.errs.length ? 'ISSUES '+JSON.stringify(r.issues)+JSON.stringify(r.errs) : 'OK')})"
 node shapetest.cjs | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>{const r=JSON.parse(s);console.log('shapes', r.issues.length||r.errs.length ? 'ISSUES '+JSON.stringify(r.issues)+JSON.stringify(r.errs) : 'OK')})"
+node mixtest.cjs 390 | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>{const r=JSON.parse(s);console.log('mix', r.issues.length||r.errs.length ? 'ISSUES '+JSON.stringify(r.issues)+JSON.stringify(r.errs) : 'OK')})"
 echo done

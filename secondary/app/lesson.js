@@ -41,7 +41,9 @@
     nextIndex(topic) { return topic.lessons.findIndex((l) => !P.done(topic.id, l.id)); },
     count(topic) { return topic.lessons.filter((l) => P.done(topic.id, l.id)).length; },
     isOpen(topic, i) { return S.store.get('me', 'openAll', false) || i === 0 || P.done(topic.id, topic.lessons[i - 1].id); },
-    today: () => new Date().toISOString().slice(0, 10),
+    /** A date as YYYY-MM-DD in local time, so a day starts at his midnight, not at midnight in Greenwich. */
+    iso: (d) => new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10),
+    today: () => P.iso(new Date()),
     /** Note that some work happened today, and roughly how long. */
     effort(ms) {
       const d = P.today(); const days = S.store.get('effort', 'days', {});
@@ -309,6 +311,7 @@
       bar.setAttribute('aria-valuenow', i); count.textContent = `${i + 1} / ${o.screens.length}`;
       body.innerHTML = '';
       const s = el('div', 'ls-screen enter');
+      if (sc.subject && sc.subject !== ctx.subject) { root.classList.remove(`s-${ctx.subject}`); root.classList.add(`s-${sc.subject}`); ctx.subject = sc.subject; } // a mix across subjects
       const title = val(sc.title), text = val(sc.text), fig = val(sc.fig), ask = val(sc.ask);
       if (title) s.appendChild(el('div', 'ls-title', title));
       if (text) s.appendChild(el('div', 'ls-text', paras(text)));

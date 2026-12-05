@@ -5,7 +5,7 @@
    same structure as the primary studio. Learn is a path of
    short lessons run by lesson.js.
    Routes: #/  #/s/<subject>  #/t/<topic>/<tab>  #/l/<topic>/<lesson>
-           #/q/<topic>  #/i/<topic>/<investigation>  #/p/<topic>/<investigation>  #/book  #/map  #/map/<node>
+           #/q/<topic>  #/mix  #/i/<topic>/<investigation>  #/p/<topic>/<investigation>  #/book  #/map  #/map/<node>
    ========================================================= */
 (function () {
   'use strict';
@@ -60,7 +60,7 @@
     const hello = h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening';
     const up = nextUp();
     const days = S.store.get('effort', 'days', {});
-    const week = [...Array(7)].map((_, k) => { const d = new Date(); d.setDate(d.getDate() - (6 - k)); const iso = d.toISOString().slice(0, 10); return { iso, on: !!days[iso], today: k === 6, l: 'SMTWTFS'[d.getDay()] }; });
+    const week = [...Array(7)].map((_, k) => { const d = new Date(); d.setDate(d.getDate() - (6 - k)); const iso = P.iso(d); return { iso, on: !!days[iso], today: k === 6, l: 'SMTWTFS'[d.getDay()] }; });
     const shown = week.filter((d) => d.on).length;
     let nextCard = '';
     if (up) {
@@ -90,6 +90,8 @@
         if (book.length) { const b = book[day % book.length], t = cat.topic(b.t); qCard = `<a class="sheet hm-q s-${t ? t.subject : 'all'}" href="#/p/${b.t}/${b.i}"><span class="k">From your lab book</span><q>${esc(b.text)}</q><span class="meta">Your own question. Plan how you would test it.</span></a>`; }
       }
     }
+    const mixCard = S.review ? S.review.card() : '';
+    const mixDue = /hm-mix/.test(mixCard);
     let bookLink = '';
     if (S.inq && S.labBook) {
       const nd = S.inq.every().filter((e) => S.inq.status(e) === 'done').length, nq = S.store.get('notebook', 'list', []).length;
@@ -102,8 +104,10 @@
       return `<a class="hm-subj s-${s.id}" href="#/s/${s.id}"><b>${esc(s.name)}</b><span>${total ? `${done} of ${plural(total, 'lesson')}` : 'Lessons coming'}<span class="hm-bar"><i style="width:${total ? Math.round(done / total * 100) : 0}%"></i></span></span></a>`;
     }).join('');
     view.innerHTML = `<div class="wrap page">
-      <div class="hm-hello"><h1>${hello}, ${esc(name)}.</h1><p>${up ? 'One short lesson is enough for today.' : 'Welcome back.'}</p></div>
+      <div class="hm-hello"><h1>${hello}, ${esc(name)}.</h1><p>${mixDue && up ? 'A few questions to warm up, then one short lesson. That is enough for today.' : up ? 'One short lesson is enough for today.' : mixDue ? 'Start with the mix.' : 'Welcome back.'}</p></div>
+      ${mixDue ? mixCard : ''}
       ${nextCard}
+      ${mixDue ? '' : mixCard}
       ${qCard}
       ${bookLink}
       <div class="hm-week"><div class="hm-days" role="img" aria-label="${plural(shown, 'day')} studied in the last seven">${week.map((d) => `<span class="${d.on ? 'on' : ''}${d.today ? ' today' : ''}">${d.l}</span>`).join('')}</div><span class="small">${shown ? `${plural(shown, 'day')} this week. Showing up is the habit.` : 'Your week starts with the first lesson.'}</span></div>
@@ -292,6 +296,7 @@
       onExit: () => { location.hash = `#/t/${tid}/quiz`; },
       onDone(res, ui) {
         S.store.set('quiz', tid, { first: res.first, questions: res.questions, at: new Date().toISOString() });
+        if (S.review) S.review.fromQuiz(tid, res);
         const again = [...new Set(res.missed.map((i) => T.quiz[i].lesson).filter(Boolean))].map((id) => T.lessons.find((l) => l.id === id)).filter(Boolean);
         ui.screen.innerHTML = `<div><div class="ls-title">${esc(t.name)} · quiz</div><h1>${res.first} of ${res.questions}</h1></div>
           <p class="ls-text">${res.first === res.questions ? 'Every one right. Come back in a few days and see whether it has stayed.' : 'The ones you missed are the useful part: they show exactly what to go over.'}</p>
@@ -317,15 +322,16 @@
       else if (a === 't') cleanup = topic(view, b, c);
       else if (a === 'l') cleanup = lesson(view, b, c);
       else if (a === 'q') cleanup = quiz(view, b);
+      else if (a === 'mix' && S.mix) cleanup = S.mix(view);
       else if (a === 'i' && S.investigate) cleanup = S.investigate(view, b, c);
       else if (a === 'p' && S.plan) cleanup = S.plan(view, b, c);
       else if (a === 'book' && S.labBook) cleanup = S.labBook(view);
       else if (a === 'map' && S.renderMap) cleanup = S.renderMap(view, b);
       else cleanup = home(view);
     } catch (e) { console.error(e); view.innerHTML = `<div class="wrap page"><p class="lede">This page failed to open: ${esc(e.message)}</p><a class="btn" href="#/">Home</a></div>`; }
-    if (a !== 'l' && a !== 'q' && a !== 'i' && a !== 'p') window.scrollTo(0, 0);
+    if (a !== 'l' && a !== 'q' && a !== 'i' && a !== 'p' && a !== 'mix') window.scrollTo(0, 0);
     const t = a === 't' || a === 'l' || a === 'q' || a === 'i' || a === 'p' ? cat.topic(b) : a === 's' ? cat.subject(b) : null;
-    document.title = `${t ? t.name + ' | ' : a === 'map' ? 'The map | ' : a === 'book' ? 'Lab book | ' : ''}Secondary Studio`;
+    document.title = `${t ? t.name + ' | ' : a === 'map' ? 'The map | ' : a === 'mix' ? 'Today\'s mix | ' : a === 'book' ? 'Lab book | ' : ''}Secondary Studio`;
   }
   S.rerender = route;
   S.start = () => {
