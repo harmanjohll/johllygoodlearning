@@ -702,7 +702,7 @@
         goal: 'Plan a fair test: change one thing, keep the rest the same, and measure the result in a table.',
         screens: [
           { type: 'choice', fig: pic('sks-unfair', 'Ali stands on a stool and holds his ball up high. Mei holds her ball low down, near the floor.'),
-            text: 'Ali and Mei want to find out which ball bounces highest. Ali drops his ball from high up. Mei drops hers from low down.',
+            text: 'Ali and Mei want to find out which ball bounces higher. Ali drops his ball from high up. Mei drops hers from low down.',
             ask: 'Is this a good way to find out?', options: ['No, the heights are not the same', 'Yes, both of the balls bounce', 'Yes, they each have a ball'], answer: 0,
             wrong: { 1: 'Both balls bounce, yes. But look at where each child lets go. Is it the same?', 2: 'Each child has a ball, yes. But look at where each child lets go. Is it the same?' },
             hint: 'Look at where each child lets go of the ball.',

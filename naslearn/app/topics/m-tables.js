@@ -638,7 +638,7 @@ button.tbl-gap:active{transform:scale(.96)}
       { id: 'help', text: '<b>Use a fact you know.</b> 5 × 4 = 20, so 6 × 4 = 24, and 20 ÷ 4 = 5.', say: 'You know 5 × 4 = 20. How can you find 20 ÷ 4?' },
     ],
     glossary: [
-      { term: 'times table', def: 'The facts you get by counting in one step. The 4s go 4, 8, 12, 16, and on to 40.' },
+      { term: 'times table', def: 'The facts you get by counting on in the same step each time. The 4s go 4, 8, 12, 16, and on to 40.' },
       { term: 'array', def: 'Things set out in equal rows. 6 rows of 4 is an array of 24.' },
       { term: 'double', def: 'Two of the same number added together. Double 12 is 12 + 12 = 24.' },
       { term: 'half', def: 'One of 2 equal parts. Half of 40 is 20.' },
