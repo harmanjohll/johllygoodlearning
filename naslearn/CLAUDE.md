@@ -1,0 +1,149 @@
+# CLAUDE.md
+# NasLearn: build contract
+
+This folder is NasLearn, a Maths and English studio for Primary 2. It is separate from Nas World (`/nasworld/`), which stays as it is and is not to be changed from here, and from the primary Science Studio (`/studio/`, `/lab/`) governed by the root CLAUDE.md. It follows the Secondary Studio (`/secondary/`) in structure, design and engine, pitched at a seven year old.
+
+Owner: Harman Johll. Learner: Nas (Anastasia), starting Primary 2 in January 2027.
+Read this file before every session in this folder, then `app/AUTHORING.md` before writing any lesson. Record every decision that changes behaviour in section 10, with a date. Number every build (v0.1, v0.2 and so on), show it in the product (`Studio.VERSION`, shown in Grown ups and at the foot of the home page) and log it in `CHANGELOG.md`.
+
+---
+
+## 1. Purpose
+
+A calm, joyful place to learn Primary 2 Maths and English, one short lesson at a time. The thesis: at seven, understanding comes from doing and seeing, then saying it in your own words. Every screen asks her to do something (build a number, hop along a line, put tiles in order, fix a sentence), answers at once, and lets her fix her own mistakes. The game rewards exactly those habits: finishing, fixing, and saying it back.
+
+## 2. Scope and sources
+
+- Four subjects. Maths, English and Malay at Primary 2 (her year from January 2027). Science at Primary 3, a year ahead, because Science starts at Primary 3 in Singapore; it comes last in the "next lesson" turn order.
+- Malay is her mother tongue subject at school, and she may not speak it at home. Malay topics are written in simple standard Malay, with a short English help line (`.gloss`) under each instruction, hint and reason. On Malay pages the read aloud voice and the mic switch to Malay, and the voice skips the English lines. Engine words (Check, Correct, Not yet) stay in English.
+- Sources, in order:
+  1. MOE Primary Mathematics Syllabus (2021) and English Language Syllabus (2020), Primary 2 content. The PDFs have not been read directly in this environment. Content follows the known P2 scope and the P2 scope already set out in Nas World (`nasworld/CHANGELOG.md`, v3.3). If Harman supplies the syllabus documents or the school's scheme of work, read them and correct the content.
+  2. Singapore school conventions: bar models, place value with hundreds, tens and ones, the column method with regrouping, "naming words" and "doing words" as the P2 names for nouns and verbs.
+- Never invent syllabus content. If unsure, leave it out and flag it.
+
+## 3. Structure
+
+- Home: a greeting, three tiles (level, stars, days in a row), the one lesson to do next, today's goal and the week, the four subjects (each with its level), four badges.
+- Subject: its topics in syllabus order, grouped (Numbers, Measuring, Shapes and graphs; Grammar, Words and sounds, Reading and writing). Topics with lessons come first under "Ready now"; the rest are shown as coming. Malay: Tatabahasa, Kosa kata, Membaca dan menulis. Science: the MOE themes (Diversity, Cycles, Systems, Interactions), Primary 3 topics only.
+- Topic: four tabs. Learn (a path of lessons), Play (interactives and short practice sets, nothing marked), Quiz (a quick quiz for stars, then "Tell me why" written answers read by the Coach), Remember (the big ideas, each with "Say it back", and words to know).
+- Stars and badges: how stars are earned, every badge, stars by topic.
+
+### The lesson grain (the Brilliant flow)
+
+A lesson is 8 or 9 screens and takes about five minutes. Each screen holds one idea, one thing to do and one question, with feedback at once: Check, then the reason. A wrong answer gets a hint and another try; after two tries she may press Show me. Every screen can be read aloud. A lesson ends with what to remember and one "say it back" in her own words, typed or spoken. `app/AUTHORING.md` is the full spec.
+
+### Unlocking
+
+- Within a topic, lessons open in order. Finished lessons stay open. Nothing ever relocks.
+- Grown ups has "Open every lesson" for a parent looking round.
+
+### The game (fair and visible)
+
+- Three stars per lesson: one for finishing, one for fixing every mistake without Show me, one for saying the big idea back. Playing again can only add stars.
+- Quiz stars: one for finishing, one for 6 out of 8, one for every answer right. The best result is kept.
+- Levels by total stars (Seed, Sprout, Leaf, and up). Badges for real habits: first lesson, fixing five mistakes, three different days, saying ideas back, mixing subjects, finishing a topic.
+- Days in a row: missing one day is a rest day and does not break it.
+- A daily goal of 1 to 3 lessons, set by a grown up. When it is met, the home page says she can stop.
+- Nothing random, nothing timed, nothing lost, no shop and no currency.
+
+## 4. Design
+
+- The Secondary Studio's Japandi look: washi ground, sumi ink, subject colour in full blocks, large type, one strong action on each screen. Maths uses nasu `#6B4F66`, English uses kaki `#A65733`. Shu `#B5412D` for corrections, kin (gold) for stars. Malay uses ai indigo `#3D5A73`; Science uses matcha `#62723C`.
+- Fonts: Shippori Mincho (display), Andika (text: made for early readers, with a single storey a and g), IBM Plex Mono (figures).
+- Larger targets than Secondary (at least 46 px), a number keypad instead of the system keyboard, read aloud on every screen.
+- Light and dark themes, reduced motion respected, no horizontal scroll at 390 px, keyboard reachable.
+
+## 5. Architecture
+
+- Static HTML, CSS and JS. No build step and no framework. Served by GitHub Pages from `main` at `/naslearn/index.html`.
+- `index.html` is the studio: one page with hash routing. Routes: `#/` home, `#/s/<subject>`, `#/t/<topic>/<tab>` (learn, play, quiz, remember), `#/l/<topic>/<lesson>`, `#/q/<topic>`, `#/badges`.
+- `app/core.js`: helpers, storage, the AI adapter, the Coach voice, read aloud (`Studio.speak`), sounds, the mic, Grown ups settings, `Studio.VERSION`. The global is `Studio`.
+- `app/lesson.js`: the lesson player, the question types, `Studio.topic()`, `Studio.widget()`, progress, "say it back".
+- `app/play.js`: the game (`Studio.game`): stars, levels, days in a row, the daily goal, badges and the celebration cards.
+- `app/shell.js`: the catalogue of topics, the router and the pages.
+- `app/topics/<topic id>.js`: one file per topic. A topic may register its own widgets (`Studio.widget`) and drawn scenes (`Studio.scene`) at the top of its file, so topics can be written in parallel without touching shared files. `app/widgets/maths.js` and `app/widgets/english.js`: the shared interactives (the `pic` widget and `S.PERSON` live in english.js).
+- `tools/walk.cjs` and `tools/pages.cjs`: the test walkers (see section 9).
+- Storage: one localStorage key, `jgl.naslearn`, with namespaces `me`, `lessons`, `quiz`, `effort`, `log`, `count`, `badges`, `ideas`, `explain`.
+- AI, in this order: Claude through `claude.use('sample')` when run as a claude.ai artifact; Gemini with the shared key `jgl.geminiKey`; a scripted offline path (the reference is shown and she checks herself). The whole studio works without AI.
+
+## 6. Coach voice
+
+`Studio.VOICE` in `core.js`. A kind, calm teacher for a seven year old: one to three short sentences, everyday words, at most one question, praise the work and never the child, point at what is missing with a question, never give the answer, no feelings, no emoji, no hyphens or dashes, British spelling. Run every AI reply through `Studio.undash`.
+
+## 7. Writing rules (hard)
+
+No hyphens, no en dashes and no em dashes in any visible text, Coach output included. Number words are only written where the standard spelling has no hyphen (three hundred and six); otherwise use digits. Avoid AI tells. Do not lean on bold or italics. British spelling. Ids in code may contain hyphens.
+
+## 8. Ethics
+
+No dark patterns: no fake urgency, no guilt, no loss, no variable rewards. Stars reward effort and self correction, and are never taken away. No surveillance: grown up settings are behind the Grown ups button and contain no reports. No server: everything stays in the browser. AI feedback is coaching, never a mark. Distress path: the Coach replies once, gently, and suggests telling a grown up she trusts.
+
+## 9. Testing
+
+No framework. A static server runs from the repo root (`python3 -m http.server 8790`). Before a change is called done:
+
+- `node naslearn/tools/walk.cjs all all 390` walks every lesson and quiz, a wrong answer first on choice screens, and reports console errors, horizontal overflow and any hyphen or dash in visible text. Run at 1280 with `--dark` too.
+- `node naslearn/tools/pages.cjs 390 home=#/ learn=#/t/<topic>/learn play=#/t/<topic>/play ...` screenshots pages. Add `--dark`, or `--fresh` for a new child.
+- Look at the screenshots. A screen is not done until it reads well at 390 px in both themes.
+
+## 10. Decisions log
+
+- 5 Dec 2026. Harman asked for a new platform for Nas in a new folder, `naslearn`, in the same format, design and UX as the Secondary Studio, Brilliant style, gamified, Maths and English first, Primary 2. Nas World stays untouched.
+- 5 Dec 2026. The engine is a copy of the Secondary Studio's, adapted: read aloud on every screen, a number keypad, larger targets, the Andika font, a child Coach voice, offline checks for written sentences (capital, end mark, "I", names, required words).
+- 5 Dec 2026. Topic tabs are Learn, Play, Quiz, Remember. The Mind Map tab is left out at Primary 2; a seven year old gains more from building and fixing than from linking concepts. To revisit if Harman disagrees.
+- 5 Dec 2026. Gamification is fair and visible: three stars per lesson for finishing, fixing without Show me, and saying it back; quiz stars kept at best; levels; habit badges; days in a row that forgive one missed day; a daily goal set by a grown up. Nothing random or lost.
+- 5 Dec 2026. v0.1: Numbers to 1000 (Maths) and Sentences (English), four lessons each, with quiz, Tell me why, Play and Remember.
+- 5 Dec 2026. The root hub does not link to NasLearn yet. Harman to decide where it is linked from.
+- 5 Dec 2026. v0.2: Adding and subtracting (Maths) and Naming and doing words (English). Word problems stay at one or two steps, with bar models. P2 English uses "naming word" and "doing word", with noun and verb named once alongside.
+- 5 Dec 2026. Harman: "Persist. Update with versioning or version numbers. Add more modules/topics. Add P3 Science, and P2 Malay." Builds continue unattended in numbered batches (v0.3 onwards), each tested, committed, pushed and published to the preview.
+- 5 Dec 2026. v0.3: the engine takes four subjects, each with its level. Malay pages read aloud in a Malay voice (Indonesian as a fallback where a device has no Malay voice) and show English help lines. The Coach answers Malay work in simple Malay, then in English. The "Mix it up" badge now means lessons in any two subjects on one day.
+- 5 Dec 2026. v0.4: Fractions, Time, He she it and they, Where words, Classifying living things, Magnets, Kata tanya. The engine sets the order of multiple choice options (numbers smallest first, others a fixed shuffle), because writers tended to put the right answer first.
+- 5 Dec 2026. v0.5: Length and mass, Volume of liquid, Shapes and patterns, Sounds and spelling, Materials, Parts of a plant, Kata hubung, Kata sendi nama.
+- 5 Dec 2026. v0.6: Picture graphs, Word meanings, Reading for meaning, Writing a story, Life cycles, The digestive system, Membina ayat, Keluarga dan rumah, Anggota badan dan pancaindera. Writing screens can collect sentences into "Your story" on the lesson end page. Every Malay topic calls the full stop "noktah".
+- 5 Dec 2026. Harman: open the pull request and merge after v0.6. NasLearn is then served by GitHub Pages at `/naslearn/index.html`; the root hub still does not link to it.
+- 5 Dec 2026. Words whose correct spelling needs a hyphen are avoided, not misspelt: Science writes "things that are not living" in place of the usual hyphenated term, and Malay topics avoid reduplicated words. To revisit with Harman (open items).
+
+## 11. Open items
+
+- Harman's verdict on v0.1 and v0.2.
+- Read the MOE P2 syllabus documents, or the school's scheme of work, once supplied.
+- The live Coach paths (say it back, Tell me why) have only been run offline here. They need one pass with a real key or in the artifact preview.
+- Spaced review of finished lessons and a daily mix across subjects are proposed but not built.
+- Where to link NasLearn from (root hub, Nas World, or neither).
+- Hyphenated words that are correct spelling (the usual Science term for things that are not living; Malay reduplication such as the word for children). Allow them as an exception to the no hyphen rule, or keep avoiding them? Recommended: allow them inside a word where the spelling needs it, never as punctuation.
+- Malay content needs a check by a Malay teacher or a fluent adult, and against the school's textbook. Science P3 and P4 topics are split differently by schools; check against the school's scheme of work.
+- Should a grown up be able to hide a subject (for example Science until Primary 3)?
+
+## 12. Content to confirm (raised while writing)
+
+- Multiplying and dividing: 3 × 4 is read as 3 groups of 4 (the common Singapore reading); some schools read it the other way.
+- Money: the $100 and $1000 notes are left out; coin colours are simplified.
+- Describing words: adjective order, the doubling rule (big, bigger), more and most, and numbers as describing words are left out at P2.
+- Penjodoh bilangan: roti and kertas, which take more than one counting word, are avoided.
+- Kata ganti nama diri: aku is noted as for close friends only (a simplification); "orang yang mendengar" is used, not "dilawan bercakap"; beliau is left out; mereka is used for people only.
+- Living things: the characteristics taught are needs food, air and water; grows; reproduces; responds. Moving is a support only (plants move parts slowly; moving alone is not enough). Plants making food and the wet and dry cotton wool test may sit at P3 or P4.
+- Fractions: "quarter" rather than "fourth"; > and < used with fractions; no answer needs simplifying; only wholes of the same size are compared.
+- Time: "25 minutes past 3" is used as a way to say a time; "quarter past" and "quarter to" are left out; finding a start or end time, durations across the hour and 12 o’clock with a.m. or p.m. are left out.
+- He, she, it and they: "before the doing word, after the doing word" (I and me) is a P2 simplification; "it’s" is left out.
+- Where words: prepositions of time and "over" are left out.
+- Plants, animals, fungi and bacteria: whether all six animal groups are in the P3 syllabus; mould on old food counted as harmful.
+- Magnets: the electrical method of making a magnet is left out; the usual hyphenated term is written as "not magnetic".
+- Kata tanya: kah is taught as having the same meaning; kenapa, ke mana and dari mana are left out; the full stop is called "noktah" in every Malay topic (the school may say "titik").
+- Length and mass: two step story sums may be P3; scale steps of 2 and 5 may be much for P2; some masses are approximate (a strawberry about 15 g); estimating and changing units are left out.
+- Volume of liquid: "capacity" is left out as probably P3 ("can hold when it is full" instead); comparing with cups of the same size; one two step sum.
+- Shapes and patterns: the sphere is left out; "face", "curved face" and "can roll" may go beyond P2; a square is never called a rectangle.
+- Sounds and spelling: "syllable" is used alongside "beat"; the sound tiles are read as letter names plus a word ("S H, as in sheep") because speech engines cannot say bare sounds: to hear on a real device.
+- Materials: translucent and opaque are left out; "does not melt easily" for a pot goes beyond the six properties.
+- Parts of a plant: flowers, fruits and seeds may sit under Cycles; a white flower is used for the coloured water test, not celery; "leaves make food using light" leaves out water and air.
+- Kata hubung: kemudian and lalu are left out.
+- Kata sendi nama: kepada, daripada and pada are left out; "di depan" is used where some schools teach "di hadapan".
+- Malay pages: the engine's own messages (Check, Not yet, the build and write checks) stay in English. Should they have a Malay line too?
+- Picture graphs: keys of 2, 5 and 10 are used; tally charts and half pictures are left out.
+- Word meanings: un is taught only as "not"; "compound word" and "synonym" may go beyond P2; the read aloud of bow, redo, un and re to check on a device.
+- Reading for meaning: working out a word from context and "the big idea" may be P3.
+- Writing a story: commas after time words are taught; "suddenly" is left out.
+- Life cycles: germination conditions, the human life cycle and dengue are left out; the cockroach egg case is called an egg; some texts call the pupa a resting stage, here it is alive and changing.
+- The digestive system: many schools teach it at P4; liver, pancreas and rectum are left out; "the blood carries it round the body" and the windpipe (named only to correct a misconception) may go beyond P3.
+- Membina ayat: the unit name "Membina ayat" may differ from the textbook's ("Membaca dan menulis"); "kata sifat" is avoided; the offline write check cannot test word order, so "baju merah" and "merah baju" both pass.
+- Keluarga dan rumah: pak cik and mak cik are taught only as a parent’s brother and sister; "kata kerja" is used as the P2 term; "bilik mandi" is used, not "bilik air"; the unit is "Kosa kata".
+- Anggota badan dan pancaindera: "menghidu" is used for smelling, because "mencium" also means to kiss; tangan and kaki are taught as the whole arm and the whole leg; "kulit untuk menyentuh", "merasa sup", mengiau, kuman and limau may go beyond P2; "belah" is avoided.

@@ -1,0 +1,89 @@
+# NasLearn changelog
+
+Every build is numbered and the number is shown in the product (Grown ups, and the foot of the home page).
+
+## v0.6 (5 Dec 2026)
+
+Nine new topics. Every Maths and English topic in the catalogue is now in, with two more each in Science and Malay.
+
+- Maths, Picture graphs: Reading a picture graph; The key (one picture can stand for 2, 5 or 10); Making a picture graph; Answering questions (how many more, how many in all). Build a graph by tapping pictures into rows.
+- English, Word meanings: Same or almost the same; Opposites; Clues in the sentence; Two words in one, un and re.
+- English, Reading for meaning: Who, what, where; First, next, last; Feelings and clues; Why and the big idea. Short stories with questions that send her back to find the words.
+- English, Writing a story: Beginning, middle and end; Time words; Telling it in the past; My picture story. Four pictures, one sentence each; her sentences come back as "Your story" at the end of the lesson.
+- Science, Life cycles: What a life cycle is (the butterfly); Three stages or four (mosquito, cockroach, grasshopper); The frog and the chicken; A plant's life cycle. Step round a cycle and put the stages in place.
+- Science, The digestive system: What digestion is; The mouth and gullet; Stomach and small intestine; The large intestine and the whole system. A body to tap, sending food along in order.
+- Malay, Membina ayat: Siapa buat apa?; Huruf besar dan noktah; Di mana dan bila?; Ayat tentang gambar.
+- Malay, Keluarga dan rumah: Keluarga saya; Siapa lebih tua? (abang, kakak, adik); Bilik di rumah; Apa di mana? A family to tap, and rooms to name and fill.
+- Malay, Anggota badan dan pancaindera: Kepala dan muka; Badan, tangan dan kaki; Lima pancaindera; Saya melihat, saya mendengar. A body to tap, with close views of the face and mouth.
+- Lessons: a writing screen can collect her sentences into "Your story", shown on the lesson end page.
+- Malay: the full stop is called "noktah" in every Malay topic (Kata tanya and Kata hubung said "titik"). The English lead ins to read aloud ("The words are", "Choose every one that fits") are no longer spoken in the Malay voice.
+- Tests: every lesson and quiz in all thirty four topics walked at 390 px and at 1280 px in the dark theme.
+
+## v0.5 (5 Dec 2026)
+
+Eight new topics: every Maths topic in the catalogue but picture graphs, and two each in Malay and Science.
+
+- Maths, Length and mass: Metres and centimetres (read a ruler from 0); Kilograms and grams (the heavier side goes down); Reading scales; Comparing and story sums. A ruler, a weighing scale dial and a balance.
+- Maths, Volume of liquid: How much water? (a taller level can fool the eye); Litres; Reading the jug; Comparing and story sums. A jug to pour into and a pour to compare.
+- Maths, Shapes and patterns: Flat shapes (still a square when turned); Semicircles and quarter circles; Solid shapes; Patterns. Spot the shapes, make shapes from pieces, fill the gap in a pattern.
+- English, Sounds and spelling: Two letters, one sound; Long vowel sounds; The magic e; The bossy r and beats. Sound boxes that speak, a magic e to add and take away, clap the beats.
+- Science, Materials: Objects and materials; Properties; Testing materials (a fair test); Choosing materials, always with the reason. Test things in water and by bending; make a raincoat or a window from each material.
+- Science, Parts of a plant: The parts of a plant; Roots and stem (the coloured water test); Leaves; Flowers, fruits and seeds. A plant to tap for names and jobs.
+- Malay, Kata hubung: Dan; Atau; Tetapi; Kerana. Join two sentences with the right word.
+- Malay, Kata sendi nama: Di; Di atas, di bawah, di dalam; Ke dan dari; Menulis dengan betul (di rumah apart, dimakan joined). A street to tap where someone is, goes to or comes from.
+- Fixed: pressing Continue straight after Check could leave the next screen scrolled down; a key idea picture can now be a drawn picture as well as an interactive.
+- Tests: every lesson and quiz in all twenty five topics walked at 390 px and at 1280 px in the dark theme.
+
+## v0.4 (5 Dec 2026)
+
+Seven new topics, at least one in every subject, and fairer multiple choice.
+
+- Maths, Fractions: Equal parts; Naming fractions; Bigger or smaller; Adding and taking away parts (2/7 + 3/7 = 5/7, never 5/14). Tap to shade a shape; two strips to compare. Fractions are written stacked and read aloud as words.
+- Maths, Time: Reading the clock; Five minute steps; Morning or afternoon (a.m. and p.m.); How long does it take. A clock she sets an hour or 5 minutes at a time.
+- English, He, she, it and they: Who is it?; I, you and we; Me, him, her and them; Whose is it? Tap a repeated name, then the word that takes its place.
+- English, Where words: In, on and under; Behind, in front of and next to; Between, above and below; Where words in sentences. Tap a spot in a picture to put a ball, a cat or a bird there.
+- Science, Plants, animals, fungi and bacteria: Sorting living things; Plants: flowers or not; Animal groups; Fungi and bacteria. A yes or no key to sort animals.
+- Science, Magnets: What a magnet attracts; Poles; Pushing and pulling; Strength and making magnets. Test things against a magnet, turn magnets round, hang a magnet, count paper clips.
+- Malay, Kata tanya: Apa dan siapa; Di mana dan bila; Berapa, mengapa dan bagaimana; Bertanya dan menjawab. Match questions to answers.
+- Multiple choice: the engine now sets the order of the options. Writers had put the right answer first most of the time, which a child soon notices. Number options go smallest first; others get a fixed shuffle for each question.
+- Read aloud: times (3.25, 7.00 a.m.) and units after a number (h, min, cm, m, kg, g, ℓ) are read as words on English pages.
+- Fixed: sentence building no longer says every word belongs when there are spare tiles; a writing task can accept any one of several words; curly quotes in the capital I message.
+- Tests: every lesson and quiz in all seventeen topics walked at 390 px and at 1280 px in the dark theme.
+
+## v0.3 (5 Dec 2026)
+
+Two new subjects, Malay (Primary 2) and Science (Primary 3), and six new topics.
+
+- Studio: four subjects, each showing its level. Science is a year ahead and comes last in the next lesson turn. Malay pages read aloud in a Malay voice (Indonesian where a device has no Malay voice), the mic listens for Malay, and each instruction, hint and reason has a small English help line that the voice skips. The Coach answers Malay work in simple Malay, then in English, and asks Science learners for the cause. "Mix it up" now means lessons in any two subjects on one day.
+- Maths, Multiplying and dividing: Equal groups; Arrays and the × sign; Counting in 2s, 3s, 4s, 5s and 10s; Sharing and grouping. Two new interactives: an array builder and a sharing tray.
+- Maths, Money: Coins and notes; Dollars and cents; Comparing and changing amounts; Spending and change. A purse to fill and a shop to pay in. Money is read aloud as dollars and cents.
+- English, Describing words: Describing words; Where describing words go; Comparing two; The most, and special ones (good, better, best).
+- Malay, Penjodoh bilangan: Orang dan haiwan; Benda besar dan benda bulat; Nipis dan panjang; Kepingan, bunga dan semuanya.
+- Malay, Kata ganti nama diri: Saya dan kamu; Dia dan mereka; Kami atau kita; Ganti nama dalam ayat.
+- Science, Living things: What living things need; What living things do; Living or not living (a car, fire, a seed, a dry leaf); Finding out (a bean growing, a plant turning to light).
+- Every topic has a quiz of 8, two Tell me why questions, Play items and its big ideas.
+- Fixed: Enter on an interactive's own button no longer presses Check; help lines show as text on the Learn tab, without a rule above them; speaker buttons and screen read aloud skip the English help on Malay pages.
+- Tests: every lesson and quiz in all ten topics walked at 390 px and at 1280 px in the dark theme.
+
+## v0.2 (5 Dec 2026)
+
+Two more topics, one in each subject.
+
+- Maths, Adding and subtracting: Adding in columns; Adding with regrouping; Taking away with regrouping (including across a zero, as in 600 − 245); Story sums with bar models (part and whole, comparing, a two step sum, and the “more than” trap). Quiz of 8, two Tell me why questions, three Play items (column sums practice, swap and see, hop to add and take away), six big ideas.
+- English, Naming and doing words: Naming words (and special names); One or more (s, es, ies, special plurals); Doing words (and one dog barks, two dogs bark); Yesterday: the past (ed, and went, ate, saw). Quiz of 8, two Tell me why questions, two Play practice sets (Word hunt, Plurals and the past), six big ideas.
+- Fixed: in a column take away, regrouping now gives the 10 to the column on the right (52 − 17 shows the ones as 12). Before, the wrong column changed, and 600 − 245 showed −1.
+- Bar model labels no longer clipped; punctuation sits close to the last word in tap the word; a new park scene.
+- Tests: every lesson and quiz in all four topics walked at 390 px and at 1280 px in the dark theme, no problems and no console errors. Column sums also driven with real taps.
+
+## v0.1 (5 Dec 2026)
+
+The first build: the studio, the game, and one topic in each subject.
+
+- Studio: home, subject, topic (Learn, Play, Quiz, Remember), lessons, quizzes, Stars and badges. Hash routing, one storage key (`jgl.naslearn`), light and dark themes.
+- Lesson player in the Brilliant style: one idea and one action per screen, Check, a hint and another try, Show me after two tries. Every screen can be read aloud. A number keypad for answers. Written sentences are checked offline for a capital, the end mark, "I" and names.
+- The game: three stars per lesson (finish, fix it yourself, say it back), quiz stars kept at best, levels from Seed upwards, twelve badges, days in a row that forgive one missed day, a daily goal set by a grown up, celebration cards that wait until a lesson ends.
+- Maths, Numbers to 1000: Hundreds, tens and ones; What a digit is worth; Greater or smaller; Counting on and back. Quiz of 8, two Tell me why questions, three Play interactives (build a number, hop along the line, find a number), six big ideas.
+- English, Sentences: What makes a sentence; Asking sentences; Capital letters for names; Joining ideas. Quiz of 8, two Tell me why questions, two Play practice sets (Sentence maker, Fix it), six big ideas.
+- Interactives: hundreds, tens and ones blocks with swapping; place value chart; number line with hops and arcs; column sums with carrying and regrouping; bar models; sentence tiles; tap the word; fix the capitals; eight drawn scenes.
+- Coach: Claude in the artifact preview, else Gemini with the shared key, else an offline check against a model answer.
+- Tests: `tools/walk.cjs` and `tools/pages.cjs`. Every lesson and quiz walked at 390 px and at 1280 px in the dark theme with no problems and no console errors.
