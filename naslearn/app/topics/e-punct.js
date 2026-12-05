@@ -94,7 +94,7 @@ button.pnc-w:hover{background:var(--bg2)}
 .pnc-g.right .pnc-k{color:var(--ok)}
 .pnc-g.wrong::before{display:block;border:2px solid var(--shu);background:color-mix(in srgb,var(--shu) 12%,transparent)}
 .pnc-g.wrong.set::before{left:calc(var(--o) - 5px);width:22px;margin-left:0}
-.pnc.caps .pnc-g.wrong.set::before{left:-5px}
+.pnc.caps .pnc-g.wrong.set::before{left:-1px}
 .pnc-g.wrong .pnc-k{color:var(--shu)}
 .pnc-end{appearance:none;flex:none;display:grid;place-items:center;width:48px;height:48px;margin-left:4px;padding:0;border:2px dashed var(--subj);border-radius:10px;background:var(--paper);font:700 30px/1 var(--text);color:var(--ink);cursor:pointer;touch-action:manipulation}
 .pnc-end.set{border-style:solid}
@@ -458,7 +458,7 @@ button.pnc-w:hover{background:var(--bg2)}
             hint: 'The commas and “and” sit between the animals. Count the animals.',
             why: 'Lions, tigers, zebras and monkeys: four kinds. The commas and “and” keep them apart.' },
           { type: 'write', fig: pic('pnc-desk', 'A desk with a book, a pencil, an eraser and a ruler.'), starter: 'On the desk I can see',
-            ask: 'Name three things on the desk. Use commas and “and”.', need: ['and'], min: 5,
+            ask: 'Name three things on the desk. Use commas and “and”.', need: ['and'], list: true, min: 5,
             short: 'Name three things on the desk.',
             example: 'On the desk I can see a book, a pencil and a ruler.',
             hint: 'Look at the desk. Which three things can you name?',
@@ -585,7 +585,7 @@ button.pnc-w:hover{background:var(--bg2)}
           { type: 'widget', ask: 'Fix the marks and the capitals.', widget: gaps({ text: 'I like the rain, it makes puddles.', want: 'I like the rain. It makes puddles.', marks: [',', '.'], caps: true }), why: 'I like the rain. It makes puddles. Two whole ideas, so two sentences.' },
           { type: 'widget', ask: 'Fix the capitals.', widget: gaps({ text: 'We went to sentosa on tuesday.', want: 'We went to Sentosa on Tuesday.', marks: [',', '.'], caps: true, why: { 3: '“sentosa” is the name of a place. Places start with a capital letter.' } }), why: 'We went to Sentosa on Tuesday. Sentosa is a place and Tuesday is a day.' },
           { type: 'widget', ask: 'Fix the capitals and the end mark.', widget: gaps({ text: 'is your house in tampines', want: 'Is your house in Tampines?', marks: [',', '.'], caps: true, ends: ['.', '?', '!'], why: { 4: '“tampines” is the name of a place. Places start with a capital letter.' } }), why: 'Is your house in Tampines? It asks, and Tampines is a place.' },
-          { type: 'widget', ask: 'Fix the mark after the first sentence.', widget: gaps({ text: 'What a big cake. Mei made it with her dad.', want: 'What a big cake! Mei made it with her dad.', marks: ['.', '?', '!'] }), why: 'What a big cake! It shows surprise.' },
+          { type: 'widget', ask: 'Fix the mark after the first sentence.', widget: gaps({ text: 'What a big cake. Mei made it with her dad.', want: 'What a big cake! Mei made it with her dad.', marks: ['.', '?', '!'] }), why: '“What a big cake!” shows surprise, so it ends with an exclamation mark.' },
           { type: 'widget', ask: 'Take away the comma that should not be there.', widget: gaps({ text: 'I packed a towel, a hat, and some water.', want: 'I packed a towel, a hat and some water.' }), why: 'I packed a towel, a hat and some water.' },
         ] },
     ],
