@@ -144,3 +144,4 @@ No framework. A static server runs from the repo root (`python3 -m http.server 8
 - Life cycles: germination conditions, the human life cycle and dengue are left out; the cockroach egg case is called an egg; some texts call the pupa a resting stage, here it is alive and changing.
 - The digestive system: many schools teach it at P4; liver, pancreas and rectum are left out; "the blood carries it round the body" and the windpipe (named only to correct a misconception) may go beyond P3.
 - Membina ayat: the unit name "Membina ayat" may differ from the textbook's ("Membaca dan menulis"); "kata sifat" is avoided; the offline write check cannot test word order, so "baju merah" and "merah baju" both pass.
+- Keluarga dan rumah: pak cik and mak cik are taught only as a parent’s brother and sister; "kata kerja" is used as the P2 term; "bilik mandi" is used, not "bilik air"; the unit is "Kosa kata".
