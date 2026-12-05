@@ -314,6 +314,9 @@
     const res = { first: 0, questions: o.screens.filter(isQuestion).length, tries: 0, missed: [], fixed: 0, shown: 0 };
     let i = Math.min(Math.max(0, o.start || 0), o.screens.length - 1), ctl = null, state = 'answering', tries = 0, t0 = Date.now(), ended = false, figCtl = null;
 
+    // An instant scroll also stops a smooth scroll still running from Check.
+    const toTop0 = () => { try { body.scrollTo({ top: 0, behavior: 'instant' }); } catch (e) { body.scrollTop = 0; } };
+    const toTop = () => { toTop0(); requestAnimationFrame(() => { toTop0(); requestAnimationFrame(toTop0); }); };
     const leave = () => { cleanup(); if (o.onExit) o.onExit(); };
     root.querySelector('.ls-x').addEventListener('click', leave);
     const readScreen = () => {
@@ -398,7 +401,7 @@
       if (sc.fig) { const f = el('div', 'ls-fig'); s.appendChild(f); figCtl = mountFig(f, sc.fig, ctx); }
       if (sc.ask) s.appendChild(el('div', 'ls-ask', sc.ask));
       const c = el('div', 'ls-ctl'); s.appendChild(c);
-      body.appendChild(s); body.scrollTop = 0;
+      body.appendChild(s); toTop();
       try { ctl = (TYPES[sc.type] || TYPES.say)(c, sc, ctx); } catch (e) { console.error(e); c.textContent = 'This screen could not be drawn.'; ctl = { ready: () => true, check: () => ({ ok: true }) }; }
       foot(null);
       S._now = { ctl, sc, changed: ctx.changed }; // a handle for tests only
@@ -413,7 +416,7 @@
       sayBtn.hidden = true;
       body.innerHTML = ''; fbw.innerHTML = ''; acts.innerHTML = '';
       const s = el('div', 'ls-screen ls-end enter');
-      body.appendChild(s); body.scrollTop = 0;
+      body.appendChild(s); toTop();
       if (o.onDone) o.onDone(res, { screen: s, acts, btn, leave, stamp: `<div class="stamp${S.reducedMotion() ? '' : ' in'}">${STAMP}</div>` });
     }
 
