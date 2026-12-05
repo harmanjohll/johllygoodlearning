@@ -1,19 +1,25 @@
 /* =========================================================
    Chemistry · Particles and atoms · Lower Secondary
-   Unit: the particulate nature of matter. The model, the three
-   states, diffusion, expansion and contraction with the
-   conservation of mass, then melting and boiling.
+   Unit: the particulate nature of matter, then atoms and
+   molecules. The model, the three states, diffusion, expansion
+   and contraction with the conservation of mass, melting and
+   boiling; then inside an atom, and atoms and molecules.
    Source: MOE G2/G3 Lower Secondary Science syllabus (2021),
    section 7, Model of Matter: The Particulate Nature of Matter,
-   including the starred G3 outcome on melting and boiling.
-   Atoms, molecules and elements belong to section 8 and are
-   not taught here. Interactives are in widgets/particles.js.
+   including the starred G3 outcome on melting and boiling; and
+   section 8, Model of Matter: Atoms and Molecules, including
+   the starred outcome that the mass of an atom is mainly in its
+   nucleus. Writing formulae and electron shells are not taught
+   (the syllabus leaves them out); the gold foil story is told
+   only as an example of a model revised by new evidence.
+   Interactives are in widgets/particles.js and widgets/atoms.js.
    Copy rule: no hyphens or dashes in any visible text.
    ========================================================= */
 (function () {
   'use strict';
   const term = (s) => `<span class="term">${s}</span>`;
   const m = (s) => `<span class="m">${s}</span>`;
+  const fm = (s) => s.replace(/(\d+)/g, '<sub>$1</sub>'); // a chemical formula, with its numbers as subscripts
   // Cooling stearic acid (the coolrig in widgets/rigs.js uses the same curve): it freezes at 69 °C from 2 to 7 minutes.
   const thLine = (lab) => lab.fit || { m: 0.25, c: 1 }; // his line of best fit, or the model's if he has none
   const K1 = Math.log(55 / 39) / 2;
@@ -162,9 +168,8 @@
 
   window.Studio.topic({
     id: 'c-part', subject: 'chemistry', floor: 1,
-    unit: 'Lower Sec: the particulate nature of matter',
-    blurb: 'Everything around you is made of particles far too small to see, and they never stop moving. This unit builds that model, then uses it to explain solids, liquids and gases, diffusion, expansion, melting and boiling.',
-    coming: ['Atoms and molecules', 'Inside an atom'],
+    unit: 'Lower Sec: the particulate nature of matter, atoms and molecules',
+    blurb: 'Everything around you is made of particles far too small to see, and they never stop moving. This unit builds that model, uses it to explain solids, liquids and gases, diffusion, expansion, melting and boiling, then looks inside the particles themselves: atoms and molecules.',
 
     lessons: [
       /* ---------------- 1 ---------------- */
@@ -520,6 +525,144 @@
         takeaways: ['Melting: particles gain enough energy to break away from their fixed positions. They stay closely packed.', 'Boiling: particles gain enough energy to move far apart.', 'In every change of state the particles themselves stay the same. Only their arrangement and their movement change.'],
         say: { prompt: 'Explain, in terms of particles, what happens when a solid melts and when a liquid boils.', ref: 'When a solid is heated its particles gain energy and vibrate more vigorously, until at the melting point they have enough energy to break away from their fixed positions and slide past one another. On further heating, at the boiling point they have enough energy to move far apart, forming a gas.' },
       },
+      /* ---------------- 6 ---------------- */
+      {
+        id: 'atom', title: 'Inside an atom', mins: 8, ideas: ['lc-atom'],
+        goal: 'Describe the structure of an atom, say why it is neutral, and use the number of protons to name the element.',
+        screens: [
+          { type: 'number', title: 'How small?',
+            text: 'The particles of the particle model are atoms, or groups of atoms. Zoom from a grain of sand down to one atom, and read the size of each thing.',
+            fig: { type: 'zoom' },
+            ask: 'About how many atoms, side by side, would span the width of a hair?', answer: 1000000,
+            hint: 'Count the zoom steps from the hair to the atom. Each step is ten times smaller.',
+            hint2: 'A hair is 0.1 mm wide and an atom is 0.000 000 1 mm across. Six steps of ten times.',
+            why: `From the hair to the atom is six steps, each ten times smaller: ${m('10 × 10 × 10 × 10 × 10 × 10 = 1 000 000')}. A million atoms side by side would span the width of one hair.` },
+          { type: 'say', title: 'Inside an atom',
+            text: [`An ${term('atom')} has a tiny ${term('nucleus')} at its centre, made of ${term('protons')} and ${term('neutrons')}. ${term('Electrons')} move around the nucleus.`,
+              'A proton has a positive charge and an electron has a negative charge. A neutron has no charge.'] },
+          { type: 'widget', title: 'Make it neutral',
+            text: 'This atom of carbon has 6 protons in its nucleus, but only 4 electrons.',
+            ask: 'Make it neutral: no overall charge.',
+            widget: { type: 'atombuild', p: 6, n: 6, e: 4, goal: { el: 'C', neutral: true } },
+            hint: 'Each proton carries one positive charge and each electron one negative charge.',
+            hint2: 'Add electrons until there are as many electrons as protons. Keep 6 protons, or it stops being carbon.',
+            why: 'Six positive charges and six negative charges cancel. An atom is electrically neutral: it has as many electrons as protons.' },
+          { type: 'sort', title: 'Sort by charge',
+            ask: 'What is the overall charge of each?',
+            bins: ['Positive', 'No charge', 'Negative'],
+            items: [['a proton', 0], ['a neutron', 1], ['an electron', 2], ['the nucleus', 0], ['a whole atom', 1]],
+            hint: 'The nucleus holds the protons and the neutrons. A whole atom has as many electrons as protons.',
+            why: 'The nucleus holds protons, which are positive, and neutrons, which have no charge, so the nucleus is positive. A whole atom has as many electrons as protons, so its charges cancel.' },
+          { type: 'widget', title: 'Change the element',
+            text: 'Press + and − on each kind of particle, and watch what the element is.',
+            ask: 'Turn this neutral carbon atom into a neutral nitrogen atom.',
+            widget: { type: 'atombuild', p: 6, n: 6, e: 6, goal: { el: 'N', neutral: true } },
+            hint: 'Find which of the three changes the name of the element.',
+            hint2: 'Add one proton, then one electron to keep it neutral.',
+            why: 'Adding one proton turned carbon into nitrogen. One more electron balanced the extra positive charge. Adding a neutron would only have made a heavier carbon atom.' },
+          { type: 'choice', title: 'What decides the element?',
+            ask: 'Which number decides which element an atom belongs to?',
+            options: ['The number of protons', 'The number of neutrons', 'The number of electrons', 'Any of the three'], answer: 0,
+            wrong: { 1: 'Adding a neutron left carbon as carbon, only heavier.', 2: 'Changing the electrons changed the charge, not the element.' },
+            hint: 'Go back over what happened in the builder each time you pressed +.',
+            why: 'The atoms of an element all have the same number of protons, and no other element has that number: hydrogen 1, carbon 6, nitrogen 7, oxygen 8. Neutrons change the mass; electrons change the charge.' },
+          { type: 'choice', title: 'Where is the mass?',
+            text: 'A proton and a neutron each have a mass of about 1 unit. An electron has about 1/1840 of a unit. Read the mass in the nucleus for any atom you like.',
+            fig: { type: 'atombuild', p: 8, n: 8, e: 8 },
+            ask: 'Where is almost all the mass of an atom?',
+            options: ['In the nucleus', 'In the electrons', 'Shared about equally between the nucleus and the electrons', 'In the space between the nucleus and the electrons'], answer: 0,
+            hint: 'Compare 16 units in the nucleus of oxygen with 8 electrons of 1/1840 of a unit each.',
+            why: 'Oxygen has 16 units of mass in its nucleus, and its 8 electrons add less than 0.01 of a unit. More than 99.9% of the mass of every atom is in its tiny nucleus.' },
+          { type: 'choice', title: 'A model that changed',
+            text: 'Around 1900 the atom was pictured as a ball of positive charge with electrons dotted through it. Then an experiment fired tiny particles at thin gold foil, and a few bounced straight back.',
+            ask: 'Why did scientists change their model of the atom?',
+            options: ['New evidence did not fit the old model', 'The old model was too hard to draw', 'Atoms themselves changed after 1900', 'A famous scientist preferred the new one'], answer: 0,
+            wrong: { 2: 'Atoms have not changed. What changed is what we know about them.', 3: 'A model is not kept because of who likes it. It is kept only while it fits the evidence.' },
+            hint: 'Think back to what a model is for. Could a spread out ball of charge throw a particle straight back?',
+            why: 'Only a tiny, heavy, positive centre could send a particle straight back, so the model was revised to have a nucleus. Models of the atom change when new evidence does not fit them.' },
+          { type: 'choice', title: 'Two atoms',
+            text: 'Atom X has 11 protons, 12 neutrons and 11 electrons. Atom Y has 12 protons, 12 neutrons and 12 electrons.',
+            ask: 'Which statement is true?',
+            options: ['X and Y are atoms of different elements', 'X and Y are atoms of the same element, because they have the same number of neutrons', 'X has an overall charge, but Y does not', 'Y has more mass than X only because it has one more electron'], answer: 0,
+            wrong: { 1: 'Neutrons do not decide the element.', 2: 'Count again: each has as many electrons as protons.', 3: 'An electron adds almost no mass. Y is heavier because of its extra proton.' },
+            hint: 'Compare the number of protons.',
+            why: 'Different numbers of protons mean different elements: X is sodium, with 11, and Y is magnesium, with 12. Both are neutral.' },
+          { type: 'number', title: 'In the tap water',
+            text: 'Chlorine is added to tap water to kill germs. A chlorine atom has 17 protons and 18 neutrons.',
+            ask: 'How many electrons does a chlorine atom have?', answer: 17,
+            hint: 'An atom has no overall charge. Which particles must its electrons balance?',
+            why: 'An atom is neutral, so it has as many electrons as protons: 17. The 18 neutrons carry no charge, so they do not come into it.' },
+        ],
+        takeaways: ['An atom has a tiny nucleus of protons, which are positive, and neutrons, which have no charge. Electrons, which are negative, move around it.', 'An atom is electrically neutral: it has as many electrons as protons.', 'The number of protons decides the element. Almost all the mass of an atom is in its nucleus.'],
+        say: { prompt: 'Describe the structure of an atom, and explain why an atom has no overall charge.', ref: 'An atom has a positively charged nucleus at its centre, made of protons and neutrons, with negatively charged electrons moving around it. A proton is positive, an electron is negative and a neutron has no charge. An atom has as many electrons as protons, so the charges cancel and it is electrically neutral.' },
+      },
+
+      /* ---------------- 7 ---------------- */
+      {
+        id: 'molecules', title: 'Atoms and molecules', mins: 8, ideas: ['lc-mol', 'lc-formula'],
+        goal: 'Tell an atom from a molecule, and read the numbers and types of atoms from a chemical formula.',
+        screens: [
+          { type: 'choice', title: 'A particle of water',
+            text: 'One particle of water, drawn with its atoms. Atoms drawn touching are chemically combined.',
+            fig: { type: 'molkit', show: 'H2O' },
+            ask: 'What is one particle of water made of?',
+            options: ['Two hydrogen atoms and one oxygen atom, chemically combined', 'Three atoms of water', 'One hydrogen atom and two oxygen atoms, chemically combined', 'Hydrogen atoms and oxygen atoms mixed but not combined'], answer: 0,
+            wrong: { 1: 'There is no such thing as an atom of water. Water is made of the atoms of other elements.', 3: 'The atoms are drawn touching: they are chemically combined, so this is one particle.' },
+            hint: 'Read the symbols on the atoms: H is hydrogen and O is oxygen.',
+            why: 'Two hydrogen atoms and one oxygen atom, chemically combined into one particle. There is no atom of water: water is a compound of hydrogen and oxygen.' },
+          { type: 'say', title: 'Molecules',
+            text: [`A ${term('molecule')} is a group of two or more atoms chemically combined.`,
+              'The atoms can belong to one element, as in a molecule of oxygen, made of two oxygen atoms. Or they can belong to two or more elements, as in a molecule of water.'] },
+          { type: 'widget', title: 'Build carbon dioxide',
+            text: 'Carbon dioxide is the gas you breathe out. Each molecule has one carbon atom and two oxygen atoms.',
+            ask: 'Build one molecule of carbon dioxide.',
+            widget: { type: 'molkit', goal: { formula: 'CO2' } },
+            hint: 'One carbon atom, two oxygen atoms, and nothing else.',
+            why: `One carbon atom and two oxygen atoms, chemically combined. Its formula is ${fm('CO2')}, and since it has two elements, carbon dioxide is a compound.` },
+          { type: 'say', title: 'Chemical formulae',
+            text: [`A ${term('chemical formula')} shows the types and numbers of atoms. Each element has a ${term('chemical symbol')}, such as C for carbon or O for oxygen.`,
+              `A small number after a symbol counts those atoms; no number means one. So ${fm('CO2')} has one carbon atom and two oxygen atoms.`] },
+          { type: 'widget', title: 'Build from a formula',
+            text: `Ammonia, ${fm('NH3')}, is used to make fertilisers.`,
+            ask: 'Build one molecule of ammonia from its formula.',
+            widget: { type: 'molkit', goal: { formula: 'NH3' } },
+            hint: 'N is nitrogen and H is hydrogen. The 3 belongs to the H in front of it.',
+            hint2: 'One nitrogen atom and three hydrogen atoms.',
+            why: `${fm('NH3')}: no number after N, so one nitrogen atom; a 3 after H, so three hydrogen atoms. Four atoms in each molecule.` },
+          { type: 'sort', title: 'Element or compound?',
+            ask: 'Sort these molecules.',
+            bins: ['Molecule of an element', 'Molecule of a compound'],
+            items: [[fm('O2'), 0], [fm('H2O'), 1], [fm('N2'), 0], [fm('CO2'), 1], [fm('O3'), 0], [fm('CH4'), 1], [fm('H2'), 0]],
+            hint: 'Count the different symbols in each formula, not the atoms.',
+            why: `${fm('O2')}, ${fm('N2')}, ${fm('O3')} and ${fm('H2')} each have atoms of one element only: elements. ${fm('H2O')}, ${fm('CO2')} and ${fm('CH4')} have two elements chemically combined: compounds.` },
+          { type: 'number', title: 'Count the atoms',
+            text: `Plants make glucose, ${fm('C6H12O6')}, by photosynthesis.`,
+            ask: 'How many atoms are there in one molecule of glucose?', answer: 24,
+            hint: 'Read the number after each symbol, then add.',
+            why: `6 carbon atoms, 12 hydrogen atoms and 6 oxygen atoms: ${m('6 + 12 + 6 = 24')} atoms, of three elements.` },
+          { type: 'choice', title: 'One more oxygen',
+            text: `Water is ${fm('H2O')}. Hydrogen peroxide, ${fm('H2O2')}, is a bleach used to clean wounds.`,
+            ask: 'Why are they different substances?',
+            options: ['Their molecules have different numbers of oxygen atoms', 'They are made of different elements', 'One is a mixture and the other is a compound', 'They are the same substance at different temperatures'], answer: 0,
+            wrong: { 1: 'Read the symbols: both have only H and O.', 2: 'Each formula is one kind of molecule, with its atoms chemically combined. Both are compounds.' },
+            hint: 'Read each formula atom by atom.',
+            why: 'Both are made of hydrogen and oxygen only. A molecule of water has one oxygen atom; a molecule of hydrogen peroxide has two. A different molecule is a different substance, with different properties.' },
+          { type: 'choice', title: 'A faulty heater',
+            text: `A gas heater with too little air can give off carbon monoxide, ${fm('CO')}, a poisonous gas. With plenty of air it gives carbon dioxide, ${fm('CO2')}.`,
+            ask: `How does a molecule of ${fm('CO')} differ from a molecule of ${fm('CO2')}?`,
+            options: ['It has one oxygen atom instead of two', 'It has one carbon atom instead of two', 'It has no oxygen atom', 'It is an element, not a compound'], answer: 0,
+            wrong: { 1: 'Both have one carbon atom: there is no number after C in either.', 2: 'O is in both formulae.', 3: 'It has two elements, carbon and oxygen, so it is a compound.' },
+            hint: 'Compare the number after O in each formula.',
+            why: `Both have one carbon atom. ${fm('CO')} has one oxygen atom and ${fm('CO2')} has two. One atom of difference makes a very different substance: that is why heaters need air.` },
+          { type: 'number', title: 'A balloon of oxygen',
+            text: `Oxygen gas is made of molecules, ${fm('O2')}.`,
+            ask: 'How many oxygen atoms are there in 100 molecules of oxygen?', answer: 200,
+            hint: 'How many atoms does one molecule hold?',
+            why: `Each ${fm('O2')} molecule has 2 oxygen atoms, so 100 molecules hold ${m('100 × 2 = 200')} atoms.` },
+        ],
+        takeaways: ['A molecule is a group of two or more atoms chemically combined.', `A chemical formula shows the types and numbers of atoms: ${fm('CO2')} has one carbon atom and two oxygen atoms.`, `A molecule of an element has atoms of one element only, such as ${fm('O2')}. A molecule of a compound has two or more elements, such as ${fm('H2O')}.`],
+        say: { prompt: 'What is a molecule? Use the formula of carbon dioxide to show what a chemical formula tells you.', ref: 'A molecule is a group of two or more atoms chemically combined. The formula CO<sub>2</sub> shows that each molecule of carbon dioxide has one carbon atom and two oxygen atoms.' },
+      },
     ],
 
     keyIdeas: [
@@ -532,6 +675,9 @@
       { id: 'expand', text: 'When matter is heated its particles gain energy, move more vigorously and move slightly further apart, so it <b>expands</b>. When it is cooled the reverse happens and it <b>contracts</b>. The particles do not change size.', say: 'Explain expansion and contraction in terms of particles.' },
       { id: 'mass', text: 'During expansion and contraction the number of particles and the mass of each one stay the same, so the mass does not change. This is the <b>conservation of mass</b>.', say: 'Why does the mass stay the same when something expands?' },
       { id: 'change', text: 'In <b>melting</b> the particles gain enough energy to break away from their fixed positions. In <b>boiling</b> they gain enough energy to move far apart. The particles themselves do not change.', say: 'What do the particles gain enough energy to do in melting, and in boiling?' },
+      { id: 'atom', text: 'An <b>atom</b> has a positively charged <b>nucleus</b> of protons and neutrons at its centre, with negatively charged electrons moving around it. It has as many electrons as protons, so it is electrically neutral. Almost all its mass is in the nucleus.', say: 'Describe the structure of an atom. Why is it neutral, and where is almost all of its mass?' },
+      { id: 'protons', text: 'The atoms of an element all have the same number of <b>protons</b>, and no other element has that number. Carbon atoms have 6 protons and nitrogen atoms have 7.', say: 'What decides which element an atom belongs to?' },
+      { id: 'molecule', text: `A <b>molecule</b> is a group of two or more atoms chemically combined. A <b>chemical formula</b> shows the types and numbers of atoms: ${fm('CO2')} has one carbon atom and two oxygen atoms.`, say: 'What is a molecule, and what does a chemical formula tell you?' },
     ],
 
     glossary: [
@@ -551,6 +697,14 @@
       { term: 'Conservation of mass', def: 'The mass stays the same when matter expands or contracts, because the number of particles and the mass of each one do not change.' },
       { term: 'Melting', def: 'The change from solid to liquid. The particles gain enough energy to break away from their fixed positions. It happens at the melting point.' },
       { term: 'Boiling', def: 'The change from liquid to gas. The particles gain enough energy to move far apart. It happens at the boiling point.' },
+      { term: 'Atom', def: 'The smallest particle of an element. It has a positively charged nucleus with negatively charged electrons moving around it, and is electrically neutral.' },
+      { term: 'Nucleus', def: 'The tiny centre of an atom, made of protons and neutrons. It is positively charged and holds almost all the mass of the atom.' },
+      { term: 'Proton', def: 'A particle in the nucleus with a positive charge. The number of protons decides the element.' },
+      { term: 'Neutron', def: 'A particle in the nucleus with no charge. It has about the same mass as a proton.' },
+      { term: 'Electron', def: 'A particle with a negative charge that moves around the nucleus. Its mass is about 1/1840 of the mass of a proton.' },
+      { term: 'Molecule', def: 'A group of two or more atoms chemically combined.' },
+      { term: 'Chemical symbol', def: 'One or two letters that stand for an element, such as C for carbon, O for oxygen and Na for sodium.' },
+      { term: 'Chemical formula', def: 'Symbols and numbers that show the types and numbers of atoms in a substance. A number after a symbol counts the atoms of that element; no number means one.' },
     ],
 
     quiz: [
@@ -585,6 +739,20 @@
       { type: 'choice', lesson: 'change', ask: 'A liquid is heated to its boiling point. What do its particles now have enough energy to do?',
         options: ['Break away from their fixed positions', 'Move far apart from one another', 'Grow to many times their size', 'Break into smaller particles'], answer: 1,
         why: 'In boiling the particles gain enough energy to move far apart. Breaking away from fixed positions is melting, and the particles themselves never change.' },
+      { type: 'choice', lesson: 'atom', ask: 'Which particle in an atom has a negative charge?',
+        options: ['The proton', 'The neutron', 'The electron', 'The nucleus'], answer: 2,
+        why: 'Electrons are negative and move around the nucleus. Protons are positive, neutrons have no charge, and the nucleus, holding the protons, is positive.' },
+      { type: 'number', lesson: 'atom', text: 'An atom of oxygen has 8 protons and 8 neutrons.', ask: 'How many electrons does it have?', answer: 8,
+        why: 'An atom is neutral, so it has as many electrons as protons: 8. Neutrons have no charge, so they do not come into it.' },
+      { type: 'choice', lesson: 'atom', text: 'Two atoms each have 6 protons. One has 6 neutrons and the other has 8.', ask: 'Which statement is true?',
+        options: ['Both are atoms of carbon', 'They are atoms of two different elements', 'The one with 8 neutrons has an overall charge', 'The one with 8 neutrons has its mass mainly in its electrons'], answer: 0,
+        why: 'The number of protons decides the element, and 6 protons means carbon. The extra neutrons make one atom heavier, but they carry no charge and do not change the element.' },
+      { type: 'choice', lesson: 'molecules', ask: `How many atoms of each element are there in one molecule of methane, ${fm('CH4')}?`,
+        options: ['1 carbon atom and 4 hydrogen atoms', '4 carbon atoms and 1 hydrogen atom', '1 carbon atom and 1 hydrogen atom', '5 hydrogen atoms'], answer: 0,
+        why: 'No number after C means one carbon atom; the 4 after H means four hydrogen atoms. Five atoms in all, of two elements.' },
+      { type: 'choice', lesson: 'molecules', ask: 'Which of these is a molecule of an element?',
+        options: [fm('O3'), fm('CO2'), fm('H2O'), fm('NH3')], answer: 0,
+        why: `${fm('O3')}, ozone, has three atoms of one element, oxygen. The others each have two elements chemically combined, so they are compounds.` },
     ],
 
     explain: [
@@ -597,6 +765,12 @@
       { q: 'Describe what happens to the particles of a solid as it is heated until it melts, and then heated further until it boils.', marks: 4,
         points: ['In the solid the particles vibrate about fixed positions, and vibrate more vigorously as they gain energy', 'At the melting point they have enough energy to break away from their fixed positions', 'In the liquid they are still closely packed and slide past one another, moving faster as they gain more energy', 'At the boiling point they have enough energy to move far apart, and then move quickly and randomly in all directions'],
         model: 'In the solid the particles vibrate about fixed positions. As they gain energy they vibrate more vigorously, and at the melting point they have enough energy to break away from their fixed positions. The liquid that forms has particles that are still closely packed but slide past one another. With more heating, at the boiling point the particles have enough energy to move far apart, and the gas that forms has particles moving quickly and randomly in all directions.' },
+      { q: 'An atom of carbon has 6 protons and 6 neutrons. Describe the structure of this atom, and explain why it has no overall charge.', marks: 4,
+        points: ['The protons and neutrons are in a nucleus at the centre of the atom', 'Electrons move around the nucleus', 'Protons are positive, electrons are negative and neutrons have no charge', 'There are 6 electrons, as many as protons, so the charges cancel'],
+        model: 'The 6 protons and 6 neutrons are in a tiny nucleus at the centre of the atom, and electrons move around the nucleus. Each proton has a positive charge, each electron a negative charge, and the neutrons have no charge. A carbon atom has 6 electrons, as many as it has protons, so the positive and negative charges cancel and the atom is neutral.' },
+      { q: 'The formula of carbon dioxide is CO<sub>2</sub>. State what the formula tells you about a molecule of carbon dioxide, and explain why carbon dioxide is a compound and not an element.', marks: 3,
+        points: ['A molecule is a group of atoms chemically combined', 'Each molecule has one carbon atom and two oxygen atoms', 'It is made of two different elements chemically combined, so it is a compound'],
+        model: 'A molecule of carbon dioxide is a group of atoms chemically combined: the formula shows one carbon atom and two oxygen atoms in each molecule. Its atoms belong to two different elements, carbon and oxygen, chemically combined, so carbon dioxide is a compound. A molecule of an element, such as O<sub>2</sub>, has atoms of one element only.' },
     ],
 
     investigations: [
@@ -1043,9 +1217,9 @@
       { title: 'Heat and cool', intro: 'One substance, from a cold solid to a hot gas and back again.',
         widget: { type: 'particles', level: 1, heat: true },
         prompts: ['Heat the solid one step at a time. What changes before it melts, and what does not?', 'Compare the spacing just after melting with the spacing just after boiling. Which change of state moves the particles apart?', 'Cool the gas all the way back to a solid. The solid sets in a new shape. Why might that be?'] },
-      { title: 'Squeeze and reshape', intro: 'Choose a state, then push the piston in or change the container.',
-        widget: { type: 'particles', pick: true, piston: true, shape: true, state: 'gas' },
-        prompts: ['Which state can be squeezed into a smaller volume? Use the spacing of the particles to say why.', 'Which states keep the same volume when the container changes, and which keeps the same shape?'] },
+      { title: 'Build an atom', intro: 'Protons, neutrons and electrons: change any of them.',
+        widget: { type: 'atombuild', p: 6, n: 6, e: 6 },
+        prompts: ['Which particle, when you add one, changes the name of the element? Which changes only the mass, and which only the charge?', 'Make any atom neutral. What has to be true of the numbers?', 'Watch the mass in the nucleus as you add electrons. Why does it hardly move?'] },
       { title: 'Diffusion', intro: 'A coloured gas on the left, air on the right. One coloured particle is marked.',
         widget: { type: 'diffuse', left: [20, 0], right: [0, 20], tag: true },
         prompts: ['Follow the marked particle. Does it head steadily for the right hand side?', 'Compare the two crossing counts early on, and again once the colour is evenly spread.', 'Start again a few times. Do the counts always settle at exactly 10 and 10? Why not?'] },
@@ -1053,9 +1227,9 @@
 
     mindmap: {
       root: 'Matter',
-      nodes: ['Particles', 'Random motion', 'Solid', 'Liquid', 'Gas', 'Diffusion', 'Concentration', 'Energy', 'Expansion', 'Melting', 'Boiling'],
+      nodes: ['Particles', 'Random motion', 'Solid', 'Liquid', 'Gas', 'Diffusion', 'Concentration', 'Energy', 'Expansion', 'Melting', 'Boiling', 'Atom', 'Nucleus', 'Molecule'],
       links: [['Matter', 'Particles', 'is made up of'], ['Particles', 'Random motion', 'are in constant']],
-      required: ['Particles', 'Random motion', 'Solid', 'Liquid', 'Gas', 'Diffusion', 'Concentration', 'Energy', 'Expansion', 'Melting', 'Boiling'],
+      required: ['Particles', 'Random motion', 'Solid', 'Liquid', 'Gas', 'Diffusion', 'Concentration', 'Energy', 'Expansion', 'Melting', 'Boiling', 'Atom', 'Nucleus', 'Molecule'],
       model: [
         ['Matter', 'Particles', 'is made up of'],
         ['Particles', 'Random motion', 'are in constant'],
@@ -1069,6 +1243,9 @@
         ['Energy', 'Melting', 'enough to leave fixed positions'],
         ['Energy', 'Boiling', 'enough to move far apart'],
         ['Energy', 'Expansion', 'gained by particles causes'],
+        ['Particles', 'Atom', 'are made of'],
+        ['Atom', 'Nucleus', 'has at its centre a'],
+        ['Atom', 'Molecule', 'two or more combined make a'],
       ],
     },
   });

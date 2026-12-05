@@ -164,15 +164,15 @@
     ['lc-parts', 'The particle model', 'Matter is made of tiny, discrete particles in constant, random motion. It is a model: the particles cannot be seen, but the model explains what we observe.', 'LSS 7'],
     ['lc-diffu', 'How diffusion happens', 'Because particles move randomly, there is a net movement of particles from a region of higher concentration to a region of lower concentration. That is how a smell spreads across a room.', 'LSS 7'],
     ['lc-atom', 'Inside an atom', 'An atom is electrically neutral: a positively charged nucleus of protons and neutrons, with negatively charged electrons moving around it. Each element has its own number of protons.', 'LSS 8'],
+    ['lc-mol', 'Molecules', 'A molecule is a group of two or more atoms chemically combined. A water molecule has two hydrogen atoms and one oxygen atom; an oxygen molecule has two oxygen atoms.', 'LSS 8'],
+    ['lc-formula', 'Reading a chemical formula', 'A formula shows the types and numbers of atoms: CO₂ has one carbon atom and two oxygen atoms.', 'LSS 8'],
   ]);
   add('c-bond', [
     ['lc-props', 'Physical properties', 'Electrical and thermal conductivity, melting and boiling point, strength, hardness, flexibility and density can be observed or measured. Data on them tell you which material suits a job.', 'LSS 2'],
-    ['lc-mol', 'Molecules', 'A molecule is a group of two or more atoms chemically combined. A water molecule has two hydrogen atoms and one oxygen atom; an oxygen molecule has two oxygen atoms.', 'LSS 8'],
   ]);
   add('c-calc', [
     ['lc-chg', 'Chemical change', 'A chemical change forms one or more new substances. A word equation names the reactants and the products: magnesium + oxygen → magnesium oxide.', 'LSS 11'],
     ['lc-conserve', 'Conservation of mass', 'In a chemical reaction, atoms are rearranged but never created or destroyed. So the total mass stays the same, as long as no gas escapes.', 'LSS 11'],
-    ['lc-formula', 'Reading a chemical formula', 'A formula shows the types and numbers of atoms: CO₂ has one carbon atom and two oxygen atoms.', 'LSS 8'],
   ]);
   add('c-acid', [
     ['lc-ind', 'Indicators', 'Acids turn blue litmus red and alkalis turn red litmus blue. Universal Indicator shows how acidic or alkaline a solution is by its colour, and some plant extracts work as indicators too.', 'LSS 11'],
