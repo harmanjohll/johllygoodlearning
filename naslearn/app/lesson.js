@@ -63,6 +63,25 @@
   }
   S.mountFig = mountFig;
 
+  /* Option order. Writers tend to put the right answer first, so the engine sets the order:
+     options that are all numbers or amounts go smallest first; others get a fixed shuffle per question
+     (the same every time). `keep: true` on a screen keeps the written order. Indices in answer,
+     answers and wrong always refer to the written order. */
+  const optText = (o) => String(o).replace(/<[^>]+>/g, '').trim();
+  const NUM_OPT = /^\$?\d+(?:\.\d+)?\s*(?:¢|cm|m|kg|g|ℓ|litres?|min|h|hours?|minutes?)?$/;
+  const optOrder = (sc) => {
+    const n = sc.options.length, id = sc.options.map((_, i) => i);
+    if (sc.keep || n < 2) return id;
+    const t = sc.options.map(optText);
+    if (t.some((x) => /^(both|neither|all of|none of|all the|all three|all four)\b/i.test(x))) return id;
+    if (t.every((x) => NUM_OPT.test(x))) return id.sort((a, b) => parseFloat(t[a].replace('$', '')) - parseFloat(t[b].replace('$', '')));
+    let h = 2166136261; for (const ch of (sc.title || '') + '|' + t.join('|')) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619) >>> 0; }
+    const rnd = () => { h = (Math.imul(h ^ (h >>> 15), 2246822507) + 0x9e3779b9) >>> 0; return h / 4294967296; };
+    for (let i = n - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [id[i], id[j]] = [id[j], id[i]]; }
+    return id;
+  };
+  S.optOrder = optOrder;
+
   /* ---------- the built in question types ---------- */
   const TYPES = {
     say() { return { ready: () => true }; },
@@ -71,19 +90,20 @@
       let sel = null;
       const box = el('div', `q-opts${sc.cols ? ' cols' : ''}${sc.big ? ' big' : ''}`);
       box.setAttribute('role', 'radiogroup');
-      sc.options.forEach((o, i) => {
-        const b = el('button', 'q-opt', `<span class="mk"></span><span>${o}</span>`);
-        b.type = 'button'; b.setAttribute('aria-pressed', 'false');
-        b.addEventListener('click', () => { sel = i; S.sfx('tap'); [...box.children].forEach((x, k) => { x.setAttribute('aria-pressed', String(k === i)); x.classList.remove('wrong'); }); ctx.changed(); });
-        box.appendChild(b);
+      const order = optOrder(sc), btn = [];
+      order.forEach((i) => {
+        const b = el('button', 'q-opt', `<span class="mk"></span><span>${sc.options[i]}</span>`);
+        b.type = 'button'; b.dataset.i = i; b.setAttribute('aria-pressed', 'false');
+        b.addEventListener('click', () => { sel = i; S.sfx('tap'); btn.forEach((x, k) => { x.setAttribute('aria-pressed', String(k === i)); x.classList.remove('wrong'); }); ctx.changed(); });
+        btn[i] = b; box.appendChild(b);
       });
       host.appendChild(box);
       return {
-        speak: () => sc.options.join('. '),
+        speak: () => order.map((i) => sc.options[i]).join('. '),
         ready: () => sel != null,
-        check() { const ok = sel === sc.answer; box.children[sel].classList.add(ok ? 'right' : 'wrong'); return { ok, msg: !ok && sc.wrong ? sc.wrong[sel] : '' }; },
-        retry() { [...box.children].forEach((x) => { x.classList.remove('wrong'); x.setAttribute('aria-pressed', 'false'); }); sel = null; },
-        reveal() { [...box.children].forEach((x, k) => { x.classList.toggle('right', k === sc.answer); x.setAttribute('aria-pressed', 'false'); }); },
+        check() { const ok = sel === sc.answer; btn[sel].classList.add(ok ? 'right' : 'wrong'); return { ok, msg: !ok && sc.wrong ? sc.wrong[sel] : '' }; },
+        retry() { btn.forEach((x) => { x.classList.remove('wrong'); x.setAttribute('aria-pressed', 'false'); }); sel = null; },
+        reveal() { btn.forEach((x, k) => { x.classList.toggle('right', k === sc.answer); x.setAttribute('aria-pressed', 'false'); }); },
       };
     },
 
@@ -91,26 +111,27 @@
       const sel = new Set();
       host.appendChild(el('div', 'small', 'Choose every one that fits.'));
       const box = el('div', `q-opts q-multi${sc.cols ? ' cols' : ''}`);
-      sc.options.forEach((o, i) => {
-        const b = el('button', 'q-opt', `<span class="mk"></span><span>${o}</span>`);
-        b.type = 'button'; b.setAttribute('aria-pressed', 'false');
+      const order = optOrder(sc), btn = [];
+      order.forEach((i) => {
+        const b = el('button', 'q-opt', `<span class="mk"></span><span>${sc.options[i]}</span>`);
+        b.type = 'button'; b.dataset.i = i; b.setAttribute('aria-pressed', 'false');
         b.addEventListener('click', () => { S.sfx('tap'); sel.has(i) ? sel.delete(i) : sel.add(i); b.setAttribute('aria-pressed', String(sel.has(i))); b.classList.remove('wrong'); ctx.changed(); });
-        box.appendChild(b);
+        btn[i] = b; box.appendChild(b);
       });
       host.appendChild(box);
       const want = new Set(sc.answers);
       return {
-        speak: () => 'Choose every one that fits. ' + sc.options.join('. '),
+        speak: () => 'Choose every one that fits. ' + order.map((i) => sc.options[i]).join('. '),
         ready: () => sel.size > 0,
         check() {
           const ok = sel.size === want.size && [...sel].every((i) => want.has(i));
-          if (ok) [...box.children].forEach((x, k) => x.classList.toggle('right', want.has(k)));
-          else [...sel].forEach((i) => { if (!want.has(i)) box.children[i].classList.add('wrong'); });
+          if (ok) btn.forEach((x, k) => x.classList.toggle('right', want.has(k)));
+          else [...sel].forEach((i) => { if (!want.has(i)) btn[i].classList.add('wrong'); });
           const extra = [...sel].some((i) => !want.has(i));
           return { ok, msg: ok ? '' : extra ? 'One of your choices does not fit. It is marked.' : 'Everything you chose fits, but there is more.' };
         },
-        retry() { [...box.children].forEach((x, k) => { if (x.classList.contains('wrong')) { x.classList.remove('wrong'); sel.delete(k); x.setAttribute('aria-pressed', 'false'); } }); },
-        reveal() { [...box.children].forEach((x, k) => { x.classList.remove('wrong'); x.classList.toggle('right', want.has(k)); x.setAttribute('aria-pressed', 'false'); }); },
+        retry() { btn.forEach((x, k) => { if (x.classList.contains('wrong')) { x.classList.remove('wrong'); sel.delete(k); x.setAttribute('aria-pressed', 'false'); } }); },
+        reveal() { btn.forEach((x, k) => { x.classList.remove('wrong'); x.classList.toggle('right', want.has(k)); x.setAttribute('aria-pressed', 'false'); }); },
       };
     },
 

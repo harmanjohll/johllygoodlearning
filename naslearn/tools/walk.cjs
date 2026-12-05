@@ -54,15 +54,15 @@ fs.mkdirSync(OUT, { recursive: true });
         // a wrong attempt on choice screens (lessons only)
         if (info.type === 'choice' && kind === 'l') {
           const wrong = info.answer === 0 ? 1 : 0;
-          await page.click(`.q-opt >> nth=${wrong}`);
+          await page.click(`.q-opt[data-i="${wrong}"]`);
           await page.click('.ls-acts .btn.main');
           const fb = await page.textContent('.ls-fbwrap');
           if (!/Not yet/.test(fb)) problems.push(`${label}: wrong answer not caught (${fb})`);
           await checkScreen(label + ' wrong');
           await page.click('.ls-acts .btn.main'); // Try again
         }
-        if (info.type === 'choice') await page.click(`.q-opt >> nth=${info.answer}`);
-        else if (info.type === 'multi') { for (const a of info.answers) await page.click(`.q-opt >> nth=${a}`); }
+        if (info.type === 'choice') await page.click(`.q-opt[data-i="${info.answer}"]`);
+        else if (info.type === 'multi') { for (const a of info.answers) await page.click(`.q-opt[data-i="${a}"]`); }
         else if (info.type === 'write') { await page.fill('.q-write textarea', info.example || 'The cat sits.'); }
         else { await page.evaluate(() => { Studio._now.ctl.reveal(); Studio._now.changed(); }); }
         const disabled = await page.$eval('.ls-acts .btn.main', (b) => b.disabled);

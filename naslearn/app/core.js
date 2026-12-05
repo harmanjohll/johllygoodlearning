@@ -225,6 +225,12 @@
     .replace(/\$(\d+)\.(\d{2})/g, (m, d, c) => `${+d} dollar${+d === 1 ? '' : 's'}${+c ? ` and ${+c} cent${+c === 1 ? '' : 's'}` : ''}`)
     .replace(/\$(\d+)/g, (m, d) => `${+d} dollar${+d === 1 ? '' : 's'}`)
     .replace(/(\d+)\s*¢/g, (m, c) => `${+c} cent${+c === 1 ? '' : 's'}`)
+    .replace(/\b(\d{1,2})\.(\d{2})\b(?=(\s*[ap]\.m\.)?)/g, (m, h, mm, ap) => (Studio.lang === 'ms' ? `${+h} ${+mm || ''}` : +mm === 0 ? (ap ? `${+h}` : `${+h} o’clock`) : mm[0] === '0' ? `${+h} oh ${+mm}` : `${+h} ${mm}`))
+    .replace(/(\d+)\s*(h|min|cm|kg|g|m|ℓ)(?!\w)/g, (m, n, u) => {
+      if (Studio.lang === 'ms') return m;
+      const w = { h: 'hour', min: 'minute', cm: 'centimetre', kg: 'kilogram', g: 'gram', m: 'metre', ℓ: 'litre' }[u];
+      return `${n} ${w}${+n === 1 ? '' : 's'}`;
+    })
     .replace(/&nbsp;/g, ' ').replace(/&amp;/g, ' and ').replace(/&gt;/g, ' is greater than ').replace(/&lt;/g, ' is smaller than ')
     .replace(/\{\d+\}|_{2,}/g, ' blank ')
     .replace(/×/g, ' times ').replace(/÷/g, ' divided by ').replace(/−/g, ' take away ').replace(/\+/g, ' plus ').replace(/=/g, ' equals ')

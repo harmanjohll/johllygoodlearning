@@ -39,8 +39,7 @@
 .pic-svg .tny-ring{fill:none;stroke:var(--subj);stroke-width:2.8;stroke-dasharray:7 5;opacity:0;transition:opacity .2s}
 .pic-svg .tny-ring.on{opacity:1}
 .tny-qa{display:grid;gap:12px;font-size:23px;line-height:1.4;width:100%}
-.tny-qa p{display:grid;gap:1px}
-.tny-tag{font:700 14px var(--text);color:var(--ink3)}
+.tny-tag{display:block;font:700 14px var(--text);color:var(--ink3);margin-bottom:1px}
 .tny-qa .hl,.tny-card .hl{color:var(--subj);font-weight:700;border-bottom:3px solid var(--subj);padding:0 2px}
 .tny-m{display:grid;gap:14px;width:100%}
 .tny-rows{display:grid;gap:10px}
@@ -53,6 +52,8 @@
 .tny-row.full .tny-slot{border-bottom-style:solid;border-bottom-color:var(--subj)}
 .tny-row.right{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 12%,var(--paper));box-shadow:none}
 .tny-row.wrong{border-color:var(--shu);background:color-mix(in srgb,var(--shu) 8%,var(--paper));box-shadow:none}
+.tny-dock{display:grid;gap:10px;position:sticky;bottom:0;z-index:1;margin:0 -14px -14px;padding:12px 14px 14px;background:var(--paper);border-top:1px solid var(--line);border-radius:0 0 var(--radius) var(--radius)}
+.tny-m.full .tny-dock,.tny-m.lock .tny-dock{position:static}
 .tny-bank{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
 .tny-chip{appearance:none;max-width:100%;font:400 19px/1.25 var(--text);color:var(--ink);background:var(--paper);border:1.5px solid var(--line2);border-bottom-width:3.5px;border-radius:10px;min-height:50px;padding:8px 14px;cursor:pointer;touch-action:manipulation;transition:transform .1s}
 .tny-chip:active{transform:translateY(2px)}
@@ -98,12 +99,12 @@
     let s = `<circle class="paper" cx="${cx}" cy="${cy}" r="${r}"/>`;
     for (let i = 1; i <= 12; i++) {
       const a = (i * Math.PI) / 6, sx = Math.sin(a), sy = -Math.cos(a);
-      s += nums ? `<text class="tny-num" x="${f1(cx + sx * r * 0.76)}" y="${f1(cy + sy * r * 0.76 + 4.5)}">${i}</text>`
+      s += nums ? `<text class="tny-num" x="${f1(cx + sx * r * 0.8)}" y="${f1(cy + sy * r * 0.8 + 4.5)}">${i}</text>`
         : `<path class="ink" d="M${f1(cx + sx * r * 0.72)} ${f1(cy + sy * r * 0.72)}L${f1(cx + sx * r * 0.9)} ${f1(cy + sy * r * 0.9)}"/>`;
     }
     const ha = (hr * Math.PI) / 6;
-    s += `<path class="tny-hand" d="M${cx} ${cy}L${f1(cx + Math.sin(ha) * r * 0.46)} ${f1(cy - Math.cos(ha) * r * 0.46)}"/>`;
-    s += `<path class="tny-hand2" d="M${cx} ${cy}L${cx} ${f1(cy - r * 0.74)}"/><circle class="dot" cx="${cx}" cy="${cy}" r="3"/>`;
+    s += `<path class="tny-hand" d="M${cx} ${cy}L${f1(cx + Math.sin(ha) * r * (nums ? 0.4 : 0.46))} ${f1(cy - Math.cos(ha) * r * (nums ? 0.4 : 0.46))}"/>`;
+    s += `<path class="tny-hand2" d="M${cx} ${cy}L${cx} ${f1(cy - r * (nums ? 0.6 : 0.74))}"/><circle class="dot" cx="${cx}" cy="${cy}" r="3"/>`;
     return s;
   }
   function tank(spots) {
@@ -130,7 +131,7 @@
     + '<path class="paper" d="M196 60h26l-3 20h-20z"/><path class="ink" d="M222 64c9 0 9 11-1 11"/>' + cat(172, 0.52));
   S.scene('tny-jam', GR + '<rect class="dye" x="18" y="96" width="10" height="54" rx="2"/><rect class="fill" x="22" y="118" width="112" height="18" rx="3"/><path class="ink" d="M32 136v14M124 136v14"/>'
     + '<rect class="paper" x="30" y="107" width="30" height="11" rx="5"/><path class="dye" d="M64 118v-4q35-9 70 0v4z"/>'
-    + kid(182, { armUp: true, armUp2: true }) + clock(274, 72, 44, 7, true) + nm(182, 'Ali'));
+    + kid(176, { armUp: true, armUp2: true }) + clock(272, 76, 54, 7, true) + nm(176, 'Ali'));
   S.scene('tny-kasut', GR + kid(110, { hair: 'long' }) + '<text class="tny-q" x="136" y="64">?</text>'
     + '<rect class="fill" x="206" y="104" width="68" height="9" rx="2"/><rect class="fill" x="262" y="54" width="10" height="50" rx="2"/><path class="ink" d="M212 113v37M268 113v37"/>'
     + '<path class="dye" d="M224 150v-9q0-5 5-5h9q3 0 5 3l9 4q6 2 6 7z"/>' + nm(110, 'Mira'));
@@ -182,8 +183,8 @@
     let cur = 0;
     const w = el('div', 'tny-m');
     w.innerHTML = `<div class="tny-rows">${pairs.map((p, i) => `<button type="button" class="tny-row" data-q="${i}"><span class="tny-n">${i + 1}</span><span class="tny-qt">${esc(p[0])}</span><span class="tny-slot"></span></button>`).join('')}</div>
-      <div class="tny-bank" role="group" aria-label="Jawapan">${order.map(([a, i]) => `<button type="button" class="tny-chip" data-a="${i}">${esc(a)}</button>`).join('')}</div>
-      <div class="tny-note" aria-live="polite"></div>`;
+      <div class="tny-dock"><div class="tny-bank" role="group" aria-label="Jawapan">${order.map(([a, i]) => `<button type="button" class="tny-chip" data-a="${i}">${esc(a)}</button>`).join('')}</div>
+      <div class="tny-note" aria-live="polite"></div></div>`;
     host.appendChild(w);
     const rows = [...w.querySelectorAll('.tny-row')], chips = [...w.querySelectorAll('.tny-chip')], note = w.querySelector('.tny-note');
     const say = (ms, en) => { note.innerHTML = g(ms, en); };
@@ -197,6 +198,7 @@
         r.setAttribute('aria-label', `Soalan ${i + 1}: ${pairs[i][0]} ${put[i] == null ? 'Belum ada jawapan.' : 'Jawapan: ' + pairs[put[i]][1]}`);
       });
       chips.forEach((c) => c.classList.toggle('used', put.includes(+c.dataset.a)));
+      w.classList.toggle('full', put.every((v) => v != null));
     }
     const nextEmpty = () => { const k = put.findIndex((v) => v == null); return k === -1 ? null : k; };
     w.addEventListener('click', (ev) => {
@@ -503,7 +505,7 @@
             why: g('“Mira tidur awal kerana dia penat.” Kerana memberikan sebab.', 'Kerana gives the reason.') },
           { type: 'choice', fig: pic('tny-bas', 'Siti berdiri di sebelah bas sekolah.'),
             text: g(`${term('Bagaimana')} bertanya tentang cara.`, 'Bagaimana (how) asks about the way something is done.'),
-            ask: g('Amin bertanya kepada Siti, “Bagaimana kamu pergi ke sekolah?” Lihat gambar. Apakah jawapan Siti?', 'Amin asks Siti, “How do you go to school?” Look at the picture. What is Siti’s answer?'),
+            ask: g('Amin bertanya, “Bagaimana kamu pergi ke sekolah?” Apakah jawapan Siti?', 'Amin asks, “How do you go to school?” What is Siti’s answer?'),
             options: ['Saya pergi ke sekolah pada pukul tujuh.', 'Saya menaiki kereta ke sekolah.', 'Saya menaiki bas ke sekolah.'], answer: 2,
             wrong: { 0: g('Pukul tujuh memberitahu masa. Amin bertanya bagaimana, bukan bila.', 'Seven o’clock tells a time. Amin asks bagaimana, not bila.'),
               1: g('Lihat gambar sekali lagi. Adakah itu kereta?', 'Look at the picture again. Is that a car?') },

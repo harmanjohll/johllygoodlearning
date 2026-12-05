@@ -120,34 +120,34 @@ button.mag-bar:disabled{cursor:default}
     ${clip(118, 155, 18, 0.75)}${clip(133, 157, -12, 0.75)}${clip(207, 157, 12, 0.75)}${clip(222, 155, -18, 0.75)}`);
   S.scene('mag-abc', `${bar(170, 62, 240, 40)}
     <path class="dot" d="M62 88l-7 10h14zM116 88l-7 10h14zM170 88l-7 10h14z"/>${label(62, 116, 'A', 21)}${label(116, 116, 'B', 21)}${label(170, 116, 'C', 21)}`);
-  S.scene('mag-paper', `<rect class="fill" x="40" y="92" width="52" height="68"/><rect class="fill" x="248" y="92" width="52" height="68"/>${G}
-    <rect class="paper" x="32" y="86" width="276" height="6" rx="1"/>${clip(170, 80, 90, 0.9)}
-    <path class="ink" d="M138 62h64M138 62l7-5M138 62l7 5M202 62l-7-5M202 62l-7 5" opacity=".6"/>
-    ${bar(170, 122, 56, 26, { rot: 90 })}
-    <path class="ink" d="M128 158h84M128 158l8-5M128 158l8 5M212 158l-8-5M212 158l-8 5"/>`);
+  S.scene('mag-paper', `<rect class="fill" x="30" y="76" width="50" height="84"/><rect class="fill" x="260" y="76" width="50" height="84"/>${G}
+    <rect class="paper" x="22" y="70" width="296" height="6" rx="1"/>${clip(170, 61, 90, 1.25)}
+    <path class="ink" d="M150 36h-36M114 36l8-5M114 36l8 5M190 36h36M226 36l-8-5M226 36l-8 5" opacity=".6"/>
+    ${bar(170, 110, 68, 32, { rot: 90, fs: 17 })}
+    <path class="ink" d="M150 110h-36M114 110l8-5M114 110l8 5M190 110h36M226 110l-8-5M226 110l-8 5"/>`);
   const FRIDGE = '<rect class="paper" x="100" y="8" width="140" height="152" rx="8"/><path class="ink" d="M100 58h140"/><path class="ink" d="M222 22v24M222 72v44" style="stroke-width:5"/>';
   S.scene('mag-fridge', `${G}${FRIDGE}<circle class="dye" cx="132" cy="88" r="10"/><rect class="shu" x="160" y="118" width="24" height="15" rx="3"/><circle class="kin" cx="138" cy="136" r="8"/><rect class="kin" x="150" y="24" width="20" height="14" rx="3"/>`);
   S.scene('mag-note', `${G}${FRIDGE}<g transform="rotate(-4 158 110)"><rect class="paper" x="124" y="80" width="68" height="60" rx="2"/><path class="ink" d="M134 100h46M134 112h46M134 124h30" opacity=".6"/></g><circle class="shu" cx="157" cy="84" r="9"/>`);
   S.scene('mag-crane', `${G}<path class="ink" d="M44 160V30M64 160V30M44 30h20M44 50l20 20M64 50l-20 20M44 90l20 20M64 90l-20 20M44 130l20 20M64 130l-20 20"/>
     <path class="ink" d="M54 30L252 22M64 46L252 22M240 23V62"/>
     <path class="ink" d="M226 66l14-6 14 6"/><rect class="dye" x="206" y="66" width="68" height="16" rx="5"/>
-    ${fo('M150 160l12-22 26 2 14-12 30 6 18 14 20-6 10 18z')}<rect class="paper" x="190" y="140" width="14" height="20" rx="2"/><rect class="paper" x="246" y="142" width="13" height="18" rx="2"/><path class="ink" d="M168 150h22M214 146l20 8"/>`);
-  S.scene('mag-compass', `<circle class="paper" cx="170" cy="86" r="70"/><circle class="ink" cx="170" cy="86" r="58"/>
-    <path class="ink" d="M170 28v8M170 136v8M112 86h8M220 86h8" />${label(170, 46, 'N', 17)}${label(170, 127, 'S', 17)}${label(209, 86, 'E', 14)}${label(131, 86, 'W', 14)}
-    <path class="shu" d="M170 56l9 30h-18z"/><path class="paper" d="M161 86h18l-9 30z"/><circle class="dot" cx="170" cy="86" r="3"/>`);
+    ${fo('M136 160l14-30 30 4 18-18 36 8 22 18 24-8 14 26z')}<rect class="paper" x="186" y="134" width="18" height="26" rx="2"/><rect class="paper" x="258" y="138" width="16" height="22" rx="2"/><path class="ink" d="M152 148h28M214 140l26 10M226 124l18 4"/><rect class="fill" x="26" y="128" width="56" height="32" rx="3"/><rect class="paper" x="34" y="134" width="18" height="14" rx="2"/>`);
+  S.scene('mag-compass', `<circle class="paper" cx="170" cy="86" r="82"/><circle class="ink" cx="170" cy="86" r="68"/>
+    <path class="ink" d="M170 18v8M170 146v8M102 86h8M230 86h8" />${label(170, 38, 'N', 19)}${label(170, 134, 'S', 19)}${label(219, 86, 'E', 15)}${label(121, 86, 'W', 15)}
+    <path class="shu" d="M170 50l12 36h-24z"/><path class="paper" d="M158 86h24l-12 36z"/><circle class="dot" cx="170" cy="86" r="3.5"/>`);
   const STAND = '<rect class="fill" x="16" y="4" width="308" height="9" rx="3"/>';
   S.scene('mag-chains', `${STAND}${bar(70, 44, 62, 44, { rot: -90 })}${bar(170, 32, 38, 22, { rot: -90 })}${bar(270, 38, 50, 32, { rot: -90 })}
     ${chain(70, 75, 3, 0.62, 15)}${chain(170, 51, 7, 0.62, 15)}${chain(270, 63, 5, 0.62, 15)}
     ${label(34, 34, 'A', 19)}${label(145, 30, 'B', 19)}${label(240, 32, 'C', 19)}`);
   S.scene('mag-unfair', `${STAND}${bar(100, 38, 50, 30, { rot: -90 })}${bar(240, 38, 50, 30, { rot: -90 })}
     ${chain(100, 63, 5, 0.55, 13)}${chain(240, 63, 3, 1, 24)}${label(100, 158, 'small clips')}${label(240, 158, 'big clips')}`);
-  const BIGNAIL = fo('M74 124h176l16 6-16 6H74zM62 112h12v36H62z');
-  S.scene('mag-stroke', `${BIGNAIL}${bar(96, 90, 64, 26, { rot: -90 })}
-    <rect class="ink" x="235" y="58" width="26" height="64" rx="2" style="stroke-dasharray:4 5" opacity=".55"/>
-    <path class="ink" d="M96 154H248M248 154l-9-5M248 154l-9 5"/>${label(172, 168, 'stroke', 14)}
-    <path class="ink" d="M250 52Q176 0 104 50" style="stroke-dasharray:5 6"/><path class="ink" d="M104 50l12 0M104 50l5 -11"/>${label(176, 40, 'lift up and go back', 14)}`);
-  S.scene('mag-backforth', `${BIGNAIL}${bar(170, 90, 64, 26, { rot: -90 })}
-    <path class="ink" d="M96 154H248M248 154l-9-5M248 154l-9 5M96 154l9-5M96 154l9 5"/>${label(172, 168, 'back and forth', 14)}`);
+  const BIGNAIL = fo('M74 106h176l16 6-16 6H74zM62 94h12v36H62z');
+  S.scene('mag-stroke', `${BIGNAIL}${bar(96, 74, 64, 28, { rot: -90 })}
+    <rect class="ink" x="222" y="42" width="28" height="64" rx="2" style="stroke-dasharray:4 5" opacity=".55"/>
+    <path class="ink" d="M96 140H244M244 140l-9-5M244 140l-9 5"/>${label(170, 157, 'stroke', 15)}
+    <path class="ink" d="M236 34Q166 -6 100 32" style="stroke-dasharray:5 6"/><path class="ink" d="M100 32l11 -2M100 32l8 -9"/>${label(166, 32, 'lift, go back', 14)}`);
+  S.scene('mag-backforth', `${BIGNAIL}${bar(170, 74, 64, 28, { rot: -90 })}
+    <path class="ink" d="M96 140H244M244 140l-9-5M244 140l-9 5M96 140l9-5M96 140l9 5"/>${label(170, 157, 'back and forth', 15)}`);
   S.scene('mag-rings', `${G}<rect class="fill" x="108" y="150" width="124" height="10" rx="3"/>
     <rect class="kin" x="163" y="20" width="14" height="130"/><path class="ink" d="M163 150V20h14v130M163 20l7-14 7 14"/>
     <rect class="dye" x="126" y="128" width="88" height="22" rx="4"/><rect class="dye" x="126" y="72" width="88" height="22" rx="4"/>
@@ -228,7 +228,7 @@ button.mag-bar:disabled{cursor:default}
     const w = el('div', 'mag mag-p');
     const tag = live ? 'button' : 'div';
     w.innerHTML = `<div class="mag-p-row"${live ? ' role="group" aria-label="Two bar magnets"' : ' role="img"'}>${[0, 1].map((k) => `<div class="mag-slot"><${tag}${live ? ' type="button"' : ''} class="mag-bar" data-k="${k}"></${tag}></div>`).join('')}</div>
-      <div class="mag-say" aria-live="polite"></div>${live ? '<div class="mag-tip">Tap a magnet to turn it round.</div>' : ''}`;
+      ${cfg.still ? '' : '<div class="mag-say" aria-live="polite"></div>'}${live ? '<div class="mag-tip">Tap a magnet to turn it round.</div>' : ''}`;
     host.appendChild(w);
     const row = w.querySelector('.mag-p-row'), say = w.querySelector('.mag-say'), bars = [...w.querySelectorAll('.mag-bar')];
     const side = ['left', 'right'];
@@ -246,7 +246,7 @@ button.mag-bar:disabled{cursor:default}
       });
       if (!live) row.setAttribute('aria-label', `Two bar magnets. ${o[0][1]} faces ${o[1][0]}.`);
       w.dataset.pos = cfg.still ? 'mid' : pulls() ? 'near' : 'far';
-      say.textContent = line();
+      if (say) say.textContent = line();
       if (turned != null && !S.reducedMotion()) { const b = bars[turned]; b.classList.remove('turn'); void b.offsetWidth; b.classList.add('turn'); }
     }
     if (live) {
@@ -256,13 +256,13 @@ button.mag-bar:disabled{cursor:default}
         o[k] = o[k][1] + o[k][0]; touched = true;
         w.classList.remove('right');
         S.sfx('tap'); paint(k);
-        if (S.pref('readAloud', false)) S.speak(say.textContent);
+        if (say && S.pref('readAloud', false)) S.speak(say.textContent);
         ctx.changed();
       });
     }
     paint();
     return {
-      speak: () => say.textContent,
+      speak: () => (say ? say.textContent : line()),
       ready: () => !marked || touched,
       check() {
         if (!marked) return { ok: true };
@@ -322,7 +322,7 @@ button.mag-bar:disabled{cursor:default}
     const mags = cfg.magnets || MAGS;
     const n = mags.map(() => 0), fell = mags.map(() => 0);
     let drop = -1;
-    const K = 0.65, STEP = 15, TOP = 13, GROUND = 188;
+    const K = 0.75, STEP = 17, TOP = 13, GROUND = 188;
     const w = el('div', 'mag mag-c');
     w.innerHTML = `<svg class="pic-svg mag-svg" viewBox="0 0 340 196" role="img" aria-label="${esc(cfg.alt || `Three magnets hanging from a stand: ${mags.map((m) => m.id).join(', ')}`)}"><line class="ground" x1="10" y1="${GROUND + 2}" x2="330" y2="${GROUND + 2}"/>${STAND}
         ${mags.map((m) => `${bar(m.x, TOP + m.len / 2, m.len, m.th, { rot: -90 })}${label(m.x - m.th / 2 - 13, TOP + 18, m.id, 19)}<g data-ch="${m.id}"></g>`).join('')}</svg>
@@ -389,14 +389,14 @@ button.mag-bar:disabled{cursor:default}
             fig: pic('mag-stuck', 'A magnet with an iron nail and a steel paper clip stuck to it. A plastic ruler and a wooden block lie on the table.') },
           { type: 'choice', fig: pic('mag-stuck', 'A magnet with an iron nail and a steel paper clip stuck to it. A plastic ruler and a wooden block lie on the table.'),
             text: 'The nail is made of iron. The paper clip is made of steel.',
-            ask: 'Why did the magnet attract them?', options: ['They are made of iron and steel', 'They are small and light', 'They are shiny'], answer: 0,
-            wrong: { 1: 'The plastic ruler is light too, and it fell off. Think about what each thing is made of.', 2: 'Being shiny does not decide it. Think about what each thing is made of.' },
+            ask: 'Why did the magnet attract them?', options: ['They are small and light', 'They are made of iron and steel', 'They are shiny'], answer: 1,
+            wrong: { 0: 'The plastic ruler is light too, and it fell off. Think about what each thing is made of.', 2: 'Being shiny does not decide it. Think about what each thing is made of.' },
             hint: 'Think about what each thing is made of.',
             why: 'A magnet attracts things made of iron or steel. Being small or light does not matter.' },
           { type: 'choice', fig: { type: 'mag-test', items: ['band', 'pin', 'marble'], words: 1 },
             text: `A material that a magnet attracts is ${term('magnetic')}. Iron, steel, nickel and cobalt are magnetic. Test these three things.`,
-            ask: 'Which one is made of a magnetic material?', options: ['The steel pin', 'The rubber band', 'The glass marble'], answer: 0,
-            wrong: { 1: 'Test the rubber band. Does the magnet attract it?', 2: 'Test the glass marble. Does the magnet attract it?' },
+            ask: 'Which one is made of a magnetic material?', options: ['The rubber band', 'The glass marble', 'The steel pin'], answer: 2,
+            wrong: { 0: 'Test the rubber band. Does the magnet attract it?', 1: 'Test the glass marble. Does the magnet attract it?' },
             hint: 'Test all three. Which one does the magnet attract?',
             why: 'The magnet attracts the steel pin. Steel is magnetic. Rubber and glass are not magnetic.' },
           { type: 'multi', fig: { type: 'mag-test', items: ['key', 'can', 'screw', 'wire'], words: 2 },
@@ -415,14 +415,14 @@ button.mag-bar:disabled{cursor:default}
             why: 'The iron pot, the steel pin and the iron gate are magnetic. Glass, copper and aluminium are not magnetic.' },
           { type: 'choice', fig: pic('mag-fridge', 'A fridge with some fridge magnets stuck on its door'),
             text: 'Mei’s fridge magnets stick to the fridge door.',
-            ask: 'What could the door be made of, under the paint?', options: ['Steel', 'Aluminium', 'Plastic'], answer: 0, cols: true, big: true,
-            wrong: { 1: 'Aluminium is a metal. But is it magnetic?', 2: 'Does a magnet attract plastic?' },
+            ask: 'What could the door be made of, under the paint?', options: ['Aluminium', 'Steel', 'Plastic'], answer: 1, cols: true, big: true,
+            wrong: { 0: 'Aluminium is a metal. But is it magnetic?', 2: 'Does a magnet attract plastic?' },
             hint: 'The magnets stick to the door. Which material is magnetic?',
             why: 'The magnets stick, so the door must be made of a magnetic material. Fridge doors are made of steel.' },
           { type: 'choice', fig: pic('mag-crane', 'A crane with a giant magnet hanging over a pile of old metal'),
             text: 'At a scrapyard, a crane lifts old metal with a giant magnet. Some pieces are steel. Some are aluminium.',
-            ask: 'What will the crane’s magnet pick up?', options: ['Only the steel pieces', 'Every piece of metal', 'Only the aluminium pieces'], answer: 0,
-            wrong: { 1: 'Is every metal magnetic? Think about aluminium.', 2: 'Is aluminium magnetic?' },
+            ask: 'What will the crane’s magnet pick up?', options: ['Every piece of metal', 'Only the aluminium pieces', 'Only the steel pieces'], answer: 2,
+            wrong: { 0: 'Is every metal magnetic? Think about aluminium.', 1: 'Is aluminium magnetic?' },
             hint: 'Which of the two metals is magnetic?',
             why: 'The magnet picks up only the steel. The aluminium stays behind, so the crane sorts the metals.' },
         ],
@@ -435,8 +435,8 @@ button.mag-bar:disabled{cursor:default}
         screens: [
           { type: 'choice', fig: pic('mag-ends', 'A bar magnet lifted out of a box of paper clips. Bunches of paper clips hang from both ends. None hang from the middle.'),
             text: 'Ravi dipped a bar magnet into a box of paper clips, then lifted it out.',
-            ask: 'Where did most of the paper clips stick?', options: ['At the two ends', 'In the middle', 'All along it, the same'], answer: 0,
-            wrong: { 1: 'Look at the middle of the magnet. How many paper clips are there?', 2: 'Compare the ends with the middle. Are they the same?' },
+            ask: 'Where did most of the paper clips stick?', options: ['In the middle', 'At the two ends', 'All along it, the same'], answer: 1,
+            wrong: { 0: 'Look at the middle of the magnet. How many paper clips are there?', 2: 'Compare the ends with the middle. Are they the same?' },
             hint: 'Compare the ends with the middle.',
             why: 'Most paper clips stuck to the two ends. Hardly any stuck to the middle.' },
           { type: 'say', title: 'Poles',
@@ -444,19 +444,19 @@ button.mag-bar:disabled{cursor:default}
             fig: pic('mag-pole', 'A bar magnet. Each end is labelled pole.') },
           { type: 'choice', fig: pic('mag-ns', 'A bar magnet with N on one end and S on the other'),
             text: `Every magnet has two poles: a ${term('north pole')} and a ${term('south pole')}. They are often marked N and S.`,
-            ask: 'What does the S on this magnet stand for?', options: ['South pole', 'Strong', 'Steel'], answer: 0, cols: true,
-            wrong: { 1: 'Both poles of a magnet are strong. The letters name the two poles.', 2: 'The magnet may be made of steel, but the letters name the two poles.' },
+            ask: 'What does the S on this magnet stand for?', options: ['Strong', 'Steel', 'South pole'], answer: 2, cols: true,
+            wrong: { 0: 'Both poles of a magnet are strong. The letters name the two poles.', 1: 'The magnet may be made of steel, but the letters name the two poles.' },
             hint: 'The letters name the two poles. N is for north.',
             why: 'S stands for the south pole, and N stands for the north pole.' },
           { type: 'choice', fig: pic('mag-horse', 'A horseshoe magnet with paper clips hanging from its two tips'),
             text: 'This is a horseshoe magnet. Some paper clips are stuck to it.',
-            ask: 'Where are its poles?', options: ['At the two tips', 'At the curved part', 'It has no poles'], answer: 0,
-            wrong: { 1: 'Look at where the paper clips are. Are they on the curved part?', 2: 'Every magnet has two poles. Look at where the paper clips are.' },
+            ask: 'Where are its poles?', options: ['At the curved part', 'At the two tips', 'It has no poles'], answer: 1,
+            wrong: { 0: 'Look at where the paper clips are. Are they on the curved part?', 2: 'Every magnet has two poles. Look at where the paper clips are.' },
             hint: 'Where did the paper clips stick?',
             why: 'The paper clips stick at the two tips. The pull is strongest there, so the poles are at the tips.' },
           { type: 'choice', fig: pic('mag-abc', 'A bar magnet with three spots marked. A is at one end, B is part of the way along, and C is in the middle.'),
             text: 'Ravi holds a paper clip near each spot on the magnet.',
-            ask: 'At which spot is the pull strongest?', options: ['A', 'B', 'C'], answer: 0, cols: true, big: true,
+            ask: 'At which spot is the pull strongest?', options: ['A', 'B', 'C'], answer: 0, cols: true, big: true, keep: true,
             wrong: { 1: 'B is nearer the middle than A is. Where is the pull strongest?', 2: 'C is the middle of the magnet. Did many paper clips stick to the middle?' },
             hint: 'Where are the poles of a bar magnet?',
             why: 'A is at a pole, at the end. The pull is strongest at the poles, and weakest in the middle.' },
@@ -466,14 +466,14 @@ button.mag-bar:disabled{cursor:default}
             why: 'The pull is strongest at the poles. On a bar magnet, the poles are at the ends.' },
           { type: 'choice', fig: pic('mag-paper', 'A paper clip lies on a sheet of paper. A magnet under the paper moves from side to side, and the paper clip moves with it.'),
             text: 'Mei puts a paper clip on a sheet of paper. She moves a magnet under the paper. The paper clip moves too.',
-            ask: 'What does this show?', options: ['A magnet can attract through paper', 'Paper is magnetic', 'The paper clip moves by itself'], answer: 0,
-            wrong: { 1: 'Would a magnet pick up a sheet of paper on its own? Think about what is being pulled.', 2: 'The paper clip only moves when the magnet moves. What is pulling it?' },
+            ask: 'What does this show?', options: ['Paper is magnetic', 'The paper clip moves by itself', 'A magnet can attract through paper'], answer: 2,
+            wrong: { 0: 'Would a magnet pick up a sheet of paper on its own? Think about what is being pulled.', 1: 'The paper clip only moves when the magnet moves. What is pulling it?' },
             hint: 'What is the magnet pulling, and what is in between?',
             why: 'The magnet attracts the steel paper clip right through the paper. A magnet can attract through some materials, such as paper.' },
           { type: 'choice', fig: pic('mag-note', 'A magnet holds a paper note on a fridge door'),
             text: 'A magnet holds a paper note on the fridge door.',
-            ask: 'What holds the note up?', options: ['The magnet attracts the steel door, through the paper', 'The magnet attracts the paper', 'The note is sticky'], answer: 0,
-            wrong: { 1: 'Paper is not magnetic. What is behind the paper?', 2: 'The note is just plain paper. What is behind it?' },
+            ask: 'What holds the note up?', options: ['The magnet attracts the paper', 'The magnet attracts the steel door, through the paper', 'The note is sticky'], answer: 1,
+            wrong: { 0: 'Paper is not magnetic. What is behind the paper?', 2: 'The note is just plain paper. What is behind it?' },
             hint: 'What is behind the paper? Is it magnetic?',
             why: 'The magnet attracts the steel door through the paper. The note is caught in between.' },
           { type: 'choice', text: 'Ben spilt a box of steel pins on the floor. He wants to pick them up with a bar magnet.',
@@ -491,8 +491,8 @@ button.mag-bar:disabled{cursor:default}
         screens: [
           { type: 'choice', fig: { type: 'mag-poles', start: ['SN', 'SN'] },
             text: 'Here are two bar magnets. Tap a magnet to turn it round. Watch what happens.',
-            ask: 'What happens when N faces N?', options: ['They push apart', 'They pull together', 'Nothing happens'], answer: 0,
-            wrong: { 1: 'Turn one magnet so that N faces N. Watch which way they move.', 2: 'Turn one magnet so that N faces N. Watch closely: do they move?' },
+            ask: 'What happens when N faces N?', options: ['They pull together', 'They push apart', 'Nothing happens'], answer: 1,
+            wrong: { 0: 'Turn one magnet so that N faces N. Watch which way they move.', 2: 'Turn one magnet so that N faces N. Watch closely: do they move?' },
             hint: 'Tap the magnet on the right. Which poles face each other now?',
             why: 'When N faces N, the magnets push apart.' },
           { type: 'say', title: 'Push and pull',
@@ -505,8 +505,8 @@ button.mag-bar:disabled{cursor:default}
             why: 'Now unlike poles, N and S, face each other. Unlike poles attract, so the magnets pull together.' },
           { type: 'choice', fig: poles(['NS', 'SN'], { still: true }),
             text: 'Now S faces S.',
-            ask: 'What will the magnets do?', options: ['They repel', 'They attract', 'Nothing happens'], answer: 0,
-            wrong: { 1: 'S and S are the same. What do like poles do?', 2: 'Two magnets this close push or pull. Are S and S like poles or unlike poles?' },
+            ask: 'What will the magnets do?', options: ['They attract', 'Nothing happens', 'They repel'], answer: 2,
+            wrong: { 0: 'S and S are the same. What do like poles do?', 1: 'Two magnets this close push or pull. Are S and S like poles or unlike poles?' },
             hint: 'Are S and S like poles or unlike poles?',
             why: 'S and S are like poles. Like poles repel, so the magnets push apart.' },
           { type: 'widget', ask: 'Turn a magnet so the two magnets repel.',
@@ -519,14 +519,14 @@ button.mag-bar:disabled{cursor:default}
             why: 'Unlike poles, N and S, attract. Like poles, N and N or S and S, repel.' },
           { type: 'choice', fig: { type: 'mag-hang' },
             text: ['Siti hangs a bar magnet from a string, so it can turn freely. This is how it looks from above.', 'Tap “Push it” and watch where it stops.'],
-            ask: 'Where does the N pole point when it stops?', options: ['North, every time', 'A different way each time', 'South, every time'], answer: 0,
-            wrong: { 1: 'Push it a few more times. Does it really stop a different way?', 2: 'Find the N end of the magnet. Which word does it point to?' },
+            ask: 'Where does the N pole point when it stops?', options: ['A different way each time', 'North, every time', 'South, every time'], answer: 1,
+            wrong: { 0: 'Push it a few more times. Does it really stop a different way?', 2: 'Find the N end of the magnet. Which word does it point to?' },
             hint: 'Push it three times. Look at the N end each time it stops.',
             why: 'Every time, the magnet stops with its N pole pointing north and its S pole pointing south.' },
           { type: 'choice', fig: pic('mag-compass', 'A compass. Its needle points to N.'),
             text: `A ${term('compass')} has a small magnet inside, called the needle. The needle can turn freely.`,
-            ask: 'How does a compass help you find your way?', options: ['Its needle stops pointing north and south', 'Its needle points the way you are walking', 'Its needle spins all the time'], answer: 0,
-            wrong: { 1: 'Think about Siti’s magnet. Did it follow her, or stop pointing one way?', 2: 'Think about Siti’s magnet. Did it keep spinning?' },
+            ask: 'How does a compass help you find your way?', options: ['Its needle points the way you are walking', 'Its needle spins all the time', 'Its needle stops pointing north and south'], answer: 2,
+            wrong: { 0: 'Think about Siti’s magnet. Did it follow her, or stop pointing one way?', 1: 'Think about Siti’s magnet. Did it keep spinning?' },
             hint: 'The needle is a magnet that turns freely, like Siti’s magnet.',
             why: 'The needle is a magnet that turns freely, so it stops pointing north and south. Then you know which way is north.' },
           { type: 'choice', text: 'Ravi’s bar magnet has lost its N and S labels.',
@@ -544,8 +544,8 @@ button.mag-bar:disabled{cursor:default}
         screens: [
           { type: 'choice', fig: { type: 'mag-clips' },
             text: 'Tap “Add a clip” to hang paper clips in a chain, one at a time. Try all three magnets.',
-            ask: 'Which magnet is the strongest?', options: ['Magnet B: it held the most clips', 'Magnet A: it is the biggest', 'They are all equally strong'], answer: 0,
-            wrong: { 1: 'Magnet A is the biggest. But how many paper clips could it hold?', 2: 'Count the paper clips each magnet held. Were they the same?' },
+            ask: 'Which magnet is the strongest?', options: ['Magnet A, the biggest one', 'They are all equally strong', 'Magnet B'], answer: 2,
+            wrong: { 0: 'Magnet A is the biggest. But how many paper clips could it hold?', 1: 'Count the paper clips each magnet held. Were they the same?' },
             hint: 'Keep adding clips to each magnet until one falls off. Which magnet held the most?',
             why: 'Magnet B held 7 paper clips, the most. It is the strongest, even though it is the smallest.' },
           { type: 'say', title: 'Testing strength',
@@ -553,8 +553,8 @@ button.mag-bar:disabled{cursor:default}
             fig: pic('mag-chains', 'Three magnets hanging from a stand. Big magnet A holds 3 paper clips, small magnet B holds 7, and magnet C holds 5.') },
           { type: 'choice', fig: pic('mag-unfair', 'Two magnets. One holds a chain of small paper clips. The other holds a chain of big paper clips.'),
             text: `A ${term('fair test')} changes only one thing. Ali hangs small paper clips on one magnet, and big ones on the other.`,
-            ask: 'Is this a fair test?', options: ['No, the paper clips should all be the same', 'Yes, because he counts the clips', 'Yes, because he uses two magnets'], answer: 0,
-            wrong: { 1: 'Counting is right. But big clips are heavier. Could that change the count?', 2: 'Using two magnets is right. But is anything else different?' },
+            ask: 'Is this a fair test?', options: ['Yes, because he counts the clips', 'No, the paper clips should all be the same', 'Yes, because he uses two magnets'], answer: 1,
+            wrong: { 0: 'Counting is right. But big clips are heavier. Could that change the count?', 2: 'Using two magnets is right. But is anything else different?' },
             hint: 'Look at the paper clips on each magnet. Are they the same?',
             why: 'Big clips are heavier, so a magnet may hold fewer of them. To be fair, Ali must use the same kind of paper clip.' },
           { type: 'order', fig: RESULTS, text: 'Siti did a fair test with the same paper clips.',
@@ -570,13 +570,13 @@ button.mag-bar:disabled{cursor:default}
             why: 'Slide from one end to the other, lift the magnet away, then start again at the same end. Do it many times.' },
           { type: 'choice', fig: pic('mag-backforth', 'A magnet is rubbed back and forth along a steel nail'),
             text: 'Mei rubs a magnet back and forth along her steel nail. Then she tests the nail. It picks up no paper clips.',
-            ask: 'What should she change?', options: ['Stroke in one direction only', 'Rub faster', 'Use a bigger nail'], answer: 0,
-            wrong: { 1: 'Going faster does not fix it. Look at the arrow: which way is she rubbing?', 2: 'A bigger nail does not fix it. Look at the arrow: which way is she rubbing?' },
+            ask: 'What should she change?', options: ['Rub faster', 'Stroke in one direction only', 'Use a bigger nail'], answer: 1,
+            wrong: { 0: 'Going faster does not fix it. Look at the arrow: which way is she rubbing?', 2: 'A bigger nail does not fix it. Look at the arrow: which way is she rubbing?' },
             hint: 'Look at the arrow. Which way does the magnet go?',
             why: 'For the stroke method, stroke in one direction only, and lift the magnet away each time.' },
           { type: 'choice', text: 'Ben wants to make a magnet using the stroke method.',
-            ask: 'Which one could he make into a magnet?', options: ['A steel nail', 'A copper rod', 'A wooden stick'], answer: 0,
-            wrong: { 1: 'Copper is a metal. But is it magnetic?', 2: 'Is wood a magnetic material?' },
+            ask: 'Which one could he make into a magnet?', options: ['A copper rod', 'A wooden stick', 'A steel nail'], answer: 2,
+            wrong: { 0: 'Copper is a metal. But is it magnetic?', 1: 'Is wood a magnetic material?' },
             hint: 'Which one is made of a magnetic material?',
             why: 'You can make a magnet from a magnetic material, such as steel or iron. Copper and wood cannot become magnets.' },
           { type: 'choice', text: 'Ben has stroked his steel nail 30 times.',
@@ -609,28 +609,28 @@ button.mag-bar:disabled{cursor:default}
     ],
     quiz: [
       { type: 'choice', lesson: 'attract', text: 'In a toy fishing game, each fish has a clip on its mouth. The fishing rod has a magnet at the end.',
-        ask: 'What must the clips be made of?', options: ['Steel', 'Plastic', 'Copper'], answer: 0, cols: true, big: true,
+        ask: 'What must the clips be made of?', options: ['Plastic', 'Steel', 'Copper'], answer: 1, cols: true, big: true,
         why: 'The magnet must attract the clips, so they must be magnetic. Steel is magnetic; plastic and copper are not.' },
       { type: 'sort', lesson: 'attract', ask: 'Magnetic or not magnetic?', bins: ['Magnetic', 'Not magnetic'],
         items: [['iron', 0], ['plastic', 1], ['steel', 0], ['brass', 1], ['nickel', 0], ['glass', 1]],
         why: 'Iron, steel and nickel are magnetic. Plastic, brass and glass are not.' },
-      { type: 'choice', lesson: 'poles', ask: 'Where is the pull of a bar magnet strongest?', options: ['At its poles', 'In its middle', 'The same all along it'], answer: 0,
+      { type: 'choice', lesson: 'poles', ask: 'Where is the pull of a bar magnet strongest?', options: ['In its middle', 'The same all along it', 'At its poles'], answer: 2,
         why: 'The pull of a magnet is strongest at its poles, at the two ends.' },
       { type: 'choice', lesson: 'poles', fig: pic('mag-note', 'A magnet holds a paper note on a fridge door'),
         ask: 'Why does the magnet hold the paper note on the fridge?', options: ['It attracts the steel door through the paper', 'It attracts the paper', 'The paper is magnetic'], answer: 0,
         why: 'Paper is not magnetic. The magnet attracts the steel door through the paper.' },
       { type: 'choice', lesson: 'push', fig: poles(['SN', 'NS'], { still: true }),
-        ask: 'N faces N. What will the magnets do?', options: ['Repel', 'Attract', 'Nothing'], answer: 0, cols: true,
+        ask: 'N faces N. What will the magnets do?', options: ['Attract', 'Repel', 'Nothing'], answer: 1, cols: true,
         why: 'N and N are like poles. Like poles repel, so the magnets push apart.' },
       { type: 'choice', lesson: 'push', fig: pic('mag-rings', 'Two ring magnets on a pencil. The top one floats above the bottom one.'),
         text: 'Two ring magnets are on a pencil. The top one floats in the air.',
-        ask: 'Why does it float?', options: ['Like poles face each other, so they repel', 'Unlike poles face each other, so they attract', 'The top magnet is very light'], answer: 0,
+        ask: 'Why does it float?', options: ['Unlike poles face each other, so they attract', 'The top magnet is very light', 'Like poles face each other, so they repel'], answer: 2,
         why: 'Like poles face each other, so the magnets repel. The push holds the top magnet up.' },
       { type: 'choice', lesson: 'strength', fig: pic('mag-chains', 'Three magnets hanging from a stand. Big magnet A holds 3 paper clips, small magnet B holds 7, and magnet C holds 5.'),
-        ask: 'Which magnet is the strongest?', options: ['Magnet B', 'Magnet A', 'Magnet C'], answer: 0, cols: true,
+        ask: 'Which magnet is the strongest?', options: ['Magnet A', 'Magnet B', 'Magnet C'], answer: 1, cols: true, keep: true,
         why: 'Magnet B holds 7 paper clips, the most. A bigger magnet is not always stronger.' },
       { type: 'choice', lesson: 'strength', ask: 'Mei makes a magnet by the stroke method. What must she do?',
-        options: ['Stroke a steel nail in one direction only', 'Rub a copper nail back and forth', 'Stroke a steel nail back and forth'], answer: 0,
+        options: ['Rub a copper nail back and forth', 'Stroke a steel nail in one direction only', 'Stroke a steel nail back and forth'], answer: 1,
         why: 'Stroke a nail made of a magnetic material, like steel, with one pole, always in the same direction.' },
     ],
     explain: [
@@ -643,7 +643,7 @@ button.mag-bar:disabled{cursor:default}
     ],
     simulate: [
       { title: 'Magnet tester', intro: 'Tap each thing to test it with the magnet. Does it stick, or fall off?',
-        widget: { type: 'mag-test', words: 2 },
+        widget: { type: 'mag-test', words: 2, items: ['nail', 'ruler', 'can', 'clip', 'band', 'key', 'pin', 'marble', 'wire', 'screw', 'block'] },
         prompts: ['Before you tap, guess: will it stick?', 'Find every metal that sticks. What are they made of?', 'Find a metal that falls off.'] },
       { title: 'Two magnets', intro: 'Tap a magnet to turn it round. Watch them pull together or push apart.',
         widget: { type: 'mag-poles', start: ['SN', 'SN'], named: true },

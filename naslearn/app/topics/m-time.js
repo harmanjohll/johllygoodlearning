@@ -93,7 +93,7 @@
   /** A small wall clock inside a drawn scene. */
   const wallClock = (cx, cy, r, h, m) => `<g class="clk-mini" transform="translate(${cx} ${cy})">${face(r, { mini: true })}${hands(r, tOf(h, m), false, { mini: true })}</g>`;
   /** A clock to put inside a choice option. */
-  const opt = (h, m, k) => `${clockSVG(h, m, { cls: 'clk-opt', numSize: 24 })}<span class="clk-vh">Clock ${k}</span>`;
+  const opt = (h, m, k) => `${clockSVG(h, m, { cls: 'clk-opt', numSize: 22 })}<span class="clk-vh">Clock ${k}</span>`;
 
   const ICON = {
     back: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 4v6h6"/><path d="M3.5 15a9 9 0 1 0 2.1-9.4L1 10"/></svg>',
@@ -103,6 +103,7 @@
   S.css('clk', `
 .clk{display:grid;gap:10px;justify-items:center;width:100%}
 .clk-svg{display:block;width:100%;max-width:250px;height:auto;overflow:visible}
+.clk-live .clk-svg{max-width:228px}
 .clk-rim{fill:var(--paper);stroke:var(--ink2);stroke-width:3}
 .clk-tk{stroke:var(--ink3);stroke-width:1.2}
 .clk-tk.hr{stroke:var(--ink2);stroke-width:2.6}
@@ -120,8 +121,12 @@
 .clk-t{font-family:var(--mono);font-weight:600;white-space:nowrap}
 .clk-count{font:700 19px/1.3 var(--text);color:var(--subj);text-align:center;min-height:25px}
 .clk-note{font-size:16.5px;line-height:1.4;color:var(--ink2);text-align:center;min-height:23px;max-width:40ch}
-.clk-ctl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;width:100%;max-width:340px}
-.clk-b{appearance:none;display:flex;align-items:center;justify-content:center;gap:7px;min-height:50px;padding:0 8px;border:1.5px solid var(--subj);border-radius:12px;background:var(--paper);font:700 16px/1.2 var(--text);color:var(--ink);cursor:pointer;touch-action:manipulation}
+.clk-ctl{display:grid;grid-template-columns:minmax(82px,auto) minmax(0,1fr) minmax(82px,auto);gap:8px 6px;align-items:center;width:100%;max-width:340px}
+.clk-lab{display:grid;justify-items:center;text-align:center;line-height:1.2}
+.clk-lab b{font:700 17px var(--text);color:var(--ink);white-space:nowrap}
+.clk-lab span{font-size:14px;color:var(--ink2)}
+.clk-lab.mn b{color:var(--subj)}
+.clk-b{appearance:none;display:flex;align-items:center;justify-content:center;gap:7px;min-height:50px;padding:0 10px;border:1.5px solid var(--subj);border-radius:12px;background:var(--paper);font:700 16px/1.2 var(--text);color:var(--ink);cursor:pointer;touch-action:manipulation}
 .clk-b.hr{border-color:var(--ink2)}
 .clk-b svg{width:19px;height:19px;flex:none}
 .clk-b:hover{background:var(--soft)}
@@ -137,9 +142,10 @@
 .clk-one .clk-svg{max-width:150px}
 .clk-cap{font:700 16px/1.3 var(--text);color:var(--ink2);text-align:center}
 .clk-arrow{width:26px;height:20px;fill:none;stroke:var(--ink3);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
-.clk-opt{display:block;width:100%;max-width:112px;height:auto;margin:0 auto}
-.q-opts:has(.clk-opt){grid-template-columns:repeat(3,minmax(0,1fr))}
-.q-opt:has(.clk-opt){flex-direction:column;justify-content:center;padding:10px 6px;gap:6px}
+.clk-opt{display:block;width:100%;max-width:150px;height:auto;margin:0 auto}
+.q-opts:has(.clk-opt){grid-template-columns:repeat(2,minmax(0,1fr))}
+.q-opt:has(.clk-opt){flex-direction:column;justify-content:center;padding:10px 8px 12px;gap:6px}
+.q-opt:has(.clk-opt):last-child:nth-child(odd){grid-column:1/-1;justify-self:center;width:calc(50% - 5px)}
 .clk-vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .clk-mini .clk-rim{stroke-width:2.2}
 .clk-mini .clk-tk.hr{stroke-width:1.6}
@@ -180,7 +186,7 @@
     const marked = live && !free && cfg.target != null;
     const R = 96, ext = cfg.fives ? 128 : 102;
     let t = tOf(cfg.h == null ? 12 : cfg.h, cfg.m || 0);
-    let t0 = t, ap = cfg.ap || null, touched = false, locked = false;
+    let t0 = t, ap = cfg.ap || null, touched = false, locked = false, restarted = false;
     const step = cfg.mins == null ? 5 : cfg.mins;
     const hourBtns = live && cfg.hours !== false, minBtns = live && step > 0;
     const lineMode = cfg.line || (live ? (free ? 'both' : 'time') : 'none');
@@ -191,12 +197,13 @@
     const tname = (h, m) => (wordy ? named(h, m) : fmt(h, m));
 
     const w = el('div', `clk${live ? ' clk-live' : ''}`);
-    const btn = (d, cls, icon, label, aria) => `<button type="button" class="clk-b ${cls}" data-d="${d}" aria-label="${aria}">${icon === 'back' ? ICON.back : ''}<span>${label}</span>${icon === 'on' ? ICON.on : ''}</button>`;
+    /** One row of the controls: Back, what a press does, On. */
+    const row = (cls, d, what, hand) => `<button type="button" class="clk-b ${cls}" data-d="${-d}" aria-label="Move the ${hand} back ${what}">${ICON.back}<span>Back</span></button><div class="clk-lab ${cls}"><b>${what}</b><span>${hand}</span></div><button type="button" class="clk-b ${cls}" data-d="${d}" aria-label="Move the ${hand} on ${what}"><span>On</span>${ICON.on}</button>`;
     const staticFrom = !live && cfg.from ? sweepTo(R, cfg.from, t, {}) : '';
-    w.innerHTML = `<svg class="clk-svg" viewBox="${-ext} ${-ext} ${2 * ext} ${2 * ext}" role="img">${face(R, { fives: cfg.fives })}<path class="clk-wedge" d="${staticFrom}"/>${hands(R, t, live)}</svg>
+    w.innerHTML = `<svg class="clk-svg" viewBox="${-ext} ${-ext} ${2 * ext} ${2 * ext}" role="img">${face(R, { fives: cfg.fives })}<path class="clk-wedge" d="${staticFrom}"/>${hands(R, t, live, {})}</svg>
       ${lineMode !== 'none' ? '<div class="clk-line" aria-live="polite"></div>' : ''}
       ${count ? '<div class="clk-count" aria-live="polite"></div>' : ''}
-      ${hourBtns || minBtns ? `<div class="clk-ctl" role="group" aria-label="Move the hands">${hourBtns ? btn(-60, 'hr', 'back', '1 hour back', 'Move the short hand back 1 hour') + btn(60, 'hr', 'on', '1 hour on', 'Move the short hand on 1 hour') : ''}${minBtns ? btn(-step, 'mn', 'back', `${step} minutes back`, `Move the long hand back ${step} minutes`) + btn(step, 'mn', 'on', `${step} minutes on`, `Move the long hand on ${step} minutes`) : ''}</div>` : ''}
+      ${hourBtns || minBtns ? `<div class="clk-ctl" role="group" aria-label="Move the hands">${hourBtns ? row('hr', 60, '1 hour', 'short hand') : ''}${minBtns ? row('mn', step, `${step} minutes`, 'long hand') : ''}</div>` : ''}
       ${live && cfg.ampm ? '<div class="clk-ap" role="group" aria-label="a.m. or p.m."><button type="button" data-ap="am" aria-pressed="false">a.m.</button><button type="button" data-ap="pm" aria-pressed="false">p.m.</button></div>' : ''}
       ${free && count ? '<button type="button" class="btn small" data-here>Count from here</button>' : ''}
       ${live ? '<div class="clk-note" aria-live="polite"></div>' : ''}`;
@@ -225,16 +232,18 @@
       if (lineMode === 'hands') return handsWords(h, m);
       return '';
     }
-    function paint() {
+    function paint(dt) {
       if (live) {
+        // A bigger move turns more slowly, so the long hand can be seen going round.
+        if (dt) { const ms = S.reducedMotion() ? 0 : Math.abs(dt) <= 30 ? 320 : Math.abs(dt) <= 60 ? 700 : 950; hh.style.transitionDuration = mh.style.transitionDuration = `${ms}ms`; }
         hh.style.transform = `rotate(${t * 0.5}deg)`;
         mh.style.transform = `rotate(${t * 6}deg)`;
-        wd.setAttribute('d', count ? sweep(R, t0, t) : '');
+        wd.setAttribute('d', count ? sweep(R, t0, t, {}) : '');
       }
       const { h, m } = hm(t);
       sv.setAttribute('aria-label', `A clock. ${handsWords(h, m)}`);
       if (line) line.innerHTML = lineHTML();
-      if (cnt) { const e = t - t0; cnt.textContent = e === 0 ? (free ? 'Counting from here.' : '') : e > 0 ? `${dur(e, minsOnly)} later.` : `${dur(-e, minsOnly)} earlier.`; }
+      if (cnt) { const e = t - t0; cnt.textContent = e === 0 ? (restarted ? 'Counting from here.' : '') : e > 0 ? `${dur(e, minsOnly)} later.` : `${dur(-e, minsOnly)} earlier.`; }
       w.querySelectorAll('[data-ap]').forEach((b) => { b.setAttribute('aria-pressed', String(b.dataset.ap === ap)); b.disabled = locked; });
       w.querySelectorAll('[data-d]').forEach((b) => { b.disabled = locked; });
       const here = w.querySelector('[data-here]'); if (here) here.disabled = t === t0;
@@ -244,17 +253,20 @@
       w.addEventListener('click', (ev) => {
         if (locked) return;
         const b = ev.target.closest('[data-d]'), a = ev.target.closest('[data-ap]'), here = ev.target.closest('[data-here]');
-        let msg;
+        let msg, dt = 0;
         if (b) {
           const d = +b.dataset.d, t1 = t;
+          dt = d;
           t += d;
           const n = Math.floor(t / 720) - Math.floor(t1 / 720);
           let flip = '';
           if (ap && n % 2) {
             ap = ap === 'am' ? 'pm' : 'am';
-            flip = d > 0 ? (ap === 'pm' ? ' Noon has passed, so it is p.m. now.' : ' Midnight has passed, so it is a.m. now.') : (ap === 'am' ? ' That is before noon, so it is a.m. again.' : ' That is before midnight, so it is p.m. again.');
+            if (d < 0) flip = ap === 'am' ? ' That is before noon, so it is a.m. again.' : ' That is before midnight, so it is p.m. again.';
+            else if (mod(t, 720) === 0) flip = ap === 'pm' ? ' It is noon. The times after noon are p.m.' : ' It is midnight. The times after midnight are a.m.';
+            else flip = ap === 'pm' ? ' Noon has passed, so it is p.m. now.' : ' Midnight has passed, so it is a.m. now.';
           }
-          if (Math.abs(d) === 60) msg = `The short hand moved ${d > 0 ? 'on' : 'back'} 1 hour.`;
+          if (Math.abs(d) === 60) msg = `The short hand moved ${d > 0 ? 'on' : 'back'} 1 hour, and the long hand went all the way round.`;
           else {
             const crossed = Math.floor(t / 60) !== Math.floor(t1 / 60);
             msg = `The long hand moved ${d > 0 ? 'on' : 'back'} ${Math.abs(d)} minutes.${crossed ? (d > 0 ? ' It reached 12, so a new hour began.' : ' It went back past 12, to the hour before.') : ''}`;
@@ -263,13 +275,13 @@
         } else if (a) {
           ap = a.dataset.ap; msg = `You chose ${apWord(ap)}`;
         } else if (here) {
-          t0 = t; msg = 'The count starts again from here.';
+          t0 = t; restarted = true; msg = 'The count starts again from here.';
         } else return;
         touched = true;
         S.sfx('tap');
         w.classList.remove('right', 'wrong');
         if (note) note.textContent = msg;
-        paint(); ctx.changed();
+        paint(dt); ctx.changed();
       });
       // Enter on a clock button presses that button, not the lesson’s Check button.
       w.addEventListener('keydown', (ev) => { if (ev.key === 'Enter' && ev.target.closest('.clk-b,[data-ap],[data-here]')) ev.stopPropagation(); });
@@ -313,10 +325,11 @@
       },
       retry() { w.classList.remove('wrong'); },
       reveal() {
+        const t1 = t;
         if (marked) { t = targetT(); if (tgt.ap) ap = tgt.ap; }
         touched = true; w.classList.remove('wrong'); if (marked) w.classList.add('right');
         if (note) note.textContent = '';
-        paint();
+        paint(t - t1);
       },
       lock(on) { locked = !!on; paint(); },
       destroy() {},
@@ -511,7 +524,7 @@
             hint: 'Keep going until the long hand is back on 12.',
             why: 'The long hand went all the way round: 12 fives make 60 minutes. In that time the short hand moved from 3 to 4, which is 1 hour.' },
           { type: 'say', title: 'Hours and minutes',
-            text: `60 ${term('minutes')} make 1 ${term('hour')}. We write h for hours and min for minutes. 1 h = 60 min.`,
+            text: `60 ${term('minutes')} make 1 ${term('hour')}. We write h for hours and min for minutes. 1 h = 60 min.`,
             fig: C(4, 0, { from: { h: 3, m: 0 } }) },
           { type: 'choice', ask: 'Which is longer?', options: ['50 min', '1 h'], answer: 1, cols: true, big: true,
             wrong: { 0: '50 is a bigger number than 1, but look at the units. How many minutes are in 1 hour?' },
@@ -543,7 +556,7 @@
             hint: 'Count on in fives from 3.20 until you reach 3.55.',
             why: 'From 3.20 to 3.55 the long hand moves 7 numbers. 7 fives make 35, so the cake is in for 35 min.' },
         ],
-        takeaways: ['1 hour is 60 minutes: 1 h = 60 min.', 'To find how long, count on from the start time to the end time.', 'Count whole hours with the short hand, and minutes in fives with the long hand.'],
+        takeaways: ['1 hour is 60 minutes: 1 h = 60 min.', 'To find how long, count on from the start time to the end time.', 'Count whole hours with the short hand, and minutes in fives with the long hand.'],
         say: { prompt: 'In your own words: how do you find how long it is from 4.10 to 4.35?', ref: 'Start at 4.10 and count on in fives until 4.35: 5, 10, 15, 20, 25. It is 25 minutes.' },
       },
     ],
@@ -553,7 +566,7 @@
       { id: 'fives', text: 'For the long hand, <b>each number</b> is 5 minutes. Count in fives from 12: the 4 means 20 minutes.', say: 'The long hand points to 4. How many minutes is that, and why?', fig: C(3, 20, { fives: true }) },
       { id: 'write', text: 'Write the hour, a <b>dot</b>, then 2 digits for the minutes: 3.25, or 10.05.', say: 'How do you write 5 minutes past 10?' },
       { id: 'ampm', text: 'Times from midnight to noon are <b>a.m.</b> Times from noon to midnight are p.m.', say: 'Is 3.00 in the afternoon a.m. or p.m.?' },
-      { id: 'hour', text: '1 <b>hour</b> is 60 minutes: 1 h = 60 min. To find how long, count on from the start time to the end time.', say: 'How many minutes make 1 hour?' },
+      { id: 'hour', text: '1 <b>hour</b> is 60 minutes: 1 h = 60 min. To find how long, count on from the start time to the end time.', say: 'How many minutes make 1 hour?' },
     ],
     glossary: [
       { term: 'hour hand', def: 'The short hand on a clock. It shows the hour.' },
@@ -561,7 +574,7 @@
       { term: 'o’clock', def: 'The time when the long hand points to 12. At 4 o’clock we write 4.00.' },
       { term: 'half past', def: '30 minutes after the hour. At half past 4 the long hand points to 6, and we write 4.30.' },
       { term: 'a.m. and p.m.', def: 'Times from midnight to noon are a.m. Times from noon to midnight are p.m.' },
-      { term: 'hour (h), minute (min)', def: 'Units of time. 1 hour is 60 minutes: 1 h = 60 min.' },
+      { term: 'hour (h), minute (min)', def: 'Units of time. 1 hour is 60 minutes: 1 h = 60 min.' },
     ],
     quiz: [
       { type: 'choice', lesson: 'hands', fig: C(6, 0), ask: 'What time is it?', options: ['12 o’clock', '6 o’clock', 'Half past 12'], answer: 1,

@@ -30,8 +30,10 @@
   /** The spoken form: “one half”, “3 eighths”. */
   const said = (t, b) => (t === 1 ? `one\u00a0${ONE[b]}` : `${t}\u00a0${MANY[b]}`);
   const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
-  /** A stacked fraction. The digits come from CSS; the text inside is what is read aloud. */
-  const F = (t, b) => `<frc-f data-t="${t}" data-b="${b}"><frc-s>${said(t, b)}</frc-s></frc-f>`;
+  /** A stacked fraction. The digits come from CSS; the text inside is what is read aloud (spoken, if given). */
+  const F = (t, b, spoken) => `<frc-f data-t="${t}" data-b="${b}"><frc-s>${spoken || said(t, b)}</frc-s></frc-f>`;
+  /** A fraction followed by its name in words (“3/4, 3 quarters”). The words are drawn by CSS, so the voice says them once. */
+  const FW = (t, b) => `<frc-n>${F(t, b)}<frc-v data-v=", ${said(t, b)}"></frc-v></frc-n>`;
   /** A fraction to write in a fill screen: top and bottom are gaps ({0}) or fixed numbers. */
   const W = (top, bottom) => `<frc-w>${/^\{/.test(top) ? top : `<frc-d>${top}</frc-d>`}<frc-l></frc-l>${/^\{/.test(bottom) ? bottom : `<frc-d>${bottom}</frc-d>`}</frc-w>`;
   const range = (n) => Array.from({ length: n }, (_, i) => i);
@@ -40,6 +42,7 @@
   S.css('m-frac', `
 frc-f{display:inline-grid;grid-template-rows:auto auto;justify-items:stretch;align-items:center;vertical-align:middle;position:relative;line-height:1.06;font-variant-numeric:tabular-nums;margin:0 .14em;font-size:.96em;text-align:center}
 frc-n{white-space:nowrap}
+frc-v::before{content:attr(data-v)}
 frc-q{display:block;font-size:1.3em;line-height:1.3;padding:2px 0}
 frc-f::before{content:attr(data-t);content:attr(data-t) / "";padding:0 .2em .08em;border-bottom:.09em solid currentColor}
 frc-f::after{content:attr(data-b);content:attr(data-b) / "";padding:.1em .2em 0}
@@ -54,8 +57,8 @@ frc-d{display:block;font-weight:700;padding:0 6px}
 .frc-svg{width:100%;height:auto;max-width:360px;display:block}
 .frc-svg.circle{max-width:300px}
 .frc-p{fill:var(--paper);stroke:var(--ink2);stroke-width:2;stroke-linejoin:round;transition:fill .15s}
-.frc-p.on{fill:var(--subj)}
-.frc-p.add{fill:var(--kin)}
+.frc-p.on{fill:color-mix(in srgb,var(--subj) 76%,var(--paper))}
+.frc-p.add{fill:color-mix(in srgb,var(--kin) 80%,var(--paper))}
 .frc-x{fill:none;stroke:var(--shu);stroke-width:3.2;stroke-linecap:round;opacity:0;pointer-events:none}
 .frc-x.on{opacity:1}
 .frc.live .frc-p.tap{cursor:pointer;touch-action:manipulation}
@@ -74,11 +77,12 @@ frc-d{display:block;font-weight:700;padding:0 6px}
 .frc-bar{display:flex;height:40px;border:2px solid var(--ink2);border-radius:3px;overflow:hidden;background:var(--paper)}
 .frc-seg{flex:1 1 0;min-width:0;transition:background .15s}
 .frc-seg+.frc-seg{border-left:2px solid var(--ink2)}
-.frc-seg.on{background:var(--subj)}
+.frc-seg.on{background:color-mix(in srgb,var(--subj) 76%,var(--paper))}
 .frc-vary{display:grid;gap:6px;width:100%;max-width:360px}
 .frc-vrow{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.frc-vrow span{font:700 16px var(--text);color:var(--ink2)}
-.frc-vrow b{font:700 18px var(--text);min-width:6.4em;text-align:center}
+.frc-vrow span{font:700 16px var(--text);color:var(--ink2);white-space:nowrap}
+.frc-vrow .nw-ctl{flex-wrap:nowrap;gap:6px}
+.frc-vrow b{font:700 17px var(--text);min-width:5.6em;text-align:center;white-space:nowrap}
 `);
 
   /* ---------- drawing a bar or a circle cut into parts ---------- */
@@ -290,7 +294,7 @@ frc-d{display:block;font-weight:700;padding:0 6px}
     };
     const w = el('div', 'frc');
     host.appendChild(w);
-    const NAMES = ['Top bar', 'Bottom bar', 'Third bar', 'Fourth bar'];
+    const NAMES = ['Top bar', 'Bottom bar', 'Third bar', 'Fourth bar'], SHORT = ['Top', 'Bottom', 'Third', 'Fourth'];
     function lineText() {
       if (!vary || bars.length < 2) return '';
       const a = bars[0].parts, b = bars[1].parts;
@@ -304,7 +308,7 @@ frc-d{display:block;font-weight:700;padding:0 6px}
         const ws = b.cuts || new Array(b.parts).fill(1), on = shadeSet(b);
         return `${anyLab ? `<div class="frc-lab">${labs[i]}</div>` : ''}<div class="frc-bar" role="img" aria-label="${esc(ariaOf(b))}">${ws.map((x, k) => `<div class="frc-seg${on.has(k) ? ' on' : ''}" style="flex-grow:${x}"></div>`).join('')}</div>`;
       }).join('')}</div>
-        ${vary ? `<div class="frc-vary">${bars.map((b, i) => `<div class="frc-vrow"><span>${NAMES[i] || `Bar ${i + 1}`}</span><div class="nw-ctl"><button class="nw-step" type="button" data-b="${i}" data-d="-1" aria-label="${NAMES[i]}: fewer parts" ${b.parts <= 1 ? 'disabled' : ''}>−</button><b>${b.parts === 1 ? 'Not cut' : `${b.parts} equal parts`}</b><button class="nw-step" type="button" data-b="${i}" data-d="1" aria-label="${NAMES[i]}: more parts" ${b.parts >= 12 ? 'disabled' : ''}>+</button></div></div>`).join('')}</div>
+        ${vary ? `<div class="frc-vary">${bars.map((b, i) => `<div class="frc-vrow"><span>${SHORT[i] || `Bar ${i + 1}`}</span><div class="nw-ctl"><button class="nw-step" type="button" data-b="${i}" data-d="-1" aria-label="${NAMES[i]}: fewer parts" ${b.parts <= 1 ? 'disabled' : ''}>−</button><b>${b.parts === 1 ? 'Not cut' : `${b.parts} equal parts`}</b><button class="nw-step" type="button" data-b="${i}" data-d="1" aria-label="${NAMES[i]}: more parts" ${b.parts >= 12 ? 'disabled' : ''}>+</button></div></div>`).join('')}</div>
         <div class="frc-line" aria-live="polite">${lineText()}</div><div class="nw-note" aria-live="polite"></div>` : ''}`;
     }
     let lastNote = '';
@@ -373,7 +377,7 @@ frc-d{display:block;font-weight:700;padding:0 6px}
             text: `When every part is the same size, they are ${term('equal parts')}. This bar is cut into 2 equal parts.`,
             fig: shape({ parts: 2 }) },
           { type: 'choice', fig: bars([{ name: 'A', cuts: [7, 3] }, { name: 'B', parts: 2 }, { name: 'C', parts: 3 }]),
-            ask: 'Which bar is cut into 2 equal parts?', options: ['A', 'B', 'C'], answer: 1, cols: true,
+            ask: 'Which bar is cut into 2 equal parts?', options: ['A', 'B', 'C'], answer: 1, cols: true, keep: true,
             wrong: { 0: 'Bar A has 2 parts, but one part is longer. Are they the same size?', 2: 'The parts of bar C are equal. Count how many there are.' },
             hint: 'Count the parts. Then check that they are the same size.',
             why: 'Bar B has 2 parts of the same size. Bar A has 2 parts too, but they are not equal.' },
@@ -390,12 +394,12 @@ frc-d{display:block;font-weight:700;padding:0 6px}
             why: 'The circle has 4 equal parts. One of them is shaded: one quarter.' },
           { type: 'choice', text: 'Ravi cuts a round cake into 4 pieces.',
             fig: shape({ shape: 'circle', cuts: [3, 2.4, 1.6, 1], shade: [3], line: false }),
-            ask: 'Ravi says the shaded piece is one quarter. Is he right?', options: ['Yes', 'No'], answer: 1, cols: true,
+            ask: 'Ravi says the shaded piece is one quarter. Is he right?', options: ['Yes', 'No'], answer: 1, cols: true, keep: true,
             wrong: { 0: 'There are 4 pieces, that is true. Are all 4 pieces the same size?' },
             hint: 'Compare the sizes of the 4 pieces.',
             why: 'The 4 pieces are not equal, so the shaded piece is not one quarter. A quarter is one of 4 equal parts.' },
           { type: 'multi', fig: bars([{ name: 'A', parts: 2, shade: [0] }, { name: 'B', cuts: [2, 1], shade: [0] }, { name: 'C', parts: 2, shade: [1] }, { name: 'D', parts: 3, shade: [0] }]),
-            ask: 'Which bars have one half shaded?', options: ['A', 'B', 'C', 'D'], answers: [0, 2], cols: true,
+            ask: 'Which bars have one half shaded?', options: ['A', 'B', 'C', 'D'], answers: [0, 2], cols: true, keep: true,
             hint: 'Check two things: are the parts equal, and is it one of 2 parts?',
             why: 'Bars A and C have 2 equal parts with 1 shaded. It does not matter which part. Bar B has parts that are not equal, and bar D has 3 parts.' },
           { type: 'number', text: 'Mum cuts a square cake into equal pieces. Each piece is one quarter of the cake.',
@@ -417,7 +421,7 @@ frc-d{display:block;font-weight:700;padding:0 6px}
             hint: 'Count all the parts, shaded or not.',
             why: 'The bar has 5 equal parts, and 2 of them are shaded.' },
           { type: 'say', title: 'A fraction',
-            text: [`2 of 5 equal parts are shaded. We write ${F(2, 5)} and say “2 fifths”.`, `${F(2, 5)} is a ${term('fraction')}.`],
+            text: [`2 of 5 equal parts are shaded. We write ${F(2, 5, '2 on top and 5 at the bottom,')} and say “2 fifths”.`, `${F(2, 5)} is a ${term('fraction')}.`],
             fig: shape({ parts: 5, shade: 2 }) },
           { type: 'choice', text: `The bottom number is the ${term('denominator')}. It says how many equal parts make the whole.`,
             fig: shape({ parts: 8, shade: 3, line: false }),
@@ -430,30 +434,30 @@ frc-d{display:block;font-weight:700;padding:0 6px}
             ask: 'What fraction of the circle is shaded?', options: [F(5, 6), F(6, 5), F(1, 6)], answer: 0, cols: true, big: true,
             wrong: { 1: 'The numbers are swapped. The bottom number counts all the equal parts.', 2: '1 part has no colour. The top number counts the shaded parts.' },
             hint: 'Count all the equal parts for the bottom number. Count the shaded parts for the top.',
-            why: `The circle has 6 equal parts, and 5 are shaded: ${F(5, 6)}, 5 sixths.` },
+            why: `The circle has 6 equal parts, and 5 are shaded: ${FW(5, 6)}.` },
           { type: 'widget', ask: `Shade ${F(3, 4)} of the bar.`,
             widget: { type: 'frc-shape', parts: 4, target: 3 },
             hint: 'The bottom number says how many equal parts. The top number says how many to shade.',
-            why: `The bar has 4 equal parts. Shading 3 of them shows ${F(3, 4)}, 3 quarters. Any 3 parts will do.` },
+            why: `The bar has 4 equal parts. Shading 3 of them shows ${FW(3, 4)}. Any 3 parts will do.` },
           { type: 'fill', mathy: true, text: 'Write the fraction for the shaded part.', fig: shape({ shape: 'circle', parts: 8, shade: 3, line: false }),
             template: W('{0}', '{1}'), bank: ['3', '5', '8', '11'], answers: ['3', '8'],
             wrong: { 5: '5 parts have no colour. Count the shaded parts for the top, and every part for the bottom.', 11: '11 is more parts than the circle has. Count the parts again.', 8: '8 counts every equal part. Which place is that number for?' },
             hint: 'Count the shaded parts for the top. Count all the parts for the bottom.',
-            why: `3 of the 8 equal parts are shaded: ${F(3, 8)}, 3 eighths.` },
+            why: `3 of the 8 equal parts are shaded: ${FW(3, 8)}.` },
           { type: 'choice', text: 'A chocolate bar has 10 equal pieces. Ali eats 3 pieces.', fig: shape({ parts: 10, shade: 3, line: false }),
             ask: 'What fraction of the chocolate bar does Ali eat?', options: [F(3, 10), F(7, 10), F(3, 7)], answer: 0, cols: true, big: true,
             wrong: { 1: '7 pieces are left. The question asks what Ali eats.', 2: '7 is how many are left. The bottom number counts every piece in the whole bar.' },
             hint: 'How many pieces are in the whole bar? How many does Ali eat?',
-            why: `The bar has 10 equal pieces and Ali eats 3: ${F(3, 10)}, 3 tenths.` },
+            why: `The bar has 10 equal pieces and Ali eats 3: ${FW(3, 10)}.` },
           { type: 'widget', text: 'This pizza is cut into 8 equal slices.', ask: `Shade ${F(5, 8)} of the pizza.`,
             widget: { type: 'frc-shape', shape: 'circle', parts: 8, target: 5 },
             hint: 'The top number says how many slices to shade.',
-            why: `5 of the 8 equal slices are shaded: ${F(5, 8)}, 5 eighths.` },
+            why: `5 of the 8 equal slices are shaded: ${FW(5, 8)}.` },
           { type: 'choice', text: 'Some of this strip is shaded.', fig: shape({ parts: 7, shade: 4, line: false }),
             ask: 'What fraction of the strip is not shaded?', options: [F(3, 7), F(4, 7), F(3, 4)], answer: 0, cols: true, big: true,
             wrong: { 1: 'That is the shaded part. Count the parts with no colour.', 2: 'The bottom number counts every equal part, shaded or not.' },
             hint: 'Count the parts with no colour. Then count every part.',
-            why: `3 of the 7 equal parts have no colour: ${F(3, 7)}, 3 sevenths.` },
+            why: `3 of the 7 equal parts have no colour: ${FW(3, 7)}.` },
         ],
         takeaways: [`A fraction such as ${F(3, 4)} names part of a whole.`, 'The bottom number says how many equal parts the whole has.', 'The top number says how many of those parts we take.'],
         say: { prompt: `In your own words: what do the two numbers in ${F(3, 8)} tell you?`, ref: `The bottom number, 8, says the whole has 8 equal parts. The top number, 3, says we take 3 of them.` },
@@ -519,12 +523,12 @@ frc-d{display:block;font-weight:700;padding:0 6px}
           { type: 'widget', text: `One fifth is shaded. Now show ${F(1, 5)} + ${F(2, 5)}.`, ask: 'Shade more parts to show the sum.',
             widget: { type: 'frc-shape', parts: 5, fixed: 1, target: 3, msgs: { over: 'That adds too many fifths. Look at the top number of the fraction you add.', under: 'Not enough yet. Look at the top number of the fraction you add.' } },
             hint: `The top number of ${F(2, 5)} says how many fifths to add.`,
-            why: `${F(1, 5)} + ${F(2, 5)} = ${F(3, 5)}. One fifth and 2 fifths make 3 fifths.` },
+            why: `${F(1, 5)} + ${F(2, 5)} = ${F(3, 5)}. The parts are fifths, so the answer is in fifths.` },
           { type: 'fill', mathy: true, text: 'Find the sum.', template: `${F(3, 8)} + ${F(4, 8)} = {0}`,
             bank: [F(7, 8), F(7, 16), F(1, 8)], answers: [F(7, 8)],
             wrong: { [F(7, 16)]: '16 adds the bottom numbers. Does the whole now have 16 equal parts?', [F(1, 8)]: 'That takes away. The sign says add.' },
             hint: 'The parts are eighths. Add the top numbers.',
-            why: `3 eighths and 4 eighths make 7 eighths: ${F(3, 8)} + ${F(4, 8)} = ${F(7, 8)}.` },
+            why: `Eighths added to eighths make eighths: ${F(3, 8)} + ${F(4, 8)} = ${F(7, 8)}.` },
           { type: 'choice', text: `A whole cut into 8 equal parts is 8 eighths. So 1 whole is ${F(8, 8)}.`,
             fig: shape({ parts: 8, shade: 8 }),
             ask: 'How many sixths make 1 whole?', options: ['1', '6', '12'], answer: 1, cols: true,
@@ -534,19 +538,19 @@ frc-d{display:block;font-weight:700;padding:0 6px}
           { type: 'widget', text: 'Here is 1 whole, cut into 8 equal parts.', ask: `Take away ${F(3, 8)}. Tap parts to take them away.`,
             widget: { type: 'frc-shape', parts: 8, mode: 'take', target: 5 },
             hint: `The top number of ${F(3, 8)} says how many eighths to take away.`,
-            why: `1 whole is 8 eighths. Take away 3 eighths and 5 eighths are left: 1 ${M} ${F(3, 8)} = ${F(5, 8)}.` },
+            why: `1 whole is 8 eighths, so 1 ${M} ${F(3, 8)} = ${F(5, 8)}.` },
           { type: 'say', title: 'Taking away parts',
             text: ['To take away, take away the top numbers. The bottom number stays the same.', `<frc-q>${F(7, 9)} ${M} ${F(3, 9)} = ${F(4, 9)}</frc-q>`],
             fig: shape({ parts: 9, mode: 'take', shade: 7, taken: 3 }) },
           { type: 'choice', ask: `1 ${M} ${F(2, 5)} = ?`, options: [F(3, 5), F(2, 5), F(1, 5)], answer: 0, cols: true, big: true,
             wrong: { 1: 'That is the part taken away. How much is left?', 2: '1 whole is not one fifth. How many fifths make 1 whole?' },
             hint: 'How many fifths make 1 whole? Start there.',
-            why: `1 whole is 5 fifths. 5 fifths ${M} 2 fifths = 3 fifths, so 1 ${M} ${F(2, 5)} = ${F(3, 5)}.` },
+            why: `1 whole is 5 fifths, so 1 ${M} ${F(2, 5)} = ${F(3, 5)}.` },
           { type: 'fill', mathy: true, text: `Mum cuts a cake into 12 equal slices. The family eats ${F(5, 12)} of the cake.`, ask: 'What fraction of the cake is left?',
             template: `1 ${M} ${F(5, 12)} = ${W('{0}', '12')}`, bank: ['5', '7', '17'], answers: ['7'],
             wrong: { 5: '5 twelfths is what the family eats. How much is left?', 17: '17 adds. After eating, is there more cake or less?' },
             hint: '1 whole cake is 12 twelfths.',
-            why: `12 twelfths ${M} 5 twelfths = 7 twelfths. ${F(7, 12)} of the cake is left.` },
+            why: `The whole cake is 12 twelfths. Take away 5 twelfths, and ${F(7, 12)} of the cake is left.` },
         ],
         takeaways: ['When the bottom numbers are the same, add or take away the top numbers.', `The bottom number stays the same: ${F(2, 7)} + ${F(3, 7)} = ${F(5, 7)}, not ${F(5, 14)}.`, `1 whole is 8 eighths, so 1 ${M} ${F(3, 8)} = ${F(5, 8)}.`],
         say: { prompt: `In your own words: why is ${F(2, 7)} + ${F(3, 7)} not ${F(5, 14)}?`, ref: 'The parts are all sevenths, the same size. 2 sevenths and 3 sevenths make 5 sevenths. The whole still has 7 equal parts, not 14.' },
@@ -554,8 +558,8 @@ frc-d{display:block;font-weight:700;padding:0 6px}
     ],
     keyIdeas: [
       { id: 'equal', text: 'A fraction is part of a whole cut into <b>equal parts</b>. If the parts are not equal, they are not halves or quarters.', say: 'When is a piece one quarter of a cake?',
-        fig: bars([{ name: 'A', parts: 4, shade: 1 }, { name: 'B', cuts: [1, 1.6, 0.7, 0.7], shade: [0] }]) },
-      { id: 'half', text: `One of 2 equal parts is <b>one half</b>, ${F(1, 2)}. One of 4 equal parts is one quarter, ${F(1, 4)}.`, say: 'What is one half? What is one quarter?' },
+        fig: bars([{ name: 'one quarter', parts: 4, shade: 1 }, { name: 'not a quarter', cuts: [0.7, 1.6, 1, 0.7], shade: [1] }]) },
+      { id: 'half', text: `One of 2 equal parts is ${FW(1, 2)}. One of 4 equal parts is ${FW(1, 4)}.`, say: 'What is one half? What is one quarter?' },
       { id: 'numbers', text: `In ${F(3, 8)}, the <b>bottom number</b> says the whole has 8 equal parts. The top number says we take 3 of them.`, say: `What do the two numbers in ${F(3, 8)} tell you?`,
         fig: shape({ parts: 8, shade: 3 }) },
       { id: 'unit', text: `The <b>more parts</b> a whole is cut into, the smaller each part. ${F(1, 3)} is greater than ${F(1, 5)}.`, say: `Why is ${F(1, 3)} greater than ${F(1, 5)}?`,
@@ -567,23 +571,23 @@ frc-d{display:block;font-weight:700;padding:0 6px}
     glossary: [
       { term: 'fraction', def: `A number for part of a whole that is cut into equal parts. ${F(3, 4)} is a fraction.` },
       { term: 'equal parts', def: 'Parts that are all the same size.' },
-      { term: 'one half, one quarter', def: `One of 2 equal parts is one half, ${F(1, 2)}. One of 4 equal parts is one quarter, ${F(1, 4)}.` },
+      { term: 'one half, one quarter', def: `One of 2 equal parts is ${FW(1, 2)}. One of 4 equal parts is ${FW(1, 4)}.` },
       { term: 'top number and bottom number', def: `In ${F(3, 8)}, the bottom number, 8, is the denominator: the whole has 8 equal parts. The top number, 3, is the numerator: we take 3 of them.` },
       { term: 'whole', def: `All the equal parts together. ${F(8, 8)} is 1 whole.` },
     ],
     quiz: [
-      { type: 'choice', lesson: 'equal', fig: bars([{ name: 'A', cuts: [1, 1.6, 0.7, 0.7], shade: [0] }, { name: 'B', parts: 4, shade: [2] }, { name: 'C', parts: 3, shade: [0] }]),
-        ask: 'Which bar has one quarter shaded?', options: ['A', 'B', 'C'], answer: 1, cols: true,
+      { type: 'choice', lesson: 'equal', fig: bars([{ name: 'A', cuts: [0.7, 1.6, 1, 0.7], shade: [1] }, { name: 'B', parts: 4, shade: [2] }, { name: 'C', parts: 3, shade: [0] }]),
+        ask: 'Which bar has one quarter shaded?', options: ['A', 'B', 'C'], answer: 1, cols: true, keep: true,
         why: 'Bar B has 4 equal parts with 1 shaded. The parts of bar A are not equal, and bar C has only 3 parts.' },
       { type: 'widget', lesson: 'equal', ask: 'Cut the circle into quarters.',
         widget: { type: 'frc-shape', shape: 'circle', cut: true, parts: 1, want: 4, tap: false },
         why: 'Quarters are 4 equal parts of a whole.' },
       { type: 'choice', lesson: 'name', fig: shape({ shape: 'circle', parts: 3, shade: 2, line: false }),
         ask: 'What fraction of the circle is shaded?', options: [F(2, 3), F(3, 2), F(1, 3)], answer: 0, cols: true, big: true,
-        why: `2 of the 3 equal parts are shaded: ${F(2, 3)}, 2 thirds.` },
+        why: `2 of the 3 equal parts are shaded: ${FW(2, 3)}.` },
       { type: 'widget', lesson: 'name', ask: `Shade ${F(2, 5)} of the bar.`,
         widget: { type: 'frc-shape', parts: 5, target: 2 },
-        why: `2 of the 5 equal parts are shaded: ${F(2, 5)}, 2 fifths.` },
+        why: `2 of the 5 equal parts are shaded: ${FW(2, 5)}.` },
       { type: 'choice', lesson: 'compare', ask: 'Which is greater?', options: [F(1, 10), F(1, 6)], answer: 1, cols: true, big: true,
         why: `A whole cut into 6 equal parts has bigger parts than one cut into 10. ${F(1, 6)} is greater.` },
       { type: 'order', lesson: 'compare', row: true, ask: 'Put these in order, greatest first.', items: [F(9, 11), F(6, 11), F(2, 11)],
@@ -617,9 +621,9 @@ frc-d{display:block;font-weight:700;padding:0 6px}
           { type: 'choice', ask: 'Which is smaller?', options: [F(1, 12), F(1, 7)], answer: 0, cols: true, big: true,
             hint: 'Which whole is cut into more parts?', why: `A whole cut into 12 equal parts has smaller parts than one cut into 7. ${F(1, 12)} is smaller.` },
           { type: 'choice', ask: `${F(2, 6)} + ${F(3, 6)} = ?`, options: [F(5, 6), F(5, 12), F(1, 6)], answer: 0, cols: true, big: true,
-            hint: 'The parts are sixths. Add the top numbers.', why: `2 sixths and 3 sixths make 5 sixths: ${F(5, 6)}.` },
+            hint: 'The parts are sixths. Add the top numbers.', why: `Sixths added to sixths make sixths: ${F(2, 6)} + ${F(3, 6)} = ${F(5, 6)}.` },
           { type: 'widget', ask: `Take away ${F(4, 9)} from 1 whole.`, widget: { type: 'frc-shape', parts: 9, mode: 'take', target: 5 },
-            hint: 'The top number says how many ninths to take away.', why: `9 ninths ${M} 4 ninths = 5 ninths. 1 ${M} ${F(4, 9)} = ${F(5, 9)}.` },
+            hint: 'The top number says how many ninths to take away.', why: `1 whole is 9 ninths, so 1 ${M} ${F(4, 9)} = ${F(5, 9)}.` },
           { type: 'order', row: true, ask: 'Put these in order, smallest first.', items: [F(1, 9), F(4, 9), F(8, 9)],
             hint: 'They are all ninths. Look at the top numbers.', why: `${F(1, 9)}, ${F(4, 9)}, ${F(8, 9)}. Same size parts, so fewer parts is smaller.` },
         ] },

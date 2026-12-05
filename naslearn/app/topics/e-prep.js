@@ -28,7 +28,9 @@
 .prp-spot.wrong{border-color:var(--shu);border-style:solid}
 .prp-spot:disabled{cursor:default}
 .prp.done .prp-spot:not([aria-pressed=true]):not(.wrong){opacity:.2}
-.prp-line{font-size:19px;line-height:1.4;text-align:center;min-height:2.8em;display:grid;place-items:center;max-width:32ch}
+.prp-line{font-size:19px;line-height:1.4;text-align:center;min-height:2.8em;display:flex;align-items:center;justify-content:center;max-width:32ch}
+.prp-line>span{display:block}
+.pic-svg .prp-k *{vector-effect:non-scaling-stroke}
 .prp-w{color:var(--subj);font-weight:700}
 @media (prefers-reduced-motion:reduce){.prp-spot{transition:none}}
 `);
@@ -36,7 +38,7 @@
   /* ---------- drawing parts (classes from the pic widget, so both themes work) ---------- */
   const LBL = 'style="font:700 15px var(--text);fill:var(--ink);text-anchor:middle"';
   const ground = (y) => `<line class="ground" x1="10" y1="${y}" x2="330" y2="${y}"/>`;
-  const at = (x, y, inner) => `<g transform="translate(${x} ${y})">${inner}</g>`;
+  const at = (x, y, inner, k) => (k && k !== 1 ? `<g class="prp-k" transform="translate(${x} ${y}) scale(${k})">${inner}</g>` : `<g transform="translate(${x} ${y})">${inner}</g>`);
   const label = (x, y, t) => `<text x="${x}" y="${y}" ${LBL}>${t}</text>`;
   const SUN = (x, y) => `<circle class="kin" cx="${x}" cy="${y}" r="14"/>`;
 
@@ -56,11 +58,13 @@
     + (fly ? '<path class="paper" d="M-4 -13q-2-16-14-19q1 13 6 20z"/>' : '<path class="ink" d="M-8 -9q7 5 13 0M-2 -1v2M4 -1v2"/>');
   const FISH = '<path class="kin" d="M1 0l-9-6v12z"/><path class="kin" d="M0 0c6-7 18-7 24 0c-6 7-18 7-24 0z"/><circle class="dot" cx="18" cy="-1" r="1.4"/>';
   const SHOE = '<path class="dye" d="M0 0h22c0-6-4-9-10-9l-3-4h-9z"/>';
+  /* each thing is drawn k times its size above; h is its height once scaled */
   const THINGS = {
-    ball: { key: 'ball', name: 'ball', h: () => 26, draw: () => BALL },
-    cat: { key: 'cat', name: 'cat', h: () => 52, draw: () => CAT },
-    bird: { key: 'bird', name: 'bird', h: (s) => (s.fly ? 32 : 22), draw: (s) => BIRD(s.fly) },
+    ball: { key: 'ball', name: 'ball', k: 1.3, h: () => 34, draw: () => BALL },
+    cat: { key: 'cat', name: 'cat', k: 1.25, h: () => 65, draw: () => CAT },
+    bird: { key: 'bird', name: 'bird', k: 1.3, h: (s) => (s.fly ? 42 : 29), draw: (s) => BIRD(s.fly) },
   };
+  const put = (key, x, y, s) => at(x, y, THINGS[key].draw(s || {}), THINGS[key].k);
 
   /* furniture and buildings */
   const TABLE = (x0, x1, top, floor) => {
@@ -76,42 +80,42 @@
   const BOX = (x, top, w, h, d, dy) => `<path class="paper" d="M${x} ${top}l${d} ${-dy}h${w}l${-d} ${dy}z"/><path class="ink" d="M${x + d / 2} ${top - dy / 2}h${w}"/>`
     + `<path class="paper" d="M${x + w} ${top}l${d} ${-dy}v${h}l${-d} ${dy}z"/><rect class="paper" x="${x}" y="${top}" width="${w}" height="${h}"/>`;
   const TREE = (x, floor, cy, r) => `<rect class="fill" x="${x - 8}" y="${cy + r - 10}" width="16" height="${floor - (cy + r - 10)}"/><circle class="dye" cx="${x}" cy="${cy}" r="${r}"/>`;
-  const HOUSE = '<rect class="fill" x="120" y="98" width="100" height="62"/><path class="dye" d="M108 100L170 54l62 46z"/>'
-    + '<rect class="paper" x="158" y="124" width="24" height="36"/><rect class="paper" x="131" y="110" width="18" height="16"/><rect class="paper" x="191" y="110" width="18" height="16"/>';
+  const HOUSE = '<rect class="fill" x="120" y="108" width="100" height="52"/><path class="dye" d="M106 110L170 66l64 44z"/>'
+    + '<rect class="paper" x="158" y="128" width="24" height="32"/><rect class="paper" x="131" y="118" width="18" height="16"/><rect class="paper" x="191" y="118" width="18" height="16"/>';
 
   /* ---------- layouts: a picture, and the places a thing can go in it ----------
      A place: x, y (where the thing’s bottom rests), w and obj (the words), is (the kind of place,
      when two places are the same kind), layer ('mid': drawn before the front of the layout),
      inside (y is the rim of a box; the thing sinks in), fly (a bird in the air), cy (where the ring goes). */
-  const ROOMBOX = OPENBOX(238, 116, 64, 44, 14, 12);
+  const ROOMBOX = OPENBOX(232, 100, 78, 60, 16, 14);
   const LAYOUTS = {
-    room: { thing: 'ball', base: ground(160) + TABLE(74, 206, 92, 160) + ROOMBOX.back, front: ROOMBOX.front,
+    room: { thing: 'ball', base: ground(160) + TABLE(64, 210, 76, 160) + ROOMBOX.back, front: ROOMBOX.front,
       spots: [
-        { id: 'on', x: 140, y: 92, w: 'on', obj: 'the table' },
-        { id: 'under', x: 140, y: 160, w: 'under', obj: 'the table' },
-        { id: 'in', x: 270, y: 116, inside: true, layer: 'mid', w: 'in', obj: 'the box' },
-        { id: 'next', x: 38, y: 160, w: 'next to', obj: 'the table' },
+        { id: 'on', x: 137, y: 76, w: 'on', obj: 'the table' },
+        { id: 'under', x: 137, y: 160, w: 'under', obj: 'the table' },
+        { id: 'in', x: 271, y: 100, inside: true, layer: 'mid', w: 'in', obj: 'the box' },
+        { id: 'next', x: 32, y: 160, w: 'next to', obj: 'the table' },
       ] },
-    boxcat: { thing: 'cat', base: '<rect class="soft" x="12" y="110" width="316" height="60" rx="12"/>', front: BOX(126, 102, 88, 50, 14, 12),
+    boxcat: { thing: 'cat', base: '<rect class="soft" x="12" y="106" width="316" height="64" rx="12"/>', front: BOX(112, 96, 110, 56, 16, 14),
       spots: [
-        { id: 'behind', x: 176, y: 116, layer: 'mid', cy: 80, w: 'behind', obj: 'the box' },
-        { id: 'front', x: 170, y: 166, w: 'in front of', obj: 'the box' },
-        { id: 'nextL', is: 'next', x: 66, y: 152, w: 'next to', obj: 'the box' },
-        { id: 'nextR', is: 'next', x: 276, y: 152, w: 'next to', obj: 'the box' },
+        { id: 'behind', x: 172, y: 116, layer: 'mid', cy: 67, w: 'behind', obj: 'the box' },
+        { id: 'front', x: 166, y: 168, w: 'in front of', obj: 'the box' },
+        { id: 'nextL', is: 'next', x: 56, y: 152, w: 'next to', obj: 'the box' },
+        { id: 'nextR', is: 'next', x: 284, y: 152, w: 'next to', obj: 'the box' },
       ] },
-    boxes: { thing: 'ball', base: ground(160) + BOX(78, 112, 60, 48, 10, 8) + BOX(200, 112, 60, 48, 10, 8),
+    boxes: { thing: 'ball', base: ground(160) + BOX(70, 108, 66, 52, 10, 8) + BOX(204, 108, 66, 52, 10, 8),
       spots: [
-        { id: 'between', x: 174, y: 160, w: 'between', obj: 'the boxes' },
-        { id: 'on', x: 112, y: 108, w: 'on', obj: 'a box' },
-        { id: 'nextL', is: 'next', x: 42, y: 160, w: 'next to', obj: 'a box' },
-        { id: 'nextR', is: 'next', x: 300, y: 160, w: 'next to', obj: 'a box' },
+        { id: 'between', x: 175, y: 160, w: 'between', obj: 'the boxes' },
+        { id: 'on', x: 106, y: 104, w: 'on', obj: 'a box' },
+        { id: 'nextL', is: 'next', x: 36, y: 160, w: 'next to', obj: 'a box' },
+        { id: 'nextR', is: 'next', x: 306, y: 160, w: 'next to', obj: 'a box' },
       ] },
-    house: { thing: 'bird', base: ground(160) + SUN(302, 30) + HOUSE,
+    house: { thing: 'bird', base: ground(160) + SUN(306, 28) + HOUSE,
       spots: [
-        { id: 'above', x: 160, y: 42, fly: true, w: 'above', obj: 'the house' },
-        { id: 'on', x: 204, y: 79, w: 'on', obj: 'the roof' },
-        { id: 'nextL', is: 'next', x: 62, y: 160, w: 'next to', obj: 'the house' },
-        { id: 'nextR', is: 'next', x: 280, y: 160, w: 'next to', obj: 'the house' },
+        { id: 'above', x: 160, y: 50, fly: true, w: 'above', obj: 'the house' },
+        { id: 'on', x: 206, y: 91, w: 'on', obj: 'the roof' },
+        { id: 'nextL', is: 'next', x: 58, y: 160, w: 'next to', obj: 'the house' },
+        { id: 'nextR', is: 'next', x: 284, y: 160, w: 'next to', obj: 'the house' },
       ] },
   };
   const baseY = (s, th) => (s.inside ? s.y + Math.round(th.h(s) * 0.45) : s.y);
@@ -126,7 +130,7 @@
     const put = (layer) => list
       .map(([t, id]) => [THINGS[t], L.spots.find((s) => s.id === id)])
       .filter(([th, s]) => th && s && (s.layer || 'top') === layer)
-      .map(([th, s]) => at(s.x, baseY(s, th), th.draw(s))).join('');
+      .map(([th, s]) => at(s.x, baseY(s, th), th.draw(s), th.k)).join('');
     return L.base + put('mid') + (L.front || '') + put('top');
   }
   const lay = (id, list) => stage(LAYOUTS[id], list);
@@ -140,25 +144,25 @@
   S.scene('prp-room4', lay('room', [['cat', 'on'], ['ball', 'under']]));
   S.scene('prp-cat-behind', lay('boxcat', [['cat', 'behind']]));
   S.scene('prp-cat-next', lay('boxcat', [['cat', 'nextR']]));
-  const TRIOBOX = OPENBOX(30, 114, 54, 36, 10, 9);
+  const TRIOBOX = OPENBOX(28, 108, 60, 42, 12, 10);
   S.scene('prp-trio', ground(150)
-    + TRIOBOX.back + at(57, 124, BALL) + TRIOBOX.front
-    + TABLE(126, 214, 110, 150) + at(170, 110, BALL)
-    + TABLE(239, 327, 110, 150) + at(283, 150, BALL)
-    + '<path d="M113 88v62M226 88v62" style="fill:none;stroke:var(--line2);stroke-dasharray:3 4"/>'
-    + label(57, 168, 'in') + label(170, 168, 'on') + label(283, 168, 'under'));
-  S.scene('prp-front2', '<rect class="soft" x="16" y="100" width="136" height="58" rx="10"/><rect class="soft" x="188" y="100" width="136" height="58" rx="10"/>'
-    + at(246, 108, CAT) + BOX(32, 96, 80, 44, 12, 10) + BOX(200, 96, 80, 44, 12, 10) + at(78, 156, CAT)
+    + TRIOBOX.back + put('ball', 58, 123) + TRIOBOX.front
+    + TABLE(124, 216, 96, 150) + put('ball', 170, 96)
+    + TABLE(238, 326, 96, 150) + put('ball', 282, 150)
+    + '<path d="M112 74v76M227 74v76" style="fill:none;stroke:var(--line2);stroke-dasharray:3 4"/>'
+    + label(58, 168, 'in') + label(170, 168, 'on') + label(282, 168, 'under'));
+  S.scene('prp-front2', '<rect class="soft" x="14" y="96" width="142" height="62" rx="10"/><rect class="soft" x="184" y="96" width="142" height="62" rx="10"/>'
+    + put('cat', 244, 114) + BOX(30, 92, 84, 46, 12, 10) + BOX(198, 92, 84, 46, 12, 10) + put('cat', 74, 156)
     + label(78, 170, 'in front of') + label(246, 170, 'behind'));
-  S.scene('prp-tree-front', ground(160) + SUN(296, 34) + TREE(170, 160, 56, 38) + S.PERSON(170, 166, 1.05));
-  S.scene('prp-house', ground(160) + TREE(212, 160, 58, 30) + HOUSE + at(274, 160, CAT) + S.PERSON(146, 170, 0.86, { hair: 'long' }));
+  S.scene('prp-tree-front', ground(160) + SUN(296, 34) + '<rect class="fill" x="152" y="70" width="36" height="90"/><circle class="dye" cx="170" cy="46" r="42"/>' + S.PERSON(170, 166, 1));
+  S.scene('prp-house', ground(160) + TREE(212, 160, 64, 32) + HOUSE + put('cat', 278, 160) + S.PERSON(146, 170, 0.82, { hair: 'long' }));
   const kids = (list) => ground(140) + list.map(([x, name, long]) => S.PERSON(x, 140, 1.1, long ? { hair: 'long' } : {}) + label(x, 164, name)).join('');
   S.scene('prp-kids', kids([[80, 'Ali'], [170, 'Mei', true], [260, 'Ben']]));
   S.scene('prp-kids2', kids([[80, 'Ali'], [170, 'Ben'], [260, 'Mei', true]]));
   const SEA = SUN(36, 30) + '<rect class="soft" x="10" y="98" width="320" height="68" rx="8"/>'
     + '<path class="ink" opacity=".55" d="M14 99q10-5 20 0t20 0 20 0 20 0 20 0 20 0 20 0 20 0 20 0 20 0 20 0 20 0 20 0 20 0 20 0"/>'
     + '<path class="ink" d="M168 90V44"/><path class="paper" d="M171 46l34 40h-34z"/><path class="dye" d="M112 90h116l-16 22h-84z"/>'
-    + at(124, 40, BIRD(true)) + at(146, 140, FISH) + at(184, 152, FISH);
+    + put('bird', 124, 46, { fly: true }) + at(140, 140, FISH, 1.2) + at(184, 154, FISH, 1.2);
   S.scene('prp-sea', SEA);
   S.scene('prp-sea-lab', SEA + label(256, 34, 'above the boat') + label(282, 88, 'on the water') + label(268, 150, 'below the boat'));
   S.scene('prp-shelf', ground(160)
@@ -166,7 +170,7 @@
     + '<rect class="paper" x="104" y="92" width="132" height="8" rx="2"/><path class="ink" d="M120 100l10 12M220 100l-10 12"/>'
     + '<circle class="paper" cx="196" cy="42" r="17"/><path class="ink" d="M196 42v-10M196 42l7 4"/>'
     + '<path class="dye" d="M146 128h48l-6 32h-36z"/><path class="ink" d="M150 140h40M152 150h36"/>');
-  S.scene('prp-bird-tree', ground(160) + SUN(292, 34) + TREE(170, 160, 96, 32) + at(176, 42, BIRD(true)));
+  S.scene('prp-bird-tree', ground(160) + SUN(292, 34) + TREE(170, 160, 96, 32) + put('bird', 176, 48, { fly: true }));
   S.scene('prp-street', ground(140)
     + '<rect class="fill" x="22" y="70" width="88" height="70"/><path class="ink" d="M66 70V34"/><path class="dye" d="M66 36h22l-6 6 6 6H66z"/>'
     + '<rect class="paper" x="32" y="82" width="16" height="14"/><rect class="paper" x="84" y="82" width="16" height="14"/><rect class="paper" x="56" y="110" width="20" height="30"/>'
@@ -207,7 +211,7 @@
     const live = !cfg.static;
     const marked = live && !ctx.figure && !ctx.free && !cfg.free && !!goal;
     const hide = marked && !!(ctx.quiz || cfg.hideWords);
-    let cur = cfg.static ? cfg.at || null : null, locked = false;
+    let cur = cfg.static ? cfg.at || null : null, locked = false, settled = false;
     const w = el('div', 'prp');
     w.innerHTML = `<div class="prp-stage"><svg class="pic-svg prp-svg" viewBox="0 0 340 172" role="img"></svg>${live ? spots.map((s, k) => `<button type="button" class="prp-spot" data-s="${s.id}" aria-pressed="false" aria-label="Place ${k + 1} of ${spots.length}" style="left:${(s.x / 3.4).toFixed(2)}%;top:${(ringY(s, th) / 1.72).toFixed(2)}%"></button>`).join('') : ''}</div>${live ? '<div class="prp-line" aria-live="polite"></div>' : ''}`;
     host.appendChild(w);
@@ -217,13 +221,13 @@
     const where = (s) => `${s.w} ${s.obj}`;
     function words() {
       if (!cur) return `Tap a ring to put the ${esc(name)} there.`;
-      if (hide) return `You put the ${esc(name)} there. Is it ${where(goal)}?`;
+      if (hide && !settled) return `You put the ${esc(name)} there. Is it ${where(goal)}?`;
       const s = spotOf(cur);
       return `The ${esc(name)} is <span class="prp-w">${s.w}</span> ${s.obj}.`;
     }
     function paint() {
       svg.innerHTML = stage(L, cur ? [[th.key, cur]] : []);
-      if (lineEl) lineEl.innerHTML = words();
+      if (lineEl) lineEl.innerHTML = `<span>${words()}</span>`;
       svg.setAttribute('aria-label', lineEl ? lineEl.textContent : cfg.alt || 'A picture');
       btns.forEach((b) => { b.setAttribute('aria-pressed', String(b.dataset.s === cur)); b.disabled = locked; });
     }
@@ -248,13 +252,13 @@
         const ok = !!s && kind(s) === cfg.target;
         const b = btns.find((x) => x.dataset.s === cur);
         if (b) b.classList.add(ok ? 'right' : 'wrong');
-        if (ok) { w.classList.add('done'); return { ok: true }; }
+        if (ok) { settled = true; paint(); b.classList.add('right'); w.classList.add('done'); return { ok: true }; }
         return { ok: false, msg: (cfg.wrong && cfg.wrong[cur]) || `The ${name} is ${where(s)} now. ${MEAN[cfg.target] || ''}`.trim() };
       },
-      retry() { cur = null; w.classList.remove('done'); btns.forEach((x) => x.classList.remove('right', 'wrong')); paint(); },
+      retry() { cur = null; settled = false; w.classList.remove('done'); btns.forEach((x) => x.classList.remove('right', 'wrong')); paint(); },
       reveal() {
         if (!goal) return;
-        cur = goal.id; paint();
+        cur = goal.id; settled = true; paint();
         btns.forEach((x) => x.classList.toggle('right', x.dataset.s === cur));
         w.classList.add('done');
       },
