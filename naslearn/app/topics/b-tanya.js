@@ -322,7 +322,7 @@
 
   /* ---------- the topic ---------- */
   const BUILD_Q = g('Mulakan dengan kata tanya. Akhiri dengan tanda soal.', 'Start with the question word. End with the question mark.');
-  const DOT = g('Titik untuk ayat yang memberitahu. Ayat ini bertanya.', 'A full stop is for a telling sentence. This sentence asks.');
+  const DOT = g('Noktah untuk ayat yang memberitahu. Ayat ini bertanya.', 'A full stop is for a telling sentence. This sentence asks.');
   const CHOOSE = g('Pilih kata tanya yang betul.', 'Choose the right question word.');
   const MATCH = g('Padankan setiap soalan dengan jawapannya.', 'Match each question to its answer.');
 
@@ -377,7 +377,7 @@
             ask: g('Bina soalan Ali. Ada dua kad yang tidak diperlukan.', 'Build Ali’s question. Two cards are not needed.'),
             widget: { type: 'build', words: ['Siapa', 'guru', 'kelas', 'kamu', '?'], extra: ['Apa', '.'], hint: BUILD_Q,
               wrong: { Apa: g('Apa bertanya tentang benda atau haiwan. Adakah guru benda?', 'Apa asks about a thing or an animal. Is a teacher a thing?'),
-                '.': g('Titik untuk ayat yang memberitahu. Ali sedang bertanya.', 'A full stop is for a telling sentence. Ali is asking.') } },
+                '.': g('Noktah untuk ayat yang memberitahu. Ali sedang bertanya.', 'A full stop is for a telling sentence. Ali is asking.') } },
             why: g('“Siapa guru kelas kamu?” Guru ialah orang, jadi Ali bertanya dengan siapa. Soalan berakhir dengan tanda soal.', 'A teacher is a person, so Ali asks with siapa. The question ends with a question mark.') },
           { type: 'choice', fig: pic('tny-ayah', 'Mira bertanya kepada Ali. Ali menunjuk ke arah seorang lelaki dan berkata, Itu ayah saya.'),
             ask: g('Ali menjawab, “Itu ayah saya.” Apakah soalan Mira?', 'Ali answers, “That is my dad.” What was Mira’s question?'),
@@ -444,7 +444,7 @@
             ask: g('Bina soalan Mira.', 'Build Mira’s question.'),
             widget: { type: 'build', words: ['Di mana', 'kasut', 'saya', '?'], extra: ['Bila', '.'], hint: BUILD_Q,
               wrong: { Bila: g('Bila bertanya tentang masa. Adakah Mira mahu tahu masa?', 'Bila asks about a time. Does Mira want to know a time?'),
-                '.': g('Titik untuk ayat yang memberitahu. Mira sedang bertanya.', 'A full stop is for a telling sentence. Mira is asking.') } },
+                '.': g('Noktah untuk ayat yang memberitahu. Mira sedang bertanya.', 'A full stop is for a telling sentence. Mira is asking.') } },
             why: g('“Di mana kasut saya?” Mira mahu tahu tempat kasutnya.', 'Mira wants to know where her shoe is.') },
           { type: 'choice', text: g('Amin bertanya kepada Siti.', 'Amin asks Siti a question.'),
             ask: g('“Bila kamu pergi ke rumah nenek?” Jawapan manakah yang betul?', '“When do you go to Grandma’s house?” Which answer is right?'),

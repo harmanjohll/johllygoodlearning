@@ -99,6 +99,7 @@ No framework. A static server runs from the repo root (`python3 -m http.server 8
 - 5 Dec 2026. v0.3: the engine takes four subjects, each with its level. Malay pages read aloud in a Malay voice (Indonesian as a fallback where a device has no Malay voice) and show English help lines. The Coach answers Malay work in simple Malay, then in English. The "Mix it up" badge now means lessons in any two subjects on one day.
 - 5 Dec 2026. v0.4: Fractions, Time, He she it and they, Where words, Classifying living things, Magnets, Kata tanya. The engine sets the order of multiple choice options (numbers smallest first, others a fixed shuffle), because writers tended to put the right answer first.
 - 5 Dec 2026. v0.5: Length and mass, Volume of liquid, Shapes and patterns, Sounds and spelling, Materials, Parts of a plant, Kata hubung, Kata sendi nama.
+- 5 Dec 2026. v0.6: Picture graphs, Word meanings, Reading for meaning, Writing a story, Life cycles, The digestive system, Membina ayat, Keluarga dan rumah, Anggota badan dan pancaindera. Writing screens can collect sentences into "Your story" on the lesson end page. Every Malay topic calls the full stop "noktah".
 - 5 Dec 2026. Words whose correct spelling needs a hyphen are avoided, not misspelt: Science writes "things that are not living" in place of the usual hyphenated term, and Malay topics avoid reduplicated words. To revisit with Harman (open items).
 
 ## 11. Open items
@@ -126,7 +127,7 @@ No framework. A static server runs from the repo root (`python3 -m http.server 8
 - Where words: prepositions of time and "over" are left out.
 - Plants, animals, fungi and bacteria: whether all six animal groups are in the P3 syllabus; mould on old food counted as harmful.
 - Magnets: the electrical method of making a magnet is left out; the usual hyphenated term is written as "not magnetic".
-- Kata tanya: kah is taught as having the same meaning; kenapa, ke mana and dari mana are left out; "titik" is used where the school may say "noktah".
+- Kata tanya: kah is taught as having the same meaning; kenapa, ke mana and dari mana are left out; the full stop is called "noktah" in every Malay topic (the school may say "titik").
 - Length and mass: two step story sums may be P3; scale steps of 2 and 5 may be much for P2; some masses are approximate (a strawberry about 15 g); estimating and changing units are left out.
 - Volume of liquid: "capacity" is left out as probably P3 ("can hold when it is full" instead); comparing with cups of the same size; one two step sum.
 - Shapes and patterns: the sphere is left out; "face", "curved face" and "can roll" may go beyond P2; a square is never called a rectangle.
@@ -136,3 +137,10 @@ No framework. A static server runs from the repo root (`python3 -m http.server 8
 - Kata hubung: kemudian and lalu are left out.
 - Kata sendi nama: kepada, daripada and pada are left out; "di depan" is used where some schools teach "di hadapan".
 - Malay pages: the engine's own messages (Check, Not yet, the build and write checks) stay in English. Should they have a Malay line too?
+- Picture graphs: keys of 2, 5 and 10 are used; tally charts and half pictures are left out.
+- Word meanings: un is taught only as "not"; "compound word" and "synonym" may go beyond P2; the read aloud of bow, redo, un and re to check on a device.
+- Reading for meaning: working out a word from context and "the big idea" may be P3.
+- Writing a story: commas after time words are taught; "suddenly" is left out.
+- Life cycles: germination conditions, the human life cycle and dengue are left out; the cockroach egg case is called an egg; some texts call the pupa a resting stage, here it is alive and changing.
+- The digestive system: many schools teach it at P4; liver, pancreas and rectum are left out; "the blood carries it round the body" and the windpipe (named only to correct a misconception) may go beyond P3.
+- Membina ayat: the unit name "Membina ayat" may differ from the textbook's ("Membaca dan menulis"); "kata sifat" is avoided; the offline write check cannot test word order, so "baju merah" and "merah baju" both pass.

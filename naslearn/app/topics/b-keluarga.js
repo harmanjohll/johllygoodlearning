@@ -128,7 +128,7 @@
       if (rx === rt) return g(`${X.name} juga ${rx} ${V.name}, tetapi ${X.name} ${SEX[X.sex]}.`, `${X.name} is ${V.name}’s ${rx === 'adik' ? 'younger' : 'older'} sibling too, but ${X.name} is a ${kidEn(X)}.`);
       const xOld = X.age > V.age, tOld = T.age > V.age;
       if (xOld !== tOld) return xOld ? g(`${X.name} lebih tua daripada ${V.name}.`, `${X.name} is older than ${V.name}.`) : g(`${X.name} lebih muda daripada ${V.name}.`, `${X.name} is younger than ${V.name}.`);
-      return g(`${X.name} ${SEX[X.sex]}. ${cap(rt)} ialah ${SEX[T.sex]}.`, `${X.name} is a ${kidEn(X)}. A ${rt} is a ${kidEn(T)}.`);
+      return g(`${X.name} ${SEX[X.sex]}. ${cap(rt)} ialah ${SEX[T.sex]}.`, `${X.name} is a ${kidEn(X)}. ${/^[aeiou]/.test(rt) ? 'An' : 'A'} ${rt} is a ${kidEn(T)}.`);
     }
     const base = X.gen === 2 ? [`${X.name} ialah ${rx} ${V.name}.`, `${X.name} is ${V.name}’s ${roleEn(xk, vk)}.`] : [`Ini ${rx} ${V.name}.`, `This is ${V.name}’s ${roleEn(xk, vk)}.`];
     let more;
@@ -468,7 +468,7 @@
           const t = pick; placed[t] = r; pick = null;
           const home = T(t).home === r;
           msg = home ? [`${cap(t)} di ${hw(r)}.`, `The ${T(t).en} is in the ${RW[r].en}.`]
-            : [`${cap(t)} di ${hw(r)}. Adakah ${t} biasanya di ${r}?`, `The ${T(t).en} is in the ${RW[r].en}. Is a ${T(t).en} usually there?`];
+            : [`${cap(t)} di ${hw(r)}. Adakah ${t} biasanya di ${r}?`, `The ${T(t).en} is in the ${RW[r].en}. Does the ${T(t).en} usually go there?`];
           if (things.every((x) => placed[x] === T(x).home)) msg = [`${msg[0]} Semua benda sudah di tempatnya.`, `${msg[1]} Everything is in its place.`];
         }
       } else {
@@ -491,7 +491,7 @@
         if (cfg.wrong && cfg.wrong[sel]) return { ok: false, msg: cfg.wrong[sel] };
         const u = RW[sel].use, re = RW[sel].en;
         if (mode === 'bilik') return { ok: false, msg: g(`Ini ${sel}. Kita ${u[0]} di ${sel}.`, `This is the ${re}. We ${u[1]} here.`) };
-        if (mode === 'letak') return { ok: false, msg: g(`${cap(cfg.thing)} di ${sel}? Kita ${u[0]} di ${sel}.`, `A ${T(cfg.thing).en} in the ${re}? We ${u[1]} in the ${re}.`) };
+        if (mode === 'letak') return { ok: false, msg: g(`${cap(cfg.thing)} di ${sel}? Kita ${u[0]} di ${sel}.`, `The ${T(cfg.thing).en} in the ${re}? We ${u[1]} in the ${re}.`) };
         return { ok: false, msg: g(`Kita ${u[0]} di ${sel}. Di manakah kita ${act[0]}?`, `We ${u[1]} in the ${re}. Where do we ${act[2]}?`) };
       },
       retry() { if (mode !== 'lihat') sel = null; settled = false; msg = null; btns.forEach((x) => x.classList.remove('right', 'wrong')); paint(); },

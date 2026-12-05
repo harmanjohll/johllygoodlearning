@@ -2,6 +2,23 @@
 
 Every build is numbered and the number is shown in the product (Grown ups, and the foot of the home page).
 
+## v0.6 (5 Dec 2026)
+
+Nine new topics. Every Maths and English topic in the catalogue is now in, with two more each in Science and Malay.
+
+- Maths, Picture graphs: Reading a picture graph; The key (one picture can stand for 2, 5 or 10); Making a picture graph; Answering questions (how many more, how many in all). Build a graph by tapping pictures into rows.
+- English, Word meanings: Same or almost the same; Opposites; Clues in the sentence; Two words in one, un and re.
+- English, Reading for meaning: Who, what, where; First, next, last; Feelings and clues; Why and the big idea. Short stories with questions that send her back to find the words.
+- English, Writing a story: Beginning, middle and end; Time words; Telling it in the past; My picture story. Four pictures, one sentence each; her sentences come back as "Your story" at the end of the lesson.
+- Science, Life cycles: What a life cycle is (the butterfly); Three stages or four (mosquito, cockroach, grasshopper); The frog and the chicken; A plant's life cycle. Step round a cycle and put the stages in place.
+- Science, The digestive system: What digestion is; The mouth and gullet; Stomach and small intestine; The large intestine and the whole system. A body to tap, sending food along in order.
+- Malay, Membina ayat: Siapa buat apa?; Huruf besar dan noktah; Di mana dan bila?; Ayat tentang gambar.
+- Malay, Keluarga dan rumah: family and home words.
+- Malay, Anggota badan dan pancaindera: parts of the body and the senses.
+- Lessons: a writing screen can collect her sentences into "Your story", shown on the lesson end page.
+- Malay: the full stop is called "noktah" in every Malay topic (Kata tanya and Kata hubung said "titik"). The English lead ins to read aloud ("The words are", "Choose every one that fits") are no longer spoken in the Malay voice.
+- Tests: every lesson and quiz in all thirty four topics walked at 390 px and at 1280 px in the dark theme.
+
 ## v0.5 (5 Dec 2026)
 
 Eight new topics: every Maths topic in the catalogue but picture graphs, and two each in Malay and Science.
