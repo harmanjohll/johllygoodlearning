@@ -7,8 +7,9 @@
 (function () {
   'use strict';
   window.Studio.VERSION = {
-    n: 46, date: '5 Dec 2026',
+    n: 47, date: '5 Dec 2026',
     log: [
+      [47, '5 Dec 2026', 'Expansion at work completes the Heat transfer lessons: make a brass ball too big for its ring, then get it through by heating the ring; watch its mass stay put while its density falls; bend a bimetallic strip of brass and iron; and wire a fire alarm the right way up so that a fire rings the bell.'],
       [46, '5 Dec 2026', 'Keeping heat in or out joins Heat transfer: take a vacuum flask apart, one part at a time, and watch where the heat escapes; see it keep an iced drink cold; then fix a solar water heater until its tank passes 60 °C by 4 pm. Also jumpers, radiant heaters and the fins that cool a computer chip.'],
       [45, '5 Dec 2026', 'Radiation joins Heat transfer: how the Sun’s heat crosses empty space; cans of hot water, dull black, dull silver and shiny silver, cooling on a live graph, then warming in sunlight; repair an unfair test and design your own (does a hotter can cool faster?); and why fridge pipes are black and firefighters wear silver.'],
       [44, '5 Dec 2026', 'Heat transfer opens in Physics with three lessons: Hot to cold (a hot block lowered into water, the kelvin, heat against temperature); Conduction (a wax race along copper, aluminium, iron and glass rods, and particles passing on vibration); and Convection (dye riding a current round a beaker, and where a heater and an air conditioner should go). Radiation, insulation and expansion come next.'],

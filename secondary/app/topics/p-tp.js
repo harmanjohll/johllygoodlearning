@@ -32,8 +32,12 @@
    - The flask and the solar water heater (widgets/insulate.js) follow
      simple models with illustrative numbers, chosen so that each part
      matters by a believable amount.
-   Interactives are in widgets/heat.js, widgets/radiation.js and
-   widgets/insulate.js.
+   - Expansion uses brass (19 millionths of its length for each °C)
+     and iron (12 millionths); the drawings exaggerate the sizes and
+     the bending, and say so. A thermostat is named as a use of the
+     bimetallic strip; how it holds a set temperature is not modelled.
+   Interactives are in widgets/heat.js, widgets/radiation.js,
+   widgets/insulate.js and widgets/expand.js.
    Copy rule: no hyphens or dashes in any visible text.
    ========================================================= */
 (function () {
@@ -45,7 +49,6 @@
     id: 'p-tp', subject: 'physics', floor: 1,
     unit: 'Lower Sec: how heat travels, and what it does',
     blurb: 'Heat always flows from hotter to cooler, and it has three ways to travel. This unit drops a hot block into water, races wax beads along metal and glass, watches dye ride a current round a beaker, and works out where an air conditioner should go.',
-    coming: ['Expansion at work'],
 
     lessons: [
       /* ---------------- 1 ---------------- */
@@ -363,6 +366,73 @@
         takeaways: ['Most insulators work by trapping air, a poor conductor, in small pockets where it cannot move in convection currents.', 'A vacuum flask blocks all three ways: the vacuum stops conduction and convection, the silvered walls cut down radiation, and the stopper stops convection out of the top.', 'Designs that heat or cool use the same ideas: black to absorb, shiny to reflect, metal fins to lose heat fast, and insulation to keep it in.'],
         say: { prompt: 'In your own words: explain how a vacuum flask keeps a hot drink hot.', ref: 'The vacuum between the double walls has no particles, so heat cannot cross it by conduction or convection. The silvered walls are poor emitters and reflect radiation back towards the drink. The stopper, made of a poor conductor, stops hot air rising out of the top by convection.' },
       },
+      {
+        id: 'expand', title: 'Expansion at work', mins: 9, ideas: ['lp-expand'],
+        goal: 'Explain expansion and contraction with particles, and use them to explain gaps in rails, loose lids, bimetallic strips and fire alarms.',
+        screens: [
+          { type: 'widget', title: 'Too big to pass',
+            text: 'A brass ball only just slips through a brass ring at room temperature.',
+            ask: 'Make the ball too big to pass through the ring. Change the ball, then try.',
+            widget: { type: 'ballring', vary: ['ball'], goal: { stuck: true } },
+            hint: 'What happens to a metal when it is heated?',
+            why: 'Heated in a flame, the ball expanded to 25.14 mm across, wider than the 25.01 mm hole, so it sticks on top of the ring. Left to cool, it would contract and slip through again.' },
+          { type: 'choice',
+            ask: 'When the ball was heated, what happened to its particles?',
+            options: ['They vibrated more vigorously and pushed a little further apart', 'Each particle grew bigger', 'More particles were made in the flame', 'They began to melt'], answer: 0,
+            wrong: { 1: 'Particles do not swell. What changes about how they move, and how far apart they are?', 2: 'Nothing was added to the ball. Its mass did not change. What did the particles do?', 3: 'Brass melts at about 900 °C. The ball is still solid. What did its particles do?' },
+            why: 'Heated particles vibrate more vigorously and push each other a little further apart, so the whole ball takes up more space. The number of particles stays the same, and so does their size.' },
+          { type: 'choice',
+            text: 'Heated, the ball’s mass stayed at 69.5 g, but its density fell from 8.50 g/cm³ to 8.36 g/cm³.',
+            ask: 'Why did its density fall?',
+            options: ['The same mass now takes up a larger volume', 'It lost some mass in the flame', 'Hot brass is a different substance', 'Density falls whenever anything is heated, for no reason'], answer: 0,
+            wrong: { 1: 'The balance read 69.5 g before and after. What did change?', 2: 'It is still brass, with the same particles. What changed about the space they fill?', 3: 'There is a reason. Density = mass ÷ volume. Which of the two changed?' },
+            why: 'Density = mass ÷ volume. The mass is the same and the volume is larger, so the density is smaller. This is exactly why warm water and warm air rise in convection: they expanded and became less dense.' },
+          { type: 'widget', title: 'Get it through',
+            text: 'Now the ball has just been heated, and it is stuck. You cannot wait for it to cool.',
+            ask: 'Get the ball through the ring. You may change only the ring.',
+            widget: { type: 'ballring', ball: 'hot', vary: ['ring'], goal: { through: true } },
+            hint: 'What would make the hole in the ring bigger?',
+            why: 'Heating the ring made it expand, and its hole grew with it, as if the hole were made of brass too. Both hot, the ball fits again, just as both at room temperature did.' },
+          { type: 'say', title: 'Expansion and contraction',
+            text: [`Most substances ${term('expand')} when heated and ${term('contract')} when cooled: their particles move more vigorously and further apart, or less vigorously and closer together. The particles do not change size, and none are added or lost.`, 'So when a substance expands, its mass stays the same, its volume grows and its density falls. For the same rise in temperature, gases expand far more than liquids, and liquids more than solids.'] },
+          { type: 'choice',
+            text: 'A metal lid is stuck tight on a glass jar.',
+            ask: 'Why does running the lid under hot water help to open it?',
+            options: ['The metal lid expands more than the glass, so it loosens', 'Hot water makes the lid lighter', 'The glass jar shrinks in hot water', 'The water seeps in and pushes the lid off'], answer: 0,
+            wrong: { 1: 'Its mass does not change. What does change when a metal is heated?', 2: 'Heated glass expands too, a little. Which expands more, metal or glass?', 3: 'Think about what heating does to the size of the metal lid.' },
+            why: 'For the same rise in temperature, metal expands more than glass. The lid grows slightly away from the rim of the jar, and turns more easily.' },
+          { type: 'sort', ask: 'Is each caused by expansion or by contraction?',
+            bins: ['Expansion', 'Contraction'],
+            items: [['Railway tracks buckle on a very hot day', 0], ['Overhead power cables pulled tight on a cold night', 1], ['A dented ping pong ball pops back out in hot water', 0], ['The liquid in a thermometer falls when it is put in ice', 1], ['A tight lid loosens under hot water', 0], ['Bicycle tyres feel softer on a cold morning', 1]],
+            why: 'Heated, the rails, the air inside the ping pong ball and the lid expand. Cooled, the cables, the thermometer liquid and the air in the tyres contract. This is why rails and bridges have gaps, and cables are hung with some slack.' },
+          { type: 'widget', title: 'Two metals, one strip',
+            text: 'A bimetallic strip is a strip of brass and a strip of iron, fixed together along their whole length and clamped at one end. For the same rise in temperature, brass expands more than iron.',
+            ask: 'Heat the strip, then cool it in ice.',
+            widget: { type: 'bimetal', goal: { both: true } },
+            why: 'Heated, the brass side grew longer than the iron side, and because the two are fixed together, the strip had to bend, with the brass on the outside of the curve. Cooled, brass contracts more, and the strip bent the other way, though only slightly: it was cooled by just 30 °C.' },
+          { type: 'choice',
+            text: 'The strip is turned over, so that the iron is on top and the brass underneath.',
+            ask: 'Which way will it bend when heated?',
+            options: ['Upwards, because the brass underneath grows longer and goes on the outside of the curve', 'Downwards, just as before', 'It will stay straight', 'It will twist to one side'], answer: 0,
+            wrong: { 1: 'The brass is now underneath. Which side of the curve does the brass end up on?', 2: 'The two metals still expand by different amounts. What must the strip do?', 3: 'The two metals are fixed along their length, top and bottom. Which way can the strip bend?' },
+            why: 'Brass still expands more, so it still ends up on the outside of the curve. With the brass underneath, the outside of the curve is the bottom, so the strip bends upwards.' },
+          { type: 'widget', title: 'Build a fire alarm',
+            text: 'A fire alarm: the strip’s tip sits just below a contact. If the tip touches the contact, the circuit is complete and the bell rings.',
+            ask: 'Set the strip up so that a fire below it rings the bell.',
+            widget: { type: 'bimetal', device: 'alarm', goal: { ring: true } },
+            hint: 'The tip must bend up to the contact. Which metal must be underneath, on the outside of the curve?',
+            hint2: 'Choose Iron on top, so that the brass is underneath, then start the fire.',
+            why: 'With the brass underneath, heat makes the brass side longer, so the strip bends up, touches the contact and completes the circuit. A strip like this, set to break a circuit instead, switches off an electric iron when it is hot enough: a thermostat.' },
+          { type: 'choice',
+            text: 'In a liquid in glass thermometer, a thin thread of liquid rises up a narrow tube as the bulb warms.',
+            ask: 'Why does the thread rise?',
+            options: ['The liquid in the bulb expands as it warms, and the narrow tube turns that small expansion into a long rise', 'Heat pushes the liquid upwards', 'The glass contracts and squeezes the liquid up', 'Warm liquid is lighter, so it floats up the tube'], answer: 0,
+            wrong: { 1: 'Heat is energy, not a push. What happens to the liquid itself?', 2: 'Heated glass expands slightly; it does not contract. What does the liquid do?', 3: 'The liquid stays in one piece in the tube. What does warming do to its volume?' },
+            why: 'Warmed, the liquid expands. There is only one way for the extra volume to go: up the narrow tube. The narrower the tube, the further a small expansion moves the thread, which is why a thermometer can show changes of a single degree.' },
+        ],
+        takeaways: ['Heated, particles vibrate more vigorously and move further apart, so a substance expands; cooled, it contracts. The particles do not change size or number.', 'When a substance expands, its mass stays the same, its volume grows and its density falls.', 'Gaps in rails and bridges allow for expansion. A bimetallic strip bends when heated because its two metals expand by different amounts, so it can switch an alarm or a thermostat.'],
+        say: { prompt: 'In your own words: a bimetallic strip of brass and iron bends when it is heated. Explain why.', ref: 'For the same rise in temperature, brass expands more than iron. The two metals are fixed together along their length, so the brass side becomes longer than the iron side and the strip has to bend, with the brass on the outside of the curve.' },
+      },
     ],
 
     keyIdeas: [
@@ -374,6 +444,8 @@
       { id: 'radiation', text: '<b>Radiation</b> carries heat as waves, mainly infrared radiation. It needs no medium, so it can cross empty space.', say: 'How is radiation different from conduction and convection?' },
       { id: 'surfaces', text: 'Dull black surfaces are good <b>emitters</b> and <b>absorbers</b> of radiation; shiny silver surfaces are poor ones, and reflect it. The hotter a surface, the faster it radiates heat.', say: 'Which surfaces give out and take in radiation best?' },
       { id: 'insulation', text: '<b>Insulators</b> such as wool and foam trap air, a poor conductor, where it cannot move. A vacuum flask blocks conduction, convection and radiation together.', say: 'How does a vacuum flask block all three ways heat travels?' },
+      { id: 'expansion', text: 'Heated, particles move more vigorously and further apart, so a substance <b>expands</b>: its mass stays the same, its volume grows and its density falls. Cooled, it <b>contracts</b>.', say: 'What happens to the mass, volume and density of a substance when it expands?' },
+      { id: 'bimetal', text: 'A <b>bimetallic strip</b> bends when heated, because its two metals expand by different amounts. It is used in fire alarms and thermostats.', say: 'Why does a bimetallic strip bend when it is heated?' },
     ],
 
     glossary: [
@@ -391,6 +463,10 @@
       { term: 'absorber', def: 'A surface that takes in radiation. Dull black surfaces are good absorbers; shiny silver ones are poor absorbers, and reflect most radiation.' },
       { term: 'insulation', def: 'Material that slows the flow of heat, usually by trapping air where it cannot move.' },
       { term: 'vacuum', def: 'A space with no particles in it. Heat can cross a vacuum only by radiation, never by conduction or convection.' },
+      { term: 'expansion', def: 'The increase in size of a substance when it is heated, as its particles move further apart. Its mass stays the same.' },
+      { term: 'contraction', def: 'The decrease in size of a substance when it is cooled, as its particles move closer together.' },
+      { term: 'bimetallic strip', def: 'Two metals that expand by different amounts, fixed together along their length, so that the strip bends when its temperature changes.' },
+      { term: 'thermostat', def: 'A switch that turns a heater off when it is hot enough and on again when it cools, often worked by a bimetallic strip.' },
     ],
 
     quiz: [
@@ -424,6 +500,12 @@
         why: 'Shiny silvered walls are poor emitters and reflect radiation back. The vacuum stops conduction and convection, but radiation crosses a vacuum.' },
       { lesson: 'keep', type: 'choice', text: 'The pipes in the panel of a solar water heater are painted black.', ask: 'Why black?', options: ['Black absorbs most of the sunlight that falls on it', 'Black reflects sunlight onto the water', 'Black stops the water boiling', 'Black conducts heat out of the water'], answer: 0,
         why: 'A dull black surface is a good absorber of radiation, so the pipes take in most of the sunlight and pass its heat to the water inside.' },
+      { lesson: 'expand', type: 'choice', text: 'A steel rod is heated until it is 1 mm longer.', ask: 'Which of these stays the same?', options: ['Its mass', 'Its volume', 'Its density', 'The spacing of its particles'], answer: 0,
+        why: 'Nothing is added or taken away, so the mass is unchanged. The particles move further apart, so the volume grows and the density falls.' },
+      { lesson: 'expand', type: 'choice', ask: 'Why are overhead power cables hung with some slack between the pylons?', options: ['So that they do not snap when they contract on cold nights', 'So that birds can perch on them', 'So that they expand less on hot days', 'So that electricity flows more easily'], answer: 0,
+        why: 'Cables contract when they cool. Pulled tight on a hot day, they could snap on a cold night; hung loosely, they have room to shorten.' },
+      { lesson: 'expand', type: 'choice', text: 'In a bimetallic strip of brass and iron, brass expands more for the same rise in temperature.', ask: 'When the strip is heated, where is the brass?', options: ['On the outside of the curve', 'On the inside of the curve', 'At the clamped end only', 'It depends only on which metal is on top'], answer: 0,
+        why: 'The brass side grows longer than the iron side, and the longer side of a curve is the outside.' },
     ],
 
     simulate: [
@@ -445,6 +527,12 @@
       { title: 'Design a solar water heater', intro: 'Choose the pipes, the cover and the tank, then leave it in the sun from 10 am to 4 pm.',
         widget: { type: 'solar' },
         prompts: ['Which single change makes the biggest difference?', 'How hot does the water get with black pipes, but no cover and a bare tank?', 'The tank sits above the panel. Hot water rises: how might the water move between them without a pump?'] },
+      { title: 'Ball and ring', intro: 'Heat or ice the ball and the ring, then try to pass the ball through.',
+        widget: { type: 'ballring' },
+        prompts: ['Find every way to make the ball stick.', 'Heat both the ball and the ring. Why does the ball still fit?', 'What happens to the ball’s mass and density when it is heated? Why?'] },
+      { title: 'Bimetallic strip', intro: 'Turn the strip over, then heat it or cool it.',
+        widget: { type: 'bimetal', flip: true },
+        prompts: ['Predict which way it will bend before you heat it, then check.', 'Make it bend upwards in two different ways.', 'Why does cooling it in ice bend it so much less than heating it in a flame?'] },
       { title: 'Heat a room, cool a room', intro: 'A heater or an air conditioner, placed low or high. Switch it on and watch the air.',
         widget: { type: 'convect', fluid: 'room', devices: true },
         prompts: ['Find the two placements that move the air round the whole room.', 'Why does a heater placed near the ceiling leave the floor cold?', 'Where would you put the freezer in a fridge, and why?'] },

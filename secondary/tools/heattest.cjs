@@ -2,7 +2,7 @@
 // it flow into the block), the wax race along four rods, the particles passing on vibration in a metal and
 // a nonmetal, convection (steer the dye; place a heater and an air conditioner), and the cans of
 // radiation.js (which surface cools and warms fastest; set up a fair test), and the vacuum flask and
-// solar water heater of insulate.js.
+// solar water heater of insulate.js, and the ball and ring and bimetallic strip of expand.js.
 // Each widget is mounted on its own over the studio page, as the lesson player would mount it.
 // usage: node heattest.cjs [width] [--dark] [--shots] [--motion]
 const { chromium } = require('playwright');
@@ -24,6 +24,7 @@ const URL = 'http://localhost:8780/secondary/index.html';
   if (!(await p.evaluate(() => !!Studio.widgets.mixheat))) await p.addScriptTag({ url: URL.replace('index.html', 'app/widgets/heat.js') });
   if (!(await p.evaluate(() => !!Studio.widgets.cans))) await p.addScriptTag({ url: URL.replace('index.html', 'app/widgets/radiation.js') });
   if (!(await p.evaluate(() => !!Studio.widgets.flask))) await p.addScriptTag({ url: URL.replace('index.html', 'app/widgets/insulate.js') });
+  if (!(await p.evaluate(() => !!Studio.widgets.ballring))) await p.addScriptTag({ url: URL.replace('index.html', 'app/widgets/expand.js') });
   const expect = (tag, cond, info) => { if (cond) ok.push(tag); else issues.push(`${tag}: ${info || ''}`); };
   const sfx = `${W}${DARK ? '-dark' : ''}${MOTION ? '-motion' : ''}`;
   const shot = async (name) => { if (SHOTS) await (await p.$('#mt-host')).screenshot({ path: path.join(out, `heat-${name}-${sfx}.png`) }); };
@@ -235,6 +236,61 @@ const URL = 'http://localhost:8780/secondary/index.html';
   expect('solar: the model gives 73 °C for the best design', await p.evaluate(() => Math.round(Studio.solarTemp({ pipes: 'black', cover: true, lagged: true }, 6))) === 73);
   await mount('solar', { goal: { hot: 60 } }); await call('reveal');
   q = await call('check'); expect('solar: reveal passes', q && q.ok, JSON.stringify(q));
+
+  /* ballring: the ball and ring */
+  await mount('ballring', { vary: ['ball'], goal: { stuck: true } });
+  expect('ballring: only the ball chips', !!(await p.$('#mt-host [data-o=ball]')) && !(await p.$('#mt-host [data-o=ring]')) && !(await call('ready')));
+  expect('ballring: at room temperature 25.00 and 25.01 mm, 8.50 g/cm³', /Ball \| 25.00 mm across \| Hole in the ring \| 25.01 mm across \| Ball’s mass \| 69.5 g \| Ball’s density \| 8.50 g\/cm³/.test(await readout()), await readout());
+  await shot('ring-start'); await fits('ballring'); await dash('ballring');
+  await click('[data-b=go]'); if (MOTION) await p.waitForTimeout(1600);
+  expect('ballring: at room temperature it slips through', /Result \| goes through/.test(await readout()) && /only just/.test(await note()), (await readout()) + ' / ' + (await note()));
+  let e = await call('check'); expect('ballring: going through is not stuck', e && !e.ok && /bigger/.test(e.msg), JSON.stringify(e));
+  await click('[data-b=go]'); await click('[data-o=ball][data-s=hot]');
+  expect('ballring: heated ball is 25.14 mm, density 8.36, mass unchanged', /Ball \| 25.14 mm across .*Ball’s mass \| 69.5 g \| Ball’s density \| 8.36 g\/cm³/.test(await readout()), await readout());
+  await click('[data-b=go]'); if (MOTION) await p.waitForTimeout(1600);
+  e = await call('check'); expect('ballring: a heated ball sticks', e && e.ok && /stuck on top/.test(await readout()) && /no bigger/.test(await note()), JSON.stringify(e) + (await note()));
+  await shot('ring-stuck'); await dash('ballring stuck');
+  await mount('ballring', { ball: 'hot', vary: ['ring'], goal: { through: true } });
+  await click('[data-b=go]'); if (MOTION) await p.waitForTimeout(1600);
+  e = await call('check'); expect('ballring: still stuck with a room ring', e && !e.ok && /smaller, or the hole bigger/.test(e.msg), JSON.stringify(e));
+  await click('[data-b=go]'); await click('[data-o=ring][data-s=iced]'); await click('[data-b=go]'); if (MOTION) await p.waitForTimeout(1600);
+  expect('ballring: an iced ring is smaller still', /Hole in the ring \| 25.00 mm across/.test(await readout()) && /stuck on top/.test(await readout()), await readout());
+  await click('[data-b=go]'); await click('[data-o=ring][data-s=hot]'); await click('[data-b=go]'); if (MOTION) await p.waitForTimeout(1600);
+  e = await call('check'); expect('ballring: a heated ring lets the heated ball through', e && e.ok && /Hole in the ring \| 25.15 mm across/.test(await readout()) && /same fraction/.test(await note()), JSON.stringify(e) + (await readout()) + (await note()));
+  await shot('ring-through'); await dash('ballring through');
+  await mount('ballring', { ball: 'hot', vary: ['ring'], goal: { through: true } }); await call('reveal');
+  e = await call('check'); expect('ballring: reveal heats the ring', e && e.ok, JSON.stringify(e));
+  expect('ballring: the model fits only as it should', await p.evaluate(() => [Studio.ballFits('room', 'room'), Studio.ballFits('hot', 'room'), Studio.ballFits('room', 'iced'), Studio.ballFits('iced', 'room'), Studio.ballFits('hot', 'hot')].join()) === 'true,false,false,true,true');
+
+  /* bimetal: the strip and the fire alarm */
+  await mount('bimetal', { goal: { both: true } });
+  expect('bimetal: no flip chips in this task', !(await p.$('#mt-host [data-t]')) && !(await call('ready')));
+  await shot('strip-start'); await fits('bimetal'); await dash('bimetal');
+  await click('[data-s=hot]'); if (MOTION) await p.waitForTimeout(1400);
+  expect('bimetal: heated, brass grows more and it bends down', /Temperature \| 330 °C \| Brass grew by \| 0.57 mm \| Iron grew by \| 0.36 mm/.test(await readout()) && /bent downwards, with the brass on the outside/.test(await note()), (await readout()) + ' / ' + (await note()));
+  e = await call('check'); expect('bimetal: heating alone is not both', e && !e.ok && /cool it in ice/.test(e.msg), JSON.stringify(e));
+  await shot('strip-hot'); await dash('bimetal hot');
+  await click('[data-s=iced]'); if (MOTION) await p.waitForTimeout(1400);
+  expect('bimetal: iced, brass shrinks more and it bends up', /Brass shrank by \| 0.06 mm \| Iron shrank by \| 0.04 mm/.test(await readout()) && /bent upwards, with the brass on the inside/.test(await note()), (await readout()) + ' / ' + (await note()));
+  e = await call('check'); expect('bimetal: both passes', e && e.ok, JSON.stringify(e));
+  await mount('bimetal', { device: 'alarm', goal: { ring: true } });
+  await fits('alarm'); await dash('alarm');
+  await click('[data-s=hot]'); if (MOTION) await p.waitForTimeout(1400);
+  e = await call('check'); expect('alarm: brass on top bends away and stays silent', e && !e.ok && /underneath/.test(e.msg) && /Bell \| silent/.test(await readout()), JSON.stringify(e) + (await readout()));
+  await click('[data-t=iron]');
+  expect('alarm: turning the strip over cools it to room temperature', /Temperature \| 30 °C/.test(await readout()), await readout());
+  await click('[data-s=hot]'); if (MOTION) await p.waitForTimeout(1400);
+  e = await call('check'); expect('alarm: brass underneath rings the bell', e && e.ok && /Bell \| ringing/.test(await readout()) && /the bell rings/.test(await note()), JSON.stringify(e) + (await readout()));
+  await shot('alarm-ring'); await dash('alarm ring');
+  await mount('bimetal', { device: 'alarm', goal: { ring: true } }); await call('reveal');
+  e = await call('check'); expect('alarm: reveal rings', e && e.ok, JSON.stringify(e));
+  await mount('bimetal', { goal: { bend: 'up' } });
+  await click('[data-s=hot]'); if (MOTION) await p.waitForTimeout(1400);
+  e = await call('check'); expect('bimetal: brass on top heated is not up', e && !e.ok && /bent down/.test(e.msg), JSON.stringify(e));
+  await click('[data-s=iced]'); if (MOTION) await p.waitForTimeout(1400);
+  e = await call('check'); expect('bimetal: cooled with brass on top bends up', e && e.ok, JSON.stringify(e));
+  await mount('bimetal', {}, { free: true });
+  expect('bimetal: Simulate offers the flip', !!(await p.$('#mt-host [data-t=iron]')));
 
   console.log(JSON.stringify({ ok: ok.length, issues, errs }, null, 1));
   await b.close();
