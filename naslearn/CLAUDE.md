@@ -1,0 +1,103 @@
+# CLAUDE.md
+# NasLearn: build contract
+
+This folder is NasLearn, a Maths and English studio for Primary 2. It is separate from Nas World (`/nasworld/`), which stays as it is and is not to be changed from here, and from the primary Science Studio (`/studio/`, `/lab/`) governed by the root CLAUDE.md. It follows the Secondary Studio (`/secondary/`) in structure, design and engine, pitched at a seven year old.
+
+Owner: Harman Johll. Learner: Nas (Anastasia), starting Primary 2 in January 2027.
+Read this file before every session in this folder, then `app/AUTHORING.md` before writing any lesson. Record every decision that changes behaviour in section 10, with a date. Number every build (v0.1, v0.2 and so on), show it in the product (`Studio.VERSION`, shown in Grown ups and at the foot of the home page) and log it in `CHANGELOG.md`.
+
+---
+
+## 1. Purpose
+
+A calm, joyful place to learn Primary 2 Maths and English, one short lesson at a time. The thesis: at seven, understanding comes from doing and seeing, then saying it in your own words. Every screen asks her to do something (build a number, hop along a line, put tiles in order, fix a sentence), answers at once, and lets her fix her own mistakes. The game rewards exactly those habits: finishing, fixing, and saying it back.
+
+## 2. Scope and sources
+
+- Primary 2, Singapore. Maths and English first; other subjects later, if Harman asks.
+- Sources, in order:
+  1. MOE Primary Mathematics Syllabus (2021) and English Language Syllabus (2020), Primary 2 content. The PDFs have not been read directly in this environment. Content follows the known P2 scope and the P2 scope already set out in Nas World (`nasworld/CHANGELOG.md`, v3.3). If Harman supplies the syllabus documents or the school's scheme of work, read them and correct the content.
+  2. Singapore school conventions: bar models, place value with hundreds, tens and ones, the column method with regrouping, "naming words" and "doing words" as the P2 names for nouns and verbs.
+- Never invent syllabus content. If unsure, leave it out and flag it.
+
+## 3. Structure
+
+- Home: a greeting, three tiles (level, stars, days in a row), the one lesson to do next, today's goal and the week, the two subjects, four badges.
+- Subject: its topics in syllabus order, grouped (Numbers, Measuring, Shapes and graphs; Grammar, Words and sounds, Reading and writing). Topics with lessons come first under "Ready now"; the rest are shown as coming.
+- Topic: four tabs. Learn (a path of lessons), Play (interactives and short practice sets, nothing marked), Quiz (a quick quiz for stars, then "Tell me why" written answers read by the Coach), Remember (the big ideas, each with "Say it back", and words to know).
+- Stars and badges: how stars are earned, every badge, stars by topic.
+
+### The lesson grain (the Brilliant flow)
+
+A lesson is 8 or 9 screens and takes about five minutes. Each screen holds one idea, one thing to do and one question, with feedback at once: Check, then the reason. A wrong answer gets a hint and another try; after two tries she may press Show me. Every screen can be read aloud. A lesson ends with what to remember and one "say it back" in her own words, typed or spoken. `app/AUTHORING.md` is the full spec.
+
+### Unlocking
+
+- Within a topic, lessons open in order. Finished lessons stay open. Nothing ever relocks.
+- Grown ups has "Open every lesson" for a parent looking round.
+
+### The game (fair and visible)
+
+- Three stars per lesson: one for finishing, one for fixing every mistake without Show me, one for saying the big idea back. Playing again can only add stars.
+- Quiz stars: one for finishing, one for 6 out of 8, one for every answer right. The best result is kept.
+- Levels by total stars (Seed, Sprout, Leaf, and up). Badges for real habits: first lesson, fixing five mistakes, three different days, saying ideas back, mixing subjects, finishing a topic.
+- Days in a row: missing one day is a rest day and does not break it.
+- A daily goal of 1 to 3 lessons, set by a grown up. When it is met, the home page says she can stop.
+- Nothing random, nothing timed, nothing lost, no shop and no currency.
+
+## 4. Design
+
+- The Secondary Studio's Japandi look: washi ground, sumi ink, subject colour in full blocks, large type, one strong action on each screen. Maths uses nasu `#6B4F66`, English uses kaki `#A65733`. Shu `#B5412D` for corrections, kin (gold) for stars.
+- Fonts: Shippori Mincho (display), Andika (text: made for early readers, with a single storey a and g), IBM Plex Mono (figures).
+- Larger targets than Secondary (at least 46 px), a number keypad instead of the system keyboard, read aloud on every screen.
+- Light and dark themes, reduced motion respected, no horizontal scroll at 390 px, keyboard reachable.
+
+## 5. Architecture
+
+- Static HTML, CSS and JS. No build step and no framework. Served by GitHub Pages from `main` at `/naslearn/index.html`.
+- `index.html` is the studio: one page with hash routing. Routes: `#/` home, `#/s/<subject>`, `#/t/<topic>/<tab>` (learn, play, quiz, remember), `#/l/<topic>/<lesson>`, `#/q/<topic>`, `#/badges`.
+- `app/core.js`: helpers, storage, the AI adapter, the Coach voice, read aloud (`Studio.speak`), sounds, the mic, Grown ups settings, `Studio.VERSION`. The global is `Studio`.
+- `app/lesson.js`: the lesson player, the question types, `Studio.topic()`, `Studio.widget()`, progress, "say it back".
+- `app/play.js`: the game (`Studio.game`): stars, levels, days in a row, the daily goal, badges and the celebration cards.
+- `app/shell.js`: the catalogue of topics, the router and the pages.
+- `app/topics/<topic id>.js`: one file per topic. `app/widgets/maths.js` and `app/widgets/english.js`: the interactives.
+- `tools/walk.cjs` and `tools/pages.cjs`: the test walkers (see section 9).
+- Storage: one localStorage key, `jgl.naslearn`, with namespaces `me`, `lessons`, `quiz`, `effort`, `log`, `count`, `badges`, `ideas`, `explain`.
+- AI, in this order: Claude through `claude.use('sample')` when run as a claude.ai artifact; Gemini with the shared key `jgl.geminiKey`; a scripted offline path (the reference is shown and she checks herself). The whole studio works without AI.
+
+## 6. Coach voice
+
+`Studio.VOICE` in `core.js`. A kind, calm teacher for a seven year old: one to three short sentences, everyday words, at most one question, praise the work and never the child, point at what is missing with a question, never give the answer, no feelings, no emoji, no hyphens or dashes, British spelling. Run every AI reply through `Studio.undash`.
+
+## 7. Writing rules (hard)
+
+No hyphens, no en dashes and no em dashes in any visible text, Coach output included. Number words are only written where the standard spelling has no hyphen (three hundred and six); otherwise use digits. Avoid AI tells. Do not lean on bold or italics. British spelling. Ids in code may contain hyphens.
+
+## 8. Ethics
+
+No dark patterns: no fake urgency, no guilt, no loss, no variable rewards. Stars reward effort and self correction, and are never taken away. No surveillance: grown up settings are behind the Grown ups button and contain no reports. No server: everything stays in the browser. AI feedback is coaching, never a mark. Distress path: the Coach replies once, gently, and suggests telling a grown up she trusts.
+
+## 9. Testing
+
+No framework. A static server runs from the repo root (`python3 -m http.server 8790`). Before a change is called done:
+
+- `node naslearn/tools/walk.cjs all all 390` walks every lesson and quiz, a wrong answer first on choice screens, and reports console errors, horizontal overflow and any hyphen or dash in visible text. Run at 1280 with `--dark` too.
+- `node naslearn/tools/pages.cjs 390 home=#/ learn=#/t/<topic>/learn play=#/t/<topic>/play ...` screenshots pages. Add `--dark`, or `--fresh` for a new child.
+- Look at the screenshots. A screen is not done until it reads well at 390 px in both themes.
+
+## 10. Decisions log
+
+- 5 Dec 2026. Harman asked for a new platform for Nas in a new folder, `naslearn`, in the same format, design and UX as the Secondary Studio, Brilliant style, gamified, Maths and English first, Primary 2. Nas World stays untouched.
+- 5 Dec 2026. The engine is a copy of the Secondary Studio's, adapted: read aloud on every screen, a number keypad, larger targets, the Andika font, a child Coach voice, offline checks for written sentences (capital, end mark, "I", names, required words).
+- 5 Dec 2026. Topic tabs are Learn, Play, Quiz, Remember. The Mind Map tab is left out at Primary 2; a seven year old gains more from building and fixing than from linking concepts. To revisit if Harman disagrees.
+- 5 Dec 2026. Gamification is fair and visible: three stars per lesson for finishing, fixing without Show me, and saying it back; quiz stars kept at best; levels; habit badges; days in a row that forgive one missed day; a daily goal set by a grown up. Nothing random or lost.
+- 5 Dec 2026. v0.1: Numbers to 1000 (Maths) and Sentences (English), four lessons each, with quiz, Tell me why, Play and Remember.
+- 5 Dec 2026. The root hub does not link to NasLearn yet. Harman to decide where it is linked from.
+
+## 11. Open items
+
+- Harman's verdict on v0.1 and v0.2.
+- Read the MOE P2 syllabus documents, or the school's scheme of work, once supplied.
+- The live Coach paths (say it back, Tell me why) have only been run offline here. They need one pass with a real key or in the artifact preview.
+- Spaced review of finished lessons and a daily mix across subjects are proposed but not built.
+- Where to link NasLearn from (root hub, Nas World, or neither).
