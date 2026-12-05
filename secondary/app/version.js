@@ -1,0 +1,21 @@
+/* =========================================================
+   Secondary Studio: the version and what changed
+   Bump `n` with every build that is published (the claude.ai preview
+   keeps the same number), and add a line to `log`. The home page shows
+   the version at its foot, with the latest changes under it.
+   ========================================================= */
+(function () {
+  'use strict';
+  window.Studio.VERSION = {
+    n: 17, date: '5 Dec 2026',
+    log: [
+      [17, '5 Dec 2026', 'The version is shown here, with what changed in each one.'],
+      [16, '5 Dec 2026', 'Keep slipping: each Quiz tab lists the questions you keep missing, with the lesson behind each, and lets you practise just those.'],
+      [15, '5 Dec 2026', 'One to write: once a day the mix ends with a written exam question. You write, then tick the marking points your answer makes.'],
+      [14, '5 Dec 2026', 'Bridges: questions in the mix that join two subjects, once both halves are learnt.'],
+      [13, '5 Dec 2026', 'The daily mix: spaced, interleaved review across the four subjects, from the lessons you have finished.'],
+      [12, '4 Dec 2026', 'Every topic has four investigations: Which fractions stop?, Squash the air and Potato in salty water are new.'],
+      [11, '4 Dec 2026', 'Earlier builds: four Sec 1 topics, investigations with follow ups, Plan it, the lab book and Shapes across subjects.'],
+    ],
+  };
+})();

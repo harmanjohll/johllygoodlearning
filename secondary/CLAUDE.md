@@ -73,6 +73,7 @@ Every quiz question becomes a card once its lesson is done. It joins the mix the
 - Static HTML, CSS and JS. No build step and no framework. Served by GitHub Pages from `main`.
 - `index.html` is the studio: one page with hash routing. Routes: `#/` home, `#/s/<subject>`, `#/t/<topic>/<tab>`, `#/l/<topic>/<lesson>`, `#/q/<topic>`, `#/mix` (the daily mix), `#/i/<topic>/<investigation>`, `#/p/<topic>/<investigation>` (a plan), `#/book` (the lab book), `#/map`, `#/map/<node>`.
 - `app/core.js`: helpers, storage, the AI adapter, the Coach voice, the mic, settings. The global is `Studio`.
+- `app/version.js`: the build number and what changed (`Studio.VERSION`), shown at the foot of the home page. Every published build gets the next number, the same as the claude.ai preview's version, a line in its log, and the number in its commit subject and in the update to Harman.
 - `app/lesson.js`: the lesson player, the built in question types, `Studio.topic()`, `Studio.widget()`, progress, "say it back".
 - `app/shell.js`: the router and the pages (home, subject, topic and its tabs, lesson, quiz).
 - `app/inquiry.js`: the investigation engine (its screen types, the results table, the graph paper, the Investigate section and lab book on the Simulate tab, and the whole lab book page, `Studio.labBook`).
@@ -146,6 +147,8 @@ No framework. Before a change is called done: walk every lesson and quiz it touc
 - 5 Dec 2026. One to write: the daily mix ends, once a day, with a written exam question from a finished topic, marked by him against the marking points. Recall of facts is not the same as writing a causally complete answer, and the second is where AL1 marks are won; self marking against the points is the habit that makes the points visible. The record keeps each question's misses, so the end screen can say when one keeps slipping: the first part of the error log.
 
 - 5 Dec 2026. The error log, as a Keep slipping panel on each Quiz tab rather than a page of its own: the repeated misses sit beside the quiz and the lesson that fixes them. A question leaves the list only when recalled on two separate days, so practising it twice in a row cannot clear it.
+
+- 5 Dec 2026. Harman asked for version numbers as the building goes on. From v17 every build is numbered (the claude.ai preview's version, which had reached 16), the number and what changed are shown at the foot of the home page, and each update names it.
 
 ## 11. Open items
 
