@@ -257,7 +257,7 @@ button.pat-gap:active{transform:scale(.96)}
     function describe() {
       const list = ordered();
       if (done && cfg.done) return cfg.done;
-      if (!list.length) return free ? 'Tap a number to mark it.' : '';
+      if (!list.length) return '';
       const s = list.join(', ');
       if (done && cfg.rule) return `${s}: ${cfg.rule}.`;
       if (list.length === 1) return `${s}.`;
@@ -617,7 +617,7 @@ button.pat-gap:active{transform:scale(.96)}
       { id: 'step', text: 'A number pattern goes up or down by the same <b>step</b> each time. 47, 57, 67 goes up by 10 each time.', say: 'What is the step in 47, 57, 67?',
         fig: still([47, 57, 67], { arcs: true, rule: 'add 10 each time' }) },
       { id: 'tens', text: 'Counting on in 10s, only the <b>tens digit</b> changes. 97 and 10 more is 107: 10 tens make a new hundred.', say: 'What comes next: 87, 97, …?',
-        fig: square(61, 120, [67, 77, 87, 97, 107, 117]) },
+        fig: still([87, 97, 107, 117], { arcs: true, rule: 'add 10 each time' }) },
       { id: 'rule', text: 'The <b>rule</b> says what happens each time, such as “add 5 each time”. Find it from two numbers side by side, then check it.', say: 'How do you find the rule of a pattern?' },
       { id: 'down', text: 'When the numbers get smaller, the pattern <b>goes down</b> and the rule takes away. 830, 730, 630: take away 100 each time.', say: 'What is the rule for 830, 730, 630?',
         fig: still([830, 730, 630], { arcs: true, rule: 'take away 100 each time' }) },

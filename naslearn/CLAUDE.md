@@ -158,3 +158,4 @@ No framework. A static server runs from the repo root (`python3 -m http.server 8
 - Kata nama: pet names, months and plants are left out; Kedai Murni and Sekolah Melati are invented names (Pasar Geylang Serai is real); emak and ayah stay in small letters in the middle of a sentence.
 - Kata kerja: akan, sedang and sudah may belong to P3 (not named kata bantu); menunggang may be a stretch.
 - Hari, bulan dan waktu: petang is glossed "afternoon"; Hari Guru in September and tengah hari as the time to come home from school are used as everyday facts; lusa, kelmarin, hujung minggu, siang and senja are left out.
+- Number patterns: odd and even is judged to be P2 (2021 syllabus); counting in 3s and 4s from any number, and a gap at the start of a pattern, may go beyond P2.
