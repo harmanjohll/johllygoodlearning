@@ -17,6 +17,8 @@
    potatorig  a piece of potato weighed, soaked in salt solution for 30 minutes, weighed again (Biology)
    stickrig   rows of matchstick squares, triangles or hexagons (Mathematics)
    consecrig  three whole numbers in a row, drawn as columns, and their sum (Mathematics)
+   farerig    a taxi meter: a made up fare for rides of whole kilometres (Mathematics)
+   gridrig    a 2 by 2 window on a 100 square, and its total (Mathematics)
    A rig shows the apparatus and its controls and gives a reading
    when asked: read() for the current setting (or null while a run
    is going), at(x) for a setting chosen by code. See inquiry.js.
@@ -154,6 +156,13 @@
 .rg-svg .unit{fill:color-mix(in srgb,var(--subj) 55%,var(--paper));stroke:var(--subj);stroke-width:1.2}
 .rg-svg .unit.moved{fill:var(--subj)}
 .rg-svg .was{fill:none;stroke:var(--ink3);stroke-width:1.2;stroke-dasharray:4 3}
+.rg-svg .gcell{fill:var(--paper);stroke:var(--line2);stroke-width:.8}
+.rg-svg .gwin{fill:color-mix(in srgb,var(--subj) 22%,var(--paper));stroke:var(--line2);stroke-width:.8}
+.rg-svg text.gnum{font:500 11px var(--mono);fill:var(--ink3)}
+.rg-svg text.gnumw{font:600 12px var(--mono);fill:var(--ink)}
+.rg-svg .gframe{fill:none;stroke:var(--shu);stroke-width:2.4}
+.gw{display:inline-grid;grid-template-columns:auto auto;gap:8px;padding:8px;border:2px solid var(--shu);border-radius:6px;vertical-align:middle}
+.gw>span{display:flex;align-items:center;justify-content:center;min-width:64px;min-height:44px}
 `);
 
   function stepper(w, o) { // { label, fmt(v), min, max, step, value, onChange(v), big, bigLabel }
@@ -1288,4 +1297,89 @@
     return { ready: () => true, check: () => ({ ok: true }) };
   });
   S.consecRow = consecRow;
+
+
+  /* ---------- farerig: a taxi meter ---------- */
+  // A made up taxi company: $3.00 when the meter starts, then 50 cents at the end of each whole kilometre. cfg.start and
+  // cfg.per change the rule (a second company). The stepper drives 1 to 20 km; set(x) drives up to 30.
+  const fareOf = (d, a, b) => Math.round((a + b * d) * 100) / 100;
+  const money = (v) => `$${v.toFixed(2)}`;
+  S.rig('farerig', (host, cfg, api) => {
+    const W = 340, H = 150, A = cfg.start != null ? cfg.start : 3, B = cfg.per != null ? cfg.per : 0.5;
+    let d = cfg.d || 2, off = false;
+    const w = el('div', 'rg'); host.appendChild(w);
+    const stage = el('div', 'rg-stage', `<svg class="rg-svg" viewBox="0 0 ${W} ${H}" role="img"></svg>`); w.appendChild(stage);
+    const svg = stage.querySelector('svg');
+    const read = el('div', 'rg-read'); w.appendChild(read);
+    const st = stepper(w, { label: 'Choose the length of the ride, from 1 to 20 km', fmt: (v) => `${v} km`, min: 1, max: 20, step: 1, big: 5, value: d, minus: 'One kilometre shorter', plus: 'One kilometre longer', onChange: (v) => { d = v; draw(); api.changed(); } });
+    w.appendChild(el('div', 'rg-small', `A made up taxi company. The meter shows ${money(A)} as the ride starts, then adds ${B * 100} cents at the end of each whole kilometre. Rides here are whole kilometres.`));
+    const row = (k) => ({ x: k, y: fareOf(k, A, B) });
+    function draw() {
+      const L = 30, R = 310, km = Math.max(20, d), X = (k) => L + (R - L) * k / km, y = 112;
+      let g = `<rect class="lcd" x="104" y="10" width="132" height="40" rx="6"/><text class="lcdt" x="170" y="37" text-anchor="middle" style="font-size:20px">${money(fareOf(d, A, B))}</text>`;
+      g += `<line class="bench" x1="${L}" y1="${y}" x2="${R}" y2="${y}"/>`;
+      for (let k = 0; k <= km; k++) { const big = k % 5 === 0; g += `<line class="tick" x1="${f1(X(k))}" y1="${y}" x2="${f1(X(k))}" y2="${y + (big ? 9 : 5)}"/>`; if (big) g += `<text class="num" x="${f1(X(k))}" y="${y + 24}" text-anchor="middle">${k}</text>`; }
+      g += `<text x="${R}" y="${y + 38}" text-anchor="end">km</text>`;
+      g += `<line class="edge" x1="${L}" y1="${y - 4}" x2="${f1(X(d))}" y2="${y - 4}"/>`;
+      const tx = X(d); // the taxi, drawn plainly: a body, a roof and two wheels
+      g += `<rect class="plg" x="${f1(tx - 22)}" y="${y - 24}" width="34" height="13" rx="3"/><rect class="plg" x="${f1(tx - 15)}" y="${y - 33}" width="18" height="10" rx="3"/><circle class="dial" cx="${f1(tx - 14)}" cy="${y - 10}" r="4"/><circle class="dial" cx="${f1(tx + 4)}" cy="${y - 10}" r="4"/>`;
+      svg.innerHTML = g;
+      svg.setAttribute('aria-label', `A taxi meter showing ${money(fareOf(d, A, B))} after a ride of ${d} km`);
+      read.innerHTML = `<span>Ride</span><b>${d} km</b><span>Fare</span><b>${money(fareOf(d, A, B))}</b>`;
+    }
+    draw();
+    return {
+      read: () => row(d),
+      at: (x) => row(x),
+      set(x) { if (!Number.isInteger(x) || x < 1 || x > 30) return null; d = x; st.set(Math.min(x, 20)); draw(); return row(d); },
+      lock(on) { off = on; st.lock(on); },
+    };
+  });
+  S.fareOf = fareOf;
+
+  /* ---------- gridrig: a 2 by 2 window on a 100 square ---------- */
+  // The window is named by its top left number, which must leave room for the window: not in the last column, and not
+  // in the last row. The stepper moves through those numbers in order (+ and −), or a whole row at a time (+10 and −10).
+  const gridOK = (n) => Number.isInteger(n) && n >= 1 && n <= 89 && n % 10 !== 0;
+  const gridRow = (n) => ({ x: n, list: `${n}, ${n + 1}, ${n + 10}, ${n + 11}`, y: 4 * n + 22 });
+  function gridSVG(n, W) {
+    const c = 30, o = (W - 10 * c) / 2;
+    let g = '';
+    for (let k = 1; k <= 100; k++) {
+      const r = Math.floor((k - 1) / 10), q = (k - 1) % 10, inW = n && (k === n || k === n + 1 || k === n + 10 || k === n + 11);
+      g += `<rect class="${inW ? 'gwin' : 'gcell'}" x="${o + q * c}" y="${4 + r * c}" width="${c}" height="${c}"/><text class="${inW ? 'gnumw' : 'gnum'}" x="${o + q * c + c / 2}" y="${4 + r * c + c / 2 + 4}" text-anchor="middle">${k}</text>`;
+    }
+    if (n) { const r = Math.floor((n - 1) / 10), q = (n - 1) % 10; g += `<rect class="gframe" x="${o + q * c}" y="${4 + r * c}" width="${2 * c}" height="${2 * c}" rx="2"/>`; }
+    return g;
+  }
+  S.rig('gridrig', (host, cfg, api) => {
+    const W = 340, H = 308;
+    let n = gridOK(cfg.n) ? cfg.n : 23, off = false;
+    const w = el('div', 'rg'); host.appendChild(w);
+    const eq = el('div', 'rg-eq'); w.appendChild(eq);
+    const stage = el('div', 'rg-stage', `<svg class="rg-svg" viewBox="0 0 ${W} ${H}" role="img"></svg>`); w.appendChild(stage);
+    const svg = stage.querySelector('svg');
+    w.appendChild(el('div', 'rg-small', 'Choose the top left number of the window'));
+    const box = el('div', 'rg-ctl', `<button class="nw-step" type="button" data-d="-10" aria-label="Up a row" style="width:auto;padding:0 10px;border-radius:22px;font-size:16px">−10</button><button class="nw-step" type="button" data-d="-1" aria-label="Back one">−</button><span class="val" aria-live="polite"></span><button class="nw-step" type="button" data-d="1" aria-label="On one">+</button><button class="nw-step" type="button" data-d="10" aria-label="Down a row" style="width:auto;padding:0 10px;border-radius:22px;font-size:16px">+10</button>`);
+    w.appendChild(box);
+    w.appendChild(el('div', 'rg-small', 'A 100 square: ten numbers in each row. The window covers four numbers, two by two, and must stay on the grid.'));
+    const step = (v, dd) => { if (Math.abs(dd) === 10) return gridOK(v + dd) ? v + dd : v; let t = v + dd; if (!gridOK(t)) t += dd; return gridOK(t) ? t : v; };
+    box.addEventListener('click', (ev) => { const b = ev.target.closest('[data-d]'); if (!b || off) return; const t = step(n, +b.dataset.d); if (t === n) return; n = t; draw(); api.changed(); });
+    function draw() {
+      const r = gridRow(n);
+      eq.textContent = `${n} + ${n + 1} + ${n + 10} + ${n + 11} = ${r.y}`;
+      svg.innerHTML = gridSVG(n, W);
+      svg.setAttribute('aria-label', `A 100 square with a two by two window on ${r.list}. The total is ${r.y}.`);
+      box.querySelector('.val').textContent = String(n);
+      box.querySelectorAll('[data-d]').forEach((b) => { b.disabled = off || step(n, +b.dataset.d) === n; });
+    }
+    draw();
+    return {
+      read: () => gridRow(n),
+      at: (x) => gridRow(x),
+      set(x) { if (!gridOK(x)) return null; n = x; draw(); return gridRow(n); },
+      lock(on) { off = on; draw(); },
+    };
+  });
+  S.gridRow = gridRow;
 })();

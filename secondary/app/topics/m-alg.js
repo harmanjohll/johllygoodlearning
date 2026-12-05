@@ -17,6 +17,7 @@
   const M = (s) => `<span class="m">${A.it(s)}</span>`;
   const frac = (a, b) => `<span class="fr"><span>${a}</span><span>${b}</span></span>`;
   const sv = (s) => s.replace(/([a-z])/g, '<tspan font-style="italic">$1</tspan>');
+  const money = (v) => `$${v.toFixed(2)}`;
 
   const triangle = `<svg viewBox="0 0 340 196" role="img" aria-label="A triangle with sides 2x + 1, 3x − 2 and x + 4 centimetres">
     <path d="M44 166L296 166L128 34Z" style="fill:var(--soft);stroke:var(--subj);stroke-width:2.2;stroke-linejoin:round"/>
@@ -861,6 +862,209 @@
           { type: 'next', title: 'Your next question',
             ask: 'What would you investigate next?',
             ideas: ['Is the sum of four whole numbers in a row always a multiple of 4?', 'Is the sum of five whole numbers in a row always a multiple of 5?', 'What do you get when you add three odd numbers in a row?', 'Which numbers can be written as the sum of two whole numbers in a row?'] },
+        ] },
+
+      { id: 'fare', shape: 'linear', title: 'The taxi meter', mins: 13,
+        question: 'How does the fare for a taxi ride depend on how far you go?',
+        finding: `The fare starts at $3 and rises by 50 cents for each kilometre, so ${M('F = 3 + 0.5d')}. The graph is a straight line that meets the fare axis at $3, not at 0, so the fare is not proportional to the distance: twice as far does not cost twice as much.`,
+        vars: {
+          x: { label: 'length of ride', unit: 'km', min: 0, max: 20, major: 5, minor: 1, dp: 0 },
+          y: { label: 'fare', unit: '$', min: 0, max: 14, major: 2, minor: 0.5, dp: 2 },
+        },
+        model: (x) => 3 + 0.5 * x,
+        links: [
+          { to: 'lm-linf', text: `${M('F = 3 + 0.5d')} is a linear function: the 0.5 is how much each kilometre adds, and the 3 is where the line meets the axis.` },
+          { to: 'lm-lineq', text: `The longest ride for $12 came from solving ${M('3 + 0.5d = 12')}, and the distance where two companies charge the same from ${M('3 + 0.5d = 5 + 0.3d')}.` },
+          { to: 'm-prop', text: 'A straight line through the origin would be direct proportion. The $3 start is what stops this one: twice as far is not twice the fare.' },
+          { to: 'lp-expand', text: 'Your thermometer had the same shape: a starting height, then the same rise for every degree.' },
+        ],
+        screens: [
+          { type: 'predict', title: 'Wonder',
+            text: 'A taxi ride of 4 km costs $5.',
+            ask: 'What do you think a ride of 8 km will cost?',
+            options: ['$10, since it is twice as far', '$7', '$9', '$13'],
+            after: 'Your prediction is saved. Now take some rides on the meter.' },
+
+          { type: 'run', title: 'Ride and record',
+            ask: 'Take rides of different lengths, short and long, up to 20 km. Record the fare for each.',
+            rig: { type: 'farerig', d: 2 }, need: 5, max: 10, spread: 10,
+            start: 'Record the 2 km ride, then choose another length.', more: 'Choose another length, then record the fare.',
+            auto: [2, 4, 6, 10, 14, 18],
+            hint: 'Spread the rides out: some under 5 km, some over 15 km.',
+            why: 'Short rides and long ones: enough to see how the fare grows.' },
+
+          { type: 'plot', title: 'Plot your readings' },
+
+          { type: 'trend', title: 'The pattern',
+            ask: 'Describe the pattern.',
+            options: ['Each kilometre adds the same amount, so the points lie on a straight line that does not pass through the origin', 'The points lie on a straight line through the origin', 'Each kilometre adds more than the one before, so the graph curves upwards', 'The fare levels off on long rides'],
+            answer: 0,
+            wrong: { 1: 'Follow the line back to 0 km. Does it reach $0?', 2: 'Read your table: does each kilometre add more than the last, or the same?', 3: 'Look at the last points. Do they level off?' },
+            why: 'Every kilometre adds the same amount, so the points climb in equal steps along a straight line. It starts above zero: the meter shows money before the taxi moves.' },
+
+          { type: 'verdict', ask: 'Does your evidence support your prediction?', truth: [1],
+            yes: 'Your evidence supports it: 8 km costs $7, not twice $5. Now find out why.',
+            no: 'Your evidence overturned it. Twice as far does not cost twice as much, because part of the fare is paid before the taxi moves. Eight kilometres cost $7.' },
+
+          { type: 'number', title: 'Back to the start',
+            fig: { type: 'iqgraph', fit: true },
+            ask: 'Follow the line back to 0 km. What fare does it show, in dollars?',
+            answer: 3, tol: 0,
+            hint: 'Each kilometre fewer takes away the same amount. Go back from your shortest ride.',
+            why: '$3: what the meter shows as the ride starts. It is paid whatever the distance, which is why the line misses the origin.' },
+
+          { type: 'number', title: 'Each kilometre',
+            fig: { type: 'iqtable' },
+            ask: 'How much does each extra kilometre add to the fare, in dollars?',
+            answer: 0.5, tol: 0,
+            hint: 'Take two rides from your table. Divide the difference in fare by the difference in distance.',
+            why: 'From 2 km to 6 km the fare rises from $4 to $6: $2 for 4 km, so $0.50 for each kilometre. That is how steep the line is.' },
+
+          { type: 'choice', title: 'The formula', cols: true,
+            ask: `Which formula gives the fare, ${M('F')} dollars, for a ride of ${M('d')} km?`,
+            options: [M('F = 3 + 0.5d'), M('F = 3.5d'), M('F = 0.5 + 3d'), M('F = 5 + 0.5d')],
+            answer: 0,
+            wrong: { 1: `Try it for 4 km: ${M('3.5 × 4 = 14')}. The fare was $5.`, 2: `Try it for 4 km: ${M('0.5 + 3 × 4 = 12.5')}. The fare was $5.`, 3: `Try it for 4 km: ${M('5 + 0.5 × 4 = 7')}. The fare was $5.` },
+            why: `$3 to start, then $0.50 for each of the ${M('d')} kilometres: ${M('F = 3 + 0.5d')}. Check: ${M('3 + 0.5 × 4 = 5')}, the fare for 4 km.` },
+
+          { type: 'aim', title: 'Hunt it down',
+            text: 'Mei has exactly $12.',
+            ask: 'Write an equation and solve it. What is the longest ride, in whole kilometres, she can pay for? Then the meter is set to your answer.',
+            rig: { type: 'farerig', d: 5 }, range: [1, 30], whole: true, unit: 'km', notWhole: 'Rides here are whole kilometres. Type a whole number.',
+            outside: (v) => `The meter here runs from 1 km to 30 km, and ${v} km is outside that.`,
+            answer: 18,
+            goal: (r) => (r.y === 12 ? '' : r.y < 12 ? `${r.x} km costs ${money(r.y)}: she has money left over, so she could go further.` : `${r.x} km costs ${money(r.y)}: more than she has.`),
+            hint: `Solve ${M('3 + 0.5d = 12')}.`,
+            hint2: `Take 3 from both sides: ${M('0.5d = 9')}. Then divide both sides by 0.5.`,
+            why: `${M('3 + 0.5d = 12')}, so ${M('0.5d = 9')} and ${M('d = 18')}. The formula ran backwards, from the money to the distance.` },
+
+          { type: 'number', title: 'Use it: another company',
+            text: `A second company charges $5 to start and 30 cents for each kilometre: ${M('F = 5 + 0.3d')}.`,
+            ask: 'For what length of ride do the two companies charge the same?',
+            answer: 10, unit: 'km',
+            hint: `Set the two fares equal: ${M('3 + 0.5d = 5 + 0.3d')}.`,
+            why: `${M('3 + 0.5d = 5 + 0.3d')}. Take ${M('0.3d')} from both sides: ${M('3 + 0.2d = 5')}. Take 3: ${M('0.2d = 2')}, so ${M('d = 10')}. Check: both charge $8 for 10 km.` },
+
+          { type: 'choice', title: 'Which is cheaper?',
+            ask: 'For a ride of 15 km, which company is cheaper, and why?',
+            options: ['The second: after 10 km its smaller charge for each kilometre has made up for its bigger start', 'The first: it starts cheaper, so it is always cheaper', 'The second: it is always cheaper', 'They cost the same at every distance'],
+            answer: 0,
+            wrong: { 1: `Work out both: ${M('3 + 0.5 × 15')} and ${M('5 + 0.3 × 15')}.`, 2: 'Work out both for a 2 km ride. Is the second cheaper there?', 3: 'They cost the same only at one distance. Which?' },
+            why: `First company: ${M('3 + 0.5 × 15 = 10.50')} dollars. Second: ${M('5 + 0.3 × 15 = 9.50')} dollars. Below 10 km the first is cheaper; above 10 km, the second.` },
+
+          { type: 'write', title: 'Write your conclusion',
+            ask: 'State the rule, give your evidence, and say why the fare is not proportional to the distance.',
+            starters: ['The fare for a ride of d km is', 'From my table,', 'The fare is not proportional to the distance because'],
+            points: [`Rule: ${M('F = 3 + 0.5d')}: $3 to start, then $0.50 for each kilometre.`, 'Evidence: two or more rides from your table that fit the rule, such as 6 km for $6.', 'Graph: a straight line that meets the fare axis at $3.', 'Not proportional: the $3 start means twice the distance does not cost twice as much, and the line misses the origin.'],
+            model: 'The fare for a ride of d km is F = 3 + 0.5d dollars: $3 when the meter starts, then 50 cents for each kilometre. From my table, 2 km cost $4 and 6 km cost $6, which fit the rule. The graph is a straight line that meets the fare axis at $3. The fare is not proportional to the distance, because the $3 is paid whatever the distance: 4 km costs $5 but 8 km costs $7, not $10.' },
+
+          { type: 'next', title: 'Your next question',
+            ask: 'What would you investigate next?',
+            ideas: ['How does the cost of each kilometre, on average, change on longer rides?', 'How would a night charge on top change the graph?', 'What if the meter added 20 cents for every 400 m instead?', 'Which company is cheaper for a ride of 25 km?'] },
+        ] },
+
+      { id: 'grid', title: 'Windows on a 100 square', mins: 12,
+        question: 'How does the total of a 2 by 2 window on a 100 square depend on where it is?',
+        finding: `The total of a 2 by 2 window is 4 times its top left number, plus 22. With the top left number ${M('n')}, the window holds ${M('n')}, ${M('n + 1')}, ${M('n + 10')} and ${M('n + 11')}, which add to ${M('4n + 22')}. Moving the window one place right adds 4; one row down adds 40.`,
+        vars: {
+          x: { label: 'top left number', unit: '', dp: 0 },
+          cols: [{ k: 'x', label: 'top left', dp: 0 }, { k: 'list', label: 'the window', text: true }, { k: 'y', label: 'total', dp: 0 }],
+        },
+        noGraph: true,
+        links: [
+          { to: 'lm-expr', text: `Writing each number in the window in terms of the top left one, ${M('n')}, is the step that turns a puzzle into algebra.` },
+          { to: 'lm-lineq', text: `The window that totals 190 came from solving ${M('4n + 22 = 190')}.` },
+          { to: 'lm-coord', text: 'A number on the grid is fixed by its row and its column, as a point is fixed by its two coordinates.' },
+        ],
+        screens: [
+          { type: 'predict', title: 'Wonder',
+            text: 'A 2 by 2 window sits on a 100 square, the numbers 1 to 100 in rows of ten. It covers four numbers. Add them to get its total.',
+            ask: 'Move the window one place to the right. What do you think happens to the total?',
+            options: ['It goes up by 1', 'It goes up by 4', 'It goes up by 10', 'It depends where the window is'],
+            after: 'Your prediction is saved. Now move the window and record some totals.' },
+
+          { type: 'run', title: 'Collect evidence',
+            ask: 'Put the window in at least six places, in different rows, and record each total.',
+            rig: { type: 'gridrig', n: 23 }, need: 6, max: 12,
+            start: 'Record this window, then move it.', more: 'Move the window somewhere new, then record it.',
+            auto: [1, 15, 23, 24, 47, 58, 76],
+            enough: (lab) => {
+              const rows = new Set((lab.data || []).map((r) => Math.floor((r.x - 1) / 10)));
+              return rows.size >= 3 ? '' : `Your windows sit in only ${rows.size === 1 ? 'one row' : 'two rows'} of the grid. Try windows higher and lower down too, so the pattern is tested across the whole square.`;
+            },
+            hint: 'Use the +10 and −10 buttons to move the window up and down a row.',
+            why: 'Windows in several rows: evidence from across the whole grid.' },
+
+          { type: 'choice', title: 'Look closely',
+            fig: { type: 'iqtable' },
+            ask: 'Divide each total in your table by 4. What do you find?',
+            options: ['Every total leaves 2 over: none is a multiple of 4', 'Every total is a multiple of 4', 'Some totals are multiples of 4 and some are not', 'Every total is odd'],
+            answer: 0,
+            wrong: { 1: 'Try your first total: does 4 go into it exactly?', 2: 'Try each total in turn. Does any come out exactly?', 3: 'Look at the last digit of each total.' },
+            why: 'Every total is even, but none is a multiple of 4: each leaves 2 over. Something fixed is added to every total, whatever the window.' },
+
+          { type: 'choice', title: 'Make a conjecture',
+            fig: { type: 'iqtable', extra: [{ label: '4 × top left', dp: 0, fn: (r) => 4 * r.x }] },
+            ask: 'Compare each total with 4 × its top left number. Which rule fits every window?',
+            options: ['Total = 4 × top left + 22', 'Total = 4 × top left', 'Total = top left + 22', 'Total = 4 × top left + 11'],
+            answer: 0,
+            wrong: { 1: 'Is the total equal to 4 × top left, or a little more? How much more?', 2: 'Try it for your first window. Does it fit?', 3: 'Subtract 4 × top left from a total. What is left?' },
+            why: 'Every total is 22 more than 4 times its top left number. Since 22 is not a multiple of 4, no total is a multiple of 4. That is a conjecture: true in every case you tried.' },
+
+          { type: 'fill', title: 'Label the window', mathy: true,
+            text: `Call the top left number ${M('n')}. The number to its right is one more. The number below it is one row on: ten more.`,
+            ask: 'Fill in the other three numbers of the window.',
+            template: `<span class="gw"><span>${M('n')}</span><span>{0}</span><span>{1}</span><span>{2}</span></span>`,
+            bank: [M('n + 1'), M('n + 10'), M('n + 11'), M('n + 2'), M('n + 20')], answers: [M('n + 1'), M('n + 10'), M('n + 11')],
+            hint: 'Below a number is the same place in the next row: ten more. The bottom right is one more than the bottom left.',
+            why: `${M('n')}, ${M('n + 1')}, ${M('n + 10')}, ${M('n + 11')}: every window, wherever it is, is labelled this way.` },
+
+          { type: 'fill', title: 'Prove it', mathy: true,
+            ask: 'Add the four numbers and simplify.',
+            template: `${M('n + (n + 1) + (n + 10) + (n + 11)')}<br>= {0}`,
+            bank: [M('4n + 22'), M('4n + 11'), M('4n + 21'), M('n + 22')], answers: [M('4n + 22')],
+            hint: 'Four lots of n, then add the numbers: 1 + 10 + 11.',
+            why: `${M('4n + 22')} for every window: a proof, not just a pattern. It also explains your prediction: one place right makes ${M('n')} one bigger, and ${M('4n')} goes up by 4.` },
+
+          { type: 'verdict', ask: 'Does your evidence support your prediction?', truth: [1],
+            yes: 'Your evidence supports it: one place right adds 4, because all four numbers go up by 1.',
+            no: 'One place right adds 4, wherever the window is: all four numbers in it go up by 1. The algebra shows why: n grows by 1, so 4n grows by 4.' },
+
+          { type: 'aim', title: 'Hunt it down',
+            text: 'A 2 by 2 window has a total of 190.',
+            ask: 'Write an equation and solve it. What is its top left number? Then the window is moved there.',
+            rig: { type: 'gridrig', n: 23 }, range: [1, 89], whole: true, notWhole: 'Numbers on the grid are whole numbers. Type a whole number.',
+            outside: (v) => (v % 10 === 0 && v > 0 && v < 90 ? `A window with top left ${v} would hang off the right edge of the grid. Check your working.` : `${v} cannot be the top left number of a window on this grid. Check your working.`),
+            answer: 42,
+            goal: (r) => (r.y === 190 ? '' : `The window at ${r.x} totals ${r.y}: ${r.y < 190 ? 'too small' : 'too large'}.`),
+            hint: `Solve ${M('4n + 22 = 190')}.`,
+            hint2: `Take 22 from both sides: ${M('4n = 168')}.`,
+            why: `${M('4n + 22 = 190')}, so ${M('4n = 168')} and ${M('n = 42')}: the window holds 42, 43, 52 and 53.` },
+
+          { type: 'choice', title: 'Does the answer make sense?',
+            text: `Solving ${M('4n + 22 = 222')} gives ${M('n = 50')}.`,
+            ask: 'Is there a 2 by 2 window with a total of 222?',
+            options: ['No: 50 is at the end of a row, so a window there would hang off the grid', 'Yes: its top left number is 50', 'Yes, but only on a bigger grid', 'No: 222 is not a multiple of 4'],
+            answer: 0,
+            wrong: { 1: 'Find 50 on the grid. What is to its right?', 2: 'On this 100 square, what is to the right of 50?', 3: 'No total is a multiple of 4, but that is not the problem here: 4 × 50 + 22 = 222 is exactly right. Where is 50 on the grid?' },
+            why: 'The algebra gives 50, but 50 sits in the last column, so the window would need 51 in the next row beside it. The equation does not know about the grid: checking the answer against the situation is part of solving it.' },
+
+          { type: 'number', title: 'Use it: a calendar',
+            text: `On a calendar the rows are seven days long, so a 2 by 2 square of dates holds ${M('n')}, ${M('n + 1')}, ${M('n + 7')} and ${M('n + 8')}.`,
+            ask: 'A 2 by 2 square of dates adds up to 68. What is its first date?',
+            answer: 13,
+            hint: `The total is ${M('4n + 16')}. Solve ${M('4n + 16 = 68')}.`,
+            why: `${M('n + (n + 1) + (n + 7) + (n + 8) = 4n + 16')}, and ${M('4n + 16 = 68')} gives ${M('n = 13')}: the dates 13, 14, 20 and 21. The rows changed length, so the rule changed with them.` },
+
+          { type: 'write', title: 'Write your conclusion',
+            ask: 'State the rule, give examples, and prove it.',
+            starters: ['The total of a 2 by 2 window is', 'For example,', 'If the top left number is n,'],
+            points: ['Result: the total of a 2 by 2 window on a 100 square is 4 times its top left number, plus 22.', 'Examples: two windows from your table that fit the rule.', `Proof: the window holds ${M('n')}, ${M('n + 1')}, ${M('n + 10')} and ${M('n + 11')}, which add to ${M('4n + 22')}.`],
+            model: 'The total of a 2 by 2 window on a 100 square is 4 times its top left number, plus 22. For example, the window with top left 23 holds 23, 24, 33 and 34, which total 114, and 4 × 23 + 22 = 114. If the top left number is n, the number to its right is n + 1, the number below is n + 10, and the last is n + 11. Together they make 4n + 22, so the rule holds for every window.' },
+
+          { type: 'next', title: 'Your next question',
+            ask: 'What would you investigate next?',
+            ideas: ['What is the rule for a 3 by 3 window?', 'What happens to the rule on a grid eight numbers wide?', 'What do the two diagonals of a 2 by 2 window each add up to?', 'What is the rule for a cross of five numbers?'] },
         ] },
     ],
 

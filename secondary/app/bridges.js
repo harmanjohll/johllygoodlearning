@@ -11,6 +11,9 @@
   'use strict';
   const S = window.Studio;
   const m = (s) => `<span class="m">${s}</span>`;
+  /** Algebra: the maths font, with the letters in italics. */
+  const A = (s) => `<span class="m">${S.alg.it(s)}</span>`;
+  const fr = (a, b) => `<span class="fr"><span>${a}</span><span>${b}</span></span>`;
 
   S.BRIDGES = [
     { id: 'cube-cell', name: 'Why cells stay small', subjects: ['maths', 'biology'], needs: ['m-num/roots', 'b-cell/unit'],
@@ -74,5 +77,40 @@
       ask: 'What is it about osmosis that makes it more than diffusion in general?',
       options: ['It is the movement of water through a membrane, from the more dilute solution to the more concentrated one', 'It is the movement of salt into the cells, which makes them heavier', 'It happens only in plants', 'In osmosis, particles stop moving at random'], answer: 0,
       why: 'Diffusion is the net movement of any particles from a higher concentration to a lower one. Osmosis is about water, crossing a membrane such as the membranes of the potato cells: in pure water, water moved into the cells; in strong salt solution, out of them. The particles still move at random throughout. The exact definition comes in upper secondary Biology.' },
+
+    { id: 'sticks-thermo', name: 'The number you start with', subjects: ['maths', 'chemistry'], needs: ['m-alg/inv:sticks', 'c-part/inv:thermo'],
+      type: 'choice',
+      text: `A row of ${A('n')} squares takes ${A('3n + 1')} matchsticks. In your thermometer, the liquid stood about ${A('1 + 0.25<i>T</i>')} cm high when the water was at ${A('<i>T</i>')} °C.`,
+      ask: 'In each rule, what does the 1 stand for?',
+      options: ['The value before anything is added: the stick before any square is finished, and the height of the liquid at 0 °C', 'The first square, and the first degree', 'Nothing: it is there to make the numbers fit', 'How steep each graph is'], answer: 0,
+      why: `Put ${A('n = 0')} into ${A('3n + 1')}: 1 matchstick, before any square is finished. Put ${A('<i>T</i> = 0')} into ${A('1 + 0.25<i>T</i>')}: 1 cm of liquid, already in the tube at 0 °C. In both graphs the 1 is where the straight line meets the vertical axis, which is why neither passes through the origin. The 3 and the 0.25 are what each square, and each degree, adds.` },
+
+    { id: 'thermo-solve', name: 'Reading a thermometer backwards', subjects: ['maths', 'chemistry'], needs: ['m-alg/solve', 'c-part/inv:thermo'],
+      type: 'number',
+      text: `In your thermometer, the liquid stands about ${A('1 + 0.25<i>T</i>')} cm high when the water is at ${A('<i>T</i>')} °C.`,
+      ask: 'The liquid stands 12 cm high. What is the temperature of the water?',
+      answer: 44, unit: '°C',
+      why: `${A('1 + 0.25<i>T</i> = 12')}, so ${A('0.25<i>T</i> = 11')} and ${A('<i>T</i> = 44')}. Solving the equation reads the thermometer backwards, from the height of the liquid to the temperature, which is what a marked scale does for you.` },
+
+    { id: 'mirror-solve', name: 'How far to the mirror?', subjects: ['maths', 'physics'], needs: ['m-alg/words', 'p-light/mirrors'],
+      type: 'number',
+      text: 'Wei Ling stands in front of a plane mirror. The distance from her to her image is 7 m.',
+      ask: 'How far is she from the mirror?',
+      answer: 3.5, unit: 'm',
+      why: `The image is as far behind the mirror as she is in front of it. Call her distance from the mirror ${A('x')} m: then ${A('2x = 7')}, so ${A('x = 3.5')}. The physics gives the equation; the algebra solves it.` },
+
+    { id: 'syringe-frac', name: 'The syringe as an equation', subjects: ['maths', 'chemistry'], needs: ['m-alg/fractions', 'c-part/inv:squash'],
+      type: 'number',
+      text: `In Squash the air, volume × pressure stayed at about 5000. So when the volume was ${A('<i>V</i>')} cm³, the pressure was about ${A(`${fr('5000', '<i>V</i>')}`)} kPa.`,
+      ask: 'At what volume was the pressure 125 kPa?',
+      answer: 40, unit: 'cm³',
+      why: `${A(`${fr('5000', '<i>V</i>')} = 125`)}. Multiply both sides by ${A('<i>V</i>')}: ${A('5000 = 125<i>V</i>')}, so ${A('<i>V</i> = 40')}. It is the same kind of equation as ${A(`${fr('3', 'x − 2')} = 6`)}, with the unknown below the line: clear the fraction first.` },
+
+    { id: 'cells-row', name: 'Cells across the view', subjects: ['maths', 'biology'], needs: ['m-alg/words', 'b-cell/inv:cellsize'],
+      type: 'number',
+      text: 'Through a microscope at ×40, the view is 4.5 mm across. A row of leaf cells, each about 0.1 mm long, stretches right across it, end to end.',
+      ask: 'About how many cells are in the row?',
+      answer: 45,
+      why: `Call the number of cells ${A('n')}. Then ${A('0.1n = 4.5')}, so ${A('n = 45')}. In How long is a cell? you ran the same equation the other way: you counted the cells, and found the length of one as 4.5 ÷ the number counted.` },
   ];
 })();

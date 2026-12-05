@@ -7,8 +7,9 @@
 (function () {
   'use strict';
   window.Studio.VERSION = {
-    n: 20, date: '5 Dec 2026',
+    n: 21, date: '5 Dec 2026',
     log: [
+      [21, '5 Dec 2026', 'Two more Algebra investigations, The taxi meter and Windows on a 100 square, and five bridges where Algebra meets the sciences.'],
       [20, '5 Dec 2026', 'Algebra gets its first investigations: Matchstick squares (with A row of triangles to follow it up) and Three in a row, where a table of evidence becomes a proof.'],
       [19, '5 Dec 2026', 'Algebra is complete: the nth term from matchstick patterns, solving equations on a pan balance, equations with fractions and equations from words, with its quiz, written questions, simulations and mind map.'],
       [18, '5 Dec 2026', 'Algebra, the fifth topic, begins: three lessons (letters for numbers, like terms, expanding and factorising), with algebra tiles and rows of tiles to build with.'],
