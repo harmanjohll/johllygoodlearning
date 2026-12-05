@@ -244,7 +244,7 @@
           let msg = '';
           if (w.length < (sc.min || 3)) msg = sc.short || 'Add a few more words, so the idea is whole.';
           else if (!sc.starter && !/^[A-Z]/.test(full)) msg = 'How does a sentence start? Look at the first letter.';
-          else if (/(^|\s)i(\s|$|[.,?!])/.test(full)) msg = 'When you write about yourself, "I" is always a capital letter.';
+          else if (/(^|\s)i(\s|$|[.,?!])/.test(full)) msg = 'When you write about yourself, “I” is always a capital letter.';
           else if (sc.caps && !/^[A-Z]/.test(mine)) msg = sc.capsMsg || 'A name starts with a capital letter.';
           else if ((sc.need || []).some((n) => !words(full).includes(n.toLowerCase()))) msg = `Use the word "${(sc.need || []).find((n) => !words(full).includes(n.toLowerCase()))}" in your sentence.`;
           else if (!full.endsWith(end)) msg = end === '?' ? 'An asking sentence needs a mark at the end. Which one?' : 'How does a telling sentence end? Look at the very end.';

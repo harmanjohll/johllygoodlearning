@@ -187,7 +187,7 @@
         if (bad !== -1) {
           const wd = words[bad].toLowerCase();
           if (want[bad] && bad === 0) msg = 'A sentence starts with a capital letter.';
-          else if (want[bad] && wd === 'i') msg = 'When you write about yourself, "I" is always a capital letter.';
+          else if (want[bad] && wd === 'i') msg = 'When you write about yourself, “I” is always a capital letter.';
           else if (want[bad]) msg = (cfg.why && cfg.why[bad]) || `“${words[bad]}” is a name. Names start with a capital letter.`;
           else msg = `“${show(bad)}” does not need a capital letter here.`;
         } else if (!end) msg = 'How does this sentence end? Tap the box at the end.';
