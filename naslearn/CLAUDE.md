@@ -122,7 +122,7 @@ No framework. A static server runs from the repo root (`python3 -m http.server 8
 - Money: the $100 and $1000 notes are left out; coin colours are simplified.
 - Describing words: adjective order is left out; the doubling rule (big, bigger, biggest), more and most, and numbers as describing words are taught and may go beyond P2.
 - Naming and doing words: "I eat rice" is set against the past ("I ate rice last night"); the simple present is not named.
-- Penjodoh bilangan: roti and kertas, which take more than one counting word, are avoided.
+- Penjodoh bilangan: roti and kertas take more than one counting word; sekeping roti and sehelai kertas are used, and no screen offers the other counting word as wrong.
 - Kata ganti nama diri: aku is noted as for close friends only (a simplification); "orang yang mendengar" is used, not "dilawan bercakap"; beliau is left out; mereka is used for people only.
 - Living things: the characteristics taught are needs food, air and water; grows; reproduces; responds. Moving is a support only (plants move parts slowly; moving alone is not enough). Plants making food and the wet and dry cotton wool test may sit at P3 or P4. Fire is used as a thing that is not living because it cannot reproduce; some teachers prefer "it does not grow, it only spreads", since sparks can start new fires.
 - Fractions: "quarter" rather than "fourth"; > and < used with fractions; no answer needs simplifying; only wholes of the same size are compared.
@@ -138,10 +138,10 @@ No framework. A static server runs from the repo root (`python3 -m http.server 8
 - Sounds and spelling: "syllable" is used alongside "beat"; the sound tiles are read as letter names plus a word ("S H, as in sheep") because speech engines cannot say bare sounds: to hear on a real device.
 - Materials: translucent and opaque are left out; "does not melt easily" for a pot goes beyond the six properties. The test with shiny wrapping paper relies on "after a while": coated paper can keep water off for a long time.
 - Parts of a plant: flowers, fruits and seeds may sit under Cycles; a white flower is used for the coloured water test, not celery; "leaves make food using light" leaves out water and air.
-- Kata hubung: kemudian and lalu are left out.
-- Kata sendi nama: kepada, daripada and pada are left out; "di depan" is used where some schools teach "di hadapan".
+- Kata hubung: kemudian and lalu are left out; "Mak Cik" is written with capitals for the stall aunty, as a title used like a name, while Keluarga dan rumah writes "mak cik" as a family word; rajin and malas are used as the opposite pair, as in textbooks.
+- Kata sendi nama: kepada, daripada and pada are left out; "di depan" is used where some schools teach "di hadapan". A cat in a box and a cat behind a box both show only its head; the open box and the closed lid tell them apart, to check on a small screen.
 - Malay pages: the engine's own messages (Check, Not yet, the build and write checks) stay in English. Should they have a Malay line too?
-- Picture graphs: keys of 2, 5 and 10 are used; tally charts and half pictures are left out.
+- Picture graphs: keys of 2, 5 and 10 are used; tally marks are taught as a way to count before making a graph (may go beyond P2); half pictures are left out.
 - Word meanings: un is taught only as "not"; "compound word" and "synonym" may go beyond P2; the read aloud of bow, redo, un and re to check on a device.
 - Reading for meaning: working out a word from context and "the big idea" may be P3.
 - Writing a story: commas after time words are taught; "suddenly" is left out.

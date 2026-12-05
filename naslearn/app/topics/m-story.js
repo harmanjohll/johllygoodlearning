@@ -273,7 +273,9 @@
       body += `<rect class="b u" x="${x0.toFixed(1)}" y="${y}" width="${(R - x0).toFixed(1)}" height="30" rx="3"/>`;
       body += tx((x0 + R) / 2, y + 15, diff, isQ(diff) ? 'q' : '');
     }
-    const lab = bars.map((b) => `${b.name}: ${isQ(b.v) ? 'question mark' : b.v}`).join(', ');
+    const long = bars.reduce((m, b) => (b.w > m.w ? b : m), bars[0]);
+    const lab = bars.map((b) => `${b.name}: ${isQ(b.v) ? 'question mark' : b.v}`).join(', ')
+      + (diff != null ? `. ${long.name}’s bar is longer, by ${isQ(diff) ? 'question mark' : diff}` : '');
     return `<svg class="sty-mini" viewBox="0 0 250 90" role="img" aria-label="${lab}">${body}</svg>`;
   }
 
@@ -309,7 +311,7 @@
   const STICK = cmpBar([{ name: 'Ali', v: '?', w: 45 }, { name: 'Ben', v: 30, w: 30 }], 15);
   const CARDS = cmpBar([{ name: 'Ken', v: 64, w: 64 }, { name: 'Sam', v: '?', w: 39 }], 25);
   const STEP1 = part([{ v: 245, w: 245, label: 'had' }, { v: 130, w: 130, label: 'bought' }], '?');
-  const STEP2 = part([{ v: 90, w: 130, label: 'gave away' }, { v: '?', w: 285, label: 'left' }], 375);
+  const STEP2 = part([{ v: 90, w: 90, label: 'gave away' }, { v: '?', w: 285, label: 'left' }], 375);
   const ORANGES = units(5, 4, '?', 'one bag');
   const SWEETS = units(3, '?', 24, 'one child');
   const STEPS = ['One step', 'Two steps'];

@@ -264,7 +264,7 @@
     { w: 'bila', q: `${hl('Bila')} mereka bermain?`, a: `Mereka bermain ${hl('pada pukul lapan pagi')}.`, en: 'When are they playing? At eight o’clock in the morning.', ring: [112, 46, 25, 25] },
     { w: 'berapa', q: `${hl('Berapa')} ekor burung di atas pokok?`, a: `Ada ${hl('tiga')} ekor burung.`, en: 'How many birds are in the tree? Three.', ring: [48, 32, 46, 19] },
     { w: 'mengapa', q: `${hl('Mengapa')} Siti memakai topi?`, a: `Siti memakai topi ${hl('kerana')} hari panas.`, en: 'Why is Siti wearing a hat? Because it is hot.', ring: [214, 80, 26, 17] },
-    { w: 'bagaimana', q: `${hl('Bagaimana')} Ali datang ke taman?`, a: `Ali datang ke taman ${hl('dengan basikal')}.`, en: 'How did Ali come to the park? By bicycle.', ring: [161, 127, 32, 22] },
+    { w: 'bagaimana', q: `${hl('Bagaimana')} Ali datang ke taman?`, a: `Ali datang ke taman ${hl('menaiki basikal')}.`, en: 'How did Ali come to the park? By bicycle.', ring: [161, 127, 32, 22] },
   ];
   const TAMAN = '<circle class="kin" cx="306" cy="28" r="15"/><path class="ink" d="M306 4v5M306 47v5M282 28h5M325 28h5M289 11l4 4M319 41l4 4M323 11l-4 4M293 41l-4 4"/>'
     + GR + '<rect class="fill" x="41" y="86" width="14" height="64" rx="2"/><ellipse class="fill" cx="48" cy="66" rx="40" ry="30"/>'
@@ -510,7 +510,7 @@
             wrong: { 0: g('Pukul tujuh memberitahu masa. Amin bertanya bagaimana, bukan bila.', 'Seven o’clock tells a time. Amin asks bagaimana, not bila.'),
               1: g('Lihat gambar sekali lagi. Adakah itu kereta?', 'Look at the picture again. Is that a car?') },
             hint: g('Lihat apa yang ada di sebelah Siti.', 'Look at what is next to Siti.'),
-            why: g('“Saya menaiki bas ke sekolah.” Bagaimana bertanya tentang cara, dan Siti pergi dengan bas.', 'Bagaimana asks about the way, and Siti goes by bus.') },
+            why: g('“Saya menaiki bas ke sekolah.” Bagaimana bertanya tentang cara: Siti pergi menaiki bas.', 'Bagaimana asks about the way, and Siti goes by bus.') },
           { type: 'widget', fig: pic('tny-minum', 'Ali berpeluh dan minum air dari botol. Hari panas.'),
             text: g('“Mengapa Ali minum air?”', '“Why is Ali drinking water?”'),
             ask: g('Bina jawapan.', 'Build the answer.'),

@@ -318,7 +318,7 @@
         id: 'write', title: 'Dollars and cents', mins: 5,
         goal: 'Read and write amounts like $3.45, with dollars and cents.',
         screens: [
-          { type: 'number', text: 'Here is a $2 note, a $1 coin and some coins in cents.', fig: set([200, 100, 20, 20, 5]),
+          { type: 'number', text: 'Here are a $2 note, a $1 coin and some coins in cents.', fig: set([200, 100, 20, 20, 5]),
             ask: 'The dollars make $3. How many cents are there?', answer: 45, unit: '¢',
             wrong: { 3: 'That is how many coins in cents there are. Count what they are worth.', 40: 'Count the 5¢ coin too.', 345: 'That is all the money. The question asks only for the cents.' },
             hint: 'Count only the coins in cents. Start with 20¢.',

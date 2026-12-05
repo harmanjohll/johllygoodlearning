@@ -563,7 +563,7 @@
             wrong: { 1: 'The bag of rice is on the side that went down. Is that the lighter side?' },
             hint: 'Which side of the balance went up?',
             why: 'The side with the ball went up, so the ball is lighter. The ball is big, but it is light.' },
-          { type: 'choice', text: `Heavy things are measured in ${term('kilograms')}. We write kg. Here is a pineapple and a 1 kg weight.`, fig: B(['pineapple'], ['kg1']),
+          { type: 'choice', text: `Heavy things are measured in ${term('kilograms')}. We write kg. Here are a pineapple and a 1 kg weight.`, fig: B(['pineapple'], ['kg1']),
             ask: 'Is the pineapple heavier or lighter than 1 kg?', options: ['Heavier than 1 kg', 'Lighter than 1 kg', 'Exactly 1 kg'], answer: 0,
             wrong: { 1: 'Find the pineapple’s side of the balance. Did it go up or down?', 2: 'If they were exactly the same, the balance would be level. Is it level?' },
             hint: 'Find the pineapple. Is its side lower or higher?',

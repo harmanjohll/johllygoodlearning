@@ -539,7 +539,7 @@
             wrong: { 1: 'Count its sides and corners. Does pointing down change how many there are?' },
             hint: 'Count the sides and the corners.',
             why: 'It has 3 sides and 3 corners, so it is a triangle. A triangle can point any way.' },
-          { type: 'number', text: 'Here is a triangle and a rectangle.', fig: fig([{ k: 'tri' }, { k: 'rect', w: 84, h: 46 }], { alt: 'A triangle and a rectangle' }),
+          { type: 'number', text: 'Here are a triangle and a rectangle.', fig: fig([{ k: 'tri' }, { k: 'rect', w: 84, h: 46 }], { alt: 'A triangle and a rectangle' }),
             ask: 'How many corners do they have altogether?', answer: 7,
             wrong: { 3: 'That is only the triangle. Add the corners of the rectangle too.', 4: 'That is only the rectangle. Add the corners of the triangle too.', 6: 'Count the corners of the rectangle again.', 8: 'Count the corners of the triangle again.', 2: 'That is how many shapes there are. Count their corners.' },
             hint: 'Count the corners of each shape, then add.',
