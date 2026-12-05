@@ -15,6 +15,8 @@
    decrig     1 ÷ n by long division, digit by digit, with every remainder shown (Mathematics)
    syringerig air sealed in a syringe with a pressure gauge, squashed or let out (Chemistry)
    potatorig  a piece of potato weighed, soaked in salt solution for 30 minutes, weighed again (Biology)
+   stickrig   rows of matchstick squares, triangles or hexagons (Mathematics)
+   consecrig  three whole numbers in a row, drawn as columns, and their sum (Mathematics)
    A rig shows the apparatus and its controls and gives a reading
    when asked: read() for the current setting (or null while a run
    is going), at(x) for a setting chosen by code. See inquiry.js.
@@ -146,6 +148,12 @@
 .rg-svg .tgt{stroke:var(--shu);stroke-width:2;fill:none}
 .rg-svg .tgt.d{stroke-dasharray:6 4;stroke-width:1.6}
 .rg-svg text.tgtt{fill:var(--shu);font:600 11px var(--text)}
+.rg-svg .stk{stroke:var(--ink2);stroke-linecap:round}
+.rg-svg .stkh{fill:var(--shu)}
+.rg-svg .cmn{fill:color-mix(in srgb,var(--ink) 9%,var(--paper));stroke:var(--ink3);stroke-width:1.2}
+.rg-svg .unit{fill:color-mix(in srgb,var(--subj) 55%,var(--paper));stroke:var(--subj);stroke-width:1.2}
+.rg-svg .unit.moved{fill:var(--subj)}
+.rg-svg .was{fill:none;stroke:var(--ink3);stroke-width:1.2;stroke-dasharray:4 3}
 `);
 
   function stepper(w, o) { // { label, fmt(v), min, max, step, value, onChange(v), big, bigLabel }
@@ -1185,4 +1193,99 @@
     };
   });
   S.msTrue = msTrue;
+
+  /* ---------- stickrig: rows of matchstick shapes ---------- */
+  // cfg.kind: 'squares' (3n + 1), 'triangles' (2n + 1) or 'hexagons' (5n + 1), drawn by Studio.alg.sticksOf, so the
+  // count is the sticks on the screen. The stepper builds rows of 1 to 12 shapes; set(x) draws any row up to 40.
+  const STK = { squares: ['square', 'squares'], triangles: ['triangle', 'triangles'], hexagons: ['hexagon', 'hexagons'] };
+  function stickSVG(kind, n, W) {
+    const st = S.alg.sticksOf(kind, n);
+    const xs = st.flatMap((q) => [q[0], q[2]]), ys = st.flatMap((q) => [q[1], q[3]]);
+    const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+    const u = Math.min(46, (W - 32) / Math.max(x1 - x0, 3)), pad = 14;
+    const ox = (W - (x1 - x0) * u) / 2 - x0 * u, oy = pad - y0 * u, H = f1((y1 - y0) * u + 2 * pad);
+    const sw = f1(clamp(u * 0.09, 1.6, 4.2)), hr = f1(clamp(u * 0.065, 1.1, 2.6));
+    const g = st.map((q) => {
+      const X1 = ox + q[0] * u, Y1 = oy + q[1] * u, X2 = ox + q[2] * u, Y2 = oy + q[3] * u;
+      return `<line class="stk" style="stroke-width:${sw}" x1="${f1(X1 + (X2 - X1) * 0.06)}" y1="${f1(Y1 + (Y2 - Y1) * 0.06)}" x2="${f1(X2 - (X2 - X1) * 0.06)}" y2="${f1(Y2 - (Y2 - Y1) * 0.06)}"/><circle class="stkh" cx="${f1(X2 - (X2 - X1) * 0.12)}" cy="${f1(Y2 - (Y2 - Y1) * 0.12)}" r="${hr}"/>`;
+    }).join('');
+    return { g, H: Math.max(H, 60), c: st.length };
+  }
+  S.rig('stickrig', (host, cfg, api) => {
+    const kind = STK[cfg.kind] ? cfg.kind : 'squares', [one, many] = STK[kind], W = 340;
+    let n = cfg.n || 1, off = false;
+    const w = el('div', 'rg'); host.appendChild(w);
+    const stage = el('div', 'rg-stage', `<svg class="rg-svg" role="img"></svg>`); w.appendChild(stage);
+    const svg = stage.querySelector('svg');
+    const read = el('div', 'rg-read'); w.appendChild(read);
+    const st = stepper(w, { label: `Choose how many ${many} in the row, from 1 to 12`, fmt: (v) => String(v), min: 1, max: 12, step: 1, value: n, minus: `One ${one} fewer`, plus: `One ${one} more`, onChange: (v) => { n = v; draw(); api.changed(); } });
+    w.appendChild(el('div', 'rg-small', `Each ${one} is made of matchsticks of the same length, and touching ${many} share a side. The count is every stick on the screen.`));
+    const row = (k) => ({ x: k, y: S.alg.sticksCount(kind, k) });
+    function draw() {
+      const d = stickSVG(kind, n, W);
+      svg.setAttribute('viewBox', `0 0 ${W} ${d.H}`);
+      svg.innerHTML = d.g;
+      svg.setAttribute('aria-label', `A row of ${n} ${n === 1 ? one : many} made of ${d.c} matchsticks`);
+      read.innerHTML = `<span>${many[0].toUpperCase() + many.slice(1)}</span><b>${n}</b><span>Matchsticks</span><b>${d.c}</b>`;
+    }
+    draw();
+    return {
+      read: () => row(n),
+      at: (x) => row(x),
+      set(x) { if (!Number.isInteger(x) || x < 1 || x > 40) return null; n = x; st.set(Math.min(x, 12)); draw(); return row(n); },
+      lock(on) { off = on; st.lock(on); },
+    };
+  });
+
+  /* ---------- consecrig: three whole numbers in a row ---------- */
+  // Each number is drawn as a column: the first number, then one more block, then two more. levelfig shows the move
+  // that proves the rule: the top block of the last column goes onto the first, and all three equal the middle one.
+  function consecSVG(n, level, W) {
+    const lab = typeof n === 'number' ? (j) => String(n + j) : (j) => (j ? `${n} + ${j}` : n);
+    const base = 160, ch = 80, bh = 22, cw = 62, xs = [W / 2 - 92, W / 2, W / 2 + 92];
+    const ital = typeof n !== 'number';
+    let g = `<line class="bench" x1="${xs[0] - 50}" y1="${base}" x2="${xs[2] + 50}" y2="${base}"/>`;
+    xs.forEach((x, j) => {
+      const k = level ? 1 : j;
+      g += `<rect class="cmn" x="${x - cw / 2}" y="${base - ch}" width="${cw}" height="${ch}" rx="3"/><text class="dg" x="${x}" y="${base - ch / 2 + 6}" text-anchor="middle"${ital ? ' style="font-style:italic;font-family:var(--math)"' : ''}>${typeof n === 'number' ? n : 'n'}</text>`;
+      for (let b = 0; b < k; b++) g += `<rect class="unit" x="${x - cw / 2}" y="${base - ch - bh * (b + 1)}" width="${cw}" height="${bh - 2}" rx="3"/>`;
+      if (level && j === 0) g += `<rect class="unit moved" x="${x - cw / 2}" y="${base - ch - bh}" width="${cw}" height="${bh - 2}" rx="3"/>`;
+      if (level && j === 2) g += `<rect class="was" x="${x - cw / 2}" y="${base - ch - bh * 2}" width="${cw}" height="${bh - 2}" rx="3"/>`;
+      const tot = level ? lab(1) : lab(j);
+      g += `<text class="key" x="${x}" y="${base + 24}" text-anchor="middle"${ital ? ' style="font-family:var(--math);font-size:16px"' : ''}>${ital ? tot.replace(/n/, '<tspan style="font-style:italic">n</tspan>') : tot}</text>`;
+    });
+    if (level) { const t = base - ch - bh * 2 - 4, e = base - ch - bh - 6; g += `<path class="back" d="M${xs[2]} ${t}C${xs[2]} ${t - 30} ${xs[0]} ${t - 30} ${xs[0]} ${e}"/><path class="stkh" d="M${xs[0] - 5} ${e - 8}L${xs[0]} ${e}L${xs[0] + 5} ${e - 8}Z"/>`; }
+    return g;
+  }
+  const consecRow = (n) => ({ x: n, list: `${n}, ${n + 1}, ${n + 2}`, y: 3 * n + 3 });
+  S.rig('consecrig', (host, cfg, api) => {
+    const W = 340, H = 196;
+    let n = cfg.n || 6, off = false;
+    const w = el('div', 'rg'); host.appendChild(w);
+    const eq = el('div', 'rg-eq'); w.appendChild(eq);
+    const stage = el('div', 'rg-stage', `<svg class="rg-svg" viewBox="0 0 ${W} ${H}" role="img"></svg>`); w.appendChild(stage);
+    const svg = stage.querySelector('svg');
+    const st = stepper(w, { label: 'Choose the first number, from 1 to 99', fmt: (v) => String(v), min: 1, max: 99, step: 1, big: 10, value: n, minus: 'Smaller first number', plus: 'Bigger first number', onChange: (v) => { n = v; draw(); api.changed(); } });
+    w.appendChild(el('div', 'rg-small', 'The three numbers are drawn as columns: the first number, then one block more, then two blocks more.'));
+    function draw() {
+      const r = consecRow(n);
+      eq.textContent = `${n} + ${n + 1} + ${n + 2} = ${r.y}`;
+      svg.innerHTML = consecSVG(n, false, W);
+      svg.setAttribute('aria-label', `Three columns: ${n}, ${n + 1} and ${n + 2}. Their sum is ${r.y}.`);
+    }
+    draw();
+    return {
+      read: () => consecRow(n),
+      at: (x) => consecRow(x),
+      set(x) { if (!Number.isInteger(x) || x < 1 || x > 99) return null; n = x; st.set(x); draw(); return consecRow(n); },
+      lock(on) { off = on; st.lock(on); },
+    };
+  });
+  S.widget('levelfig', (host, cfg) => {
+    const W = 340, H = 196, n = cfg.n == null ? 'n' : cfg.n, level = !!cfg.level;
+    const say = typeof n === 'number' ? `${n}, ${n + 1} and ${n + 2}` : 'n, n + 1 and n + 2';
+    host.appendChild(el('div', 'rg', `<div class="rg-stage"><svg class="rg-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${level ? `The top block of the last column moved onto the first, so all three columns are the same height as the middle one` : `Three columns: ${say}`}">${consecSVG(n, level, W)}</svg></div>${cfg.caption ? `<div class="rg-small">${cfg.caption}</div>` : ''}`));
+    return { ready: () => true, check: () => ({ ok: true }) };
+  });
+  S.consecRow = consecRow;
 })();

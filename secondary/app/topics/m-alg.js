@@ -45,6 +45,91 @@
     </g></svg>`;
   const trick = (last) => `<table class="sb-tab"><tr><td>Think of a number</td><td>${M('n')}</td></tr><tr><td>Double it</td><td>${M('2n')}</td></tr><tr><td>Add 6</td><td>${M('2n + 6')}</td></tr><tr><td>Halve it</td><td>${last ? M('n + 3') : '?'}</td></tr><tr><td>Take away the number you first thought of</td><td>${last ? M('3') : '?'}</td></tr></table>`;
 
+  /* A row of triangles: the follow up to Matchstick squares, one thing changed (the shape). */
+  const sticksTri = {
+    id: 'stickstri', title: 'A row of triangles', mins: 10,
+    question: 'What is the rule for a row of triangles?',
+    finding: `A row of ${M('n')} triangles needs ${M('2n + 1')} matchsticks: one to start, then 2 for each triangle, beside 3 for each square. Both graphs are straight lines that meet the matchsticks axis at 1. The number each shape adds sets how steep its line is.`,
+    sets: { data: 'squares', data2: 'triangles' },
+    vars: {
+      x: { label: 'shapes in the row', unit: '', min: 0, max: 12, major: 2, minor: 1, dp: 0 },
+      y: { label: 'matchsticks', unit: '', min: 0, max: 40, major: 10, minor: 2, dp: 0 },
+      key: 'tl',
+    },
+    model: (x) => 3 * x + 1, model2: (x) => 2 * x + 1,
+    links: [
+      { to: 'lm-nth', text: `${M('2n + 1')} gives 3, 5, 7, 9, …, the odd numbers from 3. The number in front of ${M('n')} is the step between terms.` },
+      { to: 'lm-linf', text: `Two linear functions, ${M('y = 3x + 1')} and ${M('y = 2x + 1')}: the same starting value, different steps, so different steepness.` },
+    ],
+    screens: [
+      { type: 'sort', title: 'Plan a fair comparison',
+        text: 'Your first run built rows of squares. Now build rows of triangles from the same matchsticks, and compare.',
+        ask: 'Sort each one.',
+        bins: ['Different in the two runs', 'The same in both runs', 'I count it'],
+        items: [['The shape: squares or triangles', 0], ['The matchsticks, all the same length', 1], ['The numbers of shapes in the rows', 1], ['The matchsticks in each row', 2]],
+        hint: 'Only one thing differs between the two runs. Which is it?',
+        why: 'Only the shape differs. The same matchsticks and the same numbers of shapes mean the two rules can be compared row for row.' },
+
+      { type: 'predict', title: 'Predict',
+        text: 'A row of 10 squares needs 31 matchsticks.',
+        ask: 'How many will a row of 10 triangles need?',
+        options: ['30, since a triangle has 3 sides', '21', '20', '31, the same as the squares'] },
+
+      { type: 'run', set: 'data2', title: 'Build and count',
+        ask: 'Build rows of triangles, from 1 triangle to at least 6. Record each row.',
+        rig: { type: 'stickrig', kind: 'triangles' }, need: 5, max: 10, spread: 5, auto: [1, 2, 3, 4, 5, 6],
+        start: 'Record the row of 1 triangle, then add more.', more: 'Change the number of triangles, then record the row.',
+        why: 'Rows from short to long: enough to see the rule.' },
+
+      { type: 'plot', set: 'data2', title: 'Plot them on the same graph',
+        ask: 'Your squares are already there, as crosses. Plot each row of triangles as a ring.' },
+
+      { type: 'choice', title: 'Find the rule', cols: true,
+        fig: { type: 'iqtable', set: 'data2' },
+        ask: `Which rule gives the matchsticks in a row of ${M('n')} triangles?`,
+        options: [M('2n + 1'), M('3n'), M('2n'), M('n + 2')],
+        answer: 0,
+        wrong: { 1: `Try it for 4 triangles: ${M('3 × 4 = 12')}. Does your table say 12?`, 2: `Try it for 4 triangles: ${M('2 × 4 = 8')}. Does your table say 8?`, 3: `Try it for 4 triangles: ${M('4 + 2 = 6')}. Does your table say 6?` },
+        why: `Each new triangle shares a side with the one before, so it adds 2 matchsticks. One stick to start, then 2 for each triangle: ${M('2n + 1')}.` },
+
+      { type: 'multi', title: 'Compare the two runs',
+        fig: { type: 'iqgraph', fit: true },
+        ask: 'Which of these are true? Choose every one that is.',
+        options: ['Both sets of points lie on straight lines', 'Both lines, followed back to 0 shapes, meet the matchsticks axis at 1', 'The squares line is steeper, because each square adds 3 matchsticks and each triangle adds only 2', 'The triangles line is steeper', 'The two lines cross at 5 shapes'],
+        answers: [0, 1, 2],
+        hint: 'Follow each line back to 0 shapes. Then compare how far each one climbs for one more shape.',
+        why: `Both rules end in ${M('+ 1')}, the stick you start with, so both lines meet the axis at 1. The number in front of ${M('n')} is what each shape adds: 3 for squares, 2 for triangles. That number sets how steep the line is.` },
+
+      { type: 'verdict', ask: 'Do your readings support your prediction?', truth: [1],
+        no: 'Triangles share sides too. After the first stick, each triangle adds only 2, so 10 triangles need 1 + 2 × 10 = 21.' },
+
+      { type: 'choice', title: 'Look further', cols: true,
+        text: 'In a row of hexagons, each new hexagon shares one side with the one before.',
+        ask: `Which rule gives the matchsticks in a row of ${M('n')} hexagons?`,
+        options: [M('5n + 1'), M('6n'), M('5n'), M('6n + 1')],
+        answer: 0,
+        wrong: { 1: 'That counts every side of every hexagon. What happens to the side two hexagons share?', 2: 'Try it for 1 hexagon: how many sticks does one hexagon need?', 3: 'Try it for 2 hexagons, sharing a side: 11 sticks. Does your rule say 11?' },
+        why: `One stick to start, then 5 for each hexagon: ${M('5n + 1')}. In every row, the number in front of ${M('n')} is what each shape adds, and the 1 is the stick you start with.` },
+
+      { type: 'number', title: 'Use it',
+        text: 'A row of squares and a row of triangles have the same number of shapes. Together they use 52 matchsticks.',
+        ask: 'How many shapes are in each row?',
+        answer: 10,
+        hint: `Write the total with one letter: ${M('(3n + 1) + (2n + 1) = 52')}.`,
+        why: `${M('(3n + 1) + (2n + 1) = 52')}, so ${M('5n + 2 = 52')}, ${M('5n = 50')} and ${M('n = 10')}. Check: 31 + 21 = 52.` },
+
+      { type: 'write', title: 'Write your conclusion',
+        ask: 'State the rule for triangles, compare it with squares, and use your graph as evidence.',
+        starters: ['A row of n triangles needs', 'Compared with squares,', 'On my graph,'],
+        points: [`Rule: a row of ${M('n')} triangles needs ${M('2n + 1')} matchsticks.`, 'Evidence: two or more rows from your triangles table that fit the rule.', 'Compare: each triangle adds 2 matchsticks and each square adds 3, so the squares line is steeper.', `Same start: both rules end in ${M('+ 1')}, the first stick, so both lines meet the axis at 1.`],
+        model: `A row of n triangles needs 2n + 1 matchsticks. For example, 4 triangles needed 9 and 6 triangles needed 13. Each new triangle shares a side with the one before, so it adds 2 matchsticks, while each square adds 3. On my graph both sets lie on straight lines that meet the matchsticks axis at 1, the stick you start with, and the squares line is steeper because each square adds more.` },
+
+      { type: 'next', title: 'Your next question',
+        ask: 'What would you investigate next?',
+        ideas: ['What is the rule for two rows of triangles, one above the other?', 'Can a row of triangles ever use an even number of matchsticks?', 'Which shape would add 4 matchsticks each time?', 'How many matchsticks does a grid of squares, n by n, need?'] },
+    ],
+  };
+
   window.Studio.topic({
     id: 'm-alg', subject: 'maths', floor: 1,
     unit: 'Sec 1: expressions and linear equations',
@@ -568,6 +653,215 @@
         prompts: ['Solve it in as few steps as you can. Does the order of your steps matter?', 'Tap one weight on one pan. What happens, and what does it tell you about solving equations?'] },
       { title: 'Matchstick patterns', intro: 'Rows of hexagons. Step through the patterns, and colour them by how they grow.', widget: { type: 'sticks', kind: 'hexagons', n: 1, max: 5, table: true, growToggle: true },
         prompts: ['Find the nth term for the number of matchsticks.', 'Could a row of hexagons use exactly 100 matchsticks? Use the nth term to decide.'] },
+    ],
+
+    investigations: [
+      { id: 'sticks', shape: 'linear', title: 'Matchstick squares', mins: 12,
+        question: 'How many matchsticks does a row of squares need, and why?',
+        finding: `A row of ${M('n')} squares needs ${M('3n + 1')} matchsticks: one to start, then 3 for each square, because each new square shares a side with the one before. The points lie on a straight line that climbs 3 for each square and meets the matchsticks axis at 1.`,
+        vars: {
+          x: { label: 'squares in the row', unit: '', min: 0, max: 12, major: 2, minor: 1, dp: 0 },
+          y: { label: 'matchsticks', unit: '', min: 0, max: 40, major: 10, minor: 2, dp: 0 },
+        },
+        model: (x) => 3 * x + 1,
+        follow: [sticksTri],
+        links: [
+          { to: 'lm-nth', text: `${M('3n + 1')} is the nth term of 4, 7, 10, 13, …: it goes up by 3 each time, and the 1 makes it start at 4.` },
+          { to: 'lm-linf', text: `Your points lie on the graph of ${M('y = 3x + 1')}, a linear function: the 3 sets how steep it is, and the 1 is where it meets the axis.` },
+          { to: 'lm-lineq', text: `Finding the row with 61 matchsticks meant solving ${M('3n + 1 = 61')}: a pattern turned into an equation.` },
+          { to: 'lp-expand', text: 'Your thermometer made the same shape: a starting length, then the same rise for every degree, so a straight line that misses the origin.' },
+        ],
+        screens: [
+          { type: 'predict', title: 'Wonder',
+            text: 'A row of 1 square takes 4 matchsticks. A row of 2 squares, side by side, takes 7.',
+            ask: 'How many matchsticks will a row of 10 squares take?',
+            options: ['40, since each square has 4 sides', '35, five times as many as 2 squares', '31', '30'],
+            after: 'Your prediction is saved. Now build some rows and count.' },
+
+          { type: 'run', title: 'Build and count',
+            ask: 'Build rows of squares, from 1 square to at least 6. Record each row.',
+            rig: { type: 'stickrig', kind: 'squares' }, need: 5, max: 10, spread: 5,
+            start: 'Record the row of 1 square, then add more.', more: 'Change the number of squares, then record the row.',
+            auto: [1, 2, 3, 4, 5, 6],
+            hint: 'Short rows and long ones: from 1 square to 6 or more.',
+            why: 'Rows from short to long: enough to see the rule.' },
+
+          { type: 'plot', title: 'Plot your readings' },
+
+          { type: 'trend', title: 'The pattern',
+            ask: 'Describe the pattern.',
+            options: ['Each extra square adds 3 matchsticks, so the points lie on a straight line', 'Each extra square adds 4 matchsticks, so the points lie on a straight line', 'The points lie on a straight line through the origin', 'The points curve upwards, more and more steeply'],
+            answer: 0,
+            wrong: { 1: 'Read your table from 3 squares to 4 squares. How many matchsticks were added?', 2: 'Follow the line back to 0 squares. Does it reach 0 matchsticks?', 3: 'Are the jumps between rows getting bigger, or staying the same?' },
+            why: 'Every extra square adds the same number of matchsticks, 3, so the points climb in equal steps: a straight line.' },
+
+          { type: 'number', title: 'Back to the start',
+            fig: { type: 'iqgraph', fit: true },
+            ask: 'Follow the line back to 0 squares. How many matchsticks does it show there?',
+            answer: 1, tol: 0,
+            hint: 'Each square fewer takes away 3 matchsticks. Go back from 1 square, which takes 4.',
+            why: 'One matchstick: the left side of the first square, the stick you start with before any square is finished. The line climbs 3 for each square from there.' },
+
+          { type: 'verdict', ask: 'Does your evidence support your prediction?', truth: [2],
+            yes: 'Your evidence supports it: 10 squares take 31 matchsticks. Now find the rule that says why.',
+            no: 'Your evidence overturned it. Squares side by side share a side, so after the first square each new one adds only 3 matchsticks. Ten squares take 31.' },
+
+          { type: 'choice', title: 'Find the rule', cols: true,
+            fig: { type: 'iqtable' },
+            ask: `Which expression gives the matchsticks in a row of ${M('n')} squares?`,
+            options: [M('3n + 1'), M('4n'), M('3n'), M('n + 3')],
+            answer: 0,
+            wrong: { 1: `Try it for 3 squares: ${M('4 × 3 = 12')}. Does your table say 12?`, 2: `Try it for 3 squares: ${M('3 × 3 = 9')}. Does your table say 9?`, 3: `Try it for 3 squares: ${M('3 + 3 = 6')}. Does your table say 6?` },
+            why: `It goes up by 3 for each square, so ${M('3n')}; and at 1 square, ${M('3n = 3')} but the row takes 4, so add 1: ${M('3n + 1')}. Check: 5 squares take ${M('3 × 5 + 1 = 16')}.` },
+
+          { type: 'choice', title: 'Explain it',
+            fig: { type: 'sticks', kind: 'squares', n: 4, grow: true, static: true },
+            ask: `Why is the rule ${M('3n + 1')} and not ${M('4n')}?`,
+            options: ['One stick starts the row, then each square adds 3 more, because it shares its left side with the square before', 'Some squares have only 3 sides', 'The last square needs one stick fewer', 'Matchsticks are counted twice where squares touch'],
+            answer: 0,
+            wrong: { 1: 'Every square in the row has 4 sides. Where do two squares meet?', 2: 'Look at the colours: is the last square any different from the others?', 3: `If shared sticks were counted twice, the total would be ${M('4n')}. What actually happens to a shared side?` },
+            why: `${M('4n')} counts every side of every square, so it counts each shared side twice. Building the row instead: 1 stick, then 3 for each square, ${M('1 + 3n')}. The colours in the picture show each square's 3.` },
+
+          { type: 'number', title: 'Use it',
+            ask: 'How many matchsticks would a row of 100 squares take?',
+            answer: 301,
+            hint: `Put ${M('n = 100')} into ${M('3n + 1')}.`,
+            why: `${M('3 × 100 + 1 = 301')}. The rule saves building a row of matchsticks as long as a car.` },
+
+          { type: 'aim', title: 'Hunt it down',
+            text: 'A row of squares uses exactly 61 matchsticks.',
+            ask: 'Write an equation and solve it. How many squares are in the row? Then build it on the apparatus.',
+            rig: { type: 'stickrig', kind: 'squares', n: 4 }, range: [1, 40], whole: true, notWhole: 'A row has a whole number of squares. Type a whole number.',
+            outside: (v) => `The apparatus builds rows of 1 to 40 squares, and ${v} is outside that.`,
+            answer: 20,
+            goal: (r) => (r.y === 61 ? '' : `${r.x} squares take ${r.y} matchsticks: ${r.y < 61 ? 'too few' : 'too many'}.`),
+            hint: `Solve ${M('3n + 1 = 61')}.`,
+            hint2: `Take 1 from both sides: ${M('3n = 60')}.`,
+            why: `${M('3n + 1 = 61')}, so ${M('3n = 60')} and ${M('n = 20')}. The rule ran backwards: from the matchsticks to the squares.` },
+
+          { type: 'choice', title: 'Can it be done?',
+            ask: 'Could a row of squares use exactly 200 matchsticks?',
+            options: [`No: ${M('3n + 1 = 200')} gives ${M('n = 66⅓')}, not a whole number of squares`, 'Yes: 50 squares', 'Yes: 66 squares', 'Yes: 67 squares'],
+            answer: 0,
+            wrong: { 1: `Check it: ${M('3 × 50 + 1 = 151')}.`, 2: `Check it: ${M('3 × 66 + 1 = 199')}.`, 3: `Check it: ${M('3 × 67 + 1 = 202')}.` },
+            why: `66 squares take 199 matchsticks and 67 take 202, so 200 is never reached. The solution of the equation, ${M('66⅓')}, makes no sense for squares, and saying so is part of the answer.` },
+
+          { type: 'write', title: 'Write your conclusion',
+            ask: 'State the rule, give your evidence, and explain why it is true.',
+            starters: ['A row of n squares needs', 'From my table,', 'This is because'],
+            points: [`Rule: a row of ${M('n')} squares needs ${M('3n + 1')} matchsticks.`, 'Evidence: two or more rows from your table that fit the rule, such as 3 squares and 10 matchsticks.', 'Reason: one stick starts the row, then each new square shares a side with the one before, so it adds only 3.', 'Graph: a straight line that climbs 3 for each square and meets the axis at 1.'],
+            model: 'A row of n squares needs 3n + 1 matchsticks. From my table, 3 squares needed 10 matchsticks and 6 squares needed 19, which fit the rule. This is because one matchstick starts the row, and each new square shares its left side with the square before, so it adds only 3 more. My graph is a straight line that climbs 3 for each square and meets the matchsticks axis at 1.' },
+
+          { type: 'next', title: 'Your next question',
+            ask: 'What would you investigate next?',
+            ideas: ['What is the rule for a row of triangles?', 'What is the rule for two rows of squares, one above the other?', 'Which numbers of matchsticks can a row of squares never use?', 'How many matchsticks does an L shape of squares need?'] },
+        ] },
+
+      { id: 'three', title: 'Three in a row', mins: 12,
+        question: 'What do the sums of three whole numbers in a row have in common, and why?',
+        finding: `The sum of three whole numbers in a row is always 3 times the middle number, so it is always a multiple of 3. With the first number ${M('n')}, the sum is ${M('n + (n + 1) + (n + 2) = 3n + 3 = 3(n + 1)')}: the algebra proves it for every whole number at once.`,
+        vars: {
+          x: { label: 'first number', unit: '', dp: 0 },
+          cols: [{ k: 'x', label: 'first number', dp: 0 }, { k: 'list', label: 'the three numbers', text: true }, { k: 'y', label: 'sum', dp: 0 }],
+        },
+        noGraph: true,
+        links: [
+          { to: 'lm-expr', text: `${M('n + (n + 1) + (n + 2)')} collects to ${M('3n + 3')}, and factorising gives ${M('3(n + 1)')}: the form that shows the multiple of 3.` },
+          { to: 'lm-lineq', text: `Three numbers in a row that add to 216: ${M('3n + 3 = 216')} is a linear equation, and ${M('n = 71')}.` },
+          { to: 'lm-centre', text: 'The middle number is the mean of the three. Levelling the columns is exactly what a mean does: it shares the total out equally.' },
+          { to: 'lm-prime', text: 'Every sum has 3 as a factor, so no sum of three whole numbers in a row is prime, except when the numbers are 0, 1 and 2.' },
+        ],
+        screens: [
+          { type: 'predict', title: 'Wonder',
+            text: 'Take three whole numbers in a row, such as 6, 7 and 8, and add them: 21.',
+            ask: 'What do you think the sums of three numbers in a row have in common?',
+            options: ['They are always even', 'They are always a multiple of 3', 'They are always odd', 'Nothing: they are just numbers'],
+            after: 'Your prediction is saved. Now collect some evidence.' },
+
+          { type: 'run', title: 'Collect evidence',
+            ask: 'Choose at least six first numbers, small and large, odd and even. Record each sum.',
+            rig: { type: 'consecrig', n: 6 }, need: 6, max: 12,
+            start: 'Choose a first number, then record it.', more: 'Choose another first number and record it.',
+            auto: [1, 6, 13, 20, 47, 98],
+            enough: (lab) => {
+              const xs = (lab.data || []).map((r) => r.x);
+              if (!xs.some((x) => x % 2) || !xs.some((x) => x % 2 === 0)) return `Every first number in your table is ${xs[0] % 2 ? 'odd' : 'even'}. Try some ${xs[0] % 2 ? 'even' : 'odd'} ones too, or the pattern you find may belong to them alone.`;
+              if (Math.max(...xs) < 30) return 'All your first numbers are small. Try some above 30 as well: a pattern should hold for large numbers too.';
+              return '';
+            },
+            hint: 'Mix them: odd and even first numbers, below 10 and above 30.',
+            why: 'Odd and even, small and large: evidence that can test a pattern fairly.' },
+
+          { type: 'verdict', ask: 'Does your evidence support your prediction?', truth: [1],
+            yes: 'Your evidence supports it: every sum in your table divides by 3 exactly. Now find out what dividing by 3 gives.',
+            no: 'Your evidence points somewhere else: look down the sums, and every one divides by 3 exactly. Some are even and some are odd.' },
+
+          { type: 'choice', title: 'Make a conjecture',
+            fig: { type: 'iqtable', extra: [{ label: 'sum ÷ 3', dp: 0, fn: (r) => r.y / 3 }] },
+            ask: 'Look at the last column: each sum divided by 3. What is it?',
+            options: ['The middle number of the three', 'The first number', 'The last number', 'A different number each time, with no link'],
+            answer: 0,
+            wrong: { 1: 'Compare the last column with the first number in each row. Are they equal?', 2: 'Compare the last column with the largest of the three numbers. Are they equal?', 3: 'Compare the last column with the three numbers in the same row.' },
+            why: 'Each sum is 3 times the middle number: 6 + 7 + 8 = 21 = 3 × 7. That is a conjecture: true in every case you tried, not yet proved.' },
+
+          { type: 'number', title: 'Test it',
+            text: 'A conjecture is tested on a case you have not tried yet.',
+            ask: 'Use the conjecture to find 199 + 200 + 201 without adding.',
+            answer: 600,
+            hint: 'Which is the middle number? Multiply it by 3.',
+            why: `${M('3 × 200 = 600')}, and adding gives 600 too. The conjecture survives another test, but a test is still not a proof.` },
+
+          { type: 'choice', title: 'Why it works',
+            fig: { type: 'levelfig', n: 'n', level: true, caption: `Before the move, the columns were ${M('n')}, ${M('n + 1')} and ${M('n + 2')}.` },
+            ask: 'The top block of the tallest column has moved onto the shortest. What does that show?',
+            options: ['The total is unchanged, and now all three columns equal the middle number, so the total is 3 times the middle number', 'The three numbers were equal all along', 'The total has gone up by 1', 'Only small numbers can be moved like this'],
+            answer: 0,
+            wrong: { 1: 'Before the move, the columns were different heights. What is true of them after it?', 2: 'One block moved from one column to another. Did any block appear or vanish?', 3: 'The picture has n in each column, which stands for any whole number at all.' },
+            why: 'Moving a block changes no total. Afterwards each column is n + 1, the middle number, so the total is 3 lots of the middle number. Because the picture uses n, it works for every first number.' },
+
+          { type: 'fill', title: 'Prove it with algebra', mathy: true,
+            text: `Call the first number ${M('n')}. Then the three numbers are ${M('n')}, ${M('n + 1')} and ${M('n + 2')}.`,
+            ask: 'Simplify the sum, then factorise it.',
+            template: `${M('n + (n + 1) + (n + 2)')}<br>= {0}<br>= {1}`, bank: [M('3n + 3'), M('3(n + 1)'), M('3n + 2'), M('n + 3'), M('3n')], answers: [M('3n + 3'), M('3(n + 1)')],
+            hint: 'Collect the n terms, then the numbers. Then take out the common factor 3.',
+            why: `${M('3(n + 1)')} is 3 times ${M('n + 1')}, the middle number. Since ${M('n + 1')} is a whole number, the sum is always a multiple of 3. That is a proof: it covers every first number at once, which no table can.` },
+
+          { type: 'choice', title: 'Evidence or proof?',
+            text: 'Wei Ming used a computer to check the first 1000 starting numbers. Every sum was a multiple of 3.',
+            ask: 'Has he proved the rule?',
+            options: ['No: it is strong evidence, but only the algebra covers every whole number', 'Yes: 1000 cases are enough', 'Yes, if the numbers were chosen at random', 'No: he should check 10 000'],
+            answer: 0,
+            wrong: { 1: 'There are infinitely many whole numbers. What about the 1001st?', 2: 'However they were chosen, 1000 cases leave infinitely many unchecked.', 3: 'More cases are still only some of the cases. What covers all of them?' },
+            why: `A table can only ever show some cases. ${M('3(n + 1)')} is true whatever n is, so it covers them all. Evidence suggests a rule; a proof shows it must be true.` },
+
+          { type: 'number', title: 'Use it',
+            text: 'Three whole numbers in a row add up to 147.',
+            ask: 'What is the largest of the three?',
+            answer: 50,
+            hint: 'The sum is 3 times the middle number. What is the middle number?',
+            why: '147 = 3 × 49, so the middle number is 49 and the numbers are 48, 49 and 50. Check: 48 + 49 + 50 = 147.' },
+
+          { type: 'aim', title: 'Hunt it down',
+            text: 'Three whole numbers in a row add up to 216.',
+            ask: 'Work out the first number. Then the apparatus is set to it, as a check.',
+            rig: { type: 'consecrig', n: 10 }, range: [1, 99], whole: true, notWhole: 'The first number is a whole number. Type a whole number.',
+            outside: (v) => `${v} is not a first number from 1 to 99. Check your working.`,
+            answer: 71,
+            goal: (r) => (r.y === 216 ? '' : `${r.list} add up to ${r.y}: ${r.y < 216 ? 'too small' : 'too large'}.`),
+            hint: 'The sum is 3 times the middle number. Find the middle number first.',
+            hint2: '216 ÷ 3 = 72 is the middle number. The first number is one less.',
+            why: `${M('3n + 3 = 216')}, so ${M('3n = 213')} and ${M('n = 71')}: the numbers are 71, 72 and 73. Or, more quickly: the middle number is 216 ÷ 3 = 72.` },
+
+          { type: 'write', title: 'Write your conclusion',
+            ask: 'State your result, give examples, and prove it.',
+            starters: ['The sum of three whole numbers in a row is', 'For example,', 'If the first number is n,'],
+            points: ['Result: the sum of three whole numbers in a row is 3 times the middle number, so it is always a multiple of 3.', 'Examples: two rows from your table, such as 13 + 14 + 15 = 42 = 3 × 14.', `Proof: with the first number ${M('n')}, the sum is ${M('n + (n + 1) + (n + 2) = 3n + 3 = 3(n + 1)')}, and ${M('n + 1')} is the middle number.`],
+            model: 'The sum of three whole numbers in a row is always 3 times the middle number, so it is always a multiple of 3. For example, 6 + 7 + 8 = 21 = 3 × 7, and 47 + 48 + 49 = 144 = 3 × 48. If the first number is n, the three numbers are n, n + 1 and n + 2, and their sum is 3n + 3 = 3(n + 1). Since n + 1 is the middle number, the sum is 3 times the middle number for every whole number n.' },
+
+          { type: 'next', title: 'Your next question',
+            ask: 'What would you investigate next?',
+            ideas: ['Is the sum of four whole numbers in a row always a multiple of 4?', 'Is the sum of five whole numbers in a row always a multiple of 5?', 'What do you get when you add three odd numbers in a row?', 'Which numbers can be written as the sum of two whole numbers in a row?'] },
+        ] },
     ],
 
     mindmap: {
