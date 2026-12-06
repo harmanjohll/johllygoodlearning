@@ -226,7 +226,7 @@
       say.textContent = note || lineFor();
       dayB.textContent = `Day ${day} of 7`;
       w.querySelectorAll('.fng-week i').forEach((x) => x.classList.toggle('on', +x.dataset.d <= day));
-      w.querySelectorAll('[data-k]').forEach((b) => b.setAttribute('aria-pressed', String((b.dataset.k === 'wet' ? wet : place) === b.dataset.v)));
+      w.querySelectorAll('[data-k]').forEach((b) => { b.setAttribute('aria-pressed', String((b.dataset.k === 'wet' ? wet : place) === b.dataset.v)); b.disabled = locked; });
       nextB.disabled = locked || day >= 7;
       againB.disabled = locked || day === 1;
     };
@@ -366,7 +366,7 @@
       + [[124, 147, 6], [214, 146, 7], [40, 147, 5], [302, 147, 6], [176, 147, 5]].map(([x, y, s]) => `<rect class="fill" x="${x - s / 2}" y="${y - s / 2}" width="${s}" height="${s * 0.7}" rx="1.5"/>`).join('')
       + at(70, 126, 0.5, MUSH) + at(150, 126, 0.66, MUSH) + at(190, 126, 0.48, MUSH) + at(246, 126, 0.6, MUSH) + at(278, 126, 0.42, MUSH) },
     { label: 'Year 6', say: 'The log has gone. A mound of dark soil is left, and young plants grow in it.', svg: FLOOR
-      + '<path class="soft" d="M36 150Q170 118 304 150Z"/><path class="ink" d="M36 150Q170 118 304 150"/>'
+      + '<path class="soft" d="M36 150Q170 118 304 150Z"/><path class="dot" d="M36 150Q170 118 304 150Z" opacity=".2"/><path class="ink" d="M36 150Q170 118 304 150"/>'
       + dots([[80, 145], [120, 140], [160, 137], [200, 138], [244, 142], [280, 147], [140, 146], [220, 146]])
       + sprout(112, 1) + sprout(172, 1.25) + sprout(232, 0.95) + at(282, 148, 0.34, MUSH) },
   ];
@@ -424,7 +424,7 @@
       + '<path class="ink" d="M250 78h22M250 128h22" opacity=".7"/>' + T(300, 83, 'scraps', 14) + T(300, 133, 'soil', 14),
   };
   SC['fng-mango2'] = MANGO_FR[1].svg;
-  SC['fng-soil'] = LOG_FR[2].svg;
+  SC['fng-soil'] = `<g class="fng-ns" transform="translate(176 160) scale(1.35) translate(-176 -160)">${LOG_FR[2].svg}</g>`;
   Object.keys(SC).forEach((k) => S.scene(k, SC[k]));
 
   /* ---------- figures and tables used below ---------- */
@@ -635,11 +635,11 @@
             hint: 'Who breaks dead things down? What if they were gone?',
             why: 'Without decomposers, nothing would break dead things down. Dead leaves and logs would pile up, year after year.' },
           { type: 'say', title: 'Back to the soil',
-            text: ['The tiny bits from dead things mix into the soil, and they help new plants to grow.', 'So decomposers are useful. They clear away dead things, and they help new plants grow.'],
+            text: ['The tiny bits from dead things mix into the soil. They help new plants to grow.', 'So decomposers are useful. They clear away dead things in a forest.'],
             fig: pic('fng-soil', 'Young plants growing in a mound of dark soil, where a log used to be') },
           { type: 'choice', fig: pic('fng-bin', 'A garden bin cut open: fruit peels and leaves at the top, dark soil at the bottom'),
             text: 'Mei’s family puts fruit peels and dead leaves in a big bin in the garden. After a few months, the bottom is full of dark, crumbly soil.',
-            ask: 'What turned the peels into soil?', options: ['Decomposers breaking them down', 'The bin squashing them flat', 'The sun drying them out'], answer: 0,
+            ask: 'What turned the peels into soil?', options: ['Decomposers feeding on them', 'The bin squashing them flat', 'The sun drying them out'], answer: 0,
             wrong: { 1: 'Squashing makes things flat, not into soil. What lives in the bin and feeds on the peels?', 2: 'Dry peels would stay as dry peels. What lives in the bin and feeds on them?' },
             hint: 'What feeds on dead and rotting things?',
             why: 'Fungi and bacteria in the bin feed on the peels and leaves. They break them down into soil that helps plants grow.' },
