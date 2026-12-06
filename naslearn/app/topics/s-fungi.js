@@ -371,7 +371,7 @@
     + leaf(1, -70, 205) + leaf(1, -72, -25) + leaf(0, -92, -62, 0.9) + leaf(0, -92, 242, 0.9);
   const BOWL = (x, y, w) => `<path class="dye" d="M${x - w / 2} ${y}h${w}q-6 ${f1(w * 0.36)}-${w / 2} ${f1(w * 0.36)}t-${w / 2}-${f1(w * 0.36)}z"/>`;
   const PHOTOS = [['A', 5], ['B', 1], ['C', 7], ['D', 3]];
-  const FLY = (x, y) => `<ellipse class="soft" cx="${x - 4}" cy="${y - 5}" rx="5" ry="3" transform="rotate(-30 ${x - 4} ${y - 5})"/><ellipse class="soft" cx="${x + 4}" cy="${y - 5}" rx="5" ry="3" transform="rotate(30 ${x + 4} ${y - 5})"/><path class="fng-thin" d="M${x - 9} ${y - 7}a5 3 0 1 0 0.1 0M${x + 9} ${y - 7}a5 3 0 1 0 0.1 0" opacity="0"/><ellipse class="dot" cx="${x}" cy="${y}" rx="4.5" ry="3.2"/>`;
+  const FLY = (x, y) => `<ellipse class="soft" cx="${x - 4}" cy="${y - 5}" rx="5" ry="3" transform="rotate(-30 ${x - 4} ${y - 5})"/><ellipse class="soft" cx="${x + 4}" cy="${y - 5}" rx="5" ry="3" transform="rotate(30 ${x + 4} ${y - 5})"/><ellipse class="dot" cx="${x}" cy="${y}" rx="4.5" ry="3.2"/>`;
   const TABLE = '<rect class="fill" x="14" y="130" width="312" height="10" rx="3"/><path class="ink" d="M40 140v18M300 140v18"/>';
   const SC = {
     'fng-compare': sun(42, 34, 15) + G2 + at(110, 146, 1, PLANT) + at(246, 146, 1.4, MUSH) + T(110, 166, 'plant') + T(246, 166, 'mushroom'),
@@ -418,6 +418,7 @@
       + '<path class="ink" d="M250 78h22M250 128h22" opacity=".7"/>' + T(300, 83, 'scraps', 14) + T(300, 133, 'soil', 14),
   };
   SC['fng-mango2'] = MANGO_FR[1].svg;
+  SC['fng-soil'] = LOG_FR[2].svg;
   Object.keys(SC).forEach((k) => S.scene(k, SC[k]));
 
   /* ---------- figures and tables used below ---------- */
@@ -629,7 +630,7 @@
             why: 'Without decomposers, nothing would break dead things down. Dead leaves and logs would pile up, year after year.' },
           { type: 'say', title: 'Back to the soil',
             text: ['The tiny bits from dead things mix into the soil, and they help new plants to grow.', 'So decomposers are useful. They clear away dead things, and they help new plants grow.'],
-            fig: look(LOG_FR.slice(2), 'Young plants growing in the soil where a log used to be', 'Choose a year') },
+            fig: pic('fng-soil', 'Young plants growing in a mound of dark soil, where a log used to be') },
           { type: 'choice', fig: pic('fng-bin', 'A garden bin cut open: fruit peels and leaves at the top, dark soil at the bottom'),
             text: 'Mei’s family puts fruit peels and dead leaves in a big bin in the garden. After a few months, the bottom is full of dark, crumbly soil.',
             ask: 'What turned the peels into soil?', options: ['Decomposers breaking them down', 'The bin squashing them flat', 'The sun drying them out'], answer: 0,
