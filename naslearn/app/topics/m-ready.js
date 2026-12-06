@@ -313,7 +313,7 @@
             hint: 'Add the tens to the tens and the ones to the ones.',
             why: '3 tens and 2 tens make 5 tens. 4 ones and 5 ones make 9 ones. 34 + 25 = 59.' },
           { type: 'number', text: 'Take away ones from ones, and tens from tens.', ask: `58 ${M} 23 = ?`, answer: 35,
-            wrong: { 81: '81 adds the numbers. Taking away makes a smaller number.', 25: '25 takes away only the tens. Take away the 3 ones too.', 55: '55 takes away only the ones. Take away the 2 tens too.' },
+            wrong: { 81: '81 adds the numbers. Taking away makes a smaller number.', 38: '38 takes away only the 2 tens. Take away the 3 ones too.', 55: '55 takes away only the 3 ones. Take away the 2 tens too.' },
             hint: 'Ones first: 8 take away 3. Then do the tens.',
             why: `8 ${M} 3 = 5 ones and 5 ${M} 2 = 3 tens. 58 ${M} 23 = 35.` },
           { type: 'widget', text: '38 + 25 gives 5 tens and 13 ones. That is too many ones for one place.', ask: 'Swap so that no place has more than 9.',
