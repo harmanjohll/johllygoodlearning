@@ -7,8 +7,9 @@
 (function () {
   'use strict';
   window.Studio.VERSION = {
-    n: 50, date: '5 Dec 2026',
+    n: 51, date: '5 Dec 2026',
     log: [
+      [51, '5 Dec 2026', 'Five bridges from Heat transfer, completing the topic: why the air conditioner sits high on the wall, an element for a saucepan base, why penguins huddle, the cooling can line as an equation, and why a rod twice as long has a line twice as steep.'],
       [50, '5 Dec 2026', 'Two more Heat transfer investigations: wrapping a beaker of hot water in layer after layer of felt, where each layer helps less than the one before and the lid becomes the weak point; and a can warming under a lamp, black against shiny silver, levelling off where heat out equals heat in.'],
       [49, '5 Dec 2026', 'Two Heat transfer investigations: how fast a can of hot water cools against how hot it starts, where his own line meets the axis at room temperature, with a shiny can beside the black one; and how much a brass rod grows as it is heated, beside an iron rod, the reason a bimetallic strip bends.'],
       [48, '5 Dec 2026', 'Heat transfer gains five written questions (a metal spoon, a kettle element, black and silver cans, a vacuum flask, gaps in a bridge) and a mind map of 14 ideas, joined from particles through expansion and density to convection.'],

@@ -275,5 +275,38 @@
       ask: 'About what volume does the air in the bag take up at 10 m?',
       options: ['About 1000 cm³: the total pressure is now about 20 N/cm², twice as much, so the volume halves', 'Still 2000 cm³: the bag is sealed, so it holds the same air', 'Almost nothing: the pressure has gone up from 0 to 10 N/cm²', 'About 4000 cm³: more pressure pushes more air into the bag'], answer: 0,
       why: `The sensor in Deeper and deeper was zeroed at the surface, so it read only the extra pressure; the bag already had the atmosphere pressing on it. At 10 m the total is about ${m('10 + 10 = 20 N/cm<sup>2</sup>')}, twice as much. In Squash the air, volume × pressure stayed the same, so doubling the pressure halves the volume: ${m('2000 × 10 = 1000 × 20')}. The air is all still there; its particles are more crowded.` },
+
+    { id: 'aircon-high', name: 'Why the air conditioner sits high', subjects: ['physics', 'chemistry'], needs: ['p-tp/convect', 'c-part/heat'],
+      type: 'choice',
+      text: 'In most Singapore homes, the air conditioner is fixed high on the wall, close to the ceiling. It blows out cool air.',
+      ask: 'Why high up, and not near the floor?',
+      options: ['Cooled, the air’s particles move more slowly and closer together, so it is denser; it sinks, and warmer air rises to take its place, setting up a convection current', 'Cold air rises, so it must start high to reach the ceiling', 'Only to keep it out of reach; where it sits makes no difference to the cooling', 'Cool air particles are heavier than warm ones, so they fall'], answer: 0,
+      why: 'Cooling takes energy from the particles: they move more slowly and closer together, so the same mass of air takes up less volume and its density rises (Heating and cooling). Denser cool air sinks, and warmer air rises to take its place: a convection current that carries the cooling through the whole room (Convection). Each particle has the same mass, warm or cool; only the spacing changes. Fixed near the floor, the cool air would lie in a layer round your feet.' },
+
+    { id: 'metal-pan', name: 'An element for a saucepan', subjects: ['physics', 'chemistry'], needs: ['p-tp/conduct', 'c-exp/elements'],
+      type: 'choice',
+      text: 'A sample of an unknown element is shiny and grey, and it conducts electricity well.',
+      ask: 'Would it make a good base for a saucepan, and why?',
+      options: ['Probably: it is likely to be a metal, and metals are good conductors of heat as well as electricity', 'No: a shiny surface cannot conduct heat', 'No: anything that conducts electricity conducts heat poorly', 'There is no way to tell without heating it'], answer: 0,
+      why: 'Shiny, and a good conductor of electricity: those are properties of a metal (Elements and compounds). Metals are also good conductors of heat (Conduction), so a metal base carries the heat from the flame to the food quickly and evenly. The handle is the opposite job, which is why it is made of an insulator such as plastic or wood. A test would confirm it, but the properties already point one way.' },
+
+    { id: 'penguin-huddle', name: 'Why penguins huddle', subjects: ['physics', 'biology'], needs: ['p-tp/keep', 'b-cell/inv:agar'],
+      type: 'choice',
+      text: 'Through the Antarctic winter, emperor penguins stand pressed together in a tight crowd, a huddle, taking turns on the cold outside edge.',
+      ask: 'Why does the huddle help each penguin keep warm?',
+      options: ['Together they behave like one big body, with much less exposed surface for each penguin, so each loses heat more slowly', 'Penguins in a huddle make more heat than penguins standing alone', 'The huddle keeps cold out, as a lid keeps cold out of an ice box', 'Feathers conduct heat better when they are pressed together'], answer: 0,
+      why: 'In Why are cells so small?, the bigger the cube, the less surface it had for each cm³ of volume. A huddle works like one much bigger body: most of each penguin’s surface is pressed against warm neighbours instead of the icy air. Heat leaves through an exposed surface, so less exposed surface means a slower loss (Keeping heat in or out). Cold is not a thing that gets in; heat gets out.' },
+
+    { id: 'cool-solve', name: 'A cooling line as an equation', subjects: ['maths', 'physics'], needs: ['p-tp/inv:coolrate', 'm-alg/solve'],
+      type: 'number',
+      text: `In How fast does it cool?, the black can’s line followed ${A('f = 0.145T − 4.6')}, where ${A('f')} is the fall in 10 minutes and ${A('T')} is the starting temperature, both in °C.`,
+      ask: 'Solve an equation to find the starting temperature that gives a fall of 2.65 °C.', answer: 50, unit: '°C',
+      why: `Set ${A('0.145T − 4.6 = 2.65')}. Add 4.6 to both sides: ${A('0.145T = 7.25')}. Divide both sides by 0.145: ${A('T = 50')} (Solving linear equations). Setting the fall to 0 instead, ${A('0.145T = 4.6')} gives ${A('T')} close to 32 °C: where the line meets the axis, near the room’s 30 °C, as your graph showed.` },
+
+    { id: 'rod-gradient', name: 'Twice the rod, twice the gradient', subjects: ['maths', 'physics'], needs: ['p-tp/inv:rod', 'm-func/gradient'],
+      type: 'number',
+      text: 'In How much does a rod grow?, your 1 m brass rod gave a straight line through the origin, rising 0.019 mm for each °C. Every part of a rod grows by the same fraction, so a 2 m brass rod grows twice as much at every temperature rise.',
+      ask: 'What is the gradient of the 2 m rod’s line, in mm for each °C?', answer: 0.038, tol: 0.0005, unit: 'mm',
+      why: `Twice the growth at every rise doubles every height on the graph, so the line is twice as steep: ${m('2 × 0.019 = 0.038 mm')} for each °C (Gradient). It still passes through the origin, since with no rise neither rod grows. A 25 m rail warmed by 30 °C grows ${m('25 × 0.012 × 30 = 9 mm')} by the same reasoning, for iron.` },
   ];
 })();
