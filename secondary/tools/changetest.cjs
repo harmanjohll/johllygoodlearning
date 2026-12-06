@@ -1,6 +1,7 @@
 // The chemical changes widgets, with real clicks: changes (each item changed both ways, then undone),
 // regroup (atoms rearranged, a stuck order, and reveal), massflask (open and sealed, a precipitate,
-// magnesium burnt) and indicator (litmus, Universal Indicator, plant extracts, the chart alone).
+// magnesium burnt) and indicator (litmus, Universal Indicator, plant extracts, the chart alone); then the
+// acids.js widgets, neutralise (overshoot, a drop at a time, the salt) and acidmix (each solid, each gas test).
 // Each widget is mounted on its own over the studio page, as the lesson player would mount it.
 // Every scene is checked for dashes in visible text, anything running past the widget, and labels
 // in the drawing that overlap one another.
@@ -198,6 +199,76 @@ const URL = 'http://localhost:8780/secondary/index.html';
   await mount('indicator', { chartOnly: true }, { figure: true });
   expect('indicator: the chart alone has no buttons', (await p.$$('#mt-host button')).length === 0);
   await all('indicator chart');
+
+  // 5. neutralise: alkali into acid, overshoot, a drop at a time, the salt.
+  await mount('neutralise', { goal: { neutral: true } });
+  c = await call('check');
+  expect('neutralise: nothing added is not yet right', c && !c.ok, JSON.stringify(c));
+  await all('neutralise start');
+  for (let i = 0; i < 3; i++) await press('Add 5 cm³');
+  r = await readout();
+  expect('neutralise: 15.00 cm³ is still red', /15\.00 cm³/.test(r) && /red: strongly acidic/.test(r), r);
+  for (let i = 0; i < 4; i++) await press('Add 1 cm³');
+  r = await readout();
+  expect('neutralise: 19.00 cm³ has gone past neutral', /19\.00 cm³/.test(r) && /alkaline/.test(r), r);
+  c = await call('check');
+  expect('neutralise: an overshoot is refused, with a reason', c && !c.ok && /too much alkali/.test(c.msg || ''), JSON.stringify(c));
+  await all('neutralise over');
+  await press('Start again');
+  for (let i = 0; i < 3; i++) await press('Add 5 cm³');
+  for (let i = 0; i < 3; i++) await press('Add 1 cm³');
+  expect('neutralise: 18.00 cm³ says close now', /close now/.test(await note()), await note());
+  expect('neutralise: no evaporating before neutral', (await p.locator('#mt-host button', { hasText: 'Evaporate a little' }).count()) === 0);
+  for (let i = 0; i < 7; i++) await press('Add one drop');
+  r = await readout();
+  expect('neutralise: 18.35 cm³ is green, neutral', /18\.35 cm³/.test(r) && /green: neutral/.test(r), r);
+  c = await call('check');
+  expect('neutralise: neutral is accepted', c && c.ok, JSON.stringify(c));
+  await all('neutralise end');
+  await press('Evaporate a little');
+  expect('neutralise: evaporating leaves salt', /sodium chloride/.test(await note()), await note());
+  await all('neutralise evaporated');
+  await mount('neutralise', { added: 18.4, static: true }, { figure: true });
+  expect('neutralise: a static figure has no buttons', (await p.$$('#mt-host button')).length === 0);
+  r = await readout();
+  expect('neutralise: 18.40 cm³ is blue', /18\.40 cm³/.test(r) && /blue: weakly alkaline/.test(r), r);
+  await all('neutralise static');
+  const uiPath = await p.evaluate(() => [0, 300, 360, 366, 367, 368, 380, 800].map((d) => Studio.neutralAt(d)));
+  expect('neutralise: the colour path is red, orange, green, then blue to violet', JSON.stringify(uiPath) === '[1,2,3,4,7,10,11,13]', JSON.stringify(uiPath));
+
+  // 6. acidmix: each solid, each test, a confirmation goal.
+  const ALL = ['mg', 'zn', 'cu', 'marble', 'soda'];
+  await mount('acidmix', { solids: ALL, goal: { confirm: 'mg' } });
+  expect('acidmix: tests wait for a solid', await disabled('Lighted splint'));
+  c = await call('check');
+  expect('acidmix: nothing tested is not yet right', c && !c.ok, JSON.stringify(c));
+  await all('acidmix start');
+  await press('Magnesium'); await press('Limewater');
+  c = await call('check');
+  expect('acidmix: limewater on hydrogen only rules a gas out', c && !c.ok && /only shows what the gas is not/.test(c.msg || ''), JSON.stringify(c));
+  await all('acidmix mg lime');
+  await press('Lighted splint');
+  expect('acidmix: magnesium gives hydrogen, which pops', /squeaky pop: the gas is hydrogen/.test(await note()), await note());
+  c = await call('check');
+  expect('acidmix: the pop confirms hydrogen', c && c.ok, JSON.stringify(c));
+  expect('acidmix: the word equation shows once the gas is named', /magnesium \+ hydrochloric acid → magnesium chloride \+ hydrogen/.test(await p.$eval('#mt-host .ch-eq', (e) => e.textContent)));
+  await all('acidmix mg splint');
+  const want2 = { Zinc: [/stays clear/, /squeaky pop/], Copper: [/stays clear/, /keeps burning/], 'Marble chips': [/turns chalky/, /goes out/], 'Baking soda': [/turns chalky/, /goes out/] };
+  for (const [name, [lime, splint]] of Object.entries(want2)) {
+    await press(name); await press('Limewater');
+    r = await readout();
+    expect(`acidmix: ${name} with limewater`, lime.test(r.split('Limewater')[1] || ''), r);
+    await all(`acidmix ${name} lime`);
+    await press('Lighted splint');
+    r = await readout();
+    expect(`acidmix: ${name} with a lighted splint`, splint.test(r.split('Lighted splint')[1] || ''), r);
+    await all(`acidmix ${name} splint`);
+  }
+  await mount('acidmix', { solids: ['marble'], goal: { confirm: 'marble' } });
+  await call('reveal');
+  c = await call('check');
+  expect('acidmix: reveal confirms carbon dioxide with limewater', c && c.ok && /turns chalky/.test(await readout()), JSON.stringify(c) + (await readout()));
+  await all('acidmix revealed');
 
   console.log(JSON.stringify({ widths: W, dark: DARK, ok: ok.length, issues, errs }, null, 1));
   await b.close();

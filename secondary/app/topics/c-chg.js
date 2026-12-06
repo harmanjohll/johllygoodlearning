@@ -1,9 +1,10 @@
 /* =========================================================
    Chemistry · Chemical changes · Lower Secondary
    Unit: what makes a change chemical, word equations, atoms
-   rearranged and mass conserved, acids, alkalis and indicators;
-   then (to come) how acids react, and the kinds of chemical change
-   with their benefits and harms.
+   rearranged and mass conserved, acids, alkalis and indicators,
+   and how acids react with alkalis, metals and carbonates; then
+   (to come) the kinds of chemical change, with their benefits and
+   harms.
    Source: MOE G2/G3 Lower Secondary Science syllabus (2021),
    topic 11, "Chemical Changes": a change that forms new
    substance(s) is a chemical change; word equations (chemical
@@ -28,7 +29,18 @@
    The masses on the balance are chosen to read clearly. The
    colours of butterfly pea and red cabbage extracts are typical,
    and vary with the flower or leaf.
-   Interactives are in widgets/change.js; iron and sulfur come from
+   The gas tests (a lighted splint pops in hydrogen, carbon dioxide
+   turns limewater chalky) belong to Sec 3 and 4 qualitative
+   analysis. They are used here only to name the gas, as Lower
+   Secondary practical books do. Salt is used as the name of the
+   family of compounds an acid makes, as those books do; naming
+   salts in general is Sec 3 and 4. Copper is shown not reacting
+   with dilute hydrochloric acid, without the reactivity series,
+   which the syllabus leaves out. Baking soda is named once as
+   sodium hydrogencarbonate and treated as a carbonate.
+   The neutralisation follows a strong acid and a strong alkali, so
+   the colour changes within one drop at the end.
+   Interactives are in widgets/change.js and widgets/acids.js; iron and sulfur come from
    widgets/mixtures.js.
    Copy rule: no hyphens or dashes in any visible text.
    ========================================================= */
@@ -38,9 +50,9 @@
 
   window.Studio.topic({
     id: 'c-chg', subject: 'chemistry', floor: 1,
-    unit: 'Lower Sec: chemical changes, mass, acids and alkalis',
-    blurb: 'A chemical change makes something that was not there before. This unit shows you how to tell, how to write it as a word equation, why no atom and no mass is ever lost, and how indicators show whether a solution is acidic or alkaline.',
-    coming: ['Acids and alkalis react', 'Kinds of chemical change'],
+    unit: 'Lower Sec: chemical changes, mass, acids and how they react',
+    blurb: 'A chemical change makes something that was not there before. This unit shows you how to tell, how to write it as a word equation, why no atom and no mass is ever lost, how indicators show whether a solution is acidic or alkaline, and how acids react.',
+    coming: ['Kinds of chemical change'],
 
     lessons: [
       /* ---------------- 1 ---------------- */
@@ -272,6 +284,81 @@
         say: { prompt: 'In your own words: what can Universal Indicator tell you that litmus cannot?',
           ref: 'Litmus shows only whether a solution is acidic or alkaline. Universal Indicator turns a range of colours, so it also shows how strongly acidic or alkaline the solution is, read against its colour chart.' },
       },
+      /* ---------------- 4 ---------------- */
+      {
+        id: 'react', title: 'Acids and alkalis react', mins: 7, ideas: ['lc-acids'],
+        goal: 'Neutralise an acid with an alkali, and find the gas an acid makes with a metal and with a carbonate.',
+        screens: [
+          { type: 'widget', title: 'Neutral at last',
+            text: 'The flask holds dilute hydrochloric acid with Universal Indicator. The burette holds dilute sodium hydroxide, an alkali.',
+            ask: 'Make the solution in the flask neutral.',
+            widget: { type: 'neutralise', goal: { neutral: true } },
+            hint: 'Universal Indicator is green when a solution is neutral.',
+            hint2: 'Once it turns orange, add one drop at a time.',
+            why: 'At 18.35 cm³ the flask turned green: neutral. All of the acid has reacted with the alkali, and one more drop would make the solution alkaline.' },
+          { type: 'say', title: 'Neutralisation',
+            text: [`When an acid reacts with an alkali, each cancels the other out. This is ${term('neutralisation')}.`, `The products are a ${term('salt')} and water: hydrochloric acid + sodium hydroxide → sodium chloride + water.`, 'Sodium chloride is common salt, one of a whole family of salts.'] },
+          { type: 'choice', title: 'What is left?',
+            text: 'A little of the green solution is poured into a dish and heated until it is dry.',
+            fig: { type: 'neutralise', added: 'end' },
+            ask: 'What is left in the dish?',
+            options: ['White crystals of salt', 'Nothing: a neutral solution is just water', 'A little acid and a little alkali', 'Crystals of sodium hydroxide'], answer: 0,
+            hint: 'Press Evaporate a little in the figure.',
+            wrong: { 1: 'The water evaporates. Does anything stay behind? Try it in the figure.', 2: 'At green, neither is left over: they reacted completely.', 3: 'The sodium hydroxide reacted with the acid. What did it become?' },
+            why: 'The water evaporates and the sodium chloride stays behind as white crystals. Neutral does not mean empty: the salt is dissolved in the water.' },
+          { type: 'choice', title: 'One drop too many',
+            text: 'In a second run, the flask has turned blue.',
+            fig: { type: 'neutralise', added: 18.4, static: true },
+            ask: 'What is in the flask now?',
+            options: ['Salt, water and a little sodium hydroxide left over', 'Salt and water only', 'Hydrochloric acid that has turned blue', 'A new alkali made by the reaction'], answer: 0,
+            hint: 'Blue means alkaline. Where could the alkali have come from?',
+            wrong: { 1: 'Salt and water alone would be neutral, and green.', 2: 'Acids turn Universal Indicator red, orange or yellow.', 3: 'Neutralisation makes a salt and water. The alkali was added from the burette.' },
+            why: 'All the acid had already reacted, so the last drop of alkali had nothing to react with. It stays in the solution and makes it alkaline.' },
+          { type: 'sort', title: 'Neutralisation at work',
+            ask: 'Which of these use neutralisation?',
+            bins: ['Neutralisation', 'Not neutralisation'],
+            items: [['An antacid tablet for too much stomach acid', 0], ['Lime spread on acidic soil', 0], ['Toothpaste against acid made by bacteria on teeth', 0], ['An iron gate rusting', 1], ['Sugar dissolving in tea', 1]],
+            hint: 'In each one, is there an acid and something alkaline to react with it?',
+            why: 'Stomach acid, acidic soil and the acid on teeth are each reacted away by something alkaline: the antacid, the lime and the toothpaste. Rusting is a reaction with oxygen and water, and dissolving is not a reaction at all.' },
+          { type: 'widget', title: 'An acid and a metal',
+            text: 'Two tests name a gas. A lighted splint at the mouth of the tube goes out with a squeaky pop if the gas is hydrogen. Limewater turns chalky if it is carbon dioxide.',
+            ask: 'Find out which gas forms when magnesium, a metal, is dropped into acid.',
+            widget: { type: 'acidmix', solids: ['mg'], goal: { confirm: 'mg' } },
+            hint: 'Try a test. If it only shows what the gas is not, try the other.',
+            why: 'The splint goes out with a squeaky pop: the gas is hydrogen. As a word equation, magnesium + hydrochloric acid → magnesium chloride + hydrogen. Magnesium chloride is a salt, left dissolved in the water.' },
+          { type: 'widget', title: 'An acid and a carbonate',
+            text: 'Marble chips are calcium carbonate, the chips you weighed in the flask.',
+            ask: 'Find out which gas forms this time.',
+            widget: { type: 'acidmix', solids: ['marble'], goal: { confirm: 'marble' } },
+            hint: 'Bubbles again. Is it the same gas as before?',
+            why: 'The limewater turns chalky: the gas is carbon dioxide. As a word equation, calcium carbonate + hydrochloric acid → calcium chloride + water + carbon dioxide.' },
+          { type: 'choice', title: 'Do they all react?',
+            text: 'Five solids, each dropped into its own tube of dilute hydrochloric acid.',
+            fig: { type: 'acidmix', solids: ['mg', 'zn', 'cu', 'marble', 'soda'] },
+            ask: 'Test each one. Which does not react with the acid at all?',
+            options: ['Copper', 'Zinc', 'Baking soda', 'Marble chips'], answer: 0,
+            hint: 'Look for the tube with no bubbles, then test it to be sure.',
+            wrong: { 1: 'Zinc bubbles steadily. Test the gas.', 2: 'Baking soda fizzes hard. Test the gas.', 3: 'You tested marble chips on the last screen.' },
+            why: 'Copper makes no bubbles and the splint keeps burning: no reaction. Not every metal reacts with dilute acids. Zinc gives hydrogen, more slowly than magnesium, and baking soda gives carbon dioxide, as a carbonate does.' },
+          { type: 'say', title: 'Three reactions of acids',
+            text: ['acid + alkali → salt + water', 'acid + metal → salt + hydrogen', 'acid + carbonate → salt + water + carbon dioxide', 'Not every metal reacts with dilute acids.'] },
+          { type: 'fill', title: 'Zinc in acid',
+            text: 'Zinc bubbles steadily in dilute hydrochloric acid, and the gas makes a lighted splint pop.',
+            ask: 'Complete the word equation.',
+            template: 'zinc + hydrochloric acid → {0} + {1}',
+            bank: ['zinc chloride', 'hydrogen', 'carbon dioxide', 'water', 'oxygen', 'zinc oxide'],
+            answers: ['zinc chloride', 'hydrogen'], unordered: true,
+            hint: 'An acid and a metal give a salt and one gas. Which gas pops?',
+            why: 'An acid and a metal give a salt and hydrogen. The salt from zinc and hydrochloric acid is zinc chloride.' },
+        ],
+        takeaways: [
+          'An acid and an alkali neutralise each other: acid + alkali → salt + water.',
+          'An acid and a metal give a salt and hydrogen, which makes a lighted splint pop. Not every metal reacts.',
+          'An acid and a carbonate give a salt, water and carbon dioxide, which turns limewater chalky.',
+        ],
+        say: { prompt: 'In your own words: how could you tell whether a gas from an acid is hydrogen or carbon dioxide?',
+          ref: 'Hold a lighted splint at the mouth of the tube: hydrogen makes it go out with a squeaky pop. Bubble the gas through limewater: carbon dioxide turns it chalky. Hydrogen comes from an acid and a metal; carbon dioxide from an acid and a carbonate.' },
+      },
     ],
 
     keyIdeas: [
@@ -281,6 +368,7 @@
       { id: 'mass', text: '<b>Mass is conserved</b>: the total mass of the products equals the total mass of the reactants. A reading changes only if a gas escapes or joins in.', say: 'Why can a balance reading change during a reaction, even though mass is conserved?' },
       { id: 'litmus', text: '<b>Litmus</b>: acids turn blue litmus red, alkalis turn red litmus blue, and neutral solutions change neither.', say: 'How does litmus tell an acid from an alkali?' },
       { id: 'ui', text: '<b>Universal Indicator</b> shows how strongly acidic or alkaline a solution is: red for strongly acidic, green for neutral, violet for strongly alkaline. Plant extracts such as red cabbage are indicators too.', say: 'What does Universal Indicator show that litmus does not?' },
+      { id: 'acids', text: '<b>Acids react</b>: acid + alkali → salt + water (neutralisation); acid + metal → salt + hydrogen; acid + carbonate → salt + water + carbon dioxide.', say: 'What does an acid make with an alkali, with a metal and with a carbonate?' },
     ],
 
     glossary: [
@@ -295,6 +383,9 @@
       { term: 'alkali', def: 'A substance whose solution turns red litmus blue.' },
       { term: 'neutral', def: 'Neither acidic nor alkaline: a neutral solution changes neither kind of litmus, and turns Universal Indicator green.' },
       { term: 'Universal Indicator', def: 'A mixture of indicators that turns a range of colours, showing how strongly acidic or alkaline a solution is.' },
+      { term: 'neutralisation', def: 'The reaction between an acid and an alkali, which forms a salt and water.' },
+      { term: 'salt', def: 'A compound formed when an acid reacts, such as sodium chloride from hydrochloric acid and sodium hydroxide.' },
+      { term: 'carbonate', def: 'A compound, such as calcium carbonate, that reacts with an acid to give a salt, water and carbon dioxide.' },
     ],
 
     quiz: [
@@ -344,15 +435,30 @@
         ask: 'What does this tell you about the cleaning liquid?',
         options: ['It is alkaline', 'It is acidic', 'It is neutral', 'It reacts with cabbage to make a new substance'], answer: 0,
         why: 'Green is the colour red cabbage turns in alkalis, so the cleaning liquid is alkaline.' },
+      { type: 'choice', lesson: 'react',
+        text: 'Dilute nitric acid is added to dilute potassium hydroxide, an alkali, until the solution is neutral.',
+        ask: 'What does the flask now hold?',
+        options: ['A salt dissolved in water', 'Hydrogen gas and water', 'The acid and the alkali, mixed', 'Carbon dioxide dissolved in water'], answer: 0,
+        why: 'An acid and an alkali give a salt and water. At neutral, they have reacted completely, and the salt is left dissolved in the water.' },
+      { type: 'choice', lesson: 'react',
+        text: 'A piece of metal bubbles in dilute hydrochloric acid. A lighted splint held at the mouth of the tube goes out with a squeaky pop.',
+        ask: 'Which gas formed?',
+        options: ['Hydrogen', 'Carbon dioxide', 'Oxygen', 'Chlorine'], answer: 0,
+        why: 'A squeaky pop with a lighted splint shows hydrogen, which is what an acid and a metal give: acid + metal → salt + hydrogen.' },
+      { type: 'choice', lesson: 'react',
+        text: 'Vinegar is poured onto a piece of limestone, which is calcium carbonate. It fizzes.',
+        ask: 'Which gas forms, and how could you show it?',
+        options: ['Carbon dioxide: it turns limewater chalky', 'Hydrogen: it turns limewater chalky', 'Carbon dioxide: it makes a lighted splint pop', 'Hydrogen: it makes a lighted splint pop'], answer: 0,
+        why: 'An acid and a carbonate give a salt, water and carbon dioxide. Carbon dioxide turns limewater chalky; the squeaky pop is the test for hydrogen.' },
     ],
 
     simulate: [
       { title: 'Change it, then get it back', intro: 'Change a candle, sugar, ice or an iron nail, then try to get it back.',
         widget: { type: 'changes' },
         prompts: ['Which changes let you get the substance back? Which form something new?', 'Is heating always a chemical change? Try the ice and the sugar.', 'Write the word equation for each chemical change you find.'] },
-      { title: 'Weigh a reaction', intro: 'Three reactions on a balance. Run each one, open and sealed where you can.',
-        widget: { type: 'massflask' },
-        prompts: ['In which reactions does the reading change? Where did the mass go, or come from?', 'Why does the stopper matter for one reaction and not for another?', 'Why can magnesium not be heated in a sealed container to show conservation of mass?'] },
+      { title: 'Acids and solids', intro: 'Drop five solids into dilute hydrochloric acid and test each gas.',
+        widget: { type: 'acidmix' },
+        prompts: ['Which solids give hydrogen, which carbon dioxide, and which nothing at all?', 'Why does each test only tell you what one gas is not, until you try the other?', 'Write the word equation for each reaction you find.'] },
       { title: 'Test with indicators', intro: 'Six solutions and five indicators.',
         widget: { type: 'indicator' },
         prompts: ['Which indicator tells you the most about a solution? Which the least?', 'Find two solutions that litmus cannot tell apart, but Universal Indicator can.', 'Make a table of the colours butterfly pea gives for acids, neutral and alkalis.'] },
