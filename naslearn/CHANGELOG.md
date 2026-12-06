@@ -2,6 +2,17 @@
 
 Every build is numbered and the number is shown in the product (Grown ups, and the foot of the home page).
 
+## v1.3 (6 Dec 2026)
+
+Three new topics, 69 in all, and a second reader for the three topics added in v1.2.
+
+- English, Short forms: Leaving letters out; Not words; Whose is it?; Apostrophe or not? Word cards that slide together when she taps the letters that drop out, with the apostrophe falling into the gap (do not becomes don’t); the apostrophe s for one owner; no apostrophe for more than one.
+- English, Giving instructions: Steps in order; Bossy words; What you need; My own instructions. Instructions beside a picture that changes as she taps each step in order (a sandwich, a paper fan, a seed in a cup, brushing teeth, washing hands); she writes her own steps for washing her hands.
+- Malay, Di sekolah: Tempat di sekolah; Orang di sekolah; Di dalam bilik darjah; Hari saya di sekolah. A classroom where she follows a teacher’s instruction in Malay by tapping a thing, then where it goes; penjodoh bilangan for things in the class; di for a place and pada for a time.
+- Answer key review of the v1.2 topics: One and many had nothing wrong; Haiwan had a hint that pointed a duck to terbang and two Malay forms corrected (Haiwan manakah yang …); From seed to plant miscounted how many things changed in an unfair test, gave away the number of seed leaves, and had a wrong option that could be argued right.
+- Write screens take avoid, words that must not appear, so a step of instructions written with I or we is sent back. Show me fills every gap when two gaps accept the same words (First or Next).
+- Tests: every lesson and quiz in all sixty nine topics walked at 390 px and at 1280 px in the dark theme; the Drill test; Look back run end to end.
+
 ## v1.2 (6 Dec 2026)
 
 A Drill for quick sums in Maths, three new topics (66 in all), and a second reader for the two topics added in v1.1.

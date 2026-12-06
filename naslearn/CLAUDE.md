@@ -115,6 +115,7 @@ No framework. A static server runs from the repo root (`python3 -m http.server 8
 - 6 Dec 2026. v1.1: Kata adjektif and Fungi and bacteria (63 topics, every catalogue entry written); the answer key review of the eight v1.0 topics, which were already live. Membina ayat no longer says every Malay sentence needs a kata kerja, since Kata adjektif teaches sentences such as Adik gembira. On the branch only, until Harman asks for a merge.
 - 6 Dec 2026. Harman asked for a Drill in Maths: rapid, simple arithmetic for all four operations, with the type picked (4×, 9×, adding numbers between ten and a hundred). Then: no timer by default, and she may add one if she wishes. So the Timer is a switch on the Drill page, off by default, a count up clock only.
 - 6 Dec 2026. v1.2: the Drill, One and many, Haiwan, From seed to plant (66 topics); the answer key review of the v1.1 topics. On the branch only, until Harman asks for a merge; v1.1 and v1.2 both hold fixes to topics that are live.
+- 6 Dec 2026. v1.3: Short forms, Giving instructions, Di sekolah (69 topics); the answer key review of the v1.2 topics. Write screens take avoid; a tablet’s curly apostrophe counts as a straight one. Maths and P3 Science now cover their syllabus lists as far as known, so new topics lean to English and Malay until the school’s scheme of work says otherwise. On the branch only.
 
 ## 11. Open items
 
