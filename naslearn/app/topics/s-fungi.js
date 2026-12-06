@@ -65,7 +65,8 @@
 .fng-tb td{font-family:var(--mono);font-size:18px}
 .fng-cap{display:block;font:700 16px var(--text);color:var(--ink2);margin-bottom:8px;text-align:center}
 .pic-svg .fng-ns *{vector-effect:non-scaling-stroke}
-.pic-svg .fng-fz{stroke-dasharray:2 2.5}
+.pic-svg .fng-fz{stroke-dasharray:.5 3;stroke-linecap:round;stroke-width:2.6}
+.pic-svg .fng-fzin{fill:var(--soft);stroke:none}
 .pic-svg .fng-drop{fill:color-mix(in srgb,var(--malay) 40%,var(--paper));stroke:color-mix(in srgb,var(--malay) 70%,var(--ink2));stroke-width:1.4}
 .pic-svg .fng-dry{fill:none;stroke:var(--ink3);stroke-width:2;stroke-dasharray:4 3}
 .pic-svg .fng-crack{fill:none;stroke:var(--ink3);stroke-width:1.6;stroke-linecap:round}
@@ -101,9 +102,13 @@
   const flake = (x, y, r) => `<path class="ink" style="stroke-width:1.8" d="M${x - r} ${y}h${2 * r}M${f1(x - r / 2)} ${f1(y - r * 0.87)}l${r} ${f1(r * 1.73)}M${f1(x + r / 2)} ${f1(y - r * 0.87)}l${-r} ${f1(r * 1.73)}"/>`;
   /* a fuzzy patch of mould: pale fuzz, then a darker middle and dark dots as it grows */
   const mould = (x, y, r) => {
-    let s = `<circle class="fill fng-fz" cx="${f1(x)}" cy="${f1(y)}" r="${f1(r)}"/>`;
-    if (r >= 9) s += `<circle class="dye" cx="${f1(x)}" cy="${f1(y)}" r="${f1(r * 0.42)}" style="stroke-width:1.2"/>`;
-    if (r >= 13) [20, 92, 164, 236, 308].forEach((a) => { const t = a * Math.PI / 180; s += `<circle class="dot" cx="${f1(x + Math.cos(t) * r * 0.68)}" cy="${f1(y + Math.sin(t) * r * 0.68)}" r="1.8"/>`; });
+    /* a bumpy patch: lobes with a dotted, fuzzy edge, filled over so the inner edges do not show */
+    const lobes = [[x, y, r * 0.62]];
+    if (r >= 8) for (let i = 0; i < 7; i++) { const t = (i * 51 + 10) * Math.PI / 180; lobes.push([x + Math.cos(t) * r * 0.52, y + Math.sin(t) * r * 0.52, r * (i % 2 ? 0.38 : 0.46)]); }
+    const c = (cls) => lobes.map(([a, b, q]) => `<circle class="${cls}" cx="${f1(a)}" cy="${f1(b)}" r="${f1(q)}"/>`).join('');
+    let s = r >= 8 ? c('fill fng-fz') + c('fng-fzin') : `<circle class="fill fng-fz" cx="${f1(x)}" cy="${f1(y)}" r="${f1(r)}"/>`;
+    if (r >= 9) s += `<circle class="dye" cx="${f1(x)}" cy="${f1(y)}" r="${f1(r * 0.36)}" style="stroke-width:1.2"/>`;
+    if (r >= 13) [20, 92, 164, 236, 308].forEach((a) => { const t = a * Math.PI / 180; s += `<circle class="dot" cx="${f1(x + Math.cos(t) * r * 0.62)}" cy="${f1(y + Math.sin(t) * r * 0.62)}" r="1.8"/>`; });
     return s;
   };
   /* a mushroom, its base at 0,0 */
@@ -342,13 +347,14 @@
   ];
 
   const YARD = '<rect class="soft" x="10" y="150" width="320" height="18" rx="3"/><line class="ground" x1="10" y1="150" x2="330" y2="150"/>'
-    + '<rect class="fill" x="44" y="30" width="20" height="120" rx="3"/><circle class="dye" cx="34" cy="20" r="40"/><circle class="dye" cx="94" cy="10" r="32"/>';
+    + '<rect class="fill" x="52" y="66" width="18" height="84" rx="3"/><circle class="dye" cx="44" cy="52" r="34"/><circle class="dye" cx="84" cy="42" r="28"/>';
   const MANGO = '<ellipse class="kin" cx="0" cy="0" rx="32" ry="17"/><ellipse class="ink" cx="0" cy="0" rx="32" ry="17"/><path class="ink" d="M28 -8q6-6 12-6"/>';
+  const SEED = '<ellipse class="paper" cx="214" cy="143" rx="28" ry="8"/><path class="fng-thin" d="M192 143h44M198 139l8 4-8 4M218 139l8 4-8 4" opacity=".7"/>';
   const MANGO_FR = [
-    { label: 'Week 1', say: 'A ripe mango has just fallen. It is firm and whole.', svg: YARD + `<g transform="translate(200 133) rotate(-6)">${MANGO}</g>${leaf(240, 120, -30, 0.8)}` },
-    { label: 'Week 2', say: 'The mango is soft, with brown spots and fuzzy mould.', svg: YARD + `<g transform="translate(200 135) rotate(-4) scale(1 .86)">${MANGO}<ellipse class="soft" cx="-14" cy="2" rx="9" ry="5"/><ellipse class="soft" cx="12" cy="6" rx="7" ry="4"/></g>${mould(188, 128, 9)}${mould(214, 132, 7)}${mould(200, 140, 5)}` },
-    { label: 'Week 4', say: 'Most of the mango has rotted away. Mould covers what is left.', svg: YARD + '<path class="fill" d="M168 150c2-12 14-18 32-18s30 6 32 18z"/><ellipse class="paper" cx="200" cy="146" rx="17" ry="5"/>' + mould(182, 142, 9) + mould(212, 140, 11) + mould(198, 136, 7) },
-    { label: 'Week 8', say: 'Only the seed is left. The rest has gone into the soil.', svg: YARD + '<ellipse class="dot" cx="200" cy="156" rx="46" ry="6" opacity=".22"/><ellipse class="paper" cx="200" cy="146" rx="18" ry="6"/><path class="fng-thin" d="M186 146h28M190 143l6 3-6 3M206 143l6 3-6 3" opacity=".7"/>' },
+    { label: 'Week 1', say: 'A ripe mango has just fallen. It is firm and whole.', svg: YARD + at(214, 121, 1.7, `<g transform="rotate(-6)">${MANGO}${leaf(40, -14, -30, 0.5)}</g>`) },
+    { label: 'Week 2', say: 'The mango is soft, with brown spots and fuzzy mould.', svg: YARD + at(214, 126, 1.7, '<g transform="rotate(-4) scale(1 .86)">' + MANGO + '<ellipse class="soft" cx="-14" cy="2" rx="9" ry="5"/><ellipse class="soft" cx="12" cy="6" rx="7" ry="4"/></g>') + mould(192, 114, 15) + mould(238, 120, 11) + mould(212, 136, 8) },
+    { label: 'Week 4', say: 'Most of the mango has rotted away. Mould covers what is left.', svg: YARD + '<path class="fill" d="M154 150c3-20 24-30 60-30s57 10 60 30z"/>' + SEED + mould(180, 138, 13) + mould(244, 136, 15) + mould(212, 128, 10) },
+    { label: 'Week 8', say: 'Only the seed is left. The rest has gone into the soil.', svg: YARD + '<ellipse class="dot" cx="214" cy="156" rx="70" ry="7" opacity=".22"/>' + SEED },
   ];
 
   const FLOOR = '<rect class="soft" x="10" y="150" width="320" height="18" rx="3"/><line class="ground" x1="10" y1="150" x2="330" y2="150"/>';
@@ -381,25 +387,25 @@
       + '<rect class="fill" x="204" y="40" width="22" height="116" rx="3"/>'
       + '<path class="fng-shade" d="M0 40H236L224 156H0Z"/>'
       + '<circle class="dye" cx="24" cy="14" r="40"/><circle class="dye" cx="88" cy="4" r="42"/><circle class="dye" cx="156" cy="12" r="40"/><circle class="dye" cx="212" cy="20" r="32"/>',
-    'fng-orange': G + '<path class="paper" d="M84 100L100 46H240L256 100Z"/><rect class="paper" x="80" y="98" width="180" height="16" rx="4"/>'
-      + '<circle class="kin" cx="166" cy="104" r="32"/><circle class="ink" cx="166" cy="104" r="32"/>'
-      + dots([[148, 92], [160, 84], [176, 90], [152, 106], [184, 102]]).replace(/r="2.1"/g, 'r="1.2" opacity=".5"')
-      + leaf(164, 72, -50, 0.5) + mould(182, 92, 13) + mould(162, 80, 6)
-      + '<rect class="paper" x="80" y="112" width="180" height="46" rx="8"/><path class="ink" d="M96 126h148" opacity=".35"/>',
-    'fng-dough': BOWL(84, 110, 100) + '<path class="paper" d="M40 110q44-24 88 0z"/>'
-      + '<path class="ink" d="M142 96h48M180 88l10 8-10 8"/>' + T(166, 78, '2 hours later', 13)
-      + BOWL(258, 110, 100) + '<path class="paper" d="M210 110c0-52 96-52 96 0z"/>'
-      + [[236, 92], [252, 80], [270, 94], [284, 84], [258, 100], [228, 104], [290, 102], [262, 70]].map(([x, y]) => `<circle class="fng-thin" cx="${x}" cy="${y}" r="2.2"/>`).join('')
-      + T(84, 166, 'dough with yeast', 14) + T(258, 166, 'risen dough', 14),
+    'fng-orange': G + '<path class="paper" d="M84 104L100 40H240L256 104Z"/><path class="ink" d="M84 104L100 40H240L256 104" opacity=".35"/><rect class="paper" x="80" y="102" width="180" height="14" rx="4"/>'
+      + '<circle class="kin" cx="166" cy="92" r="36"/><circle class="ink" cx="166" cy="92" r="36"/>'
+      + dots([[146, 80], [158, 70], [176, 76], [150, 96], [186, 98], [168, 104]]).replace(/r="2.1"/g, 'r="1.2" opacity=".5"')
+      + leaf(164, 57, -50, 0.5) + mould(186, 80, 15) + mould(152, 70, 7)
+      + '<rect class="paper" x="80" y="116" width="180" height="42" rx="8"/><path class="ink" d="M96 130h148" opacity=".35"/>',
+    'fng-dough': BOWL(84, 116, 100) + '<path class="paper" d="M40 116q44-24 88 0z"/>'
+      + '<path class="ink" d="M142 100h48M180 92l10 8-10 8"/>' + T(166, 84, '2 hours later', 13)
+      + BOWL(258, 116, 100) + '<path class="paper" d="M210 116c0-100 96-100 96 0z"/>'
+      + [[236, 96], [252, 78], [270, 92], [284, 80], [258, 104], [228, 108], [292, 104], [262, 58], [244, 62], [278, 64]].map(([x, y]) => `<circle class="fng-thin" cx="${x}" cy="${y}" r="2.2"/>`).join('')
+      + T(84, 168, 'dough with yeast', 14) + T(258, 168, 'risen dough', 14),
     'fng-photos': PHOTOS.map(([L, d], i) => {
       const cx = 44 + i * 84;
       return `<rect class="paper" x="${cx - 38}" y="12" width="76" height="106" rx="4"/><ellipse class="soft" cx="${cx}" cy="102" rx="30" ry="5"/>${at(cx, 76, 0.44, bread('dw', d))}${T(cx, 142, `Photo ${L}`, 14)}`;
     }).join(''),
-    'fng-yog': '<path class="paper" d="M44 58h50l-6 96h-38z"/><path class="soft" d="M48 80h42l-4.6 70h-32.8z"/><path class="ink" d="M44 58h50l-6 96h-38z"/>'
-      + '<path class="ink" d="M108 52L150 22"/><ellipse class="paper" cx="102" cy="56" rx="13" ry="7" transform="rotate(-35 102 56)"/><ellipse class="paper" cx="102" cy="52" rx="7" ry="4" transform="rotate(-35 102 52)"/>'
-      + '<path class="ink" d="M150 112h50M190 104l10 8-10 8"/>' + T(175, 96, 'next morning', 13)
-      + BOWL(264, 132, 104) + '<path class="paper" d="M214 132q50-36 100 0z"/><path class="ink" d="M240 124q24-14 48 0M254 118q10-6 20 0" opacity=".5"/>'
-      + T(70, 168, 'warm milk', 14) + T(264, 168, 'yoghurt', 14),
+    'fng-yog': '<path class="paper" d="M44 54h50l-6 96h-38z"/><path class="soft" d="M48 76h42l-4.6 70h-32.8z"/><path class="ink" d="M44 54h50l-6 96h-38z"/>'
+      + '<path class="ink" d="M108 48L150 18"/><ellipse class="paper" cx="102" cy="52" rx="13" ry="7" transform="rotate(-35 102 52)"/><ellipse class="paper" cx="102" cy="48" rx="7" ry="4" transform="rotate(-35 102 48)"/>'
+      + '<path class="ink" d="M150 108h50M190 100l10 8-10 8"/>' + T(175, 92, 'next morning', 13)
+      + BOWL(264, 118, 96) + '<path class="paper" d="M216 118q48-34 96 0z"/><path class="ink" d="M240 110q24-13 48 0M254 104q10-6 20 0" opacity=".5"/>'
+      + T(70, 169, 'warm milk', 14) + T(264, 169, 'yoghurt', 14),
     'fng-plates': TABLE
       + '<ellipse class="paper" cx="100" cy="126" rx="62" ry="8"/><path class="paper" d="M46 126a54 50 0 0 1 108 0z"/><circle class="dye" cx="100" cy="72" r="6"/>'
       + '<ellipse class="paper" cx="240" cy="126" rx="62" ry="8"/><path class="kin" d="M204 124q36-30 72 0z"/><path class="ink" d="M204 124q36-30 72 0"/><ellipse class="dye" cx="226" cy="116" rx="8" ry="4"/><ellipse class="dye" cx="254" cy="114" rx="7" ry="4"/>'
@@ -563,8 +569,8 @@
             hint: 'Count the bacteria at the start, then later.',
             why: 'Each one splits into two, again and again. The bacteria are reproducing: making more of themselves.' },
           { type: 'choice', text: 'Ali says, “Bacteria are too small to see, so they cannot be living.”',
-            ask: 'Is Ali right?', options: ['No, they grow and reproduce', 'Yes, living things are big', 'Yes, they never need food'], answer: 0,
-            wrong: { 1: 'Some living things are very small. What did the bacteria do under the microscope?', 2: 'Bacteria do need food, like every living thing. What did they do under the microscope?' },
+            ask: 'Is Ali right?', options: ['No, they grow and reproduce', 'Yes, living things are big', 'Yes, they never need food', 'No, they live almost everywhere'], answer: 0,
+            wrong: { 1: 'Some living things are very small. What did the bacteria do under the microscope?', 2: 'Bacteria do need food, like every living thing. What did they do under the microscope?', 3: 'Bacteria do live almost everywhere, but that does not show they are living. What did they do under the microscope?' },
             hint: 'Think about what the bacteria did under the microscope.',
             why: 'Bacteria grow and reproduce, so they are living things, even though we cannot see them.' },
           { type: 'choice', fig: pic('fng-yog', 'A glass of warm milk and a spoon of yoghurt. The next morning, a bowl of thick yoghurt.'),
@@ -587,8 +593,8 @@
             why: 'The cover keeps flies off the food, so they cannot leave harmful bacteria on it.' },
           { type: 'choice', fig: pic('fng-rice', 'A bowl of rice left on a table in a warm, sunny room'),
             text: 'Siti’s rice was left out on the table all day, in a warm room. It looks and smells fine.',
-            ask: 'Ben says, “It looks fine, so it is safe to eat.” Is he right?', options: ['No, bacteria may have grown on it', 'Yes, old food always looks bad', 'Yes, bacteria cannot grow on rice'], answer: 0,
-            wrong: { 1: 'Mould shows, but bacteria are too small to see. Could some have grown in the warm room?', 2: 'Bacteria can grow on most food, rice too. Could some have grown in the warm room?' },
+            ask: 'Ben says, “It looks fine, so it is safe to eat.” Is he right?', options: ['No, bacteria may have grown on it', 'Yes, old food always looks bad', 'Yes, bacteria cannot grow on rice', 'No, it was left out in the light'], answer: 0,
+            wrong: { 1: 'Mould shows, but bacteria are too small to see. Could some have grown in the warm room?', 2: 'Bacteria can grow on most food, rice too. Could some have grown in the warm room?', 3: 'Light is not what makes old food unsafe. What could have grown on it in the warm room?' },
             hint: 'Can you see bacteria? Was the room warm?',
             why: 'Harmful bacteria are too small to see, and they grow on food left in a warm place. Food that looks fine may still give you a stomach ache.' },
         ],
@@ -675,9 +681,9 @@
         why: 'Fungi reproduce by spores. Spores are tiny and light, and the air carries them to new places.' },
       { type: 'choice', lesson: 'mould', ask: 'Which slice of bread will grow mould fastest?', options: ['Damp bread in a warm cupboard', 'Dry bread in a warm cupboard', 'Damp bread in a cool fridge'], answer: 0,
         why: 'Mould needs water and warmth. Damp bread in a warm place grows mould fastest.' },
-      { type: 'choice', lesson: 'mould', text: 'Fuzzy patches on an old slice of bread grow bigger every day.', ask: 'Ben says the patches are dust. Is he right?', options: ['No, they are living mould', 'Yes, dust is grey and fuzzy', 'Yes, dust settles on bread'], answer: 0,
+      { type: 'choice', lesson: 'mould', text: 'Fuzzy patches on an old slice of bread grow bigger every day.', ask: 'Ben says the patches are dust. Is he right?', options: ['No, they are living mould', 'Yes, dust is grey and fuzzy', 'Yes, dust settles on bread', 'No, they are crumbs of bread'], answer: 0,
         why: 'Dust cannot grow. Patches that grow bigger every day are living mould, a fungus.' },
-      { type: 'choice', lesson: 'bacteria', ask: 'Ali says bacteria cannot be living, because they are too small to see. Is he right?', options: ['No, they grow and reproduce', 'Yes, living things are big', 'Yes, they never need food'], answer: 0,
+      { type: 'choice', lesson: 'bacteria', ask: 'Ali says bacteria cannot be living, because they are too small to see. Is he right?', options: ['No, they grow and reproduce', 'Yes, living things are big', 'Yes, they never need food', 'No, they live almost everywhere'], answer: 0,
         why: 'Bacteria grow and reproduce, so they are living things. We need a microscope to see them.' },
       { type: 'choice', lesson: 'bacteria', ask: 'Which of these is a useful job that bacteria do?', options: ['Turning milk into yoghurt', 'Giving us a stomach ache', 'Making a cut red and sore'], answer: 0,
         why: 'Some bacteria are useful, like the ones that turn milk into yoghurt. Others cause disease, like a stomach ache.' },
@@ -714,7 +720,8 @@
           { type: 'multi', ask: 'Which of these help to keep harmful bacteria away?', options: ['Wash hands with soap before eating', 'Cover food on the table', 'Put leftovers in the fridge', 'Leave food out in a warm room'], answers: [0, 1, 2],
             hint: 'Which ones keep bacteria off food, or stop them growing?',
             why: 'Washing hands, covering food and keeping leftovers cool all help. Food left in a warm room lets bacteria grow.' },
-          { type: 'choice', text: 'Mould grows well on bread in a dark cupboard.', ask: 'Does mould need light to grow?', options: ['No, it does not make food from light', 'Yes, all living things need light', 'Yes, it grows towards the light'], answer: 0,
+          { type: 'choice', text: 'Mould grows well on bread in a dark cupboard.', ask: 'Does mould need light to grow?', options: ['No, it does not make food from light', 'Yes, all living things need light', 'Yes, it grows towards the light', 'No, it can grow only in the dark'], answer: 0,
+            wrong: { 1: 'Plants need light to make food. Does mould make its own food?', 2: 'Plants grow towards the light. Mould is not a plant. Does it make its own food?', 3: 'Mould can grow in the light too. Why does it not need light?' },
             hint: 'Does mould make its own food, like a plant?',
             why: 'Mould does not make its own food, so it does not need light. It needs water, air, warmth and food.' },
           { type: 'choice', ask: 'Which of these is a decomposer?', options: ['Mould on an old orange', 'A hibiscus in a pot', 'A cat on a mat'], answer: 0,
