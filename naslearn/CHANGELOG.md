@@ -2,6 +2,16 @@
 
 Every build is numbered and the number is shown in the product (Grown ups, and the foot of the home page).
 
+## v1.1 (6 Dec 2026)
+
+Two new topics, 63 in all, so every topic in the catalogue now has lessons; and a second reader for the eight topics added in v1.0.
+
+- Malay, Kata adjektif: Apa itu kata adjektif?; Warna dan saiz; Rasa dan perasaan; Kata adjektif dalam ayat. A picture that changes as she picks a colour and a size, with the phrase built in Malay order (topi kuning, not kuning topi), and a page where she taps the describing words.
+- Science, Fungi and bacteria: Fungi are not plants; How mould grows; Bacteria; Breaking things down. A bread tray where she chooses damp or dry and a warm or cold place, then watches the days pass; useful and harmful bacteria; decomposers.
+- Answer key review of the v1.0 topics (already live): Ready for Primary 2 said every number below 100 has 2 digits; Yesterday and today had a gap that took two right answers; Rhymes and poems told her that I and my do not rhyme, used black and bag as if they plainly do not rhyme, and had a comma splice and an uneven beat in a model rhyme; Cards and messages gave a reason that did not fit; in Di kantin sekolah and Bercerita tentang gambar, Malay grammar fixes (memanggil, katakan, yang), a calque (memegang air), two hints that gave the answer away, and kuih manis where sugar is the point.
+- Membina ayat no longer says every sentence needs a kata kerja: “Adik gembira” is a whole sentence.
+- Tests: every lesson and quiz in all sixty three topics walked at 390 px and at 1280 px in the dark theme; Look back run end to end.
+
 ## v1.0 (6 Dec 2026)
 
 Eight new topics, 61 in all, a second reader for the topics added in v0.9, and fairer checking of her own sentences.

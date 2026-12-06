@@ -110,6 +110,7 @@ No framework. A static server runs from the repo root (`python3 -m http.server 8
 - 5 Dec 2026. Spoken answers on write screens: once she has used the mic, Check adds the capital at the start and the end mark, which cannot be spoken; everything else is checked as usual, so a list still needs commas she types in.
 - 5 Dec 2026. v0.9: Times tables, Maths puzzles, ABC order, Talking about a picture, Tolong sila dan jangan, Kata berlawan, Thinking like a scientist (53 topics); the answer key review of the v0.8 topics. New catalogue sections: Speaking (English) and Being a scientist (Science).
 - 6 Dec 2026. v1.0: Making figures, Rhymes and poems, Cards and messages, Di kantin sekolah, Bercerita tentang gambar, Ready for Primary 2, Yesterday and today, Asking questions (61 topics); the answer key review of the v0.9 topics. New Maths section Getting ready, first, for the step from P1 to P2 in January. Write screens count numbers as words and take endMsg and needMsg. Harman asked for a PR and merge, so v1.0 went live; topics still being written are merged as stubs and show as Coming.
+- 6 Dec 2026. v1.1: Kata adjektif and Fungi and bacteria (63 topics, every catalogue entry written); the answer key review of the eight v1.0 topics, which were already live. Membina ayat no longer says every Malay sentence needs a kata kerja, since Kata adjektif teaches sentences such as Adik gembira. On the branch only, until Harman asks for a merge.
 
 ## 11. Open items
 
