@@ -10,8 +10,9 @@ A Drill for quick sums in Maths, three new topics (66 in all), and a second read
 - English, One and many: One or many; Adding s or es; Words ending in y; Special plurals. A counting picture and picture cards that turn one into many.
 - Malay, Haiwan: Nama haiwan; Tempat tinggal; Bergerak dan makan; Bercerita tentang haiwan. A map where she taps an animal, then its home (kandang, hutan, kolam or laut), and hears the sentence; sangkar and sarang told apart.
 - Science, From seed to plant: Inside a seed; What a seed needs; A fair test with seeds; Seedling to plant. An opened green bean to explore, and bean jars she sets wet or dry, by the window, in a cupboard or in the fridge, then watches day by day; two jars side by side for a fair test.
+- Write screens treat a curly apostrophe (typed on a tablet) and a straight one (typed on a laptop) as the same, so don’t matches don't; a small i before an apostrophe (i’m) gets the capital I message.
 - Answer key review of the v1.1 topics: Fungi and bacteria no longer reasons that anything which cannot make its own food must be a fungus (animals cannot either); Kata adjektif and Kata nama use yang after question words (Ayat manakah yang …); verdict options made clearer where two read alike.
-- Tests: every lesson and quiz in all sixty six topics walked at 390 px and at 1280 px in the dark theme; the Drill driven through every kind, with and without the Timer; Look back run end to end.
+- Tests (naslearn/tools/drill.cjs is new): every lesson and quiz in all sixty six topics walked at 390 px and at 1280 px in the dark theme; the Drill driven through every kind, with and without the Timer; Look back run end to end.
 
 ## v1.1 (6 Dec 2026)
 
