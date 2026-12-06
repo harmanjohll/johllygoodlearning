@@ -12,7 +12,7 @@
 
   const Studio = {};
   global.Studio = Studio;
-  Studio.VERSION = 'v0.9';
+  Studio.VERSION = 'v1.0';
 
   /* ---------- small helpers ---------- */
   Studio.esc = (s) => String(s == null ? '' : s)
