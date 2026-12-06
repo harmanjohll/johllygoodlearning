@@ -37,6 +37,8 @@
    rodrig     a metal rod 1 m long in a water jacket, its growth read on a gauge (Physics)
    wraprig    a beaker of hot water wrapped in layers of felt, its fall in 10 minutes (Physics)
    warmrig    a small can of water under a lamp, read every 10 minutes (Physics)
+   tasterig   syrup and water mixed to taste the same as a recipe (Mathematics)
+   salerig    a jacket on sale: a percentage, or a fixed sum, off every week (Mathematics)
    A rig shows the apparatus and its controls and gives a reading
    when asked: read() for the current setting (or null while a run
    is going), at(x) for a setting chosen by code. See inquiry.js.
@@ -2498,4 +2500,145 @@
     };
   });
   S.warmAt = warmAt;
+
+  /* ---------- tasterig: the same taste in a bigger jug ---------- */
+  // A drink made to a recipe of syrup and water, in cups. He sets the syrup, then adds water until his jug tastes the
+  // same as a glass made to the recipe. It tastes the same when the same fraction of the drink is syrup, which happens
+  // exactly when syrup : water is equivalent to the recipe. Cups are measured exactly here: a real tongue could not
+  // tell a drink that is 40% syrup from one that is 41%.
+  const halfc = (v) => (v === 0 ? '0' : `${Math.floor(v) || ''}${v % 1 ? '½' : ''}`);
+  const cups = (v) => `${halfc(v)} cup${v === 1 ? '' : 's'}`;
+  S.rig('tasterig', (host, cfg, api) => {
+    const R = cfg.recipe || [2, 3], r = R[1] / R[0], W = 340, H = 230, U = 5, MAXW = 20;
+    let s = cfg.s || 4, wt = cfg.w != null ? cfg.w : 2, off = false;
+    const w = el('div', 'rg'); host.appendChild(w);
+    w.innerHTML = `<div class="rg-stage"><svg class="rg-svg" viewBox="0 0 ${W} ${H}" role="img"></svg></div>`;
+    const svg = w.querySelector('svg');
+    const note = el('div', 'rg-note'); w.appendChild(note);
+    const read = el('div', 'rg-read'); w.appendChild(read);
+    const two = el('div', 'rg-two'); w.appendChild(two);
+    const ca = el('div'), cb = el('div'); two.appendChild(ca); two.appendChild(cb);
+    const ss = stepper(ca, { label: 'Syrup', fmt: cups, min: 1, max: 8, step: 1, value: s, minus: 'Less syrup', plus: 'More syrup', onChange: (v) => { s = v; draw(); api.changed(); } });
+    const sw = stepper(cb, { label: 'Water', fmt: cups, min: 0, max: MAXW, step: 0.5, big: 5, value: wt, minus: 'Less water', plus: 'More water', onChange: (v) => { wt = v; draw(); api.changed(); } });
+    w.appendChild(el('div', 'rg-small', `The glass is made to the recipe: ${R[0]} cups of syrup to ${R[1]} cups of water. Your jug tastes the same when the same fraction of it is syrup. Cups are measured exactly here; a real tongue is far less exact.`));
+    const frac = (a, b) => (a + b ? a / (a + b) : 0);
+    const same = () => Math.abs(wt - s * r) < 1e-9;
+    const tint = (q) => `color-mix(in srgb,var(--subj) ${Math.min(96, Math.round(10 + 140 * q))}%,var(--paper))`;
+    const taste = () => (same() ? 'the same' : frac(s, wt) > frac(R[0], R[1]) ? 'sweeter' : 'weaker');
+    const row = (a, b) => ({ x: a, y: b });
+    function bar(x, n, m, B) { // a bar model beside a vessel: n cups of syrup under m cups of water, U px a cup
+      const hs = n * U, hw = m * U;
+      return `<rect x="${x}" y="${B - hs}" width="12" height="${hs}" style="fill:${tint(0.62)};stroke:var(--ink2);stroke-width:1"/>${hw ? `<rect class="water" x="${x}" y="${B - hs - hw}" width="12" height="${hw}" style="stroke:var(--ink2);stroke-width:1"/>` : ''}`;
+    }
+    function draw() {
+      const f = frac(s, wt), f0 = frac(R[0], R[1]), B = 150;
+      // the recipe glass, and its bar
+      const g0 = (R[0] + R[1]) * U;
+      let g = `<line class="bench" x1="12" y1="${B + 1}" x2="328" y2="${B + 1}"/>`;
+      g += `<rect x="31" y="${B - g0}" width="38" height="${g0}" style="fill:${tint(f0)}"/><path class="glass" d="M30 ${B - g0 - 10}V${B}H70V${B - g0 - 10}"/>`;
+      g += bar(76, R[0], R[1], B);
+      g += `<text x="50" y="${B - g0 - 18}" text-anchor="middle">Recipe</text><text class="num" x="50" y="${B + 18}" text-anchor="middle">${R[0]} : ${R[1]}</text>`;
+      // his jug, and its bar
+      const hj = (s + wt) * U, JT = B - 28 * U;
+      g += `<rect x="129" y="${B - hj}" width="84" height="${hj}" style="fill:${tint(f)}"/><path class="glass" d="M128 ${JT}V${B}H214V${JT}"/><path class="glass" d="M214 ${JT + 14}h10v40h-10"/>`;
+      for (let k = 4; k < 28; k += 4) g += `<line class="tick" x1="128" y1="${B - k * U}" x2="135" y2="${B - k * U}"/>`;
+      g += bar(232, s, wt, B);
+      g += `<text x="171" y="${B + 18}" text-anchor="middle">Your jug</text>`;
+      if (s * U >= 14) g += `<text x="250" y="${B - s * U / 2 + 4}">syrup</text>`;
+      if (wt * U >= 14) g += `<text x="250" y="${B - s * U - wt * U / 2 + 4}">water</text>`;
+      // the sweetness scale: the fraction of the drink that is syrup
+      const L = 30, RR = 310, Y = 200, X = (q) => L + (RR - L) * q;
+      g += `<line class="dim" x1="${L}" y1="${Y}" x2="${RR}" y2="${Y}"/>`;
+      for (let k = 0; k <= 10; k++) g += `<line class="tick" x1="${f1(X(k / 10))}" y1="${Y - (k % 5 ? 3 : 6)}" x2="${f1(X(k / 10))}" y2="${Y + (k % 5 ? 3 : 6)}"/>`;
+      g += `<line class="tgt d" x1="${f1(X(f0))}" y1="${Y - 14}" x2="${f1(X(f0))}" y2="${Y + 10}"/><text class="tgtt" x="${f1(X(f0))}" y="${Y - 17}" text-anchor="middle">recipe</text>`;
+      g += `<path class="head" d="M${f1(X(f))} ${Y + 3}l-6 10h12z"/>`;
+      g += `<text x="${L}" y="${Y + 24}" style="font-size:11.5px">weaker</text><text x="${RR}" y="${Y + 24}" text-anchor="end" style="font-size:11.5px">sweeter</text>`;
+      svg.innerHTML = g;
+      svg.setAttribute('aria-label', `A glass made to the recipe, ${R[0]} cups of syrup to ${R[1]} cups of water, beside your jug of ${cups(s)} of syrup and ${cups(wt)} of water. Your jug tastes ${taste()}${same() ? ' as the recipe' : ' than the recipe'}.`);
+      read.innerHTML = `<span>Syrup : water</span><b>${s} : ${halfc(wt)}</b><span>Taste</span><b>${same() ? 'same' : taste()}</b>`;
+      note.textContent = same() ? `Same taste as the recipe: ${cups(s)} of syrup to ${cups(wt)} of water.`
+        : wt === 0 ? 'Syrup alone: far too sweet. Add water.'
+          : taste() === 'sweeter' ? 'Sweeter than the recipe. Add water, or use less syrup.' : 'Weaker than the recipe. Add syrup, or use less water.';
+    }
+    draw();
+    const at = (p) => (Array.isArray(p) ? row(p[0], p[1]) : row(p, p * r));
+    return {
+      read: () => (same() ? row(s, wt) : Object.assign(row(s, wt), { bad: `This jug tastes ${taste()} than the recipe. Match the taste first, then record it.` })),
+      at,
+      set(x) { if (!Number.isInteger(x) || x < 1 || x > 8 || x * r > MAXW) return null; s = x; wt = x * r; ss.set(s); sw.set(wt); draw(); return row(s, wt); },
+      lock(on) { off = on; ss.lock(on); sw.lock(on); },
+    };
+  });
+
+  /* ---------- salerig: ten per cent off, again and again ---------- */
+  // A jacket at $80 in a shop window. Each week the shop takes a percentage off the price of the week before; in the
+  // second shop, the same number of dollars every week. The arithmetic is exact; prices are shown to the cent.
+  const saleAt = (mode, x, p, c, base) => (mode === 'fixed' ? Math.max(0, base - c * x) : base * (1 - p / 100) ** x);
+  const cents = (v) => Math.round(v * 100) / 100;
+  const usd = (v) => `$${cents(v).toFixed(2)}`;
+  S.rig('salerig', (host, cfg, api) => {
+    const W = 340, H = 194, base = cfg.base || 80, mode = cfg.mode === 'fixed' ? 'fixed' : 'pct', p = cfg.pct || 10, c = cfg.cut || 8, END = cfg.end || 10, still = S.reducedMotion();
+    const price = (x) => saleAt(mode, x, p, c, base);
+    let t = 0, shown = 0, moving = false, raf = 0, off = false;
+    const w = el('div', 'rg'); host.appendChild(w);
+    w.innerHTML = `<div class="rg-stage"><svg class="rg-svg" viewBox="0 0 ${W} ${H}" role="img"></svg></div>`;
+    const svg = w.querySelector('svg');
+    const note = el('div', 'rg-note'); w.appendChild(note);
+    const read = el('div', 'rg-read'); w.appendChild(read);
+    const ctl = el('div', 'rg-ctl', '<button class="btn" type="button" data-go>Another week</button><button class="btn quiet small" type="button" data-again>Start again</button>'); w.appendChild(ctl);
+    const go = ctl.querySelector('[data-go]'), again = ctl.querySelector('[data-again]');
+    w.appendChild(el('div', 'rg-small', mode === 'fixed' ? `A jacket goes on sale at ${usd(base)}. Every week the shop takes ${usd(c)} off the price. A made up shop.` : `A jacket goes on sale at ${usd(base)}. Every week the shop takes ${p}% off the price it had the week before. A made up shop. Prices are rounded to the nearest cent.`));
+    go.addEventListener('click', () => {
+      if (off || moving || t >= END) return;
+      t += 1;
+      if (still) { shown = t; draw(); api.changed(); return; }
+      moving = true; frame.t0 = performance.now(); draw(); api.changed(); raf = requestAnimationFrame(frame);
+    });
+    again.addEventListener('click', () => { if (off || moving) return; t = 0; shown = 0; draw(); api.changed(); });
+    function frame(now) {
+      if (!host.isConnected) return;
+      const q = clamp((now - frame.t0) / 700, 0, 1);
+      shown = t - 1 + q; draw();
+      if (q < 1) raf = requestAnimationFrame(frame); else { shown = t; moving = false; draw(); api.changed(); }
+    }
+    function draw() {
+      const L = 20, RR = 320, X = (v) => L + (RR - L) * v / base, now = price(t), last = t > 0 ? price(t - 1) : null;
+      const vis = moving ? last - (last - now) * (shown - (t - 1)) : now;
+      let g = '';
+      // the week and the price tag
+      g += `<rect x="16" y="8" width="110" height="46" rx="8" style="fill:color-mix(in srgb,var(--ink) 8%,var(--paper));stroke:var(--ink2);stroke-width:1.4"/><rect class="lcd" x="24" y="15" width="94" height="28" rx="4"/><text class="lcdt" x="110" y="35" text-anchor="end">week ${t}</text>`;
+      g += `<rect x="140" y="8" width="184" height="46" rx="8" style="fill:color-mix(in srgb,var(--ink) 8%,var(--paper));stroke:var(--ink2);stroke-width:1.4"/><rect class="lcd" x="148" y="15" width="168" height="28" rx="4"/><text class="lcdt" x="308" y="35" text-anchor="end" style="font-size:18px">${usd(moving ? vis : now)}</text>`;
+      // last week and this week, against the price at the start
+      const BY1 = 86, BY2 = 132, BH = 22;
+      if (last != null) {
+        g += `<text x="${L}" y="${BY1 - 7}">Week ${t - 1}: ${usd(last)}</text><rect class="blk" x="${L}" y="${BY1}" width="${f1(X(last) - L)}" height="${BH}"/>`;
+      }
+      g += `<text x="${L}" y="${BY2 - 7}">${t === 0 ? 'Week 0, on sale' : `Week ${t}`}: ${usd(moving ? vis : now)}</text><rect class="blk" x="${L}" y="${BY2}" width="${f1(Math.max(0, X(vis) - L))}" height="${BH}"/>`;
+      if (last != null && last - vis > 1e-9) g += `<rect x="${f1(X(vis))}" y="${BY2}" width="${f1(X(last) - X(vis))}" height="${BH}" style="fill:none;stroke:var(--shu);stroke-width:1.6;stroke-dasharray:5 3"/>`;
+      g += `<line x1="${X(base)}" y1="${BY1 - 4}" x2="${X(base)}" y2="${BY2 + BH + 6}" style="stroke:var(--ink3);stroke-width:1.2;stroke-dasharray:4 3"/><text x="${X(base) - 5}" y="${BY1 - 8}" text-anchor="end" style="font-size:11px">price at the start</text>`;
+      // the dollar scale
+      const AY = BY2 + BH + 12;
+      g += `<line class="bench" x1="${L}" y1="${AY}" x2="${RR}" y2="${AY}"/>`;
+      for (let v = 0; v <= base + 1e-9; v += 10) g += `<line class="tick" x1="${f1(X(v))}" y1="${AY}" x2="${f1(X(v))}" y2="${AY + (v % 20 ? 4 : 7)}"/>${v % 20 ? '' : `<text class="num" x="${f1(X(v))}" y="${AY + 20}" text-anchor="middle">$${v}</text>`}`;
+      svg.innerHTML = g;
+      const cut = last != null ? last - now : 0;
+      svg.setAttribute('aria-label', `A jacket on sale, week ${t}. Its price is ${usd(now)}${last != null ? `, down from ${usd(last)} the week before` : ''}.`);
+      read.innerHTML = `<span>Week</span><b>${moving ? 'passing' : t}</b><span>Price</span><b>${moving ? 'changing' : usd(now)}</b>`;
+      note.textContent = moving ? 'A week passes.'
+        : t === 0 ? `On sale at ${usd(base)}. Record the price, then wait a week.`
+          : `This week’s cut: ${mode === 'fixed' ? `${usd(c)} off ${usd(last)}` : `${p}% of ${usd(last)}, which is ${usd(cut)}`}.${t >= END ? ` That is ${END} weeks.` : ''}`;
+      go.disabled = off || moving || t >= END;
+      go.textContent = t >= END ? 'The sale has ended' : 'Another week';
+      again.disabled = off || moving || t === 0;
+    }
+    draw();
+    return {
+      read: () => (moving ? null : { x: t, y: cents(price(t)) }),
+      at: (x) => ({ x, y: cents(price(x)) }),
+      set(x) { if (!Number.isInteger(x) || x < 0 || x > END) return null; cancelAnimationFrame(raf); raf = 0; moving = false; t = x; shown = x; draw(); return { x, y: cents(price(x)) }; },
+      lock(on) { off = on; draw(); },
+      destroy() { cancelAnimationFrame(raf); raf = 0; },
+    };
+  });
+  S.saleAt = saleAt;
 })();

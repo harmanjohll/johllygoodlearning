@@ -727,6 +727,7 @@
     { id: 'linear', name: 'A straight line that misses the origin', rule: 'y = ax + b', words: 'A linear relationship. Equal steps in x give equal steps in y, but y is not zero when x is zero, so y ÷ x changes from reading to reading.', map: 'lm-linf' },
     { id: 'inverse', name: 'A curve that falls steeply, then gently', rule: 'xy = k', words: 'Inverse proportion. Double one quantity and the other halves, so x × y is the same for every reading.', map: 'm-prop' },
     { id: 'exponential', name: 'A curve that climbs faster and faster', rule: 'y = 2<sup>x</sup>', words: 'Exponential growth. Each step multiplies by the same number, so each jump is bigger than the one before.', map: 'm-exp' },
+    { id: 'decay', name: 'A curve that falls more and more gently', rule: 'y = a × r<sup>x</sup>', words: 'Exponential decay. Each step multiplies by the same number less than 1, so each drop is smaller than the one before, and the curve never quite reaches zero.', map: 'm-exp' },
     { id: 'curve', name: 'Curves with no simple rule, yet', rule: '', words: 'Not every pattern has a formula you know yet. Describe the shape in words: where it is steep, where it levels off, where it holds still. Later years give some of these curves names.' },
   ];
   S.inq.SHAPES = SHAPES;

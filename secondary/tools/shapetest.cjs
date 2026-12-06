@@ -34,7 +34,7 @@ const path = require('path');
   const bad = store.tagged.filter((t) => !store.shapes.includes(t.split(':')[1])); if (bad.length) issues.push('unknown shapes: ' + bad);
   await open(store.store);
   seen.groups = await p.$$eval('.lb-shape', (gs) => gs.map((g) => ({ h: g.querySelector('h3').textContent, done: g.querySelectorAll('button.lb-th').length, todo: g.querySelectorAll('a.lb-th.todo').length, p: g.querySelector('p').textContent.slice(-60) })));
-  if (seen.groups.length !== 5) issues.push(`expected 5 shape groups, got ${seen.groups.length}`);
+  if (seen.groups.length !== 6) issues.push(`expected 6 shape groups, got ${seen.groups.length}`);
   const todo = await p.$$eval('a.lb-th.todo', (as) => as.map((a) => a.getAttribute('href')));
   if (todo.length !== 1 || todo[0] !== `#/i/${store.skipped}`) issues.push('the one not done is not offered: ' + JSON.stringify(todo));
   if (!seen.groups.some((g) => /You have found it in/.test(g.p))) issues.push('no group says which subjects share it');

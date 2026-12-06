@@ -169,6 +169,22 @@ const ok = (name, cond, extra) => res.push(`${cond ? 'PASS' : 'FAIL'} ${name}${e
   await p.click('.rg-ctl [data-go]');
   await p.waitForFunction((s) => !document.querySelector(s).disabled, recBtn, { timeout: 6000 });
   ok('warmrig: the black can reads 37.4 °C after 10 minutes', /10 min.*37\.4 °C/.test(await p.$eval('.rg-read', (e) => e.textContent)), await p.$eval('.rg-read', (e) => e.textContent));
+  await go('#/i/m-rat/taste', { 'draft:m-rat/taste': { i: 1, lab: { data: [] } } });
+  ok('tasterig: 4 cups of syrup with 2 of water is sweeter than 2 : 3', /Syrup : water4 : 2.*Tastesweeter/.test(await p.$eval('.rg-read', (e) => e.textContent)), await p.$eval('.rg-read', (e) => e.textContent));
+  await p.click(recBtn);
+  ok('tasterig: a jug that does not match is refused', /bad/.test(await p.$eval('.iq-status', (e) => e.className)) && /sweeter than the recipe/.test(await p.$eval('.iq-status', (e) => e.textContent)), await p.$eval('.iq-status', (e) => e.textContent));
+  await p.locator('.rg-ctl').nth(1).locator('[data-d="5"]').click();
+  await p.locator('.rg-ctl').nth(1).locator('[data-d="-1"]').click(); await p.locator('.rg-ctl').nth(1).locator('[data-d="-1"]').click();
+  ok('tasterig: 4 cups of syrup to 6 of water tastes the same', /Syrup : water4 : 6.*Tastesame/.test(await p.$eval('.rg-read', (e) => e.textContent)), await p.$eval('.rg-read', (e) => e.textContent));
+  await p.click(recBtn);
+  ok('tasterig: and is recorded', /1 of 5 readings/.test(await p.$eval('.iq-status', (e) => e.textContent)), await p.$eval('.iq-status', (e) => e.textContent));
+  await go('#/i/m-rat/sale', { 'draft:m-rat/sale': { i: 1, lab: { data: [] } } });
+  ok('salerig: $80.00 in week 0, ready to record', /Week0.*\$80\.00/.test(await p.$eval('.rg-read', (e) => e.textContent)) && !(await p.$eval(recBtn, (e) => e.disabled)), await p.$eval('.rg-read', (e) => e.textContent));
+  for (let k = 0; k < 2; k++) { await p.click('.rg-ctl [data-go]'); await p.waitForFunction((s) => !document.querySelector(s).disabled, recBtn, { timeout: 6000 }); }
+  ok('salerig: 10% off twice gives $64.80, the second cut $7.20', /Week2.*\$64\.80/.test(await p.$eval('.rg-read', (e) => e.textContent)) && /10% of \$72\.00, which is \$7\.20/.test(await p.$eval('.rg-note', (e) => e.textContent)), await p.$eval('.rg-note', (e) => e.textContent));
+  await go('#/i/m-rat/sale', { 'draft:m-rat/sale': { i: 8, lab: { data: [] } } });
+  for (let k = 0; k < 2; k++) { await p.click('.rg-ctl [data-go]'); await p.waitForFunction((s) => !document.querySelector(s).disabled, recBtn, { timeout: 6000 }); }
+  ok('salerig: $8 off twice gives $64.00', /Week2.*\$64\.00/.test(await p.$eval('.rg-read', (e) => e.textContent)) && /\$8\.00 off \$72\.00/.test(await p.$eval('.rg-note', (e) => e.textContent)), await p.$eval('.rg-note', (e) => e.textContent));
   ok('no console errors', errs.length === 0, errs.slice(0, 3).join(' | '));
   console.log(res.join('\n'));
   await b.close();

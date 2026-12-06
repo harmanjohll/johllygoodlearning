@@ -15,11 +15,13 @@
   const M = (s) => `<span class="m">${s}</span>`;
   const V = (s) => `<i>${s}</i>`;
   const fr = (a, b) => `<span class="fr"><span>${a}</span><span>${b}</span></span>`;
+  /** Same taste, bigger jug: the jugs must spread across the syrup the jug can hold. */
+  const syrupSpread = (lab, set) => { const xs = (lab[set || 'data'] || []).map((r) => r.x); const a = Math.min(...xs), b = Math.max(...xs); return b - a >= 5 ? '' : `Your jugs only use ${a} to ${b} cups of syrup. Spread them from 1 cup to 8 cups, so the pattern has room to show.`; };
 
   window.Studio.topic({
     id: 'm-rat', subject: 'maths', floor: 1,
     unit: 'Sec 1: ratio and percentage',
-    blurb: 'Two ways of comparing quantities that run through the whole of science: a ratio, which says how much of one goes with how much of another, and a percentage, which puts every whole on the same scale of 100. You will solve problems with bar models, then use percentages to compare.',
+    blurb: 'Two ways of comparing quantities that run through the whole of science: a ratio, which says how much of one goes with how much of another, and a percentage, which puts every whole on the same scale of 100. You will solve problems with bar models, use percentages to compare and to change quantities, then test both in two investigations.',
 
     lessons: [
       /* ---------------- 1 ---------------- */
@@ -458,6 +460,240 @@
       { q: 'A shop raised the price of a $50 bag by 20%. Later, it reduced the new price by 20%. The shopkeeper says the bag is back to $50. Explain why this is wrong, and find the final price.', marks: 3,
         points: ['After the rise, the price is $50 × 120% = $60', 'The reduction is 20% of $60, which is $12, more than the $10 rise', 'The final price is $60 × 80% = $48, not $50'],
         model: 'After the rise the price is $50 × 120% = $60. The reduction is 20% of the new price, $60, which is $12: more than the $10 that the rise added. So the final price is $60 − $12 = $48, not $50.' },
+    ],
+
+    investigations: [
+      { id: 'taste', shape: 'direct', title: 'Same taste, bigger jug', mins: 14,
+        question: 'To make more of a drink that tastes the same, how much water goes with each amount of syrup?',
+        finding: `For the same taste, the water was always 1½ times the syrup: 2 cups to 3, 4 to 6, 8 to 12. The graph of water against syrup is a straight line through the origin, ${M('water = 1.5 × syrup')}, so the two are in direct proportion, and every point on the line is a ratio equivalent to 2 : 3. Adding the same amount to each part changes the taste; multiplying each part by the same number does not. A weaker recipe, 2 cups of syrup to 5 of water, gave a steeper line: ${M('water = 2.5 × syrup')}.`,
+        sets: { data: 'recipe 2 : 3', data2: 'recipe 2 : 5' },
+        vars: {
+          x: { label: 'syrup', unit: 'cups', min: 0, max: 8, major: 2, minor: 1, dp: 0 },
+          y: { label: 'water', unit: 'cups', min: 0, max: 20, major: 5, minor: 1, dp: 1 },
+          key: 'tl',
+        },
+        model: (x) => 1.5 * x, model2: (x) => 2.5 * x,
+        links: [
+          { to: 'm-ratio', text: 'Every point on your line is a ratio equivalent to 2 : 3: each part of the recipe multiplied by the same number.' },
+          { to: 'm-prop', text: `Water is directly proportional to syrup: ${M('y = 1.5x')}, a straight line through the origin. Double the syrup, double the water.` },
+          { to: 'lp-dens', text: 'Mass against volume for one material is a straight line through the origin too. Density, like the taste here, is a ratio that stays the same however much you take.' },
+          { to: 'c-conc', text: 'Chemists call the strength of a solution its concentration: how much solute is in each unit of volume. Same taste here means the same concentration.' },
+        ],
+        screens: [
+          { type: 'predict', title: 'Wonder',
+            text: 'A drink is made from 2 cups of syrup and 3 cups of water. For a party you want more of it, tasting exactly the same.',
+            ask: 'With 4 cups of syrup, how much water do you need?',
+            options: ['5 cups: add 2 cups to each', '6 cups: double each', '3 cups: the water stays the same', '4 cups: the same as the syrup'],
+            after: 'Your prediction is saved. Now make the drink and taste it.' },
+
+          { type: 'run', title: 'Match the taste',
+            ask: 'Choose an amount of syrup. Add or take away water until your jug tastes the same as the recipe, then record it. Do it for at least five amounts of syrup, from small to large.',
+            rig: { type: 'tasterig', recipe: [2, 3] }, need: 5, max: 8, enough: syrupSpread,
+            start: 'Your jug starts too sweet. Add water until it tastes the same as the recipe, then record it.', more: 'Change the syrup, match the taste again, then record it.',
+            auto: [[1, 1.5], [2, 3], [3, 4.5], [4, 6], [6, 9], [8, 12]],
+            why: 'Five or more jugs that taste the same, from 1 cup of syrup to most of the jug: enough to see a pattern.' },
+
+          { type: 'plot', title: 'Plot your readings',
+            ask: 'Plot each jug as a cross: across to the syrup, then up to the water.' },
+
+          { type: 'trend', title: 'The pattern',
+            ask: 'Describe the shape of your graph.',
+            options: ['A straight line through the origin', 'A straight line that misses the origin', 'A curve that gets steeper and steeper', 'A curve that levels off'],
+            answer: 0,
+            wrong: { 1: 'Follow the line of crosses down and to the left. With no syrup, how much water would you need?', 2: 'Does each extra cup of syrup need more extra water than the one before? Check two steps in your table.', 3: 'Does each extra cup of syrup need less extra water than the one before? Check two steps in your table.' },
+            why: 'The crosses lie on a straight line that would pass through (0, 0): no syrup, no water. Each extra cup of syrup needs the same extra water, 1½ cups.' },
+
+          { type: 'verdict', ask: 'Does your evidence support your prediction?', truth: [1],
+            yes: 'Your evidence supports it: 4 cups of syrup needed 6 cups of water. Doubling each part keeps the taste.',
+            no: 'Your evidence overturned it. 4 cups of syrup needed 6 cups of water: double each part, not add the same to each.' },
+
+          { type: 'number', title: 'Water for each cup',
+            fig: { type: 'iqgraph' },
+            ask: 'For the same taste, how many cups of water go with each cup of syrup?',
+            answer: 1.5, tol: 0.01, unit: 'cups',
+            hint: 'Divide the water by the syrup for any one of your jugs.',
+            why: `Water ÷ syrup is 1.5 for every jug: ${M('3 ÷ 2 = 6 ÷ 4 = 12 ÷ 8 = 1.5')}. That is the gradient of your line, and the 1.5 in ${M('water = 1.5 × syrup')}.` },
+
+          { type: 'choice', title: 'Why adding fails',
+            ask: 'Why does adding 2 cups to each part, 4 cups of syrup with 5 cups of water, not taste the same as 2 : 3?',
+            options: [`Syrup is then ${fr(4, 9)} of the drink, more than ${fr(2, 5)}, so it is sweeter`, 'It does taste the same: there is still 1 cup more water than syrup', 'It is weaker, because there is more water', 'Taste depends only on the amount of syrup'],
+            answer: 0,
+            wrong: { 1: 'Your jug with 4 cups of syrup needed 6 cups of water, not 5. What does the difference of 1 cup miss?', 2: 'There is more water, but there is also twice the syrup. Compare the fraction of the drink that is syrup.', 3: 'A cup of syrup in a bucket of water hardly tastes sweet. What else matters?' },
+            why: `The taste depends on the fraction of the drink that is syrup. 2 : 3 makes syrup ${fr(2, 5)} of the drink; 4 : 5 makes it ${fr(4, 9)}, which is more. The same taste needs an equivalent ratio, made by multiplying each part by the same number, not by adding.` },
+
+          { type: 'run', set: 'data2', title: 'A weaker recipe',
+            ask: 'Another recipe uses 2 cups of syrup to 5 cups of water. Match its taste for at least five amounts of syrup, as before.',
+            rig: { type: 'tasterig', recipe: [2, 5] }, need: 5, max: 8, enough: syrupSpread,
+            start: 'Your jug starts too sweet. Add water until it tastes the same as the new recipe, then record it.', more: 'Change the syrup, match the taste again, then record it.',
+            auto: [[1, 2.5], [2, 5], [3, 7.5], [4, 10], [6, 15], [8, 20]],
+            why: 'Jugs across the range again, so the two recipes can be compared.' },
+
+          { type: 'plot', set: 'data2', title: 'Plot them on the same graph',
+            ask: 'Your 2 : 3 jugs are already there, as crosses. Plot each 2 : 5 jug as a ring.' },
+
+          { type: 'multi', title: 'Compare the two recipes',
+            fig: { type: 'iqgraph' },
+            ask: 'Which of these are true? Choose every one that is.',
+            options: ['Both sets lie on straight lines through the origin', 'The weaker recipe gives the steeper line', 'For 4 cups of syrup, the weaker recipe needs 4 more cups of water', 'The two lines cross at 4 cups of syrup', 'The steeper the line, the sweeter the drink'],
+            answers: [0, 1, 2],
+            hint: 'Compare the two lines at 4 cups of syrup, and where each would meet the axes.',
+            why: 'Both are direct proportion, one gradient for each recipe: 1.5 for 2 : 3 and 2.5 for 2 : 5. At 4 cups of syrup they need 6 and 10 cups of water. More water for each cup of syrup means a weaker drink and a steeper line. The lines meet only at the origin.' },
+
+          { type: 'aim', title: 'Use it, then test it',
+            text: 'Use the 2 : 3 recipe.',
+            ask: 'A punch bowl takes 9 cups of water. How many cups of syrup go with it, for the same taste? Work it out, then the jug is made to your answer.',
+            rig: { type: 'tasterig', recipe: [2, 3] }, range: [1, 8], whole: true, unit: 'cups', notWhole: 'Give a whole number of cups.',
+            outside: (v) => `The jug holds from 1 to 8 cups of syrup, and ${v} cups is outside that.`,
+            answer: 6,
+            goal: (r) => (r.y === 9 ? '' : `With ${r.x} cups of syrup, the same taste needs ${r.y < 9 ? 'less water than the bowl takes. Use more syrup.' : 'more water than the bowl takes. Use less syrup.'}`),
+            hint: 'The water is 1.5 times the syrup, so the syrup is the water ÷ 1.5.',
+            hint2: 'Work out 9 ÷ 1.5.',
+            why: `${M('9 ÷ 1.5 = 6')} cups of syrup. Check with the ratio: ${M('6 : 9 = 2 : 3')}, dividing each part by 3.` },
+
+          { type: 'choice', title: 'Why a straight line?',
+            ask: 'Why must every jug with the same taste lie on one straight line through the origin?',
+            options: ['Each jug is the recipe with both parts multiplied by the same number, so water ÷ syrup never changes', 'Cups can only be counted in halves', 'Water is easier to pour than syrup', 'The line was drawn to fit the points'],
+            answer: 0,
+            wrong: { 1: 'Halves are only how the cups are counted. What stays the same in every jug that tastes right?', 2: 'Pouring has nothing to do with the taste. What stays the same in every jug that tastes right?', 3: 'The points lay on the line before any line was drawn. What stays the same in every jug that tastes right?' },
+            why: `Every jug is ${M('2k : 3k')} for some number ${M('k')}, so water ÷ syrup = ${M('3k ÷ 2k = 1.5')}, the same for every jug. A constant ratio is what direct proportion means, and its graph is a straight line through the origin.` },
+
+          { type: 'number', title: 'Use it: a solution',
+            text: 'A sugar solution is made by dissolving 20 g of sugar in water to make 100 cm³ of solution. You need 250 cm³ of solution that is just as sweet.',
+            ask: 'How much sugar do you need?',
+            answer: 50, tol: 0.01, unit: 'g',
+            hint: 'How many times bigger is 250 cm³ than 100 cm³?',
+            why: `250 cm³ is 2.5 times 100 cm³, so ${M('2.5 × 20 g = 50 g')}. Just as sweet means the same ratio of sugar to solution, as with the syrup in the jug.` },
+
+          { type: 'write', title: 'Write your conclusion',
+            ask: 'Describe how the water depended on the syrup for the same taste, with evidence, and explain why adding the same amount to each part does not keep the taste.',
+            starters: ['For the same taste, the water', 'For example,', 'The graph is', 'Adding the same amount to each part'],
+            points: ['For the same taste, the water was always 1.5 times the syrup.', 'Evidence: 2 cups to 3, 4 to 6, 8 to 12, from your table.', 'The graph is a straight line through the origin: water is directly proportional to syrup.', 'Adding the same to each part changes the fraction that is syrup; multiplying each part by the same number keeps it.'],
+            model: 'For the same taste, the water was always 1.5 times the syrup: 2 cups to 3, 4 cups to 6 and 8 cups to 12. The graph of water against syrup is a straight line through the origin, so the water is directly proportional to the syrup, and every jug is a ratio equivalent to 2 : 3. Adding the same amount to each part does not keep the taste: 4 : 5 makes the syrup 4/9 of the drink instead of 2/5, so it is sweeter. Multiplying each part by the same number keeps the fraction that is syrup, and so the taste.' },
+
+          { type: 'next', title: 'Your next question',
+            ask: 'What would you investigate next?',
+            ideas: ['If you use 2 : 3 and then add one more cup of water, how much syrup must you add to get the taste back?', 'Mix a jug of 2 : 3 with a jug of 2 : 5. What ratio do you get?', 'How do recipes for cooking for 4 people change for 10 people?', 'Does salty water taste twice as salty with twice the salt in the same water?'] },
+        ] },
+
+      { id: 'sale', shape: 'decay', title: 'Ten per cent off, again and again', mins: 16,
+        question: 'A shop takes 10% off a price every week. How does the price fall, and is that the same as taking off the same number of dollars every week?',
+        finding: `Taking 10% off every week multiplied the price by 0.9 each week: $80, $72, $64.80, $58.32 and on. Each week's cut was 10% of a smaller price, so the cuts shrank, from $8 in week 1 to about $3.10 in week 10, and the graph is a curve that flattens out but never reaches zero. After 10 weeks the jacket cost ${M('80 × 0.9<sup>10</sup> ≈ $27.89')}, about a third of its price, not nothing: ten cuts of 10% are not 100%. It first cost less than half after 7 weeks, whatever its starting price. The shop that took $8 off every week cut the same in week 1, but fell in a straight line and gave the jacket away in week 10.`,
+        sets: { data: '10% off a week', data2: '$8 off a week' },
+        vars: {
+          x: { label: 'week', unit: '', min: 0, max: 10, major: 1, minor: 1, dp: 0 },
+          y: { label: 'price', unit: 'dollars', min: 0, max: 80, major: 10, minor: 5, dp: 2 },
+          key: 'tr',
+        },
+        model: (x) => 80 * 0.9 ** x, model2: (x) => 80 - 8 * x,
+        links: [
+          { to: 'm-pct', text: 'Each week is a decrease of 10%: multiply by 90%. Ten of them multiply by 0.9 ten times; they do not take off 100%.' },
+          { to: 'lm-linf', text: `The $8 a week shop is a linear function, ${M('y = 80 − 8x')}: the same step down every week, a straight line.` },
+          { to: 'm-exp', text: `Multiplying by the same number at every step is exponential decay. Its graph, ${M('y = 80 × 0.9<sup>x</sup>')}, returns in Additional Mathematics.` },
+          { to: 'p-half', text: 'A radioactive sample loses half of what is left in every half life: the same kind of curve, halving in place of 10% off.' },
+        ],
+        screens: [
+          { type: 'predict', title: 'Wonder',
+            text: 'A jacket goes on sale at $80. Every week the shop takes 10% off the price it had the week before.',
+            ask: 'After 10 weeks, the jacket will cost:',
+            options: ['Nothing: ten cuts of 10% make 100%', 'About a third of $80', 'Exactly half, $40', 'About $8, a tenth of the price'],
+            after: 'Your prediction is saved. Now follow the price, week by week.' },
+
+          { type: 'run', title: 'Week by week',
+            ask: 'Record the price in week 0, before any cut. Then let a week pass, record the new price, and keep going for 10 weeks.',
+            rig: { type: 'salerig', mode: 'pct', pct: 10 }, need: 8, max: 11,
+            start: 'Record the price now, in week 0. Then let a week pass.', more: 'Let another week pass, then record the new price.',
+            auto: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
+            enough: (lab, set) => { const xs = (lab[set || 'data'] || []).map((r) => r.x); return Math.min(...xs) > 0 ? 'Your readings miss the start. Press Start again, and record the price in week 0.' : Math.max(...xs) < 10 ? `Your readings stop at week ${Math.max(...xs)}. Keep going to week 10, to test your prediction.` : ''; },
+            why: 'Every week from the start of the sale to week 10: enough to see the whole shape, and to test your prediction.' },
+
+          { type: 'plot', title: 'Plot your readings',
+            ask: 'Plot each week as a cross: across to the week, then up to the price.' },
+
+          { type: 'trend', title: 'The pattern',
+            ask: 'Describe the shape of your graph.',
+            options: ['It falls by a little less each week: a curve that gets less and less steep', 'It falls by the same amount each week: a straight line', 'It falls faster and faster', 'It falls to zero, then stays there'],
+            answer: 0,
+            wrong: { 1: 'Compare the cut in week 1 with the cut in week 10, from your table.', 2: 'Where is your graph steepest, at the start or at the end?', 3: 'Look at your reading for week 10. Is it zero?' },
+            why: 'The cut is 10% of a smaller price each week: $8, then $7.20, then $6.48. The crosses fall along a curve that flattens out, and never reaches zero.' },
+
+          { type: 'verdict', ask: 'Does your evidence support your prediction?', truth: [1],
+            yes: 'Your evidence supports it: after 10 weeks the jacket costs $27.89, about a third of $80.',
+            no: 'Your evidence overturned it. After 10 weeks the jacket costs $27.89, about a third of $80: ten cuts of 10% are not 100%.' },
+
+          { type: 'number', title: 'The cut in week 3',
+            fig: { type: 'iqgraph' },
+            ask: 'From your table, how much was cut in week 3, from the week 2 price to the week 3 price?',
+            answer: 6.48, tol: 0.01, unit: 'dollars',
+            hint: 'Subtract the week 3 price from the week 2 price.',
+            why: `${M('$64.80 − $58.32 = $6.48')}, which is 10% of $64.80. In week 1 the cut was $8; each week it is 10% of a smaller price.` },
+
+          { type: 'choice', title: 'The multiplier',
+            ask: 'Each week, the new price is what percentage of the price the week before?',
+            options: ['90%: multiply by 0.9', '10%: multiply by 0.1', 'It is $8 less each time', '110%: multiply by 1.1'],
+            answer: 0,
+            wrong: { 1: '10% is what is taken off. What is left?', 2: 'Check your table: was the cut $8 every week?', 3: 'The price goes down, so the multiplier is less than 1.' },
+            why: `Taking off 10% leaves 90%, so each week the price is multiplied by 0.9. After 3 weeks: ${M('80 × 0.9 × 0.9 × 0.9 = 58.32')}.` },
+
+          { type: 'fill', title: 'Index notation', mathy: true,
+            ask: 'Write the price after 5 weeks, in dollars, using index notation.',
+            template: '80 × 0.9<sup>{0}</sup>', bank: ['5', '4', '0.5', '50'], answers: ['5'],
+            hint: 'Count the weeks: one 0.9 for each.',
+            why: `Five weeks multiply by 0.9 five times: ${M('80 × 0.9<sup>5</sup> = 47.24')}, to the nearest cent. Check it against your table.` },
+
+          { type: 'run', set: 'data2', title: 'Now a second shop',
+            ask: 'A second shop puts the same jacket on sale at $80, but takes $8 off every week. Record its price for 10 weeks.',
+            rig: { type: 'salerig', mode: 'fixed', cut: 8 }, need: 8, max: 11,
+            start: 'Record the price now, in week 0. Then let a week pass.', more: 'Let another week pass, then record the new price.',
+            auto: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
+            enough: (lab, set) => { const xs = (lab[set || 'data'] || []).map((r) => r.x); return Math.min(...xs) > 0 ? 'Your readings miss the start. Press Start again, and record the price in week 0.' : Math.max(...xs) < 10 ? `Your readings stop at week ${Math.max(...xs)}. Keep going to week 10, as you did for the first shop.` : ''; },
+            why: 'The same weeks as before, so the two shops can be compared.' },
+
+          { type: 'plot', set: 'data2', title: 'Plot them on the same graph',
+            ask: 'The first shop is already there, as crosses. Plot the second shop as rings.' },
+
+          { type: 'multi', title: 'Compare the two shops',
+            fig: { type: 'iqgraph' },
+            ask: 'Which of these are true? Choose every one that is.',
+            options: ['Both shops cut $8 in the first week', 'The second shop’s prices fall in a straight line', 'The first shop’s weekly cut gets smaller every week', 'Both jackets are free in week 10', 'After week 1, the second shop is always cheaper'],
+            answers: [0, 1, 2, 4],
+            hint: 'Compare the two shops in week 1, then in week 10.',
+            why: 'In week 1, 10% of $80 is $8, so both cut $8. After that the second shop still cuts $8, a straight line down to $0 in week 10, while the first shop cuts 10% of a smaller price each week, $7.20, then $6.48, and still charges $27.89 in week 10.' },
+
+          { type: 'aim', title: 'Use it, then test it',
+            text: 'Use the first shop, 10% off a week.',
+            ask: 'In which week does the jacket first cost less than half its starting price, $40? Work it out from your graph or table, then the sale is run to that week.',
+            rig: { type: 'salerig', mode: 'pct', pct: 10 }, range: [0, 10], whole: true, unit: 'weeks', notWhole: 'Give a whole number of weeks.',
+            outside: (v) => `The sale runs from week 0 to week 10, and ${v} is outside that.`,
+            answer: 7,
+            goal: (r) => (r.y >= 40 ? `In week ${r.x} it costs $${r.y.toFixed(2)}: not below $40 yet. Wait longer.` : Studio.saleAt('pct', r.x - 1, 10, 8, 80) < 40 ? `In week ${r.x} it costs $${r.y.toFixed(2)}, below $40, but it was already below $40 the week before. Stop sooner.` : ''),
+            hint: 'Find $40 on the side axis, go across to your curve, then down to the weeks.',
+            hint2: 'Check your table: one week is just above $40, and the next is the first below.',
+            why: 'Week 7: in week 6 it costs $42.52, and in week 7 $38.26, the first price below $40.' },
+
+          { type: 'choice', title: 'Does the price matter?',
+            ask: 'A $250 coat in the same shop also loses 10% a week. In which week does it first cost less than half, $125?',
+            options: ['Week 7, the same as the jacket', 'Later, because it costs more', 'Sooner, because more dollars are cut each week', 'Never, because it costs too much'],
+            answer: 0,
+            wrong: { 1: 'More dollars are cut from the coat each week. Compare the fraction of its price that is left.', 2: 'More dollars are cut, but there are more dollars to cut. Compare the fraction of its price that is left.', 3: 'Every price is multiplied by 0.9 each week. What happens to the fraction that is left?' },
+            why: `Every price is multiplied by 0.9 each week, whatever it starts at. After 6 weeks ${M('0.9<sup>6</sup> ≈ 0.53')} of the price is left, and after 7 weeks ${M('0.9<sup>7</sup> ≈ 0.48')}: less than half, for the jacket, the coat or anything else.` },
+
+          { type: 'number', title: 'Use it: a bouncing ball',
+            text: 'On a hard floor, a ball gets back about 60% of the height it falls from, every bounce, as in How high does it bounce?',
+            ask: 'Dropped from 200 cm, how high does it rise after its third bounce?',
+            answer: 43.2, tol: 0.1, unit: 'cm',
+            hint: 'Each bounce multiplies the height by 0.6. Do it three times.',
+            why: `${M('200 × 0.6 × 0.6 × 0.6 = 200 × 0.6<sup>3</sup> = 43.2')} cm. The same percentage of a smaller height every time: the bounces shrink like the sale price.` },
+
+          { type: 'write', title: 'Write your conclusion',
+            ask: 'Describe how the price fell in each shop, with evidence, and explain why 10 cuts of 10% do not take the price to zero.',
+            starters: ['In the first shop, the price', 'After 10 weeks', 'In the second shop', 'This is because'],
+            points: ['In the first shop the price fell by less each week: a curve that flattens out.', 'Evidence: after 10 weeks it cost $27.89, about a third of $80.', 'In the second shop it fell by $8 every week, a straight line, to $0 in week 10.', 'Reason: each 10% cut is 10% of a smaller price, so the price is multiplied by 0.9 each week and never reaches zero.'],
+            model: 'In the first shop, the price fell by a little less each week, along a curve that flattens out. After 10 weeks it cost $27.89, about a third of $80, not nothing. In the second shop it fell by $8 every week, in a straight line, to $0 in week 10. Both cut $8 in the first week, but each 10% cut is 10% of a smaller price than the week before: $8, then $7.20, then $6.48. Taking off 10% multiplies the price by 0.9, so after 10 weeks it has been multiplied by 0.9 ten times, which is about 0.35, and it can never reach zero.' },
+
+          { type: 'next', title: 'Your next question',
+            ask: 'What would you investigate next?',
+            ideas: ['Is 20% off a week twice as fast to half price as 10% off a week?', 'If a price goes up 10% a week instead, when does it double?', 'Which is better for a saver: 3% added each year, or a fixed $3 on every $100 saved at the start?', 'A phone loses 25% of its value each year. When is it worth less than a quarter of its price?'] },
+        ] },
     ],
 
     simulate: [

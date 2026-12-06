@@ -55,7 +55,18 @@ fs.mkdirSync(out, { recursive: true });
   async function doRun(info, wrong) {
     // real clicks: step the rig through values, run it if it needs running, record
     const rec = '.iq-rec [data-rec]';
-    if (info.rig === 'coolrig' || info.rig === 'foldrig' || info.rig === 'warmrig') { // record, then wait a minute, from wherever the clock stands; when wrong, stop after `need` readings, short of the end
+    if (info.rig === 'tasterig') { // set the syrup, add water until the taste matches, record; when wrong, try a jug that is too sweet first, then bunch the readings at the start
+      const k = info.auto[0][1] / info.auto[0][0];
+      const items = wrong ? [1, 2, 3, 4, 5].slice(0, info.need).map((v) => [v, v * k]) : info.auto;
+      let tried = false;
+      for (const [v, wv] of items) {
+        await setStep(0, v);
+        if (wrong && !tried) { tried = true; await setStep(1, wv - 1); await p.click(rec); const st = await p.$eval('.iq-status', (e) => e.className + ' ' + e.textContent); log.push('too sweet: ' + st); if (!/bad/.test(st)) issues.push('tasterig: a jug that does not match was recorded'); }
+        await setStep(1, wv); await p.click(rec); await p.waitForTimeout(30);
+      }
+      return;
+    }
+    if (info.rig === 'coolrig' || info.rig === 'foldrig' || info.rig === 'warmrig' || info.rig === 'salerig') { // record, then wait a minute, from wherever the clock stands; when wrong, stop after `need` readings, short of the end
       for (let n = 0; n < 12; n++) {
         await p.waitForFunction(() => { const b = document.querySelector('.iq-rec [data-rec]'); return b && !b.disabled; }, null, { timeout: 8000 });
         await p.click(rec); await p.waitForTimeout(30);
