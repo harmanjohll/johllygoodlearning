@@ -7,8 +7,9 @@
 (function () {
   'use strict';
   window.Studio.VERSION = {
-    n: 55, date: '6 Dec 2026',
+    n: 56, date: '6 Dec 2026',
     log: [
+      [56, '6 Dec 2026', 'Chemical changes opens in Chemistry with three lessons: something new (physical or chemical, and word equations), same atoms, new partners (atoms rearranged, and mass on a balance, open and sealed), and acid, alkali or neutral (litmus, Universal Indicator, butterfly pea and red cabbage).'],
       [55, '6 Dec 2026', 'Five bridges from Ratio and percentage to the sciences: a formula as a ratio, which sugar solution is sweeter, two potatoes compared by percentage, mass on the Moon, and the energy a bouncing ball keeps. Ratio and percentage is complete.'],
       [54, '6 Dec 2026', 'Two Ratio investigations: match the taste of a drink as the jug grows, and follow a price that loses 10% every week against one that loses $8. A new shape, decay, joins Shapes across subjects.'],
       [53, '6 Dec 2026', 'Ratio and percentage completes its lessons: percentage change, with percentage points through the GST rise from 8% to 9%, and working back to the price before a discount, with a new interactive for both. Written questions and a mind map too.'],

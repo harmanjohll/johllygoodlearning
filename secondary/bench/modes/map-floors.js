@@ -165,19 +165,13 @@
   add('c-bond', [
     ['lc-props', 'Physical properties', 'Electrical and thermal conductivity, melting and boiling point, strength, hardness, flexibility and density can be observed or measured. Data on them tell you which material suits a job.', 'LSS 2'],
   ]);
-  add('c-calc', [
+  add('c-chg', [
     ['lc-chg', 'Chemical change', 'A chemical change forms one or more new substances. A word equation names the reactants and the products: magnesium + oxygen → magnesium oxide.', 'LSS 11'],
     ['lc-conserve', 'Conservation of mass', 'In a chemical reaction, atoms are rearranged but never created or destroyed. So the total mass stays the same, as long as no gas escapes.', 'LSS 11'],
-  ]);
-  add('c-acid', [
     ['lc-ind', 'Indicators', 'Acids turn blue litmus red and alkalis turn red litmus blue. Universal Indicator shows how acidic or alkaline a solution is by its colour, and some plant extracts work as indicators too.', 'LSS 11'],
     ['lc-acids', 'How acids react', 'Acid + alkali → salt + water, which is neutralisation. Acid + metal → salt + hydrogen, and acid + carbonate → salt + water + carbon dioxide.', 'LSS 11'],
-  ]);
-  add('c-redox', [
     ['lc-oxid', 'Oxidation in everyday life', 'Oxidation is a chemical change in which a substance combines with oxygen. Rusting and cellular respiration are both oxidation reactions.', 'LSS 11'],
     ['lc-plate', 'Electroplating', 'Passing an electric current through a suitable solution can coat an object with a thin layer of metal. It is a chemical change caused by electricity.', 'LSS 11'],
-  ]);
-  add('c-en', [
     ['lc-comb', 'Combustion', 'Combustion is burning: a substance reacts with oxygen and gives out heat and light. When natural gas burns, methane + oxygen → carbon dioxide + water.', 'LSS 11'],
     ['lc-decomp', 'Thermal decomposition', 'Heating breaks some compounds down into two or more simpler substances: calcium carbonate → calcium oxide + carbon dioxide.', 'LSS 11'],
   ]);
@@ -246,9 +240,13 @@
     'p-en': ['p-dyn'], // work done and the conservation of energy, at Lower Secondary in Forces
     'p-mag': ['p-dyn', 'p-em'], // magnetic force acts without contact; electromagnets
     'p-emi': ['p-em', 'p-en'], // magnetic effect of a current; energy conversion
-    'c-qa': ['c-acid'], // indicators and gas forming reactions are the first tests
-    'c-org': ['c-en', 'c-bond'], // combustion of fuels; molecules
-    'c-air': ['c-en'], // products of combustion
+    'c-calc': ['c-chg'], // atoms rearranged and mass conserved
+    'c-acid': ['c-chg'], // indicators and how acids react
+    'c-redox': ['c-chg'], // oxidation and electroplating
+    'c-en': ['c-chg'], // combustion and thermal decomposition
+    'c-qa': ['c-chg'], // indicators and gas forming reactions are the first tests
+    'c-org': ['c-chg', 'c-bond'], // combustion of fuels; molecules
+    'c-air': ['c-chg'], // products of combustion
     'b-exc': ['b-th', 'b-move'], // blood vessels and diffusion
   };
   M.topics.forEach((t) => { if (needs[t.id]) t.needs = needs[t.id]; });

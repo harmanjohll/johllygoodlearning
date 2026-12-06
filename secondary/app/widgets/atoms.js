@@ -403,4 +403,6 @@
     };
   });
   S.molecules = MOLS;
+  /** Shared with change.js: atom radii, names and the drawing of one atom. */
+  S.atomArt = { RAD, ANAME, atomSVG, fText, fHTML };
 })();

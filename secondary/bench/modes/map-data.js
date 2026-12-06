@@ -152,6 +152,7 @@
   I('c-sub', 'Protons, neutrons and electrons', 'The proton number defines the element; the electrons decide how it reacts.');
   I('c-ec', 'Electronic configuration', 'Electrons fill shells 2, 8, 8; the outer shell matches the group.');
   I('c-iso', 'Isotopes', 'Atoms of the same element with different numbers of neutrons.');
+  T('c-chg', 'chemistry', 'Chemical changes', 'Chemical changes', 'Lower Secondary Science topic 11. Its ideas open the Sec 3 and 4 reaction topics.');
   T('c-bond', 'chemistry', 'Bonding and structure', 'Chemical bonding and structure');
   I('c-ionic', 'Ionic bonding', 'Electrons transfer from metal to non metal; oppositely charged ions attract in a giant lattice.');
   I('c-cov', 'Covalent bonding', 'Non metal atoms share pairs of electrons.');
