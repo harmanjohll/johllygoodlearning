@@ -237,7 +237,7 @@
      The line under the picture says in Malay what each tap did. */
   const VB_W = 300, VB_H = 236;
   const DESK = ['buku', 'kertas', 'pensel', 'pemadam', 'pembaris'];
-  const SLOT_W = 43.6, DESK_X = 4, DESK_TOP = 140;
+  const SLOT_W = 48.8, DESK_X = 4, DESK_TOP = 140;
   const slotX = (i) => DESK_X + SLOT_W * (i + 0.5);
   const T = {
     buku: { pj: 'sebuah', en: 'a book' },
@@ -249,11 +249,11 @@
   const nm = (t) => (T[t].pj ? `${T[t].pj} ${t}` : t);
   const SPOTS = {
     papan: { r: [6, 6, 152, 74], ms: 'papan putih', en: 'the whiteboard' },
-    jam: { r: [174, 10, 46, 48], ms: 'sebuah jam', en: 'a clock' },
-    rak: { r: [226, 50, 70, 178], ms: 'rak buku', en: 'the bookshelf' },
-    beg: { r: [14, 154, 74, 74], ms: 'sebuah beg', en: 'a bag' },
-    kerusi: { r: [90, 154, 54, 74], ms: 'sebuah kerusi', en: 'a chair' },
-    tong: { r: [148, 154, 60, 74], ms: 'tong sampah', en: 'the rubbish bin' },
+    jam: { r: [180, 8, 52, 54], ms: 'sebuah jam', en: 'a clock' },
+    rak: { r: [248, 50, 52, 178], ms: 'rak buku', en: 'the bookshelf' },
+    beg: { r: [10, 154, 78, 74], ms: 'sebuah beg', en: 'a bag' },
+    kerusi: { r: [92, 154, 60, 74], ms: 'sebuah kerusi', en: 'a chair' },
+    tong: { r: [162, 154, 64, 74], ms: 'tong sampah', en: 'the rubbish bin' },
   };
   DESK.forEach((t, i) => { SPOTS['s' + i] = { r: [DESK_X + SLOT_W * i, 84, SLOT_W, 66], slot: t }; });
   const PLACE = {
@@ -267,11 +267,11 @@
     sebatang: ['Sebatang untuk benda yang panjang.', 'Sebatang is for long things.'],
     sehelai: ['Sehelai untuk benda yang nipis.', 'Sehelai is for thin things.'],
   };
-  const ROOM_BACK = board(10, 8, 150, 64) + clock(197, 34, 16)
-    + shelf(228, 96, 66, 130)
-    + `<rect class="bsk-kayu" x="${DESK_X}" y="${DESK_TOP}" width="${SLOT_W * 5}" height="9" rx="2"/><path class="bsk-kayu" d="M10 149h8v77h-8zM208 149h8v77h-8z"/>`
+  const ROOM_BACK = board(10, 8, 150, 64) + clock(206, 35, 16)
+    + shelf(251, 96, 45, 130)
+    + `<rect class="bsk-kayu" x="${DESK_X}" y="${DESK_TOP}" width="${SLOT_W * 5}" height="9" rx="2"/><path class="bsk-kayu" d="M10 149h8v77h-8zM234 149h8v77h-8z"/>`
     + '<rect class="bsk-kayu" x="101" y="156" width="38" height="22" rx="3"/><path class="ink" d="M105 178v8M135 178v8"/><rect class="bsk-kayu" x="97" y="186" width="46" height="7" rx="2"/><path class="ink" d="M101 193v33M139 193v33"/>'
-    + '<path class="fill" d="M160 226l-4-40h44l-4 40z"/><rect class="fill" x="152" y="180" width="52" height="7" rx="3"/><path class="bsk-thin" d="M170 194l1 26M178 194v26M186 194l-1 26"/>'
+    + '<path class="fill" d="M176 226l-4-40h44l-4 40z"/><rect class="fill" x="168" y="180" width="52" height="7" rx="3"/><path class="bsk-thin" d="M186 194l1 26M194 194v26M202 194l-1 26"/>'
     + '<line class="ground" x1="4" y1="226" x2="296" y2="226"/>'
     + '<path class="ink" d="M40 176q0-14 11-14t11 14"/>';
   const BAG_FRONT = '<rect class="dye" x="24" y="174" width="54" height="52" rx="10"/><rect class="fill" x="35" y="196" width="32" height="17" rx="4"/>';
@@ -323,7 +323,7 @@
         if (held === t || m) top += ring(x, DESK_TOP - lift - (o.h * s) / 2, 20, (o.h * s) / 2 + 7, m);
       });
       order.rak.forEach((t, j) => {
-        const o = TH[t], n = order.rak.length, x = 234 + 54 * (j + 0.5) / n, lift = held === t ? 6 : 0, s = 0.62;
+        const o = TH[t], n = order.rak.length, x = 254 + 38 * (j + 0.5) / n, lift = held === t ? 6 : 0, s = 0.62;
         top += put(o.svg, x.toFixed(1), 96 - lift, s);
         const m = marks && marks[t];
         if (held === t || m) top += ring(x, 96 - lift - (o.h * s) / 2, 15, (o.h * s) / 2 + 6, m);
@@ -361,7 +361,7 @@
     }
     w.addEventListener('click', (ev) => {
       if (ev.target.closest('.bsk-next')) {
-        if (ti >= tasks.length - 1) { reset(); ti = 0; } else { ti++; held = null; marks = null; said = null; done = false; }
+        if (ti >= tasks.length - 1) { reset(); ti = 0; } else { ti++; if (held && task().take !== held) held = null; marks = null; said = null; done = false; }
         S.sfx('tap'); paint(); return;
       }
       const h = ev.target.closest('.bsk-hit');
