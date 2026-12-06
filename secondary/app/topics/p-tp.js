@@ -45,6 +45,14 @@
      proportion to the temperature rise goes beyond the syllabus,
      which asks only that solids expand when heated. Both modelled,
      with a small fixed error on each reading.
+   - Investigations (rigs wraprig and warmrig in widgets/rigs.js):
+     One more layer? uses an illustrative rule, fall = lid + 6 ÷ (1 +
+     layers) °C, so that the sides and the lid each matter by a
+     believable amount; the syllabus asks only that insulators slow
+     heat transfer. Under the lamp follows T = 30 + D(1 − e^(−t/τ)),
+     a curve beyond Lower Secondary; the idea that the can levels off
+     where heat out equals heat in is named, not derived. Both
+     modelled, with a small fixed error on each reading.
    Interactives are in widgets/heat.js, widgets/radiation.js,
    widgets/insulate.js and widgets/expand.js.
    Copy rule: no hyphens or dashes in any visible text.
@@ -821,6 +829,234 @@
           { type: 'next', title: 'Your next question',
             ask: 'What would you investigate next?',
             ideas: ['Does a rod twice as long grow twice as much?', 'Where would a line for aluminium lie?', 'Does the rod go back to exactly 1 m when it cools?', 'Do liquids expand in proportion to the temperature rise, as solids do?'] },
+        ] },
+
+      /* a beaker wrapped in layers of felt: insulators slow conduction (LSS 10); each layer helps less than the one before,
+         and the lid the felt does not cover sets a floor. The rule fall = lid + 6 ÷ (1 + layers) is illustrative */
+      { id: 'wrap', shape: 'curve', title: 'One more layer?', mins: 15,
+        question: 'How does the fall in temperature of a beaker of hot water in 10 minutes depend on the number of layers of felt wrapped round it?',
+        finding: 'Each layer of felt cut the fall, but by less than the one before: a curve that falls steeply, then levels off. The first layer cut the fall by about 3 °C, the sixth by only about 0.2 °C. With the sides well wrapped, most of the heat left through the lid, which the felt does not cover, so the curve levelled off at about the lid’s share. An insulated foam lid cut the fall by the same amount at every number of layers and let the curve level off lower. The weakest part of an insulator decides how well it works.',
+        sets: { data: 'cardboard lid', data2: 'foam lid' },
+        vars: {
+          x: { label: 'layers of felt', unit: '', min: 0, max: 8, major: 1, minor: 1, dp: 0 },
+          y: { label: 'fall in 10 minutes', unit: '°C', min: 0, max: 10, major: 2, minor: 0.5, dp: 1 },
+          cols: [
+            { k: 'x', label: 'layers of felt', unit: '', dp: 0 },
+            { k: 'end', label: 'after 10 minutes', unit: '°C', dp: 1 },
+            { k: 'y', label: 'fall', unit: '°C', dp: 1 },
+          ],
+          key: 'tr',
+        },
+        model: (n) => 2 + 6 / (1 + n), model2: (n) => 0.6 + 6 / (1 + n),
+        links: [
+          { to: 'lp-3ways', text: 'Felt traps air, a poor conductor, so it slows the heat conducted out through the sides. The lid is another way out, and the felt does nothing for it.' },
+          { to: 'lp-conv', text: 'The heat that leaves the water is not lost: it warms the room. Insulation only slows how fast it gets there.' },
+        ],
+        screens: [
+          { type: 'predict', title: 'Wonder',
+            text: 'A flask keeps soup hot for hours, and a cool box keeps drinks cold. Both are wrapped in insulators. You will wrap a beaker of hot water in layers of felt and measure how much it cools in 10 minutes.',
+            ask: 'What do you think each extra layer of felt will do?',
+            options: ['Cut the fall, but by less than the layer before', 'Cut the fall by the same amount each time', 'With enough layers, stop it cooling altogether', 'Make little difference'],
+            after: 'Your prediction is saved. First, plan a fair test.' },
+
+          { type: 'sort', title: 'Plan a fair test',
+            ask: 'Sort each variable.',
+            bins: ['I change it', 'I measure it', 'I keep it the same'],
+            items: [['The number of layers of felt', 0], ['The fall in temperature in 10 minutes', 1], ['The starting temperature, 80 °C', 2], ['The amount of water', 2], ['The lid', 2], ['The time, 10 minutes', 2]],
+            hint: 'One thing you change by wrapping, one thing you read on the thermometer. Everything else stays as it is.',
+            why: 'Change only the number of layers and read the fall. The same 250 cm³ of water, starting at 80 °C, with the same lid, for the same 10 minutes: only the felt can make the difference.' },
+
+          { type: 'run', title: 'Wrap it, layer by layer',
+            ask: 'Start with no felt. Start the clock, record the fall after 10 minutes, then add a layer and refill. Take at least five readings, from no felt up to 6 layers.',
+            rig: { type: 'wraprig', lid: 'card' }, need: 5, max: 7, spread: 5,
+            start: 'Start the clock with no felt, then record.', more: 'Add a layer, refill and start the clock, then record.',
+            auto: [0, 1, 2, 3, 4, 5, 6],
+            enough: (lab, set) => { const xs = (lab[set || 'data'] || []).map((r) => r.x), a = Math.min(...xs), b = Math.max(...xs); return b - a >= 5 ? '' : `Your readings only cover ${a} to ${b} layers. Go from no felt up to 6 layers, so the pattern has room to show.`; },
+            hint: 'Include no felt at all, and 6 layers.',
+            why: 'Readings from no felt to 6 layers: enough to see what each extra layer does.' },
+
+          { type: 'plot', title: 'Plot your readings',
+            ask: 'Plot each reading as a cross: across to the number of layers, then up to the fall.' },
+
+          { type: 'trend', title: 'The pattern',
+            ask: 'Describe the shape your crosses make.',
+            options: ['A curve that falls steeply at first, then levels off', 'A straight line sloping down', 'A curve that falls more and more steeply', 'No clear pattern'],
+            answer: 0,
+            wrong: { 1: 'Compare the drop from 0 to 1 layer with the drop from 5 to 6 layers. Are they the same?', 2: 'Where is your graph steepest, at the left or at the right?', 3: 'Cover any one cross. Do the rest follow one smooth shape?' },
+            why: 'The first layer made a big drop; each layer after it made a smaller one. The crosses follow a curve that falls steeply, then flattens out.' },
+
+          { type: 'verdict', ask: 'Does your evidence support your prediction?', truth: [0],
+            yes: 'Your evidence supports it: each layer cut the fall, but by less than the one before.',
+            no: 'Your evidence overturned it. Each layer helped, but less than the one before, and even 6 layers did not stop the cooling.' },
+
+          { type: 'number', title: 'The first layer',
+            ask: 'From your table, by how much did the first layer of felt cut the fall? Take the fall with 1 layer from the fall with none.',
+            answer: (lab) => { const d = Object.fromEntries((lab.data || []).map((r) => [r.x, r.y])); return d[0] != null && d[1] != null ? Math.round((d[0] - d[1]) * 10) / 10 : 3; }, tol: 0.15, unit: '°C',
+            hint: 'Find the fall with no felt and the fall with 1 layer in your table. Subtract.',
+            why: (lab) => { const d = Object.fromEntries((lab.data || []).map((r) => [r.x, r.y])); const f = (a, b) => (d[a] != null && d[b] != null ? (d[a] - d[b]).toFixed(1) : null); const a = f(0, 1) || '3.0', b = f(5, 6); return `The first layer cut the fall by ${a} °C.${b ? ` From 5 layers to 6, it fell by only ${b} °C less.` : ''} Each layer adds the same thickness of trapped air. With no felt, a lot of heat is escaping through the sides, so the first layer stops a lot of it. With five layers on, little is getting through the sides anyway, so a sixth can stop only a little more.`; } },
+
+          { type: 'choice', title: 'Where is it going now?',
+            text: 'Even with 6 layers of felt, the water still fell by nearly 3 °C in 10 minutes.',
+            ask: 'Where is most of that heat escaping now?',
+            options: ['Through the cardboard lid, which the felt does not cover', 'Through the felt', 'Into the thermometer', 'Nowhere: the thermometer must be wrong'],
+            answer: 0,
+            wrong: { 1: 'Some still gets through the felt, but adding layers barely changed the fall any more. What part of the beaker is not wrapped at all?', 2: 'The thermometer is tiny. What part of the beaker is not wrapped?', 3: 'Something 50 °C hotter than the room always loses heat somewhere. What part of the beaker is not wrapped?' },
+            why: 'The felt only covers the sides. The heat escaping through the lid is the same however many layers there are, about 2 °C worth in 10 minutes. That is the level your curve is heading for: however much felt you add, it cannot fall below the lid’s share.' },
+
+          { type: 'run', set: 'data2', title: 'Now an insulated lid',
+            ask: 'Swap the cardboard lid for a thick foam one. Take at least five readings again, from no felt up to 6 layers.',
+            rig: { type: 'wraprig', lid: 'foam' }, need: 5, max: 7, spread: 5,
+            start: 'Start the clock with no felt, then record.', more: 'Add a layer, refill and start the clock, then record.',
+            auto: [0, 1, 2, 3, 4, 5, 6],
+            enough: (lab, set) => { const xs = (lab[set || 'data'] || []).map((r) => r.x), a = Math.min(...xs), b = Math.max(...xs); return b - a >= 5 ? '' : `Your readings only cover ${a} to ${b} layers. Go from no felt up to 6 layers, so the pattern has room to show.`; },
+            why: 'The same numbers of layers as before, so the two lids can be compared.' },
+
+          { type: 'plot', set: 'data2', title: 'Plot them on the same graph',
+            ask: 'Your cardboard lid readings are already there, as crosses. Plot each foam lid reading as a ring.' },
+
+          { type: 'multi', title: 'Compare the two lids',
+            fig: { type: 'iqgraph', fit: true },
+            ask: 'Which of these are true? Choose every one that is.',
+            options: ['The foam lid cut the fall by about the same amount at every number of layers', 'With 6 layers on, changing the lid made a bigger difference than a seventh layer would', 'Both curves level off', 'With the foam lid, the water did not cool', 'The foam lid’s curve levels off lower'],
+            answers: [0, 1, 2, 4],
+            hint: 'Compare the two falls at 0 layers, then at 6 layers. Then look at how little your last layer changed.',
+            why: 'At every number of layers the foam lid saved about 1.4 °C, so its curve has the same shape, just lower. With 6 layers on, a seventh would save about 0.1 °C, but a better lid saved 1.4 °C. Once the sides are well wrapped, the lid is the weakest part, and fixing the weakest part does the most good.' },
+
+          { type: 'choice', title: 'Use it: an ice box',
+            text: 'An ice box has walls of thick foam, but its lid is a thin sheet of plastic. On a picnic, the ice inside melts too soon.',
+            ask: 'Which change would keep the ice frozen longest?',
+            options: ['Make the lid of thick foam, like the walls', 'Make the walls even thicker', 'Paint the box black', 'Make the walls thinner, so it holds more ice'],
+            answer: 0,
+            wrong: { 1: 'The walls are already thick. Like your sixth layer of felt, more of them would help only a little. Which part is weakest?', 2: 'A dull black surface is a good absorber of radiation. In the sun, would that help or harm?', 3: 'Thinner walls let heat in faster. Which part is letting most heat in now?' },
+            why: 'Heat flows into the box from the warmer air, mostly through the thin lid, its weakest part. Thicker walls would help only a little, as your later layers of felt did. A thick foam lid closes the main way in.' },
+
+          { type: 'write', title: 'Write your conclusion',
+            ask: 'Say how the fall depends on the number of layers and on the lid, with evidence, and explain why.',
+            starters: ['Each layer of felt', 'The first layer', 'With the foam lid', 'This is because'],
+            points: ['Each layer cut the fall, but by less than the one before: a curve that levels off.', 'Evidence: the first layer cut the fall by about 3 °C, the sixth by only about 0.2 °C, from your table.', 'The foam lid cut the fall by about 1.4 °C at every number of layers, and its curve levelled off lower.', 'Reason: felt traps air, a poor conductor, slowing the heat through the sides; it does nothing for the heat through the lid.'],
+            model: 'Each layer of felt cut the fall in temperature, but by less than the one before: the graph is a curve that falls steeply, then levels off. The first layer cut the fall by about 3 °C, but the sixth by only about 0.2 °C. With the foam lid, the fall was about 1.4 °C less at every number of layers, and the curve levelled off lower. This is because felt traps air, a poor conductor, which slows the heat conducted out through the sides. Once the sides are well wrapped, most of the heat leaves through the lid, which the felt does not cover, so the lid decides how low the fall can go.' },
+
+          { type: 'next', title: 'Your next question',
+            ask: 'What would you investigate next?',
+            ideas: ['With no lid at all, where would the curve level off?', 'Is felt better than the same thickness of cotton wool?', 'Does wet felt insulate as well as dry felt?', 'Does a wider beaker, with a bigger lid, cool faster?'] },
+        ] },
+
+      /* a can warming under a lamp: a dull black surface absorbs radiation faster than a shiny one (LSS 10), and the can
+         levels off where it loses heat as fast as it takes it in; the curve T = 30 + D(1 − e^(−t/τ)) goes beyond Lower Secondary */
+      { id: 'warm', shape: 'curve', title: 'Under the lamp', mins: 16,
+        question: 'How does the temperature of a can of water under a lamp change with time, and does it depend on the surface of the can?',
+        finding: 'The dull black can warmed quickly at first, then more and more slowly, levelling off at about 52 °C. The lamp gave it energy at the same rate all the time, but the hotter it got, the faster it lost heat to the room; at about 52 °C it lost heat as fast as it took it in, so its temperature stopped rising. The shiny silver can warmed only about 4 °C, because it reflects most of the radiation: dull black is a better absorber than shiny silver.',
+        sets: { data: 'dull black', data2: 'shiny silver' },
+        vars: {
+          x: { label: 'time', unit: 'min', min: 0, max: 90, major: 10, minor: 5, dp: 0 },
+          y: { label: 'temperature', unit: '°C', min: 30, max: 55, major: 5, minor: 1, dp: 1 },
+          key: 'tl',
+        },
+        model: (t) => 30 + 22 * (1 - Math.exp(-t / 25)), model2: (t) => 30 + 4 * (1 - Math.exp(-t / 30)),
+        links: [
+          { to: 'lp-surf', text: 'A dull black surface absorbs radiation faster than a shiny silver one: the two curves show how much faster.' },
+          { to: 'lp-conv', text: 'At the steady temperature, energy flows out to the room as fast as it flows in from the lamp. None is lost; the room is warmed a little.' },
+          { to: 'lm-travel', text: 'Where the curve levels off, its gradient is zero: the temperature has stopped changing, as a traveller stops on a travel graph.' },
+        ],
+        screens: [
+          { type: 'predict', title: 'Wonder',
+            text: 'A dark car parked in the sun gets hot, yet it does not get hotter and hotter all afternoon. You will put a small dull black can of water under a lamp and read its temperature every 10 minutes.',
+            ask: 'Under the lamp, the can’s temperature will:',
+            options: ['Rise quickly at first, then more and more slowly, and level off', 'Rise by the same amount every 10 minutes', 'Rise slowly at first, then faster and faster', 'Keep rising until the water boils'],
+            after: 'Your prediction is saved. First, plan a fair test.' },
+
+          { type: 'sort', title: 'Plan a fair test',
+            text: 'You will warm a dull black can, then a shiny silver one, and compare them.',
+            ask: 'Sort each variable.',
+            bins: ['I change it', 'I measure it', 'I keep it the same'],
+            items: [['The surface of the can', 0], ['The temperature every 10 minutes', 1], ['The distance from the lamp', 2], ['The mass of water', 2], ['The size of the can', 2], ['The starting temperature', 2]],
+            hint: 'Two cans are compared. What is different about them? What do you read? Everything else stays as it is.',
+            why: 'Change only the surface and read the temperature. The same lamp at the same 30 cm, the same can with the same 50 g of water, starting at room temperature: only the surface can make the difference.' },
+
+          { type: 'run', title: 'Warm the black can',
+            ask: 'Record the temperature now, as the lamp goes on. Then wait 10 minutes and record it again, every 10 minutes, for an hour and a half.',
+            rig: { type: 'warmrig', surface: 'black' }, need: 8, max: 10,
+            start: 'Record the first reading now, at 0 minutes. Then wait 10 minutes.', more: 'Wait 10 minutes, then record the next reading.',
+            auto: [0, 10, 20, 30, 40, 50, 60, 70, 80, 90],
+            enough: (lab, set) => { const xs = (lab[set || 'data'] || []).map((r) => r.x); return Math.min(...xs) > 0 ? 'Your readings miss the start. Press Start again, and record the first reading at 0 minutes.' : Math.max(...xs) < 80 ? `Your readings stop at ${Math.max(...xs)} minutes. Keep going to at least 80 minutes, to see what happens in the end.` : ''; },
+            why: 'A reading every 10 minutes, from the moment the lamp went on until it had nearly stopped changing: enough to see the whole shape.' },
+
+          { type: 'plot', title: 'Plot your readings',
+            ask: 'Plot each reading as a cross: across to the time, then up to the temperature.' },
+
+          { type: 'trend', title: 'The pattern',
+            ask: 'Describe the shape of your graph.',
+            options: ['It rises quickly at first, then more and more slowly, levelling off', 'It rises by the same amount every 10 minutes', 'It rises more and more quickly', 'It rises, then falls'],
+            answer: 0,
+            wrong: { 1: 'Compare the rise in the first 10 minutes with the rise from 80 to 90 minutes.', 2: 'Where is your graph steepest, at the start or at the end?', 3: 'Is any reading lower than the one before it, allowing for a tenth of a degree of wobble?' },
+            why: 'It rose about 7 °C in the first 10 minutes, but well under 1 °C in the last 10. The crosses follow a curve that climbs steeply, then flattens out.' },
+
+          { type: 'verdict', ask: 'Does your evidence support your prediction?', truth: [0],
+            yes: 'Your evidence supports it: the can warmed quickly, then more and more slowly, and levelled off.',
+            no: 'Your evidence overturned it. The can warmed quickly at first, then more and more slowly, and levelled off well below boiling.' },
+
+          { type: 'number', title: 'Read the graph',
+            fig: { type: 'iqgraph', fit: true },
+            ask: 'Follow the curve to the right. At about what temperature does it level off?',
+            answer: 52, tol: 1.5, unit: '°C',
+            hint: 'Look where the curve is heading at the right of the graph, where it has almost stopped rising.',
+            why: 'It levels off at about 52 °C: 22 °C above the room. Left under the lamp for hours, it would stay there.' },
+
+          { type: 'choice', title: 'Explain it',
+            text: 'The lamp shines just as brightly at 80 minutes as at 10 minutes.',
+            ask: 'Why has the can almost stopped warming?',
+            options: ['The hotter it gets, the faster it loses heat to the room; at about 52 °C it loses heat as fast as it takes it in', 'The black paint is full of heat and cannot take in any more', 'The lamp gives out less as time goes on', 'Water cannot get hotter than 52 °C'],
+            answer: 0,
+            wrong: { 1: 'Paint does not fill up with heat. Think about the heat flowing out of the can, as well as in.', 2: 'The lamp is just as bright. Think about the heat flowing out of the can, as well as in.', 3: 'A kettle heats water to 100 °C. Think about the heat flowing out of the can, as well as in.' },
+            why: 'Energy flows in from the lamp at the same rate all the time. Heat flows out to the room faster the hotter the can is than the room, as your cooling can showed. At first little flows out, so it warms quickly; at about 52 °C as much flows out as comes in, and the temperature holds steady.' },
+
+          { type: 'run', set: 'data2', title: 'Now a shiny silver can',
+            ask: 'A shiny silver can of the same size, with the same water, goes under the same lamp. Record the temperature every 10 minutes again, for an hour and a half.',
+            rig: { type: 'warmrig', surface: 'shiny' }, need: 8, max: 10,
+            start: 'Record the first reading now, at 0 minutes. Then wait 10 minutes.', more: 'Wait 10 minutes, then record the next reading.',
+            auto: [0, 10, 20, 30, 40, 50, 60, 70, 80, 90],
+            enough: (lab, set) => { const xs = (lab[set || 'data'] || []).map((r) => r.x); return Math.min(...xs) > 0 ? 'Your readings miss the start. Press Start again, and record the first reading at 0 minutes.' : Math.max(...xs) < 80 ? `Your readings stop at ${Math.max(...xs)} minutes. Keep going to at least 80 minutes, as you did for the black can.` : ''; },
+            why: 'The same times as before, so the two cans can be compared.' },
+
+          { type: 'plot', set: 'data2', title: 'Plot them on the same graph',
+            ask: 'Your black can readings are already there, as crosses. Plot each shiny can reading as a ring.' },
+
+          { type: 'multi', title: 'Compare the two cans',
+            fig: { type: 'iqgraph', fit: true },
+            ask: 'Which of these are true? Choose every one that is.',
+            options: ['The black can warmed faster at the start', 'The black can levelled off at a higher temperature', 'Both cans started at room temperature', 'The shiny can took in no radiation at all', 'Both curves level off'],
+            answers: [0, 1, 2, 4],
+            hint: 'Compare the first 10 minutes of each, then where each is heading at the right.',
+            why: 'In the first 10 minutes the black can rose about 7 °C and the shiny can about 1 °C. The shiny can did warm a little, so it took in some radiation, but it reflects most of it. Each can levels off where it loses heat as fast as it takes it in: about 52 °C for black, about 34 °C for shiny silver.' },
+
+          { type: 'aim', title: 'Use it, then test it',
+            text: 'Use your curve for the dull black can.',
+            ask: 'How many minutes after the lamp goes on does the black can first reach 45 °C? Work it out from your graph, then the clock is run to that time.',
+            rig: { type: 'warmrig', surface: 'black' }, range: [0, 90], whole: true, unit: 'min', notWhole: 'Give the time to the nearest minute.',
+            outside: (v) => `The readings run from 0 to 90 minutes, and ${v} minutes is outside that.`,
+            answer: 29,
+            goal: (r) => (Math.abs(r.y - 45) <= 0.3 ? '' : `After ${r.x} minutes it read ${r.y.toFixed(1)} °C: ${r.y < 45 ? 'not warm enough yet. Wait longer.' : 'already past 45 °C. Stop sooner.'}`),
+            hint: 'Find 45 °C on the side axis, go across to your curve, then down to the time.',
+            hint2: 'It lies between your readings at 20 and 30 minutes, nearer to 30.',
+            why: 'About 29 minutes: between your readings at 20 and 30 minutes, read from the curve, not from a straight line between them.' },
+
+          { type: 'choice', title: 'Use it: a solar water heater',
+            text: 'Solar water heaters on rooftops in Singapore pass water through pipes fixed to a dull black panel, under a sheet of glass.',
+            ask: 'Why is the panel dull black?',
+            options: ['Dull black is a good absorber of radiation, so the water warms faster and reaches a higher temperature', 'Dull black reflects the Sun’s radiation onto the pipes', 'Black hides the dirt', 'Dull black stops the panel losing any heat'],
+            answer: 0,
+            wrong: { 1: 'Which surface reflected the lamp’s radiation best in your experiment?', 2: 'Dirt may be the least of it. What did your black can do under the lamp?', 3: 'Your black can still lost heat to the room, which is why it levelled off.' },
+            why: 'Like your black can, a dull black panel absorbs radiation far better than a shiny one, so the water warms faster and levels off hotter. It still loses heat, which is why the glass is there: to slow the loss to the air.' },
+
+          { type: 'write', title: 'Write your conclusion',
+            ask: 'Describe how the temperature changed and how the surface mattered, with evidence, and explain why each can levelled off.',
+            starters: ['Under the lamp, the black can', 'It levelled off at', 'The shiny silver can', 'This is because'],
+            points: ['The black can warmed quickly at first, then more and more slowly, and levelled off.', 'Evidence: it levelled off at about 52 °C, from your graph.', 'The shiny silver can warmed only about 4 °C: dull black is a better absorber of radiation.', 'Reason: the hotter the can, the faster it loses heat to the room; when heat out equals heat in, the temperature stops rising.'],
+            model: 'Under the lamp, the black can warmed quickly at first, then more and more slowly. It levelled off at about 52 °C, 22 °C above the room. The shiny silver can warmed only about 4 °C in the same time, because a shiny surface reflects most of the radiation: dull black is a much better absorber. Each can levelled off because the lamp gives it energy at a steady rate, while the hotter it gets, the faster it loses heat to the room. When it loses heat as fast as it takes it in, its temperature stops rising.' },
+
+          { type: 'next', title: 'Your next question',
+            ask: 'What would you investigate next?',
+            ideas: ['With the lamp twice as far away, where would the black can level off?', 'Does a dull white can warm as little as a shiny one?', 'Without its lid, does the can level off lower?', 'When the lamp goes off, does the can cool along the same kind of curve?'] },
         ] },
     ],
 

@@ -35,6 +35,8 @@
    depthrig   a pressure sensor lowered into a tall tank of water or salty water (Physics)
    canrig     a can of hot water left to cool for 10 minutes from a chosen temperature (Physics)
    rodrig     a metal rod 1 m long in a water jacket, its growth read on a gauge (Physics)
+   wraprig    a beaker of hot water wrapped in layers of felt, its fall in 10 minutes (Physics)
+   warmrig    a small can of water under a lamp, read every 10 minutes (Physics)
    A rig shows the apparatus and its controls and gives a reading
    when asked: read() for the current setting (or null while a run
    is going), at(x) for a setting chosen by code. See inquiry.js.
@@ -2356,4 +2358,144 @@
     };
   });
   S.rodRow = rodRow;
+
+  /* ---------- wraprig: a beaker of hot water wrapped in layers of felt, its fall in 10 minutes ---------- */
+  // Heat leaves through the sides, slowed by each layer of felt, and through the lid, which the felt does not cover:
+  // fall in 10 minutes = lid + 6 ÷ (1 + layers) °C, from 80 °C in a room at 30 °C. A cardboard lid lets 2.0 °C out in
+  // 10 minutes, an insulated foam lid 0.6 °C. Read to 0.1 °C with a small fixed error at each number of layers.
+  // Illustrative numbers, chosen so that the sides and the lid each matter by a believable amount. Modelled, not measured.
+  const LIDS = { card: { name: 'a cardboard lid', short: 'cardboard lid', loss: 2.0, err: { 0: 0, 1: 0.1, 2: -0.1, 3: 0, 4: 0.1, 5: 0, 6: -0.1 } },
+    foam: { name: 'an insulated foam lid', short: 'foam lid', loss: 0.6, err: { 0: 0.1, 1: 0, 2: 0, 3: -0.1, 4: 0, 5: 0.1, 6: 0 } } };
+  const wrapFall = (lid, n, exact) => Math.round((LIDS[lid].loss + 6 / (1 + n) + (exact ? 0 : (LIDS[lid].err[n] || 0))) * 10) / 10;
+  const wrapRow = (lid, n, exact) => { const y = wrapFall(lid, n, exact); return { x: n, end: Math.round((80 - y) * 10) / 10, y }; };
+  S.rig('wraprig', (host, cfg, api) => {
+    const W = 340, H = 236, lid = LIDS[cfg.lid] ? cfg.lid : 'card', L = LIDS[lid], still = S.reducedMotion(), max = cfg.max || 6;
+    let n = cfg.n || 0, state = 'ready', t = 0, raf = 0, off = false, exact = false;
+    const w = el('div', 'rg'); host.appendChild(w);
+    w.innerHTML = `<div class="rg-stage"><svg class="rg-svg" viewBox="0 0 ${W} ${H}" role="img"></svg></div>`;
+    const svg = w.querySelector('svg');
+    const read = el('div', 'rg-read'); w.appendChild(read);
+    const st = stepper(w, { label: 'Layers of felt round the beaker', fmt: (v) => `${v}`, min: 0, max, step: 1, value: n, minus: 'Take a layer off', plus: 'Add a layer', onChange: (v) => { n = v; exact = false; reset(); } });
+    const row = el('div', 'rg-ctl', '<button class="btn" type="button" data-go>Start the clock</button>'); w.appendChild(row);
+    const go = row.querySelector('[data-go]');
+    const note = el('div', 'rg-note'); w.appendChild(note);
+    w.appendChild(el('div', 'rg-small', `A beaker of 250 cm³ of water at 80 °C with ${L.name}, in a room at 30 °C. Each layer of felt is wrapped round the sides only. The thermometer reads to 0.1 °C. The numbers are illustrative: modelled, not measured, with a small error on each reading.`));
+    const res = () => wrapRow(lid, n, exact || !(n in L.err));
+    function reset() { cancelAnimationFrame(raf); raf = 0; state = 'ready'; t = 0; draw(); api.changed(); }
+    function frame(now) {
+      if (!host.isConnected) { raf = 0; return; }
+      t = Math.min(600, ((now - frame.t0) / 2400) * 600);
+      draw();
+      if (t < 600) raf = requestAnimationFrame(frame); else { raf = 0; state = 'done'; draw(); api.changed(); }
+    }
+    go.addEventListener('click', () => {
+      if (off || state === 'running') return;
+      if (state === 'done') { reset(); return; }
+      state = 'running'; t = 0; api.changed();
+      if (still) { t = 600; state = 'done'; draw(); api.changed(); return; }
+      frame.t0 = performance.now(); raf = requestAnimationFrame(frame);
+    });
+    function draw() {
+      const r = res(), temp = state === 'done' ? r.end : state === 'ready' ? 80 : Math.round((80 - r.y * (t / 600)) * 10) / 10;
+      const mm = Math.floor(t / 60), ss = Math.floor(t % 60), BX0 = 62, BX1 = 122, TOP = 92, BOT = 206, th = 5;
+      let g = `<line class="bench" x1="16" y1="${BOT + 2}" x2="324" y2="${BOT + 2}"/><text x="16" y="24">The room is at 30 °C</text>`;
+      // the felt: n layers either side, drawn as bands of growing width
+      for (let k = Math.min(n, 10); k >= 1; k--) g += `<rect x="${BX0 - k * th}" y="${TOP + 6}" width="${BX1 - BX0 + 2 * k * th}" height="${BOT - TOP - 6}" rx="2" style="fill:color-mix(in srgb,var(--shu) ${k % 2 ? 26 : 18}%,var(--paper));stroke:var(--ink3);stroke-width:.8"/>`;
+      // the beaker, its water and its lid
+      g += `<rect x="${BX0}" y="${TOP + 14}" width="${BX1 - BX0}" height="${BOT - TOP - 14}" style="fill:color-mix(in srgb,var(--physics) 14%,var(--paper))"/>`;
+      g += `<path d="M${BX0} ${TOP}V${BOT}H${BX1}V${TOP}" style="fill:none;stroke:var(--ink2);stroke-width:2.2;stroke-linejoin:round"/>`;
+      g += lid === 'foam' ? `<rect x="${BX0 - 6}" y="${TOP - 14}" width="${BX1 - BX0 + 12}" height="14" rx="3" style="fill:color-mix(in srgb,var(--ink) 6%,var(--paper));stroke:var(--ink2);stroke-width:1.2"/>`
+        : `<rect x="${BX0 - 6}" y="${TOP - 4}" width="${BX1 - BX0 + 12}" height="4" rx="1" style="fill:color-mix(in srgb,#B08A52 55%,var(--paper));stroke:var(--ink2);stroke-width:1"/>`;
+      g += `<line x1="${BX0 + 40}" y1="${TOP - 40}" x2="${BX0 + 40}" y2="${BOT - 24}" style="stroke:var(--ink3);stroke-width:3;stroke-linecap:round"/>`;
+      g += `<path d="M${BX0 + 40} ${TOP - 40}V${TOP - 52}H196V${TOP - 40}" style="fill:none;stroke:var(--ink3);stroke-width:1.4;stroke-dasharray:3 3"/>`;
+      g += `<rect x="176" y="${TOP - 40}" width="140" height="58" rx="8" style="fill:color-mix(in srgb,var(--ink) 8%,var(--paper));stroke:var(--ink2);stroke-width:1.4"/><rect x="184" y="${TOP - 32}" width="124" height="30" rx="4" class="lcd"/><text class="lcdt" x="300" y="${TOP - 11}" text-anchor="end">${temp.toFixed(1)} °C</text><text x="246" y="${TOP + 12}" text-anchor="middle" style="font-size:11px">thermometer</text>`;
+      g += `<rect x="176" y="${TOP + 34}" width="140" height="58" rx="8" style="fill:color-mix(in srgb,var(--ink) 8%,var(--paper));stroke:var(--ink2);stroke-width:1.4"/><rect x="184" y="${TOP + 42}" width="124" height="30" rx="4" class="lcd"/><text class="lcdt" x="300" y="${TOP + 63}" text-anchor="end">${mm}:${String(ss).padStart(2, '0')}</text><text x="246" y="${TOP + 86}" text-anchor="middle" style="font-size:11px">minutes and seconds</text>`;
+      g += `<text class="halo" x="${(BX0 + BX1) / 2}" y="${BOT + 20}" text-anchor="middle">${n} layer${n === 1 ? '' : 's'} of felt, ${L.short}</text>`;
+      svg.innerHTML = g;
+      const done = state === 'done';
+      svg.setAttribute('aria-label', `A beaker of hot water with ${L.name} and ${n} layer${n === 1 ? '' : 's'} of felt round it, a thermometer and a stopwatch.${done ? ` After 10 minutes it reads ${r.end.toFixed(1)} °C.` : ''}`);
+      read.innerHTML = `<span>Layers of felt</span><b>${n}</b><span>After 10 minutes</span><b>${done ? `${r.end.toFixed(1)} °C` : state === 'running' ? 'cooling' : 'not yet'}</b><span>Fall in 10 minutes</span><b>${done ? `${r.y.toFixed(1)} °C` : ''}</b>`;
+      go.textContent = done ? 'Refill it' : state === 'running' ? 'Cooling' : 'Start the clock';
+      go.disabled = off || state === 'running';
+      note.textContent = state === 'ready' ? 'Fill it at 80 °C, then start the clock.' : state === 'running' ? 'Ten minutes, speeded up.' : `It fell by ${r.y.toFixed(1)} °C in 10 minutes. Record it, or change the layers.`;
+    }
+    draw();
+    return {
+      read: () => (state === 'done' ? res() : null),
+      at: (x) => wrapRow(lid, x, !(x in L.err)),
+      set(x) { if (!Number.isInteger(x) || x < 0 || x > 10) return null; cancelAnimationFrame(raf); raf = 0; n = x; exact = true; st.set(clamp(x, 0, max)); t = 600; state = 'done'; draw(); return res(); },
+      lock(on) { off = on; st.lock(on); go.disabled = on || state === 'running'; },
+      destroy() { cancelAnimationFrame(raf); raf = 0; },
+    };
+  });
+  S.wrapRow = wrapRow;
+
+  /* ---------- warmrig: a small can of water at room temperature under a lamp, read every 10 minutes ---------- */
+  // The can takes in a fixed share of the lamp's radiation and loses heat faster the hotter it is than the room, so it
+  // warms along T = 30 + D(1 − e^(−t/τ)): dull black D = 22 °C, τ = 25 minutes; shiny silver D = 4 °C, τ = 30 minutes.
+  // Read to 0.1 °C with a small fixed error at each reading. Modelled, not measured.
+  const WARM = { black: { name: 'dull black', D: 22, tau: 25, err: [0, 0.1, -0.1, 0.1, 0, -0.1, 0.1, 0, -0.1, 0.1] },
+    shiny: { name: 'shiny silver', D: 4, tau: 30, err: [0, 0, 0.1, -0.1, 0, 0.1, 0, -0.1, 0.1, 0] } };
+  const warmAt = (s, t) => 30 + WARM[s].D * (1 - Math.exp(-t / WARM[s].tau));
+  const warmRead = (s, t, exact) => Math.round((warmAt(s, t) + (exact || t % 10 ? 0 : (WARM[s].err[t / 10] || 0))) * 10) / 10;
+  S.rig('warmrig', (host, cfg, api) => {
+    const W = 340, H = 236, s = WARM[cfg.surface] ? cfg.surface : 'black', P = WARM[s], END = 90, still = S.reducedMotion();
+    let t = 0, shown = 0, moving = false, raf = 0, off = false, exact = false;
+    const w = el('div', 'rg'); host.appendChild(w);
+    w.innerHTML = `<div class="rg-stage"><svg class="rg-svg" viewBox="0 0 ${W} ${H}" role="img"></svg></div>`;
+    const svg = w.querySelector('svg');
+    const note = el('div', 'rg-note'); w.appendChild(note);
+    const read = el('div', 'rg-read'); w.appendChild(read);
+    const row = el('div', 'rg-ctl', '<button class="btn" type="button" data-go>Wait 10 minutes</button><button class="btn quiet small" type="button" data-again>Start again</button>'); w.appendChild(row);
+    const go = row.querySelector('[data-go]'), again = row.querySelector('[data-again]');
+    w.appendChild(el('div', 'rg-small', `A small ${P.name} can holding 50 g of water, with a lid, 30 cm below a lamp, in a room at 30 °C. The lamp was switched on at 0 minutes. The thermometer reads to 0.1 °C. Modelled, not measured, with a small error on each reading.`));
+    go.addEventListener('click', () => {
+      if (off || moving || t >= END) return;
+      t += 10; exact = false;
+      if (still) { shown = t; draw(); api.changed(); return; }
+      moving = true; frame.t0 = performance.now(); draw(); api.changed(); raf = requestAnimationFrame(frame);
+    });
+    again.addEventListener('click', () => { if (off || moving) return; t = 0; shown = 0; exact = false; draw(); api.changed(); });
+    function frame(now) {
+      if (!host.isConnected) return;
+      const p = clamp((now - frame.t0) / 900, 0, 1);
+      shown = t - 10 + 10 * p; draw();
+      if (p < 1) raf = requestAnimationFrame(frame); else { shown = t; moving = false; draw(); api.changed(); }
+    }
+    const black = 'light-dark(color-mix(in srgb,var(--ink) 90%,var(--paper)),var(--on))';
+    const silver = 'light-dark(color-mix(in srgb,var(--ink) 9%,var(--paper)),color-mix(in srgb,var(--ink) 80%,var(--paper)))';
+    const band = 'light-dark(color-mix(in srgb,var(--ink) 30%,var(--paper)),color-mix(in srgb,var(--ink) 52%,var(--paper)))';
+    const glint = 'light-dark(var(--paper),var(--ink))';
+    function draw() {
+      const T = moving ? Math.round(warmAt(s, shown) * 10) / 10 : warmRead(s, t, exact);
+      const L = 70, CX = L + 26, TOP = 132, BOT = 206, mm = Math.floor(shown);
+      let g = `<line class="bench" x1="16" y1="${BOT + 8}" x2="324" y2="${BOT + 8}"/><text x="16" y="24">The room is at 30 °C</text>`;
+      // the lamp and its rays
+      g += `<line x1="${CX}" y1="34" x2="${CX}" y2="50" style="stroke:var(--ink3);stroke-width:2"/><path d="M${CX - 30} 76Q${CX} 40 ${CX + 30} 76Z" style="fill:color-mix(in srgb,var(--ink) 40%,var(--paper));stroke:var(--ink2);stroke-width:1.2"/><ellipse cx="${CX}" cy="78" rx="14" ry="5" style="fill:color-mix(in srgb,var(--shu) 60%,var(--paper))"/>`;
+      for (const dx of [-22, 0, 22]) g += `<line x1="${CX + dx * 0.6}" y1="86" x2="${CX + dx}" y2="${TOP - 18}" style="stroke:var(--shu);stroke-width:1.4;stroke-dasharray:4 3;opacity:.8"/>`;
+      // the can, its lid, and the thermometer
+      g += `<path d="M${L} ${TOP}V${BOT}A26 6 0 0 0 ${L + 52} ${BOT}V${TOP}" style="fill:${s === 'black' ? black : silver};stroke:var(--ink2);stroke-width:1.2;stroke-linejoin:round"/>`;
+      if (s === 'shiny') g += `<rect x="${L + 7}" y="${TOP + 1}" width="5" height="${BOT - TOP + 4}" style="fill:${band}"/><rect x="${L + 16}" y="${TOP + 1}" width="4" height="${BOT - TOP + 5}" style="fill:${glint}"/><rect x="${L + 39}" y="${TOP + 1}" width="3" height="${BOT - TOP + 4}" style="fill:${band}"/>`;
+      g += `<ellipse cx="${CX}" cy="${TOP}" rx="26" ry="6" style="fill:${s === 'black' ? black : silver};stroke:var(--ink2);stroke-width:1.2"/><rect x="${CX - 18}" y="${TOP - 10}" width="36" height="8" rx="2" style="fill:var(--bg2);stroke:var(--ink2);stroke-width:1.1"/>`;
+      g += `<line x1="${CX + 12}" y1="${TOP - 26}" x2="${CX + 12}" y2="${BOT - 20}" style="stroke:var(--ink3);stroke-width:3;stroke-linecap:round"/><path d="M${CX + 12} ${TOP - 26}H170V${TOP - 30}" style="fill:none;stroke:var(--ink3);stroke-width:1.4;stroke-dasharray:3 3"/>`;
+      g += `<rect x="176" y="${TOP - 58}" width="140" height="58" rx="8" style="fill:color-mix(in srgb,var(--ink) 8%,var(--paper));stroke:var(--ink2);stroke-width:1.4"/><rect x="184" y="${TOP - 50}" width="124" height="30" rx="4" class="lcd"/><text class="lcdt" x="300" y="${TOP - 29}" text-anchor="end">${T.toFixed(1)} °C</text><text x="246" y="${TOP - 6}" text-anchor="middle" style="font-size:11px">thermometer</text>`;
+      g += `<rect x="176" y="${TOP + 10}" width="140" height="58" rx="8" style="fill:color-mix(in srgb,var(--ink) 8%,var(--paper));stroke:var(--ink2);stroke-width:1.4"/><rect x="184" y="${TOP + 18}" width="124" height="30" rx="4" class="lcd"/><text class="lcdt" x="300" y="${TOP + 39}" text-anchor="end">${mm} min</text><text x="246" y="${TOP + 62}" text-anchor="middle" style="font-size:11px">since the lamp went on</text>`;
+      svg.innerHTML = g;
+      svg.setAttribute('aria-label', `A ${P.name} can of water under a lamp, ${t} minutes after it was switched on. The thermometer reads ${T.toFixed(1)} °C.`);
+      read.innerHTML = `<span>Time</span><b>${moving ? 'running' : `${t} min`}</b><span>Temperature</span><b>${moving ? 'changing' : `${T.toFixed(1)} °C`}</b>`;
+      note.textContent = moving ? 'Ten minutes, speeded up.' : t === 0 ? 'The lamp has just been switched on. Record the temperature, then wait.' : t >= END ? 'An hour and a half has passed.' : 'Record the temperature, then wait another 10 minutes.';
+      go.disabled = off || moving || t >= END;
+      go.textContent = t >= END ? 'Time is up' : 'Wait 10 minutes';
+      again.disabled = off || moving || t === 0;
+    }
+    draw();
+    return {
+      read: () => (moving ? null : { x: t, y: warmRead(s, t, exact) }),
+      at: (x) => ({ x, y: warmRead(s, x, false) }),
+      set(x) { if (!Number.isInteger(x) || x < 0 || x > END) return null; cancelAnimationFrame(raf); raf = 0; moving = false; t = x; shown = x; exact = true; draw(); return { x, y: warmRead(s, x, true) }; },
+      lock(on) { off = on; draw(); },
+      destroy() { cancelAnimationFrame(raf); raf = 0; },
+    };
+  });
+  S.warmAt = warmAt;
 })();

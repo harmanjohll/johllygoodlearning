@@ -55,7 +55,7 @@ fs.mkdirSync(out, { recursive: true });
   async function doRun(info, wrong) {
     // real clicks: step the rig through values, run it if it needs running, record
     const rec = '.iq-rec [data-rec]';
-    if (info.rig === 'coolrig' || info.rig === 'foldrig') { // record, then wait a minute, from wherever the clock stands; when wrong, stop after `need` readings, short of the end
+    if (info.rig === 'coolrig' || info.rig === 'foldrig' || info.rig === 'warmrig') { // record, then wait a minute, from wherever the clock stands; when wrong, stop after `need` readings, short of the end
       for (let n = 0; n < 12; n++) {
         await p.waitForFunction(() => { const b = document.querySelector('.iq-rec [data-rec]'); return b && !b.disabled; }, null, { timeout: 8000 });
         await p.click(rec); await p.waitForTimeout(30);
