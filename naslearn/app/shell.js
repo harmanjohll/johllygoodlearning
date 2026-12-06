@@ -29,7 +29,7 @@
       ['Thinking it through', [['m-mental', 'Mental maths'], ['m-story', 'Story sums'], ['m-puzzle', 'Maths puzzles']]],
     ],
     english: [
-      ['Grammar', [['e-sent', 'Sentences'], ['e-words', 'Naming and doing words'], ['e-desc', 'Describing words'], ['e-pron', 'He, she, it and they'], ['e-prep', 'Where words: in, on, under'], ['e-ask', 'Asking questions']]],
+      ['Grammar', [['e-sent', 'Sentences'], ['e-words', 'Naming and doing words'], ['e-plural', 'One and many'], ['e-desc', 'Describing words'], ['e-pron', 'He, she, it and they'], ['e-prep', 'Where words: in, on, under'], ['e-ask', 'Asking questions']]],
       ['Using words well', [['e-article', 'A, an and the'], ['e-agree', 'Is or are?'], ['e-join', 'Joining words'], ['e-ing', 'Happening now'], ['e-past', 'Yesterday and today'], ['e-punct', 'Commas and marks']]],
       ['Words and sounds', [['e-phon', 'Sounds and spelling'], ['e-vocab', 'Word meanings'], ['e-abc', 'ABC order'], ['e-poem', 'Rhymes and poems']]],
       ['Reading and writing', [['e-read', 'Reading for meaning'], ['e-write', 'Writing a story'], ['e-card', 'Cards and messages']]],
@@ -37,13 +37,13 @@
     ],
     malay: [
       ['Tatabahasa', [['b-nama', 'Kata nama'], ['b-kerja', 'Kata kerja'], ['b-sifat', 'Kata adjektif'], ['b-bilangan', 'Penjodoh bilangan'], ['b-ganti', 'Kata ganti nama diri'], ['b-tanya', 'Kata tanya'], ['b-sendi', 'Kata sendi nama'], ['b-hubung', 'Kata hubung'], ['b-perintah', 'Tolong, sila dan jangan']]],
-      ['Kosa kata', [['b-keluarga', 'Keluarga dan rumah'], ['b-badan', 'Anggota badan dan pancaindera'], ['b-masa', 'Hari, bulan dan waktu'], ['b-lawan', 'Kata berlawan'], ['b-kantin', 'Di kantin sekolah']]],
+      ['Kosa kata', [['b-keluarga', 'Keluarga dan rumah'], ['b-badan', 'Anggota badan dan pancaindera'], ['b-masa', 'Hari, bulan dan waktu'], ['b-lawan', 'Kata berlawan'], ['b-haiwan', 'Haiwan'], ['b-kantin', 'Di kantin sekolah']]],
       ['Membaca dan menulis', [['b-ayat', 'Membina ayat'], ['b-faham', 'Membaca dan memahami']]],
       ['Lisan', [['b-cerita', 'Bercerita tentang gambar']]],
     ],
     science: [
       ['Diversity', [['s-living', 'Living things'], ['s-classify', 'Plants, animals, fungi and bacteria'], ['s-fungi', 'Fungi and bacteria'], ['s-materials', 'Materials']]],
-      ['Cycles', [['s-cycles', 'Life cycles']]],
+      ['Cycles', [['s-cycles', 'Life cycles'], ['s-seeds', 'From seed to plant']]],
       ['Systems', [['s-plants', 'Parts of a plant'], ['s-digest', 'The digestive system']]],
       ['Interactions', [['s-magnets', 'Magnets']]],
       ['Being a scientist', [['s-skills', 'Thinking like a scientist']]],
