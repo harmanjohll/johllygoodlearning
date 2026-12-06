@@ -717,7 +717,7 @@
           g('Gunakan sedang untuk perkara yang berlaku dalam gambar.', 'Use sedang for what is happening in the picture.'),
         ],
         say: { prompt: g('Dengan perkataan kamu sendiri: bagaimanakah kita menjawab soalan tentang gambar?', 'In your own words: how do we answer a question about a picture?'),
-          ref: g('Kita menjawab dengan ayat yang lengkap. Kita sebut siapa dan buat apa, dengan sedang. Contohnya, seorang budak lelaki sedang bermain bola.', 'We answer in a whole sentence. We say who and what they are doing, with sedang.') },
+          ref: g('Kita menjawab dengan ayat yang lengkap. Kita menyebut siapa dan buat apa, dengan sedang. Contohnya, seorang budak lelaki sedang bermain bola.', 'We answer in a whole sentence. We say who and what they are doing, with sedang.') },
       },
       {
         id: 'manabila', title: 'Tempat dan waktu', mins: 5,
@@ -747,7 +747,7 @@
               'di pantai': g('Lihat gambar. Adakah ada laut dan pasir?', 'Look at the picture. Is there any sea or sand?'),
               'di waktu petang': g('Waktu petang bukan tempat. Perkataan apakah yang kita gunakan sebelum waktu?', 'The afternoon is not a place. Which word do we use before a time?'),
               'pada waktu malam': g('Lihat langit. Adakah ada bulan dan bintang?', 'Look at the sky. Are there a moon and stars?') } },
-            hint: g('Kamu sudah belajar di dan pada dalam Kata sendi nama.', 'You met di and pada in Kata sendi nama.'),
+            hint: g('Dalam Kata sendi nama, kamu sudah belajar di. Dalam Hari, bulan dan waktu, kamu sudah belajar pada.', 'You met di in Kata sendi nama, and pada in Hari, bulan dan waktu.'),
             why: g('“Seorang budak lelaki sedang bermain bola di taman pada waktu petang.” Di untuk tempat. Pada untuk waktu.', 'Di for a place, pada for a time.') },
           { type: 'choice', fig: DAPUR, text: g('Cikgu bertanya, “Bilakah ini? Bagaimanakah kamu tahu?”', 'The teacher asks, “When is this? How do you know?”'), ask: BEST,
             options: ['Ini waktu pagi. Matahari baru terbit di luar.', 'Ini waktu malam. Ada bulan di luar tingkap.', 'Ini waktu pagi. Ada sebuah meja di dapur.'], answer: 0,
@@ -854,7 +854,7 @@
           g('Sebabnya datang selepas kerana.', 'The reason comes after kerana.'),
         ],
         say: { prompt: g('Dengan perkataan kamu sendiri: bagaimanakah kita bercakap tentang perasaan seseorang dalam gambar?', 'In your own words: how do we talk about how someone in a picture feels?'),
-          ref: g('Kita lihat muka dan badannya. Kita sebut perasaannya, kemudian sebabnya dengan kerana. Contohnya, saya rasa dia gembira kerana dia menang.', 'We look at the face and body. We say the feeling, then the reason with kerana.') },
+          ref: g('Kita melihat muka dan badannya. Kita menyebut perasaannya, kemudian sebabnya dengan kerana. Contohnya, saya rasa dia gembira kerana dia menang.', 'We look at the face and body. We say the feeling, then the reason with kerana.') },
       },
       {
         id: 'bercerita', title: 'Bercerita', mins: 5, storyTitle: 'Cerita kamu',
@@ -920,7 +920,7 @@
           g('Gunakan bahasa Melayu sahaja. Pandang cikgu dan bercakap dengan jelas.', 'Use only Malay. Look at the teacher and speak clearly.'),
         ],
         say: { prompt: g('Dengan perkataan kamu sendiri: bagaimanakah kita bercerita tentang tiga gambar?', 'In your own words: how do we tell the story of three pictures?'),
-          ref: g('Kita bercerita mengikut urutan gambar, dengan pada mulanya, kemudian dan akhirnya. Kita tamatkan cerita dengan perasaan dan sebabnya.', 'We tell the pictures in order, with pada mulanya, kemudian and akhirnya. We end with a feeling and its reason.') },
+          ref: g('Kita bercerita mengikut urutan gambar, dengan pada mulanya, kemudian dan akhirnya. Kita menamatkan cerita dengan perasaan dan sebabnya.', 'We tell the pictures in order, with pada mulanya, kemudian and akhirnya. We end with a feeling and its reason.') },
       },
     ],
     keyIdeas: [
