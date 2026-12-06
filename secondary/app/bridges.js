@@ -308,5 +308,39 @@
       text: 'In How much does a rod grow?, your 1 m brass rod gave a straight line through the origin, rising 0.019 mm for each °C. Every part of a rod grows by the same fraction, so a 2 m brass rod grows twice as much at every temperature rise.',
       ask: 'What is the gradient of the 2 m rod’s line, in mm for each °C?', answer: 0.038, tol: 0.0005, unit: 'mm',
       why: `Twice the growth at every rise doubles every height on the graph, so the line is twice as steep: ${m('2 × 0.019 = 0.038 mm')} for each °C (Gradient). It still passes through the origin, since with no rise neither rod grows. A 25 m rail warmed by 30 °C grows ${m('25 × 0.012 × 30 = 9 mm')} by the same reasoning, for iron.` },
+
+    { id: 'formula-ratio', name: 'A formula as a ratio', subjects: ['chemistry', 'maths'], needs: ['c-part/molecules', 'm-rat/ratio'],
+      type: 'choice',
+      text: 'One molecule of glucose, the sugar plants make, has the formula C<sub>6</sub>H<sub>12</sub>O<sub>6</sub>: 6 carbon atoms, 12 hydrogen atoms and 6 oxygen atoms.',
+      ask: 'What is the ratio of carbon to hydrogen to oxygen atoms in glucose, in its simplest form?',
+      options: [m('1 : 2 : 1'), m('6 : 12 : 6'), m('3 : 6 : 3'), m('1 : 1 : 1')], answer: 0,
+      why: `${m('6 : 12 : 6')}, with every part divided by the HCF, 6, is ${m('1 : 2 : 1')} (The same taste): twice as many hydrogen atoms as carbon or oxygen atoms. The formula itself is never simplified like this (Atoms and molecules): it counts the atoms in one molecule, and a molecule of 1 carbon, 2 hydrogen and 1 oxygen atom is a different substance.` },
+
+    { id: 'sugar-strength', name: 'Which solution is sweeter?', subjects: ['chemistry', 'maths'], needs: ['c-exp/solutions', 'm-rat/ratio'],
+      type: 'choice',
+      text: 'Solution A is 10 g of sugar dissolved in 50 g of water. Solution B is 15 g of sugar dissolved in 100 g of water.',
+      ask: 'Which solution is more concentrated, and so sweeter?',
+      options: ['A: it has 1 g of sugar for every 5 g of water, and B has only 1 g for every 6⅔ g', 'B: it has more sugar', 'B: it has more water to dissolve the sugar in', 'They are the same: each has more water than sugar'], answer: 0,
+      why: `Compare sugar to water as ratios with the same first part. A is ${m('10 : 50 = 1 : 5')}; B is ${m('15 : 100 = 1 : 6⅔')}, or ${m('3 : 20')}, against A’s ${m('4 : 20')}. A has more sugar for each gram of water (The same taste), so it is more concentrated (Solutions and dissolving). B has more sugar in total, but spread through twice the water.` },
+
+    { id: 'potato-percent', name: 'Two potatoes, two sizes', subjects: ['biology', 'maths'], needs: ['b-cell/inv:potato', 'm-rat/change'],
+      type: 'choice',
+      text: 'Two pieces of potato are soaked in pure water for 30 minutes. Piece A goes from 4.0 g to 4.4 g. Piece B goes from 10.0 g to 10.6 g.',
+      ask: 'Which piece took in more water for its size?',
+      options: ['A: its mass rose by 10%, and B’s by only 6%', 'B: it gained 0.6 g, and A only 0.4 g', 'They took in the same, since both were in pure water', 'There is no way to compare pieces of different sizes'], answer: 0,
+      why: `Percentage change compares each change with the value before (Up or down by a percentage): A rose by ${m(`${fr('0.4', '4.0')} × 100% = 10%`)}, B by ${m(`${fr('0.6', '10.0')} × 100% = 6%`)}. B gained more grams, but it started much bigger. That is why Potato in salty water gave each change as a percentage of the mass before: pieces of different sizes can then be compared fairly.` },
+
+    { id: 'moon-mass', name: 'Mass on the Moon', subjects: ['physics', 'maths'], needs: ['p-dyn/weight', 'm-rat/percent'],
+      type: 'choice',
+      text: 'On the Moon, a bag of rice weighs 16% of what it weighs on Earth: 1.6 N for each kilogram against about 10 N.',
+      ask: 'What percentage of its mass on Earth is the bag’s mass on the Moon?',
+      options: ['100%', '16%', '84%', '625%'], answer: 0,
+      why: 'Mass is the amount of matter in the bag, and that does not change when the bag moves (Mass and weight), so its mass on the Moon is 100% of its mass on Earth. Its weight, the pull of gravity on it, is what falls to 16%. A beam balance would give the same reading on both, and a newton meter would not.' },
+
+    { id: 'bounce-percent', name: 'The energy a ball keeps', subjects: ['physics', 'maths'], needs: ['p-dyn/inv:bounce', 'm-rat/percent'],
+      type: 'number',
+      text: 'In How high does it bounce?, a ball dropped from 150 cm onto the hard floor bounced back to 90 cm. Its gravitational potential energy is in proportion to its height above the floor.',
+      ask: 'What percentage of its gravitational potential energy did the ball have back at the top of its bounce?', answer: 60, unit: '%',
+      why: `The height, and so the energy, at the top of the bounce is ${m(`${fr(90, 150)} × 100% = 60%`)} of what it had at the start (Out of a hundred). The other 40% was converted into heat and sound as the ball squashed and hit the floor: none of it was destroyed, as How high does it bounce? showed. On carpet the ball kept only about 30%.` },
   ];
 })();
