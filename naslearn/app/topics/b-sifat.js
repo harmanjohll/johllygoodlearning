@@ -427,7 +427,7 @@
   const DUA_BOLA_P = pic('bsf-dua-bola', 'Ali menunjuk ke arah sebiji bola yang besar. Di sebelahnya ada sebiji bola kecil.');
   const KERETA_P = pic('bsf-kereta', 'Ayah berdiri di sebelah sebuah kereta biru.');
   const KEK_P = pic('bsf-kek', 'Emak berdiri di sebelah meja. Di atas meja ada sebiji kek yang besar.');
-  const BEG2_P = pic('bsf-beg2', 'Ali dan Siti membawa beg. Beg Ali sampai ke lutut Ali. Beg Siti lebih tinggi daripada Siti.');
+  const BEG2_P = pic('bsf-beg2', 'Ali dan Siti berdiri di sebelah beg mereka. Beg Ali sampai ke pinggang Ali. Beg Siti lebih tinggi daripada Siti.');
   const GAJAH_P = pic('bsf-gajah', 'Seekor gajah di zoo. Gajah itu jauh lebih tinggi daripada Amin.');
 
   /** Describing words a child might use, for the write screens. */
@@ -461,9 +461,9 @@
               g('Kata adjektif menerangkan kata nama. Ia memberitahu kita lebih banyak tentang kata nama itu.', 'A describing word tells us more about a naming word.')] },
           { type: 'widget', fig: KERETA_P, ask: g('Tekan kata adjektif.', 'Tap the describing word.'),
             widget: { type: 'bsf-tekan', text: 'Ayah membeli kereta biru.', answers: [3],
-              notes: { Ayah: g('Ayah ialah kata nama untuk orang. Perkataan manakah menerangkan kereta?', 'Ayah (Dad) is a naming word for a person. Which word describes the car?'),
+              notes: { Ayah: g('Ayah ialah kata nama untuk orang. Perkataan manakah yang menerangkan kereta?', 'Ayah (Dad) is a naming word for a person. Which word describes the car?'),
                 membeli: g('Membeli ialah kata kerja. Ia memberitahu apa yang ayah buat.', 'Membeli (buys) is a doing word. It tells what Dad does.'),
-                kereta: g('Kereta ialah kata nama. Perkataan manakah menerangkan kereta itu?', 'Kereta (car) is a naming word. Which word describes the car?') } },
+                kereta: g('Kereta ialah kata nama. Perkataan manakah yang menerangkan kereta itu?', 'Kereta (car) is a naming word. Which word describes the car?') } },
             hint: g('Cari perkataan yang memberitahu lebih banyak tentang kereta.', 'Find the word that tells more about the car.'),
             why: g('Biru memberitahu warna kereta. Biru ialah kata adjektif.', 'Biru (blue) tells the colour of the car. It is a describing word.') },
           { type: 'choice', fig: pic('bsf-topi', 'Siti memakai topi kuning.'),
@@ -477,15 +477,15 @@
           { type: 'fill', fig: KEK_P, ask: g('Isi tempat kosong.', 'Fill in the gap.'),
             template: `Emak membeli kek ${nw('{0}.')}`, bank: ['besar', 'kedai', 'makan'], answers: ['besar'],
             wrong: { kedai: g('Kedai ialah kata nama untuk tempat. Ia tidak menerangkan kek.', 'Kedai (shop) is a naming word for a place. It does not describe the cake.'),
-              makan: g('Makan ialah kata kerja. Perkataan manakah menerangkan kek?', 'Makan (eat) is a doing word. Which word describes the cake?') },
+              makan: g('Makan ialah kata kerja. Perkataan manakah yang menerangkan kek?', 'Makan (eat) is a doing word. Which word describes the cake?') },
             hint: g('Lihat kek dalam gambar. Cari kata adjektif.', 'Look at the cake in the picture. Find the describing word.'),
             why: g('“Emak membeli kek besar.” Besar ialah kata adjektif. Ia datang selepas kek.', 'Besar is the describing word. It comes after kek (cake).') },
           { type: 'sort', ask: g('Kata nama atau kata adjektif?', 'Naming word or describing word?'), bins: ['Kata nama', 'Kata adjektif'],
             items: [['kucing', 0], ['merah', 1], ['kasut', 0], ['kecil', 1], ['sekolah', 0], ['manis', 1]],
             hint: g('Adakah perkataan itu nama sesuatu? Atau adakah ia menerangkan sesuatu?', 'Does the word name something? Or does it describe something?'),
             why: g('Kucing, kasut dan sekolah ialah kata nama. Merah, kecil dan manis ialah kata adjektif.', 'Kucing, kasut and sekolah are naming words. Merah, kecil and manis are describing words.') },
-          { type: 'widget', fig: pic('bsf-payung', 'Hujan turun. Kakak membawa sebatang payung hijau.'),
-            text: g('Hujan turun.', 'It is raining.'), ask: g('Bina ayat tentang kakak.', 'Build a sentence about Kakak.'),
+          { type: 'widget', fig: pic('bsf-payung', 'Hujan turun. Kakak membawa sekaki payung hijau.'),
+            text: g('Hujan turun.', 'It is raining.'), ask: g('Bina ayat tentang Kakak.', 'Build a sentence about Kakak.'),
             widget: { type: 'build', words: ['Kakak', 'membawa', 'payung', 'hijau', '.'],
               hint: g('Siapa? Buat apa? Kemudian ingat susunan kata nama dan kata adjektif.', 'Who? Doing what? Then remember the order of the naming word and the describing word.') },
             why: g('“Kakak membawa payung hijau.” Payung dahulu, kemudian hijau.', 'Payung (umbrella) first, then hijau (green).') },
@@ -656,7 +656,7 @@
             why: g('Besar memberitahu saiz. Bulat memberitahu bentuk.', 'Besar tells the size. Bulat tells the shape.') },
           { type: 'choice', fig: BEG2_P,
             text: g('Lihat beg Ali dan beg Siti.', 'Look at Ali’s bag and Siti’s bag.'),
-            ask: g('Beg siapakah sangat besar?', 'Whose bag is very big?'),
+            ask: g('Beg siapakah yang sangat besar?', 'Whose bag is very big?'),
             options: ['Beg Siti', 'Beg Ali'], answer: 0, cols: true,
             wrong: { 1: g('Beg Ali besar. Bandingkan dengan beg Siti.', 'Ali’s bag is big. Compare it with Siti’s bag.') },
             hint: g('Bandingkan setiap beg dengan budak di sebelahnya.', 'Compare each bag with the child next to it.'),
@@ -668,7 +668,7 @@
             template: 'Gajah itu {0} besar.', bank: ['sangat', 'very', 'gajah'], answers: ['sangat'],
             wrong: { very: g('Very ialah perkataan bahasa Inggeris. Apakah perkataannya dalam bahasa Melayu?', 'Very is an English word. What is the word in Malay?'),
               gajah: g('Gajah ialah kata nama. Kita mahu perkataan yang memberitahu lebih lagi tentang besar.', 'Gajah is a naming word. We want a word that tells even more about besar.') },
-            hint: g('Bandingkan gajah itu dengan Amin. Perkataan Melayu manakah memberitahu lebih lagi?', 'Compare the elephant with Amin. Which Malay word tells even more?'),
+            hint: g('Bandingkan gajah itu dengan Amin. Perkataan Melayu manakah yang memberitahu lebih lagi?', 'Compare the elephant with Amin. Which Malay word tells even more?'),
             why: g('“Gajah itu sangat besar.” Sangat datang sebelum besar.', 'Sangat comes before besar.') },
           { type: 'write', fig: pic('bsf-harijadi-w', 'Perkataan: gembira. Hari jadi Ali. Ali mengangkat tangan dan tersenyum. Ada kek di atas meja.'),
             ask: g('Perkataan: gembira. Tulis satu ayat tentang Ali. Gunakan sangat.', 'The word is gembira (happy). Write one sentence about Ali. Use sangat.'),
@@ -731,7 +731,7 @@
       { type: 'choice', lesson: 'warna', ask: g('Ayat manakah yang betul?', 'Which sentence is right?'),
         options: ['Ali memakai topi hijau.', 'Ali memakai topi green.', 'Ali memakai hijau topi.'], answer: 0,
         why: g('Hijau ialah perkataan Melayu. Ia datang selepas topi.', 'Hijau is the Malay word. It comes after topi (hat).') },
-      { type: 'choice', lesson: 'rasa', ask: g('Rasa manakah sesuai untuk gula?', 'Which taste fits sugar?'),
+      { type: 'choice', lesson: 'rasa', ask: g('Rasa manakah yang sesuai untuk gula?', 'Which taste fits sugar?'),
         options: ['manis', 'masin', 'pedas'], answer: 0, cols: true,
         why: g('Gula manis. Garam masin dan cili pedas.', 'Sugar is sweet. Salt is salty and chilli is spicy.') },
       { type: 'choice', lesson: 'rasa', text: g('Anak kucing Siti hilang. Siti menangis.', 'Siti’s kitten is lost. Siti is crying.'),
