@@ -749,7 +749,7 @@
           { type: 'choice', text: 'Mei’s class grows balsam plants from seeds. Her plant is tall now, and it has pink flowers.',
             ask: 'Which stage is her plant at?', options: ['An adult plant', 'A young plant', 'A seedling'], answer: 0,
             wrong: { 1: 'A young plant has leaves, but no flowers yet. What does Mei’s plant have?', 2: 'A seedling is tiny, with its first leaves. Is Mei’s plant tiny?' },
-            hint: 'Which stage has flowers?',
+            hint: 'Think of the stages you put in order. At which stage did the bean plant have flowers?',
             why: 'A plant with flowers is an adult plant. Its flowers will make fruits with seeds, and the seeds can grow into new balsam plants.' },
           { type: 'write', text: 'Ben keeps his bean seedling in a dark cupboard for two weeks.',
             ask: 'Will it grow into a strong adult plant? Finish the sentence.',
