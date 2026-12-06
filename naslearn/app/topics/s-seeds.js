@@ -45,20 +45,19 @@
 .sed-stage{display:block;width:100%;max-width:400px;margin:0 auto}
 .sed-say{font:700 18px/1.4 var(--text);text-align:center;min-height:2.8em;display:grid;place-items:center;max-width:36ch}
 .sed-verdict{font:400 16.5px/1.4 var(--text);color:var(--ink2);text-align:center;max-width:36ch;padding:6px 10px;border-radius:10px;background:var(--bg2)}
-.sed-days{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;width:100%;max-width:360px}
-.sed-day{font:700 20px var(--text);min-width:4.2em;text-align:center}
-.sed-b{appearance:none;min-height:48px;padding:0 10px;border-radius:10px;border:1.5px solid var(--line2);border-bottom-width:3px;background:var(--paper);font:700 17px var(--text);color:var(--ink);cursor:pointer;touch-action:manipulation}
+.sed-days{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px;align-items:center;width:100%;max-width:360px}
+.sed-day{font:700 19px var(--text);min-width:3.6em;text-align:center;white-space:nowrap}
+.sed-b{appearance:none;min-height:48px;padding:0 8px;white-space:nowrap;border-radius:10px;border:1.5px solid var(--line2);border-bottom-width:3px;background:var(--paper);font:700 16.5px var(--text);color:var(--ink);cursor:pointer;touch-action:manipulation}
 .sed-b.go{border-color:var(--subj);background:var(--soft)}
 .sed-b:active,.sed-cell:active{transform:translateY(2px)}
 .sed-b:disabled{opacity:.4;cursor:default;transform:none}
-.sed-rows{display:grid;gap:8px;width:100%;container:sedrows/inline-size}
+.sed-rows{display:grid;gap:8px;width:100%}
 .sed-row{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;padding:6px 6px 6px 12px;background:var(--paper);border:1px solid var(--line);border-radius:var(--radius)}
 .sed-row>span{flex:1 0 auto;font:700 17px/1.2 var(--text);white-space:nowrap}
 .sed-row .seg{margin-left:auto}
 .sed-row .seg button{min-height:46px;padding:0 9px;font:700 15px var(--text)}
 .sed-row .seg button[aria-pressed=true]{background:var(--subj);color:var(--on)}
 .sed-row .seg button:disabled{cursor:default}
-@container sedrows (max-width:300px){.sed-row>span{flex-basis:100%}}
 .sed-grid{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:center;width:100%;max-width:400px}
 .sed-grid>b{font:700 17px var(--text);text-align:center}
 .sed-grid>span{font:700 16px/1.2 var(--text);max-width:6em}
@@ -664,7 +663,7 @@
           { type: 'say', title: 'Change one thing',
             text: `Remember the ${term('fair test')}: change only one thing, and keep everything else the same. To test water, only the water changes.`,
             fig: pic('sed-fair0', 'Two jars by a window. Bean A is on wet cotton wool. Bean B is on dry cotton wool.') },
-          { type: 'widget', text: 'Plan Mei’s test: does a seed need water? Tap a box to change it.',
+          { type: 'widget', text: 'Plan Mei’s test: does a seed need water? Bean B is in the fridge.',
             ask: 'Make the test fair. Then tap Next day to watch, and press Check.',
             widget: { type: 'sed-grow', pair: true, test: 'water', a: { water: 'wet', place: 'window' }, b: { water: 'wet', place: 'fridge' } },
             hint: 'You want to find out about water. What should be different? What should be the same?',
