@@ -72,6 +72,9 @@
 .sed.lock .sed-p{cursor:default}
 .sed.live:not(.lock) .sed-p:hover{opacity:.85}
 .sed-p:focus-visible .sed-hit{stroke:var(--subj);stroke-width:3}
+.pic-svg{--sed-white:light-dark(var(--paper),color-mix(in srgb,var(--ink) 80%,var(--paper)))}
+.pic-svg .sed-white{fill:var(--sed-white);stroke:var(--ink2);stroke-width:1.5;stroke-linejoin:round}
+.pic-svg .sed-gleam{fill:var(--sed-white);stroke:none}
 .pic-svg .sed-hit{fill:transparent;stroke:transparent;pointer-events:all}
 .pic-svg .sed-mark{fill:none;stroke:var(--subj);stroke-width:3;stroke-dasharray:7 5;pointer-events:none}
 .pic-svg .sed-mark.good{stroke:var(--ok);stroke-dasharray:none;stroke-width:3.5}
@@ -79,19 +82,19 @@
 .pic-svg .sed-glass{fill:color-mix(in srgb,var(--paper) 30%,transparent);stroke:var(--ink2);stroke-width:2;stroke-linejoin:round}
 .pic-svg .sed-rim{fill:none;stroke:var(--ink2);stroke-width:3.5;stroke-linecap:round}
 .pic-svg .sed-shine{fill:none;stroke:var(--paper);stroke-width:3;stroke-linecap:round;opacity:.7}
-.pic-svg .sed-cotton{fill:var(--paper);stroke:var(--ink3);stroke-width:1.6;stroke-linejoin:round}
-.pic-svg .sed-wet{fill:color-mix(in srgb,var(--malay) 26%,var(--paper));stroke:var(--ink3);stroke-width:1.6;stroke-linejoin:round}
+.pic-svg .sed-cotton{fill:var(--sed-white);stroke:var(--ink3);stroke-width:1.6;stroke-linejoin:round}
+.pic-svg .sed-wet{fill:color-mix(in srgb,var(--malay) 26%,var(--sed-white));stroke:var(--ink3);stroke-width:1.6;stroke-linejoin:round}
 .pic-svg .sed-drop{fill:var(--malay)}
 .pic-svg .sed-water{fill:color-mix(in srgb,var(--malay) 30%,transparent)}
 .pic-svg .sed-oil{fill:color-mix(in srgb,var(--kin) 55%,var(--paper));stroke:var(--ink2);stroke-width:1.2}
-.pic-svg .sed-cot{fill:color-mix(in srgb,var(--kin) 34%,var(--paper));stroke:var(--ink2);stroke-width:1.8;stroke-linejoin:round}
+.pic-svg .sed-cot{fill:light-dark(color-mix(in srgb,var(--kin) 34%,var(--paper)),color-mix(in srgb,var(--kin) 62%,var(--paper)));stroke:var(--ink2);stroke-width:1.8;stroke-linejoin:round}
 .pic-svg .sed-pale{fill:light-dark(color-mix(in srgb,var(--kin) 40%,var(--paper)),color-mix(in srgb,var(--kin) 55%,var(--ink)));stroke:var(--ink2);stroke-width:1.6;stroke-linejoin:round}
 .pic-svg .sed-st0{fill:none;stroke:var(--ink2);stroke-width:5.4;stroke-linecap:round;stroke-linejoin:round}
 .pic-svg .sed-st0.thin{stroke-width:4.4}
 .pic-svg .sed-s1{fill:none;stroke:var(--subj);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
 .pic-svg .sed-p1{fill:none;stroke:light-dark(color-mix(in srgb,var(--kin) 32%,var(--paper)),color-mix(in srgb,var(--kin) 50%,var(--ink)));stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .pic-svg .sed-r0{fill:none;stroke:var(--ink2);stroke-width:5;stroke-linecap:round;stroke-linejoin:round}
-.pic-svg .sed-r1{fill:none;stroke:var(--paper);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.pic-svg .sed-r1{fill:none;stroke:var(--sed-white);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .pic-svg .sed-hair{fill:none;stroke:var(--ink2);stroke-width:1.3;stroke-linecap:round}
 .pic-svg .sed-fine{fill:none;stroke:var(--ink2);stroke-width:1.3;stroke-linecap:round;stroke-linejoin:round}
 .pic-svg .sed-ray{fill:var(--kin);opacity:.2}
@@ -101,7 +104,7 @@
 .pic-svg .sed-door{fill:var(--bg2);stroke:var(--ink2);stroke-width:2;stroke-linejoin:round}
 .pic-svg .sed-snow{fill:none;stroke:light-dark(var(--paper),var(--ink2));stroke-width:1.8;stroke-linecap:round}
 .pic-svg .sed-tan{fill:color-mix(in srgb,var(--kin) 22%,var(--paper));stroke:var(--ink2);stroke-width:2;stroke-linejoin:round}
-.pic-svg .sed-brown{fill:color-mix(in srgb,var(--shu) 40%,var(--kin));stroke:var(--ink2);stroke-width:2;stroke-linejoin:round}
+.pic-svg .sed-brown{fill:light-dark(color-mix(in srgb,var(--shu) 55%,var(--ink2)),color-mix(in srgb,var(--shu) 50%,var(--bg2)));stroke:var(--ink2);stroke-width:2;stroke-linejoin:round}
 .pic-svg .sed-pink{fill:color-mix(in srgb,var(--shu) 32%,var(--paper));stroke:var(--ink2);stroke-width:1.3}
 .pic-svg .sed-hollow{fill:var(--bg2);stroke:var(--ink3);stroke-width:1.4}
 .pic-svg .sed-lid{fill:var(--kin);stroke:var(--ink2);stroke-width:2}
@@ -133,8 +136,8 @@
 
   /* a green bean, centred on 0,0, about 25 wide and 16 high */
   const BEAN_D = 'M-12 1C-12 -5 -7 -8 -1 -7C3 -6.5 6 -7 9 -6C12 -4.5 13 -1 12 3C11 7 6 8 0 8C-7 8 -12 6 -12 1Z';
-  const BEAN = `<path class="dye" d="${BEAN_D}"/><ellipse class="paper" cx="1" cy="-5.2" rx="3" ry="1" style="stroke:none"/>`;
-  const SOAKED = `<path class="dye" d="${BEAN_D}"/><path class="sed-fine" d="M-8 -1q3 2.4 6 0M-1 3.5q3 2.4 6 0M3 -3q2.5 2 5 0"/>`;
+  const BEAN = `<path class="dye" d="${BEAN_D}"/><ellipse class="sed-gleam" cx="1" cy="-5.2" rx="3" ry="1"/>`;
+  const SOAKED = `<path class="dye" d="${BEAN_D}"/><path class="sed-fine" d="M-10 -1q5 -2 10 0t10 0M-8 4q4 -2 8 0t8 0"/>`;
   const SPLIT = `<path class="sed-cot" d="${BEAN_D}"/><path class="dye" d="M-12 1C-12 -5 -7 -8 -1 -7L1.5 0L-1 8C-7 8 -12 6 -12 1Z"/><path class="dye" d="M5 -6.6C8 -7 11 -6 12 -3C12.6 0 12 4 10 6C8 7.6 5 8 3 8L6.5 1Z"/>`;
   /* two seed leaves open in a V at the top of a shoot */
   const cotyV = (x, y, k, cls) => at(x, y, k, `<ellipse class="${cls || 'sed-cot'}" cx="-7.5" cy="1.5" rx="8.5" ry="5" transform="rotate(22 -7.5 1.5)"/><ellipse class="${cls || 'sed-cot'}" cx="7.5" cy="1.5" rx="8.5" ry="5" transform="rotate(-22 7.5 1.5)"/>`);
@@ -183,16 +186,16 @@
   /** The plant in jar coordinates (jar bottom at 0, cotton wool top near −32). */
   function sprout(g, light) {
     const inner = light ? 'sed-s1' : 'sed-p1';
-    if (g === 'seed') return at(0, -38, 1.1, BEAN);
-    if (g === 'soaked') return at(0, -39, 1.3, SOAKED);
+    if (g === 'seed') return at(0, -39, 1.35, BEAN);
+    if (g === 'soaked') return at(0, -40, 1.5, SOAKED);
     if (g === 'split' || g === 'root' || g === 'hook') {
       let s = '';
       if (g !== 'split') s += root(3, -34, g === 'root' ? 16 : 22);
       if (g === 'hook') s += stem('M3 -44C3 -60 18 -62 19 -52', inner);
-      return s + at(0, -39, 1.4, SPLIT);
+      return s + at(0, -40, 1.55, SPLIT);
     }
     // the shoot has lifted the seed leaves; the seed coat lies on the cotton wool
-    const L = { shoot: 44, tall: 62, leaves: 52, pale: 92 }[g];
+    const L = { shoot: 44, tall: 58, leaves: 52, pale: 80 }[g];
     const lean = g === 'leaves' ? -16 : g === 'shoot' ? -5 : 0;
     const tx = 1 + lean, ty = -33 - L;
     let s = root(1, -33, 25) + '<path class="dye" d="M16 -33q4 -6 10 -3q4 2 2 5q-6 3 -12 -2z"/>';
@@ -217,7 +220,7 @@
     cupboard: '<rect class="sed-cup" x="116" y="6" width="168" height="154" rx="4"/><path class="sed-door" d="M284 6L316 20V146L284 160Z"/><circle class="dot" cx="306" cy="86" r="3"/>',
     fridge: `<path class="sed-door" d="M116 12L86 26V144L116 158Z"/><path class="ink" d="M96 72V100"/><rect class="sed-fridge" x="116" y="6" width="168" height="154" rx="12"/>${snow(136, 28)}${snow(264, 30)}${snow(266, 138)}${snow(134, 136)}`,
   };
-  const sceneOne = (st) => `${BACK[st.place]}${G}${at(200, 159, 1, jar(st))}`;
+  const sceneOne = (st) => `${BACK[st.place]}${G}${at(200, 159, 1.15, jar(st))}`;
   /* two jars, A and B */
   const PX = [92, 250], PK = 0.78;
   function miniBack(place, x) {
@@ -389,10 +392,10 @@
   const PEEL = '<path class="dye" d="M22 96C20 70 44 58 68 61C82 63 92 60 102 68C113 77 113 98 105 111C97 123 82 128 64 128C40 128 24 116 22 96Z"/><path class="sed-hollow" d="M33 96C33 78 50 70 68 72C80 73 88 71 95 77C102 84 101 99 96 107C90 115 80 118 66 118C47 118 34 110 33 96Z"/>';
   const HALVES = '<ellipse class="dye" cx="178" cy="94" rx="47" ry="34"/><ellipse class="sed-cot" cx="178" cy="94" rx="41" ry="28.5"/><path class="sed-fine" d="M150 106q28 10 54 -2" opacity=".45"/>'
     + '<ellipse class="dye" cx="278" cy="94" rx="47" ry="34"/><ellipse class="sed-cot" cx="278" cy="94" rx="41" ry="28.5"/><path class="sed-fine" d="M252 104q28 12 54 0" opacity=".45"/><ellipse class="sed-hollow" cx="250" cy="88" rx="4.5" ry="9" transform="rotate(-18 250 88)"/>';
-  const EMBRYO = '<path class="paper" d="M203 84C206 81 211 82 212 86L216 103C216.5 105.5 213.5 106.5 212.5 104L204 90C202 88 201.5 86 203 84Z"/><path class="ink" d="M204 85L203 80"/>'
-    + '<ellipse class="dye" cx="199.5" cy="78.5" rx="5" ry="2.6" transform="rotate(-35 199.5 78.5)"/><ellipse class="dye" cx="206.5" cy="77" rx="5" ry="2.6" transform="rotate(25 206.5 77)"/><circle class="sed-hit" cx="207" cy="90" r="24"/>';
-  const SEED_LABELS = `${lab(66, 152, 'seed coat')}${lab(228, 158, 'seed leaves')}<path class="sed-fine" d="M214 144L196 128M242 144L260 128"/>${lab(206, 22, 'young plant')}<path class="sed-fine" d="M206 28V70"/>`;
-  const SEED_MARK = { coat: '<ellipse cx="66" cy="94" rx="52" ry="41"/>', leaf: '<ellipse cx="178" cy="94" rx="52" ry="39"/><ellipse cx="278" cy="94" rx="52" ry="39"/>', young: '<circle cx="207" cy="90" r="20"/>' };
+  const EMBRYO = '<g class="sed-k" transform="translate(207 91) scale(1.5) translate(-207 -91)"><path class="sed-white" d="M203 84C206 81 211 82 212 86L216 103C216.5 105.5 213.5 106.5 212.5 104L204 90C202 88 201.5 86 203 84Z"/><path class="ink" d="M204 85L203 80"/>'
+    + '<ellipse class="dye" cx="199.5" cy="78.5" rx="5" ry="2.6" transform="rotate(-35 199.5 78.5)"/><ellipse class="dye" cx="206.5" cy="77" rx="5" ry="2.6" transform="rotate(25 206.5 77)"/></g><circle class="sed-hit" cx="207" cy="91" r="26"/>';
+  const SEED_LABELS = `${lab(66, 152, 'seed coat')}${lab(228, 158, 'seed leaves')}<path class="sed-fine" d="M214 144L196 128M242 144L260 128"/>${lab(206, 22, 'young plant')}<path class="sed-fine" d="M206 28V62"/>`;
+  const SEED_MARK = { coat: '<ellipse cx="66" cy="94" rx="52" ry="41"/>', leaf: '<ellipse cx="178" cy="94" rx="52" ry="39"/><ellipse cx="278" cy="94" rx="52" ry="39"/>', young: '<circle cx="207" cy="91" r="27"/>' };
   const SP = {
     coat: { svg: PEEL, tap: 'This is the seed coat: the skin of the seed. It keeps the inside safe.', you: 'You chose the green skin.', aria: 'The green skin, on the left' },
     leaf: { svg: HALVES, tap: 'This is a seed leaf. There are two. They hold food for the young plant.', you: 'You chose a thick yellow half.', aria: 'The two thick yellow halves' },
@@ -456,11 +459,10 @@
     .map(([x0, x1, y1], i) => { const d = `M${x0} 126C${x0} ${y1 + 40} ${x1} ${y1 + 30} ${x1} ${y1}`; return `<path class="sed-r0" d="${d}"/><path class="sed-r1" d="${d}"/><ellipse class="sed-cot" cx="${x1}" cy="${y1 - 2}" rx="5" ry="3.4" transform="rotate(${(i * 37) % 70 - 35} ${x1} ${y1 - 2})"/>`; }).join('');
   S.scene('sed-tauge', `<ellipse class="fill" cx="70" cy="134" rx="50" ry="9"/>${HEAP}${arrowR(124, 168, 104)}${SPROUTS}<path class="fill" d="M194 108H322C320 134 302 150 258 150C214 150 196 134 194 108Z"/>${lab(70, 166, 'green beans')}${lab(258, 168, 'bean sprouts')}`);
 
-  S.scene('sed-peanut', `<ellipse class="sed-brown" cx="182" cy="92" rx="76" ry="46" transform="rotate(-8 182 92)"/><ellipse class="sed-tan" cx="185" cy="91" rx="68" ry="39" transform="rotate(-8 185 91)"/>
-    <path class="sed-fine" d="M134 104Q186 122 248 94" opacity=".45"/>
-    <path class="paper" d="M131 99c5 1 9 5 9 10c-5 0 -9 -4 -9 -10z"/><path class="sed-cot" d="M131 98c-4 -5 -3 -11 2 -14c2 5 1 10 -2 14z"/><path class="sed-cot" d="M133 98c1 -6 5 -10 11 -10c-1 6 -5 9 -11 10z"/>
-    <circle class="sed-mark" cx="134" cy="97" r="19"/>
-    <path class="sed-tan" d="M272 134c0 -10 8 -16 16 -14c6 2 10 2 16 0c8 -2 16 4 16 14s-8 16 -16 14c-6 -2 -10 -2 -16 0c-8 2 -16 -4 -16 -14z"/><path class="sed-fine" d="M282 128l8 12M292 126l8 12M304 126l8 12M286 140l20 -10" opacity=".4"/>`);
+  S.scene('sed-peanut', `<ellipse class="sed-brown" cx="176" cy="88" rx="118" ry="62" transform="rotate(-5 176 88)"/><ellipse class="sed-tan" cx="179" cy="87" rx="107" ry="52" transform="rotate(-5 179 87)"/>
+    <path class="sed-fine" d="M96 106Q180 134 280 92" opacity=".45"/>
+    ${at(94, 88, 1.7, '<path class="sed-white" d="M0 1c5 1 9 5 9 10c-5 0 -9 -4 -9 -10z"/><path class="sed-cot" d="M0 0c-4 -5 -3 -11 2 -14c2 5 1 10 -2 14z"/><path class="sed-cot" d="M2 0c1 -6 5 -10 11 -10c-1 6 -5 9 -11 10z"/>')}
+    <circle class="sed-mark" cx="100" cy="88" r="27"/>`);
 
   const JAR_BEANS = (() => { let s = ''; for (let r = 0; r < 7; r++) for (let c = 0; c < 5; c++) s += at(146 + c * 12 + (r % 2) * 5, 114 - r * 9, 0.5, BEAN, (r * 47 + c * 61) % 180); return s; })();
   S.scene('sed-store', `<rect class="soft" x="56" y="8" width="228" height="152" rx="4"/><rect class="fill" x="56" y="122" width="228" height="8"/>
@@ -501,15 +503,17 @@
 
   /* from seed to adult plant, and back to seed */
   const FLOWER = (x, y) => [0, 72, 144, 216, 288].map((a) => { const r = ((a - 90) * Math.PI) / 180, cx = f(x + 4.2 * Math.cos(r)), cy = f(y + 4.2 * Math.sin(r)); return `<ellipse class="sed-pink" cx="${cx}" cy="${cy}" rx="4" ry="2.8" transform="rotate(${a - 90} ${cx} ${cy})"/>`; }).join('') + `<circle class="kin" cx="${x}" cy="${y}" r="2"/>`;
-  const POD = (x, y) => `<path class="dye" d="M${x} ${y}c4 3 5 12 3 22c-1 2.5 -3.5 2.5 -3.5 0c0 -8 -1 -14 -2.5 -20z"/>`;
-  const SOIL = (x) => `<path class="ground" d="M${x - 36} 118H${x + 36}"/><path class="ink" d="M${x} 118q-2 7 0 13M${x} 123l-5 4M${x} 126l4 4" opacity=".75"/>`;
-  S.scene('sed-stages', `<path class="ground" d="M10 118H82"/>${at(46, 112, 1.6, BEAN)}
-    ${SOIL(130)}${stem(stemD(130, 118, 30))}${cotyV(130, 92, 0.9)}${leaf(130, 88, -125, 12, 4)}${leaf(130, 88, -55, 12, 4)}
-    ${SOIL(214)}${stem(stemD(214, 118, 54))}${leaf(214, 100, 200, 16, 5)}${leaf(214, 100, -20, 16, 5)}${leaf(214, 82, 205, 15, 4.6)}${leaf(214, 82, -25, 15, 4.6)}${leaf(214, 64, -125, 12, 4)}${leaf(214, 64, -55, 12, 4)}
-    ${SOIL(298)}${stem(stemD(298, 118, 76))}${stem('M298 74C306 70 312 66 316 60')}${leaf(298, 104, 200, 17, 5)}${leaf(298, 104, -20, 17, 5)}${leaf(298, 86, 205, 16, 4.8)}${leaf(298, 86, -25, 16, 4.8)}${POD(284, 64)}${POD(290, 76)}${FLOWER(298, 40)}${FLOWER(317, 57)}
-    ${arrowR(70, 100, 78)}${arrowR(154, 184, 78)}${arrowR(238, 266, 78)}
-    ${lab(46, 140, 'seed')}${lab(130, 140, 'seedling')}${lab(214, 140, 'young plant')}${lab(298, 140, 'adult plant')}
-    <path class="sed-arr" d="M298 148C298 160 288 164 270 164H70C54 164 46 160 46 152M41 157L46 150L51 157"/>${lab(172, 158, 'new seeds', 'sed-sub')}`);
+  const STG = 108;
+  const SOIL = (x) => `<path class="ground" d="M${x - 34} ${STG}H${x + 34}"/><path class="ink" d="M${x} ${STG}q-2 5 0 9M${x} ${STG + 3}l-4 3M${x} ${STG + 5}l3 3" opacity=".75"/>`;
+  const POD = (x, y, r) => `<ellipse class="dye" cx="${x}" cy="${y}" rx="3" ry="12" transform="rotate(${r} ${x} ${y})"/>`;
+  S.scene('sed-stages', `<path class="ground" d="M8 ${STG}H72"/>${at(40, STG - 7, 1.6, BEAN)}
+    ${SOIL(120)}${stem(stemD(120, STG, 30))}${cotyV(120, STG - 26, 0.9)}${leaf(120, STG - 30, -125, 12, 4)}${leaf(120, STG - 30, -55, 12, 4)}
+    ${SOIL(205)}${stem(stemD(205, STG, 54))}${leaf(205, STG - 18, 200, 16, 5)}${leaf(205, STG - 18, -20, 16, 5)}${leaf(205, STG - 36, 205, 15, 4.6)}${leaf(205, STG - 36, -25, 15, 4.6)}${leaf(205, STG - 54, -125, 12, 4)}${leaf(205, STG - 54, -55, 12, 4)}
+    ${SOIL(295)}${stem(stemD(295, STG, 80))}${stem(`M295 ${STG - 44}C303 ${STG - 48} 309 ${STG - 54} 313 ${STG - 60}`)}${stem(`M295 ${STG - 58}C287 ${STG - 60} 281 ${STG - 63} 277 ${STG - 68}`)}
+    ${leaf(295, STG - 14, 200, 17, 5)}${leaf(295, STG - 14, -20, 17, 5)}${leaf(295, STG - 30, 205, 16, 4.8)}${leaf(295, STG - 30, -25, 16, 4.8)}${POD(275, STG - 56, 10)}${POD(282, STG - 54, -10)}${FLOWER(295, STG - 84)}${FLOWER(314, STG - 64)}
+    ${arrowR(64, 92, 68)}${arrowR(146, 176, 68)}${arrowR(232, 262, 68)}
+    ${lab(40, 134, 'seed')}${lab(120, 134, 'seedling')}${lab(205, 134, 'young')}${lab(205, 150, 'plant')}${lab(295, 134, 'adult')}${lab(295, 150, 'plant')}
+    <path class="sed-arr" d="M295 155C295 164 288 168 274 168H54C44 168 40 164 40 144M35 151L40 144L45 151"/>${lab(150, 163, 'new seeds', 'sed-sub')}`);
 
   /* two beans, A and B */
   const W = { water: 'wet', place: 'window' }, Dr = { water: 'dry', place: 'window' };
