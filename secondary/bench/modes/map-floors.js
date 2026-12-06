@@ -56,6 +56,7 @@
     ['lm-sf', 'Rounding and estimation', 'Round to a stated number of decimal places or significant figures, and estimate an answer first to check that a calculator result is sensible.', 'Maths N1, Sec 1'],
   ]);
   add('m-rat', [
+    ['lm-pctof', 'Percentages', 'Per cent means out of a hundred. To express a as a percentage of b, work out a ÷ b × 100%: 18 out of 24 is 75%. Percentages put quantities with different wholes on one scale, and can be more than 100%.', 'Maths N3, Sec 1'],
     ['lm-scale', 'Map scales', 'On a 1 : 50 000 map, 1 cm stands for 50 000 cm, which is 0.5 km. Areas scale by the square of the length scale, so 1 cm² stands for 0.25 km².', 'Maths N2, Sec 2'],
   ]);
   add('m-speed', [

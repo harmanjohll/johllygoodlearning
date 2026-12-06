@@ -7,8 +7,9 @@
 (function () {
   'use strict';
   window.Studio.VERSION = {
-    n: 51, date: '5 Dec 2026',
+    n: 52, date: '6 Dec 2026',
     log: [
+      [52, '6 Dec 2026', 'Ratio and percentage opens in Mathematics with three lessons: a glass of cordial that must taste the same however big it gets, sharing with bar models you tap, and percentages as bars against a scale, including more than 100%.'],
       [51, '5 Dec 2026', 'Five bridges from Heat transfer, completing the topic: why the air conditioner sits high on the wall, an element for a saucepan base, why penguins huddle, the cooling can line as an equation, and why a rod twice as long has a line twice as steep.'],
       [50, '5 Dec 2026', 'Two more Heat transfer investigations: wrapping a beaker of hot water in layer after layer of felt, where each layer helps less than the one before and the lid becomes the weak point; and a can warming under a lamp, black against shiny silver, levelling off where heat out equals heat in.'],
       [49, '5 Dec 2026', 'Two Heat transfer investigations: how fast a can of hot water cools against how hot it starts, where his own line meets the axis at room temperature, with a shiny can beside the black one; and how much a brass rod grows as it is heated, beside an iron rod, the reason a bimetallic strip bends.'],
