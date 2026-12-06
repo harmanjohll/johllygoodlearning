@@ -397,7 +397,7 @@
   const SEED_MARK = { coat: '<ellipse cx="66" cy="94" rx="52" ry="41"/>', leaf: '<ellipse cx="178" cy="94" rx="52" ry="39"/><ellipse cx="278" cy="94" rx="52" ry="39"/>', young: '<circle cx="207" cy="91" r="27"/>' };
   const SP = {
     coat: { svg: PEEL, tap: 'This is the seed coat: the skin of the seed. It keeps the inside safe.', you: 'You chose the green skin.', aria: 'The green skin, on the left' },
-    leaf: { svg: HALVES, tap: 'This is a seed leaf. There are two. They hold food for the young plant.', you: 'You chose a thick yellow half.', aria: 'The two thick yellow halves' },
+    leaf: { svg: HALVES, tap: 'This is a seed leaf. It holds food for the young plant.', you: 'You chose a thick yellow half.', aria: 'The two thick yellow halves' },
     young: { svg: EMBRYO, tap: 'This is the young plant. It has a tiny root and a tiny shoot.', you: 'You chose the tiny part at the edge.', aria: 'The tiny part at the edge of a yellow half' },
   };
   const SEED_WRONG = {
@@ -527,7 +527,7 @@
   const seed = (o) => Object.assign({ type: 'sed-seed' }, o);
   /** A small table drawn in HTML. The first cell of each row is its heading. */
   const tbl = (cap, head, rows) => `<div class="figbox">${cap ? `<b class="sed-cap">${cap}</b>` : ''}<table class="sed-tb"><thead><tr>${head.map((h) => `<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.map((r) => `<tr>${r.map((c, i) => (i ? `<td>${c}</td>` : `<th>${c}</th>`)).join('')}</tr>`).join('')}</tbody></table></div>`;
-  const ALI_TABLE = tbl('Ali’s seedling', ['Day', 'Height of shoot'], [['Day 2', '1 cm'], ['Day 4', '5 cm'], ['Day 6', '9 cm']]);
+  const ALI_TABLE = tbl('Ravi’s seedling', ['Day', 'Height of shoot'], [['Day 2', '1 cm'], ['Day 4', '5 cm'], ['Day 6', '9 cm']]);
   const SITI_TABLE = tbl('Siti’s seedling', ['Day', 'Height of shoot'], [['Day 3', '3 cm'], ['Day 5', '8 cm']]);
   const UNFAIR_ALT = 'Bean A, on wet cotton wool by a window, has a root and a shoot. Bean B, on dry cotton wool in a cold fridge, has not changed.';
   const AIR_ALT = 'Jar A: a bean on wet cotton wool has a root and a shoot. Jar B: a bean at the bottom of a jar of boiled water, with a layer of oil on top. It has not changed.';
@@ -572,7 +572,7 @@
           { type: 'fill', ask: 'Finish the sentences.',
             template: 'The {0} keeps the seed safe. The {1} hold food for the young plant.',
             bank: ['seed coat', 'seed leaves', 'roots', 'soil'], answers: ['seed coat', 'seed leaves'],
-            wrong: { roots: 'A dry seed has no roots yet. Which parts are in the seed?', soil: 'Soil is outside the seed. Which parts are in the seed?' },
+            wrong: { roots: 'Roots take in water later, once the seed grows. Which parts keep the seed safe and hold its food?', soil: 'Soil is outside the seed. Which parts are in the seed?' },
             hint: 'Think of the green skin, and the thick yellow halves.',
             why: 'The seed coat keeps the seed safe. The seed leaves hold food for the young plant.' },
           { type: 'choice', fig: seed({ static: true, mark: 'young' }),
@@ -635,7 +635,7 @@
             hint: 'Think of Ali’s beans in the cupboard, in the fridge, and on dry cotton wool.',
             why: 'A seed needs water, air and warmth to germinate. It germinates in the dark, and with no soil.' },
           { type: 'choice', fig: pic('sed-tauge', 'A plate of green beans, and an arrow to a bowl of bean sprouts with long white shoots'),
-            text: 'Bean sprouts are green bean seedlings. They are grown in water, in the dark, with no soil.',
+            text: 'Bean sprouts are green bean seedlings. They are grown with plenty of water, in the dark, with no soil.',
             ask: 'What do bean sprouts show?', options: ['Seeds can germinate without light or soil', 'Bean sprouts are not real plants', 'Seeds need the dark to germinate'], answer: 0,
             wrong: { 1: 'Bean sprouts grew from green bean seeds, with roots and shoots. Are they living plants?', 2: 'Ali’s bean by the window germinated too, in the light. So is the dark needed?' },
             hint: 'What did the bean sprouts not have, and still they grew?',
@@ -656,7 +656,7 @@
         screens: [
           { type: 'choice', fig: pic('sed-unfair', UNFAIR_ALT),
             text: 'Ben wants to find out if a seed needs water. Bean A is wet, by the window. Bean B is dry, in the fridge.',
-            ask: 'Only bean A germinated. Can Ben say it was because of the water?', options: ['No, he changed two things', 'Yes, bean A had water', 'Yes, bean B stayed dry'], answer: 0,
+            ask: 'Only bean A germinated. Can Ben say it was because of the water?', options: ['No, he changed the place too', 'Yes, bean A had water', 'Yes, bean B stayed dry'], answer: 0,
             wrong: { 1: 'Bean A did have water. But was that the only difference? Look at where each bean is.', 2: 'Bean B was dry. But was that the only difference? Look at where each bean is.' },
             hint: 'Look at where each bean is kept.',
             why: 'Ben changed the water and the place. Bean B was dry and cold, so he cannot tell which one stopped it from germinating.' },
@@ -667,7 +667,7 @@
             ask: 'Make the test fair. Then tap Next day to watch, and press Check.',
             widget: { type: 'sed-grow', pair: true, test: 'water', a: { water: 'wet', place: 'window' }, b: { water: 'wet', place: 'fridge' } },
             hint: 'You want to find out about water. What should be different? What should be the same?',
-            why: 'Only the water changed. Both beans were by the window, so the water made the difference: only the wet bean germinated.' },
+            why: 'Only the water changed. Both beans were in the same place, so the water made the difference: only the wet bean germinated.' },
           { type: 'multi', text: 'Mei is testing if a seed needs water.',
             ask: 'What must she keep the same for both beans?', options: ['The place', 'The kind of seed', 'The amount of cotton wool', 'The water'], answers: [0, 1, 2],
             hint: 'Which one is she finding out about? Everything else stays the same.',
@@ -678,7 +678,7 @@
             wrong: { 1: 'Both beans had cotton wool. What was the one thing that was different?', 2: 'Both beans had the same light, by the window. What was the one thing that was different?' },
             hint: 'What was the one thing that was different?',
             why: 'Only the water was different, and only the wet bean germinated. So a seed needs water to germinate.' },
-          { type: 'choice', text: 'Ravi does the same test with 1 bean on wet cotton wool. Siti uses 10 beans on wet cotton wool.',
+          { type: 'choice', text: 'Ravi does Mei’s test with 1 wet bean and 1 dry bean. Siti does it with 10 wet beans and 10 dry beans.',
             ask: 'Whose test can we trust more?', options: ['Siti’s, because one seed might be dead', 'Ravi’s, because one bean is easier to watch', 'They are the same, because both have water'], answer: 0,
             wrong: { 1: 'One bean is easy to watch, yes. But think about what could go wrong with just one bean.', 2: 'Both tests use water, yes. But think about what could go wrong with just one bean.' },
             hint: 'What could go wrong if you use just one seed?',
@@ -737,7 +737,7 @@
             hint: 'Follow the dotted line from the top of the shoot to the ruler.',
             why: 'The dotted line meets the ruler at 5. The shoot is 5 cm tall.' },
           { type: 'number', fig: ALI_TABLE,
-            text: 'Ali measures his seedling every two days. He writes the heights in a table.',
+            text: 'Ravi measures his seedling every two days. He writes the heights in a table.',
             ask: 'How many centimetres did it grow from Day 4 to Day 6?', answer: 4, unit: 'cm',
             wrong: { 9: 'That is how tall it was on Day 6. How much taller is that than on Day 4?', 14: 'That adds the two heights. How much taller did it get?', 5: 'That is how tall it was on Day 4. How much more did it grow by Day 6?' },
             hint: 'Find the two heights. How much taller is the second one?',
@@ -794,12 +794,12 @@
       { type: 'sort', lesson: 'needs', ask: 'Does a seed need it to germinate?', bins: NEEDS, items: NEEDS_ITEMS,
         why: 'A seed needs water, air and warmth to germinate. It does not need light or soil: green beans germinate on wet cotton wool in the dark.' },
       { type: 'choice', lesson: 'fair', fig: pic('sed-unfair', UNFAIR_ALT), text: 'Bean A is on wet cotton wool by a window. Bean B is on dry cotton wool in a fridge.',
-        ask: 'Why is this not a fair test of water?', options: ['Two things change: the water and the place', 'Only one thing changes: the water', 'Nothing changes, so we learn nothing'], answer: 0,
+        ask: 'Why is this not a fair test of water?', options: ['The water and the place both change', 'Only one thing changes: the water', 'Nothing changes, so we learn nothing'], answer: 0,
         why: 'The water and the place both change. If bean B does not germinate, we cannot tell if it was because it was dry or because it was cold.' },
       { type: 'choice', lesson: 'fair', fig: pic('sed-air', AIR_ALT), text: 'Bean A is on wet cotton wool. Bean B is under water that was boiled to take out the air, with oil on top to keep air out.',
-        ask: 'Only bean A germinated. What does this show?', options: ['A seed needs air to germinate', 'A seed needs light to germinate', 'A seed needs cotton wool to germinate'], answer: 0,
+        ask: 'Only bean A germinated. What does this show?', options: ['A seed needs air to germinate', 'A seed needs light to germinate', 'A seed needs soil to germinate'], answer: 0,
         why: 'Bean B had water and warmth, but no air, and it did not germinate. So a seed needs air to germinate.' },
-      { type: 'choice', lesson: 'seedling', ask: 'A bean seedling has used up the food in its seed leaves. How does it get food now?', options: ['Its green leaves make food, using light', 'Its roots take food from the soil', 'Its seed coat gives it food'], answer: 0,
+      { type: 'choice', lesson: 'seedling', ask: 'A bean seedling has used up the food in its seed leaves. How does it get food now?', options: ['Its green leaves make food', 'Its roots take food from the soil', 'Its seed coat gives it food'], answer: 0,
         why: 'Once the food in the seed leaves is used up, the seedling’s green leaves make its food, using light. A plant does not get its food from the soil.' },
       { type: 'number', lesson: 'seedling', fig: SITI_TABLE, text: 'Siti measured the shoot of her bean seedling and wrote it in a table.',
         ask: 'How many centimetres did it grow from Day 3 to Day 5?', answer: 5, unit: 'cm',
