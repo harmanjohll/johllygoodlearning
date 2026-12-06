@@ -652,7 +652,7 @@
           { type: 'widget', fig: pic('klg-cerita', 'Siti bercakap. Aina 12 tahun, Amir 10 tahun, Siti 7 tahun, Adam 3 tahun.'),
             ask: g('Siti bercerita tentang Adam. Bina ayat Siti.', 'Siti tells about Adam. Build what Siti says.'),
             widget: { type: 'build', words: ['Adik', 'saya', 'berumur', 'tiga', 'tahun', '.'], extra: ['Abang'],
-              hint: g('Mula dengan siapa, kemudian umurnya.', 'Start with who, then the age.'),
+              hint: g('Mulakan dengan siapa, kemudian umurnya.', 'Start with who, then the age.'),
               wrong: { Abang: g('Adam lebih muda daripada Siti. Abang lebih tua.', 'Adam is younger than Siti. An abang is older.') } },
             why: g('“Adik saya berumur tiga tahun.” Adam adik Siti, dan dia berumur tiga tahun.', 'Adam is Siti’s adik, and he is three.') },
           { type: 'choice', fig: pic('klg-adam', 'Adam bercakap tentang Siti. Adam berkata: Siti … saya.'),

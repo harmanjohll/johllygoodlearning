@@ -279,7 +279,7 @@
             items: ['They put tissues on a table.', 'Dad bought chicken rice.', 'Lina bought sugar cane juice.', 'They sat down and ate.'],
             hint: 'Find the order words: first, next, after that, finally.',
             why: 'First they put tissues on a table. Next Dad bought chicken rice. After that Lina bought a drink. Finally they ate.' },
-          { type: 'choice', text: pass(HAWKER), ask: 'What did Lina do after Dad bought chicken rice?',
+          { type: 'choice', text: pass(HAWKER), ask: 'What did Lina do just after Dad bought chicken rice?',
             options: ['She bought sugar cane juice.', 'She put tissues on a table.', 'She sat down and ate.'], answer: 0,
             wrong: { 1: 'The tissues came first, before the food. After means later.', 2: 'Eating came at the very end. What came just after the chicken rice?' },
             hint: 'Find the chicken rice. What does the next sentence say?',

@@ -23,8 +23,9 @@ A calm, joyful place to learn Primary 2 Maths and English, one short lesson at a
 
 ## 3. Structure
 
-- Home: a greeting, three tiles (level, stars, days in a row), the one lesson to do next, today's goal and the week, the four subjects (each with its level), four badges.
-- Subject: its topics in syllabus order, grouped (Numbers, Measuring, Shapes and graphs; Grammar, Words and sounds, Reading and writing). Topics with lessons come first under "Ready now"; the rest are shown as coming. Malay: Tatabahasa, Kosa kata, Membaca dan menulis. Science: the MOE themes (Diversity, Cycles, Systems, Interactions), Primary 3 topics only.
+- Home: a greeting, three tiles (level, stars, days in a row), the one lesson to do next, Look back (when at least three questions are due), today's goal and the week, the four subjects (each with its level), four badges.
+- Look back (`#/r`, `app/review.js`): up to five quiz questions a day from lessons finished on an earlier day, taking turns across topics and subjects. One try each, with the answer and reason shown either way. A question returns after 1, 2, 4, 8, 16 and 30 days while she remembers it, and the next day after a miss. No stars; a Good memory badge for five days of looking back. It counts as a day studied, not as a lesson for the daily goal.
+- Subject: its topics in syllabus order, grouped (Numbers, Measuring, Shapes and graphs; Grammar, Words and sounds, Reading and writing). Topics with lessons come first under "Ready now"; the rest are shown as coming. Malay: Tatabahasa, Kosa kata, Membaca dan menulis, Lisan. English adds Using words well and Speaking; Maths adds Getting ready (first, a bridge from P1) and Thinking it through; Science adds Being a scientist. Science: the MOE themes (Diversity, Cycles, Systems, Interactions), Primary 3 topics only.
 - Topic: four tabs. Learn (a path of lessons), Play (interactives and short practice sets, nothing marked), Quiz (a quick quiz for stars, then "Tell me why" written answers read by the Coach), Remember (the big ideas, each with "Say it back", and words to know).
 - Stars and badges: how stars are earned, every badge, stars by topic.
 
@@ -56,14 +57,14 @@ A lesson is 8 or 9 screens and takes about five minutes. Each screen holds one i
 ## 5. Architecture
 
 - Static HTML, CSS and JS. No build step and no framework. Served by GitHub Pages from `main` at `/naslearn/index.html`.
-- `index.html` is the studio: one page with hash routing. Routes: `#/` home, `#/s/<subject>`, `#/t/<topic>/<tab>` (learn, play, quiz, remember), `#/l/<topic>/<lesson>`, `#/q/<topic>`, `#/badges`.
+- `index.html` is the studio: one page with hash routing. Routes: `#/` home, `#/s/<subject>`, `#/t/<topic>/<tab>` (learn, play, quiz, remember), `#/l/<topic>/<lesson>`, `#/q/<topic>`, `#/badges`, `#/r` (Look back).
 - `app/core.js`: helpers, storage, the AI adapter, the Coach voice, read aloud (`Studio.speak`), sounds, the mic, Grown ups settings, `Studio.VERSION`. The global is `Studio`.
 - `app/lesson.js`: the lesson player, the question types, `Studio.topic()`, `Studio.widget()`, progress, "say it back".
 - `app/play.js`: the game (`Studio.game`): stars, levels, days in a row, the daily goal, badges and the celebration cards.
 - `app/shell.js`: the catalogue of topics, the router and the pages.
 - `app/topics/<topic id>.js`: one file per topic. A topic may register its own widgets (`Studio.widget`) and drawn scenes (`Studio.scene`) at the top of its file, so topics can be written in parallel without touching shared files. `app/widgets/maths.js` and `app/widgets/english.js`: the shared interactives (the `pic` widget and `S.PERSON` live in english.js).
 - `tools/walk.cjs` and `tools/pages.cjs`: the test walkers (see section 9).
-- Storage: one localStorage key, `jgl.naslearn`, with namespaces `me`, `lessons`, `quiz`, `effort`, `log`, `count`, `badges`, `ideas`, `explain`.
+- Storage: one localStorage key, `jgl.naslearn`, with namespaces `me`, `lessons`, `quiz`, `effort`, `log`, `count`, `badges`, `ideas`, `explain`, `review`.
 - AI, in this order: Claude through `claude.use('sample')` when run as a claude.ai artifact; Gemini with the shared key `jgl.geminiKey`; a scripted offline path (the reference is shown and she checks herself). The whole studio works without AI.
 
 ## 6. Coach voice
@@ -101,14 +102,20 @@ No framework. A static server runs from the repo root (`python3 -m http.server 8
 - 5 Dec 2026. v0.5: Length and mass, Volume of liquid, Shapes and patterns, Sounds and spelling, Materials, Parts of a plant, Kata hubung, Kata sendi nama.
 - 5 Dec 2026. v0.6: Picture graphs, Word meanings, Reading for meaning, Writing a story, Life cycles, The digestive system, Membina ayat, Keluarga dan rumah, Anggota badan dan pancaindera. Writing screens can collect sentences into "Your story" on the lesson end page. Every Malay topic calls the full stop "noktah".
 - 5 Dec 2026. Harman: open the pull request and merge after v0.6. NasLearn is then served by GitHub Pages at `/naslearn/index.html`; the root hub still does not link to it.
+- 5 Dec 2026. Harman: "Persist. Keep building." v0.7 builds on the branch and goes to the preview; the live site stays on v0.6 until Harman says to merge again.
+- 5 Dec 2026. v0.7: Look back, spaced and mixed review of finished lessons (retrieval a day later, then at widening gaps, is what makes learning stay). It reuses each topic's quiz questions, so quiz questions must stand alone. Eight topics: Mental maths, Story sums, A an and the, Is or are?, Joining words, Kata nama, Kata kerja, Hari bulan dan waktu. New catalogue sections: Thinking it through (Maths) and Using words well (English).
 - 5 Dec 2026. Words whose correct spelling needs a hyphen are avoided, not misspelt: Science writes "things that are not living" in place of the usual hyphenated term, and Malay topics avoid reduplicated words. To revisit with Harman (open items).
+- 5 Dec 2026. v0.8: an answer key review of every topic by subject (wrong keys, two right answers, hints that give the answer away, wording a seven year old could trip on), with fixes to live v0.6 content; four topics: Number patterns, Happening now, Commas and marks, Membaca dan memahami. Options on a choice screen must all end the same way, so punctuation never gives the answer away.
+- 5 Dec 2026. Harman: "Persist. Keep going. Audit intermittently." Each build after v0.8 adds topics and runs an answer key review of the topics added in the build before, so every topic is checked by a second reader within one build of being written.
+- 5 Dec 2026. Spoken answers on write screens: once she has used the mic, Check adds the capital at the start and the end mark, which cannot be spoken; everything else is checked as usual, so a list still needs commas she types in.
+- 5 Dec 2026. v0.9: Times tables, Maths puzzles, ABC order, Talking about a picture, Tolong sila dan jangan, Kata berlawan, Thinking like a scientist (53 topics); the answer key review of the v0.8 topics. New catalogue sections: Speaking (English) and Being a scientist (Science).
+- 6 Dec 2026. v1.0: Making figures, Rhymes and poems, Cards and messages, Di kantin sekolah, Bercerita tentang gambar, Ready for Primary 2, Yesterday and today, Asking questions (61 topics); the answer key review of the v0.9 topics. New Maths section Getting ready, first, for the step from P1 to P2 in January. Write screens count numbers as words and take endMsg and needMsg. Harman asked for a PR and merge, so v1.0 went live; topics still being written are merged as stubs and show as Coming.
 
 ## 11. Open items
 
 - Harman's verdict on v0.1 and v0.2.
 - Read the MOE P2 syllabus documents, or the school's scheme of work, once supplied.
 - The live Coach paths (say it back, Tell me why) have only been run offline here. They need one pass with a real key or in the artifact preview.
-- Spaced review of finished lessons and a daily mix across subjects are proposed but not built.
 - Where to link NasLearn from (root hub, Nas World, or neither).
 - Hyphenated words that are correct spelling (the usual Science term for things that are not living; Malay reduplication such as the word for children). Allow them as an exception to the no hyphen rule, or keep avoiding them? Recommended: allow them inside a word where the spelling needs it, never as punctuation.
 - Malay content needs a check by a Malay teacher or a fluent adult, and against the school's textbook. Science P3 and P4 topics are split differently by schools; check against the school's scheme of work.
@@ -118,10 +125,11 @@ No framework. A static server runs from the repo root (`python3 -m http.server 8
 
 - Multiplying and dividing: 3 × 4 is read as 3 groups of 4 (the common Singapore reading); some schools read it the other way.
 - Money: the $100 and $1000 notes are left out; coin colours are simplified.
-- Describing words: adjective order, the doubling rule (big, bigger), more and most, and numbers as describing words are left out at P2.
-- Penjodoh bilangan: roti and kertas, which take more than one counting word, are avoided.
+- Describing words: adjective order is left out; the doubling rule (big, bigger, biggest), more and most, and numbers as describing words are taught and may go beyond P2.
+- Happening now: happening now is taught only as am, is or are with an ing word; "I eat rice" is set against the past in Naming and doing words without being called happening now. The doubling rule (run, running) and the word "vowel" may go beyond P2; words ending in w, x, y or ie, and doing words such as like and know, are left out.
+- Penjodoh bilangan: roti and kertas take more than one counting word; sekeping roti and sehelai kertas are used, and no screen offers the other counting word as wrong.
 - Kata ganti nama diri: aku is noted as for close friends only (a simplification); "orang yang mendengar" is used, not "dilawan bercakap"; beliau is left out; mereka is used for people only.
-- Living things: the characteristics taught are needs food, air and water; grows; reproduces; responds. Moving is a support only (plants move parts slowly; moving alone is not enough). Plants making food and the wet and dry cotton wool test may sit at P3 or P4.
+- Living things: the characteristics taught are needs food, air and water; grows; reproduces; responds. Moving is a support only (plants move parts slowly; moving alone is not enough). Plants making food and the wet and dry cotton wool test may sit at P3 or P4. Fire is used as a thing that is not living because it cannot reproduce; some teachers prefer "it does not grow, it only spreads", since sparks can start new fires.
 - Fractions: "quarter" rather than "fourth"; > and < used with fractions; no answer needs simplifying; only wholes of the same size are compared.
 - Time: "25 minutes past 3" is used as a way to say a time; "quarter past" and "quarter to" are left out; finding a start or end time, durations across the hour and 12 o’clock with a.m. or p.m. are left out.
 - He, she, it and they: "before the doing word, after the doing word" (I and me) is a P2 simplification; "it’s" is left out.
@@ -133,17 +141,43 @@ No framework. A static server runs from the repo root (`python3 -m http.server 8
 - Volume of liquid: "capacity" is left out as probably P3 ("can hold when it is full" instead); comparing with cups of the same size; one two step sum.
 - Shapes and patterns: the sphere is left out; "face", "curved face" and "can roll" may go beyond P2; a square is never called a rectangle.
 - Sounds and spelling: "syllable" is used alongside "beat"; the sound tiles are read as letter names plus a word ("S H, as in sheep") because speech engines cannot say bare sounds: to hear on a real device.
-- Materials: translucent and opaque are left out; "does not melt easily" for a pot goes beyond the six properties.
+- Materials: translucent and opaque are left out; "does not melt easily" for a pot goes beyond the six properties. The test with shiny wrapping paper relies on "after a while": coated paper can keep water off for a long time.
 - Parts of a plant: flowers, fruits and seeds may sit under Cycles; a white flower is used for the coloured water test, not celery; "leaves make food using light" leaves out water and air.
-- Kata hubung: kemudian and lalu are left out.
-- Kata sendi nama: kepada, daripada and pada are left out; "di depan" is used where some schools teach "di hadapan".
+- Kata hubung: kemudian and lalu are left out; "Mak Cik" is written with capitals for the stall aunty, as a title used like a name, while Keluarga dan rumah writes "mak cik" as a family word; rajin and malas are used as the opposite pair, as in textbooks.
+- Kata sendi nama: kepada, daripada and pada are left out; "di depan" is used where some schools teach "di hadapan". A cat in a box and a cat behind a box both show only its head; the open box and the closed lid tell them apart, to check on a small screen.
 - Malay pages: the engine's own messages (Check, Not yet, the build and write checks) stay in English. Should they have a Malay line too?
-- Picture graphs: keys of 2, 5 and 10 are used; tally charts and half pictures are left out.
+- Picture graphs: keys of 2, 5 and 10 are used; tally marks are taught as a way to count before making a graph (may go beyond P2); half pictures are left out.
 - Word meanings: un is taught only as "not"; "compound word" and "synonym" may go beyond P2; the read aloud of bow, redo, un and re to check on a device.
 - Reading for meaning: working out a word from context and "the big idea" may be P3.
 - Writing a story: commas after time words are taught; "suddenly" is left out.
-- Life cycles: germination conditions, the human life cycle and dengue are left out; the cockroach egg case is called an egg; some texts call the pupa a resting stage, here it is alive and changing.
+- Life cycles: germination conditions, the human life cycle and dengue are left out; the cockroach egg case is called an egg; some texts call the pupa a resting stage, here it is alive and changing. "Does not move" is said only of a butterfly pupa (a mosquito pupa tumbles in the water).
 - The digestive system: many schools teach it at P4; liver, pancreas and rectum are left out; "the blood carries it round the body" and the windpipe (named only to correct a misconception) may go beyond P3.
 - Membina ayat: the unit name "Membina ayat" may differ from the textbook's ("Membaca dan menulis"); "kata sifat" is avoided; the offline write check cannot test word order, so "baju merah" and "merah baju" both pass.
 - Keluarga dan rumah: pak cik and mak cik are taught only as a parent’s brother and sister; "kata kerja" is used as the P2 term; "bilik mandi" is used, not "bilik air"; the unit is "Kosa kata".
 - Anggota badan dan pancaindera: "menghidu" is used for smelling, because "mencium" also means to kiss; tangan and kaki are taught as the whole arm and the whole leg; "kulit untuk menyentuh", "merasa sup", mengiau, kuman and limau may go beyond P2; "belah" is avoided.
+- Mental maths: making a ten and doubles may be P1 strategies revisited; bridging a ten with 3 digit numbers is left out.
+- Joining words: "so" is treated as P2; "conjunction" is named once; joined sentences are written without a comma before the joining word (a comma before but or so is also correct, and Sentences shows one example with it); "because" is kept in the middle of a sentence without saying it can never start one.
+- Is or are?: the in between word case ("The box of pencils is") is left out; "am" appears only as "I am" in Play; the es spelling of doing words (washes) may go beyond P2.
+- Story sums: a comparison followed by "altogether" (two screens), finding the whole after "got off", 400 − 270 (regrouping across a zero) and naming sharing and grouping as separate ideas may be P3.
+- A, an and the: "an hour" and "a uniform" are left out; "a red apple", "vowel" and "consonant", "the door" (both know which) and "That is the moon" may go beyond P2.
+- Kata nama: pet names, months and plants are left out; Kedai Murni and Sekolah Melati are invented names (Pasar Geylang Serai is real); emak and ayah stay in small letters in the middle of a sentence.
+- Kata kerja: akan, sedang and sudah may belong to P3 (not named kata bantu); menunggang may be a stretch.
+- Hari, bulan dan waktu: petang is glossed "afternoon"; Hari Guru in September and tengah hari as the time to come home from school are used as everyday facts; lusa, kelmarin, hujung minggu, siang and senja are left out.
+- Number patterns: odd and even is judged to be P2 (2021 syllabus); counting in 3s and 4s from any number, and a gap at the start of a pattern, may go beyond P2.
+- Membaca dan memahami: working out a word from the words around it (riuh, kenyang) may be P3; "petikan" is used for the passage, and some questions use the di and oleh form.
+- ABC order: guide words are left out (judged P3 or later); a shelf of books is put in ABC order by title, a classroom habit (libraries shelve stories by the author's name); m and w, n and u as look alike letters may go beyond P2.
+- Times tables: halving 80 and 90 to find the 5s from the 10s may stretch P2; "fact family" is used here where Multiplying and dividing says "related facts"; arrays are read as rows of (3 rows of 7), keeping the groups of reading.
+- Commas and marks: a comma before "and" in a list is marked wrong (accepted standard English, but most Singapore primary schools teach leaving it out); "order" for a short loud command and the word "punctuation" may go beyond P2.
+- Kata berlawan: tinggi and rendah are used for things only, and tinggi for people is left out (Kata hubung writes "adik rendah" for a person, which many books accept and some correct to pendek); lama is used only as old for things; cepat is paired with perlahan, where some books use lambat.
+- Maths puzzles: growing shape patterns and guess and check may go beyond P2; "figure" is used for each step of a pattern; tricycles and motorcycles may be unfamiliar words.
+- Talking about a picture: the MOE P2 speaking guidance has not been read here; "on a windy day" is treated as a when; "surprised" is used as a P2 feeling word; the show and tell order (what it is, what it looks like, what I do with it, why it is special) is assumed.
+- Tolong, sila dan jangan: the names ayat suruhan, permintaan, silaan and larangan are left out as beyond P2, and so are jemput, minta, dilarang, lah and the tanda seru; "Mari masuk" and tolong on a sign are marked only as less fitting; Datuk appears as a guest at the door.
+- Thinking like a scientist: to infer is taught as "a guess from what you observe"; melting, falling paper and drying towels are observed, not explained; bounce heights are invented round numbers; "heavier than 1 kg" assumes kilograms (P2 Maths).
+- Cards and messages: Love and From are both accepted to sign off, with no rule taught; an invitation gives what, when and where; a note starts with just the name (Mum,). The syllabus was not checked line by line for card parts at P2.
+- Rhymes and poems: “beat” is used for a syllable, and keeping the beat may go beyond P2; rake, tug, fig and dug may be unfamiliar words. Both poems are original.
+- Di kantin sekolah (a fluent adult should check): prices are invented; Mak Cik is written with capitals; satu dolar is used, not sedolar; titik names the dot in a price in one Play message; jarang is the bin for foods to have now and then; “susu ada sedikit gula”; air sirap and kek may stretch P2; My Healthy Plate is left out.
+- Making figures: circles are used in figures, though the P2 list names rectangles, squares, triangles, semicircles and quarter circles; a copy is accepted anywhere on the grid; “jumps” is the counting word on a grid; small shapes inside bigger ones are 40 to 46 px tap targets.
+- Ready for Primary 2: a bridge from P1; whether P1 covers 2 digit regrouping, bonds with a whole of 20 and comparing story sums is to confirm; the > and < signs are left out.
+- Yesterday and today: “just now” is taught as “a little while ago”, as Singapore uses it; “short vowel” is used as in Happening now; “past tense” is named once; did not is left out.
+- Asking questions: whether “helping word” is the P2 term, and whether polite questions (May I, Could you) and how many sit at P2.
+- Bercerita tentang gambar (a fluent adult should check): the P2 lisan format; Saya rasa; terkejut, lipas, lumba lari and biji benih as P2 words; “di waktu petang” is marked wrong in favour of pada waktu petang. Lesson titles differ from the brief because Membina ayat already uses Siapa buat apa? and Di mana dan bila?. Its sentence builder and clue finder overlap widgets in Membina ayat and Talking about a picture, and could become shared widgets. Engine words on Malay pages (Finish the sentence, Tap them in order) are still English.

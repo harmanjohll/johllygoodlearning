@@ -111,7 +111,7 @@
             hint: 'Both have 5 hundreds. Which has more tens?',
             why: '518 has 1 ten and 581 has 8 tens. 518 is smaller: 518 &lt; 581.' },
           { type: 'order', row: true, ask: 'Put these in order, smallest first.', items: ['209', '290', '902', '920'],
-            hint: 'Find the ones with the fewest hundreds first.',
+            hint: 'Find the numbers with the fewest hundreds first.',
             why: '209, 290, 902, 920. Look at the hundreds first, then the tens.' },
           { type: 'widget', text: 'A number line puts numbers in order, from smallest on the left to greatest on the right.', ask: 'Put the marker on 450.',
             widget: { type: 'numline', from: 0, to: 1000, step: 50, major: 100, hideLabels: [100, 300, 500, 700, 900], target: 450 },

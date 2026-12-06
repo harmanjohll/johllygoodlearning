@@ -443,7 +443,7 @@
           { type: 'choice', text: 'Ali says, “The function of a cup is to hold a drink.”',
             ask: 'What does Ali mean by “function”?', options: ['The job it does', 'What it is made of', 'Its colour'], answer: 0,
             wrong: { 1: 'A cup can be made of glass or plastic. Holding a drink is something else. What is it?', 2: 'A cup of any colour can hold a drink. What is holding a drink?' },
-            hint: 'Is holding a drink a colour, a stuff, or a job?',
+            hint: 'Is holding a drink its colour, what it is made of, or the job it does?',
             why: 'A function is the job something does. The function of a cup is to hold a drink.' },
           { type: 'choice', fig: pic('plt-tree', 'A rambutan tree with a thick trunk, leaves and red fruits. Its roots spread under the ground.'),
             text: 'A rambutan tree is a plant too. It has the same parts, but some look different.',

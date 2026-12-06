@@ -22,25 +22,31 @@
   ];
   const SECTIONS = {
     maths: [
-      ['Numbers', [['m-1000', 'Numbers to 1000'], ['m-addsub', 'Adding and subtracting'], ['m-times', 'Multiplying and dividing'], ['m-frac', 'Fractions'], ['m-money', 'Money']]],
+      ['Getting ready', [['m-ready', 'Ready for Primary 2']]],
+      ['Numbers', [['m-1000', 'Numbers to 1000'], ['m-pattern', 'Number patterns'], ['m-addsub', 'Adding and subtracting'], ['m-times', 'Multiplying and dividing'], ['m-tables', 'Times tables'], ['m-frac', 'Fractions'], ['m-money', 'Money']]],
       ['Measuring', [['m-length', 'Length and mass'], ['m-vol', 'Volume of liquid'], ['m-time', 'Time']]],
-      ['Shapes and graphs', [['m-shape', 'Shapes and patterns'], ['m-graph', 'Picture graphs']]],
+      ['Shapes and graphs', [['m-shape', 'Shapes and patterns'], ['m-figures', 'Making figures'], ['m-graph', 'Picture graphs']]],
+      ['Thinking it through', [['m-mental', 'Mental maths'], ['m-story', 'Story sums'], ['m-puzzle', 'Maths puzzles']]],
     ],
     english: [
-      ['Grammar', [['e-sent', 'Sentences'], ['e-words', 'Naming and doing words'], ['e-desc', 'Describing words'], ['e-pron', 'He, she, it and they'], ['e-prep', 'Where words: in, on, under']]],
-      ['Words and sounds', [['e-phon', 'Sounds and spelling'], ['e-vocab', 'Word meanings']]],
-      ['Reading and writing', [['e-read', 'Reading for meaning'], ['e-write', 'Writing a story']]],
+      ['Grammar', [['e-sent', 'Sentences'], ['e-words', 'Naming and doing words'], ['e-desc', 'Describing words'], ['e-pron', 'He, she, it and they'], ['e-prep', 'Where words: in, on, under'], ['e-ask', 'Asking questions']]],
+      ['Using words well', [['e-article', 'A, an and the'], ['e-agree', 'Is or are?'], ['e-join', 'Joining words'], ['e-ing', 'Happening now'], ['e-past', 'Yesterday and today'], ['e-punct', 'Commas and marks']]],
+      ['Words and sounds', [['e-phon', 'Sounds and spelling'], ['e-vocab', 'Word meanings'], ['e-abc', 'ABC order'], ['e-poem', 'Rhymes and poems']]],
+      ['Reading and writing', [['e-read', 'Reading for meaning'], ['e-write', 'Writing a story'], ['e-card', 'Cards and messages']]],
+      ['Speaking', [['e-talk', 'Talking about a picture']]],
     ],
     malay: [
-      ['Tatabahasa', [['b-bilangan', 'Penjodoh bilangan'], ['b-ganti', 'Kata ganti nama diri'], ['b-tanya', 'Kata tanya'], ['b-sendi', 'Kata sendi nama'], ['b-hubung', 'Kata hubung']]],
-      ['Kosa kata', [['b-keluarga', 'Keluarga dan rumah'], ['b-badan', 'Anggota badan dan pancaindera']]],
-      ['Membaca dan menulis', [['b-ayat', 'Membina ayat']]],
+      ['Tatabahasa', [['b-nama', 'Kata nama'], ['b-kerja', 'Kata kerja'], ['b-sifat', 'Kata adjektif'], ['b-bilangan', 'Penjodoh bilangan'], ['b-ganti', 'Kata ganti nama diri'], ['b-tanya', 'Kata tanya'], ['b-sendi', 'Kata sendi nama'], ['b-hubung', 'Kata hubung'], ['b-perintah', 'Tolong, sila dan jangan']]],
+      ['Kosa kata', [['b-keluarga', 'Keluarga dan rumah'], ['b-badan', 'Anggota badan dan pancaindera'], ['b-masa', 'Hari, bulan dan waktu'], ['b-lawan', 'Kata berlawan'], ['b-kantin', 'Di kantin sekolah']]],
+      ['Membaca dan menulis', [['b-ayat', 'Membina ayat'], ['b-faham', 'Membaca dan memahami']]],
+      ['Lisan', [['b-cerita', 'Bercerita tentang gambar']]],
     ],
     science: [
-      ['Diversity', [['s-living', 'Living things'], ['s-classify', 'Plants, animals, fungi and bacteria'], ['s-materials', 'Materials']]],
+      ['Diversity', [['s-living', 'Living things'], ['s-classify', 'Plants, animals, fungi and bacteria'], ['s-fungi', 'Fungi and bacteria'], ['s-materials', 'Materials']]],
       ['Cycles', [['s-cycles', 'Life cycles']]],
       ['Systems', [['s-plants', 'Parts of a plant'], ['s-digest', 'The digestive system']]],
       ['Interactions', [['s-magnets', 'Magnets']]],
+      ['Being a scientist', [['s-skills', 'Thinking like a scientist']]],
     ],
   };
   const cat = {
@@ -125,6 +131,7 @@
         <div class="hm-stat"><span class="k">In a row</span><b class="big-n">${streak} ${streak === 1 ? 'day' : 'days'}</b><span class="s">${streak ? 'Missing one day is a rest day.' : 'Starts with today’s lesson.'}</span></div>
       </div>
       ${nextCard}
+      ${S.review ? S.review.card() : ''}
       <div class="hm-today sheet">
         <div class="hm-goal" role="img" aria-label="${today} of ${plural(goal, 'lesson')} today"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="26" fill="none" stroke="var(--line)" stroke-width="7"/><circle cx="32" cy="32" r="26" fill="none" stroke="var(--ok)" stroke-width="7" stroke-linecap="round" stroke-dasharray="${(c * fr).toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 32 32)"/></svg><b>${Math.min(today, 99)}</b></div>
         <div class="hm-goaltext"><b>Today’s goal: ${plural(goal, 'lesson')}</b><span class="small">${today >= goal ? 'Done for today.' : today ? `${goal - today} more to go.` : 'Not started yet.'}</span>
@@ -355,7 +362,7 @@
             <li class="${own ? 'on' : ''}"><i>${G.STAR_SVG}</i><span>${second}</span></li>
             <li class="${L.say ? '' : 'na'}" data-third><i>${G.STAR_SVG}</i><span>${L.say ? 'Say the big idea back, below.' : ''}</span></li>
           </ol>
-          ${res.story && res.story.length ? `<div class="mystory"><div class="lab">Your story</div><p>${res.story.map((x) => esc(x)).join(' ')}</p></div>` : ''}
+          ${res.story && res.story.length ? `<div class="mystory"><div class="lab">${esc(L.storyTitle || 'Your story')}</div><p>${res.story.map((x) => esc(x)).join(' ')}</p></div>` : ''}
           ${L.takeaways && L.takeaways.length ? `<div><div class="lab">Remember</div><ul class="take">${L.takeaways.map((x) => `<li>${x}</li>`).join('')}</ul></div>` : ''}
           ${L.say ? '<div class="sayback"><h3>Say it back</h3><div class="sb"></div></div>' : ''}
           ${nextL ? `<p class="small">Next: ${esc(nextL.title)}. Or stop here; it will be waiting.</p>` : ''}`;
@@ -419,7 +426,7 @@
     const here = a === 's' ? cat.subject(b) : (a === 't' || a === 'l' || a === 'q') ? cat.topic(b) : null;
     S.setLang(here ? (here.subject || here.id) : null);
     S.$$('.cele').forEach((x) => x.remove());
-    G.onRoute(a === 'l' || a === 'q');
+    G.onRoute(a === 'l' || a === 'q' || a === 'r');
     view.innerHTML = '';
     try {
       if (a === 's') cleanup = subject(view, b);
@@ -427,12 +434,13 @@
       else if (a === 'l') cleanup = lesson(view, b, c);
       else if (a === 'q') cleanup = quiz(view, b);
       else if (a === 'badges') cleanup = badgesPage(view);
+      else if (a === 'r' && S.review) cleanup = S.review.page(view, b);
       else cleanup = home(view);
     } catch (e) { console.error(e); view.innerHTML = `<div class="wrap page"><p class="lede">This page did not open: ${esc(e.message)}</p><a class="btn" href="#/">Home</a></div>`; }
-    if (a !== 'l' && a !== 'q') window.scrollTo(0, 0);
+    if (a !== 'l' && a !== 'q' && a !== 'r') window.scrollTo(0, 0);
     G.paintTop();
     const t = a === 't' || a === 'l' || a === 'q' ? cat.topic(b) : a === 's' ? cat.subject(b) : null;
-    document.title = `${t ? t.name + ' | ' : a === 'badges' ? 'Stars and badges | ' : ''}NasLearn`;
+    document.title = `${t ? t.name + ' | ' : a === 'badges' ? 'Stars and badges | ' : a === 'r' ? 'Look back | ' : ''}NasLearn`;
   }
   S.rerender = route;
   S.start = () => {

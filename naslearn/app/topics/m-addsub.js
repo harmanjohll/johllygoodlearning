@@ -42,7 +42,7 @@
           { type: 'choice', text: 'A shop has 320 red balloons and 145 blue balloons.', ask: 'How many balloons are there?',
             fig: { type: 'bar', kind: 'part', parts: [{ v: 320, w: 320, label: 'red' }, { v: 145, w: 145, label: 'blue' }], total: '?' },
             options: ['465', '175', '365'], answer: 0, cols: true,
-            wrong: { 1: 'That is the difference. The question asks for all the balloons together.', 2: 'Check the tens: 2 tens and 4 tens.' },
+            wrong: { 1: 'That is the difference. The question asks for all the balloons together.', 2: 'Check the hundreds: 3 hundreds and 1 hundred.' },
             hint: 'The two parts make the whole. Add them.',
             why: '320 + 145 = 465. The red part and the blue part make the whole bar.' },
           { type: 'number', text: 'Mum walked 250 steps to the bus stop, then 600 steps to the market.', ask: 'How many steps did she walk?', answer: 850,

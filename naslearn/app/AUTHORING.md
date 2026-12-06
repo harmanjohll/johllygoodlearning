@@ -60,7 +60,7 @@ A lesson:
 
 In a practice set, give every screen an `ask` unless the widget explains itself (sentence tiles, a column sum). A `simulate` entry is either a free interactive, `{ title, intro, widget: { type, ...cfg }, prompts: ['…'] }`, or a short practice set, `{ title, intro, screens: [ ... ] }`, run one screen at a time with Check and Next, unmarked and without stars.
 
-`quiz` questions get one try each; `lesson` says where to go back if she misses it. `explain` answers are read by the Coach; `points` are never shown before she answers; `model` is a full answer.
+`quiz` questions get one try each; `lesson` says where to go back if she misses it. Quiz questions also come back in Look back (`app/review.js`) a day after their lesson is finished, then after 2, 4, 8, 16 and 30 days, mixed with other topics and shown with only the topic name as a title. So every quiz question must stand alone (no "the picture above", no reference to another question), and every one should name its `lesson`. `explain` answers are read by the Coach; `points` are never shown before she answers; `model` is a full answer.
 
 ## 4. Screens
 
@@ -75,7 +75,7 @@ Common fields: `type`, `title`, `text` (string or array), `fig` (a picture), `as
 | `fill` | `template` with `{0}`, `bank`, `answers`, `reuse`, `unordered` | Tap a word chip into the gap. |
 | `order` | `items` in the right order | Shown shuffled. |
 | `sort` | `bins`, `items: [['word', bin]]` | Two bins, four to six items. |
-| `write` | `starter`, `example`, `min`, `short`, `need`, `caps`, `capsMsg`, `end` | A sentence of her own, typed or spoken. Checked offline: enough words, a capital at the start, "I" as a capital, a name with a capital (`caps`), required words (`need`; an entry may be a list, of which any one word will do), the end mark (`end`, default full stop). `example` is shown on Show me. `story: true` collects her sentence and shows the lesson’s collected sentences together as “Your story” at the end. |
+| `write` | `starter`, `example`, `min`, `short`, `need`, `caps`, `capsMsg`, `end`, `endMsg`, `list`, `needMsg` | A sentence of her own, typed or spoken. Checked offline: enough words (numbers count as words), a capital at the start, "I" as a capital, a name with a capital (`caps`), required words (`need`; an entry may be a list, of which any one word will do; the message names them unless `needMsg` gives another, which it should when naming them would give the answer away), the end mark (`end`: `.` by default, `?`, `!`, or `,` after a greeting; `endMsg` says what to say when it is missing), and with `list: true` a comma in the list and no comma just before “and”. It cannot check word order or meaning. `example` is shown on Show me. `story: true` collects her sentence and shows the lesson’s collected sentences together at the end, under “Your story” or the lesson’s `storyTitle`. Once she has used the mic on a write screen, Check gives the sentence a capital and the screen’s end mark, which she cannot say. |
 | `widget` | `widget: { type, ...cfg }` | The interactive is the task and marks itself. |
 
 `fig` is `{ type: '<widget>', ...cfg, static: true }` or a raw SVG string. Use `static: true` for a picture that cannot be changed.

@@ -2,6 +2,66 @@
 
 Every build is numbered and the number is shown in the product (Grown ups, and the foot of the home page).
 
+## v1.0 (6 Dec 2026)
+
+Eight new topics, 61 in all, a second reader for the topics added in v0.9, and fairer checking of her own sentences.
+
+- Maths, Ready for Primary 2 (a new Getting ready section, first in Maths): Numbers to 100; Number bonds; Adding and subtracting to 100; Story sums to 100. A bridge from Primary 1 for January, with a number bond where she taps counters from part to part.
+- Maths, Making figures: Shapes make figures; Find the shapes; Which shapes do I need?; Copy it on a grid. Build figures from a tray of shapes, tap to count each kind, copy a figure dot by dot.
+- English, Rhymes and poems: Words that rhyme; Word families; Rhymes in a poem; My own rhyme. A word wheel, two original poems to tap and clap, and a two line rhyme of her own.
+- English, Cards and messages: Dear and from; Thank you; You are invited; Leaving a note. A card to put together, then her own card, invitation and note.
+- English, Asking questions: Question words; Which word fits the answer?; Yes or no questions; Asking politely. An answer card where she taps the question word it fits, and hears the question and answer together.
+- English, Yesterday and today: What already happened; Adding ed; Words that change; Keeping it in the past. A word card that flips from today to yesterday.
+- Malay, Di kantin sekolah: Makanan dan minuman; Berapa harganya?; Membeli dengan sopan; Pilihan yang berkhasiat. A canteen stall where she fills a tray and reads the price in dolar and sen.
+- Malay, Bercerita tentang gambar (the first topic in Lisan): Jawab dengan ayat; Tempat dan waktu; Perasaan dan sebab; Bercerita. Picture clues for where, when and how someone feels, a sentence builder, and a three picture story she tells with pada mulanya, kemudian and akhirnya.
+- Answer key review of the v0.9 topics: in Maths puzzles a coin pattern had two answers and a bicycle puzzle could be read two ways; in Thinking like a scientist, “highest” for two balls; in ABC order, m, n, u and w are upside down, not facing the other way, and a hint fitted a wrong letter too; in Talking about a picture, the answer named grass the picture does not show; in Tolong, sila dan jangan, clearer sort items and “Ali membuat bising”; small wording fixes in Times tables and Kata berlawan.
+- Writing her own sentence: numbers count as words (at 3 o’clock), a missing comma after “Dear Grandma” has its own hint, a screen can ask for a word without listing the answers, and a spoken answer takes the screen’s own end mark.
+- Coming next, shown as Coming: Kata adjektif, Fungi and bacteria.
+- Tests: every lesson and quiz in all sixty one topics walked at 390 px and at 1280 px in the dark theme; Look back run end to end.
+
+## v0.9 (5 Dec 2026)
+
+Seven new topics, 53 in all, and a second reader for the topics added in v0.8.
+
+- Maths, Times tables: The 2s, 4s and 10s; The 5s and the 3s; Turn it round; Facts that help, and dividing. An array that grows a row at a time, and a table strip to fill. Nothing timed.
+- Maths, Maths puzzles: Draw it; Look for a pattern; Make a list; Guess and check. Act out a queue, count legs, build a growing pattern, list every way to pay, and check each guess against both facts. Every puzzle has one answer, each checked.
+- English, ABC order: The alphabet; By the first letter; By the second letter; Using a dictionary. An alphabet strip and a dictionary page to tap.
+- English, Talking about a picture (a new Speaking section): Who and what; Where and when; Feelings and reasons; Show and tell. Say or write each answer; show and tell collects her sentences at the end.
+- Malay, Tolong, sila dan jangan: Tolong dan terima kasih; Sila; Jangan dan mari; Papan tanda dan arahan. A sign or speech bubble that changes as she picks the word.
+- Malay, Kata berlawan: Besar dan kecil; Panas dan sejuk; Buka dan tutup; Dalam ayat. Pairs to match and pictures that flip to their opposite.
+- Science, Thinking like a scientist (a new Being a scientist section): Observing; Comparing and classifying; Predicting and testing; A fair test. A hand lens, predict and test, and a fair test where she chooses what changes and what stays the same.
+- Answer key review of the v0.8 topics: in Commas and marks, two right options gave themselves away by their length, and a correct comma after a time word was marked wrong; in Membaca dan memahami, daripada for a source, membancuh susu, and one right place only in the picnic question; small wording fixes in Number patterns and Happening now.
+- Speaking an answer: on a write screen, once she has used the mic, Check adds the capital and the end mark she cannot say. Everything else is checked as before.
+- Tests: every lesson and quiz in all fifty three topics walked at 390 px and at 1280 px in the dark theme; Look back run end to end.
+
+## v0.8 (5 Dec 2026)
+
+An answer key review of every topic, and four new topics: 46 in all.
+
+- Answer key review: a second reader checked every question in every topic, subject by subject, for wrong keys, two right answers, hints that give the answer away and wording a seven year old could trip on. Fixed: Sentences marked "to" and "in" as the words needing capitals on two screens (now Sentosa and Tampines); a wrong message in Adding and subtracting pointed at the tens when the slip was in the hundreds; a pupa was said never to move (only a butterfly pupa keeps still); the stomach was "below the neck"; two Malay questions let the full stop give the answer away; a question in Joining words had two right answers; a capital letter question said "in the middle" for the last word; bar options in Story sums now say whose bar is longer when read aloud; and about twenty smaller wording fixes across all four subjects. Doubts that need a teacher are listed in CLAUDE.md.
+- Maths, Number patterns: What comes next?; Finding the rule; Going down; Odd and even. A number track with gaps to fill, a number square to tap, counters to share into two.
+- English, Happening now: What is happening now?; Am, is or are; Adding ing (take away the e, double the last letter); Every day or right now. A word card to change, and a sentence to fix.
+- English, Commas and marks: Which end mark?; Exclamation marks; Commas in a list; Fix the marks. Tap the gaps for marks and the words for capitals.
+- Malay, Membaca dan memahami: Siapa dan apa?; Di mana dan bila?; Betul atau salah?; Mengapa dan bagaimana? Short passages, with a widget to tap the sentence that holds the answer.
+- Writing her own sentence: the check now knows an exclamation mark, and can check the commas in a list.
+- Happening now, Naming and doing words and Writing a story agree: "happening now" means am, is or are with an ing word.
+- Tests: every lesson and quiz in all forty six topics walked at 390 px and at 1280 px in the dark theme.
+
+## v0.7 (5 Dec 2026)
+
+Look back, and eight new topics: 42 in all.
+
+- Look back: a card on the home page offers up to five quick questions a day from lessons she has already finished, mixed across topics and subjects. A question first comes back the day after its lesson, then after 2, 4, 8, 16 and 30 days while she keeps remembering it; a miss brings it back the next day. One try each, with the answer and the reason shown either way. No stars, nothing lost; a Good memory badge for looking back on five different days. Malay questions are read in the Malay voice.
+- Maths, Mental maths: Make a ten; Hopping in tens and hundreds; Only one digit changes (452 + 40 is 492, never 852); Doubles and quick facts. A ten frame with an open number line.
+- Maths, Story sums: Part and whole; More and fewer (the "more" trap); Two steps; Equal groups in stories. A bar model to label, with the question mark on what is missing.
+- English, A, an and the: A or an (listen to the first sound); A or the; This and that; These and those. Move balls near Mei or far away.
+- English, Is or are?: Is or are; Was or were; Has or have; One runs, two run. Tap who it is about and the sentences change to match.
+- English, Joining words: And; But; Because; Or and so. Tap the full stop away, the capital small, then choose the joining word.
+- Malay, Kata nama: Orang, haiwan, benda dan tempat; Kata nama am; Kata nama khas (huruf besar); Kata nama dalam ayat.
+- Malay, Kata kerja: Apa yang dia buat?; Di rumah dan di sekolah; Cari kata kerja; Akan, sedang dan sudah. A figure that acts out the sentence she builds.
+- Malay, Hari, bulan dan waktu: Hari dalam seminggu; Semalam, hari ini dan esok; Bulan dalam setahun; Pagi, tengah hari, petang dan malam. A calendar row and four skies to tap.
+- Tests: every lesson and quiz in all forty two topics walked at 390 px and at 1280 px in the dark theme; Look back run from start to finish with a made up history, in both themes.
+
 ## v0.6 (5 Dec 2026)
 
 Nine new topics. Every Maths and English topic in the catalogue is now in, with two more each in Science and Malay.

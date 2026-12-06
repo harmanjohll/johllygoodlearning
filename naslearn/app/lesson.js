@@ -242,7 +242,7 @@
 
     /* Write a sentence. Checked at once against simple rules; no AI needed.
        starter: words given before the box. need: words the sentence must use.
-       min: words the child must add (default 3). end: the end mark (default '.'). example: shown on reveal.
+       min: words the child must add (default 3; numbers count). end: the end mark (default '.'), endMsg: what to say if it is missing. needMsg: what to say if a needed word is missing (in place of listing them). example: shown on reveal.
        caps: the child's first word must start with a capital (a name), capsMsg: what to say if not. */
     write(host, sc, ctx) {
       const id = 'w' + Math.random().toString(36).slice(2, 7);
@@ -251,8 +251,23 @@
       const ta = box.querySelector('textarea'), ex = box.querySelector('.q-ex');
       let revealed = false;
       ta.addEventListener('input', () => { box.classList.remove('wrong'); ctx.changed(); });
-      S.mic(box.querySelector('.mic'), { onFinal: (t) => { ta.value = (ta.value ? ta.value.trim() + ' ' : '') + t.trim(); ctx.changed(); } });
-      const words = (s) => s.toLowerCase().replace(/[^a-z' ]/g, ' ').split(/\s+/).filter(Boolean);
+      // Speech is not writing: once she has used the mic on this screen, a spoken answer is not
+      // marked down for a capital or an end mark she could not say. Each piece heard is joined on,
+      // "i" becomes "I", and at Check the first letter is made a capital and the screen's end mark
+      // is added if it is missing (she sees the tidied sentence).
+      let heard = false;
+      S.mic(box.querySelector('.mic'), { onFinal: (t) => {
+        const x = t.trim().replace(/(^|\s)i(?=\s|$|[.,?!])/g, '$1I'); if (!x) return;
+        heard = true; ta.value = (ta.value.trim() ? ta.value.trim() + ' ' : '') + x; ctx.changed();
+      } });
+      const tidyHeard = () => {
+        if (!heard) return;
+        let v = ta.value.trim(); if (!v) return;
+        if (!sc.starter) v = v.charAt(0).toUpperCase() + v.slice(1);
+        v = v.replace(/[.,?!]+$/, '') + (sc.end || '.');
+        ta.value = v;
+      };
+      const words = (s) => s.toLowerCase().replace(/[^a-z0-9' ]/g, ' ').split(/\s+/).filter(Boolean);
       // need: each entry is a word, or a list of words of which any one will do.
       const missing = (full) => (sc.need || []).find((n) => !(Array.isArray(n) ? n : [n]).some((x) => words(full).includes(String(x).toLowerCase())));
       return {
@@ -260,6 +275,7 @@
         ready: () => ta.value.trim().length > 0,
         check() {
           if (revealed) return { ok: true };
+          tidyHeard();
           const mine = ta.value.trim().replace(/\s+/g, ' ');
           const full = (sc.starter ? `${String(sc.starter).replace(/<[^>]+>/g, '')} ${mine}` : mine).trim();
           const end = sc.end || '.';
@@ -269,8 +285,10 @@
           else if (!sc.starter && !/^[A-Z]/.test(full)) msg = 'How does a sentence start? Look at the first letter.';
           else if (/(^|\s)i(\s|$|[.,?!])/.test(full)) msg = 'When you write about yourself, “I” is always a capital letter.';
           else if (sc.caps && !/^[A-Z]/.test(mine)) msg = sc.capsMsg || 'A name starts with a capital letter.';
-          else if (missing(full)) { const n = missing(full); msg = Array.isArray(n) ? `Use one of these words in your sentence: ${n.map((x) => `“${x}”`).join(', ')}.` : `Use the word “${n}” in your sentence.`; }
-          else if (!full.endsWith(end)) msg = end === '?' ? 'An asking sentence needs a mark at the end. Which one?' : 'How does a telling sentence end? Look at the very end.';
+          else if (missing(full)) { const n = missing(full); msg = sc.needMsg ? sc.needMsg : Array.isArray(n) ? `Use one of these words in your sentence: ${n.map((x) => `“${x}”`).join(', ')}.` : `Use the word “${n}” in your sentence.`; }
+          else if (sc.list && !/,/.test(mine)) msg = 'Put a comma between the first things in your list.';
+          else if (sc.list && /,\s*and\b/i.test(mine)) msg = 'No comma goes just before “and”.';
+          else if (!full.endsWith(end)) msg = sc.endMsg ? sc.endMsg : end === ',' ? 'A greeting ends with a mark after the name. Which one?' : end === '?' ? 'An asking sentence needs a mark at the end. Which one?' : end === '!' ? 'This sentence shows a strong feeling. Which mark goes at the very end?' : 'How does this sentence end? Look at the very end.';
           box.classList.toggle('wrong', !!msg); box.classList.toggle('right', !msg);
           return { ok: !msg, msg };
         },

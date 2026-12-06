@@ -106,6 +106,7 @@
     { id: 'week', name: 'Seven days', how: 'Learn on seven different days.', glyph: 'week', test: (s) => s.days >= 7 },
     { id: 'fixer2', name: 'Never gives up', how: 'Fix 25 of your own mistakes.', glyph: 'fix', test: (s) => s.fixed >= 25 },
     { id: 'thirty', name: 'Thirty stars', how: 'Collect thirty stars.', glyph: 'stars', test: (s) => s.stars >= 30 },
+    { id: 'lookback', name: 'Good memory', how: 'Look back on five different days.', glyph: 'hill', test: (s) => s.lookback >= 5 },
   ];
   G.badges = () => {
     const topics = Object.values(S.TOPICS).filter((T) => T.lessons && T.lessons.length && T.badge);
@@ -119,7 +120,7 @@
     const quizzes = Object.values(S.store.all('quiz'));
     const days = daysLog();
     return {
-      lessons, stars: G.total(), days: G.daysCount(), fixed: G.count('fixed'), said: G.count('said'),
+      lessons, stars: G.total(), days: G.daysCount(), fixed: G.count('fixed'), said: G.count('said'), lookback: Object.keys(S.store.get('log', 'review', {})).length,
       full: quizzes.some((q) => q && q.best && q.best === q.questions),
       mix: Object.values(days).some((d) => ['maths', 'english', 'malay', 'science'].filter((k) => d[k]).length >= 2),
     };
