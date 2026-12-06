@@ -1,6 +1,7 @@
 // The ratio and percentage widgets of ratio.js, with real clicks: the glass of cordial (the same strength as a
 // recipe, with fewer cups, with halves), the bar model (tap the units for a total, one part or a difference,
-// with two bars and three) and the percentage bars (75% of full marks; 125% of last year).
+// with two bars and three), the percentage bars (75% of full marks; 125% of last year) and the change
+// bars (set an increase or a decrease; work back to the value before).
 // Each widget is mounted on its own over the studio page, as the lesson player would mount it.
 // usage: node ratiotest.cjs [width] [--dark] [--shots]
 const { chromium } = require('playwright');
@@ -151,6 +152,51 @@ const URL = 'http://localhost:8780/secondary/index.html';
   await step(1, -1, 20);
   expect('pct: Simulate, A 15 of B 10 is 150%', /= 150%/.test(await outl()), await outl());
   await fits('pct free');
+
+  /* pct: percentages as decimals, never as halves */
+  await mount('pct', { a: 45, b: 200, static: true, aName: '45 cm', bName: '2 m' });
+  expect('pct: 22.5%, not a half', /= 22\.5%/.test(await outl()), await outl());
+
+  /* pchange: set the increase */
+  const svgText = () => p.$eval('#mt-host svg', (e) => [...e.querySelectorAll('text')].map((t) => t.textContent).join(' | ')).catch(() => '');
+  await mount('pchange', { base: 80, pct: 10, dir: 'up', vary: 'pct', money: true, goal: { value: 92 } });
+  expect('pchange: $80 up 10% is $88', /\$80 × 110% = \$88/.test(await outl()) && /^An increase of 10% of \$80, which is \$8\.$/.test(await note()), (await outl()) + ' | ' + (await note()));
+  c = await call('check'); expect('pchange: $88 is too low for $92', c && !c.ok && /it is \$88: too low for \$92/.test(c.msg), JSON.stringify(c));
+  await step(0, 1, 5);
+  c = await call('check'); expect('pchange: 15% gives $92', c && c.ok && /\$80 × 115% = \$92/.test(await outl()) && /\+15%/.test(await svgText()), JSON.stringify(c) + (await outl()));
+  await shot('pchange-up'); await fits('pchange up'); await dash('pchange up');
+  expect('pchange: stepper reads as a sentence', /Raise the percentage increase/.test(await p.$eval('#mt-host [data-d="1"]', (e) => e.getAttribute('aria-label'))));
+
+  /* pchange: a decrease, and reveal */
+  await mount('pchange', { base: 500, pct: 10, dir: 'down', vary: 'pct', money: true, goal: { value: 420 } });
+  await step(0, 1, 6);
+  c = await call('check'); expect('pchange: 16% off $500 is $420', c && c.ok && /A decrease of 16% of \$500, which is \$80\./.test(await note()) && /−16%/.test(await svgText()), JSON.stringify(c) + (await note()));
+  await shot('pchange-down'); await fits('pchange down'); await dash('pchange down');
+  await mount('pchange', { base: 500, pct: 10, dir: 'down', vary: 'pct', money: true, goal: { value: 420 } }); await call('reveal');
+  c = await call('check'); expect('pchange: reveal sets 16%', c && c.ok && /16% decrease/.test(await text('.rt-rows')), JSON.stringify(c) + (await text('.rt-rows')));
+
+  /* pchange: work back to the value before */
+  await mount('pchange', { base: 60, pct: 20, dir: 'down', vary: 'base', money: true, range: [40, 120], goal: { base: 80 } });
+  expect('pchange: $60 less 20% is $48', /\$60 × 80% = \$48/.test(await outl()), await outl());
+  c = await call('check'); expect('pchange: $60 before is too low', c && !c.ok && /Starting from \$60, a decrease of 20% gives \$48: too low\./.test(c.msg), JSON.stringify(c));
+  await step(0, 1, 4);
+  c = await call('check'); expect('pchange: $80 before gives $64', c && c.ok && /So \$64 is 80% of the value before\./.test(await note()), JSON.stringify(c) + (await note()));
+  await shot('pchange-back'); await fits('pchange back'); await dash('pchange back');
+  await mount('pchange', { base: 4500, pct: 8, dir: 'up', vary: 'base', range: [4000, 6000], step: 100, goal: { base: 5000 } });
+  await step(0, 1, 5);
+  c = await call('check'); expect('pchange: 5000 grown by 8% is 5400', c && c.ok && /5000 × 108% = 5400/.test(await outl()), JSON.stringify(c) + (await outl()));
+  await fits('pchange town');
+
+  /* pchange: figures */
+  await mount('pchange', { static: true, hide: 'new', base: 250, pct: 12, dir: 'up' });
+  expect('pchange: hidden value after is a question', /250 × 112% = \?/.test(await outl()) && /After: \?/.test(await svgText()) && !(await p.$('#mt-host button')), (await outl()) + ' | ' + (await svgText()));
+  await shot('pchange-fig'); await fits('pchange figure'); await dash('pchange figure');
+  await mount('pchange', { static: true, base: 88, pct: 10, dir: 'down', money: true });
+  expect('pchange: money to the cent', /\$88 × 90% = \$79\.20/.test(await outl()), await outl());
+  await mount('pchange', { base: 80, pct: 10, dir: 'up', vary: 'pct', range: [0, 100], money: true }, { free: true });
+  await step(0, 1, 90);
+  expect('pchange: Simulate, 100% doubles it', /\$80 × 200% = \$160/.test(await outl()), await outl());
+  await fits('pchange free');
 
   console.log(JSON.stringify({ ok: ok.length, issues, errs }, null, 1));
   await b.close();

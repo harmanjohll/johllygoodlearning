@@ -7,8 +7,9 @@
 (function () {
   'use strict';
   window.Studio.VERSION = {
-    n: 52, date: '6 Dec 2026',
+    n: 53, date: '6 Dec 2026',
     log: [
+      [53, '6 Dec 2026', 'Ratio and percentage completes its lessons: percentage change, with percentage points through the GST rise from 8% to 9%, and working back to the price before a discount, with a new interactive for both. Written questions and a mind map too.'],
       [52, '6 Dec 2026', 'Ratio and percentage opens in Mathematics with three lessons: a glass of cordial that must taste the same however big it gets, sharing with bar models you tap, and percentages as bars against a scale, including more than 100%.'],
       [51, '5 Dec 2026', 'Five bridges from Heat transfer, completing the topic: why the air conditioner sits high on the wall, an element for a saucepan base, why penguins huddle, the cooling can line as an equation, and why a rod twice as long has a line twice as steep.'],
       [50, '5 Dec 2026', 'Two more Heat transfer investigations: wrapping a beaker of hot water in layer after layer of felt, where each layer helps less than the one before and the lid becomes the weak point; and a can warming under a lamp, black against shiny silver, levelling off where heat out equals heat in.'],

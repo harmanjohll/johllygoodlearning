@@ -9,6 +9,8 @@
           part are worked out
    pct    two bars against a percentage scale: one quantity as a
           percentage of another, including more than 100%
+   pchange  a value before (100%) and after a percentage increase or
+          decrease; he sets the percentage, or works back to the value before
    Each follows the contract in AUTHORING.md. Class prefix: rt-
    ========================================================= */
 (function () {
@@ -23,7 +25,9 @@
   const m = (s) => `<span class="m">${s}</span>`;
   /** Whole numbers in the same ratio as a and b (halves allowed), in simplest form. */
   function simplest(a, b) { let p = Math.round(a * 2), q = Math.round(b * 2); const g = gcd(p, q) || 1; return [p / g, q / g]; }
-  S.ratio = { gcd, simplest, nf };
+  /** A number to two decimal places at most, never as a half: for percentages. */
+  const nd = (v) => String(Math.round(v * 100) / 100);
+  S.ratio = { gcd, simplest, nf, nd };
 
   S.css('ratio', `
 .rt-svg{width:100%;max-width:440px;height:auto;display:block}
@@ -56,6 +60,9 @@
 .rt-svg .rt-tk{stroke:var(--ink3);stroke-width:1}
 .rt-svg .rt-tl{font:500 12px var(--mono);fill:var(--ink2);text-anchor:middle}
 .rt-svg .rt-hund{stroke:var(--ink);stroke-width:1.6;stroke-dasharray:4 3}
+.rt-svg .rt-bar.rt-keep{fill:color-mix(in srgb,var(--subj) 32%,var(--paper))}
+.rt-svg .rt-gone{fill:none;stroke:var(--shu);stroke-width:1.6;stroke-dasharray:5 3}
+.rt-svg .rt-ch{font:500 15px var(--math);fill:var(--ink)}
 `);
 
   function stepper(label, lo, hi, step, val, show, onSet, words) {
@@ -243,11 +250,11 @@
       g += `<line class="rt-hund" x1="${X(b)}" y1="24" x2="${X(b)}" y2="140"/>`;
       if (!cfg.hide) g += `<line class="rt-tk" x1="${X(a)}" y1="86" x2="${X(a)}" y2="140" style="stroke:var(--subj);stroke-width:1.6"/>`;
       svg.innerHTML = g;
-      svg.setAttribute('aria-label', `Two bars: ${cap(bName)}, ${nf(b)}${u}, which is 100%, and ${aName}, ${nf(a)}${u}${cfg.hide ? '' : `, which is ${nf(pc())}% of it`}.`);
+      svg.setAttribute('aria-label', `Two bars: ${cap(bName)}, ${nf(b)}${u}, which is 100%, and ${aName}, ${nf(a)}${u}${cfg.hide ? '' : `, which is ${nd(pc())}% of it`}.`);
       if (cfg.hide) { out.innerHTML = m(`${fr(nf(a), nf(b))} × 100% = ?`); note.textContent = ''; }
       else {
-        out.innerHTML = `${m(`${fr(nf(a), nf(b))} × 100%`)} <span class="al-nb">${m(`= ${nf(pc())}%`)}</span>`;
-        note.textContent = `${cap(aName)} is ${nf(pc())}% of ${bName}${pc() > 100 + 1e-9 ? ': more than the whole of it' : Math.abs(pc() - 100) < 1e-9 ? ': exactly the same amount' : ''}.`;
+        out.innerHTML = `${m(`${fr(nd(a), nd(b))} × 100%`)} <span class="al-nb">${m(`= ${nd(pc())}%`)}</span>`;
+        note.textContent = `${cap(aName)} is ${nd(pc())}% of ${bName}${pc() > 100 + 1e-9 ? ': more than the whole of it' : Math.abs(pc() - 100) < 1e-9 ? ': exactly the same amount' : ''}.`;
       }
       note.classList.remove('bad');
     }
@@ -263,13 +270,93 @@
       check() {
         if (!G || G.pct == null) return { ok: true };
         if (Math.abs(pc() - G.pct) < 1e-6) return { ok: true };
-        const msg = `${cap(aName)} is ${nf(pc())}% of ${bName}: ${pc() < G.pct ? 'too small' : 'too big'} for ${G.pct}%.`;
+        const msg = `${cap(aName)} is ${nd(pc())}% of ${bName}: ${pc() < G.pct ? 'too small' : 'too big'} for ${G.pct}%.`;
         note.textContent = msg; note.classList.add('bad');
         return { ok: false, msg };
       },
       retry() { draw(); },
       reveal() { if (G && G.pct != null) { a = b * G.pct / 100; steppers.forEach(([v, s]) => { if (v === 'a') s.set(a); }); } draw(); },
       lock(on) { steppers.forEach(([, s]) => s.lock(on)); },
+    };
+  });
+
+  /* ---------- pchange: up or down by a percentage ---------- */
+  // cfg.base (80), cfg.pct (15), cfg.dir ('up' | 'down'), cfg.money or cfg.unit, cfg.vary ('pct' | 'base', one stepper),
+  // cfg.step (1 for pct, 5 for base), cfg.range ([lo, hi] for the stepper; pct 0 to 40, base 20 to 200), cfg.hide ('new' | 'pct',
+  // left as a question). Task: goal { value } (make the value after the change this) or goal { base } (find the value before).
+  // The value before is always 100%; ticks mark each 10% of it. cfg.static.
+  S.widget('pchange', (host, cfg, ctx) => {
+    let base = cfg.base == null ? 80 : cfg.base, p = cfg.pct == null ? 15 : cfg.pct;
+    const up = cfg.dir !== 'down', vary = cfg.static ? null : cfg.vary || null, H = cfg.hide || null;
+    const range = cfg.range || (vary === 'base' ? [20, 200] : [0, up ? 40 : 60]), step = cfg.step || (vary === 'base' ? 5 : 1);
+    const f = (v) => { const r = Math.round(v * 100) / 100; if (cfg.money) return `$${Number.isInteger(r) ? r : r.toFixed(2)}`; return `${r}${cfg.unit || ''}`; };
+    const after = () => base * (up ? 100 + p : 100 - p) / 100;
+    const box = el('div', 'nw');
+    box.innerHTML = '<svg class="rt-svg" viewBox="0 0 340 170" role="img"></svg><div class="rt-out"></div><div class="nw-note"></div><div class="rt-rows"></div>';
+    host.appendChild(box);
+    const svg = box.querySelector('svg'), out = box.querySelector('.rt-out'), note = box.querySelector('.nw-note'), rows = box.querySelector('.rt-rows');
+    // a fixed scale while he steps, so the bar he is not changing stays still
+    const top = () => {
+      if (vary === 'pct') return base * (up ? 1 + range[1] / 100 : 1);
+      if (vary === 'base') return range[1] * (up ? 1 + p / 100 : 1);
+      return Math.max(base, after());
+    };
+    function draw() {
+      const X0 = 20, X1 = 316, T = top() * 1.04, X = (v) => X0 + (X1 - X0) * v / T, nv = after(), pa = up ? 100 + p : 100 - p;
+      let g = '';
+      g += `<text class="rt-lab" x="${X0}" y="20">Before: ${f(base)}, 100%</text><rect class="rt-bar b" x="${X0}" y="28" width="${(X(base) - X0).toFixed(1)}" height="26" rx="3"/>`;
+      for (let k = 1; k * base / 10 < base - 1e-9; k++) { const x = X(k * base / 10); g += `<line class="rt-tk" x1="${x.toFixed(1)}" y1="${k % 5 ? 46 : 40}" x2="${x.toFixed(1)}" y2="54"/>`; }
+      const shown = H === 'new' ? 'After: ?' : `After: ${f(nv)}${H === 'pct' ? '' : `, ${pa}%`}`;
+      g += `<text class="rt-lab" x="${X0}" y="88">${shown}</text>`;
+      const keep = Math.min(base, nv);
+      g += `<rect class="rt-bar rt-keep" x="${X0}" y="96" width="${Math.max(0, X(keep) - X0).toFixed(1)}" height="26" rx="3"/>`;
+      if (p > 1e-9) {
+        const x0 = X(keep), x1 = X(Math.max(base, nv)), mid = (x0 + x1) / 2;
+        g += up ? `<rect class="rt-bar a" x="${x0.toFixed(1)}" y="96" width="${(x1 - x0).toFixed(1)}" height="26" rx="3"/>` : `<rect class="rt-gone" x="${x0.toFixed(1)}" y="96" width="${(x1 - x0).toFixed(1)}" height="26" rx="3"/>`;
+        if (H !== 'pct') g += `<text class="rt-ch" x="${Math.min(316, Math.max(40, mid)).toFixed(1)}" y="140" text-anchor="middle">${up ? '+' : MINUS}${p}%</text>`;
+      }
+      g += `<line class="rt-hund" x1="${X(base).toFixed(1)}" y1="24" x2="${X(base).toFixed(1)}" y2="128"/>`;
+      g += `<text class="rt-tl" x="${X(base).toFixed(1)}" y="160">100%</text>`;
+      svg.innerHTML = g;
+      svg.setAttribute('aria-label', `Two bars. Before: ${f(base)}, which is 100%. After ${up ? 'an increase' : 'a decrease'}${H === 'pct' ? '' : ` of ${p}%`}: ${H === 'new' ? 'not shown' : f(nv)}.`);
+      const pct = H === 'pct' ? '?' : `${pa}%`;
+      out.innerHTML = m(`${f(base)} × ${pct} = ${H === 'new' ? '?' : f(nv)}`);
+      if (H) note.textContent = '';
+      else note.textContent = p > 1e-9 ? `${up ? 'An increase' : 'A decrease'} of ${p}% of ${f(base)}, which is ${f(Math.abs(nv - base))}. ${vary === 'base' ? `So ${f(nv)} is ${pa}% of the value before.` : ''}`.trim() : 'No change yet: the value after is the whole of the value before, 100%.';
+      note.classList.remove('bad');
+    }
+    let st = null;
+    if (vary) {
+      const show = vary === 'pct' ? (v) => `${v}% ${up ? 'increase' : 'decrease'}` : (v) => `Before: ${f(v)}`;
+      st = stepper(vary === 'pct' ? `the percentage ${up ? 'increase' : 'decrease'}` : 'the value before', range[0], range[1], step, vary === 'pct' ? p : base, show,
+        (v) => { if (vary === 'pct') p = v; else base = v; draw(); ctx.changed(); }, ['Lower', 'Raise']);
+      rows.appendChild(st.box);
+    }
+    draw();
+    const G = cfg.goal || null;
+    return {
+      ready: () => true,
+      check() {
+        if (!G) return { ok: true };
+        if (G.value != null) {
+          const v = after(); if (Math.abs(v - G.value) < 1e-6) return { ok: true };
+          const msg = `After ${up ? 'an increase' : 'a decrease'} of ${p}%, it is ${f(v)}: too ${v > G.value ? 'high' : 'low'} for ${f(G.value)}.`;
+          note.textContent = msg; note.classList.add('bad'); return { ok: false, msg };
+        }
+        if (G.base != null) {
+          if (Math.abs(base - G.base) < 1e-6) return { ok: true };
+          const msg = `Starting from ${f(base)}, ${up ? 'an increase' : 'a decrease'} of ${p}% gives ${f(after())}: too ${base > G.base ? 'high' : 'low'}.`;
+          note.textContent = msg; note.classList.add('bad'); return { ok: false, msg };
+        }
+        return { ok: true };
+      },
+      retry() { draw(); },
+      reveal() {
+        if (G && G.value != null) { p = Math.round(Math.abs(G.value / base - 1) * 10000) / 100; if (st) st.set(p); }
+        if (G && G.base != null) { base = G.base; if (st) st.set(base); }
+        draw();
+      },
+      lock(on) { if (st) st.lock(on); },
     };
   });
 })();
