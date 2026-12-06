@@ -4,18 +4,20 @@ Every build is numbered and the number is shown in the product (Grown ups, and t
 
 ## v1.0 (6 Dec 2026)
 
-Six new topics, 59 in all, a second reader for the topics added in v0.9, and fairer checking of her own sentences.
+Eight new topics, 61 in all, a second reader for the topics added in v0.9, and fairer checking of her own sentences.
 
 - Maths, Ready for Primary 2 (a new Getting ready section, first in Maths): Numbers to 100; Number bonds; Adding and subtracting to 100; Story sums to 100. A bridge from Primary 1 for January, with a number bond where she taps counters from part to part.
 - Maths, Making figures: Shapes make figures; Find the shapes; Which shapes do I need?; Copy it on a grid. Build figures from a tray of shapes, tap to count each kind, copy a figure dot by dot.
 - English, Rhymes and poems: Words that rhyme; Word families; Rhymes in a poem; My own rhyme. A word wheel, two original poems to tap and clap, and a two line rhyme of her own.
 - English, Cards and messages: Dear and from; Thank you; You are invited; Leaving a note. A card to put together, then her own card, invitation and note.
+- English, Asking questions: Question words; Which word fits the answer?; Yes or no questions; Asking politely. An answer card where she taps the question word it fits, and hears the question and answer together.
 - English, Yesterday and today: What already happened; Adding ed; Words that change; Keeping it in the past. A word card that flips from today to yesterday.
 - Malay, Di kantin sekolah: Makanan dan minuman; Berapa harganya?; Membeli dengan sopan; Pilihan yang berkhasiat. A canteen stall where she fills a tray and reads the price in dolar and sen.
+- Malay, Bercerita tentang gambar (the first topic in Lisan): Jawab dengan ayat; Tempat dan waktu; Perasaan dan sebab; Bercerita. Picture clues for where, when and how someone feels, a sentence builder, and a three picture story she tells with pada mulanya, kemudian and akhirnya.
 - Answer key review of the v0.9 topics: in Maths puzzles a coin pattern had two answers and a bicycle puzzle could be read two ways; in Thinking like a scientist, “highest” for two balls; in ABC order, m, n, u and w are upside down, not facing the other way, and a hint fitted a wrong letter too; in Talking about a picture, the answer named grass the picture does not show; in Tolong, sila dan jangan, clearer sort items and “Ali membuat bising”; small wording fixes in Times tables and Kata berlawan.
 - Writing her own sentence: numbers count as words (at 3 o’clock), a missing comma after “Dear Grandma” has its own hint, a screen can ask for a word without listing the answers, and a spoken answer takes the screen’s own end mark.
-- Coming next, shown as Coming: Asking questions, Kata adjektif, Bercerita tentang gambar, Fungi and bacteria.
-- Tests: every lesson and quiz in all fifty nine topics walked at 390 px and at 1280 px in the dark theme; Look back run end to end.
+- Coming next, shown as Coming: Kata adjektif, Fungi and bacteria.
+- Tests: every lesson and quiz in all sixty one topics walked at 390 px and at 1280 px in the dark theme; Look back run end to end.
 
 ## v0.9 (5 Dec 2026)
 
