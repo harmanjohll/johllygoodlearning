@@ -242,7 +242,7 @@
 
     /* Write a sentence. Checked at once against simple rules; no AI needed.
        starter: words given before the box. need: words the sentence must use.
-       min: words the child must add (default 3). end: the end mark (default '.'). example: shown on reveal.
+       min: words the child must add (default 3; numbers count). end: the end mark (default '.'), endMsg: what to say if it is missing. example: shown on reveal.
        caps: the child's first word must start with a capital (a name), capsMsg: what to say if not. */
     write(host, sc, ctx) {
       const id = 'w' + Math.random().toString(36).slice(2, 7);
@@ -264,10 +264,10 @@
         if (!heard) return;
         let v = ta.value.trim(); if (!v) return;
         if (!sc.starter) v = v.charAt(0).toUpperCase() + v.slice(1);
-        if (!/[.?!]$/.test(v)) v += sc.end || '.';
+        v = v.replace(/[.,?!]+$/, '') + (sc.end || '.');
         ta.value = v;
       };
-      const words = (s) => s.toLowerCase().replace(/[^a-z' ]/g, ' ').split(/\s+/).filter(Boolean);
+      const words = (s) => s.toLowerCase().replace(/[^a-z0-9' ]/g, ' ').split(/\s+/).filter(Boolean);
       // need: each entry is a word, or a list of words of which any one will do.
       const missing = (full) => (sc.need || []).find((n) => !(Array.isArray(n) ? n : [n]).some((x) => words(full).includes(String(x).toLowerCase())));
       return {
@@ -288,7 +288,7 @@
           else if (missing(full)) { const n = missing(full); msg = Array.isArray(n) ? `Use one of these words in your sentence: ${n.map((x) => `“${x}”`).join(', ')}.` : `Use the word “${n}” in your sentence.`; }
           else if (sc.list && !/,/.test(mine)) msg = 'Put a comma between the first things in your list.';
           else if (sc.list && /,\s*and\b/i.test(mine)) msg = 'No comma goes just before “and”.';
-          else if (!full.endsWith(end)) msg = end === '?' ? 'An asking sentence needs a mark at the end. Which one?' : end === '!' ? 'This sentence shows a strong feeling. Which mark goes at the very end?' : 'How does this sentence end? Look at the very end.';
+          else if (!full.endsWith(end)) msg = sc.endMsg ? sc.endMsg : end === ',' ? 'A greeting ends with a mark after the name. Which one?' : end === '?' ? 'An asking sentence needs a mark at the end. Which one?' : end === '!' ? 'This sentence shows a strong feeling. Which mark goes at the very end?' : 'How does this sentence end? Look at the very end.';
           box.classList.toggle('wrong', !!msg); box.classList.toggle('right', !msg);
           return { ok: !msg, msg };
         },
