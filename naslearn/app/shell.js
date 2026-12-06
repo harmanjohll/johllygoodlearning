@@ -177,6 +177,7 @@
     view.innerHTML = `<div class="s-${sid}">
       <div class="band"><div class="wrap"><a class="back" href="#/">${ARROW} Home</a><h1>${esc(s.name)}</h1><p>${esc(s.level)}. ${ready.length ? `${plural(ready.length, 'topic')} ready so far. The rest of the year is below, in order.` : 'Lessons are coming. The year is laid out below.'}</p></div></div>
       <div class="wrap page">
+        ${sid === 'maths' && S.drill ? S.drill.card() : ''}
         ${ready.length ? `<section class="sj-sec"><h2>Ready now</h2><div class="sj-list">${ready.map(row).join('')}</div></section>` : ''}
         ${SECTIONS[sid].map(([name, list]) => { const rest = list.map(([id]) => cat.topic(id)).filter((t) => !ready.includes(t) && !ready.some((r) => r.id === t.id)); return rest.length ? `<section class="sj-sec"><h2>${esc(name)}</h2><div class="sj-list">${rest.map(row).join('')}</div></section>` : ''; }).join('')}
       </div></div>`;
@@ -426,7 +427,7 @@
     const here = a === 's' ? cat.subject(b) : (a === 't' || a === 'l' || a === 'q') ? cat.topic(b) : null;
     S.setLang(here ? (here.subject || here.id) : null);
     S.$$('.cele').forEach((x) => x.remove());
-    G.onRoute(a === 'l' || a === 'q' || a === 'r');
+    G.onRoute(a === 'l' || a === 'q' || a === 'r' || a === 'd');
     view.innerHTML = '';
     try {
       if (a === 's') cleanup = subject(view, b);
@@ -435,12 +436,13 @@
       else if (a === 'q') cleanup = quiz(view, b);
       else if (a === 'badges') cleanup = badgesPage(view);
       else if (a === 'r' && S.review) cleanup = S.review.page(view, b);
+      else if (a === 'd' && S.drill) cleanup = S.drill.page(view, b);
       else cleanup = home(view);
     } catch (e) { console.error(e); view.innerHTML = `<div class="wrap page"><p class="lede">This page did not open: ${esc(e.message)}</p><a class="btn" href="#/">Home</a></div>`; }
-    if (a !== 'l' && a !== 'q' && a !== 'r') window.scrollTo(0, 0);
+    if (a !== 'l' && a !== 'q' && a !== 'r' && a !== 'd') window.scrollTo(0, 0);
     G.paintTop();
     const t = a === 't' || a === 'l' || a === 'q' ? cat.topic(b) : a === 's' ? cat.subject(b) : null;
-    document.title = `${t ? t.name + ' | ' : a === 'badges' ? 'Stars and badges | ' : a === 'r' ? 'Look back | ' : ''}NasLearn`;
+    document.title = `${t ? t.name + ' | ' : a === 'badges' ? 'Stars and badges | ' : a === 'r' ? 'Look back | ' : a === 'd' ? 'Drill | ' : ''}NasLearn`;
   }
   S.rerender = route;
   S.start = () => {

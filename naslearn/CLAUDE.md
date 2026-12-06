@@ -25,6 +25,7 @@ A calm, joyful place to learn Primary 2 Maths and English, one short lesson at a
 
 - Home: a greeting, three tiles (level, stars, days in a row), the one lesson to do next, Look back (when at least three questions are due), today's goal and the week, the four subjects (each with its level), four badges.
 - Look back (`#/r`, `app/review.js`): up to five quiz questions a day from lessons finished on an earlier day, taking turns across topics and subjects. One try each, with the answer and reason shown either way. A question returns after 1, 2, 4, 8, 16 and 30 days while she remembers it, and the next day after a miss. No stars; a Good memory badge for five days of looking back. It counts as a day studied, not as a lesson for the daily goal.
+- Drill (`#/d`, `app/drill.js`), from a card at the top of the Maths page: quick sums for fluency. Pick Add, Subtract, Multiply or Divide, then the kind (2× to 10× or ÷2 to ÷10, one or several; within 10, 20, 100 or 1000), then 10 or 20 sums, typed on the keypad. A right answer moves straight on; a missed fact is shown right and comes back once near the end. A Timer switch, off by default, shows a clock counting up, the time taken and her best; with it off, no time is shown anywhere. No stars; time spent counts as a day studied.
 - Subject: its topics in syllabus order, grouped (Numbers, Measuring, Shapes and graphs; Grammar, Words and sounds, Reading and writing). Topics with lessons come first under "Ready now"; the rest are shown as coming. Malay: Tatabahasa, Kosa kata, Membaca dan menulis, Lisan. English adds Using words well and Speaking; Maths adds Getting ready (first, a bridge from P1) and Thinking it through; Science adds Being a scientist. Science: the MOE themes (Diversity, Cycles, Systems, Interactions), Primary 3 topics only.
 - Topic: four tabs. Learn (a path of lessons), Play (interactives and short practice sets, nothing marked), Quiz (a quick quiz for stars, then "Tell me why" written answers read by the Coach), Remember (the big ideas, each with "Say it back", and words to know).
 - Stars and badges: how stars are earned, every badge, stars by topic.
@@ -45,7 +46,7 @@ A lesson is 8 or 9 screens and takes about five minutes. Each screen holds one i
 - Levels by total stars (Seed, Sprout, Leaf, and up). Badges for real habits: first lesson, fixing five mistakes, three different days, saying ideas back, mixing subjects, finishing a topic.
 - Days in a row: missing one day is a rest day and does not break it.
 - A daily goal of 1 to 3 lessons, set by a grown up. When it is met, the home page says she can stop.
-- Nothing random, nothing timed, nothing lost, no shop and no currency.
+- Nothing random, nothing timed, nothing lost, no shop and no currency. The one exception is the Drill's Timer, which she turns on herself: a clock that counts up, never a countdown or a limit.
 
 ## 4. Design
 
@@ -57,14 +58,14 @@ A lesson is 8 or 9 screens and takes about five minutes. Each screen holds one i
 ## 5. Architecture
 
 - Static HTML, CSS and JS. No build step and no framework. Served by GitHub Pages from `main` at `/naslearn/index.html`.
-- `index.html` is the studio: one page with hash routing. Routes: `#/` home, `#/s/<subject>`, `#/t/<topic>/<tab>` (learn, play, quiz, remember), `#/l/<topic>/<lesson>`, `#/q/<topic>`, `#/badges`, `#/r` (Look back).
+- `index.html` is the studio: one page with hash routing. Routes: `#/` home, `#/s/<subject>`, `#/t/<topic>/<tab>` (learn, play, quiz, remember), `#/l/<topic>/<lesson>`, `#/q/<topic>`, `#/badges`, `#/r` (Look back), `#/d` (Drill).
 - `app/core.js`: helpers, storage, the AI adapter, the Coach voice, read aloud (`Studio.speak`), sounds, the mic, Grown ups settings, `Studio.VERSION`. The global is `Studio`.
 - `app/lesson.js`: the lesson player, the question types, `Studio.topic()`, `Studio.widget()`, progress, "say it back".
 - `app/play.js`: the game (`Studio.game`): stars, levels, days in a row, the daily goal, badges and the celebration cards.
 - `app/shell.js`: the catalogue of topics, the router and the pages.
 - `app/topics/<topic id>.js`: one file per topic. A topic may register its own widgets (`Studio.widget`) and drawn scenes (`Studio.scene`) at the top of its file, so topics can be written in parallel without touching shared files. `app/widgets/maths.js` and `app/widgets/english.js`: the shared interactives (the `pic` widget and `S.PERSON` live in english.js).
 - `tools/walk.cjs` and `tools/pages.cjs`: the test walkers (see section 9).
-- Storage: one localStorage key, `jgl.naslearn`, with namespaces `me`, `lessons`, `quiz`, `effort`, `log`, `count`, `badges`, `ideas`, `explain`, `review`.
+- Storage: one localStorage key, `jgl.naslearn`, with namespaces `me`, `lessons`, `quiz`, `effort`, `log`, `count`, `badges`, `ideas`, `explain`, `review`, `drill`.
 - AI, in this order: Claude through `claude.use('sample')` when run as a claude.ai artifact; Gemini with the shared key `jgl.geminiKey`; a scripted offline path (the reference is shown and she checks herself). The whole studio works without AI.
 
 ## 6. Coach voice
@@ -111,6 +112,7 @@ No framework. A static server runs from the repo root (`python3 -m http.server 8
 - 5 Dec 2026. v0.9: Times tables, Maths puzzles, ABC order, Talking about a picture, Tolong sila dan jangan, Kata berlawan, Thinking like a scientist (53 topics); the answer key review of the v0.8 topics. New catalogue sections: Speaking (English) and Being a scientist (Science).
 - 6 Dec 2026. v1.0: Making figures, Rhymes and poems, Cards and messages, Di kantin sekolah, Bercerita tentang gambar, Ready for Primary 2, Yesterday and today, Asking questions (61 topics); the answer key review of the v0.9 topics. New Maths section Getting ready, first, for the step from P1 to P2 in January. Write screens count numbers as words and take endMsg and needMsg. Harman asked for a PR and merge, so v1.0 went live; topics still being written are merged as stubs and show as Coming.
 - 6 Dec 2026. v1.1: Kata adjektif and Fungi and bacteria (63 topics, every catalogue entry written); the answer key review of the eight v1.0 topics, which were already live. Membina ayat no longer says every Malay sentence needs a kata kerja, since Kata adjektif teaches sentences such as Adik gembira. On the branch only, until Harman asks for a merge.
+- 6 Dec 2026. Harman asked for a Drill in Maths: rapid, simple arithmetic for all four operations, with the type picked (4×, 9×, adding numbers between ten and a hundred). Then: no timer by default, and she may add one if she wishes. So the Timer is a switch on the Drill page, off by default, a count up clock only.
 
 ## 11. Open items
 
