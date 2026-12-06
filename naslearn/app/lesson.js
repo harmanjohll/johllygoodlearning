@@ -198,7 +198,15 @@
           return { ok: good.every(Boolean), msg: sc.wrong && bad.length && sc.wrong[bad[0]] ? sc.wrong[bad[0]] : '' };
         },
         retry() { slotEls.forEach((s, k) => { if (s.classList.contains('wrong')) slots[k] = null; }); nextEmpty(); paint(); },
-        reveal() { sc.answers.forEach((a, k) => { const want = String(Array.isArray(a) ? a[0] : a); slots[k] = sc.bank.findIndex((b, i) => String(b) === want && (sc.reuse || !slots.slice(0, k).includes(i))); }); cur = n; paint(); slotEls.forEach((s) => s.classList.add('right')); },
+        reveal() {
+          // each gap takes the first of its answers whose chip is still free, so two gaps that accept the same words (First or Next) both fill
+          sc.answers.forEach((a, k) => {
+            let idx = -1;
+            for (const want of (Array.isArray(a) ? a : [a]).map(String)) { idx = sc.bank.findIndex((b, i) => String(b) === want && (sc.reuse || !slots.slice(0, k).includes(i))); if (idx !== -1) break; }
+            slots[k] = idx;
+          });
+          cur = n; paint(); slotEls.forEach((s) => s.classList.add('right'));
+        },
       };
     },
 
@@ -287,6 +295,7 @@
           else if (!sc.starter && !/^[A-Z]/.test(full)) msg = 'How does a sentence start? Look at the first letter.';
           else if (/(^|\s)i(\s|$|[.,?!'’])/.test(full)) msg = 'When you write about yourself, “I” is always a capital letter.';
           else if (sc.caps && !/^[A-Z]/.test(mine)) msg = sc.capsMsg || 'A name starts with a capital letter.';
+          else if (sc.avoid && sc.avoid.some((x) => w.includes(norm(x)))) { const x = sc.avoid.find((y) => w.includes(norm(y))); msg = sc.avoidMsg || `Write it without the word “${x}”.`; }
           else if (missing(full)) { const n = missing(full); msg = sc.needMsg ? sc.needMsg : Array.isArray(n) ? `Use one of these words in your sentence: ${n.map((x) => `“${x}”`).join(', ')}.` : `Use the word “${n}” in your sentence.`; }
           else if (sc.list && !/,/.test(mine)) msg = 'Put a comma between the first things in your list.';
           else if (sc.list && /,\s*and\b/i.test(mine)) msg = 'No comma goes just before “and”.';

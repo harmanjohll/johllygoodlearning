@@ -53,7 +53,7 @@
 .ins-view{display:grid;gap:6px;align-content:start}
 .ins-view .pic-svg{border-radius:10px;background:var(--paper)}
 .ins-line{font-size:16.5px;line-height:1.4;color:var(--ink2);text-align:center;min-height:2.8em;max-width:40ch;margin:0 auto}
-@media (max-width:719px) and (min-height:600px){.ins-view.ins-stick{position:sticky;top:0;z-index:2;background:var(--paper);padding-bottom:6px;border-bottom:1.5px solid var(--line)}}
+@media (max-width:719px) and (min-height:600px){.ls-body .ins-view.ins-stick{position:sticky;top:0;z-index:2;background:var(--paper);padding-bottom:6px;border-bottom:1.5px solid var(--line)}}
 .ins-paper{display:grid;gap:8px;align-content:start;width:100%;max-width:440px;margin:0 auto;padding:12px 12px 14px;background:var(--paper);border:1.5px solid var(--line2);border-top:6px solid var(--subj);border-radius:4px 4px 8px 8px;box-shadow:0 3px 0 var(--line);text-align:left;color:var(--ink)}
 .ins-part{display:grid;gap:3px}
 .ins-part.hl{background:var(--soft);box-shadow:inset 3px 0 0 var(--subj);border-radius:6px;padding:4px 6px 4px 9px}
@@ -200,7 +200,7 @@
     if (k === 1 || k === 3) s += '<path class="ins-water" d="M166 40V68M174 40V66"/>' + DROP(152, 92) + DROP(186, 98) + DROP(160, 108);
     if (k === 2) s += BUB([[142, 86, 6], [134, 100, 5], [150, 74, 4], [196, 80, 6], [205, 96, 5], [190, 68, 4], [158, 96, 4], [180, 104, 5], [170, 84, 4]]);
     if (k === 3) s += BUB([[120, 140, 4], [214, 142, 5], [228, 134, 3]]);
-    if (k >= 4) s += '<path class="dye" d="M134 86H208V130H134z"/><path class="ink" opacity=".5" d="M134 118H208"/>' + SPARK(232, 60);
+    if (k >= 4) s += '<path class="dye" d="M132 98Q170 92 210 98V138H132z"/><path class="ink" opacity=".5" d="M132 128H210"/>' + SPARK(232, 60);
     return s;
   }
 
@@ -609,28 +609,28 @@
             hint: 'Look at the sink in the picture. What do you use there?',
             why: 'You need soap, water and a towel.' },
           { type: 'write', story: true, fig: stage('hands', 0), text: 'Step 1. Look at the picture.', ask: 'What do you do first? Start with a bossy word.',
-            starter: '1.', min: 3, caps: true, capsMsg: 'A step starts with a capital letter, like a sentence.',
+            starter: '1.', min: 3, caps: true, capsMsg: 'A step starts with a capital letter, like a sentence.', avoid: ['I', 'we'], avoidMsg: 'A step tells someone else what to do. Start with the bossy word, and leave out I and we.',
             need: [['wet', 'water', 'tap']], needMsg: 'Look at the picture. What do dry hands need first?',
             short: 'Add a few more words. What do you do first at the sink?',
             example: 'Wet your hands with water.',
             hint: 'Think about the very first thing you do at the sink.',
             why: 'Your first step starts with a bossy word and tells one thing to do.' },
           { type: 'write', story: true, fig: stage('hands', 1), text: 'Step 2. Your hands are wet.', ask: 'What do you do next? Start with a bossy word.',
-            starter: '2.', min: 3, caps: true, capsMsg: 'A step starts with a capital letter, like a sentence.',
+            starter: '2.', min: 3, caps: true, capsMsg: 'A step starts with a capital letter, like a sentence.', avoid: ['I', 'we'], avoidMsg: 'A step tells someone else what to do. Start with the bossy word, and leave out I and we.',
             need: [['soap', 'soapy']], needMsg: 'Look at the picture. What is on the dish next to the sink?',
             short: 'Add a few more words. What goes on your hands now?',
             example: 'Rub soap all over your hands.',
             hint: 'What makes the bubbles?',
             why: 'Your second step needs the first one: the soap goes on wet hands.' },
           { type: 'write', story: true, fig: stage('hands', 2), text: 'Step 3. Your hands are soapy.', ask: 'What do you do next? Start with a bossy word.',
-            starter: '3.', min: 3, caps: true, capsMsg: 'A step starts with a capital letter, like a sentence.',
+            starter: '3.', min: 3, caps: true, capsMsg: 'A step starts with a capital letter, like a sentence.', avoid: ['I', 'we'], avoidMsg: 'A step tells someone else what to do. Start with the bossy word, and leave out I and we.',
             need: [['rinse', 'wash', 'water', 'off']], needMsg: 'How do you get the soap off your hands?',
             short: 'Add a few more words. What happens to the soap?',
             example: 'Rinse off the soap with water.',
             hint: 'The soap has to come off before the last step.',
             why: 'Now the soap comes off, so your hands are clean.' },
           { type: 'write', story: true, fig: stage('hands', 3), text: 'Step 4. Your hands are clean but wet.', ask: 'What is the last step? Start with a bossy word.',
-            starter: '4.', min: 3, caps: true, capsMsg: 'A step starts with a capital letter, like a sentence.',
+            starter: '4.', min: 3, caps: true, capsMsg: 'A step starts with a capital letter, like a sentence.', avoid: ['I', 'we'], avoidMsg: 'A step tells someone else what to do. Start with the bossy word, and leave out I and we.',
             need: [['dry', 'towel', 'wipe']], needMsg: 'Look at the picture. What hangs on the rail?',
             short: 'Add a few more words. What do you use at the end?',
             example: 'Dry your hands with a towel.',
@@ -647,14 +647,14 @@
         fig: cardFig(card('sandwich', { labels: true })) },
       { id: 'order', text: 'The steps go <b>in order</b>, because each step needs the one before it. Numbers show the order. So do First, Next, Then and Finally.', say: 'Why must the steps be in order?' },
       { id: 'bossy', text: 'Each step starts with a <b>bossy word</b>, a doing word that tells you what to do: Put, Mix, Pour, Fold.', say: 'What is a bossy word?' },
-      { id: 'short', text: 'Keep each step <b>short</b>, with one thing to do. A step tells someone what to do: Put the bread on the plate, not I put the bread on the plate.', say: 'How would you fix the step “I put the bread on the plate”?' },
+      { id: 'short', text: 'Keep each step <b>short</b>, with one thing to do. A step tells someone what to do: “Put the bread on the plate.” It does not say “I put the bread on the plate.”', say: 'How would you fix the step “I put the bread on the plate”?' },
       { id: 'check', text: '<b>Read</b> instructions carefully and follow them one step at a time. When you write them, check that no step is missing.', say: 'How can you check your own instructions?' },
     ],
     glossary: [
       { term: 'instructions', def: 'Steps that show you how to make or do something.' },
       { term: 'step', def: 'One thing to do. The steps have numbers and go in order.' },
       { term: 'bossy word', def: 'A doing word at the start of a step. It tells you what to do: Put, Mix, Fold.' },
-      { term: 'title', def: 'The line at the top that says what you will make or do: How to make a paper fan.' },
+      { term: 'title', def: 'The line at the top that says what you will make or do, like “How to make a paper fan”.' },
       { term: 'what you need', def: 'A list of the things you need, one thing on each line.' },
     ],
     quiz: [
