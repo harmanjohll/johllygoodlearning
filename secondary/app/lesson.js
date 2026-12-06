@@ -189,8 +189,9 @@
     /* Put each item in the right group. */
     sort(host, sc, ctx) {
       const pick = new Array(sc.items.length).fill(null);
-      // long bin names leave too little room for the item beside them on a phone, so the row stacks
-      const box = el('div', 'q-sort' + (sc.bins.join('').length > 22 ? ' stack' : ''));
+      // long bin names leave too little room for the item beside them on a phone, so the row stacks;
+      // four bins sit two by two
+      const box = el('div', 'q-sort' + (sc.bins.join('').length > 22 ? ' stack' : '') + (sc.bins.length > 3 ? ' four' : ''));
       const rows = shuffled(sc.items, sc.bins.join('')).map(([it, i]) => {
         const r = el('div', 'q-sortrow', `<span>${it[0]}</span><div class="seg" role="group">${sc.bins.map((b, k) => `<button type="button" data-b="${k}" aria-pressed="false">${b}</button>`).join('')}</div>`);
         r.dataset.i = i;

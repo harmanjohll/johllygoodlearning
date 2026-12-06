@@ -2,9 +2,8 @@
    Chemistry · Chemical changes · Lower Secondary
    Unit: what makes a change chemical, word equations, atoms
    rearranged and mass conserved, acids, alkalis and indicators,
-   and how acids react with alkalis, metals and carbonates; then
-   (to come) the kinds of chemical change, with their benefits and
-   harms.
+   how acids react with alkalis, metals and carbonates, and the
+   kinds of chemical change, with their benefits and harms.
    Source: MOE G2/G3 Lower Secondary Science syllabus (2021),
    topic 11, "Chemical Changes": a change that forms new
    substance(s) is a chemical change; word equations (chemical
@@ -40,7 +39,14 @@
    sodium hydrogencarbonate and treated as a carbonate.
    The neutralisation follows a strong acid and a strong alkali, so
    the colour changes within one drop at the end.
-   Interactives are in widgets/change.js and widgets/acids.js; iron and sulfur come from
+   Respiration and photosynthesis are named here as chemical changes,
+   with their word equations, as the syllabus asks; they are taught
+   fully in Biology. Electroplating is starred (optional for G2);
+   the cell's terminals, the anode and the cathode are not shown or
+   named, as the syllabus says. How much each nail rusts in a week
+   is illustrative.
+   Interactives are in widgets/change.js, widgets/acids.js and
+   widgets/kinds.js; iron and sulfur come from
    widgets/mixtures.js.
    Copy rule: no hyphens or dashes in any visible text.
    ========================================================= */
@@ -50,9 +56,8 @@
 
   window.Studio.topic({
     id: 'c-chg', subject: 'chemistry', floor: 1,
-    unit: 'Lower Sec: chemical changes, mass, acids and how they react',
-    blurb: 'A chemical change makes something that was not there before. This unit shows you how to tell, how to write it as a word equation, why no atom and no mass is ever lost, how indicators show whether a solution is acidic or alkaline, and how acids react.',
-    coming: ['Kinds of chemical change'],
+    unit: 'Lower Sec: chemical changes, mass, acids, and kinds of change',
+    blurb: 'A chemical change makes something that was not there before. This unit shows you how to tell, how to write it as a word equation, why no atom and no mass is ever lost, how indicators show whether a solution is acidic or alkaline, how acids react, and the kinds of chemical change around you.',
 
     lessons: [
       /* ---------------- 1 ---------------- */
@@ -359,6 +364,81 @@
         say: { prompt: 'In your own words: how could you tell whether a gas from an acid is hydrogen or carbon dioxide?',
           ref: 'Hold a lighted splint at the mouth of the tube: hydrogen makes it go out with a squeaky pop. Bubble the gas through limewater: carbon dioxide turns it chalky. Hydrogen comes from an acid and a metal; carbon dioxide from an acid and a carbonate.' },
       },
+      /* ---------------- 5 ---------------- */
+      {
+        id: 'kinds', title: 'Kinds of chemical change', mins: 7, ideas: ['lc-oxid', 'lc-comb', 'lc-decomp', 'lc-plate'],
+        goal: 'Name the kinds of chemical change, find what makes iron rust, and weigh the benefits of chemical changes against their harms.',
+        screens: [
+          { type: 'choice', title: 'What makes iron rust?',
+            text: 'Iron nails are left in four tubes for a week. Boiling drives the air out of water, and a layer of oil stops it getting back in.',
+            fig: { type: 'rusting', tubes: ['both', 'dry', 'noair', 'salt'] },
+            ask: 'What does iron need in order to rust?',
+            options: ['Both air and water', 'Water only', 'Air only', 'Salt'], answer: 0,
+            hint: 'Leave them for a week. What do the tubes that rusted have in common?',
+            wrong: { 1: 'Tube C has water but no air, and did not rust.', 2: 'Tube B has air but no water, and did not rust.', 3: 'Tube A rusted with no salt at all. Salt only makes it faster.' },
+            why: 'Only A and D, which had both air and water, rusted. Rusting is a reaction of iron with oxygen from the air and with water; salt speeds it up.' },
+          { type: 'say', title: 'Oxidation',
+            text: [`A reaction in which a substance combines with oxygen is ${term('oxidation')}.`, 'Rusting is oxidation: iron + oxygen + water → rust.', `So is ${term('respiration')} in your cells, which releases energy from food: glucose + oxygen → carbon dioxide + water.`] },
+          { type: 'choice', title: 'Stop the rust',
+            text: 'One nail is bare and one is painted. Both stand in air and water.',
+            fig: { type: 'rusting', tubes: ['both', 'painted'] },
+            ask: 'Why does painting an iron gate stop it rusting?',
+            options: ['The paint keeps air and water away from the iron', 'The paint turns the iron into another metal', 'The paint reacts with any rust and removes it', 'The paint makes the iron too smooth to react'], answer: 0,
+            hint: 'What does rusting need, and where does the paint sit?',
+            wrong: { 1: 'Under the paint it is still iron.', 2: 'Paint covers a surface; it does not remove rust.', 3: 'Smooth iron in air and water still rusts.' },
+            why: 'Rusting needs both oxygen and water. A coat of paint, oil or grease keeps them from reaching the iron.' },
+          { type: 'choice', title: 'Burning',
+            text: `Burning is a fast reaction with oxygen that gives out heat and light: ${term('combustion')}. A burning candle is covered with a glass jar, and after a few seconds its flame goes out.`,
+            ask: 'Why does the flame go out?',
+            options: ['Most of the oxygen in the jar has been used up', 'The jar traps the heat, and the candle melts', 'The wax has all burned away', 'The glass stops light reaching the flame'], answer: 0,
+            hint: 'What does combustion need from the air?',
+            wrong: { 1: 'A candle in the open stays hot too, and keeps burning.', 2: 'The candle is still there, with plenty of wax.', 3: 'A flame makes its own light.' },
+            why: 'Combustion needs oxygen. Once most of the oxygen in the jar has reacted, the candle cannot keep burning.' },
+          { type: 'choice', title: 'Heat it',
+            text: 'Copper carbonate is a green powder.',
+            fig: { type: 'heatcarb' },
+            ask: 'Heat it strongly. What does the copper carbonate break down into?',
+            options: ['Two substances: copper oxide and carbon dioxide', 'Copper on its own', 'Three elements: copper, carbon and oxygen', 'Nothing new: it only changes colour'], answer: 0,
+            hint: 'Watch the powder and the limewater. How many new substances do you see evidence of?',
+            wrong: { 1: 'Copper is shiny pink brown, not black. And the limewater changed.', 2: 'The black solid is a compound, copper oxide, not separate elements.', 3: 'The black solid behaves differently, and a gas turned the limewater chalky.' },
+            why: 'The black solid is copper oxide, and the gas that turned limewater chalky is carbon dioxide. As a word equation, copper carbonate → copper oxide + carbon dioxide.' },
+          { type: 'say', title: 'Thermal decomposition',
+            text: [`Breaking a compound down into simpler substances by heating it is ${term('thermal decomposition')}.`, 'Limestone is heated to make lime: calcium carbonate → calcium oxide + carbon dioxide.', 'In a hot oven, baking soda breaks down too, and its carbon dioxide makes a cake rise.'] },
+          { type: 'widget', title: 'A coat of copper',
+            text: 'An electric current can also cause a chemical change.',
+            ask: 'Coat the iron key with copper.',
+            widget: { type: 'plate', goal: { coat: true } },
+            hint: 'Close the switch, and leave the current on until the key has changed.',
+            why: `With the current on, copper from the strip ends up as a thin coat on the key: ${term('electroplating')}. It coats cheaper metals with copper, silver or gold, for looks or to stop rust.` },
+          { type: 'fill', title: 'Light makes it happen',
+            text: 'In sunlight, green plants make glucose and oxygen from carbon dioxide and water. This is photosynthesis, a chemical change caused by light.',
+            ask: 'Complete the word equation.',
+            template: 'carbon dioxide + water → {0} + {1}',
+            bank: ['glucose', 'oxygen', 'light', 'carbon dioxide', 'starch', 'heat'],
+            answers: ['glucose', 'oxygen'], unordered: true,
+            hint: 'Look back at respiration. Photosynthesis runs the other way.',
+            why: 'Photosynthesis: carbon dioxide + water → glucose + oxygen. Light is energy, not a substance, so it is not a reactant; it is often written over the arrow.' },
+          { type: 'sort', title: 'Name the kind',
+            ask: 'Sort these chemical changes by kind.',
+            bins: ['Combustion', 'Thermal decomposition', 'Oxidation without a flame', 'Neutralisation'],
+            items: [['Natural gas burning in a stove', 0], ['Limestone heated to make lime', 1], ['A bicycle chain rusting', 2], ['Cells releasing energy from glucose', 2], ['An antacid easing indigestion', 3], ['Petrol burning in a car engine', 0]],
+            hint: 'Is there a flame? Is something broken down by heat? Is an acid cancelled?',
+            why: 'Burning is combustion: a fast reaction with oxygen, giving out heat and light. Rusting and respiration also combine a substance with oxygen, but slowly and without a flame. Heating limestone breaks it down; an antacid neutralises acid.' },
+          { type: 'sort', title: 'Help or harm?',
+            ask: 'Is each chemical change mostly a benefit or a harm to us?',
+            bins: ['Benefit', 'Harm'],
+            items: [['Cooking an egg', 0], ['Respiration in our cells', 0], ['A steel bridge rusting', 1], ['Bread going mouldy as it decays', 1], ['Burning fuel, giving off smoke and carbon dioxide', 1], ['Baking soda making a cake rise', 0]],
+            hint: 'Who gains, and who pays, when it happens?',
+            why: 'Cooking, respiration and baking serve us. Rusting weakens structures, decay spoils food, and burning fuels pollutes the air and adds carbon dioxide. Burning also heats homes and makes electricity, so many changes are both.' },
+        ],
+        takeaways: [
+          'Combustion is burning: a fast reaction with oxygen that gives out heat and light.',
+          'Oxidation combines a substance with oxygen. Rusting needs both oxygen and water; respiration releases energy from glucose.',
+          'Heat can break a compound down (thermal decomposition), light drives photosynthesis, and an electric current can coat a metal (electroplating).',
+        ],
+        say: { prompt: 'In your own words: why does an iron nail rust in tap water, but not in boiled water with oil on top?',
+          ref: 'Rusting needs both oxygen and water. Boiling drives the air out of the water, and the oil stops air dissolving back in, so the nail has water but no oxygen, and it does not rust.' },
+      },
     ],
 
     keyIdeas: [
@@ -369,6 +449,8 @@
       { id: 'litmus', text: '<b>Litmus</b>: acids turn blue litmus red, alkalis turn red litmus blue, and neutral solutions change neither.', say: 'How does litmus tell an acid from an alkali?' },
       { id: 'ui', text: '<b>Universal Indicator</b> shows how strongly acidic or alkaline a solution is: red for strongly acidic, green for neutral, violet for strongly alkaline. Plant extracts such as red cabbage are indicators too.', say: 'What does Universal Indicator show that litmus does not?' },
       { id: 'acids', text: '<b>Acids react</b>: acid + alkali → salt + water (neutralisation); acid + metal → salt + hydrogen; acid + carbonate → salt + water + carbon dioxide.', say: 'What does an acid make with an alkali, with a metal and with a carbonate?' },
+      { id: 'rust', text: 'Iron <b>rusts</b> only when it has both oxygen and water. Salt speeds rusting up; paint, oil or grease prevents it by keeping air and water away.', say: 'What does iron need in order to rust, and how can rusting be prevented?' },
+      { id: 'kinds', text: '<b>Kinds of chemical change</b>: combustion (burning in oxygen), oxidation (such as rusting and respiration), thermal decomposition (breaking down by heat) and neutralisation. Light drives photosynthesis, and an electric current can electroplate a metal.', say: 'Name four kinds of chemical change, with an example of each.' },
     ],
 
     glossary: [
@@ -386,6 +468,11 @@
       { term: 'neutralisation', def: 'The reaction between an acid and an alkali, which forms a salt and water.' },
       { term: 'salt', def: 'A compound formed when an acid reacts, such as sodium chloride from hydrochloric acid and sodium hydroxide.' },
       { term: 'carbonate', def: 'A compound, such as calcium carbonate, that reacts with an acid to give a salt, water and carbon dioxide.' },
+      { term: 'oxidation', def: 'A chemical change in which a substance combines with oxygen, such as rusting and respiration.' },
+      { term: 'combustion', def: 'Burning: a fast reaction of a substance with oxygen that gives out heat and light.' },
+      { term: 'thermal decomposition', def: 'The breaking down of a compound into simpler substances by heating it.' },
+      { term: 'rust', def: 'The brown, flaky substance formed when iron reacts with oxygen and water.' },
+      { term: 'electroplating', def: 'Using an electric current to coat an object with a thin layer of metal.' },
     ],
 
     quiz: [
@@ -450,6 +537,21 @@
         ask: 'Which gas forms, and how could you show it?',
         options: ['Carbon dioxide: it turns limewater chalky', 'Hydrogen: it turns limewater chalky', 'Carbon dioxide: it makes a lighted splint pop', 'Hydrogen: it makes a lighted splint pop'], answer: 0,
         why: 'An acid and a carbonate give a salt, water and carbon dioxide. Carbon dioxide turns limewater chalky; the squeaky pop is the test for hydrogen.' },
+      { type: 'choice', lesson: 'kinds',
+        text: 'Green copper carbonate is heated. It turns black, and gives off a gas that turns limewater chalky.',
+        ask: 'What kind of chemical change is this?',
+        options: ['Thermal decomposition', 'Combustion', 'Neutralisation', 'None: only the colour changes, so it is physical'], answer: 0,
+        why: 'Heat breaks one compound down into two simpler substances, copper oxide and carbon dioxide: thermal decomposition. Nothing burns, and no acid is involved.' },
+      { type: 'choice', lesson: 'kinds',
+        text: 'Four iron nails are left for a week in different conditions.',
+        ask: 'Which nail rusts the most?',
+        options: ['One in salty water, open to the air', 'One in dry air with a drying agent', 'One in boiled water under a layer of oil', 'One in a sealed tube of dry air'], answer: 0,
+        why: 'Rusting needs both oxygen and water, and salt speeds it up. Each of the others lacks water or oxygen, so it hardly rusts at all.' },
+      { type: 'choice', lesson: 'kinds',
+        text: 'Marble statues in some cities slowly wear away in acid rain. Marble is calcium carbonate.',
+        ask: 'Which reaction is eating the stone away?',
+        options: ['An acid reacting with a carbonate, giving off carbon dioxide', 'Thermal decomposition of the marble', 'The marble rusting', 'The marble dissolving like sugar, a physical change'], answer: 0,
+        why: 'Acid rain reacts with the calcium carbonate, forming a salt, water and carbon dioxide, so the stone is slowly eaten away: a harm caused by a chemical change.' },
     ],
 
     simulate: [

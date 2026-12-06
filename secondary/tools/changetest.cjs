@@ -270,6 +270,72 @@ const URL = 'http://localhost:8780/secondary/index.html';
   expect('acidmix: reveal confirms carbon dioxide with limewater', c && c.ok && /turns chalky/.test(await readout()), JSON.stringify(c) + (await readout()));
   await all('acidmix revealed');
 
+  // 7. rusting: the tubes before and after a week, a goal, a static figure.
+  if (await p.evaluate(() => !Studio.RUSTING)) await p.addScriptTag({ url: 'http://localhost:8780/secondary/app/widgets/kinds.js' });
+  await mount('rusting', { tubes: ['both', 'dry', 'noair', 'salt'], goal: { run: true } });
+  c = await call('check');
+  expect('rusting: not yet left is not yet right', c && !c.ok && /Leave the nails/.test(c.msg || ''), JSON.stringify(c));
+  r = await readout();
+  expect('rusting: every tube reads not yet', (r.match(/not yet/g) || []).length === 4, r);
+  await all('rusting start');
+  await press('Leave them for a week');
+  r = await readout();
+  expect('rusting: air and water rusts, dry and airless do not, salt most', /air and water\W+rusty/.test(r) && /(dry|drying)[^]*?no rust/.test(r) && /very rusty/.test(r), r);
+  expect('rusting: the note names A and D', /A and D rusted; B and C did not\. The nail in salty water rusted most\./.test(await note()), await note());
+  c = await call('check');
+  expect('rusting: after a week it checks', c && c.ok, JSON.stringify(c));
+  await all('rusting week');
+  await press('Start again');
+  expect('rusting: start again clears the rust', ((await readout()).match(/not yet/g) || []).length === 4);
+  await mount('rusting', { tubes: ['both', 'painted'], goal: { run: true } });
+  await press('Leave them for a week');
+  r = await readout();
+  expect('rusting: the painted nail does not rust', /painted[^]*?no rust/i.test(r) && /rusty/.test(r), r);
+  await all('rusting painted');
+  await mount('rusting', { tubes: ['both', 'dry', 'noair', 'salt'], at: 'end', static: true }, { figure: true });
+  expect('rusting: a static figure has no button', (await p.locator('#mt-host button').count()) === 0);
+  await all('rusting static');
+
+  // 8. heatcarb: green to black, limewater chalky, the word equation.
+  await mount('heatcarb', { goal: { run: true } });
+  c = await call('check');
+  expect('heatcarb: unheated is not yet right', c && !c.ok && /Heat the powder/.test(c.msg || ''), JSON.stringify(c));
+  r = await readout();
+  expect('heatcarb: green and clear at the start', /green/.test(r) && /clear/.test(r), r);
+  expect('heatcarb: no equation before heating', !(await p.$eval('#mt-host .ch-eq', (e) => e.offsetParent !== null)));
+  await all('heatcarb start');
+  await press('Heat it strongly');
+  r = await readout();
+  expect('heatcarb: black powder, chalky limewater', /black/.test(r) && /chalky/.test(r), r);
+  expect('heatcarb: the word equation shows', /copper carbonate → copper oxide \+ carbon dioxide/.test(await p.$eval('#mt-host .ch-eq', (e) => e.textContent)));
+  c = await call('check');
+  expect('heatcarb: heated, it checks', c && c.ok, JSON.stringify(c));
+  await all('heatcarb heated');
+
+  // 9. plate: switch on, partial coating refused, full coating, start again.
+  await mount('plate', { goal: { coat: true } });
+  c = await call('check');
+  expect('plate: switched off is not yet right', c && !c.ok && /Switch on/.test(c.msg || ''), JSON.stringify(c));
+  await all('plate start');
+  await p.emulateMedia({ reducedMotion: 'no-preference' });
+  await press('Switch on');
+  await p.waitForTimeout(900);
+  await all('plate on');
+  await press('Switch off');
+  await p.emulateMedia({ reducedMotion: 'reduce' });
+  expect('plate: switched off part way, partly coated', /partly coated/.test(await note()), await note());
+  c = await call('check');
+  expect('plate: a partial coat is refused', c && !c.ok && /only partly coated/.test(c.msg || ''), JSON.stringify(c));
+  await press('Switch on again');
+  r = await readout();
+  expect('plate: the key is coated, the strip thinner', /coated in copper/.test(r) && /a little thinner/.test(r), r);
+  c = await call('check');
+  expect('plate: coated, it checks', c && c.ok, JSON.stringify(c));
+  expect('plate: the note names electroplating', /electroplating/.test(await note()), await note());
+  await all('plate coated');
+  await press('Start again');
+  expect('plate: start again is grey once more', /shiny grey/.test(await readout()));
+
   console.log(JSON.stringify({ widths: W, dark: DARK, ok: ok.length, issues, errs }, null, 1));
   await b.close();
 })();
