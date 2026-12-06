@@ -36,7 +36,6 @@
   const el = S.el, esc = S.esc;
   const g = (ms, en) => `${ms}<span class="gloss">${en}</span>`;
   const term = (t) => `<span class="term">${t}</span>`;
-  const hl = (t) => `<span class="hl">${t}</span>`;
   const box = (h) => `<div class="figbox">${h}</div>`;
   const grid = (cells) => box(`<div class="sx-grid">${cells.map(([b, s]) => `<div><b>${b}</b><span>${s}</span></div>`).join('')}</div>`);
   const parts = (list) => box(`<div class="sx">${list.map(([lab, txt, on]) => `<div class="sx-part ${on ? 'a' : ''}"><small>${lab}</small><b>${txt}</b></div>`).join('')}</div>`);
@@ -44,6 +43,7 @@
   const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
   const plain = (h) => String(h).replace(/<span class="gloss">[\s\S]*?<\/span>/g, '').replace(/<[^>]+>/g, '');
   const k = (t) => `<span class="bhw-k">${t}</span>`;
+  const qa = (rows) => box(`<div class="bhw-qa">${rows.map(([q, a]) => `<div><b>${q}</b><span class="a">${a}</span></div>`).join('')}</div>`);
 
   S.css('b-haiwan', `
 .pic-svg .bhw-cok{fill:color-mix(in srgb,var(--kin) 55%,var(--ink2));stroke:var(--ink2);stroke-width:2.2;stroke-linejoin:round}
@@ -91,6 +91,10 @@
 .bhw-line{font-size:18px;line-height:1.4;text-align:center;min-height:2.9em;color:var(--ink)}
 .bhw-k{color:var(--subj);font-weight:700}
 .bhw-acts{display:flex;justify-content:center}
+.bhw-qa{display:grid;gap:10px;width:100%}
+.bhw-qa>div{padding:10px 14px;border-radius:12px;background:var(--paper);border:1.5px solid var(--line2)}
+.bhw-qa b{display:block;font:700 21px/1.35 var(--text);color:var(--ink)}
+.bhw-qa .a{display:block;font:400 20px/1.35 var(--text);color:var(--ink2)}
 .bhw-acts[hidden]{display:none}
 .bhw-opt{display:block;width:100%;max-width:120px;height:74px;margin:0 auto}
 .q-opts:has(.bhw-opt){grid-template-columns:repeat(3,minmax(0,1fr))}
@@ -138,7 +142,7 @@
     + '<circle class="bhw-kulit" cx="-17" cy="-64" r="7"/><circle class="bhw-kulit" cx="17" cy="-64" r="7"/><circle class="bhw-cok" cx="0" cy="-64" r="16"/>'
     + '<path class="bhw-kulit" d="M0 -71c-6-5-12-1-11 5c1 3-2 5-2 9c0 7 6 10 13 10s13-3 13-10c0-4-3-6-2-9c1-6-5-10-11-5z"/>'
     + eye(-5, -64, 2.6) + eye(5, -64, 2.6) + '<path class="ink" d="M-4 -54q4 3 8 0"/>';
-  const PISANG = '<path class="bhw-kin" d="M-20 -18q4 18 26 16q10-1 14-8q-3 1-8 1q-20 0-28-14z"/><path class="ink" d="M-20 -18l-3-5"/>';
+  const PISANG = '<g transform="rotate(-18)"><path class="bhw-kin" d="M-26 -14q10 14 30 12q14-1 22-12q-12 6-24 5q-16-1-28-11z"/><path class="ink" d="M-26 -14l-6-4"/><circle class="dot" cx="26" cy="-14" r="1.8"/></g>';
   const tree = (x, base, h, r) => `<rect class="bhw-cok" x="${x - 5}" y="${base - h}" width="10" height="${h}"/><circle class="bhw-hijau" cx="${x}" cy="${base - h}" r="${r}"/>`;
   const A = {
     kucing: { w: 96, h: 98, svg: cat('fill') },
@@ -173,7 +177,7 @@
     arnab: { w: 66, h: 80, svg: '<circle class="bhw-putih" cx="-26" cy="-14" r="7"/><ellipse class="bhw-putih" cx="-6" cy="-20" rx="22" ry="20"/><ellipse class="bhw-putih" cx="6" cy="-4" rx="14" ry="4.5"/>'
       + '<path class="bhw-putih" d="M8 -54q-10-22-2-26q8 3 4 26z"/><path class="bhw-putih" d="M17 -55q0-24 9-24q4 6-3 25z"/><circle class="bhw-putih" cx="14" cy="-44" r="13"/>'
       + eye(18, -46, 2.6) + '<circle class="bhw-pink" cx="26" cy="-41" r="2.6"/><path class="ink" d="M25 -38q-2 4-5 3"/>' },
-    katak: { w: 68, h: 40, ms: 0.6, svg: '<path class="bhw-hijau" d="M-26 0q-8-16 8-20l8 20z"/><path class="bhw-hijau" d="M26 0q8-16-8-20l-8 20z"/><ellipse class="bhw-hijau" cx="0" cy="-15" rx="20" ry="14"/>'
+    katak: { w: 68, h: 40, ms: 0.6, max: 1.9, svg: '<path class="bhw-hijau" d="M-26 0q-8-16 8-20l8 20z"/><path class="bhw-hijau" d="M26 0q8-16-8-20l-8 20z"/><ellipse class="bhw-hijau" cx="0" cy="-15" rx="20" ry="14"/>'
       + '<circle class="bhw-hijau" cx="-10" cy="-28" r="7.5"/><circle class="bhw-hijau" cx="10" cy="-28" r="7.5"/>' + eye(-10, -29, 3.6) + eye(10, -29, 3.6) + '<path class="ink" d="M-10 -14q10 7 20 0"/>' },
     semut: { w: 48, h: 26, max: 2.4, svg: '<path class="ink" d="M-3 -6l-8 6M0 -6v6M3 -6l8 6"/><circle class="bhw-hitam" cx="-14" cy="-9" r="7"/><circle class="bhw-hitam" cx="0" cy="-9" r="5"/><circle class="bhw-hitam" cx="12" cy="-11" r="6"/><path class="ink" d="M15 -16q3-7 9-7M12 -17q0-7 5-9"/>' },
     sangkar: { w: 70, h: 98, svg: '<path class="ink" d="M0 -84v-8"/><circle class="ink" cx="0" cy="-95" r="3.5"/><path class="soft" d="M-28 -6v-50q0-28 28-28t28 28v50z"/>'
@@ -188,7 +192,7 @@
     rumah: { w: 86, h: 86, svg: '<rect class="fill" x="-34" y="-50" width="68" height="50"/><path class="dye" d="M-42 -50L0 -84l42 34z"/><rect class="paper" x="-8" y="-28" width="16" height="28"/><rect class="paper" x="-27" y="-40" width="13" height="13"/><rect class="paper" x="14" y="-40" width="13" height="13"/>' },
     rumput: { w: 72, h: 26, max: 1.6, svg: '<path class="bhw-hijau" d="M-32 0l3-18 5 12 3-22 5 18 4-14 4 24zM2 0l3-16 5 10 3-22 5 16 4-12 4 24z"/>' },
     biji: { w: 58, h: 18, max: 1.8, svg: [[-20, -5], [-8, -10], [4, -4], [14, -11], [22, -4], [-13, -3]].map(([x, y]) => `<ellipse class="bhw-kin" cx="${x}" cy="${y}" rx="4.5" ry="3"/>`).join('') },
-    buah: { w: 52, h: 26, max: 1.8, svg: PISANG },
+    buah: { w: 60, h: 34, max: 1.8, svg: PISANG },
     daun: { w: 74, h: 48, max: 1.5, svg: '<path class="bhw-hijau" d="M-30 -10c8-30 40-40 62-34-2 20-30 44-62 34z"/><path class="ink" d="M-30 -10c18-8 38-20 62-34M-30 -10l-8 8"/>' },
     daging: { w: 74, h: 40, max: 1.6, svg: '<path class="paper" d="M12 -24h18v10h-18z"/><circle class="paper" cx="32" cy="-25" r="5.5"/><circle class="paper" cx="32" cy="-13" r="5.5"/><path class="paper" d="M26 -22h8v8h-8z" style="stroke:none"/>'
       + '<path class="bhw-shu" d="M-30 -20q0-18 22-18q20 0 24 16q-4 18-24 18q-22 0-22-16z"/><path class="bhw-ranting" d="M-20 -24q8-6 18-4"/>' },
@@ -210,7 +214,7 @@
     });
     items.forEach((name, i) => {
       const o = A[name];
-      const s = Math.min(o.max || 1.2, (slot - 14) / o.w, (room - (o.water ? 22 : 0)) / o.h);
+      const s = Math.min(o.max || 1.4, (slot - 14) / o.w, (room - (o.water ? 22 : 0)) / o.h);
       const x = 10 + slot * (i + 0.5), y = o.water ? base - 10 : base;
       svg += put(o.svg, x.toFixed(1), y, s.toFixed(3));
       if (labels && labels[i]) svg += `<text class="bhw-t" x="${x.toFixed(1)}" y="164">${esc(labels[i])}</text>`;
@@ -235,12 +239,12 @@
   const catSleep = (x, c) => `<g transform="translate(${x} ${FLOOR})"><path class="${c}" d="M14 -21l-1-9 8 5zM24 -22l4-8 1 9z"/><ellipse class="${c}" cx="0" cy="-11" rx="24" ry="11"/><circle class="${c}" cx="20" cy="-14" r="10"/><path class="ink" d="M15 -15q2 2 4 0M23 -15q2 2 4 0M-22 -4q8 8 22 4"/></g>`;
   const sun = (x, y) => `<circle class="kin" cx="${x}" cy="${y}" r="15"/>`;
   const cloud = (x, y) => `<path class="paper" d="M${x - 26} ${y}q-2-14 12-14q4-12 18-8q12-6 18 6q12 0 10 16z"/>`;
-  const pond = (cx, cy, rx, ry) => `<path class="bhw-buluh" d="M${cx - rx + 8} ${cy - 4}v-26M${cx - rx + 16} ${cy - 6}v-34M${cx - rx + 24} ${cy - 6}v-22"/><ellipse class="bhw-air" cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}"/><path class="bhw-ombak" d="M${cx - 20} ${cy - 4}q6-4 12 0M${cx + 14} ${cy + 6}q6-4 12 0"/>`;
+  const pond = (cx, cy, rx, ry, bare) => `${bare ? '' : `<path class="bhw-buluh" d="M${cx - rx + 8} ${cy - 4}v-26M${cx - rx + 16} ${cy - 6}v-34M${cx - rx + 24} ${cy - 6}v-22"/>`}<ellipse class="bhw-air" cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}"/><path class="bhw-ombak" d="M${cx - 20} ${cy - 4}q6-4 12 0M${cx + 14} ${cy + 6}q6-4 12 0"/>`;
 
-  const LADANG = put(A.kandang.svg, 52, 116, 0.78) + fence(92, 330, 122) + GR
-    + P(36, FLOOR, 0.88, { armUp2: true })
-    + put(A.lembu.svg, 132, FLOOR, 0.86) + put(A.kambing.svg, 228, FLOOR, 0.8) + put(A.ayam.svg, 296, FLOOR, 0.82)
-    + tag(132, 'lembu') + tag(228, 'kambing') + tag(296, 'ayam');
+  const LADANG = put(A.kandang.svg, 46, 122, 0.72) + GR + put(A.rumput.svg, 196, FLOOR, 0.6) + put(A.rumput.svg, 326, FLOOR, 0.5)
+    + P(30, FLOOR, 0.8, { armUp2: true })
+    + put(A.lembu.svg, 128, FLOOR, 1.06) + put(A.kambing.svg, 238, FLOOR, 0.74) + put(A.ayam.svg, 302, FLOOR, 0.62)
+    + tag(128, 'lembu') + tag(238, 'kambing') + tag(302, 'ayam');
   const ZOO = '<path class="ink" d="M36 150V60"/><rect class="paper" x="6" y="36" width="60" height="26" rx="5"/><text class="bhw-t" x="36" y="54.5">Zoo</text>'
     + tree(282, FLOOR, 70, 44) + GR
     + put(A.gajah.svg, 124, FLOOR, 0.92) + P(206, FLOOR, 0.88, { hair: 'long', armUp2: true })
@@ -249,19 +253,19 @@
     + put(FLY, 196, 40, 0.9) + put(FLY, 252, 24, 0.7) + GR
     + catSleep(110, 'bhw-putih') + flower(186) + flower(214) + P(282, FLOOR, 0.9, { armUp: true });
   const KOLAM_KANDANG = pond(86, 132, 70, 24) + put(A.ikan.svg, 66, 142, 0.9) + put(A.ikan.svg, 110, 132, 0.62)
-    + '<line class="ground" x1="176" y1="150" x2="330" y2="150"/>' + put(A.kandang.svg, 292, FLOOR, 0.8) + put(A.lembu.svg, 222, FLOOR, 0.66)
-    + fence(176, 330, 150) + tag(86, 'kolam') + tag(254, 'kandang');
+    + '<line class="ground" x1="176" y1="150" x2="330" y2="150"/>' + put(A.kandang.svg, 296, FLOOR, 0.86) + put(A.lembu.svg, 220, FLOOR, 0.78)
+    + tag(86, 'kolam') + tag(258, 'kandang');
   const SANGKAR = '<rect class="paper" x="22" y="30" width="62" height="56" rx="3"/><path class="ink" d="M53 30v56M22 58h62"/><rect class="soft" x="24" y="32" width="58" height="52"/><path class="ink" d="M53 32v52M24 58h58"/>'
     + GR + '<rect class="bhw-cok" x="114" y="106" width="116" height="9" rx="3"/><path class="bhw-pagar" d="M124 115V150M220 115V150"/>'
     + put(A.sangkar.svg, 172, 106, 0.86) + P(276, FLOOR, 0.92, {});
-  const GERAK = '<rect class="bhw-air0" x="176" y="96" width="156" height="66" rx="10"/><path class="bhw-ombak" d="M186 110q8-6 16 0t16 0 16 0 16 0 16 0 16 0 16 0 16 0"/>'
-    + '<line class="ground" x1="10" y1="160" x2="160" y2="160"/>' + sun(30, 30)
-    + '<path class="bhw-gerak" d="M18 84q20-10 40-4M22 98q18-8 34-2"/>' + put(FLY, 94, 72, 1.25) + word(94, 120, 'terbang')
-    + put(A.ikan.svg, 256, 150, 1.25) + '<path class="bhw-gerak" d="M196 134h14M192 146h14"/>' + word(256, 88, 'berenang');
+  const GERAK = '<rect class="bhw-air0" x="176" y="64" width="156" height="102" rx="12"/><path class="bhw-ombak" d="M188 80q8-6 16 0t16 0 16 0 16 0 16 0 16 0 16 0 16 0"/>'
+    + '<line class="ground" x1="10" y1="164" x2="160" y2="164"/>' + sun(30, 28)
+    + '<path class="bhw-gerak" d="M10 86q20-10 40-4M14 102q18-8 34-2"/>' + put(FLY, 96, 74, 1.6) + word(92, 134, 'terbang')
+    + put(A.ikan.svg, 262, 140, 1.7) + '<path class="bhw-gerak" d="M190 112h16M186 126h16"/>' + word(254, 52, 'berenang');
   const LOMPAT = GR + put(A.rumput.svg, 60, FLOOR, 0.8) + put(A.rumput.svg, 300, FLOOR, 0.8)
-    + '<path class="bhw-gerak" d="M62 146Q118 56 186 112"/>' + put(A.arnab.svg, 214, 126, 1);
+    + '<path class="bhw-gerak" d="M50 146Q110 46 180 104"/>' + put(A.arnab.svg, 218, 124, 1.3);
   const RUMPUT = GR + put(A.rumput.svg, 120, FLOOR, 0.9) + put(A.lembuMakan.svg, 170, FLOOR, 1.2) + put(A.rumput.svg, 236, FLOOR, 1.1) + put(A.rumput.svg, 300, FLOOR, 0.8);
-  const MAKAN = GR + put(MONYET, 90, FLOOR, 1.12) + put(PISANG, 116, 136, 0.9, 'rotate(-30)')
+  const MAKAN = GR + put(MONYET, 96, FLOOR, 1.12) + put(PISANG, 50, 112, 1.15, 'rotate(62)')
     + put(A.ayamPatuk.svg, 250, FLOOR, 1.15) + put(A.biji.svg, 302, FLOOR, 1.1);
   const ITIK_DUA = GR.replace('x2="330"', 'x2="150"') + '<path class="bhw-gerak" d="M20 120h18M16 134h18"/>' + put(A.itik.svg, 88, FLOOR, 1.25)
     + pond(254, 138, 76, 24) + put(A.itikAir.svg, 256, 146, 1.15);
@@ -270,11 +274,11 @@
     + put(A.kucingHitam.svg, 152, 106, 0.76);
   const HUTAN = tree(40, FLOOR, 74, 36) + tree(104, FLOOR, 92, 30) + tree(250, FLOOR, 88, 34) + tree(308, FLOOR, 70, 30) + GR
     + '<path class="bhw-hijau" d="M140 150q4-24 24-20q10-16 26-4q16-6 18 24z"/>' + put(A.harimau.svg, 176, FLOOR, 1.12);
-  const KAMBING = put(A.kandang.svg, 66, FLOOR, 0.92) + GR + fence(120, 330, 150)
-    + put(A.kambingMakan.svg, 214, 146, 1.15) + put(A.rumput.svg, 266, FLOOR, 1) + put(A.rumput.svg, 312, FLOOR, 0.7);
+  const KAMBING = put(A.kandang.svg, 66, FLOOR, 0.92) + GR + fence(116, 160, 150)
+    + put(A.kambingMakan.svg, 220, 146, 1.25) + put(A.rumput.svg, 266, FLOOR, 1) + put(A.rumput.svg, 312, FLOOR, 0.7);
   const LANGIT = sun(300, 34) + cloud(70, 46) + cloud(236, 70) + '<path class="bhw-gerak" d="M64 108q22-10 46-4M70 124q20-8 40-2"/>' + put(FLY, 170, 104, 1.7)
     + '<line class="ground" x1="10" y1="164" x2="330" y2="164"/>';
-  const KATAK = pond(262, 148, 66, 16) + '<line class="ground" x1="10" y1="150" x2="190" y2="150"/>'
+  const KATAK = pond(266, 150, 62, 15, true) + '<line class="ground" x1="10" y1="150" x2="190" y2="150"/>'
     + '<path class="bhw-gerak" d="M70 146Q130 58 196 106"/>' + put(A.katak.svg, 214, 118, 1.15);
 
   S.scene('bhw-ladang', LADANG);
@@ -570,7 +574,7 @@
             why: g('Burung itu membuat sarang di atas pokok.', 'The bird makes a nest in the tree.') },
           { type: 'choice', fig: pic('bhw-hutan', 'Seekor harimau di dalam hutan.'),
             ask: g('“Di manakah harimau tinggal?” Jawapan manakah yang betul?', '“Where does the tiger live?” Which answer is right?'),
-            options: ['Harimau tinggal di hutan.', 'Harimau makan daging.', 'Harimau tinggal di laut.'], answer: 0,
+            options: ['Harimau tinggal di hutan.', 'Harimau suka makan daging.', 'Harimau tinggal di laut.'], answer: 0,
             wrong: { 1: g('Ayat ini benar, tetapi ia memberitahu makanan harimau. Di manakah bertanya tentang tempat.', 'This is true, but it tells what a tiger eats. Di manakah asks about a place.'),
               2: g('Ayat ini memberitahu tempat, tetapi lihat gambar. Adakah harimau itu di dalam air?', 'This tells a place, but look at the picture. Is the tiger in water?') },
             hint: g('Di manakah bertanya tentang tempat. Lihat gambar.', 'Di manakah asks about a place. Look at the picture.'),
@@ -677,7 +681,7 @@
             why: g('Kucing itu hitam, dan ia duduk di atas kerusi.', 'The cat is black, and it sits on the chair.') },
           { type: 'say', title: 'Ayat tentang haiwan',
             text: g('Mulakan dengan seekor. Kemudian tulis nama haiwan. Kata adjektif datang selepas nama haiwan.', 'Start with seekor. Then write the animal’s name. The describing word comes after the animal’s name.'),
-            fig: parts([['penjodoh bilangan', 'Seekor'], ['nama haiwan', 'kucing'], ['kata adjektif', 'hitam', true], ['buat apa', 'duduk']]) },
+            fig: parts([['penjodoh bilangan', 'Seekor'], ['nama haiwan', 'kucing'], ['kata adjektif', 'hitam', true], ['kata kerja', 'duduk']]) },
           { type: 'choice', fig: row(['arnab', 'sayur'], 'Seekor arnab putih dan sebatang lobak merah'),
             ask: WHICH,
             options: ['Seekor arnab putih makan sayur.', 'Seekor putih arnab makan sayur.', 'Sebiji arnab putih makan sayur.'], answer: 0,
@@ -699,7 +703,7 @@
             why: g('Ayat yang baik ada seekor, nama haiwan dan kata adjektif selepas nama itu.', 'A good sentence has seekor, the animal’s name and a describing word after it.') },
           { type: 'say', title: 'Bertanya dan menjawab',
             text: g('Apakah bertanya tentang benda, seperti makanan. Di manakah bertanya tentang tempat.', 'Apakah asks about a thing, such as food. Di manakah asks about a place.'),
-            fig: grid([[`${hl('Apakah')} makanan arnab?`, 'Arnab makan sayur.'], [`${hl('Di manakah')} ikan tinggal?`, 'Ikan tinggal di kolam.']]) },
+            fig: qa([[`${k('Apakah')} makanan arnab?`, 'Arnab makan sayur.'], [`${k('Di manakah')} ikan tinggal?`, 'Ikan tinggal di kolam.']]) },
           { type: 'choice', fig: pic('bhw-kambing', 'Seekor kambing makan rumput di sebelah kandang.'),
             ask: g('“Apakah makanan kambing?” Jawapan manakah yang betul?', '“What does a goat eat?” Which answer is right?'),
             options: ['Kambing makan rumput.', 'Kambing tinggal di kandang.', 'Kambing makan daging.'], answer: 0,
@@ -798,7 +802,7 @@
         why: g('Seekor katak hijau melompat. Kata adjektif hijau datang selepas katak.', 'The describing word hijau comes after katak.') },
       { type: 'choice', lesson: 'cerita',
         ask: g('“Di manakah gajah itu tinggal?” Jawapan manakah yang betul?', '“Where does the elephant live?” Which answer is right?'),
-        options: ['Gajah itu tinggal di hutan.', 'Gajah itu makan daun.', 'Gajah itu tinggal di laut.'], answer: 0,
+        options: ['Gajah itu tinggal di hutan.', 'Gajah itu makan daun pokok.', 'Gajah itu tinggal di laut.'], answer: 0,
         wrong: { 1: g('Ayat ini memberitahu makanan gajah. Di manakah bertanya tentang tempat.', 'This tells what the elephant eats. Di manakah asks about a place.'),
           2: g('Gajah tidak tinggal di dalam air laut.', 'An elephant does not live in the sea.') },
         why: g('Gajah itu tinggal di hutan. Jawapan untuk di manakah ialah satu tempat.', 'The answer to di manakah is a place.') },
