@@ -112,7 +112,7 @@
 .pst-act:active{transform:translateY(2px)}
 .pst-act[aria-pressed=true]{border-color:var(--subj);background:var(--soft);color:var(--subj)}
 .pst-act.wide{grid-column:1/-1}
-.pst-again{min-height:46px}
+.pst-card .pst-again{min-height:46px}
 .pst-note{font-size:16.5px;line-height:1.4;color:var(--ink2);text-align:center;min-height:24px;max-width:40ch;margin:0 auto}
 `);
 
