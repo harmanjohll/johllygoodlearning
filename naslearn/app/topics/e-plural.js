@@ -105,7 +105,7 @@
     toy: { one: 'toy', w: 40, h: 66, draw: () => '<circle class="dye" cx="-11" cy="-60" r="6"/><circle class="dye" cx="11" cy="-60" r="6"/>'
       + '<ellipse class="dye" cx="-15" cy="-25" rx="5" ry="8" transform="rotate(35 -15 -25)"/><ellipse class="dye" cx="15" cy="-25" rx="5" ry="8" transform="rotate(-35 15 -25)"/>'
       + '<ellipse class="dye" cx="-9" cy="-5" rx="7" ry="5"/><ellipse class="dye" cx="9" cy="-5" rx="7" ry="5"/><ellipse class="dye" cx="0" cy="-20" rx="14" ry="15"/>'
-      + '<ellipse class="soft" cx="0" cy="-18" rx="7" ry="8"/><circle class="dye" cx="0" cy="-47" r="14"/><ellipse class="paper" cx="0" cy="-42" rx="6" ry="4.5"/>'
+      + '<path class="ink" d="M-6 -14q6 4 12 0" opacity=".6"/><circle class="dye" cx="0" cy="-47" r="14"/><ellipse class="paper" cx="0" cy="-42" rx="6" ry="4.5"/>'
       + '<circle class="dot" cx="-5" cy="-50" r="1.7"/><circle class="dot" cx="5" cy="-50" r="1.7"/><circle class="dot" cx="0" cy="-43.5" r="1.6"/>' },
     key: { one: 'key', w: 26, h: 67, draw: () => '<rect class="dye" x="-4" y="-42" width="8" height="42" rx="2"/><path class="dye" d="M4 -15h9v6h-9zM4 -5h7v5h-7z"/><circle class="dye" cx="0" cy="-54" r="13"/><circle class="paper" cx="0" cy="-54" r="5"/>' },
     boy: { one: 'boy', w: 44, h: 70, draw: () => P({}) },
