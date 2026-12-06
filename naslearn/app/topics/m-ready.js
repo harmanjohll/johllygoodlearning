@@ -177,10 +177,10 @@
 
   /* ---------- rdyeggs: an egg box with 10 cups, 4 of them with eggs ---------- */
   S.scene('rdyeggs', `<line class="ground" x1="10" y1="160" x2="330" y2="160"/>
-    <rect class="fill" x="46" y="38" width="248" height="114" rx="14"/>
+    <rect class="fill" x="28" y="26" width="284" height="126" rx="16"/>
     ${[0, 1].map((r) => [0, 1, 2, 3, 4].map((c) => {
-      const x = 76 + c * 47, y = 69 + r * 52;
-      return `<circle class="soft" cx="${x}" cy="${y}" r="20"/><circle class="ink" cx="${x}" cy="${y}" r="20"/>${r === 0 && c < 4 ? `<ellipse class="paper" cx="${x}" cy="${y - 1}" rx="14" ry="17"/>` : ''}`;
+      const x = 60 + c * 55, y = 58 + r * 60;
+      return `<circle class="soft" cx="${x}" cy="${y}" r="24"/><circle class="ink" cx="${x}" cy="${y}" r="24"/>${r === 0 && c < 4 ? `<ellipse class="kin" cx="${x}" cy="${y - 1}" rx="16" ry="20"/>` : ''}`;
     }).join('')).join('')}`);
 
   /* ---------- figures used below ---------- */
@@ -190,7 +190,7 @@
   /** Keep a sum such as 47 + 36 = 83 on one line: non breaking spaces round the signs, in every visible string. */
   const SKIP = new Set(['id', 'type', 'lesson', 'glyph', 'answers', 'bank', 'scene', 'op']);
   const keepSums = (v) => {
-    if (typeof v === 'string') return v.replace(/ ([×÷=+−]) /g, ' $1 ');
+    if (typeof v === 'string') return v.replace(/ ([×÷=+−]) /g, '\u00a0$1\u00a0');
     if (Array.isArray(v)) return v.map(keepSums);
     if (v && typeof v === 'object') { const o = {}; Object.keys(v).forEach((k) => { o[k] = SKIP.has(k) ? v[k] : keepSums(v[k]); }); return o; }
     return v;
@@ -298,11 +298,11 @@
         id: 'sums', title: 'Adding and subtracting to 100', mins: 5,
         goal: 'Add and take away 2 digit numbers, first without regrouping, then with.',
         screens: [
-          { type: 'widget', text: 'To add a small number, count on.', ask: 'Start on 46. Show 46 + 3.',
+          { type: 'widget', text: `To add a small number, ${term('count on')} in ones.`, ask: 'Start on 46. Show 46 + 3.',
             widget: { type: 'numline', from: 40, to: 60, step: 1, major: 5, start: 46, target: 49, hops: [1], back: true },
             hint: 'Each hop adds 1. How many hops do you need?',
             why: '47, 48, 49. Three hops of 1, so 46 + 3 = 49.' },
-          { type: 'number', text: 'Count on from the next number. The number you start on is not one of the counts.',
+          { type: 'number', text: 'When you count on, the first count is the next number. Do not count the number you start on.',
             fig: { type: 'numline', static: true, from: 50, to: 70, step: 1, major: 5, marks: [57] },
             ask: '57 + 4 = ?', answer: 61,
             wrong: { 60: '60 counts 57 as one of the 4. The first count is the number after 57.', 53: '53 counts back. Adding makes the number bigger.', 97: '97 adds 4 tens. 4 is just 4 ones.' },
