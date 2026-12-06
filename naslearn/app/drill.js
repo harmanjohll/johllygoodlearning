@@ -124,6 +124,10 @@
 
   /* ---------- names and storage ---------- */
   const pickName = (op, v) => (op === 'mul' ? `${v}×` : op === 'div' ? `÷${v}` : `Within ${v}`);
+  /** What the numbers are, under each range button, so Within 20 and Within 100 say what they hold. */
+  const rangeNote = (op, v) => (v === 10 ? (op === 'add' ? 'Answers up to 10' : 'Numbers up to 10')
+    : v === 20 ? (op === 'add' ? 'Answers from 11 to 20' : 'First number 11 to 20')
+    : v === 100 ? 'Numbers from 11 to 99' : 'Numbers in the hundreds');
   const andList = (xs) => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}`);
   const sorted = (xs) => xs.slice().sort((a, b) => a - b);
   const keyOf = (c) => `${c.op}:${sorted(c.picks).join(',')}`;
@@ -213,7 +217,7 @@
         root.querySelector('#drl-h-ch').textContent = op === 'mul' ? 'Which times tables?' : op === 'div' ? 'Divide by' : 'How big are the numbers?';
         root.querySelector('[data-hint]').textContent = multi ? 'Pick one, or more to mix them.' : 'Pick one.';
         chips.classList.toggle('wide', !multi);
-        chips.innerHTML = (multi ? TABLES : RANGES).map((v) => `<button type="button" class="drl-chip" data-v="${v}" aria-pressed="false"><b class="${multi ? '' : 'w'}">${pickName(op, v)}</b><span data-best></span></button>`).join('');
+        chips.innerHTML = (multi ? TABLES : RANGES).map((v) => `<button type="button" class="drl-chip" data-v="${v}" aria-pressed="false"><b class="${multi ? '' : 'w'}">${pickName(op, v)}</b>${multi ? '' : `<span>${rangeNote(op, v)}</span>`}<span data-best></span></button>`).join('');
       }
       chips.querySelectorAll('[data-v]').forEach((b) => {
         const v = +b.dataset.v;
@@ -435,7 +439,7 @@
 .drl-chips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .drl-chips.wide{grid-template-columns:repeat(2,minmax(0,1fr))}
 .drl-chips.two{grid-template-columns:repeat(2,minmax(0,160px))}
-@media(min-width:600px){.drl-chips{grid-template-columns:repeat(5,minmax(0,1fr))}.drl-chips.wide{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(min-width:600px){.drl-chips{grid-template-columns:repeat(5,minmax(0,1fr))}.drl-chips.wide{grid-template-columns:repeat(2,minmax(0,250px))}}
 .drl-chip{appearance:none;cursor:pointer;display:grid;justify-items:center;align-content:center;gap:3px;min-height:62px;padding:8px 6px;border-radius:10px;border:1.5px solid var(--line2);background:var(--paper);color:var(--ink);font:inherit;text-align:center;transition:background .12s,border-color .12s}
 .drl-chip b{font:500 25px/1.15 var(--mono)}
 .drl-chip b.w{font:700 18px/1.2 var(--text)}
