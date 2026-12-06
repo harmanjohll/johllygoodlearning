@@ -85,7 +85,7 @@
 .rhy-chip:hover{border-color:var(--ink3)}
 .rhy-chip[aria-pressed=true]{border-color:var(--subj);background:var(--soft);color:var(--subj)}
 .rhy-lines{font-size:21px;line-height:1.7;text-align:center}
-.rhy-gap{display:inline-block;min-width:60px;padding:0 6px;border-bottom:3px solid var(--subj);color:var(--subj);font-weight:700}
+.rhy-gap{display:inline-block;padding:0 2px;border-bottom:3px solid var(--subj);color:var(--subj);font-weight:700}
 .rhy-dial{position:relative;width:264px;height:264px;flex:none}
 .rhy-face{position:absolute;inset:3px;border-radius:50%;background:var(--paper);border:2px solid var(--line2);box-shadow:0 3px 0 var(--line)}
 .rhy-ring{position:absolute;inset:0;transition:transform .45s cubic-bezier(.3,.7,.3,1)}
@@ -100,7 +100,7 @@
 .rhy-hub.wrong{border:2.5px solid var(--shu);background:color-mix(in srgb,var(--shu) 9%,var(--paper))}
 .rhy-word{font:400 40px/1.1 var(--text);white-space:nowrap}
 .rhy-word b{color:var(--subj);font-weight:700}
-.rhy-word span{border-bottom:3px solid var(--ink3)}
+.rhy-word span{display:inline-block;line-height:1.05;padding-bottom:4px;border-bottom:3px solid var(--ink3)}
 .rhy-tag{font-size:14px;font-weight:700;color:var(--ink3)}
 .rhy-hub.real .rhy-tag{color:var(--subj)}
 .rhy-acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
@@ -121,7 +121,7 @@
 .rhy-pp{margin-left:-3px}
 .rhy-pc.locked .rhy-pw{pointer-events:none}
 .rhy-bt{display:grid;gap:12px;justify-items:center}
-.rhy-bt-line{font:700 26px/1.35 var(--text);text-align:center}
+.rhy-bt-line{font:700 26px/1.35 var(--text);text-align:center;max-width:100%;overflow-wrap:anywhere}
 .rhy-bt-line i{font-style:normal;color:var(--ink3);padding:0 4px}
 .rhy-clap{appearance:none;display:grid;place-items:center;align-content:center;gap:2px;width:104px;height:104px;border-radius:50%;border:0;background:var(--subj);color:var(--on);font:700 20px var(--text);cursor:pointer;touch-action:manipulation;box-shadow:0 4px 0 color-mix(in srgb,var(--subj) 55%,var(--ink))}
 .rhy-clap:active{transform:translateY(3px);box-shadow:0 1px 0 color-mix(in srgb,var(--subj) 55%,var(--ink))}
@@ -133,7 +133,7 @@
 @media (prefers-reduced-motion:no-preference){.rhy-dots i.new{animation:rhy-pop .25s ease-out}}
 @keyframes rhy-pop{from{transform:scale(.3)}to{transform:scale(1)}}
 @media (prefers-reduced-motion:reduce){.rhy-ring,.rhy-l span{transition:none}}
-@media (max-width:520px){.rhy-pm{font-size:20px}.rhy-pls{font-size:22px}}
+@media (max-width:520px){.rhy-pm{font-size:20px}.rhy-pls{font-size:22px}.rhy-bt-line{font-size:23px}}
 `);
 
   /* ---------- rhy-wheel: a word wheel ----------
@@ -348,7 +348,7 @@
       w.classList.remove('right', 'wrong'); if (mk) w.classList.add(mk);
       again.hidden = n === 0 || !!mk;
     }
-    const split = () => { lineEl.innerHTML = cfg.beats.map(esc).join('<i>·</i>'); note(`${cfg.beats.join(', ')}: ${len} beats.`); };
+    const split = () => { lineEl.innerHTML = cfg.beats.map(esc).join('<i>·</i><wbr>'); note(`${cfg.beats.join(', ')}: ${len} beats.`); };
     w.addEventListener('click', (ev) => {
       if (locked) return;
       const a = ev.target.closest('[data-a]'); if (!a) return;
@@ -611,11 +611,11 @@
             hint: 'Check all three: does it rhyme, does it make sense, and does it keep the beat?',
             why: '“With Dad all day” rhymes with play and makes sense. It has 4 beats, just like “I like to play”, so the two lines keep the same beat.' },
           { type: 'write', fig: pic('rhy-night', 'A round moon and stars shine over a house at night.'), starter: 'I can see the moon,',
-            ask: 'Finish the rhyme. End with a word that rhymes with moon.', need: [['soon', 'spoon', 'noon', 'June', 'tune', 'balloon']], min: 2,
+            ask: 'Finish the rhyme. End with a word that rhymes with moon.', need: [['soon', 'spoon', 'noon', 'June', 'tune', 'balloon', 'afternoon', 'cartoon']], min: 2,
             short: 'Add a few more words. What happens next?',
             example: 'I can see the moon, so I will sleep soon.',
             hint: 'Say moon. Think of a word that ends the same, then build the line to it.',
-            why: 'Your last word rhymes with moon. Read the two parts aloud: do they make sense together?' },
+            why: 'Your rhyming word ends with the same sound as moon. Read the whole line aloud: does it make sense?' },
           { type: 'widget', text: 'Ben wrote a rhyme, but one word at the end of a line does not rhyme.', ask: 'Tap the word that does not rhyme.',
             widget: { type: 'rhy-poem', lines: ['My cat is black,', 'she naps on my bag.'], answers: ['bag'], what: 'word that does not rhyme', whats: 'words that do not rhyme',
               notes: { black: '“black” ends the first line. Which word should rhyme with it?', cat: '“cat” is not at the end of a line. Look at the last word of each line.' },
@@ -686,14 +686,19 @@
       { title: 'Finish the rhyme', intro: 'Choose the word that rhymes and makes sense.',
         screens: [
           { type: 'choice', text: poem({ l: ['I have a new kite.', 'It is red and …'] }), ask: 'Which word finishes the rhyme?', options: ['white', 'bite', 'blue'], answer: 0, cols: true,
+            wrong: { 1: 'Bite rhymes with kite. Does “red and bite” make sense?', 2: 'A kite can be blue. Does blue rhyme with kite? Say them both.' },
             why: 'White rhymes with kite, and a kite can be red and white.' },
           { type: 'choice', text: poem({ l: ['Look at the ship.', 'It is going on a …'] }), ask: 'Which word finishes the rhyme?', options: ['trip', 'lip', 'boat'], answer: 0, cols: true,
+            wrong: { 1: 'Lip rhymes with ship. Can a ship go on a lip?', 2: 'A ship is a kind of boat. Does boat rhyme with ship? Say them both.' },
             why: 'Trip rhymes with ship, and a ship can go on a trip.' },
           { type: 'choice', text: poem({ l: ['I like to eat cake.', 'Mum helps me to …'] }), ask: 'Which word finishes the rhyme?', options: ['bake', 'snake', 'cook'], answer: 0, cols: true,
+            wrong: { 1: 'Snake rhymes with cake. Does “Mum helps me to snake” make sense?', 2: 'Mum can help me to cook. Does cook rhyme with cake? Say them both.' },
             why: 'Bake rhymes with cake, and Mum can help me to bake.' },
           { type: 'choice', text: poem({ l: ['My fish is gold.', 'The water is …'] }), ask: 'Which word finishes the rhyme?', options: ['cold', 'sold', 'wet'], answer: 0, cols: true,
+            wrong: { 1: 'Sold rhymes with gold. Does “the water is sold” make sense?', 2: 'Water is wet. Does wet rhyme with gold? Say them both.' },
             why: 'Cold rhymes with gold, and water can be cold.' },
           { type: 'choice', text: poem({ l: ['I am going to the zoo.', 'Will you come …'] }), ask: 'Which word finishes the rhyme?', options: ['too', 'shoe', 'home'], answer: 0, cols: true,
+            wrong: { 1: 'Shoe rhymes with zoo. Does “will you come shoe” make sense?', 2: 'That makes sense. Does home rhyme with zoo? Say them both.' },
             why: 'Too rhymes with zoo: will you come too? Shoe rhymes, but it does not make sense.' },
         ] },
       { title: 'Poem time', intro: 'Read the poem out loud. Find the rhymes and clap the beat.',
@@ -705,8 +710,10 @@
           { type: 'widget', ask: 'Tap Clap once for each beat.', widget: { type: 'rhy-beat', line: 'We kick and splash', beats: ['We', 'kick', 'and', 'splash'] },
             why: 'We, kick, and, splash: 4 beats.' },
           { type: 'number', text: poem(POOL), ask: 'How many beats are in the line “so blue and cool”?', answer: 4,
+            hint: 'Say the line slowly and clap. One clap for each beat.',
             why: 'So, blue, and, cool: 4 beats. Every line in this poem has 4 beats.' },
           { type: 'choice', text: poem(POOL), ask: 'How does the writer feel in the pool?', options: ['happy', 'scared', 'cross'], answer: 0, cols: true,
+            wrong: { 1: 'Look at what the writer does: kick, splash, race. Does that sound scary?', 2: 'Look at what the writer does: kick, splash, race. Is anyone cross in the poem?' },
             why: 'The writer kicks, splashes and races. That sounds like fun, so the writer feels happy.' },
           { type: 'widget', ask: 'Tap Clap once for each beat.', widget: { type: 'rhy-beat', line: 'I let go of my red balloon', beats: ['I', 'let', 'go', 'of', 'my', 'red', 'bal', 'loon'] },
             why: 'I, let, go, of, my, red, bal, loon: 8 beats.' },
