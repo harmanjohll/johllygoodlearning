@@ -611,7 +611,7 @@
             hint: 'Check all three: does it rhyme, does it make sense, and does it keep the beat?',
             why: '“With Dad all day” rhymes with play and makes sense. It has 4 beats, just like “I like to play”, so the two lines keep the same beat.' },
           { type: 'write', fig: pic('rhy-night', 'A round moon and stars shine over a house at night.'), starter: 'I can see the moon,',
-            ask: 'Finish the rhyme. End with a word that rhymes with moon.', need: [['soon', 'spoon', 'noon', 'June', 'tune', 'balloon', 'afternoon', 'cartoon']], min: 2,
+            ask: 'Finish the rhyme. End with a word that rhymes with moon.', need: [['soon', 'spoon', 'noon', 'June', 'tune', 'balloon', 'afternoon', 'cartoon', 'monsoon', 'raccoon', 'baboon', 'lagoon']], needMsg: 'End your line with a word that rhymes with moon. Say moon, then say your word. Do they end the same way?', min: 2,
             short: 'Add a few more words. What happens next?',
             example: 'I can see the moon, so I will sleep soon.',
             hint: 'Say moon. Think of a word that ends the same, then build the line to it.',

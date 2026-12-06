@@ -242,7 +242,7 @@
 
     /* Write a sentence. Checked at once against simple rules; no AI needed.
        starter: words given before the box. need: words the sentence must use.
-       min: words the child must add (default 3; numbers count). end: the end mark (default '.'), endMsg: what to say if it is missing. example: shown on reveal.
+       min: words the child must add (default 3; numbers count). end: the end mark (default '.'), endMsg: what to say if it is missing. needMsg: what to say if a needed word is missing (in place of listing them). example: shown on reveal.
        caps: the child's first word must start with a capital (a name), capsMsg: what to say if not. */
     write(host, sc, ctx) {
       const id = 'w' + Math.random().toString(36).slice(2, 7);
@@ -285,7 +285,7 @@
           else if (!sc.starter && !/^[A-Z]/.test(full)) msg = 'How does a sentence start? Look at the first letter.';
           else if (/(^|\s)i(\s|$|[.,?!])/.test(full)) msg = 'When you write about yourself, “I” is always a capital letter.';
           else if (sc.caps && !/^[A-Z]/.test(mine)) msg = sc.capsMsg || 'A name starts with a capital letter.';
-          else if (missing(full)) { const n = missing(full); msg = Array.isArray(n) ? `Use one of these words in your sentence: ${n.map((x) => `“${x}”`).join(', ')}.` : `Use the word “${n}” in your sentence.`; }
+          else if (missing(full)) { const n = missing(full); msg = sc.needMsg ? sc.needMsg : Array.isArray(n) ? `Use one of these words in your sentence: ${n.map((x) => `“${x}”`).join(', ')}.` : `Use the word “${n}” in your sentence.`; }
           else if (sc.list && !/,/.test(mine)) msg = 'Put a comma between the first things in your list.';
           else if (sc.list && /,\s*and\b/i.test(mine)) msg = 'No comma goes just before “and”.';
           else if (!full.endsWith(end)) msg = sc.endMsg ? sc.endMsg : end === ',' ? 'A greeting ends with a mark after the name. Which one?' : end === '?' ? 'An asking sentence needs a mark at the end. Which one?' : end === '!' ? 'This sentence shows a strong feeling. Which mark goes at the very end?' : 'How does this sentence end? Look at the very end.';
