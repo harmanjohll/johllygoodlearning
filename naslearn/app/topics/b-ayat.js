@@ -1,7 +1,8 @@
 /* NasLearn · Malay · Membina ayat (Primary 2, building sentences)
    A sentence tells who (siapa) and what they do (buat apa): Ali menendang
-   bola. The doing word is the kata kerja; without it the sentence is not
-   whole (Siti gambar). A sentence starts with a capital letter and ends with
+   bola. The doing word is the kata kerja; a sentence about what someone does
+   is not whole without it (Siti gambar). Kata adjektif shows sentences
+   with no doing word (Adik gembira). A sentence starts with a capital letter and ends with
    a noktah, or a tanda soal when it asks; names of people and places start
    with a capital letter too. A sentence grows with where (di taman) and when
    (pada waktu petang), and di before a place is written apart. The naming
@@ -427,7 +428,7 @@
         takeaways: [
           g('Ayat memberitahu siapa dan buat apa.', 'A sentence tells who and what they do.'),
           g('Kata kerja memberitahu buat apa: menendang, membaca, tidur.', 'A doing word tells what someone does.'),
-          g('Tanpa kata kerja, ayat itu belum lengkap: Siti gambar.', 'Without a doing word, the sentence is not whole.'),
+          g('Ayat tentang apa yang orang buat perlu kata kerja. Siti gambar belum lengkap.', 'A sentence about what someone does needs a doing word.'),
         ],
         say: { prompt: g('Dengan perkataan kamu sendiri: apakah yang diberitahu oleh ayat?', 'In your own words: what does a sentence tell?'),
           ref: g('Ayat memberitahu siapa dan buat apa. Contohnya, Ali menendang bola.', 'A sentence tells who and what they do. For example, Ali kicks the ball.') },
@@ -608,7 +609,7 @@
     keyIdeas: [
       { id: 'ayat', text: g('<b>Ayat</b> memberitahu siapa dan buat apa: Ali menendang bola.', 'A sentence tells who and what they do.'),
         say: g('Apakah yang diberitahu oleh ayat?', 'What does a sentence tell?') },
-      { id: 'kerja', text: g('<b>Kata kerja</b> memberitahu buat apa: menendang, membaca, tidur. Tanpa kata kerja, ayat belum lengkap.', 'A doing word tells what someone does. Without it, the sentence is not whole.'),
+      { id: 'kerja', text: g('<b>Kata kerja</b> memberitahu buat apa: menendang, membaca, tidur. Ayat tentang apa yang orang buat perlu kata kerja.', 'A doing word tells what someone does. A sentence about what someone does needs one.'),
         say: g('Apakah tugas kata kerja?', 'What job does a doing word do?') },
       { id: 'huruf', text: g('Ayat bermula dengan <b>huruf besar</b> dan berakhir dengan <b>noktah</b>. Ayat yang bertanya berakhir dengan tanda soal.', 'A sentence starts with a capital letter and ends with a full stop. An asking sentence ends with a question mark.'),
         say: g('Bagaimanakah ayat bermula dan berakhir?', 'How does a sentence start and end?') },
