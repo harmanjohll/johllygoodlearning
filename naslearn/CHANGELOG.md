@@ -2,6 +2,10 @@
 
 Every build is numbered and the number is shown in the product (Grown ups, and the foot of the home page).
 
+## v1.4 (in progress)
+
+- Giving instructions says “action word” for the word that starts a step, as Harman asked; its lesson Bossy words is now Action words.
+
 ## v1.3 (6 Dec 2026)
 
 Three new topics, 69 in all, and a second reader for the three topics added in v1.2.
