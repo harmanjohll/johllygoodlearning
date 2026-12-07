@@ -1,0 +1,32 @@
+#!/bin/bash
+cd "$(dirname "$0")"
+for t in "p-light shadow" "c-part warmdye" "b-cell agar" "m-num oddfactors" "p-light turn" "c-part thermo" "m-num hcflcm" "b-cell cellsize" "c-part cool" "m-num fold" "p-light ghost" "b-cell vary" "c-part coolwater" "b-cell agarwarm" "p-light turnwide" "m-num cutthree" "p-light hinge" "m-num decimals" "c-part squash" "b-cell potato" "m-alg sticks" "m-alg stickstri" "m-alg three" "m-alg fare" "m-alg grid" "m-func walk" "m-func scales" "p-meas massvol" "p-meas marbles" "c-exp solcurve" "c-exp pieces" "c-exp seasalt" "c-exp spots" "c-part foil" "c-part chains" "p-dyn doorpull" "p-dyn bounce" "p-dyn spring" "p-dyn depth" "p-tp coolrate" "p-tp rod" "p-tp wrap" "p-tp warm" "m-rat taste" "m-rat sale"; do
+  set -- $t
+  node walkinv.cjs $1 $2 390 0 3 > reg-$2.json 2>&1
+  node -e "const r=JSON.parse(require('fs').readFileSync('reg-$2.json','utf8'));console.log('$1/$2', r.issues.length||r.errs.length ? 'ISSUES '+JSON.stringify(r.issues)+JSON.stringify(r.errs) : 'OK')" 2>/dev/null || echo "$1/$2 WALK FAILED"
+done
+node rigtap.cjs | grep -c PASS
+node rigtap.cjs | grep FAIL
+for v in list steps kinds; do node planwalk.cjs $v 390 | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>{const r=JSON.parse(s);console.log('plan/'+r.variant, r.issues.length||r.errs.length ? 'ISSUES '+JSON.stringify(r.issues)+JSON.stringify(r.errs) : 'OK')})"; done
+node finishdraft.cjs
+node fitkeys.cjs
+node followtest.cjs | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>{const r=JSON.parse(s);console.log('follow', r.issues.length||r.errs.length ? 'ISSUES '+JSON.stringify(r.issues)+JSON.stringify(r.errs) : 'OK')})"
+node booktest.cjs | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>{const r=JSON.parse(s);console.log('book', r.issues.length||r.errs.length ? 'ISSUES '+JSON.stringify(r.issues)+JSON.stringify(r.errs) : 'OK')})"
+node aimtest.cjs | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>{const r=JSON.parse(s);console.log('aim', r.issues.length||r.errs.length ? 'ISSUES '+JSON.stringify(r.issues)+JSON.stringify(r.errs) : 'OK')})"
+node shapetest.cjs | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>{const r=JSON.parse(s);console.log('shapes', r.issues.length||r.errs.length ? 'ISSUES '+JSON.stringify(r.issues)+JSON.stringify(r.errs) : 'OK')})"
+node mixtest.cjs 390 | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>{const r=JSON.parse(s);console.log('mix', r.issues.length||r.errs.length ? 'ISSUES '+JSON.stringify(r.issues)+JSON.stringify(r.errs) : 'OK')})"
+node mixturestest.cjs 390 | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>{const r=JSON.parse(s);console.log('mixtures widgets', r.issues.length||r.errs.length ? 'ISSUES '+JSON.stringify(r.issues)+JSON.stringify(r.errs) : 'OK')})"
+node atomstest.cjs 390 | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>{const r=JSON.parse(s);console.log('atom widgets', r.issues.length||r.errs.length ? 'ISSUES '+JSON.stringify(r.issues)+JSON.stringify(r.errs) : 'OK')})"
+node forcestest.cjs 390 | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>{const r=JSON.parse(s);console.log('forces widgets', r.issues.length||r.errs.length ? 'ISSUES '+JSON.stringify(r.issues)+JSON.stringify(r.errs) : 'OK')})"
+node changetest.cjs 390 | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>{const r=JSON.parse(s);console.log('change widgets', r.issues.length||r.errs.length ? 'ISSUES '+JSON.stringify(r.issues)+JSON.stringify(r.errs) : 'OK')})"
+node ratiotest.cjs 390 | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>{const r=JSON.parse(s);console.log('ratio widgets', r.issues.length||r.errs.length ? 'ISSUES '+JSON.stringify(r.issues)+JSON.stringify(r.errs) : 'OK')})"
+node heattest.cjs 390 | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>{const r=JSON.parse(s);console.log('heat widgets', r.issues.length||r.errs.length ? 'ISSUES '+JSON.stringify(r.issues)+JSON.stringify(r.errs) : 'OK')})"
+node prestest.cjs 390 | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>{const r=JSON.parse(s);console.log('pressure and energy widgets', r.issues.length||r.errs.length ? 'ISSUES '+JSON.stringify(r.issues)+JSON.stringify(r.errs) : 'OK')})"
+node bridgetest.cjs 390 | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>{const r=JSON.parse(s);console.log('bridges', r.issues.length||r.errs.length ? 'ISSUES '+JSON.stringify(r.issues)+JSON.stringify(r.errs) : 'OK')})"
+node sliptest.cjs 390 | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>{const r=JSON.parse(s);console.log('slip', r.issues.length||r.errs.length ? 'ISSUES '+JSON.stringify(r.issues)+JSON.stringify(r.errs) : 'OK')})"
+node algtest.cjs 390 | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>{const r=JSON.parse(s);console.log('algebra widgets', r.issues.length||r.errs.length ? 'ISSUES '+JSON.stringify(r.issues)+JSON.stringify(r.errs) : 'OK')})"
+node graphtest.cjs 390 | grep -q 'graph widgets OK' && echo 'graph widgets OK' || echo 'graph widgets ISSUES'
+node measuretest.cjs 390 | head -1
+bash walkall.sh p-meas c-exp c-part p-dyn p-tp m-rat c-chg
+node audit.cjs 390 | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>{const r=JSON.parse(s);const bad=r.bad.filter(x=>!/^#\/mix/.test(x));console.log('audit', r.routes, 'routes', bad.length||r.boot.length ? 'ISSUES '+JSON.stringify(bad)+JSON.stringify(r.boot) : 'OK')})"
+echo done
