@@ -117,6 +117,7 @@ No framework. A static server runs from the repo root (`python3 -m http.server 8
 - 6 Dec 2026. v1.2: the Drill, One and many, Haiwan, From seed to plant (66 topics); the answer key review of the v1.1 topics. On the branch only, until Harman asks for a merge; v1.1 and v1.2 both hold fixes to topics that are live.
 - 6 Dec 2026. v1.3: Short forms, Giving instructions, Di sekolah (69 topics); the answer key review of the v1.2 topics. Write screens take avoid; a tablet’s curly apostrophe counts as a straight one. Maths and P3 Science now cover their syllabus lists as far as known, so new topics lean to English and Malay until the school’s scheme of work says otherwise. On the branch only.
 - 7 Dec 2026. Harman confirmed: the word that starts a step of instructions is an “action word” (Giving instructions no longer says bossy word; Sounds and spelling keeps the bossy r, a phonics term); pengawas, guru besar, lencana and pentas are P2 words; the pejabat is where a pupil goes when sick.
+- 7 Dec 2026. v1.4: Tomorrow and later, Posters and notices, Hari perayaan (72 topics); the answer key review of the v1.3 topics. A screen never marks good English wrong because a worksheet would: where a P2 exercise treats a correct sentence as wrong, the screen is rewritten so the wrong choice is plainly wrong. On the branch only.
 
 ## 11. Open items
 

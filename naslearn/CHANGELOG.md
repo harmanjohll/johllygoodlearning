@@ -2,10 +2,18 @@
 
 Every build is numbered and the number is shown in the product (Grown ups, and the foot of the home page).
 
-## v1.4 (in progress)
+## v1.4 (7 Dec 2026)
 
+Three new topics, 72 in all, a second reader for the three topics added in v1.3, and Harman’s answers to three content questions.
+
+- English, Tomorrow and later: What has not happened yet; Will and a doing word; Yesterday, every day, tomorrow; My plans. A time line where she moves a child from yesterday to every day to tomorrow and the sentence changes to match (walked, walks, will walk); will not and won’t; writing her own plans.
+- English, Posters and notices: What is a poster for?; When and where; Signs and notices; Menus and timetables. Posters, signs, a menu and a timetable where she taps the part that answers what, when or where, and a poster maker.
+- Malay, Hari perayaan: Perayaan di Singapura; Ucapan selamat; Apa yang kita lakukan; Perayaan saya. Hari Raya, Tahun Baru Cina, Deepavali, Krismas and Hari Kebangsaan, the things that go with each, a greeting card that shows and reads the right greeting, and pada for a festival.
 - Giving instructions says “action word” for the word that starts a step, as Harman asked; its lesson Bossy words is now Action words.
 - Answer key review of the v1.3 topics: Short forms now accepts any correct short form in her own sentence (won’t, I’ve, let’s); Giving instructions said “a action word” after the rename, and two step orders could be argued either way (rinse or wash the toothbrush first; water the seed or move the cup first), now each has one order; Di sekolah had a question that did not match its English line, a hint that used di mana outside a question, a write check that always passed, and a girl in a picture called Ali.
+- Di sekolah keeps pengawas, guru besar, lencana and pentas, and the pejabat as where a sick pupil goes, as Harman confirmed.
+- Tomorrow and later marks no good English wrong: “Next week Ravi visits the zoo” and “Every Sunday Mei will swim” are not used as wrong answers.
+- Tests: every lesson and quiz in all seventy two topics walked at 390 px and at 1280 px in the dark theme; the Drill test; Look back run end to end.
 
 ## v1.3 (6 Dec 2026)
 
