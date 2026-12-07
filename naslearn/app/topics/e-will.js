@@ -17,8 +17,8 @@
    pointed to, not taught again.
    Left out on purpose: going to, shall, will for offers and promises, will
    be and will have. The present for a fixed plan (Next week Ravi visits the
-   zoo) only appears on the time line as the spot that does not fit, as P2
-   exercises treat it.
+   zoo) is good English, so no screen marks it wrong: where the time line
+   keeps a future time word, the event cannot be planned (feel better).
    Topic scenes (prefix wil): wil-clouds (grey clouds, no rain yet), wil-bed
    (a boy in bed thinking about a football match), wil-bus (an empty road at
    a bus stop), wil-swimbag (a girl with her swim bag, thinking about the
@@ -475,11 +475,11 @@
           { type: 'say', title: 'Three times',
             text: ['Yesterday is over: I walked.', 'Every day, again and again: I walk.', 'Tomorrow has not come yet: I will walk.'],
             fig: THREE },
-          { type: 'widget', text: 'Now the time word stays the same. Only the doing word changes.', ask: 'Move Ravi to the spot that fits “next week”.',
-            widget: { type: 'wil-line', who: 'Ravi', forms: ['visited', 'visits', 'will visit'], end: 'the zoo.', when: 'Next week', want: 2, start: 0,
-              wrong: { 0: 'Read it out loud: “Next week Ravi visited the zoo.” Visited is for something already over. Has next week come yet?', 1: '“Visits” sounds like again and again, every week. Has next week come yet?' } },
+          { type: 'widget', text: 'Ravi has a cold. Now the time word stays the same. Only the doing word changes.', ask: 'Move Ravi to the spot that fits “next week”.',
+            widget: { type: 'wil-line', who: 'Ravi', forms: ['felt', 'feels', 'will feel'], end: 'better.', when: 'Next week', want: 2, start: 0,
+              wrong: { 0: 'Read it out loud: “Next week Ravi felt better.” Felt is for something already over. Has next week come yet?', 1: 'Read it out loud: “Next week Ravi feels better.” Feels is for now. Has next week come yet?' } },
             hint: 'Has next week happened yet?',
-            why: '“Next week Ravi will visit the zoo.” Next week has not come yet, so will visit.' },
+            why: '“Next week Ravi will feel better.” Next week has not come yet, so will feel.' },
           { type: 'widget', ask: 'When does it happen? Choose for each one.',
             widget: { type: 'wil-sort', bins: ['Already happened', 'Every day', 'Not yet'],
               items: [['Last night we watched the stars.', 0, 'Look at “Last night we watched the stars.” Is last night still to come?'], ['I brush my teeth every morning.', 1, 'Look at “I brush my teeth every morning.” Does every morning happen once, or again and again?'],
@@ -493,8 +493,8 @@
             hint: 'Look at the time word at the start of each line.',
             why: '“Yesterday Ali kicked the ball. Every day he kicks the ball. Tomorrow he will kick the ball.”' },
           { type: 'widget', text: 'This time the doing word stays the same. Only the time word changes.', ask: 'Move Mei to the time that fits “will swim”.',
-            widget: { type: 'wil-line', who: 'Mei', hair: 'long', forms: ['swam', 'swims', 'will swim'], word: 2, end: 'in the sea.', times: ['Last Sunday', 'Every Sunday', 'Next Sunday'], want: 2, start: 0,
-              wrong: { 0: 'Read it out loud: “Last Sunday Mei will swim in the sea.” Has last Sunday happened already?', 1: '“Every Sunday” means again and again, like every day. Does will tell about again and again?' } },
+            widget: { type: 'wil-line', who: 'Mei', hair: 'long', forms: ['swam', 'swims', 'will swim'], word: 2, end: 'in the sea.', times: ['Last Sunday', 'Yesterday', 'Next Sunday'], want: 2, start: 0,
+              wrong: { 0: 'Read it out loud: “Last Sunday Mei will swim in the sea.” Has last Sunday happened already?', 1: 'Read it out loud: “Yesterday Mei will swim in the sea.” Has yesterday happened already?' } },
             hint: 'What does will tell about? Which time is that?',
             why: '“Next Sunday Mei will swim in the sea.” Next Sunday has not come yet, so it goes with will swim.' },
           { type: 'widget', text: 'Ravi wrote about his week.', ask: 'One doing word does not fit its time word. Tap it.',
