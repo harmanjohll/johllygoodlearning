@@ -447,7 +447,8 @@
 
   /* ---------- words her sentences may use ---------- */
   const PLACES = ['darjah', 'kelas', 'perpustakaan', 'padang', 'dewan', 'pejabat', 'tandas', 'komputer', 'kantin', 'bilik', 'taman', 'gelanggang', 'makmal', 'surau', 'kebun', 'muzik', 'seni'];
-  const THINGS = ['buku', 'pensel', 'kertas', 'pemadam', 'pembaris', 'beg', 'meja', 'kerusi'];
+  // No meja: the starter (Di atas meja ada) already has it, so it would always count as the thing.
+  const THINGS = ['buku', 'pensel', 'kertas', 'pemadam', 'pembaris', 'beg', 'kerusi'];
   const END = g('Bagaimanakah ayat berakhir? Lihat hujung ayat kamu.', 'How does a sentence end? Look at the end of your sentence.');
   const FILL = g('Lihat gambar. Isi tempat kosong.', 'Look at the picture. Fill in the gap.');
   const WHICH = g('Ayat manakah yang betul?', 'Which sentence is right?');
@@ -485,7 +486,7 @@
               2: g('Dewan ialah bilik yang besar, di dalam bangunan. Tempat ini di luar.', 'A hall is a big room inside a building. This place is outside.') },
             hint: g('Lihat rumput dan bola. Pilih perkataan Melayu.', 'Look at the grass and the ball. Choose the Malay word.'),
             why: g('Ini padang. Kita bermain bola di padang. Field ialah perkataan Inggeris.', 'This is a field. We play ball on the field. Field is the English word.') },
-          { type: 'sort', ask: g('Apakah yang kita buat di tempat ini?', 'What do we do in each place?'), bins: ['perpustakaan', 'padang'],
+          { type: 'sort', ask: g('Apakah yang kita buat di setiap tempat?', 'What do we do in each place?'), bins: ['perpustakaan', 'padang'],
             items: [['membaca buku', 0], ['bermain bola', 1], ['berlari', 1], ['bercakap perlahan', 0], ['meminjam buku', 0]],
             hint: g('Perpustakaan ialah tempat yang senyap. Padang ialah tempat yang luas di luar.', 'A library is a quiet place. A field is a wide place outside.'),
             why: g('Di perpustakaan, kita membaca dan meminjam buku, dan kita bercakap perlahan. Di padang, kita berlari dan bermain bola.', 'In the library we read and borrow books, and speak softly. On the field we run and play ball.') },
@@ -545,7 +546,7 @@
             options: ['guru besar', 'pengawas', 'murid'], answer: 0,
             wrong: { 1: g('Pengawas ialah murid. Lihat orang di atas pentas. Adakah dia murid?', 'A prefect is a pupil. Look at the person on the stage. Is he a pupil?'),
               2: g('Murid duduk dan mendengar. Siapakah yang berdiri di atas pentas?', 'The pupils sit and listen. Who is standing on the stage?') },
-            hint: g('Orang ini ialah ketua di sekolah. Dia bercakap kepada semua murid.', 'This person is the head of the school. He speaks to all the pupils.'),
+            hint: g('Lihat orang di atas pentas. Adakah dia murid, atau orang dewasa?', 'Look at the person on the stage. Is he a pupil, or a grown up?'),
             why: g('Guru besar bercakap kepada semua murid di dewan. Guru besar ialah ketua di sekolah.', 'The principal speaks to all the pupils in the hall. The principal is the head of the school.') },
           { type: 'choice', ask: g('Tekan gambar pengawas.', 'Tap the picture of the prefect.'),
             options: [opt('pengawas', 'Gambar seorang budak lelaki'), opt('murid', 'Gambar seorang budak perempuan'), opt('cikgu', 'Gambar seorang guru')], answer: 0,
@@ -555,7 +556,7 @@
             why: g('Pengawas ialah murid. Dia memakai lencana.', 'A prefect is a pupil. He wears a badge.') },
           { type: 'sort', ask: g('Orang atau tempat?', 'A person or a place?'), bins: ['orang', 'tempat'],
             items: [['guru', 0], ['dewan', 1], ['murid', 0], ['pejabat', 1], ['pengawas', 0], ['perpustakaan', 1]],
-            hint: g('Orang boleh bercakap dan berjalan. Tempat ialah di mana kita berada.', 'A person can talk and walk. A place is where we are.'),
+            hint: g('Orang boleh bercakap dan berjalan. Kita boleh pergi ke tempat, seperti kantin.', 'A person can talk and walk. We can go to a place, like the canteen.'),
             why: g('Guru, murid dan pengawas ialah orang. Dewan, pejabat dan perpustakaan ialah tempat.', 'Teachers, pupils and prefects are people. Halls, offices and libraries are places.') },
           { type: 'say', title: 'Siapakah?',
             text: g('Siapakah bertanya tentang orang. Jawapannya ialah orang.', 'Siapakah asks about a person. The answer is a person.'),
@@ -688,12 +689,12 @@
             hint: g('Di manakah bertanya tentang tempat.', 'Di manakah asks about a place.'),
             why: g('Saya makan di kantin. Jawapan untuk di manakah ialah tempat.', 'The answer to di manakah is a place.') },
           { type: 'fill', fig: pic('bsk-tandas', 'Seorang murid mencuci tangan di sinki.'),
-            template: 'Selepas bermain, Ali mencuci tangan di {0}.', bank: ['tandas', 'perpustakaan', 'bilik komputer'], answers: ['tandas'],
+            template: 'Selepas bermain, Siti mencuci tangan di {0}.', bank: ['tandas', 'perpustakaan', 'bilik komputer'], answers: ['tandas'],
             ask: FILL,
             wrong: { perpustakaan: g('Perpustakaan untuk membaca buku. Tidak ada sinki di situ.', 'The library is for reading books. There is no sink there.'),
               'bilik komputer': g('Bilik komputer untuk menggunakan komputer. Tidak ada sinki di situ.', 'The computer room is for using computers. There is no sink there.') },
             hint: g('Di manakah ada sinki untuk mencuci tangan?', 'Where is there a sink for washing hands?'),
-            why: g('Ali mencuci tangan di tandas. Mencuci tangan sesuai dengan tandas.', 'Washing hands fits the toilet.') },
+            why: g('Siti mencuci tangan di tandas. Mencuci tangan sesuai dengan tandas.', 'Washing hands fits the toilet.') },
           { type: 'widget', fig: pic('bsk-dewan', 'Semua murid duduk di dewan. Guru besar bercakap di atas pentas.'),
             ask: g('Kamu mahu tahu tempat guru besar bercakap. Susun soalan kamu.', 'You want to know where the principal speaks. Put your question in order.'),
             widget: { type: 'build', words: ['Di manakah', 'guru besar', 'bercakap', '?'], extra: ['Siapakah', '.'],

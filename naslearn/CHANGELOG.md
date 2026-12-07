@@ -5,6 +5,7 @@ Every build is numbered and the number is shown in the product (Grown ups, and t
 ## v1.4 (in progress)
 
 - Giving instructions says “action word” for the word that starts a step, as Harman asked; its lesson Bossy words is now Action words.
+- Answer key review of the v1.3 topics: Short forms now accepts any correct short form in her own sentence (won’t, I’ve, let’s); Giving instructions said “a action word” after the rename, and two step orders could be argued either way (rinse or wash the toothbrush first; water the seed or move the cup first), now each has one order; Di sekolah had a question that did not match its English line, a hint that used di mana outside a question, a write check that always passed, and a girl in a picture called Ali.
 
 ## v1.3 (6 Dec 2026)
 

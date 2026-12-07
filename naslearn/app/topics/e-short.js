@@ -372,6 +372,9 @@
 
   const NOTWORDS = ['isn’t', 'aren’t', 'don’t', 'doesn’t', 'didn’t', 'can’t', 'wasn’t'];
   const SHORTS = NOTWORDS.concat(['it’s', 'he’s', 'she’s', 'I’m', 'I’ll', 'they’re', 'we’re', 'you’re']);
+  // Correct short forms the lessons do not teach, still accepted in her own sentence (Ravi’s dog won’t sit.).
+  const ALSO = ['won’t', 'hasn’t', 'haven’t', 'weren’t', 'couldn’t', 'wouldn’t', 'shouldn’t', 'he’ll', 'she’ll', 'it’ll', 'we’ll', 'they’ll', 'you’ll',
+    'I’ve', 'we’ve', 'you’ve', 'they’ve', 'that’s', 'there’s', 'let’s', 'what’s', 'who’s', 'where’s', 'here’s'];
 
   window.Studio.topic({
     id: 'e-short', subject: 'english', title: 'Short forms',
@@ -564,7 +567,7 @@
             why: 'They’re is short for they are. Ben’s shows the owner. Shoes just means more than one, so it has no apostrophe.' },
           { type: 'write', fig: pic('dog', 'A dog runs in the park on a sunny day.'), text: 'This is Ravi’s dog.',
             ask: 'Write a sentence about Ravi’s dog. Use a short form too, such as isn’t or can’t.',
-            need: ['Ravi’s', SHORTS], min: 4, short: 'Add a few more words about the dog.',
+            need: ['Ravi’s', SHORTS.concat(ALSO)], min: 4, short: 'Add a few more words about the dog.',
             needMsg: 'Use Ravi’s with its apostrophe, and one short form, such as isn’t or can’t, with its apostrophe.',
             example: 'Ravi’s dog can’t sit still.',
             why: 'Ravi’s shows who owns the dog. The short form has an apostrophe where letters dropped out.' },
