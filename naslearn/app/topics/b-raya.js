@@ -59,7 +59,6 @@
   const line = (h) => box(`<div class="sx-line">${h}</div>`);
   const pic = (scene, alt) => ({ type: 'pic', scene, alt });
   const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
-  const plain = (h) => String(h).replace(/<span class="gloss">[\s\S]*?<\/span>/g, '').replace(/<[^>]+>/g, '');
   const k = (t) => `<span class="bry-k">${t}</span>`;
   /** Enter on one of our buttons acts on that button, not on the lesson's Check button. */
   const keepEnter = (w, sel) => w.addEventListener('keydown', (ev) => { if (ev.key === 'Enter' && ev.target.closest(sel)) ev.stopPropagation(); });
@@ -106,10 +105,11 @@
 .bry-jadual{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;width:100%}
 .bry-sel{display:grid;gap:6px;justify-items:center;align-content:start;text-align:center;padding:10px 8px;border-radius:12px;background:var(--paper);border:1.5px solid var(--line2)}
 .bry-sel b{font-size:18px;line-height:1.2;color:var(--subj)}
-.bry-ikon{display:flex;gap:4px;justify-content:center;align-items:flex-end;height:42px}
-.bry-ikon .pic-svg{width:auto;height:40px;max-width:44px;margin:0}
+.bry-ikon{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;align-items:flex-end;min-height:42px;width:100%;min-width:0}
+.bry-ikon .pic-svg{flex:none;width:auto;height:40px;max-width:44px;margin:0}
+.bry-ikon.four{display:grid;grid-template-columns:repeat(2,auto);justify-items:center}
 .bry-sel span{font-size:15px;line-height:1.3;color:var(--ink2)}
-.bry-kad{display:grid;gap:12px;width:100%}
+.bry-kad{display:grid;gap:12px;width:100%;container-type:inline-size}
 .bry-card{display:grid;gap:4px;padding:10px 12px 14px;border:2.5px solid var(--subj);border-radius:14px;background:var(--paper);box-shadow:inset 0 0 0 4px var(--paper),inset 0 0 0 5.5px color-mix(in srgb,var(--subj) 35%,transparent)}
 .bry-top{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:46px}
 .bry-to{font-size:17px;color:var(--ink2);padding-left:4px}
@@ -122,6 +122,7 @@
 .bry-q{width:72px;height:72px;border:2px dashed var(--line2);border-radius:12px;display:grid;place-items:center;font:700 28px var(--text);color:var(--ink3)}
 .bry-msg{font:600 22px/1.3 var(--display);color:var(--subj)}
 .bry-msg.empty{font:400 17px/1.35 var(--text);color:var(--ink3)}
+@container (max-width:300px){.bry-body{grid-template-columns:70px minmax(0,1fr);gap:10px}.bry-art,.bry-art .pic-svg{height:70px}.bry-msg{font-size:19px}.bry-q{width:60px;height:60px}}
 .bry-lab{font-size:15px;font-weight:700;color:var(--ink3);margin:0 0 6px 2px}
 .bry-chips{display:grid;gap:8px;grid-template-columns:repeat(2,minmax(0,1fr))}
 .bry-chips.four{grid-template-columns:repeat(4,minmax(0,1fr))}
@@ -236,7 +237,7 @@
     ['Tahun Baru Cina', ['angpau', 'limau'], 'angpau, limau'],
     ['Deepavali', ['pelita', 'kolam'], 'pelita, kolam'],
     ['Krismas', ['pokok', 'hadiah'], 'pokok Krismas, hadiah'],
-  ].map(([f, list, words]) => `<div class="bry-sel"><b>${f}</b><div class="bry-ikon">${list.map((n) => ico(n)).join('')}</div><span>${words}</span></div>`).join('')}</div>`);
+  ].map(([f, list, words]) => `<div class="bry-sel"><b>${f}</b><div class="bry-ikon${list.length > 3 ? ' four' : ''}">${list.map((n) => ico(n)).join('')}</div><span>${words}</span></div>`).join('')}</div>`);
 
   /* =========================================================
      People and scenes (viewBox 0 0 340 172)
