@@ -104,7 +104,7 @@
       return `<a class="hm-subj s-${s.id}" href="#/s/${s.id}"><b>${esc(s.name)}</b><span>${total ? `${done} of ${plural(total, 'lesson')}` : 'Lessons coming'}<span class="hm-bar"><i style="width:${total ? Math.round(done / total * 100) : 0}%"></i></span></span></a>`;
     }).join('');
     view.innerHTML = `<div class="wrap page">
-      <div class="hm-hello"><h1>${hello}, ${esc(name)}.</h1><p>${mixDue && up ? 'A few questions to warm up, then one short lesson. That is enough for today.' : up ? 'One short lesson is enough for today.' : mixDue ? 'Start with the mix.' : 'Welcome back.'}</p></div>
+      <div class="hm-hello"><h1>${hello}, ${esc(name)}.</h1><p>${mixDue && up ? 'A few questions to warm up, then one short lesson. That is enough for today.' : up ? 'One short lesson is enough for today.' : mixDue ? 'Start with the mix.' : 'Welcome back.'}</p>${S.VERSION ? `<button type="button" class="hm-vtag" data-ver>Version ${S.VERSION.n} · what changed</button>` : ''}</div>
       ${mixDue ? mixCard : ''}
       ${nextCard}
       ${mixDue ? '' : mixCard}
@@ -117,6 +117,8 @@
       ${S.VERSION ? `<details class="hm-ver"><summary>Version ${S.VERSION.n} · ${esc(S.VERSION.date)} · what changed</summary><ul>${S.VERSION.log.slice(0, 6).map(([n, d, t]) => `<li><b>${n}</b><span>${esc(t)} <span class="small">${esc(d)}</span></span></li>`).join('')}</ul></details>` : ''}
     </div>`;
     view.querySelector('[data-settings]').addEventListener('click', S.openSettings);
+    const vt = view.querySelector('[data-ver]'), vd = view.querySelector('.hm-ver');
+    if (vt && vd) vt.addEventListener('click', () => { vd.open = true; vd.scrollIntoView({ behavior: S.reducedMotion() ? 'auto' : 'smooth', block: 'start' }); });
   }
 
   /* ---------- a subject ---------- */
