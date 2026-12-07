@@ -14,6 +14,101 @@
 (function () {
   'use strict';
   const term = (s) => `<span class="term">${s}</span>`;
+  // Potato in salty water: the two readings either side of no change, and the salt at which his own readings cross zero.
+  const across = (lab) => { const d = Studio.inq.sorted(lab); for (let i = 0; i < d.length - 1; i++) if (d[i].y > 0 && d[i + 1].y <= 0) return [d[i], d[i + 1]]; return null; };
+  const zeroAt = (lab) => { const ab = across(lab); if (!ab) return 0.9; const [a, b] = ab; return Math.round((a.x + a.y * (b.x - a.x) / (a.y - b.y)) * 100) / 100; };
+  const pc = (v) => `${v > 0 ? '+' : v < 0 ? '−' : ''}${Math.abs(v).toFixed(1)}%`;
+  /** His onion row at ×40, or else the onion row with the most cells counted. */
+  const onion40 = (lab) => { const d = (lab.data || []).filter((r) => /^onion/.test(r.key)); return d.find((r) => r.key === 'onion@40') || d.sort((a, b) => b.y - a.y)[0] || { w: 4.5, y: 14, magl: '×40' }; };
+  /** One slide's estimate of the length of a cell, from the row with the most cells counted. */
+  const best = (lab, name) => { const d = (lab.data || []).filter((r) => r.key.startsWith(name.toLowerCase())).sort((a, b) => b.y - a.y)[0]; return d ? d.w / d.y : name === 'Onion' ? 0.32 : 0.096; };
+
+  // The agar cubes again, with the dye warmed to 45 °C (agarrig, warm: true): the dye reaches 0.45 cm in, not 0.35 cm.
+  const agarShare = (d) => (x) => (x <= 2 * d ? 100 : 100 * (1 - ((x - 2 * d) / x) ** 3));
+  const at4 = (rows) => { const r = (rows || []).find((q) => q.x === 4); return r ? r.y : null; };
+  const agarWarm = {
+    id: 'agarwarm', title: 'Warm the dye', mins: 9,
+    question: 'Does a warmer dye get deeper in 10 minutes?',
+    finding: 'The warm dye got further in, about 0.45 cm instead of 0.35 cm, so every cube bigger than 0.5 cm was coloured a little more. But the pattern stayed: the bigger the cube, the smaller the share, and the 4 cm cube was still about half clear. Warmth speeds diffusion a little; it cannot make up for distance.',
+    sets: { data: 'dye at 25 °C', data2: 'dye at 45 °C' },
+    vars: {
+      x: { label: 'length of side of cube', unit: 'cm', min: 0, max: 4.5, major: 1, minor: 0.5, dp: 1 },
+      y: { label: 'share of cube reached by dye', unit: '%', min: 0, max: 100, major: 20, minor: 5, dp: 0 },
+      key: 'tr',
+    },
+    model: agarShare(0.35), model2: agarShare(0.45),
+    fitFrom: 0.5, fitTo: 4.5,
+    links: [
+      { to: 'lc-diffu', text: 'Diffusion is faster when it is warmer, because the particles move faster: the dye in warm and cold water showed the same.' },
+      { to: 'lb-difftr', text: 'Oxygen and digested food enter your cells by diffusion, at body temperature, about 37 °C.' },
+      { to: 'lb-need', text: 'Warmth helps diffusion only a little, so a large animal still needs a transport system to bring substances close to every cell.' },
+    ],
+    screens: [
+      { type: 'sort', title: 'Plan a fair comparison',
+        text: 'Your cubes soaked in dye at room temperature, 25 °C. Now you repeat the test with the dye warmed to 45 °C, and compare the two runs.',
+        ask: 'Sort each variable.',
+        bins: ['Different in the two runs', 'The same in both runs', 'I measure it'],
+        items: [['Temperature of the dye', 0], ['Time in the dye', 1], ['Strength of the dye', 1], ['The sizes of cube tested', 1], ['Share of the cube the dye reaches', 2]],
+        hint: 'Only one thing may differ between the two runs. To compare them size for size, test the same sizes again.',
+        why: 'Only the temperature of the dye differs. Testing the same sizes again means each cube can be compared with its twin from the first run.' },
+
+      { type: 'predict', title: 'Predict',
+        ask: 'With the dye at 45 °C, the share of each cube that the dye reaches will be:',
+        options: ['Larger, but the bigger the cube, the smaller the share, as before', 'Larger, so that every cube is coloured all the way through', 'The same as before: temperature makes no difference', 'Smaller, because the warm dye spreads into the dish instead'] },
+
+      { type: 'run', set: 'data2', title: 'Run it again, warmer',
+        ask: 'Test at least five sizes again, from the smallest cube to the biggest, including sizes you tested before.',
+        rig: { type: 'agarrig', s: 2, warm: true }, need: 5, auto: [0.5, 1, 2, 3, 4],
+        enough: (lab, set) => { const before = new Set((lab.data || []).map((r) => r.x)), now = (lab[set] || []).map((r) => r.x); const same = now.filter((x) => before.has(x)).length; return same < 3 ? 'Test at least three of the sizes you tested before, so the two runs can be compared size for size.' : Math.max(...now) - Math.min(...now) < 2.5 ? 'Spread your sizes from a small cube to a big one, as before, so the pattern has room to show.' : ''; },
+        why: 'The same sizes as before, from small to large: each cube can be compared with its twin from the first run.' },
+
+      { type: 'plot', set: 'data2', title: 'Plot them on the same graph',
+        ask: 'Your first readings are already there, as crosses. Plot each new reading as a ring.' },
+
+      { type: 'multi', title: 'Compare the two runs',
+        fig: { type: 'iqgraph', fit: true },
+        ask: 'Which of these are true? Choose every one that is.',
+        options: ['For the bigger cubes, the warm dye reached a larger share', 'With the warm dye too, the bigger the cube, the smaller the share', 'The smallest cube, 0.5 cm, was coloured all the way through in both runs', 'With the warm dye, every cube was coloured all the way through', 'Warming the dye made no difference'],
+        answers: [0, 1, 2],
+        hint: 'Compare each ring with the cross for the same size. Then look at the shape of each set as the cubes get bigger.',
+        why: 'The rings sit above the crosses for every cube bigger than 0.5 cm, but they fall in the same way as the cubes grow. The 0.5 cm cube was coloured right through both times.' },
+
+      { type: 'verdict', ask: 'Do your readings support your prediction?', truth: [0] },
+
+      { type: 'number', title: 'Read the graph',
+        fig: { type: 'iqgraph', fit: true },
+        ask: 'With the dye at 45 °C, what share of the 4 cm cube did the dye reach?',
+        answer: (lab) => { const v = at4(lab.data2); return v != null ? v : Studio.agarReachedAt(4, 0.45); }, tol: 2, unit: '%',
+        hint: 'Find 4 cm on the bottom scale, go up to the ring or the dashed line, then across to the share.',
+        why: (lab) => { const w = at4(lab.data2), c = at4(lab.data); return `About ${w != null ? w : 53}%, against ${c != null ? c : 44}% with the dye at 25 °C. More, but almost half of the cube is still clear.`; } },
+
+      { type: 'choice', title: 'Explain it',
+        text: 'In Particles and atoms, a drop of dye spread faster in warm water than in cold.',
+        ask: 'Why did the warm dye get further into the agar in the same 10 minutes?',
+        options: ['Its particles move faster when they are warmer, so they spread into the jelly faster', 'Warm agar is softer, so the dye is pushed in', 'Warm dye is stronger', 'Heat carries the dye in with it'],
+        answer: 0,
+        wrong: { 1: 'Nothing pushes the dye; the agar stays solid. What do the particles of dye do by themselves?', 2: 'The strength was kept the same. What changes about the particles when they are warmer?', 3: 'Heat is energy, not a current that carries things. What does that energy do to the dye particles?' },
+        why: 'The dye particles move about at random and spread from where there are more of them into the jelly, where there are fewer: diffusion. Warmer particles move faster, so they spread further in the same time.' },
+
+      { type: 'choice', title: 'Does warmth solve the problem?',
+        text: 'Mammals and birds keep their bodies warm, at about 37 °C.',
+        ask: 'Does a warm body mean a large animal can do without a transport system?',
+        options: ['No: warmth speeds diffusion only a little, and over centimetres it is still far too slow, as the 4 cm cube showed', 'Yes: a warm body lets oxygen diffuse to every cell', 'Yes, but only for animals smaller than an elephant', 'No, because diffusion stops in a warm body'],
+        answer: 0,
+        wrong: { 1: 'Look at your 4 cm cube in warm dye. Did the dye reach its centre?', 2: 'Even a 4 cm cube stayed half clear. A cat is much thicker than 4 cm.', 3: 'Warmth makes diffusion faster, not slower. The question is whether it is fast enough.' },
+        why: 'Warming the dye by 20 °C took it only 0.1 cm further in, and the 4 cm cube stayed about half clear. Diffusion is fast over tiny distances and slow over large ones, so a large animal needs blood to carry substances close to every cell, however warm it is.' },
+
+      { type: 'write', title: 'Write your conclusion',
+        ask: 'Compare the two runs: what changed, what stayed the same, and why.',
+        starters: ['With the dye at 45 °C, the share of each cube', 'For example, the 4 cm cube', 'In both runs, the bigger the cube', 'This is because'],
+        points: ['Claim: the warm dye reached a larger share of every cube bigger than 0.5 cm, but the bigger the cube, the smaller the share, in both runs.', 'Evidence: the same size in both runs, with both readings and units.', 'Reason: warmer dye particles move faster, so they diffuse further in the same time.', 'Limit: the big cubes stayed partly clear, so warmth cannot make up for distance.'],
+        model: (lab) => { const w = at4(lab.data2), c = at4(lab.data); return `With the dye at 45 °C, the dye reached a larger share of every cube bigger than 0.5 cm. ${w != null && c != null ? `For example, it reached ${w}% of the 4 cm cube, against ${c}% at 25 °C. ` : ''}In both runs, the bigger the cube, the smaller the share. This is because warmer dye particles move faster, so they diffuse further into the agar in the same 10 minutes: about 0.45 cm instead of 0.35 cm. But the big cubes stayed partly clear, so warmth cannot make up for the distance to the centre.`; } },
+
+      { type: 'next', title: 'Your next question',
+        ask: 'What would you investigate next?',
+        ideas: ['Does the dye get twice as deep in 20 minutes as in 10?', 'Does a stronger dye get deeper in 10 minutes?', 'Would a long, thin block colour all the way through in warm dye?', 'How long would the warm dye take to reach the centre of a 4 cm cube?'] },
+    ],
+  };
 
   window.Studio.topic({
     id: 'b-cell', subject: 'biology', floor: 1,
@@ -400,6 +495,459 @@
       { q: 'Explain the significance of division of labour in a cell. Use two parts of the cell in your answer.', marks: 3,
         points: ['Division of labour means that different parts of the cell carry out different functions', 'Two parts with the correct function of each, such as the nucleus controls the activities of the cell and the cell membrane controls which substances enter and leave', 'So the functions are carried out at the same time and the cell as a whole works efficiently'],
         model: 'Division of labour means that different parts of the cell carry out different functions. For example, the nucleus controls the activities of the cell, while the cell membrane controls which substances enter and leave the cell. Because each part does its own job, all the functions are carried out at the same time and the cell as a whole works efficiently.' },
+    ],
+
+    investigations: [
+      { id: 'agar', shape: 'curve', title: 'Why are cells so small?', mins: 12,
+        question: 'How does the size of a cube of agar jelly affect the share of it that a dye reaches in 10 minutes?',
+        finding: 'The bigger the cube, the smaller the share of it the dye reached: all of a 0.5 cm cube, but less than half of a 4 cm cube. A big cube has less surface for each cm³ inside it.',
+        vars: {
+          x: { label: 'length of side of cube', unit: 'cm', min: 0, max: 4.5, major: 1, minor: 0.5, dp: 1 },
+          y: { label: 'share of cube reached by dye', unit: '%', min: 0, max: 100, major: 20, minor: 5, dp: 0 },
+        },
+        // the dye reaches 0.35 cm in from every face; the share is what lies outside the clear core
+        model: (s) => (s <= 0.7 ? 100 : 100 * (1 - ((s - 0.7) / s) ** 3)),
+        fitFrom: 0.5, fitTo: 4.5,
+        follow: [agarWarm],
+        links: [
+          { to: 'lb-need', text: 'Most cells of a large organism are far from its surface, so diffusion alone is too slow: it needs a transport system.' },
+          { to: 'm-vol', text: 'Surface area and volume of solids: as a shape grows, its volume grows faster than its surface area.' },
+          { to: 'b-spec', text: 'Specialised cells, such as root hair cells, have shapes that give a large surface area.' },
+          { to: 'lb-difftr', text: 'Oxygen and digested food reach your cells by diffusion, through the cell membrane.' },
+        ],
+        screens: [
+          { type: 'say', title: 'Wonder',
+            text: ['A whale and a mouse are built from cells of about the same size. The whale simply has far more of them.', 'Everything a cell takes in, such as oxygen, enters through its surface and then spreads inwards. To test what size does to that, you will use cubes of agar jelly as model cells, and a dye as the substance going in.'],
+            fig: `<svg viewBox="0 0 340 120" role="img" aria-label="Three agar cubes of different sizes, each with a band of dye around a clear core"><g style="font:500 12.5px var(--text);fill:var(--ink2)" text-anchor="middle">
+              <rect x="30" y="70" width="24" height="24" style="fill:color-mix(in srgb,var(--subj) 72%,var(--paper));stroke:var(--ink2)"/>
+              <rect x="120" y="46" width="48" height="48" style="fill:color-mix(in srgb,var(--subj) 72%,var(--paper));stroke:var(--ink2)"/><rect x="132" y="58" width="24" height="24" style="fill:var(--paper);stroke:var(--ink3);stroke-dasharray:3 3"/>
+              <rect x="226" y="14" width="80" height="80" style="fill:color-mix(in srgb,var(--subj) 72%,var(--paper));stroke:var(--ink2)"/><rect x="238" y="26" width="56" height="56" style="fill:var(--paper);stroke:var(--ink3);stroke-dasharray:3 3"/>
+              <text x="42" y="112">small</text><text x="144" y="112">medium</text><text x="266" y="112">large</text></g></svg>` },
+
+          { type: 'fill', title: 'The model',
+            ask: 'Match the model to the real thing.',
+            template: 'The agar cube stands for {0}. The dye stands for {1}. The surface of the cube stands for {2}.',
+            bank: ['a cell', 'a substance such as oxygen', 'the cell membrane', 'the nucleus', 'the cytoplasm'],
+            answers: ['a cell', 'a substance such as oxygen', 'the cell membrane'],
+            hint: 'What does a substance pass through to get into a cell?',
+            why: 'A model keeps what matters for the question. Here that is a substance getting in through the surface and spreading inwards.' },
+
+          { type: 'sort', title: 'Plan a fair test',
+            ask: 'Sort each variable.',
+            bins: ['I change it', 'I measure it', 'I keep it the same'],
+            items: [['Size of the cube', 0], ['Share of the cube the dye reaches', 1], ['Time in the dye', 2], ['Strength of the dye', 2], ['Temperature', 2]],
+            hint: 'Only one variable is set to different values. Only one is worked out from what you see when you cut the cube.',
+            why: 'Every cube soaks for the same time in the same dye at the same temperature, so only its size can explain a difference.' },
+
+          { type: 'predict', title: 'Predict',
+            ask: 'As the cube gets bigger, what will happen to the share of it the dye reaches in 10 minutes?',
+            options: ['It stays the same, because the dye gets in from every side', 'It gets bigger, because a big cube has more surface', 'It gets smaller, because more of the cube is far from the surface', 'The dye reaches all of every cube'] },
+
+          { type: 'run', title: 'Run the experiment',
+            ask: 'Test at least five sizes, from the smallest cube to the biggest. Record the share the dye reaches each time.',
+            rig: { type: 'agarrig', s: 2 }, need: 5, spread: 2.5, auto: [0.5, 1, 2, 3, 4],
+            why: 'Five or more sizes from small to large: enough to see how the share changes with size.' },
+
+          { type: 'plot', title: 'Plot your graph',
+            ask: 'Plot each reading as a cross: across to the side length, then up to the share.' },
+
+          { type: 'trend', title: 'Find the pattern',
+            ask: 'Which description fits your graph?',
+            options: ['The share falls as the cube gets bigger: all of a small cube, less than half of a 4 cm cube', 'The share rises as the cube gets bigger', 'The share is the same for every cube', 'The share falls by exactly the same amount for each 0.5 cm'],
+            answer: 0,
+            wrong: { 1: 'Read your biggest cube. Did the dye reach more of it or less?', 2: 'Compare your smallest and biggest cubes.', 3: 'Compare the drop from 1 cm to 1.5 cm with the drop from 3.5 cm to 4 cm.' },
+            why: 'The dye always gets the same distance in, so in a bigger cube more of the jelly lies beyond its reach.' },
+
+          { type: 'verdict', ask: 'Do your readings support your prediction?', truth: [2] },
+
+          { type: 'number', title: 'Surface and volume',
+            text: 'A 2 cm cube has 6 square faces, each 2 cm by 2 cm.',
+            ask: 'What is its total surface area?',
+            answer: 24, unit: 'cm²',
+            hint: 'Area of one face, times the number of faces.',
+            why: '6 × 2 × 2 = 24 cm². Its volume is 2 × 2 × 2 = 8 cm³, so it has 3 cm² of surface for every cm³ inside it.' },
+
+          { type: 'number',
+            fig: `<div class="iq-tblw"><table class="iq-tbl"><thead><tr><th scope="col">side / cm</th><th scope="col">surface area / cm²</th><th scope="col">volume / cm³</th><th scope="col">surface area ÷ volume</th></tr></thead><tbody><tr><td>1</td><td>6</td><td>1</td><td>6</td></tr><tr><td>2</td><td>24</td><td>8</td><td>3</td></tr><tr><td>4</td><td>96</td><td>64</td><td>?</td></tr></tbody></table></div>`,
+            ask: 'Work out surface area ÷ volume for the 4 cm cube.',
+            answer: 1.5, tol: 0.01,
+            hint: '96 ÷ 64.',
+            why: '96 ÷ 64 = 1.5. Each time the side doubles, the surface area for each cm³ halves: 6, then 3, then 1.5. Volume outgrows surface.' },
+
+          { type: 'aim', title: 'Colour it right through',
+            text: 'In 10 minutes the dye moves 0.35 cm into the agar from every face, whatever the size of the cube.',
+            ask: 'What is the largest cube the dye can colour all the way through in 10 minutes? Work it out, then test it.',
+            rig: { type: 'agarrig', s: 2 }, range: [0.1, 4],
+            outside: (v) => `The cubes are cut from 0.1 cm to 4 cm. ${v} cm is outside that.`,
+            answer: 0.7, unit: 'cm',
+            goal: (r) => (Math.abs(r.x - 0.7) <= 0.02 ? '' : r.x < 0.7 ? `A ${r.x} cm cube is coloured all the way through. Could a bigger cube be?` : `A ${r.x} cm cube keeps a clear core ${+r.core.toFixed(2)} cm across in the middle.`),
+            hint: 'The dye comes in from both sides of the cube. How far must the dye from each side travel to meet in the middle?',
+            hint2: 'The dye travels 0.35 cm in from the left face, and 0.35 cm in from the right face.',
+            why: 'The dye comes in 0.35 cm from each face, so the two fronts meet in the middle of a cube 2 × 0.35 = 0.7 cm across. Any bigger, and a clear core is left. Most cells are far smaller than a millimetre, so substances reach their centres quickly.' },
+
+          { type: 'choice', title: 'Explain it',
+            ask: 'Use the model: why are cells small?',
+            options: ['A small cell has a large surface for its volume, so substances entering through the membrane can reach every part quickly enough', 'Small cells are easier to see under a microscope', 'A small cell needs no nucleus', 'A small cell has less surface, so it loses less'],
+            answer: 0,
+            wrong: { 1: 'Cells are not shaped for our convenience. What did the agar cubes show about getting substances in?', 2: 'Most small cells do have a nucleus. Think about the surface and what passes through it.', 3: 'A small cell has more surface for each unit of its volume, not less. Why does that help?' },
+            why: 'Substances enter through the membrane and spread inwards. In a small cell, no part is far from the membrane, and there is plenty of membrane for the volume it must supply.' },
+
+          { type: 'choice', title: 'Use it',
+            text: 'A root hair cell has a long, thin extension that reaches into the soil.',
+            ask: 'How does that extension suit its job of taking in water?',
+            options: ['It gives the cell a much larger surface area, so more water can enter', 'It makes the cell heavier, so it anchors the plant', 'It stores water inside the extension', 'It lets the cell make food underground'],
+            answer: 0,
+            wrong: { 1: 'Its job is taking in water. What does water pass through to get in?', 2: 'The large central vacuole stores water. What does the extension change about the cell surface?', 3: 'A root hair cell has no chloroplasts. What does the extension change about the cell surface?' },
+            why: 'Water enters through the surface. A long, thin extension adds a great deal of surface without adding much volume.' },
+
+          { type: 'choice',
+            text: 'An elephant is far too big for oxygen to diffuse from its skin to the cells deep inside it.',
+            ask: 'What does the investigation suggest a large animal needs?',
+            options: ['A transport system, such as blood in blood vessels, to carry substances close to every cell', 'Bigger cells', 'Thicker skin', 'Nothing, because diffusion is fast enough over any distance'],
+            answer: 0,
+            wrong: { 1: 'Bigger cells would make the problem worse. What did the 4 cm cube show?', 2: 'Thicker skin would put the cells even farther from the air.', 3: 'Look at your 4 cm cube: the dye never reached its centre.' },
+            why: 'Diffusion is fast over tiny distances and slow over large ones. Blood carries oxygen close to every cell, and the last tiny step is by diffusion.' },
+
+          { type: 'write', title: 'Write your conclusion',
+            ask: 'Claim, evidence from your own readings, then the reason, and what it means for cells.',
+            starters: ['As the cube gets bigger, the share of it the dye reaches', 'For example, the dye reached', 'This is because', 'So cells are small because'],
+            points: ['Claim: as the cube gets bigger, the share of it the dye reaches in 10 minutes gets smaller.', 'Evidence: at least two readings with units, one small cube and one large one.', 'Reason: the dye gets the same distance in from every face, and a bigger cube has less surface for each cm³ of volume.', 'Link: a small cell has a large surface area for its volume, so substances can reach every part of it quickly enough.'],
+            model: (lab) => { const d = Studio.inq.sorted(lab); const a = d[0], b = d[d.length - 1]; return `As the cube gets bigger, the share of it the dye reaches in 10 minutes gets smaller. ${a && b ? `The dye reached ${a.y}% of the ${a.x.toFixed(1)} cm cube but only ${b.y}% of the ${b.x.toFixed(1)} cm cube. ` : ''}This is because the dye moves the same distance in from every face, and a bigger cube has less surface area for each cm³ of its volume. So cells are small: a small cell has a large surface area for its volume, and substances entering through the membrane can reach every part of it quickly enough.`; } },
+
+          { type: 'next', title: 'Your next question',
+            ask: 'What would you investigate next?',
+            ideas: ['Does a long, thin block colour more of itself than a cube of the same volume?', 'Does a cube with holes through it colour faster?', 'Does a warmer dye get deeper in 10 minutes?', 'How long would a 4 cm cube take to colour all the way through?'] },
+        ] },
+      { id: 'cellsize', title: 'How long is a cell?', mins: 12,
+        question: 'How long is one onion cell, and does the answer depend on the magnification you measure it at?',
+        finding: 'An onion cell is about 0.32 mm long, whatever the magnification: a higher magnification shows a narrower view, made bigger, but the cell itself does not change. The estimate from the lowest magnification is the most trustworthy, because it comes from counting the most cells. A leaf cell of the water plant is about 0.1 mm long, roughly a third of an onion cell.',
+        vars: {
+          x: { label: 'slide and magnification', unit: '', dp: 0 },
+          y: { label: 'cells counted', unit: '', dp: 1 },
+          cols: [{ k: 'list', label: 'slide', text: true }, { k: 'w', label: 'width of view', unit: 'mm', dp: 2 }, { k: 'y', label: 'cells counted', dp: 1 }],
+        },
+        noGraph: true,
+        links: [
+          { to: 'lp-acc', text: 'Counting many cells and dividing spreads a small counting error thin: that is what makes a measurement precise.' },
+          { to: 'lm-sf', text: 'An estimate from a count is rounded sensibly: about 0.32 mm, not 0.3214 mm.' },
+          { to: 'b-org', text: 'In Sec 3 Biology you meet cell structures again, including some far smaller than these cells.' },
+        ],
+        screens: [
+          { type: 'number', title: 'The trick',
+            text: ['A cell is far too small for a ruler. But you can measure it without putting a ruler on it.', 'Through a microscope, the whole view at ×40 is 4.5 mm across. Suppose 9 cells, end to end, fill the view from one side to the other.'],
+            ask: 'How long is each cell?',
+            answer: 0.5, tol: 0.001, unit: 'mm',
+            hint: 'The 9 cells share the 4.5 mm between them equally.',
+            why: '4.5 mm ÷ 9 = 0.5 mm. Measuring something too small for a ruler by counting how many fit into a length you know is a method scientists use all the time.' },
+
+          { type: 'predict', title: 'Predict',
+            text: 'At ×400 the cells look ten times longer than they do at ×40.',
+            ask: 'Your estimate of the length of one onion cell, made at ×400, will be:',
+            options: ['About ten times bigger than the estimate made at ×40', 'About the same as the estimate made at ×40', 'About ten times smaller than the estimate made at ×40'] },
+
+          { type: 'choice', title: 'Plan',
+            ask: 'Why are the cells counted in a row across the middle of the view?',
+            options: ['The width of the view is measured across its middle, so the cells must be counted along that same line', 'Cells in the middle are bigger', 'The edges of the view are always blurred', 'It is quicker than counting near the edge'],
+            answer: 0,
+            wrong: { 1: 'The cells are much the same size everywhere. What length do you divide by?', 2: 'The edges are sharp enough. What length do you divide by?', 3: 'Speed is not the reason. What length do you divide by?' },
+            why: 'The widest line across a circle is the one through its middle, and that is the width you know. Count along it, then divide that width by your count.' },
+
+          { type: 'run', title: 'Count the cells',
+            ask: 'Count the onion cells in the shaded row at ×40, ×100 and ×400. Then count the leaf cells at a magnification where you can see them clearly.',
+            rig: { type: 'scoperig', specimen: 'onion' }, need: 4, max: 6,
+            start: 'Count the cells in the shaded row, between the red marks. Set your count, then record it.', more: 'Change the magnification or the slide, count again and record it.',
+            auto: [['onion', 40], ['onion', 100], ['onion', 400], ['leaf', 100], ['leaf', 400]],
+            enough: (lab) => {
+              const d = lab.data || [], on = d.filter((r) => /^onion/.test(r.key)).length, lf = d.filter((r) => /^leaf/.test(r.key)).length;
+              return on < 3 ? 'Count the onion cells at all three magnifications: ×40, ×100 and ×400.' : lf < 1 ? 'Now count the leaf cells at ×100 or ×400, to compare a second kind of cell.' : '';
+            },
+            why: 'One kind of cell at three magnifications, and a second kind to compare it with.' },
+
+          { type: 'number', title: 'Work out one estimate',
+            fig: { type: 'iqtable' },
+            ask: (lab) => { const r = onion40(lab); return `Take your count for the onion at ${r.magl}. Divide the width of the view by the number of cells.`; },
+            answer: (lab) => { const r = onion40(lab); return Math.round(r.w / r.y * 1000) / 1000; }, tol: 0.006, unit: 'mm',
+            hint: 'Width of the view ÷ cells counted, from the same row of your table.',
+            why: (lab) => { const r = onion40(lab); return `${r.w} mm ÷ ${Studio.inq.fx(r.y, r.y % 1 ? 1 : 0)} = ${(r.w / r.y).toFixed(2)} mm, to 2 decimal places.`; } },
+
+          { type: 'choice', title: 'Compare the estimates',
+            fig: { type: 'iqtable', extra: { label: 'length of one cell', unit: 'mm', dp: 3, fn: (r) => r.w / r.y } },
+            ask: 'Look at your three estimates for the onion cell. What do you notice?',
+            options: ['They are close to one another, about 0.3 mm', 'The estimate grows as the magnification goes up', 'The estimate shrinks as the magnification goes up', 'They have nothing in common'],
+            answer: 0,
+            wrong: { 1: 'Read the last column for the three onion rows. Does it grow ten times from ×40 to ×400?', 2: 'Read the last column for the three onion rows. Does it fall ten times from ×40 to ×400?', 3: 'Read the last column for the three onion rows, ignoring the last decimal place.' },
+            why: 'The cells did not change. Only the view did: a higher magnification shows a narrower strip of the slide, made bigger. Fewer cells fill a narrower view, and the two changes cancel.' },
+
+          { type: 'verdict', ask: 'Do your counts support your prediction?', truth: [1],
+            no: 'Your counts overturned your prediction. The cells look bigger at ×400, but your estimate of their real length stayed about the same.' },
+
+          { type: 'choice', title: 'Which to trust?',
+            fig: { type: 'iqtable', extra: { label: 'length of one cell', unit: 'mm', dp: 3, fn: (r) => r.w / r.y } },
+            ask: 'Your three onion estimates differ a little. Which magnification gives the most trustworthy estimate?',
+            options: ['×40, because you counted the most cells, so being half a cell out matters least', '×400, because the cells look biggest there', '×100, because it is in the middle', 'They are all equally trustworthy'],
+            answer: 0,
+            wrong: { 1: 'At ×400 only about one and a half onion cells fit across. If your count were half a cell out, how much would the estimate change?', 2: 'Being in the middle is not a reason. Which count would a mistake of half a cell upset the least?', 3: 'Suppose each count could be half a cell out. Does that matter as much when you count 14 cells as when you count 1½?' },
+            why: 'At ×400 the view holds only about one and a half onion cells, so half a cell out is a third of the count. At ×40 you counted about 14, and half a cell out hardly changes the answer. Counting many and dividing spreads the error thin.' },
+
+          { type: 'number', title: 'Two kinds of cell',
+            fig: { type: 'iqtable', extra: { label: 'length of one cell', unit: 'mm', dp: 3, fn: (r) => r.w / r.y } },
+            ask: 'Using your most trustworthy estimate of each, how many times longer is an onion cell than a leaf cell?',
+            answer: (lab) => Math.round(best(lab, 'Onion') / best(lab, 'Leaf') * 10) / 10, tol: 0.5,
+            hint: 'For each slide, take the row with the most cells counted. Divide the onion length by the leaf length.',
+            why: (lab) => { const a = best(lab, 'Onion'), b = best(lab, 'Leaf'); return `${a.toFixed(3)} ÷ ${b.toFixed(3)} is about ${(a / b).toFixed(1)}. An onion cell is roughly three times as long as a cell of the water plant leaf: cells differ in size from one kind to another.`; } },
+
+          { type: 'choice', title: 'Explain it',
+            text: 'At ×400 the cells look ten times longer than at ×40, yet your estimate of their length stayed the same.',
+            ask: 'Why?',
+            options: ['At ×400 the view is ten times narrower, so ten times fewer cells fit across it: the bigger image and the narrower view cancel', 'Strong light makes the cells shrink', 'The microscope is not working properly', 'The cells really are ten times longer at ×400, so the estimate is wrong'],
+            answer: 0,
+            wrong: { 1: 'The cells are not changed by being looked at. What happens to the width of the view?', 2: 'Nothing is wrong with the microscope. What happens to the width of the view as the magnification goes up?', 3: 'A microscope makes the image bigger, not the cell. What happens to the width of the view?' },
+            why: 'Magnifying makes the image bigger, never the cell. The view at ×400 is a tenth as wide as at ×40, so a tenth as many cells fit across it. Width ÷ count gives the same length.' },
+
+          { type: 'number', title: 'Use it',
+            text: 'Cells from inside the cheek do not sit in neat rows. At ×400, the view is 0.45 mm across, and about 6 cheek cells would fit side by side across it.',
+            ask: 'Estimate the width of one cheek cell.',
+            answer: 0.075, tol: 0.003, unit: 'mm',
+            hint: 'Width of the view ÷ the number of cells that would fit across it.',
+            why: '0.45 mm ÷ 6 = 0.075 mm. That is a little less than the thickness of a human hair, which is why one cheek cell cannot be seen without a microscope.' },
+
+          { type: 'write', title: 'Write your conclusion',
+            ask: 'State your result, give your evidence, and explain why the magnification does not change it.',
+            starters: ['An onion cell is about', 'At ×40 I counted', 'The estimate stays the same because'],
+            points: ['Result: an onion cell is about 0.3 mm long, at every magnification.', 'Evidence: at least two of your counts, with the width of the view and the estimate worked out.', 'Reason: a higher magnification shows a narrower view, made bigger; fewer cells fit across it, so width ÷ count is unchanged.', 'Trust: the ×40 estimate is the most trustworthy, because counting many cells makes a small counting error matter less.'],
+            model: (lab) => { const r = onion40(lab); return `An onion cell is about ${(r.w / r.y).toFixed(2)} mm long. At ${r.magl} the view was ${r.w} mm across and I counted ${Studio.inq.fx(r.y, r.y % 1 ? 1 : 0)} cells along the line, so each cell is ${r.w} ÷ ${Studio.inq.fx(r.y, r.y % 1 ? 1 : 0)} = ${(r.w / r.y).toFixed(2)} mm. My estimates at ×100 and ×400 came out about the same, because a higher magnification shows a narrower view, made bigger: fewer cells fit across it, so the width divided by the count does not change. The estimate at ×40 is the most trustworthy, because I counted the most cells there, so being half a cell out matters least.`; } },
+
+          { type: 'next', title: 'Your next question',
+            ask: 'What would you investigate next?',
+            ideas: ['Is every onion cell the same length, or do they vary?', 'How wide is an onion cell, as well as how long?', 'How could you measure the width of the view at ×40 for yourself?', 'How many cheek cells would fit across a full stop?'] },
+        ] },
+      { id: 'vary', title: 'Are all cells the same length?', mins: 13,
+        question: 'Is every onion cell the same length, or do the lengths vary?',
+        finding: 'The onion cells were not all the same length. Their lengths varied, scattered around a mean of about 0.32 mm, and one cell was much shorter than the rest. The range shows how spread out the lengths are; the mean shows the middle. Counting cells across a view of known width finds the mean, but only measuring the cells one by one shows how much they vary.',
+        vars: {
+          x: { label: 'cell', unit: '', min: 0, max: 12, major: 2, minor: 1, dp: 0 },
+          y: { label: 'length', unit: 'mm', min: 0, max: 0.5, major: 0.1, minor: 0.02, dp: 2, tdp: 1 },
+        },
+        model: () => 0.32,
+        links: [
+          { to: 'lm-centre', text: 'The mean uses every value, so the one short cell pulls it down a little. The median, the middle value, would hardly move.' },
+          { to: 'b-var', text: 'Lengths that vary smoothly over a range are continuous variation. It returns in Sec 3 and 4 Biology, with its causes.' },
+          { to: 'lp-acc', text: 'Reading each cell to 0.01 mm makes the readings precise. Checking the scale against a slide ruled in 0.01 mm is what makes them accurate.' },
+        ],
+        screens: [
+          { type: 'choice', title: 'Wonder',
+            text: 'In How long is a cell?, about 14 onion cells fitted across a view 4.5 mm wide, so one cell is about 4.5 ÷ 14, or 0.32 mm long. But look at an onion skin closely, and the cells do not look like identical bricks.',
+            ask: 'Is every onion cell 0.32 mm long? How could you find out?',
+            options: ['Measure many cells, one by one', 'Count the cells across the view again', 'Measure one cell very carefully', 'Look at the cells at a higher magnification'],
+            answer: 0,
+            wrong: { 1: 'A second count gives the same kind of answer: one length for all the cells. How could you see whether they differ?', 2: 'One cell tells you about one cell. How could you see whether they differ?', 3: 'Magnifying more makes the image bigger, not the answer different. How could you see whether the cells differ?' },
+            why: 'Counting gives one length for all of them. To see whether the cells differ, you must measure them one at a time.' },
+
+          { type: 'predict', title: 'Predict',
+            ask: 'You measure ten onion cells, one by one. Their lengths will be:',
+            options: ['All 0.32 mm', 'Spread over a range, scattered around an average of about 0.32 mm', 'Longer and longer along the row', 'All different, with no average at all'] },
+
+          { type: 'choice', title: 'Plan',
+            ask: 'Which cells should you measure?',
+            options: ['Every cell along the row in turn, starting from the first', 'The ten cells that look most typical', 'The ten biggest, as they are easiest to measure', 'One cell, ten times over'],
+            answer: 0,
+            wrong: { 1: 'If you choose the typical ones, what happens to the cells that are not typical?', 2: 'The biggest cells would make the onion cells seem bigger than they are. Which cells would give a fair picture?', 3: 'Measuring one cell again and again tells you how steady your reading is, not whether cells differ. Which cells would give a fair picture?' },
+            why: 'Taking every cell in turn means you do not choose. If you picked the typical looking ones, you would leave out the very differences you set out to measure: a biased sample.' },
+
+          { type: 'run', title: 'Measure the cells',
+            ask: 'Read the scale where the shaded cell ends, and record its length. Then go on to the next cell. Measure at least eight cells, in order, from cell 1.',
+            rig: { type: 'measrig' }, need: 8, max: 12,
+            start: 'Read the length of cell 1, then record it.', more: 'Go on to the next cell, read it, and record it.',
+            auto: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
+            enough: (lab) => { const have = new Set((lab.data || []).map((r) => r.x)); const gap = [1, 2, 3, 4, 5, 6, 7, 8].find((c) => !have.has(c)); return gap ? `You have not measured cell ${gap}. Measure every cell from cell 1 in turn, without skipping: if you choose which cells to measure, your sample is not fair.` : ''; },
+            why: 'Every cell from the first, in turn, with none skipped: a fair sample.' },
+
+          { type: 'plot', title: 'Plot your readings',
+            after: 'Each cross is one cell. Look at how the crosses spread, not at any single one.' },
+
+          { type: 'trend', title: 'The pattern',
+            ask: 'Describe your graph.',
+            options: ['The crosses scatter above and below a level line: the lengths vary around an average', 'The crosses rise in a straight line: each cell is longer than the one before', 'The crosses lie exactly on one level line: every cell is the same length', 'The crosses curve upwards'],
+            answer: 0,
+            wrong: { 1: 'Compare cell 2 with cell 3 in your table. Is the later cell always longer?', 2: 'Read down the lengths in your table. Are they all the same?', 3: 'Look along the crosses from left to right. Do they keep climbing?' },
+            why: 'Each cell differs a little from its neighbours, some longer and some shorter, but they gather around about 0.32 mm. The level line marks that average.' },
+
+          { type: 'verdict', ask: 'Do your readings support your prediction?', truth: [1],
+            no: 'The cells are not all the same: their lengths spread over a range, around an average. Living things vary, even the cells of one onion skin.' },
+
+          { type: 'number', title: 'The range',
+            text: 'The range is the difference between the largest and the smallest value. It tells you how spread out the readings are.',
+            ask: 'Find the longest and the shortest cell in your table. What is the range of the lengths?',
+            answer: (lab) => { const y = (lab.data || []).map((r) => r.y); return +(Math.max(...y) - Math.min(...y)).toFixed(2); }, tol: 0.001, unit: 'mm',
+            hint: (lab) => { const y = (lab.data || []).map((r) => r.y); return `The longest cell is ${Math.max(...y).toFixed(2)} mm and the shortest is ${Math.min(...y).toFixed(2)} mm. Take one from the other.`; },
+            why: (lab) => { const y = (lab.data || []).map((r) => r.y); return `${Math.max(...y).toFixed(2)} mm − ${Math.min(...y).toFixed(2)} mm = ${(Math.max(...y) - Math.min(...y)).toFixed(2)} mm. That is a big spread for cells of one onion skin, and most of it comes from one short cell.`; } },
+
+          { type: 'choice', title: 'The odd reading',
+            text: (lab) => { const r = (lab.data || []).find((d) => d.x === 6); return `Cell 6 is only ${r ? r.y.toFixed(2) : '0.15'} mm long: about half the length of most of the others.`; },
+            ask: 'What should you do with this reading?',
+            options: ['Measure cell 6 again. If the reading is right, keep it: it is a real cell, and part of the variation', 'Delete it, because it spoils the pattern', 'Change it to 0.32 mm, the average', 'Measure more cells, and keep only the ones near 0.32 mm'],
+            answer: 0,
+            wrong: { 1: 'A reading that looks odd is not always a mistake. How could you find out whether it is one?', 2: 'That would be making up a reading. How could you find out whether the reading is a mistake?', 3: 'Keeping only the readings near the average hides the very thing you are measuring. How could you check this one?' },
+            why: 'An odd reading, called an anomaly, is checked, not hidden. If it was misread, measure it again. If it is right, it is a real cell: leaving it out would make the cells look more alike than they are. Deleting readings you do not like is not honest science.' },
+
+          { type: 'number', title: 'The mean',
+            text: 'The mean is the sum of the readings divided by the number of readings.',
+            ask: 'What is the mean length of the cells you measured, to 2 decimal places?',
+            answer: (lab) => { const y = (lab.data || []).map((r) => r.y); return +(y.reduce((a, b) => a + b, 0) / y.length).toFixed(2); }, tol: 0.006, unit: 'mm',
+            hint: (lab) => { const y = (lab.data || []).map((r) => r.y); return `Your ${y.length} lengths add up to ${y.reduce((a, b) => a + b, 0).toFixed(2)} mm. Divide by ${y.length}.`; },
+            why: (lab) => { const y = (lab.data || []).map((r) => r.y), s = y.reduce((a, b) => a + b, 0); return `${s.toFixed(2)} mm ÷ ${y.length} = ${(s / y.length).toFixed(3)} mm, or ${(s / y.length).toFixed(2)} mm to 2 decimal places. No single cell needs to be exactly this long: the mean is the middle of the spread.`; } },
+
+          { type: 'choice', title: 'What the count found',
+            text: 'Counting gave 4.5 mm ÷ 14, about 0.32 mm. Compare it with your mean.',
+            ask: 'When you count cells across a view of known width and divide, what do you find?',
+            options: ['The mean length of the cells in the row', 'The length of the longest cell', 'The length of every cell', 'The length of the shortest cell'],
+            answer: 0,
+            wrong: { 1: 'The longest cell would not fit 14 times into 4.5 mm. What does dividing the width by the count do?', 2: 'You have just measured cells of different lengths. What does dividing the width by the count do?', 3: 'Fourteen of the shortest cells would not fill 4.5 mm. What does dividing the width by the count do?' },
+            why: 'Dividing the width by the count shares the width equally among the cells, long and short, odd ones included. That is exactly a mean. So counting is a quick way to find the mean, but it can never show the range: for that, you must measure the cells one by one.' },
+
+          { type: 'number', title: 'Use it',
+            text: 'Five bean plants of the same kind grow side by side in one tray. After three weeks their heights are 12 cm, 15 cm, 14 cm, 9 cm and 15 cm.',
+            ask: 'What is their mean height?',
+            answer: 13, tol: 0, unit: 'cm',
+            hint: 'Add the five heights, then divide by 5.',
+            why: '12 + 15 + 14 + 9 + 15 = 65, and 65 ÷ 5 = 13 cm. Plants of one kind, grown side by side, still vary.' },
+
+          { type: 'choice', title: 'Mean and spread',
+            text: 'A farmer compares two kinds of chilli plant. Both have a mean height of 40 cm. The heights of kind A have a range of 4 cm; the heights of kind B have a range of 25 cm.',
+            ask: 'Which kind would give a field of plants of much the same height?',
+            options: ['Kind A', 'Kind B', 'Either: their means are the same', 'You cannot tell from the mean and range'],
+            answer: 0,
+            wrong: { 1: 'A range of 25 cm means the tallest and shortest plants differ by 25 cm. Is that much the same height?', 2: 'The means are the same, but the mean only tells you the middle. What does the range tell you?', 3: 'The range tells you how far apart the tallest and the shortest are. Which kind has them closer together?' },
+            why: 'The mean gives the middle; the range gives the spread. Kind A varies far less, so its plants are much the same height. To describe a set of living things, you need both.' },
+
+          { type: 'write', title: 'Write your conclusion',
+            ask: 'State what you found, give your evidence, and explain what the counting method could and could not tell you.',
+            starters: ['The onion cells', 'In my sample of', 'Counting cells across the view'],
+            points: ['Result: the cells are not all the same length; they vary around a mean.', 'Evidence: your mean and your range, with units.', 'The odd reading: what you did with it, and why.', 'Link: counting cells across a known width finds the mean length, but not the range.'],
+            model: (lab) => { const d = Studio.inq.sorted(lab), y = d.map((r) => r.y), s = y.reduce((a, b) => a + b, 0), lo = Math.min(...y), hi = Math.max(...y); return `The onion cells are not all the same length: they vary, scattered around a mean. In my sample of ${y.length} cells, measured in turn from cell 1, the lengths ran from ${lo.toFixed(2)} mm to ${hi.toFixed(2)} mm, a range of ${(hi - lo).toFixed(2)} mm, and the mean was ${(s / y.length).toFixed(2)} mm. Cell 6 was much shorter than the rest; I checked it and kept it, because it is a real cell and leaving it out would make the cells seem more alike than they are. Counting cells across a view of known width gave about 0.32 mm, the same as my mean, because dividing the width by the count shares it equally among the cells. Counting finds the mean, but only measuring the cells one by one shows how much they vary.`; } },
+
+          { type: 'next', title: 'Your next question',
+            ask: 'What would you investigate next?',
+            ideas: ['Are the cells near the edge of the onion skin as long as those in the middle?', 'Do the cells of an inner layer of the onion have the same mean length as those of an outer layer?', 'Do cheek cells vary in size as much as onion cells?', 'Would the mean change if you measured twenty cells instead of ten?'] },
+        ] },
+      { id: 'potato', shape: 'curve', title: 'Potato in salty water', mins: 14,
+        question: 'How does the amount of salt in a solution change the mass of a piece of potato left in it?',
+        finding: 'Pieces of potato gained mass in pure water and weak salt solutions, and lost mass in stronger ones, and the loss levelled off. Water moves through the cell membranes from the more dilute solution to the more concentrated one: osmosis. Where the curve crosses zero, about 0.9 g of salt in 100 cm³ of water, the solution is as concentrated as the sap inside the cells.',
+        vars: {
+          x: { label: 'salt in 100 cm³ of water', unit: 'g', min: 0, max: 5, major: 1, minor: 0.5, dp: 1, tdp: 0 },
+          y: { label: 'change in mass', unit: '%', min: -25, max: 15, major: 5, minor: 1, dp: 1, tol: 1 },
+          cols: [
+            { k: 'x', label: 'salt in 100 cm³ of water', unit: 'g', dp: 1 },
+            { k: 'before', label: 'mass before', unit: 'g', dp: 2 },
+            { k: 'after', label: 'mass after', unit: 'g', dp: 2 },
+            { k: 'y', label: 'change in mass', unit: '%', dp: 1 },
+          ],
+        },
+        model: (x) => Studio.potato.model(x),
+        links: [
+          { to: 'lb-parts', text: 'The cell membrane lets water through. Water crossing it, in or out, is what changed the mass of each piece.' },
+          { to: 'lb-osmroot', text: 'Osmosis again: water enters root hair cells from the soil because the soil water is more dilute than the sap inside them.' },
+          { to: 'lc-diffu', text: 'Osmosis is a kind of diffusion: a net movement of water particles, here through a membrane, from where water is more concentrated to where it is less.' },
+        ],
+        screens: [
+          { type: 'choice', title: 'Wonder',
+            text: 'Sprinkle salt on slices of cucumber and leave them for twenty minutes. The slices go limp and bendy, and a puddle of water collects on the plate.',
+            ask: 'Where does the water on the plate come from?',
+            options: ['Out of the cells of the cucumber', 'From the air', 'From the salt', 'It was on the plate already'],
+            answer: 0,
+            wrong: { 1: 'The air could not make a puddle in twenty minutes. Where else is there water?', 2: 'Dry salt has no water in it. Where else is there water?', 3: 'The plate was dry before the slices went on. Where else is there water?' },
+            why: `Water moved out of the cucumber cells into the salty layer outside them. Water passes through cell membranes from a more dilute solution to a more concentrated one. This is ${term('osmosis')}. Now measure it.` },
+
+          { type: 'sort', title: 'Plan a fair test',
+            ask: 'Sort each variable.',
+            bins: ['I change it', 'I measure it', 'I keep it the same'],
+            items: [['Amount of salt dissolved in the water', 0], ['Change in mass of the potato', 1], ['Size of each piece: one cork borer, cut to one length', 2], ['Time in the solution: 30 minutes', 2], ['Volume of solution: 100 cm³', 2]],
+            hint: 'One thing you change from beaker to beaker, one thing you find with the balance. Everything else stays the same.',
+            why: 'Change the salt, weigh the potato before and after, and keep the pieces, the time and the volume the same, so that only the salt can cause a difference.' },
+
+          { type: 'predict', title: 'Predict',
+            ask: 'As the salt solution gets stronger, the mass of a piece of potato soaked in it will:',
+            options: ['Go up, more and more', 'Not change at all', 'Go down, more and more', 'Go up in pure water and weak solutions, and go down in strong ones'] },
+
+          { type: 'run', title: 'Run the experiment',
+            ask: 'Soak a fresh piece in at least six different solutions, from pure water to the strongest. Each piece is weighed before and after.',
+            rig: { type: 'potatorig', c: 0 }, need: 6, max: 11, spread: 3,
+            start: 'Soak the first piece, then record.', more: 'Choose another solution, soak a fresh piece, and record.',
+            auto: [0, 0.5, 1, 1.5, 2, 3, 4, 5],
+            enough: (lab) => {
+              const d = lab.data || [], xs = d.map((r) => r.x);
+              if (Math.max(...xs) - Math.min(...xs) < 3) return `Your solutions only go from ${Math.min(...xs).toFixed(1)} g to ${Math.max(...xs).toFixed(1)} g. Spread them out, from pure water to the strongest, so the whole pattern can show.`;
+              if (!d.some((r) => r.y > 0)) return 'Every piece lost mass. Did any solution let the potato take in water? Try weaker ones, down to pure water.';
+              if (!d.some((r) => r.y < 0)) return 'Every piece gained mass. Try some stronger solutions as well.';
+              return '';
+            },
+            why: 'Six or more solutions, from pure water to strong salt: enough to see the shape of the pattern.' },
+
+          { type: 'choice', title: 'Why a percentage?',
+            fig: { type: 'iqtable' },
+            ask: 'The pieces were cut to the same size, but their masses before were not quite the same. Why does the last column give the change as a percentage of the mass before?',
+            options: ['A percentage compares each change with the mass that piece started with, so pieces that start a little different can be compared fairly', 'Percentages are more accurate than grams', 'A change in grams cannot be negative', 'The balance can only show percentages'],
+            answer: 0,
+            wrong: { 1: 'The balance measures grams just as accurately either way. Look at the masses before: are they the same?', 2: 'A piece that loses 0.3 g has a change of minus 0.3 g. What does a percentage add?', 3: 'The balance shows grams. Look at the masses before: are they the same?' },
+            why: (lab) => { const d = Studio.inq.sorted(lab), r = d.find((q) => q.y > 0) || d[0]; return r ? `Your piece in ${r.x.toFixed(1)} g of salt went from ${r.before.toFixed(2)} g to ${r.after.toFixed(2)} g: a ${r.y >= 0 ? 'gain' : 'loss'} of ${Math.abs(r.after - r.before).toFixed(2)} g, which is ${Math.abs(r.y).toFixed(1)}% of the ${r.before.toFixed(2)} g it started with. A bigger piece would gain more grams; the percentage would be about the same.` : 'A bigger piece would gain more grams; the percentage would be about the same.'; } },
+
+          { type: 'plot', title: 'Plot your graph',
+            ask: 'Plot each reading as a cross: across to the salt, then up to a gain or down to a loss. The bold line is no change.' },
+
+          { type: 'trend', title: 'Find the pattern',
+            ask: 'Which description fits your graph?',
+            options: ['A straight line through the origin', 'A curve that falls: a gain in weak solutions, a loss in strong ones, and the loss levels off', 'A straight line that rises', 'No clear pattern'],
+            answer: 1,
+            wrong: { 0: 'Your piece in pure water, at 0 g of salt, changed mass. Does the line pass through the origin?', 2: 'Read your crosses from left to right. Do they go up or down?', 3: 'Cover any one cross. Do the rest still lie along a smooth path?' },
+            why: 'Above the bold line the pieces gained mass; below it they lost mass. The curve crosses from gain to loss, then flattens, because a piece can only lose the water it has.' },
+
+          { type: 'verdict', ask: 'Do your readings support your prediction?', truth: [3],
+            no: 'Look at your pieces in pure water and in the strongest solution. Did they change the same way?' },
+
+          { type: 'number', title: 'Read the graph',
+            fig: { type: 'iqgraph' },
+            text: 'Where the curve crosses the bold line, a piece would neither gain nor lose mass.',
+            ask: 'From your readings, how much salt in 100 cm³ of water would leave the mass unchanged?',
+            answer: (lab) => zeroAt(lab), tol: 0.25, unit: 'g',
+            hint: (lab) => { const ab = across(lab); return ab ? `Your piece in ${ab[0].x.toFixed(1)} g gained mass; your piece in ${ab[1].x.toFixed(1)} g lost mass. The answer lies between them, nearer the one that changed less.` : 'Find where your crosses go from above the bold line to below it.'; },
+            why: (lab) => `About ${zeroAt(lab).toFixed(1)} g. In that solution, water would pass into the cells as fast as it passes out, so there is no net change. The solution is as concentrated as the sap inside the potato cells.` },
+
+          { type: 'choice', title: 'Explain it',
+            text: 'Each potato cell has a cell membrane that lets water through, inside a cell wall. Inside is the cell sap, a solution of sugars and salts.',
+            ask: 'Why did the pieces in strong salt solution lose mass?',
+            options: ['The solution outside was more concentrated than the sap inside, so water moved out of the cells, through their membranes, by osmosis', 'The salt pushed the water out of the cells', 'The salt dissolved some of the potato', 'The salt soaked into the cells and made them lighter'],
+            answer: 0,
+            wrong: { 1: 'Salt does not push. Compare how concentrated the solution is on each side of the membrane.', 2: 'Potato does not dissolve in salt water. Which substance moved, and which way?', 3: 'If salt soaked in, the pieces would get heavier, not lighter. Which substance moved out?' },
+            why: 'Water passes through the membranes from the more dilute side to the more concentrated side. In pure water it moved in, and the cells swelled against their walls and went firm. In strong salt solution it moved out, and the cells went limp. Measuring osmosis like this goes beyond Lower Secondary.' },
+
+          { type: 'write', title: 'Write your conclusion',
+            ask: 'Claim, evidence from your own readings, then the reason.',
+            starters: ['In pure water and weak salt solutions, the potato', 'For example, in', 'This is because water moves'],
+            points: ['Claim: the potato gained mass in pure water and weak solutions and lost mass in stronger ones; the loss levelled off.', 'Evidence: one piece that gained and one that lost, each with its percentage change.', 'Crossing point: the salt at which the mass would not change, read from your graph.', 'Reason: water moves through the cell membranes by osmosis, from the more dilute solution to the more concentrated one.'],
+            model: (lab) => { const d = Studio.inq.sorted(lab); const a = d[0], b = d[d.length - 1]; return `In pure water and weak salt solutions the potato gained mass, and in stronger ones it lost mass; the loss levelled off in the strongest solutions. ${a && b ? `For example, in ${a.x.toFixed(1)} g of salt the mass changed by ${pc(a.y)}, and in ${b.x.toFixed(1)} g it changed by ${pc(b.y)}. ` : ''}From my graph, about ${zeroAt(lab).toFixed(1)} g of salt in 100 cm³ of water would leave the mass unchanged. This is because water moves through the cell membranes by osmosis, from the more dilute solution to the more concentrated one: into the cells when the solution outside is weaker than the cell sap, and out of them when it is stronger.`; } },
+
+          { type: 'aim', title: 'Use it, then test it',
+            text: 'A piece of potato must stay exactly as it is, neither firmer nor limper, while it is on display.',
+            ask: 'How much salt in 100 cm³ of water should it be kept in? Use your graph, then test it.',
+            rig: { type: 'potatorig', c: 0 }, range: [0, 5], unit: 'g',
+            outside: (v) => `The solutions go from 0 g to 5 g of salt in 100 cm³ of water, and ${v} g is outside that.`,
+            answer: (lab) => zeroAt(lab),
+            goal: (r) => (Math.abs(r.y) <= 2 ? '' : `In ${r.x} g of salt the piece changed by ${pc(r.y)}: ${r.y > 0 ? 'it took in water, so the solution is too dilute. Add more salt.' : 'it lost water, so the solution is too concentrated. Use less salt.'}`),
+            hint: 'Where does your curve cross the bold line of no change?',
+            why: 'At the crossing point the solution is as concentrated as the cell sap, so water passes in and out equally and the mass stays the same, within about 2%.' },
+
+          { type: 'choice', title: 'Use it again',
+            text: 'A greengrocer sprays the lettuces with water every hour.',
+            ask: 'Why does this keep them crisp?',
+            options: ['Water enters the leaf cells by osmosis, so they swell against their cell walls and the leaves stay firm', 'The water washes off germs', 'The water cools them so they grow', 'The water dissolves the cell walls'],
+            answer: 0,
+            wrong: { 1: 'Washing may clean them, but crispness is about the cells. Which way does water move?', 2: 'Picked lettuces are no longer growing. Which way does water move into or out of the cells?', 3: 'Cell walls do not dissolve in water. Which way does water move?' },
+            why: 'Water on the leaves is more dilute than the sap in the cells, so water moves in by osmosis. Full cells press against their walls, and the leaf stays crisp, like your potato in pure water.' },
+
+          { type: 'next', title: 'Your next question',
+            ask: 'What would you investigate next?',
+            ideas: ['Does sugar solution have the same effect on potato as salt solution?', 'Does carrot or sweet potato cross zero at the same amount of salt as potato?', 'Does the potato keep changing if it is left for longer than 30 minutes?', 'Why do slugs shrivel when salt is sprinkled on them?'] },
+        ] },
     ],
 
     simulate: [

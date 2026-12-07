@@ -9,6 +9,97 @@
   'use strict';
   const m = (s) => `<span class="m">${s}</span>`;
   const term = (s) => `<span class="term">${s}</span>`;
+  const fr = (a, b) => `<span class="fr"><span>${a}</span><span>${b}</span></span>`;
+  /** A pair from his table that shares a prime, from the middle of the table. */
+  const shared = (lab) => { const d = Studio.inq.sorted(lab).filter((r) => r.hcf > 1); return d[Math.floor((d.length - 1) / 2)] || Studio.inq.mid(lab); };
+
+  // Cut into three and stack, instead of folding in half (foldrig, cut: 3): 3 to the power n layers after n cuts.
+  const layersAt = (rows, x) => { const r = (rows || []).find((q) => q.x === x); return r ? r.y : null; };
+  const cutThree = {
+    id: 'cutthree', title: 'Cut it into three', mins: 10,
+    question: 'If you cut the sheet into three each time instead of folding it in half, what is the rule?',
+    finding: `Each cut multiplies the layers by 3: 1, 3, 9, 27, 81. After n cuts there are ${m('3<sup>n</sup>')} layers, against ${m('2<sup>n</sup>')} after n folds. Both grow by multiplying, so both curves get steeper and steeper, but tripling pulls away fast: 81 layers against 16 after four steps.`,
+    sets: { data: 'fold in half', data2: 'cut in three' },
+    vars: {
+      x: { label: 'folds or cuts', unit: '', min: 0, max: 8, major: 1, minor: 1, dp: 0 },
+      y: { label: 'layers', unit: '', min: 0, max: 140, major: 20, minor: 10, dp: 0 },
+      cols: [{ k: 'x', label: 'folds or cuts', dp: 0 }, { k: 'y', label: 'layers', dp: 0 }, { k: 'th', label: 'thickness', unit: 'mm', dp: 1 }],
+      key: 'tl',
+    },
+    model: (x) => 2 ** x, model2: (x) => 3 ** x,
+    links: [
+      { to: 'lm-prime', text: `${m('72 = 2<sup>3</sup> × 3<sup>2</sup>')}: a prime factorisation names the folds and the cuts that build a stack.` },
+      { to: 'm-ind', text: `In Sec 3, ${m('3<sup>2</sup> × 3<sup>2</sup> = 3<sup>4</sup>')} is a law of indices: two cuts, then two more, make four.` },
+      { to: 'm-exp', text: `Multiplying by the same number at every step is exponential growth. ${m('y = 3<sup>x</sup>')} grows faster than ${m('y = 2<sup>x</sup>')}, as your graph shows.` },
+    ],
+    screens: [
+      { type: 'sort', title: 'Plan a fair comparison',
+        text: 'Your first run folded the sheet in half again and again. Now each step cuts the stack into three equal pieces and piles them up.',
+        ask: 'Sort each one.',
+        bins: ['Different in the two runs', 'The same in both runs', 'I count it'],
+        items: [['What each step does: fold in half, or cut into three and stack', 0], ['The sheet of paper you start with', 1], ['How you count the steps, from 0', 1], ['Number of layers after each step', 2]],
+        hint: 'Only one thing differs between the two runs. Which is it?',
+        why: 'Only what each step does differs. The same sheet, counted the same way, means the two rules can be compared step for step.' },
+
+      { type: 'predict', title: 'Predict',
+        text: 'Folding in half four times gave 16 layers.',
+        ask: 'How many layers will four cuts into three give?',
+        options: ['12', '24', '48', '81'] },
+
+      { type: 'run', set: 'data2', title: 'Cut and count',
+        ask: 'Record the flat sheet first, at 0 cuts. Then cut, stack and record, every time, up to four cuts.',
+        rig: { type: 'foldrig', cut: 3 }, need: 5, max: 5, auto: [0, 1, 2, 3, 4],
+        start: 'Record the flat sheet now, at 0 cuts. Then cut it into three.', more: 'Cut into three and stack, then record the next row.',
+        enough: (lab, set) => { const xs = new Set((lab[set] || []).map((r) => r.x)); const gap = [0, 1, 2, 3, 4].filter((x) => !xs.has(x)); return gap.length ? `Your table has no row for ${gap.join(', ')} cut${gap.length > 1 || gap[0] !== 1 ? 's' : ''}. Record a row after every cut, from the flat sheet to four cuts, so the pattern has no gaps.` : ''; },
+        why: 'A row for every step from the flat sheet to four cuts: no gaps for the pattern to hide in.' },
+
+      { type: 'plot', set: 'data2', title: 'Plot them on the same graph',
+        ask: 'Your folds are already there, as crosses. Plot each cut as a ring.' },
+
+      { type: 'choice', title: 'Find the rule',
+        fig: { type: 'iqtable', set: 'data2' },
+        ask: 'Which rule gives the number of layers after n cuts?',
+        options: [m('3<sup>n</sup>'), m('3n'), m('n<sup>3</sup>'), m('2<sup>n</sup>')],
+        answer: 0,
+        wrong: { 1: `Try it for 4 cuts: ${m('3 × 4 = 12')}. Does your table say 12?`, 2: `Try it for 2 cuts: ${m('2<sup>3</sup> = 8')}. Does your table say 8?`, 3: 'That is the rule for folding in half. Each cut makes three pieces, not two.' },
+        why: `Each cut multiplies the layers by 3, so after n cuts there are ${m('3 × 3 × … × 3')}, n of them: ${m('3<sup>n</sup>')}. Index notation counts the repeated factor, just as ${m('2<sup>n</sup>')} did for the folds.` },
+
+      { type: 'multi', title: 'Compare the two runs',
+        fig: { type: 'iqgraph', fit: true },
+        ask: 'Which of these are true? Choose every one that is.',
+        options: ['Both curves get steeper at every step, because each step multiplies the layers', 'Cutting into three pulls away fast: 81 layers against 16 after four steps', 'Both start at 1 layer, at 0 steps', 'Cutting into three adds 3 layers at each step', 'The two curves meet again further on'],
+        answers: [0, 1, 2],
+        hint: 'Read both sets at 0 steps and at 4 steps. Then ask whether the jumps between steps stay the same or grow.',
+        why: 'Both start from one sheet. Each step multiplies, by 2 or by 3, so the jumps grow and both curves steepen; tripling steepens faster, and the gap only widens.' },
+
+      { type: 'verdict', ask: 'Do your readings support your prediction?', truth: [3],
+        no: 'Most people guess by adding or by multiplying once. Each cut triples whatever is already there, so four cuts give 3 × 3 × 3 × 3 = 81.' },
+
+      { type: 'number', title: 'Look further',
+        ask: 'How many cuts into three would it take to make more than 1000 layers?',
+        answer: 7, tol: 0, unit: 'cuts',
+        hint: 'Keep multiplying by 3 from your last row: 81, 243, and on.',
+        why: `${m('3<sup>6</sup> = 729')} and ${m('3<sup>7</sup> = 2187')}, so 7 cuts. Folding in half needs 10 folds, since ${m('2<sup>10</sup> = 1024')}.` },
+
+      { type: 'choice', title: 'Use it: folds and cuts together',
+        text: `A stack of paper has 72 layers. ${m('72 = 2 × 2 × 2 × 3 × 3')}.`,
+        ask: 'Could it have come from folding in half and cutting into three?',
+        options: [`Yes: ${m('72 = 2<sup>3</sup> × 3<sup>2</sup>')}, so three folds and two cuts, in any order`, 'No: 72 is not a power of 2 or a power of 3', 'Yes, but only if all the folds come first', 'No: folds and cuts cannot be mixed'],
+        answer: 0,
+        wrong: { 1: 'It need not be. Each fold multiplies by 2 and each cut by 3. What do the prime factors of 72 say?', 2: 'Multiplying by 2 then 3 gives the same as 3 then 2. Does the order matter?', 3: 'A fold doubles whatever stack is there, cut or not. Try two folds, then a cut.' },
+        why: `Each fold multiplies the layers by 2 and each cut by 3. ${m('72 = 2<sup>3</sup> × 3<sup>2</sup>')}, so three folds and two cuts give 72 layers, in any order, because multiplication can be done in any order. The prime factorisation tells you the steps.` },
+
+      { type: 'write', title: 'Write your conclusion',
+        ask: 'State each rule, compare them, and use your tables as evidence.',
+        starters: ['After n folds in half there are', 'After n cuts into three there are', 'For example, after 4 steps'],
+        points: ['Rule: after n folds there are 2 to the power n layers; after n cuts there are 3 to the power n.', 'Evidence: the layers after the same number of steps, from both tables.', 'Compare: both grow by multiplying, so both curves steepen, but tripling pulls away faster.'],
+        model: (lab) => { const f = layersAt(lab.data, 4), c = layersAt(lab.data2, 4); return `After n folds in half there are 2 to the power n layers, and after n cuts into three there are 3 to the power n, because each fold doubles the layers and each cut triples them. For example, after 4 steps folding gave ${f != null ? f : 16} layers and cutting gave ${c != null ? c : 81}. Both grow by multiplying, so both curves get steeper at every step, but tripling pulls away faster.`; } },
+
+      { type: 'next', title: 'Your next question',
+        ask: 'What would you investigate next?',
+        ideas: ['What is the rule if you cut into four each time?', 'Which folds and cuts give 36 layers?', 'Is 100 layers possible with folds and cuts alone?', 'How many folds give more layers than five cuts?'] },
+    ],
+  };
 
   window.Studio.topic({
     id: 'm-num', subject: 'maths', floor: 1,
@@ -333,6 +424,448 @@
       { q: `A student says that ${m('2<sup>5</sup> × 3<sup>2</sup>')} is a perfect square because ${m('3<sup>2</sup>')} is a square. Is the student right? Explain.`, marks: 2,
         points: ['The student is not right: every index must be even for a perfect square', 'The index of 2 is 5, which is odd, so one 2 cannot be paired'],
         model: 'The student is not right. A number is a perfect square only if every index in its prime factorisation is even. Here the index of 2 is 5, which is odd, so one factor of 2 is left without a partner.' },
+    ],
+
+    investigations: [
+      { id: 'oddfactors', title: 'The odd one out', mins: 12,
+        question: 'Which whole numbers have an odd number of factors, and why?',
+        finding: 'The numbers with an odd number of factors are exactly the square numbers. Factors pair up, and only in a square does one factor pair with itself.',
+        vars: {
+          x: { label: 'number', unit: '', dp: 0 },
+          list: { label: 'factors' },
+          y: { label: 'how many factors', unit: '', dp: 0 },
+        },
+        noGraph: true,
+        hi: (r) => r.y % 2 === 1,
+        links: [
+          { to: 'lm-prime', text: 'Prime factorisation gives a quick way to count factors without listing them.' },
+          { to: 'm-pyth', text: 'Square numbers come back in Pythagoras theorem: 9 + 16 = 25, so a 3, 4, 5 triangle has a right angle.' },
+          { to: 'lm-scale', text: 'Squares again: when a map scale multiplies lengths by k, areas are multiplied by k².' },
+        ],
+        screens: [
+          { type: 'predict', title: 'Wonder',
+            text: [`Factors usually come in pairs. <span class="m">12 = 1 × 12 = 2 × 6 = 3 × 4</span>: three pairs, six factors.`, 'So you might expect every whole number to have an even number of factors.'],
+            ask: 'What do you think?',
+            options: ['Every whole number has an even number of factors', 'Some whole numbers have an odd number of factors', 'Only even numbers have an even number of factors'],
+            after: 'Your prediction is saved. Now collect some evidence.' },
+
+          { type: 'run', title: 'Collect evidence',
+            ask: 'Choose at least eight numbers, small and large. Record each one and count its factors.',
+            rig: { type: 'factorrig', n: 12 }, need: 8, max: 14,
+            start: 'Choose a number, then record it.', more: 'Choose another number and record it.',
+            auto: [1, 4, 6, 9, 12, 16, 18, 25],
+            enough: (lab) => {
+              const odd = (lab.data || []).filter((r) => r.y % 2 === 1).length;
+              return odd >= 2 ? '' : odd === 1 ? 'Only one number in your table has an odd count. Is it a fluke? Find at least one more before you decide.' : 'Every number in your table has an even count so far. Is that true of every number? Keep trying numbers, small ones as well as large ones.';
+            },
+            hint: 'Try some small numbers, one at a time, from 1 upwards.',
+            why: 'Enough evidence to look for a pattern, including some numbers with an odd count.' },
+
+          { type: 'verdict', ask: 'Does your evidence support your prediction?', truth: [1],
+            yes: 'Your evidence supports it: some numbers do have an odd number of factors. Now find out which.',
+            no: 'Your evidence overturned your prediction: some numbers have an odd number of factors. A single counterexample is enough to sink an "every".' },
+
+          { type: 'pick', title: 'Look closely',
+            ask: 'Which numbers in your table have an odd number of factors?',
+            label: (r) => `${r.x}, with ${r.y} factor${r.y === 1 ? '' : 's'}`, rule: (r) => r.y % 2 === 1,
+            hint: 'Read down the last column of your table. Odd means 1, 3, 5, 7 or 9.',
+            why: 'These are the cases to explain.' },
+
+          { type: 'choice', title: 'Make a conjecture',
+            fig: { type: 'iqtable', hi: (r) => r.y % 2 === 1 },
+            ask: 'What do the numbers with an odd count have in common?',
+            options: ['They are all square numbers', 'They are all odd numbers', 'They are all prime numbers', 'They are all even numbers'],
+            answer: 0,
+            wrong: { 1: 'Is there an even number among them, such as 4 or 16? Look at how each one is made.', 2: 'A prime has exactly two factors, which is even. Look at how each one is made.', 3: 'Is there an odd number among them, such as 1, 9 or 25?' },
+            why: '1, 4, 9, 16, 25, 36, 49: each is a whole number multiplied by itself. Your statement is a conjecture: true in every case you tried, but not yet proved.' },
+
+          { type: 'number', title: 'Test it',
+            text: 'A conjecture is tested on a case you have not tried yet. Take 100, which is 10 × 10.',
+            ask: 'How many factors does 100 have?',
+            answer: 9,
+            hint: 'List the pairs: 1 × 100, 2 × 50, and so on, until the pairs meet.',
+            why: '1, 2, 4, 5, 10, 20, 25, 50, 100: nine, an odd number, as the conjecture predicts. The pair 10 × 10 gives only one factor.' },
+
+          { type: 'choice', title: 'Explain it',
+            text: 'Factors come in pairs that multiply to give the number: for 36, the pairs are 1 × 36, 2 × 18, 3 × 12, 4 × 9 and 6 × 6.',
+            ask: 'Why does a square number always have one factor without a different partner?',
+            options: ['One of its pairs is a number times itself, such as 6 × 6, so that factor is counted only once', 'Square numbers are always odd', 'A square number has no factors except 1 and itself', 'Its biggest factor has no partner'],
+            answer: 0,
+            wrong: { 1: '36 is square and even. Look at the pair 6 × 6.', 2: '36 has nine factors. Look at the pair 6 × 6.', 3: 'The biggest factor, 36, pairs with 1. Which factor pairs with itself?' },
+            why: 'Every other factor has a different partner, so they come two at a time. Only the square root pairs with itself. Even, plus one, is odd.' },
+
+          { type: 'choice', title: 'Turn it round',
+            ask: 'Is the converse true: must every number with an odd number of factors be a square?',
+            options: ['Yes: if no factor paired with itself, the factors would come in pairs and the count would be even', 'No: 15 has an odd number of factors', 'No: every prime has an odd number of factors', 'It cannot be decided'],
+            answer: 0,
+            wrong: { 1: 'List the factors of 15: 1, 3, 5, 15. How many?', 2: 'A prime has exactly two factors. Is two odd?', 3: 'Think about what happens when no factor pairs with itself.' },
+            why: 'So the rule works both ways: a whole number has an odd number of factors exactly when it is a square. That is now proved, not just noticed.' },
+
+          { type: 'number', title: 'Use it',
+            text: ['A corridor has 100 lockers, all shut. Pupil 1 opens every locker. Pupil 2 changes every 2nd locker, shutting it if open and opening it if shut. Pupil 3 changes every 3rd, and so on, up to pupil 100.', 'Locker 12 is changed by pupils 1, 2, 3, 4, 6 and 12: once for each factor of 12.'],
+            ask: 'How many lockers are open at the end?',
+            answer: 10,
+            hint: 'A locker ends up open if it is changed an odd number of times. Which numbers have an odd number of factors?',
+            why: 'Only the lockers changed an odd number of times stay open: the square numbers 1, 4, 9, and so on up to 100. That is 10 lockers.' },
+
+          { type: 'aim', title: 'Hunt it down',
+            text: 'Only one whole number between 30 and 60 has exactly three factors.',
+            ask: 'Reason it out, then test your number on the apparatus. Which number is it?',
+            rig: { type: 'factorrig', n: 30 }, range: [1, 60], whole: true, notWhole: 'Factors belong to whole numbers. Type a whole number.',
+            outside: (v) => `${v} is not a whole number from 1 to 60. The number you want lies between 30 and 60.`,
+            answer: 49,
+            goal: (r) => (r.y === 3 && r.x > 30 && r.x < 60 ? '' : r.x <= 30 || r.x >= 60 ? `${r.x} is not between 30 and 60.` : `${r.x} has ${r.y} factors: ${r.y % 2 ? 'an odd count, so it is a square, but three needs more than being square. Which factors would a number with only three have?' : 'an even count, so it is not a square. A number with three factors must be a square: why?'}`),
+            hint: 'Three is odd, so the number must be a square. Which squares lie between 30 and 60?',
+            hint2: 'A number with exactly three factors has only 1, its square root and itself. So its square root has no factors but 1 and itself.',
+            why: 'Three factors: an odd count, so a square; and only 1, the square root and the number itself, so the square root must be prime. Between 30 and 60 the squares are 36 and 49, and only 49 = 7 × 7 has a prime square root. Its factors are 1, 7 and 49.' },
+
+          { type: 'write', title: 'Write your conclusion',
+            ask: 'State your result, give examples, and explain why it is true.',
+            starters: ['A whole number has an odd number of factors when', 'For example,', 'This is because factors come in pairs, except'],
+            points: ['Result: a whole number has an odd number of factors exactly when it is a square number.', 'Examples: one square with its odd count, and one non square with its even count.', 'Reason: factors come in pairs that multiply to give the number; only in a square does one pair use the same factor twice, so that factor is counted once.'],
+            model: 'A whole number has an odd number of factors exactly when it is a square number. For example, 36 has nine factors, but 35 has four. Factors come in pairs that multiply to give the number. Only in a square does one pair use the same factor twice, such as 6 × 6, so that factor is counted once and the total is odd.' },
+
+          { type: 'next', title: 'Your next question',
+            ask: 'What would you investigate next?',
+            ideas: ['Which numbers have exactly two factors?', 'Which number below 100 has the most factors?', 'What do the numbers with exactly four factors have in common?', 'Is there a quick way to count the factors from the prime factorisation?'] },
+        ] },
+      { id: 'hcflcm', shape: 'direct', title: 'Two numbers, one rule', mins: 12,
+        question: 'How are the HCF and the LCM of two numbers related to the numbers themselves?',
+        finding: 'For every pair of whole numbers, HCF × LCM equals the product of the two numbers. In the prime circles, the product uses the shared primes twice, and so does HCF × LCM.',
+        vars: {
+          x: { label: 'a × b', unit: '', min: 0, max: 600, major: 100, minor: 50, dp: 0, tol: 30 },
+          y: { label: 'HCF × LCM', unit: '', min: 0, max: 600, major: 100, minor: 50, dp: 0, tol: 40 },
+          cols: [{ k: 'list', label: 'the two numbers', text: true }, { k: 'hcf', label: 'HCF', dp: 0 }, { k: 'lcm', label: 'LCM', dp: 0 }],
+        },
+        model: (x) => x,
+        links: [
+          { to: 'lm-prime', text: 'The proof rests on prime factorisation: every whole number is built from primes in exactly one way.' },
+          { to: 'lm-expr', text: 'The proof used letters for products, a = L × M and b = M × R, so one argument covers every pair at once.' },
+          { to: 'lm-linf', text: 'Your crosses lie on y = x, the straight line where the number across equals the number up.' },
+        ],
+        screens: [
+          { type: 'choice', title: 'Wonder',
+            text: ['For 4 and 6, the HCF is 2 and the LCM is 12.', `Multiply them: ${m('2 × 12 = 24')}. And ${m('4 × 6 = 24')} too.`],
+            ask: 'What is worth investigating here?',
+            options: ['Is HCF × LCM always equal to the product of the two numbers?', 'What is 4 × 6?', 'Why is 2 a prime number?', 'Is 24 a square number?'],
+            answer: 0,
+            wrong: { 1: 'That is a sum, not an investigation. What surprising thing happened with the HCF and the LCM?', 2: 'True, but it misses the surprise. What did the HCF and the LCM do?', 3: 'It is not, but that misses the surprise: two different products came out the same. Is that always so?' },
+            why: 'One example is a hint, not a rule. A question that asks "always?" can be tested on many pairs, and a single failure would sink it.' },
+
+          { type: 'predict', title: 'Predict',
+            ask: 'For any two whole numbers, is HCF × LCM equal to the product of the numbers?',
+            options: ['Yes, for every pair', 'Only for some pairs', 'Only when the two numbers share no prime', 'Only when one number is a multiple of the other'] },
+
+          { type: 'choice', title: 'Plan the test',
+            ask: 'Which set of pairs makes the strongest test of a rule that claims to work for every pair?',
+            options: ['Pairs of every kind: some sharing several primes, some sharing none, some where one number is a multiple of the other', 'Ten pairs that share no prime', 'Pairs of even numbers only', 'The same pair, checked ten times'],
+            answer: 0,
+            wrong: { 1: 'If the rule only failed for pairs that share primes, would you ever find out?', 2: 'Odd numbers might behave differently. A rule for every pair must survive every kind of pair.', 3: 'Checking one pair again tells you nothing new about other pairs.' },
+            why: 'A rule claimed for every pair must survive the awkward cases. A good test goes looking for the pair that breaks it.' },
+
+          { type: 'run', title: 'Collect evidence',
+            ask: 'Choose at least six pairs of different kinds. Record each one.',
+            rig: { type: 'vennrig', a: 12, b: 18 }, need: 6, max: 12,
+            start: 'Choose two numbers, then record the pair.', more: 'Choose a different pair and record it.',
+            auto: [[12, 18], [8, 15], [5, 20], [14, 21], [16, 22], [20, 24], [7, 9]],
+            enough: (lab) => {
+              const d = lab.data || [], none = d.filter((r) => r.hcf === 1).length, some = d.filter((r) => r.hcf > 1).length;
+              return none < 1 ? 'Every pair so far shares a prime. A rule for every pair must also survive pairs that share nothing, such as 8 and 15. Try one.'
+                : some < 2 ? 'Most of your pairs share no prime. Add pairs that share one or more, such as 12 and 18.' : '';
+            },
+            why: 'Pairs of different kinds: a fair test of a rule that claims to work for every pair.' },
+
+          { type: 'number', title: 'Check one by hand',
+            fig: { type: 'iqtable' },
+            ask: (lab) => { const r = shared(lab); return `Take the pair ${r.list}. Multiply its HCF by its LCM.`; },
+            answer: (lab) => { const r = shared(lab); return r.hcf * r.lcm; },
+            hint: 'HCF × LCM, using the numbers in that row of your table.',
+            why: (lab) => { const r = shared(lab); return `${r.hcf} × ${r.lcm} = ${r.hcf * r.lcm}. And ${r.a} × ${r.b} = ${r.a * r.b}.`; } },
+
+          { type: 'choice', title: 'Look across the table',
+            fig: { type: 'iqtable', extra: [{ label: 'HCF × LCM', dp: 0, fn: (r) => r.hcf * r.lcm }, { label: 'a × b', dp: 0, fn: (r) => r.a * r.b }] },
+            ask: 'The last two columns are HCF × LCM and the product of the two numbers. What do you notice?',
+            options: ['They are equal in every row', 'HCF × LCM is always the bigger one', 'They are equal only when the HCF is 1', 'There is no pattern'],
+            answer: 0,
+            wrong: { 1: 'Compare the last two numbers in each row. Is one ever bigger?', 2: 'Find a row where the HCF is more than 1. Are the last two columns different there?', 3: 'Compare the last two numbers in each row, one row at a time.' },
+            why: 'Equal in every row, whatever the kind of pair. That is strong evidence, but evidence is not proof: there are infinitely many pairs you have not tried.' },
+
+          { type: 'plot', title: 'Plot it',
+            text: 'Each pair gives two numbers: the product a × b across, and HCF × LCM up.',
+            ask: 'Plot a cross for each pair.' },
+
+          { type: 'trend', title: 'Read the graph',
+            ask: 'What does your graph show?',
+            options: ['The crosses lie on the line y = x, so the two products are equal', 'The crosses lie on a curve', 'The crosses lie on a line sloping down', 'The crosses are scattered, with no pattern'],
+            answer: 0,
+            wrong: { 1: 'Lay a ruler along your crosses. Do they bend away from it?', 2: 'Do bigger products across give smaller ones up?', 3: 'Lay a ruler from the origin through your crosses.' },
+            why: 'On the line y = x, the number across always equals the number up. Every pair you tried lands on it.' },
+
+          { type: 'verdict', ask: 'Does your evidence support your prediction?', truth: [0],
+            no: 'Your evidence overturned your prediction: the rule held for every kind of pair you tried, even the awkward ones.' },
+
+          { type: 'choice', title: 'Prove it',
+            fig: { type: 'pairs', a: 12, b: 18, show: 'both', solved: true, static: true },
+            text: `${m('12 = 2 × 2 × 3')} and ${m('18 = 2 × 3 × 3')}. They share a 2 and a 3.`,
+            ask: 'Why must HCF × LCM equal 12 × 18?',
+            options: ['12 × 18 uses the shared primes twice, once from each number. So does HCF × LCM: the LCM uses every prime once, and the HCF uses the shared primes again', 'Because 6 × 36 happens to equal 216', 'Because the LCM is always the product of the two numbers', 'Because the HCF is always 1'],
+            answer: 0,
+            wrong: { 1: 'True for this pair, but it is not a reason. Why would it work for every pair?', 2: 'The LCM of 12 and 18 is 36, not 216. Look at what each product takes from the circles.', 3: 'The HCF of 12 and 18 is 6. Look at what each product takes from the circles.' },
+            why: 'Call the product of the overlap M, the rest of the first circle L and the rest of the second R. Then a = L × M and b = M × R, so a × b = L × M × M × R. The HCF is M and the LCM is L × M × R, so HCF × LCM = M × L × M × R: the same. Now it is proved for every pair, not just noticed.' },
+
+          { type: 'aim', title: 'Use it, then test it',
+            text: 'The HCF of two numbers is 6 and their LCM is 72. One of the numbers is 18.',
+            ask: 'What is the other number? The apparatus will draw both numbers and check.',
+            rig: { type: 'vennrig', a: 18, b: null }, range: [2, 432], whole: true, notWhole: 'HCF and LCM belong to whole numbers. Type a whole number.',
+            answer: 24,
+            goal: (r) => (r.hcf === 6 && r.lcm === 72 ? '' : `18 and ${r.other} have HCF ${r.hcf} and LCM ${r.lcm}, not 6 and 72.`),
+            hint: 'HCF × LCM is the product of the two numbers, so 18 × ? = 6 × 72.',
+            why: '6 × 72 = 432, and 432 ÷ 18 = 24. The Venn diagram confirms it: 18 and 24 share 2 × 3, so the HCF is 6, and everything in the picture multiplies to 72.' },
+
+          { type: 'choice', title: 'Spot the impossible',
+            ask: 'Can two whole numbers have an HCF of 4 and an LCM of 30?',
+            options: ['No: the HCF divides both numbers, so it divides every common multiple, and 4 does not divide 30', 'Yes: 4 × 30 = 120 = 8 × 15, so the numbers are 8 and 15', 'Yes: any HCF can go with any LCM', 'No: 30 is too small to be an LCM'],
+            answer: 0,
+            wrong: { 1: 'Check it: what is the HCF of 8 and 15? The rule must hold for a real pair, but passing it does not make a pair real.', 2: 'Try to find two such numbers. What must the HCF divide?', 3: '30 is the LCM of 6 and 10, so it is not too small. What must the HCF divide?' },
+            why: 'The HCF divides both numbers, and both numbers divide the LCM, so the HCF must divide the LCM. 30 ÷ 4 is not a whole number. HCF × LCM = a × b is a test that every real pair passes; passing it alone does not make a pair real.' },
+
+          { type: 'write', title: 'Write your conclusion',
+            ask: 'State your result, give examples, and explain why it is true.',
+            starters: ['For any two whole numbers, HCF × LCM', 'For example,', 'This is because the shared primes'],
+            points: ['Result: for any two whole numbers, HCF × LCM equals the product of the numbers.', 'Examples: one pair that shares primes and one that shares none, with the numbers worked out.', 'Reason: the product uses the shared primes twice, once from each number; the LCM uses every prime once and the HCF uses the shared primes again, so both products are made of exactly the same primes.'],
+            model: 'For any two whole numbers, HCF × LCM equals the product of the numbers. For example, 12 and 18 have HCF 6 and LCM 36, and 6 × 36 = 216 = 12 × 18; 8 and 15 share no prime, so their HCF is 1 and their LCM is 120 = 8 × 15. This is because the product of the numbers uses the shared primes twice, once from each number. The LCM uses every prime once and the HCF uses the shared primes again, so HCF × LCM is made of exactly the same primes.' },
+
+          { type: 'next', title: 'Your next question',
+            ask: 'What would you investigate next?',
+            ideas: ['Does the rule work for three numbers?', 'When is the LCM exactly equal to the product of the two numbers?', 'How many different pairs have HCF 6 and LCM 72?', 'When is the HCF equal to the smaller number?'] },
+        ] },
+
+      { id: 'fold', shape: 'exponential', title: 'Fold it to the Moon', mins: 12,
+        question: 'How does the number of layers grow as you fold a sheet of paper in half, again and again?',
+        finding: `Each fold doubles the number of layers: 1, 2, 4, 8, 16, 32, 64, 128. After n folds there are ${m('2<sup>n</sup>')} layers, so 7 folds give ${m('128 = 2<sup>7</sup>')}. Doubling grows so fast that 42 folds of a sheet 0.1 mm thick would make a stack about 440 000 km tall, further than the Moon.`,
+        vars: {
+          x: { label: 'folds', unit: '', min: 0, max: 8, major: 1, minor: 1, dp: 0 },
+          y: { label: 'layers', unit: '', min: 0, max: 140, major: 20, minor: 10, dp: 0 },
+          cols: [{ k: 'x', label: 'folds', dp: 0 }, { k: 'y', label: 'layers', dp: 0 }, { k: 'th', label: 'thickness', unit: 'mm', dp: 1 }],
+        },
+        model: (x) => 2 ** x,
+        follow: [cutThree],
+        links: [
+          { to: 'lm-prime', text: `${m('128 = 2<sup>7</sup>')} is a prime factorisation that uses one prime seven times. Index notation counts the repeats.` },
+          { to: 'm-ind', text: `In Sec 3, ${m('2<sup>7</sup> × 2<sup>3</sup> = 2<sup>10</sup>')} is a law of indices: seven folds, then three more, make ten.` },
+          { to: 'm-exp', text: `Doubling at every step is exponential growth. Its graph, ${m('y = 2<sup>x</sup>')}, returns in Additional Mathematics.` },
+          { to: 'lb-sti', text: 'Bacteria that divide in two every 20 minutes grow by doubling too, which is why food left out on a warm day can make you ill.' },
+        ],
+        screens: [
+          { type: 'choice', title: 'Wonder',
+            text: 'Fold a sheet of paper in half, and in half again. The stack gets thicker each time, and smaller.',
+            ask: 'Which question could you answer by experiment?',
+            options: ['How does the number of layers depend on the number of folds?', 'Why is paper white?', 'Which paper is the nicest to fold?', 'Who first made paper?'],
+            answer: 0,
+            wrong: { 1: 'Folding will not tell you that. Look for a question with two things you can count.', 2: 'Nicest cannot be counted. Look for a question with two things you can count.', 3: 'That is a question for a history book. Look for a question with two things you can count.' },
+            why: 'It names what you change, the number of folds, and what you count, the layers.' },
+
+          { type: 'predict', title: 'Predict',
+            text: 'A sheet of paper is about 0.1 mm thick. Suppose you could fold it in half 42 times.',
+            ask: 'How tall would the stack be?',
+            options: ['About as thick as a book', 'About as tall as a house', 'About as tall as a mountain', 'Taller than the distance to the Moon'] },
+
+          { type: 'run', title: 'Fold and count',
+            ask: 'Record the flat sheet. Then fold it in half, record the layers, and keep going until it will not fold again.',
+            rig: { type: 'foldrig' }, need: 6, max: 8,
+            start: 'Record the flat sheet first: 0 folds, 1 layer.', more: 'Fold it in half again, then record it.',
+            auto: [0, 1, 2, 3, 4, 5, 6, 7],
+            enough: (lab) => { const xs = (lab.data || []).map((r) => r.x); return Math.min(...xs) > 0 ? 'Record the flat sheet as well: press Unfold, record 0 folds, then fold again.' : Math.max(...xs) < 7 ? 'Keep folding until the sheet will not fold again, at seven folds. The last folds show the pattern best.' : ''; },
+            why: 'Every fold from the flat sheet to the last one: enough to see the rule.' },
+
+          { type: 'plot', title: 'Plot your readings' },
+
+          { type: 'trend', title: 'The pattern',
+            ask: 'Describe the pattern.',
+            options: ['Each fold doubles the layers, so the graph curves upwards, more and more steeply', 'Each fold adds two layers, so the graph is a straight line', 'Each fold adds one more layer than the fold before', 'The number of layers levels off'],
+            answer: 0,
+            wrong: { 1: 'Read your table from 3 folds to 4 folds. How many layers were added?', 2: 'From 5 folds to 6 folds, how many layers were added? Is that one more than from 4 to 5?', 3: 'Look at the last points on your graph. Are they levelling off?' },
+            why: 'One layer becomes 2, then 4, 8, 16, 32, 64, 128. Each fold adds as many layers as there already were, so each step up is bigger than the last.' },
+
+          { type: 'fill', title: 'Index notation', mathy: true,
+            ask: 'After 7 folds there are 128 layers. Write 128 as a power of 2.',
+            template: '128 = 2<sup>{0}</sup>', bank: ['6', '7', '8', '64'], answers: ['7'],
+            hint: 'Count how many times you doubled to get from 1 layer to 128.',
+            why: `${m('128 = 2 × 2 × 2 × 2 × 2 × 2 × 2 = 2<sup>7</sup>')}: one 2 for each fold.` },
+
+          { type: 'choice', title: 'The rule', cols: true,
+            ask: 'After n folds, how many layers are there?',
+            options: [m('2<sup>n</sup>'), m('2n'), m('n<sup>2</sup>'), m('n + 2')],
+            answer: 0,
+            wrong: { 1: `${m('2n')} gives 2, 4, 6, 8. Check your table at 3 folds.`, 2: `${m('n<sup>2</sup>')} gives 1, 4, 9, 16. Check your table at 3 folds.`, 3: `${m('n + 2')} gives 3, 4, 5. Check your table.` },
+            why: `Each fold multiplies the layers by 2, so n folds multiply by 2, n times: ${m('2<sup>n</sup>')}. Check: ${m('2<sup>3</sup> = 8')} layers after 3 folds.` },
+
+          { type: 'number', title: 'Ten folds',
+            ask: `Each layer is 0.1 mm thick. After 10 folds there would be ${m('2<sup>10</sup> = 1024')} layers. How thick is the stack?`,
+            answer: 102.4, tol: 0.1, unit: 'mm',
+            hint: '1024 layers, each 0.1 mm thick.',
+            why: '1024 × 0.1 mm = 102.4 mm, about 10 cm: as thick as a large dictionary.' },
+
+          { type: 'choice', title: 'Twenty folds',
+            text: `Ten more folds multiply the layers by ${m('2<sup>10</sup> = 1024')}, about a thousand.`,
+            ask: `After 20 folds there would be ${m('2<sup>20</sup> = 1 048 576')} layers. About how tall is the stack?`,
+            options: ['About 10 cm', 'About 1 m', 'About 105 m, as tall as a block of flats 35 storeys high', 'About 100 km'],
+            answer: 2,
+            wrong: { 0: 'That is the stack after 10 folds. Ten more folds multiply it by about a thousand.', 1: '1 048 576 × 0.1 mm is about 105 000 mm. How many metres is that?', 3: '1 048 576 × 0.1 mm is about 105 000 mm. How many metres is that?' },
+            why: '1 048 576 × 0.1 mm = 104 857.6 mm, about 105 m. Every ten folds multiply the height by about a thousand.' },
+
+          { type: 'choice', title: 'Forty two folds',
+            text: `${m('2<sup>42</sup>')} is about 4 400 000 000 000: four million million.`,
+            ask: 'After 42 folds, how tall would the stack be?',
+            options: ['About 440 km', 'About 4 400 km', 'About 44 000 km', 'About 440 000 km'],
+            answer: 3,
+            hint: '4 400 000 000 000 × 0.1 mm = 440 000 000 000 mm. There are 1 000 000 mm in 1 km.',
+            wrong: { 0: 'Multiply the layers by 0.1 mm first, then change millimetres into kilometres: 1 km is 1 000 000 mm.', 1: 'Multiply the layers by 0.1 mm first, then change millimetres into kilometres: 1 km is 1 000 000 mm.', 2: 'Multiply the layers by 0.1 mm first, then change millimetres into kilometres: 1 km is 1 000 000 mm.' },
+            why: '440 000 000 000 mm ÷ 1 000 000 = 440 000 km. The Moon is about 384 000 km away, so the stack would reach past it.' },
+
+          { type: 'verdict', ask: 'How did your prediction do?', truth: [3],
+            options: ['My prediction was right', 'My prediction was too small'],
+            yes: 'You trusted the doubling. Most people guess far too small.',
+            no: 'Almost everyone guesses far too small. Adding a little each time feels like the right picture, but doubling each time grows far faster than that.' },
+
+          { type: 'choice', title: 'Why only seven?',
+            ask: 'Why can nobody fold a sheet of A4 in half 42 times?',
+            options: ['Each fold doubles the thickness and halves the area, so after about seven folds the stack is too small and too thick to bend', 'Paper becomes too slippery after a few folds', 'The paper wears out along the creases', 'It would take too long'],
+            answer: 0,
+            wrong: { 1: 'Slipping is not the problem. Look at the stack from above and from the side after seven folds.', 2: 'Creases do weaken paper, but that is not what stops you. Look at the stack from above and from the side after seven folds.', 3: 'Forty two folds would take only a few minutes, if they were possible. Look at the stack after seven folds.' },
+            why: 'After 7 folds the stack is 128 layers thick, but its top is only one 128th of the sheet. A small, thick block will not bend. The doubling that makes the thickness grow so fast makes the area shrink just as fast.' },
+
+          { type: 'number', title: 'Use it',
+            text: 'In warm food, one kind of bacterium can divide into two every 20 minutes.',
+            ask: 'Starting from one bacterium, how many are there after 3 hours?',
+            answer: 512, tol: 0,
+            hint: '3 hours is 9 lots of 20 minutes. Each one doubles the number.',
+            why: `Nine doublings: ${m('2<sup>9</sup> = 512')}. Three hours more makes ${m('2<sup>18</sup>')}, over a quarter of a million. That is why cooked food should not be left out on a warm day.` },
+
+          { type: 'write', title: 'Write your conclusion',
+            ask: 'State the rule, give your evidence, and explain why the stack grows so fast.',
+            starters: ['Each fold', 'From my table,', 'After n folds there are'],
+            points: [`Rule: each fold doubles the layers, so after n folds there are ${m('2<sup>n</sup>')} layers.`, 'Evidence: at least three rows from your table, such as 3 folds and 8 layers.', `Index notation: ${m('128 = 2<sup>7</sup>')}, one 2 for each fold.`, 'Why so fast: each fold doubles everything already there, so each step up is bigger than the last. Forty two folds would reach past the Moon.'],
+            model: `Each fold doubles the number of layers. From my table, 0 folds gave 1 layer, 3 folds gave 8 layers and 7 folds gave 128 layers, and ${m('128 = 2<sup>7</sup>')}. So after n folds there are ${m('2<sup>n</sup>')} layers. The stack grows so fast because each fold doubles everything already there: after 10 folds it would be about 10 cm thick, after 20 folds about 105 m, and after 42 folds about 440 000 km, further than the Moon.` },
+
+          { type: 'next', title: 'Your next question',
+            ask: 'What would you investigate next?',
+            ideas: ['What happens to the area of the top of the stack with each fold?', 'How many folds would it take to pass the top of Mount Everest?', 'If you cut the sheet into three each time instead of folding it in half, what is the rule?', 'How large a sheet would you need to fold it eight times?'] },
+        ] },
+      { id: 'decimals', title: 'Which fractions stop?', mins: 12,
+        question: 'Which fractions give a decimal that stops, and why?',
+        finding: 'A fraction in its simplest form gives a decimal that stops exactly when the only prime factors of its denominator are 2 and 5. Any other prime makes the decimal repeat, because in long division a remainder must come back.',
+        vars: {
+          x: { label: 'n', unit: '', dp: 0 },
+          y: { label: 'decimal places', unit: '', dp: 0 },
+          cols: [
+            { k: 'x', label: 'n', dp: 0 },
+            { k: 'pf', label: 'prime factors of n', text: true },
+            { k: 'dec', label: '1 ÷ n', text: true, html: (r) => Studio.decHTML(r.x, 8) },
+            { k: 'how', label: 'stops or repeats?', text: true },
+          ],
+        },
+        noGraph: true,
+        hi: (r) => r.stops,
+        links: [
+          { to: 'lm-prime', text: `Prime factorisation decides it: ${m('40 = 2<sup>3</sup> × 5')}, so 1 ÷ 40 stops; ${m('12 = 2<sup>2</sup> × 3')}, so 1 ÷ 12 repeats.` },
+          { to: 'lm-real', text: 'Every fraction is a decimal that stops or repeats. A decimal that does neither, such as π or √2, cannot be written as a fraction: it is irrational.' },
+          { to: 'lm-sf', text: `A repeating decimal never ends, so in a calculation it is rounded: ${fr(1, 3)} is 0.33 to 2 decimal places.` },
+        ],
+        screens: [
+          { type: 'predict', title: 'Wonder',
+            text: [`Some fractions give a decimal that stops: ${m('1 ÷ 4 = 0.25')}. Others never stop: ${m('1 ÷ 3 = 0.333…')}, with 3s for ever.`, 'Change the number you divide by, and sometimes the decimal stops and sometimes it does not.'],
+            ask: 'What do you think decides whether 1 ÷ n stops?',
+            options: ['Whether n is odd or even', 'How big n is', 'Something about the factors of n', 'Nothing: it is random'],
+            after: 'Your prediction is saved. Now collect some evidence.' },
+
+          { type: 'run', title: 'Collect evidence',
+            ask: 'Divide 1 by at least ten different numbers. Watch the remainders in the long division, and record each one.',
+            rig: { type: 'decrig', n: 4 }, need: 10, max: 16,
+            start: 'Choose n, then record it.', more: 'Choose another n and record it.',
+            auto: [2, 3, 4, 5, 6, 7, 8, 10, 12, 16, 20, 25],
+            enough: (lab) => {
+              const d = lab.data || [], st = d.filter((r) => r.stops).length, xs = d.map((r) => r.x);
+              if (Math.max(...xs) < 20) return `Your numbers only go up to ${Math.max(...xs)}. Try some larger ones as well, above 20, so you can tell whether the size of n matters.`;
+              return st >= 4 && d.length - st >= 3 ? '' : st < 4 ? `Only ${st} of your numbers give${st === 1 ? 's' : ''} a decimal that stops. Find more that stop, so you can see what they share. Small numbers are a good place to look.` : 'Most of your numbers stop. Find a few that repeat as well, so you can compare.';
+            },
+            hint: 'Try every number from 2 to 12, then a few larger ones such as 16, 20 and 25.',
+            why: 'Enough evidence, with decimals that stop and decimals that repeat.' },
+
+          { type: 'verdict', ask: 'Does your evidence support your prediction?', truth: [2],
+            yes: 'Your evidence supports it. Now pin down which factors matter.',
+            no: 'Your evidence points somewhere else. 1 ÷ 5 stops but 1 ÷ 3 does not; 1 ÷ 4 stops but 1 ÷ 6 does not; and the same n gives the same decimal every time. Look at the factors.' },
+
+          { type: 'pick', title: 'Look closely',
+            ask: 'Which numbers in your table give a decimal that stops?',
+            label: (r) => `${m(`1 ÷ ${r.x}`)} = ${Studio.decHTML(r.x, 10)}`, rule: (r) => r.stops,
+            hint: 'Read the last column of your table.',
+            why: 'These are the cases to explain.' },
+
+          { type: 'choice', title: 'Make a conjecture',
+            fig: { type: 'iqtable', hi: (r) => r.stops },
+            ask: 'Look at the prime factors of the numbers that stop. What do they have in common?',
+            options: ['Their only prime factors are 2 and 5', 'They are all even', 'They are all factors of 100', 'They are all smaller than 30'],
+            answer: 0,
+            wrong: { 1: '1 ÷ 5 = 0.2 stops, and 5 is odd. And 6 is even: does 1 ÷ 6 stop?', 2: '1 ÷ 8 = 0.125 stops, but 8 is not a factor of 100. Look at the column of prime factors.', 3: '1 ÷ 3 repeats, and 3 is small. Size does not decide it. Look at the column of prime factors.' },
+            why: '2, 4, 5, 8, 10, 16, 20, 25: every one is made of 2s and 5s, and nothing else. Every number that repeats has another prime in it, such as 3, 7 or 11. This is a conjecture: true in every case you tried, but not yet explained.' },
+
+          { type: 'number', title: 'Why 2s and 5s?',
+            text: [`A decimal that stops is a fraction over 10, 100 or 1000: ${m(`0.25 = ${fr(25, 100)}`)}. And ${m('10 = 2 × 5')}, ${m('100 = 2<sup>2</sup> × 5<sup>2</sup>')}, ${m('1000 = 2<sup>3</sup> × 5<sup>3</sup>')}: powers of 10 are made of 2s and 5s, in equal numbers.`, `Take ${m('8 = 2<sup>3</sup>')}. It has three 2s, so it needs three 5s to make 1000. Multiply the top and the bottom of ${fr(1, 8)} by ${m('5<sup>3</sup> = 125')}.`],
+            ask: `${fr(1, 8)} = ${fr('?', 1000)}. What number goes on top?`,
+            answer: 125,
+            hint: 'Whatever you multiply the bottom by, multiply the top by the same.',
+            why: `${m(`${fr(1, 8)} = ${fr(125, 1000)} = 0.125`)}. Any number made only of 2s and 5s can be topped up with more 2s or 5s until it is a power of 10, so its decimal stops.` },
+
+          { type: 'choice', title: 'Why not 3?',
+            ask: `Why can ${fr(1, 3)} never be written as a fraction over 10, 100, 1000 or any power of 10?`,
+            options: ['3 is not a factor of any power of 10: powers of 10 are made of 2s and 5s only', 'Because 3 is odd', 'Because 3 does not go into 1', 'Because no one has found the right power of 10 yet'],
+            answer: 0,
+            wrong: { 1: `5 is odd too, yet ${m(`${fr(1, 5)} = ${fr(2, 10)}`)}. What are 10, 100 and 1000 made of?`, 2: '4 does not go into 1 either, yet 1 ÷ 4 = 0.25. Think about what the bottom of the fraction would have to be.', 3: 'Every power of 10 is made of 2s and 5s, however far you go. Could a 3 ever appear among its prime factors?' },
+            why: 'A number has only one prime factorisation, and for a power of 10 it is 2s and 5s. So 3 never divides one, however far you go, and neither does 7, 11 or any prime other than 2 and 5. The rule works both ways: 1 ÷ n stops exactly when n is made of 2s and 5s only. This rule goes a step beyond the syllabus.' },
+
+          { type: 'number', title: 'Why it repeats',
+            fig: { type: 'decfig', n: 7 },
+            text: 'Read the remainders when 1 is divided by 7: 3, 2, 6, 4, 5, and then 1 again, where it started. Each step depends only on the remainder before it, so from there every step is the same as before.',
+            ask: 'When you divide by 7, how many different remainders, other than 0, are possible?',
+            answer: 6,
+            hint: 'A remainder is always smaller than the number you divide by.',
+            why: 'Only 1, 2, 3, 4, 5 or 6. So within six steps a remainder must come back, and the digits repeat from there. Dividing by any n, either a remainder of 0 stops the decimal, or a remainder comes back within n − 1 steps. That every fraction gives a decimal that stops or repeats is part of the Sec 1 work on rational numbers.' },
+
+          { type: 'choice', title: 'A trap',
+            text: `${m('12 = 2<sup>2</sup> × 3')}, so 1 ÷ 12 repeats: ${m(`${fr(1, 12)} = ${Studio.decHTML(12)}`)}.`,
+            ask: `Does ${fr(3, 12)} give a decimal that stops?`,
+            options: [`Yes: ${m(`${fr(3, 12)} = ${fr(1, 4)} = 0.25`)}`, 'No: 12 has a 3 in it, so it repeats', 'Only on a calculator', 'It cannot be decided'],
+            answer: 0,
+            wrong: { 1: `Simplify ${fr(3, 12)} first. What is it in its simplest form?`, 2: 'A calculator only shows what is already true. Simplify the fraction first.', 3: `Simplify ${fr(3, 12)} first, then look at the bottom.` },
+            why: 'The 3 on top cancels the 3 underneath. So the rule is about the denominator of a fraction in its simplest form: simplify first, then look at the prime factors of the bottom.' },
+
+          { type: 'aim', title: 'Hunt it down',
+            text: 'Of the whole numbers from 31 to 39, exactly one gives a decimal that stops when you divide 1 by it.',
+            ask: 'Reason it out from prime factors, then test your number on the apparatus. Which number is it?',
+            rig: { type: 'decrig', n: 31 }, range: [2, 100], whole: true, notWhole: 'You divide 1 by a whole number here. Type a whole number.',
+            outside: (v) => `${v} is not a whole number from 2 to 100. The number you want lies between 31 and 39.`,
+            answer: 32,
+            goal: (r) => {
+              if (r.x < 31 || r.x > 39) return `${r.x} is not between 31 and 39.`;
+              if (r.stops) return '';
+              const odd = [...new Set(Studio.num.primeFactors(r.x))].filter((q) => q !== 2 && q !== 5);
+              return odd[0] === r.x ? `1 ÷ ${r.x} repeats: ${r.x} is itself a prime, and not 2 or 5.` : `1 ÷ ${r.x} repeats: ${r.x} = ${r.pf}, and the ${odd.join(' and the ')} make${odd.length === 1 ? 's' : ''} it repeat.`;
+            },
+            hint: 'Look for a number between 31 and 39 whose only prime factors are 2 and 5.',
+            hint2: 'Numbers made of 2s alone: 2, 4, 8, 16, and then?',
+            why: `${m('32 = 2<sup>5</sup>')}, made of 2s only, so 1 ÷ 32 = 0.03125 stops after five places. Every other number from 31 to 39 has a prime other than 2 and 5 in it: 31 and 37 are prime, ${m('33 = 3 × 11')}, ${m('35 = 5 × 7')}.` },
+
+          { type: 'write', title: 'Write your conclusion',
+            ask: 'State the rule, give examples from your table, and explain why it works.',
+            starters: ['A fraction gives a decimal that stops when', 'For example,', 'This is because'],
+            points: ['Rule: a fraction in its simplest form gives a decimal that stops exactly when the only prime factors of its denominator are 2 and 5.', 'Examples from your table: one that stops, with its prime factors, and one that repeats, with the prime that makes it repeat.', 'Why it stops: a decimal that stops is a fraction over a power of 10, and powers of 10 are made of 2s and 5s only.', 'Why it repeats: in long division the remainder is always smaller than the number you divide by, so if it never reaches 0, a remainder must come back, and the digits repeat from there.'],
+            model: `A fraction in its simplest form gives a decimal that stops exactly when the only prime factors of its denominator are 2 and 5. For example, 1 ÷ 40 = 0.025 stops, and ${m('40 = 2<sup>3</sup> × 5')}, but 1 ÷ 12 = 0.08333… repeats, because ${m('12 = 2<sup>2</sup> × 3')} has a 3 in it. A decimal that stops is a fraction over 10, 100 or 1000, and these are made of 2s and 5s only, so no other prime can divide them. When the remainder never reaches 0 it must come back, because it is always smaller than the number I divide by, and from then on the digits repeat.` },
+
+          { type: 'next', title: 'Your next question',
+            ask: 'What would you investigate next?',
+            ideas: ['Why does 1 ÷ 7 repeat a block of six digits, but 1 ÷ 3 a block of only one?', 'What are 1 ÷ 9, 2 ÷ 9 and 3 ÷ 9? So what should 9 ÷ 9 be?', 'Which fractions with 12 on the bottom stop?', 'How many decimal places does 1 ÷ 2, 1 ÷ 4, 1 ÷ 8 and so on have? Why?'] },
+        ] },
     ],
 
     simulate: [

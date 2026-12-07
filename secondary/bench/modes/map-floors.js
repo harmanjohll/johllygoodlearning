@@ -56,6 +56,7 @@
     ['lm-sf', 'Rounding and estimation', 'Round to a stated number of decimal places or significant figures, and estimate an answer first to check that a calculator result is sensible.', 'Maths N1, Sec 1'],
   ]);
   add('m-rat', [
+    ['lm-pctof', 'Percentages', 'Per cent means out of a hundred. To express a as a percentage of b, work out a ÷ b × 100%: 18 out of 24 is 75%. Percentages put quantities with different wholes on one scale, and can be more than 100%.', 'Maths N3, Sec 1'],
     ['lm-scale', 'Map scales', 'On a 1 : 50 000 map, 1 cm stands for 50 000 cm, which is 0.5 km. Areas scale by the square of the length scale, so 1 cm² stands for 0.25 km².', 'Maths N2, Sec 2'],
   ]);
   add('m-speed', [
@@ -97,21 +98,17 @@
 
   /* Physics: Lower Secondary Science */
   add('p-meas', [
+    ['lp-meas', 'Measuring length, mass and volume', 'Choose the instrument for the size of what you measure: a measuring tape, metre rule or digital calipers for length, an electronic balance for mass, a measuring cylinder for the volume of a liquid. Read a liquid at the bottom of its meniscus.', 'LSS 1 and 2'],
     ['lp-acc', 'Accuracy and precision', 'Accuracy is how close a measurement is to the true value. Precision is how close repeated measurements of the same quantity are to one another.', 'LSS 1'],
     ['lp-errs', 'Zero error and parallax error', 'A zero error is a reading the instrument shows when there should be none, so every reading is off by the same amount. Parallax error comes from reading a scale at an angle instead of straight on, at eye level.', 'LSS 1'],
+    ['lp-displ', 'Volume by displacement', 'A solid that sinks pushes aside its own volume of water. Its volume is the rise in the level in a measuring cylinder, or the water it pushes out of a displacement can.', 'LSS 2'],
+    ['lp-dens', 'Density', 'Density is mass per unit volume, ρ = m/V, in g/cm³ or kg/m³. An object sinks if it is denser than the liquid or gas around it, and floats if it is less dense.', 'LSS 2'],
   ]);
   add('p-dyn', [
     ['lp-force', 'Forces and their effects', 'A force can change an object’s state of rest or motion, or change its shape or size. Friction is a contact force; gravitational and magnetic forces act without contact.', 'LSS 9'],
     ['lp-wm', 'Mass and weight', 'Mass is the amount of matter in an object, measured in kilograms, and is the same everywhere. Weight is the gravitational force on it, measured in newtons, so it is smaller on the Moon.', 'LSS 9'],
-  ]);
-  add('p-mom', [
-    ['lp-turn', 'The turning effect of a force', 'A force can make an object turn about a pivot, as when a spanner turns a nut or a lever prises open the lid of a tin.', 'LSS 9'],
-  ]);
-  add('p-pres', [
+    ['lp-turn', 'The turning effect of a force', 'A force can make an object turn about a pivot, as when a spanner turns a nut or a lever prises open the lid of a tin. A larger force, or one further from the pivot, turns it more.', 'LSS 9'],
     ['lp-press', 'Pressure in everyday life', 'Pressure = force ÷ area, so the same force on a smaller area gives a larger pressure, which is why a sharp knife cuts. Air and water press too: atmospheric pressure works a drinking straw, and water pressure rises with depth.', 'LSS 9'],
-    ['lp-dens', 'Density', 'Density is mass per unit volume, ρ = m/V, in g/cm³ or kg/m³. An object sinks if it is denser than the liquid or gas around it, and floats if it is less dense.', 'LSS 2'],
-  ]);
-  add('p-en', [
     ['lp-work', 'Work done', 'Work is done when a force moves an object in the direction of the force, and doing work transfers energy. Work and energy are both measured in joules.', 'LSS 9'],
     ['lp-conv', 'Energy is conserved', 'Energy can be converted from one form to another and transferred from one object to another, but it is never created or destroyed.', 'LSS 9'],
   ]);
@@ -121,7 +118,7 @@
   ]);
   add('p-tp', [
     ['lp-3ways', 'Three ways heat travels', 'Heat travels by conduction, mainly through solids; by convection, through liquids and gases; and by radiation, which needs no medium. Poor conductors such as air and plastic are used as insulators.', 'LSS 10'],
-    ['lp-surf', 'Surfaces and radiation', 'A dull black surface emits and absorbs radiation faster than a shiny white one, and a hotter surface emits radiation faster than a cooler one.', 'LSS 10'],
+    ['lp-surf', 'Surfaces and radiation', 'A dull black surface emits and absorbs radiation faster than a shiny silver one, and a hotter surface emits radiation faster than a cooler one.', 'LSS 10'],
   ]);
   add('p-tpm', [
     ['lp-melt', 'Melting and boiling', 'On heating, the particles of a solid gain energy until they break free of their fixed positions, and it melts. With still more energy, particles throughout the liquid break away from one another to form a gas, and it boils.', 'LSS 7'],
@@ -150,7 +147,11 @@
 
   /* Chemistry: Lower Secondary Science */
   add('c-exp', [
+    ['lc-elem', 'Elements', 'Elements are the basic building blocks of all matter, living and nonliving. The Periodic Table lists every element and separates the metals from the nonmetals.', 'LSS 3'],
+    ['lc-cpd', 'Compounds', 'A compound is two or more elements chemically combined, and it behaves differently from them: sodium, a reactive metal, and chlorine, a poisonous gas, combine to form table salt.', 'LSS 3'],
     ['lc-mix', 'Mixtures', 'A mixture contains two or more substances that are not chemically combined, so each keeps its own properties. A solution, made when a solute dissolves in a solvent, is a mixture, and so is a suspension.', 'LSS 3'],
+    ['lc-dissolve', 'Rate of dissolving', 'Stirring, warming the solvent and breaking the solute into smaller pieces all make it dissolve faster. Dissolving is a physical change, but temperature and particle size matter again for the speed of chemical reactions.', 'LSS 3'],
+    ['lc-solub', 'Solubility', 'The solubility of a substance is the greatest mass of it that dissolves in 100 g of a solvent at a given temperature; the solution is then saturated. For most solids it rises as the temperature rises, though for salt only a little.', 'LSS 3'],
     ['lc-sep', 'Choosing a separation method', 'Each method uses a property that differs: a magnet pulls out iron, filtration holds back an insoluble solid, evaporation leaves a dissolved solid behind, and paper chromatography separates dyes.', 'LSS 4'],
     ['lc-dist', 'Distillation and clean water', 'Distillation boils a solution and condenses the vapour to collect the pure solvent. Desalination turns seawater into drinking water by distillation or by reverse osmosis, one source of Singapore’s water.', 'LSS 4'],
   ]);
@@ -158,34 +159,21 @@
     ['lc-parts', 'The particle model', 'Matter is made of tiny, discrete particles in constant, random motion. It is a model: the particles cannot be seen, but the model explains what we observe.', 'LSS 7'],
     ['lc-diffu', 'How diffusion happens', 'Because particles move randomly, there is a net movement of particles from a region of higher concentration to a region of lower concentration. That is how a smell spreads across a room.', 'LSS 7'],
     ['lc-atom', 'Inside an atom', 'An atom is electrically neutral: a positively charged nucleus of protons and neutrons, with negatively charged electrons moving around it. Each element has its own number of protons.', 'LSS 8'],
+    ['lc-mol', 'Molecules', 'A molecule is a group of two or more atoms chemically combined. A water molecule has two hydrogen atoms and one oxygen atom; an oxygen molecule has two oxygen atoms.', 'LSS 8'],
+    ['lc-formula', 'Reading a chemical formula', 'A formula shows the types and numbers of atoms: CO₂ has one carbon atom and two oxygen atoms.', 'LSS 8'],
   ]);
   add('c-bond', [
     ['lc-props', 'Physical properties', 'Electrical and thermal conductivity, melting and boiling point, strength, hardness, flexibility and density can be observed or measured. Data on them tell you which material suits a job.', 'LSS 2'],
-    ['lc-cpd', 'Compounds', 'A compound is two or more elements chemically combined, and it behaves differently from them: sodium, a reactive metal, and chlorine, a poisonous gas, combine to form table salt.', 'LSS 3'],
-    ['lc-mol', 'Molecules', 'A molecule is a group of two or more atoms chemically combined. A water molecule has two hydrogen atoms and one oxygen atom; an oxygen molecule has two oxygen atoms.', 'LSS 8'],
   ]);
-  add('c-calc', [
+  add('c-chg', [
     ['lc-chg', 'Chemical change', 'A chemical change forms one or more new substances. A word equation names the reactants and the products: magnesium + oxygen → magnesium oxide.', 'LSS 11'],
     ['lc-conserve', 'Conservation of mass', 'In a chemical reaction, atoms are rearranged but never created or destroyed. So the total mass stays the same, as long as no gas escapes.', 'LSS 11'],
-    ['lc-formula', 'Reading a chemical formula', 'A formula shows the types and numbers of atoms: CO₂ has one carbon atom and two oxygen atoms.', 'LSS 8'],
-  ]);
-  add('c-acid', [
     ['lc-ind', 'Indicators', 'Acids turn blue litmus red and alkalis turn red litmus blue. Universal Indicator shows how acidic or alkaline a solution is by its colour, and some plant extracts work as indicators too.', 'LSS 11'],
     ['lc-acids', 'How acids react', 'Acid + alkali → salt + water, which is neutralisation. Acid + metal → salt + hydrogen, and acid + carbonate → salt + water + carbon dioxide.', 'LSS 11'],
-  ]);
-  add('c-redox', [
     ['lc-oxid', 'Oxidation in everyday life', 'Oxidation is a chemical change in which a substance combines with oxygen. Rusting and cellular respiration are both oxidation reactions.', 'LSS 11'],
     ['lc-plate', 'Electroplating', 'Passing an electric current through a suitable solution can coat an object with a thin layer of metal. It is a chemical change caused by electricity.', 'LSS 11'],
-  ]);
-  add('c-pt', [
-    ['lc-elem', 'Elements', 'Elements are the basic building blocks of all matter, living and nonliving. The Periodic Table lists every element and separates the metals from the nonmetals.', 'LSS 3'],
-  ]);
-  add('c-en', [
     ['lc-comb', 'Combustion', 'Combustion is burning: a substance reacts with oxygen and gives out heat and light. When natural gas burns, methane + oxygen → carbon dioxide + water.', 'LSS 11'],
     ['lc-decomp', 'Thermal decomposition', 'Heating breaks some compounds down into two or more simpler substances: calcium carbonate → calcium oxide + carbon dioxide.', 'LSS 11'],
-  ]);
-  add('c-rate', [
-    ['lc-dissolve', 'Rate of dissolving', 'Stirring, warming the solvent and breaking the solute into smaller pieces all make it dissolve faster. Dissolving is a physical change, but temperature and particle size matter again for the speed of chemical reactions.', 'LSS 3'],
   ]);
 
   /* Biology: Lower Secondary Science */
@@ -247,11 +235,18 @@
     'p-wave': ['p-light'],
     'p-ems': ['p-light'], // the visible spectrum from dispersion
     'p-stat': ['c-part'], // charges in the atom
+    'p-mom': ['p-dyn'], // the turning effect of a force, at Lower Secondary in Forces
+    'p-pres': ['p-dyn'], // pressure in everyday life, at Lower Secondary in Forces
+    'p-en': ['p-dyn'], // work done and the conservation of energy, at Lower Secondary in Forces
     'p-mag': ['p-dyn', 'p-em'], // magnetic force acts without contact; electromagnets
     'p-emi': ['p-em', 'p-en'], // magnetic effect of a current; energy conversion
-    'c-qa': ['c-acid'], // indicators and gas forming reactions are the first tests
-    'c-org': ['c-en', 'c-bond'], // combustion of fuels; molecules
-    'c-air': ['c-en'], // products of combustion
+    'c-calc': ['c-chg'], // atoms rearranged and mass conserved
+    'c-acid': ['c-chg'], // indicators and how acids react
+    'c-redox': ['c-chg'], // oxidation and electroplating
+    'c-en': ['c-chg'], // combustion and thermal decomposition
+    'c-qa': ['c-chg'], // indicators and gas forming reactions are the first tests
+    'c-org': ['c-chg', 'c-bond'], // combustion of fuels; molecules
+    'c-air': ['c-chg'], // products of combustion
     'b-exc': ['b-th', 'b-move'], // blood vessels and diffusion
   };
   M.topics.forEach((t) => { if (needs[t.id]) t.needs = needs[t.id]; });
