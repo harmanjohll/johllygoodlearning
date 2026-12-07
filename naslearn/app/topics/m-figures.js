@@ -898,7 +898,7 @@
     quiz: [
       { type: 'choice', lesson: 'make', fig: pic('flag', { mx: 130, alt: 'A flag made of shapes' }),
         ask: 'Which shapes make this flag?', options: ['a rectangle and a triangle', 'a square and a triangle', 'a rectangle and a quarter circle'], answer: 0,
-        why: 'The pole has 2 long sides and 2 short sides, so it is a rectangle. The flag has 3 straight sides, so it is a triangle.' },
+        why: 'The pole has 2 long sides and 2 short sides, so it is a rectangle. The cloth at the top has 3 straight sides, so it is a triangle.' },
       { type: 'choice', lesson: 'make', text: 'Nas turns a semicircle so that its flat side is on the left.',
         fig: row([{ k: 'semi', rot: 90 }], { alt: 'A shape with 1 straight side on the left and a curved side on the right' }),
         ask: 'What shape is it now?', options: ['a semicircle', 'a quarter circle', 'a circle'], answer: 0,

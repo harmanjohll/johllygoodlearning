@@ -2,6 +2,52 @@
 
 Every build is numbered and the number is shown in the product (Grown ups, and the foot of the home page).
 
+## v1.4 (7 Dec 2026)
+
+Three new topics, 72 in all, a second reader for the three topics added in v1.3, and Harman’s answers to three content questions.
+
+- English, Tomorrow and later: What has not happened yet; Will and a doing word; Yesterday, every day, tomorrow; My plans. A time line where she moves a child from yesterday to every day to tomorrow and the sentence changes to match (walked, walks, will walk); will not and won’t; writing her own plans.
+- English, Posters and notices: What is a poster for?; When and where; Signs and notices; Menus and timetables. Posters, signs, a menu and a timetable where she taps the part that answers what, when or where, and a poster maker.
+- Malay, Hari perayaan: Perayaan di Singapura; Ucapan selamat; Apa yang kita lakukan; Perayaan saya. Hari Raya, Tahun Baru Cina, Deepavali, Krismas and Hari Kebangsaan, the things that go with each, a greeting card that shows and reads the right greeting, and pada for a festival.
+- Giving instructions says “action word” for the word that starts a step, as Harman asked; its lesson Bossy words is now Action words.
+- Answer key review of the v1.3 topics: Short forms now accepts any correct short form in her own sentence (won’t, I’ve, let’s); Giving instructions said “a action word” after the rename, and two step orders could be argued either way (rinse or wash the toothbrush first; water the seed or move the cup first), now each has one order; Di sekolah had a question that did not match its English line, a hint that used di mana outside a question, a write check that always passed, and a girl in a picture called Ali.
+- Di sekolah keeps pengawas, guru besar, lencana and pentas, and the pejabat as where a sick pupil goes, as Harman confirmed.
+- Tomorrow and later marks no good English wrong: “Next week Ravi visits the zoo” and “Every Sunday Mei will swim” are not used as wrong answers.
+- Tests: every lesson and quiz in all seventy two topics walked at 390 px and at 1280 px in the dark theme; the Drill test; Look back run end to end.
+
+## v1.3 (6 Dec 2026)
+
+Three new topics, 69 in all, and a second reader for the three topics added in v1.2.
+
+- English, Short forms: Leaving letters out; Not words; Whose is it?; Apostrophe or not? Word cards that slide together when she taps the letters that drop out, with the apostrophe falling into the gap (do not becomes don’t); the apostrophe s for one owner; no apostrophe for more than one.
+- English, Giving instructions: Steps in order; Bossy words; What you need; My own instructions. Instructions beside a picture that changes as she taps each step in order (a sandwich, a paper fan, a seed in a cup, brushing teeth, washing hands); she writes her own steps for washing her hands.
+- Malay, Di sekolah: Tempat di sekolah; Orang di sekolah; Di dalam bilik darjah; Hari saya di sekolah. A classroom where she follows a teacher’s instruction in Malay by tapping a thing, then where it goes; penjodoh bilangan for things in the class; di for a place and pada for a time.
+- Answer key review of the v1.2 topics: One and many had nothing wrong; Haiwan had a hint that pointed a duck to terbang and two Malay forms corrected (Haiwan manakah yang …); From seed to plant miscounted how many things changed in an unfair test, gave away the number of seed leaves, and had a wrong option that could be argued right.
+- Write screens take avoid, words that must not appear, so a step of instructions written with I or we is sent back. Show me fills every gap when two gaps accept the same words (First or Next).
+- Tests: every lesson and quiz in all sixty nine topics walked at 390 px and at 1280 px in the dark theme; the Drill test; Look back run end to end.
+
+## v1.2 (6 Dec 2026)
+
+A Drill for quick sums in Maths, three new topics (66 in all), and a second reader for the two topics added in v1.1.
+
+- Maths, Drill (a card on the Maths page): quick sums for all four operations. She picks the kind: one or more times tables from 2× to 10×, dividing by 2 to 10, or adding and subtracting within 10, within 20, with numbers from 11 to 99, or within 1000. Ten or twenty sums a round, typed on the number pad. A miss shows the right fact, and that sum comes back once later in the round. No clock unless she turns on the Timer herself: it counts up, never down, and keeps her best time for each kind.
+- English, One and many: One or many; Adding s or es; Words ending in y; Special plurals. A counting picture and picture cards that turn one into many.
+- Malay, Haiwan: Nama haiwan; Tempat tinggal; Bergerak dan makan; Bercerita tentang haiwan. A map where she taps an animal, then its home (kandang, hutan, kolam or laut), and hears the sentence; sangkar and sarang told apart.
+- Science, From seed to plant: Inside a seed; What a seed needs; A fair test with seeds; Seedling to plant. An opened green bean to explore, and bean jars she sets wet or dry, by the window, in a cupboard or in the fridge, then watches day by day; two jars side by side for a fair test.
+- Write screens treat a curly apostrophe (typed on a tablet) and a straight one (typed on a laptop) as the same, so don’t matches don't; a small i before an apostrophe (i’m) gets the capital I message.
+- Answer key review of the v1.1 topics: Fungi and bacteria no longer reasons that anything which cannot make its own food must be a fungus (animals cannot either); Kata adjektif and Kata nama use yang after question words (Ayat manakah yang …); verdict options made clearer where two read alike.
+- Tests (naslearn/tools/drill.cjs is new): every lesson and quiz in all sixty six topics walked at 390 px and at 1280 px in the dark theme; the Drill driven through every kind, with and without the Timer; Look back run end to end.
+
+## v1.1 (6 Dec 2026)
+
+Two new topics, 63 in all, so every topic in the catalogue now has lessons; and a second reader for the eight topics added in v1.0.
+
+- Malay, Kata adjektif: Apa itu kata adjektif?; Warna dan saiz; Rasa dan perasaan; Kata adjektif dalam ayat. A picture that changes as she picks a colour and a size, with the phrase built in Malay order (topi kuning, not kuning topi), and a page where she taps the describing words.
+- Science, Fungi and bacteria: Fungi are not plants; How mould grows; Bacteria; Breaking things down. A bread tray where she chooses damp or dry and a warm or cold place, then watches the days pass; useful and harmful bacteria; decomposers.
+- Answer key review of the v1.0 topics (already live): Ready for Primary 2 said every number below 100 has 2 digits; Yesterday and today had a gap that took two right answers; Rhymes and poems told her that I and my do not rhyme, used black and bag as if they plainly do not rhyme, and had a comma splice and an uneven beat in a model rhyme; Cards and messages gave a reason that did not fit; in Di kantin sekolah and Bercerita tentang gambar, Malay grammar fixes (memanggil, katakan, yang), a calque (memegang air), two hints that gave the answer away, and kuih manis where sugar is the point.
+- Membina ayat no longer says every sentence needs a kata kerja: “Adik gembira” is a whole sentence.
+- Tests: every lesson and quiz in all sixty three topics walked at 390 px and at 1280 px in the dark theme; Look back run end to end.
+
 ## v1.0 (6 Dec 2026)
 
 Eight new topics, 61 in all, a second reader for the topics added in v0.9, and fairer checking of her own sentences.

@@ -349,7 +349,7 @@
               wrong: { 'Dear Uncle Raj': 'Look at the very end of “Dear Uncle Raj”. What goes after the name at the top?', Love: 'Look at the very end of “Love”. What goes after Love on a card?' } }),
             hint: 'Two parts look almost the same. Look at the end of each one.',
             why: '“Dear Uncle Raj,” and “Love,” each end with a comma. The two parts without a comma do not belong.' },
-          { type: 'choice', fig: still([['to', 'Dear Ben,'], ['msg', 'Happy birthday. I hope you like the toy car.']]), text: 'Ravi gave this card to his friend Ben.',
+          { type: 'choice', fig: still([['to', 'Dear Ben,'], ['msg', 'Happy birthday. I hope you like the toy car.']]), text: 'Ravi made this card for his friend Ben.',
             ask: 'What is missing from Ravi’s card?', options: ['who it is from', 'who it is for', 'the message'], answer: 0,
             wrong: { 1: 'Look at the top. “Dear Ben,” tells who it is for. Which part is not there?', 2: 'Read the middle again. There is a message. Which part is not there?' },
             hint: 'Read the card from the top to the bottom. Which part is not there?',
@@ -434,7 +434,7 @@
             hint: 'Find the line with a day and a time.',
             why: 'The party is on Saturday at 3 o’clock. That line tells Ali when to come.' },
           { type: 'say', title: 'An invitation',
-            text: `An ${term('invitation')} asks someone to come. Like a story question, it tells what, when and where. Then it says who it is from.`,
+            text: `An ${term('invitation')} asks someone to come. It answers three questions: what, when and where. Then it says who it is from.`,
             fig: still(INV_P, { noun: 'invitation', labels: true }) },
           { type: 'widget', text: 'Lily is having a picnic. She invites Ravi.', ask: 'Make Lily’s invitation. One part does not belong.',
             widget: card([['to', 'Dear Ravi,'], ['what', 'Please come to my picnic.'], ['when', 'It is on Sunday at 10 o’clock.'], ['where', 'It is at East Coast Park.'], ['end', 'From,'], ['name', 'Lily']], {
