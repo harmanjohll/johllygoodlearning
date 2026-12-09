@@ -301,6 +301,39 @@ const ok = (name, cond, extra) => res.push(`${cond ? 'PASS' : 'FAIL'} ${name}${e
   await go('#/i/p-elec/coil', { 'draft:p-elec/coil': { i: 10, lab: { data: [{ x: 0, y: 30 }, { x: 10, y: 44.6 }] } } });
   for (let k = 0; k < 10; k++) { await p.click('.rg-ctl [data-go]'); await p.waitForFunction((s) => !document.querySelector(s).disabled, recBtn, { timeout: 6000 }); }
   ok('coilrig: 200 g reaches only 37.2 °C at 10 min', /Time10 min.*37\.2 °C/.test(await rd()), await rd());
+  await go('#/i/b-nuth/starch', { 'draft:b-nuth/starch': { i: 3, lab: { data: [] } } });
+  ok('starchrig: record disabled before the tube is mixed', await p.$eval(recBtn, (e) => e.disabled) && /Carbohydrase2\.0 cm³.*up3\.0 cm³.*at\?/.test(await rd()), await rd());
+  await p.click('.rg-ctl [data-go]');
+  await p.waitForFunction((s) => !document.querySelector(s).disabled, recBtn, { timeout: 8000 });
+  ok('starchrig: 2.0 cm³ digests the starch at 150 s', /Carbohydrase2\.0 cm³.*at150 s/.test(await rd()), await rd());
+  ok('starchrig: the last drop, at 150 s, is labelled on the tile', /150 s/.test(await p.$eval('.rg-svg', (e) => e.textContent)));
+  await p.click(recBtn);
+  ok('starchrig: one row recorded', (await p.$$('.iq-tbl tbody tr')).length === 1);
+  for (let k = 0; k < 3; k++) await p.click('.rg-ctl .nw-step[data-d="-1"]');
+  await p.click('.rg-ctl [data-go]'); await p.waitForTimeout(300);
+  ok('starchrig: record disabled while the drops are tested', await p.$eval(recBtn, (e) => e.disabled), await rd());
+  await p.waitForFunction((s) => !document.querySelector(s).disabled, recBtn, { timeout: 8000 });
+  ok('starchrig: 0.5 cm³ takes 610 s', /Carbohydrase0\.5 cm³.*at610 s/.test(await rd()), await rd());
+  await p.click('.rg-ctl .nw-step[data-d="-1"]');
+  ok('starchrig: the stepper goes down to no carbohydrase, and no further', await p.$eval('.rg-ctl .nw-step[data-d="-1"]', (e) => e.disabled) && /Carbohydrase0\.0 cm³/.test(await rd()), await rd());
+  await p.click('.rg-ctl [data-go]');
+  await p.waitForFunction((s) => !document.querySelector(s).disabled, recBtn, { timeout: 8000 });
+  ok('starchrig: with no carbohydrase the starch is still there at 600 s', /at not by 600 s|atnot by 600 s/.test(await rd()), await rd());
+  await p.click(recBtn);
+  ok('starchrig: the control tube is refused, with a reason', /bad/.test(await p.$eval('.iq-status', (e) => e.className)) && /control/.test(await p.$eval('.iq-status', (e) => e.textContent)) && (await p.$$('.iq-tbl tbody tr')).length === 1, await p.$eval('.iq-status', (e) => e.textContent));
+  await go('#/i/b-nuth/eggwhite', { 'draft:b-nuth/eggwhite': { i: 2, lab: { data: [] } } });
+  ok('eggrig: hour 0, 2.00 g in one piece, ready to record', /Hour0.*left2\.00 g.*start1/.test(await rd()) && !(await p.$eval(recBtn, (e) => e.disabled)), await rd());
+  for (let k = 0; k < 3; k++) { await p.click('.rg-ctl [data-go]'); await p.waitForFunction((s) => !document.querySelector(s).disabled, recBtn, { timeout: 6000 }); }
+  ok('eggrig: 0.50 g left at hour 3', /Hour3.*left0\.50 g/.test(await rd()), await rd());
+  for (let k = 0; k < 4; k++) { await p.click('.rg-ctl [data-go]'); await p.waitForFunction((s) => !document.querySelector(s).disabled, recBtn, { timeout: 6000 }); }
+  ok('eggrig: a shred of 0.01 g left at hour 7', /Hour7.*left0\.01 g/.test(await rd()), await rd());
+  await p.click('.rg-ctl [data-go]'); await p.waitForFunction((s) => !document.querySelector(s).disabled, recBtn, { timeout: 6000 });
+  ok('eggrig: nothing left at hour 8, and it stops there', /Hour8.*left0\.00 g/.test(await rd()) && await p.$eval('.rg-ctl [data-go]', (e) => e.disabled), await rd());
+  await go('#/i/b-nuth/eggwhite', { 'draft:b-nuth/eggwhite': { i: 7, lab: { data: [{ x: 0, y: 2 }, { x: 1, y: 1.36 }] } } });
+  for (let k = 0; k < 2; k++) { await p.click('.rg-ctl [data-go]'); await p.waitForFunction((s) => !document.querySelector(s).disabled, recBtn, { timeout: 6000 }); }
+  ok('eggrig: cut into eight, 0.26 g left at hour 2', /Hour2.*left0\.26 g.*start8/.test(await rd()), await rd());
+  for (let k = 0; k < 2; k++) { await p.click('.rg-ctl [data-go]'); await p.waitForFunction((s) => !document.querySelector(s).disabled, recBtn, { timeout: 6000 }); }
+  ok('eggrig: cut into eight, nothing left at hour 4', /Hour4.*left0\.00 g/.test(await rd()), await rd());
   ok('no console errors', errs.length === 0, errs.slice(0, 3).join(' | '));
   console.log(res.join('\n'));
   await b.close();

@@ -51,6 +51,8 @@
    resrig     10 Ω resistors added side by side or end to end across a 3.0 V battery, the current read on an ammeter (Physics)
    magrig     an iron nail wound with a chosen number of turns, the current kept the same, the paper clips it holds counted (Physics)
    coilrig    a heating coil in water in a covered polystyrene cup, the temperature read every minute (Physics)
+   starchrig  starch solution and a carbohydrase in a water bath, a drop tested on iodine every 10 s (Biology)
+   eggrig     boiled egg white in a protease, as one piece or cut into eight, weighed every hour (Biology)
    A rig shows the apparatus and its controls and gives a reading
    when asked: read() for the current setting (or null while a run
    is going), at(x) for a setting chosen by code. See inquiry.js.
@@ -3527,4 +3529,169 @@
     };
   });
   S.coilT = coilT;
+  /* ---------- starchrig: starch solution and a carbohydrase in a water bath, a drop tested on iodine every 10 s ---------- */
+  // Each tube: 5 cm³ of starch solution, the carbohydrase, and water to make 10 cm³, at 37 °C. Each unit of enzyme digests
+  // starch at the same rate and is not used up, so the starch is gone after 300 ÷ volume seconds, with a small fixed error
+  // on each volume, as a class's tubes would carry. A drop is tested every 10 s, so the time recorded is the first test
+  // that leaves the iodine brown: up to 10 s after the starch has really gone. With no carbohydrase the starch stays.
+  // Modelled, not measured.
+  const STA_K = 300;
+  const STA_ERR = { 1: 0.01, 2: -0.02, 3: 0.03, 4: -0.03, 5: 0, 6: -0.02, 7: 0.01, 8: -0.03, 9: 0.02, 10: -0.02 };
+  const staTrue = (v) => { const k = Math.round(v * 2); return STA_K / v * (1 + (Math.abs(v * 2 - k) < 1e-9 ? STA_ERR[k] || 0 : 0)); };
+  const staTime = (v) => (v > 0 ? 10 * Math.ceil(staTrue(v) / 10 - 1e-9) : null);
+  const staFmt = (v) => (Math.abs(v * 2 - Math.round(v * 2)) < 1e-9 ? v.toFixed(1) : v.toFixed(2));
+  S.rig('starchrig', (host, cfg, api) => {
+    const W = 340, H = 226, CAP = 600, still = S.reducedMotion();
+    let V = cfg.V != null ? cfg.V : 2, state = 'ready', tau = 0, raf = 0, t0 = 0, off = false;
+    const w = el('div', 'rg'); host.appendChild(w);
+    w.innerHTML = `<div class="rg-stage"><svg class="rg-svg" viewBox="0 0 ${W} ${H}" role="img"></svg></div>`;
+    const svg = w.querySelector('svg');
+    const read = el('div', 'rg-read'); w.appendChild(read);
+    const st = stepper(w, { label: 'Carbohydrase solution added', fmt: (v) => `${staFmt(v)} cm³`, min: 0, max: 5, step: 0.5, value: V, minus: 'Less carbohydrase', plus: 'More carbohydrase', onChange: (v) => { V = v; reset(); } });
+    const row = el('div', 'rg-ctl', '<button class="btn" type="button" data-go>Mix and start the clock</button>'); w.appendChild(row);
+    const go = row.querySelector('[data-go]');
+    const note = el('div', 'rg-note'); w.appendChild(note);
+    w.appendChild(el('div', 'rg-small', 'Each tube holds 5 cm³ of starch solution, the carbohydrase, and water to make 10 cm³, in a water bath at 37 °C. Every 10 seconds a drop of the mixture is added to a drop of iodine solution on a white spotting tile. Modelled, not measured: each tube carries a small error, as real ones would.'));
+    const end = () => (V > 0 ? staTime(V) : CAP);
+    function reset() { cancelAnimationFrame(raf); raf = 0; state = 'ready'; tau = 0; draw(); api.changed(); }
+    function frame(now) {
+      if (!host.isConnected) { raf = 0; return; }
+      const T = end(), D = 400 + 3 * T;
+      tau = clamp((now - t0) / D, 0, 1) * T; draw();
+      if (tau < T) raf = requestAnimationFrame(frame); else { raf = 0; state = 'done'; tau = T; draw(); api.changed(); }
+    }
+    go.addEventListener('click', () => {
+      if (off || state === 'running') return;
+      if (state === 'done') { reset(); return; }
+      state = 'running'; api.changed();
+      if (still) { tau = end(); state = 'done'; draw(); api.changed(); return; }
+      t0 = performance.now(); raf = requestAnimationFrame(frame);
+    });
+    // the colour a drop gives iodine: brown with no starch, purple with a little, blue black with plenty
+    function drop(s) {
+      if (s <= 0) return '#b8742a';
+      if (s >= 0.4) return '#1b1d3a';
+      return `color-mix(in srgb,#1b1d3a ${Math.round(s / 0.4 * 100)}%,#7a3f7e)`;
+    }
+    function draw() {
+      const tt = V > 0 ? staTrue(V) : Infinity, run = state === 'running', done = state === 'done';
+      const n = Math.floor((tau + 1e-9) / 10), s = V > 0 ? Math.max(0, 1 - tau / tt) : 1;
+      let g = '';
+      // the water bath and the tube
+      g += `<path d="M20 34V126Q20 134 28 134H122Q130 134 130 126V34" class="glass" style="stroke-width:2.2"/>`;
+      g += `<path d="M22 54H128V126Q128 132 122 132H28Q22 132 22 126Z" class="water"/>`;
+      g += `<path d="M62 14V112Q62 124 74 124Q86 124 86 112V14" style="fill:none;stroke:var(--ink2);stroke-width:2"/>`;
+      g += `<path d="M63.5 46H84.5V112Q84.5 122.5 74 122.5Q63.5 122.5 63.5 112Z" style="fill:color-mix(in srgb,#ebe4d2 ${Math.round(45 + 45 * s)}%,var(--paper));stroke:color-mix(in srgb,#b9ae90 60%,transparent);stroke-width:.8"/>`;
+      g += `<text x="92" y="28" style="font-size:11px">water bath</text><text x="92" y="122" style="font-size:11px">37 °C</text>`;
+      // the stopwatch
+      g += `<rect x="196" y="12" width="128" height="50" rx="9" style="fill:color-mix(in srgb,var(--ink) 8%,var(--paper));stroke:var(--ink2);stroke-width:1.4"/><rect class="lcd" x="204" y="20" width="112" height="28" rx="4"/>`;
+      g += `<text class="lcdt" x="310" y="40" text-anchor="end" style="font-size:17px">${Math.floor(tau + 1e-9)} s</text><text x="260" y="76" text-anchor="middle" style="font-size:11px">stopwatch</text>`;
+      g += `<text class="halo" x="198" y="104" style="font-size:11.5px">${staFmt(V)} cm³ carbohydrase</text><text class="halo" x="198" y="120" style="font-size:11.5px">${staFmt(5 - V)} cm³ water</text>`;
+      // the spotting tile: the last eight drops tested, each labelled with its time
+      g += `<rect x="12" y="160" width="316" height="58" rx="6" style="fill:#f3f1ea;stroke:var(--ink3);stroke-width:1.2"/>`;
+      g += `<text x="14" y="154" style="font-size:11px">spotting tile: the last eight drops tested</text>`;
+      const first = Math.max(1, n - 7);
+      for (let k = 0; k < 8; k++) {
+        const j = first + k, cx = 32 + k * 39.4, tj = j * 10, has = j <= n && j >= 1;
+        const fill = has ? drop(V > 0 ? Math.max(0, 1 - tj / tt) : 1) : '#c98a43';
+        g += `<circle cx="${f1(cx)}" cy="181" r="12.5" style="fill:#e6e2d8;stroke:#a9a395;stroke-width:1"/><circle cx="${f1(cx)}" cy="181" r="9.5" style="fill:${fill};opacity:${has ? 1 : 0.55}"/>`;
+        if (has) g += `<text x="${f1(cx)}" y="211" text-anchor="middle" style="font:500 10.5px var(--mono);fill:#4a4740">${tj} s</text>`;
+      }
+      svg.innerHTML = g;
+      const gone = done && V > 0;
+      svg.setAttribute('aria-label', `A tube of starch solution with ${staFmt(V)} cubic centimetres of carbohydrase in a water bath. ${n ? `${n} drops tested so far; the last ${gone ? 'left the iodine brown' : 'turned the iodine blue black'}.` : 'No drops tested yet.'}`);
+      read.innerHTML = `<span>Carbohydrase</span><b>${staFmt(V)} cm³</b><span>Water to make it up</span><b>${staFmt(5 - V)} cm³</b><span>Starch all digested at</span><b>${gone ? `${staTime(V)} s` : done ? 'not by 600 s' : run ? 'testing' : '?'}</b>`;
+      go.textContent = run ? 'Testing' : done ? 'A fresh tube' : 'Mix and start the clock';
+      go.disabled = off || run;
+      note.textContent = run ? 'A drop is tested every 10 seconds.' : gone ? `At ${staTime(V)} s a drop first left the iodine brown: no starch is left. Record it, or try a different amount.` : done ? 'After 10 minutes every drop still turns the iodine blue black: with no carbohydrase, the starch is not digested.' : 'Choose how much carbohydrase, then mix and start the clock.';
+    }
+    draw();
+    return {
+      read: () => (state !== 'done' ? null : V > 0 ? { x: V, y: staTime(V) } : { x: 0, y: 0, bad: 'With no carbohydrase the starch was still there after 10 minutes, so there is no time to record. This tube is the control: it shows that the carbohydrase digests the starch.' }),
+      at: (x) => ({ x, y: staTime(x) }),
+      set(x) { if (!(x >= 0.25 && x <= 5)) return null; cancelAnimationFrame(raf); raf = 0; V = Math.round(x * 100) / 100; if (Math.abs(V * 2 - Math.round(V * 2)) < 1e-9) st.set(V); state = 'done'; tau = staTime(V); draw(); return { x: V, y: staTime(V) }; },
+      lock(on) { off = on; st.lock(on); draw(); },
+      destroy() { cancelAnimationFrame(raf); },
+    };
+  });
+  S.staTime = staTime;
+
+  /* ---------- eggrig: boiled egg white in a protease at 37 °C, as one piece or cut into eight, weighed every hour ---------- */
+  // 2.00 g of boiled egg white, as one cube or the same cube cut into eight. The protease digests it inward from every face
+  // at the same rate, so each piece shrinks steadily along its edges and its mass falls as (1 − t ÷ T)³: one piece is gone
+  // in T = 8 hours, eight pieces, each half as thick, in 4. Each hour the egg white is lifted out, blotted dry, weighed to
+  // 0.01 g and put back. Modelled, not measured, with a small fixed error on some readings.
+  const EGG = { 1: { T: 8, err: [0, 0.02, -0.02, 0.01, -0.01, 0.01, 0, 0.01, 0] }, 8: { T: 4, err: [0, -0.02, 0.01, 0.01, 0, 0, 0, 0, 0] } };
+  const eggMass = (pieces, h) => { const E = EGG[pieces] || EGG[1], f = Math.max(0, 1 - h / E.T); return f <= 0 ? 0 : Math.max(0, r2(2 * f * f * f + (Number.isInteger(h) ? E.err[h] || 0 : 0))); };
+  S.rig('eggrig', (host, cfg, api) => {
+    const W = 340, H = 228, END = 8, pieces = cfg.pieces === 8 ? 8 : 1, still = S.reducedMotion();
+    let h = 0, moving = false, tm = 0, off = false;
+    const w = el('div', 'rg'); host.appendChild(w);
+    w.innerHTML = `<div class="rg-stage"><svg class="rg-svg" viewBox="0 0 ${W} ${H}" role="img"></svg></div>`;
+    const svg = w.querySelector('svg');
+    const note = el('div', 'rg-note'); w.appendChild(note);
+    const read = el('div', 'rg-read'); w.appendChild(read);
+    const row = el('div', 'rg-ctl', '<button class="btn" type="button" data-go>Wait 1 hour</button><button class="btn quiet small" type="button" data-again>Start again</button>'); w.appendChild(row);
+    const go = row.querySelector('[data-go]'), again = row.querySelector('[data-again]');
+    w.appendChild(el('div', 'rg-small', `2.00 g of boiled egg white${pieces === 8 ? ', cut into eight smaller cubes,' : ' in one cube'} in 20 cm³ of a protease solution, in a water bath at 37 °C. Every hour it is lifted out, blotted dry, weighed and put back. The hours are sped up. Modelled, not measured, with a small error on some readings.`));
+    go.addEventListener('click', () => {
+      if (off || moving || h >= END) return;
+      h += 1;
+      if (still) { draw(); api.changed(); return; }
+      moving = true; draw(); api.changed();
+      tm = setTimeout(() => { tm = 0; if (!host.isConnected) return; moving = false; draw(); api.changed(); }, 900);
+    });
+    again.addEventListener('click', () => { if (off || moving) return; h = 0; draw(); api.changed(); });
+    // a cube of egg white, its corners rounding as it is digested
+    function cube(x, y, side, fresh) {
+      if (side < 0.6) return '';
+      const rx = f1(Math.min(side / 2, side * (fresh ? 0.08 : 0.28)));
+      return `<rect x="${f1(x - side / 2)}" y="${f1(y - side)}" width="${f1(side)}" height="${f1(side)}" rx="${rx}" style="fill:color-mix(in srgb,#ffffff 88%,#e8dcc0);stroke:#9c9584;stroke-width:1"/>`;
+    }
+    function lump(cx, by, m, big) { // the egg white left: one cube, or eight smaller ones in a heap
+      const f = Math.cbrt(Math.max(0, m) / 2), fresh = m >= 1.99;
+      if (pieces === 1) return cube(cx, by, big * f, fresh);
+      const s = (big / 2) * f, gap = s + 2;
+      let g = '';
+      const spots = [[-1, 0], [0, 0], [1, 0], [-1, 1], [0, 1], [1, 1], [-0.5, 2], [0.5, 2]];
+      for (const [u, v] of spots) g += cube(cx + u * gap, by - v * (s + 1), s, fresh);
+      return g;
+    }
+    function draw() {
+      const m = eggMass(pieces, h);
+      let g = '';
+      // the water bath, a boiling tube of protease, and the egg white at its foot
+      g += `<path d="M14 44V176Q14 184 22 184H132Q140 184 140 176V44" class="glass" style="stroke-width:2.2"/>`;
+      g += `<path d="M16 64H138V176Q138 182 132 182H22Q16 182 16 176Z" class="water"/>`;
+      g += `<path d="M48 20V160Q48 174 62 174H92Q106 174 106 160V20" style="fill:none;stroke:var(--ink2);stroke-width:2"/>`;
+      g += `<path d="M49.5 52H104.5V160Q104.5 172.5 92 172.5H62Q49.5 172.5 49.5 160Z" style="fill:color-mix(in srgb,#e9d9a8 ${pieces === 8 ? 26 : 22}%,var(--paper))"/>`;
+      if (!moving) g += lump(77, 170, m, 30);
+      g += `<text x="77" y="202" text-anchor="middle" style="font-size:11px">protease, 37 °C</text>`;
+      // the clock
+      g += `<rect x="200" y="12" width="124" height="44" rx="9" style="fill:color-mix(in srgb,var(--ink) 8%,var(--paper));stroke:var(--ink2);stroke-width:1.4"/><rect class="lcd" x="207" y="19" width="110" height="28" rx="4"/><text class="lcdt" x="311" y="39" text-anchor="end">${moving ? '…' : `hour ${h}`}</text>`;
+      // the balance, with the blotted egg white on it
+      const BX = 204, BY = 212;
+      g += `<rect class="scale" x="${BX}" y="${BY - 22}" width="120" height="22" rx="4"/><rect class="lcd" x="${BX + 44}" y="${BY - 18}" width="70" height="15" rx="2"/><text class="lcdt" x="${BX + 110}" y="${BY - 6}" text-anchor="end" style="font-size:12.5px">${moving ? '…' : `${m.toFixed(2)} g`}</text>`;
+      g += `<line x1="${BX + 8}" y1="${BY - 24}" x2="${BX + 112}" y2="${BY - 24}" style="stroke:var(--ink2);stroke-width:2.2"/>`;
+      if (!moving) g += m > 0 ? lump(BX + 60, BY - 25, m, 24) : '';
+      g += `<text x="${BX + 60}" y="${BY - 78}" text-anchor="middle" style="font-size:11px">blotted, then weighed</text>`;
+      g += `<text class="halo" x="200" y="80" style="font-size:11.5px">${pieces === 8 ? 'cut into 8 pieces' : 'one piece'}</text>`;
+      svg.innerHTML = g;
+      svg.setAttribute('aria-label', `Hour ${h}. ${m > 0 ? `${m.toFixed(2)} grams of the egg white is left` : 'None of the egg white is left to weigh'}, from 2.00 grams at the start, ${pieces === 8 ? 'cut into eight pieces' : 'in one piece'}.`);
+      read.innerHTML = `<span>Hour</span><b>${moving ? 'passing' : h}</b><span>Egg white left</span><b>${moving ? 'weighing' : `${m.toFixed(2)} g`}</b><span>Pieces at the start</span><b>${pieces}</b>`;
+      note.textContent = moving ? 'An hour passes. The egg white is lifted out, blotted and weighed.' : h === 0 ? 'Hour 0: the egg white has just gone in, 2.00 g. Record it, then wait an hour.' : m > 0 ? `Hour ${h}: ${m.toFixed(2)} g of egg white left.${h >= END ? ' That is the last reading.' : ''}` : `Hour ${h}: nothing left to weigh.${h >= END ? ' That is the last reading.' : ''}`;
+      go.disabled = off || moving || h >= END;
+      go.textContent = h >= END ? 'Time is up' : 'Wait 1 hour';
+      again.disabled = off || moving || h === 0;
+    }
+    draw();
+    return {
+      read: () => (moving ? null : { x: h, y: eggMass(pieces, h) }),
+      at: (x) => ({ x, y: eggMass(pieces, x) }),
+      set(x) { if (!Number.isInteger(x) || x < 0 || x > END) return null; clearTimeout(tm); tm = 0; moving = false; h = x; draw(); return { x, y: eggMass(pieces, x) }; },
+      lock(on) { off = on; draw(); },
+      destroy() { clearTimeout(tm); tm = 0; },
+    };
+  });
+  S.eggMass = eggMass;
 })();

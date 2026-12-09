@@ -44,6 +44,19 @@
    without its name, which carries a hyphen; its grade limits are not
    given. Antibiotics killing helpful gut bacteria is a common
    cause of diarrhoea while taking them.
+   Investigations: a carbohydrase timed with iodine, and egg white
+   in a protease as one piece or cut into eight, serve the starred
+   enzyme practice. The iodine test for starch is met in Primary
+   Science and returns with the food tests of Sec 3 and 4. Both rigs
+   are modelled, not measured: each unit of carbohydrase digests
+   starch at the same rate, so the time is 300 ÷ volume seconds,
+   tested every 10 s; the protease digests the egg white inward from
+   every face at the same rate, so its mass falls as (1 − t ÷ T)³,
+   with T 8 hours for one piece and 4 for eight. Temperature is kept
+   at 37 °C as a controlled variable; how temperature changes an
+   enzyme's rate is Sec 3 and 4 and is only offered as a next question.
+   Food spending a few hours in the small intestine is a typical
+   textbook figure.
    Interactives are in widgets/digest.js.
    Copy rule: no hyphens or dashes in any visible text.
    ========================================================= */
@@ -559,6 +572,249 @@
         ['Large intestine', 'Absorption', 'takes back water by'], ['Large intestine', 'Bacteria', 'is home to helpful'], ['Bacteria', 'Fibre', 'break down a little'],
       ],
     },
+
+    investigations: [
+      /* a carbohydrase timed with iodine: the starred enzyme practice (LSS 14); modelled */
+      { id: 'starch', shape: 'inverse', title: 'Twice the enzyme, half the time?', mins: 15,
+        question: 'How does the time a carbohydrase takes to digest starch depend on how much carbohydrase is added?',
+        finding: 'The more carbohydrase, the less time the starch took to be digested: twice the carbohydrase, half the time. Volume × time stayed at about 300 cm³ s, so the time is inversely proportional to the volume of carbohydrase. Each bit of enzyme breaks down starch at the same rate and is not used up, so twice the enzyme digests the same starch in half the time. In the control, with water in place of the carbohydrase, the starch was not digested at all.',
+        vars: {
+          x: { label: 'carbohydrase added', unit: 'cm³', min: 0, max: 5, major: 1, minor: 0.25, dp: 1 },
+          y: { label: 'time for the starch to be digested', unit: 's', min: 0, max: 700, major: 100, minor: 25, dp: 0 },
+        },
+        model: (v) => 300 / v,
+        links: [
+          { to: 'lb-enz', text: 'A carbohydrase breaks down starch, a carbohydrate, into sugars: it speeds up the change and is not used up.' },
+          { to: 'lb-whydig', text: 'Starch is too large to pass through the gut wall; broken into sugars, it can be absorbed.' },
+          { to: 'lc-chg', text: 'Starch broken into sugars is a chemical change: a new substance, which no longer turns iodine blue black.' },
+          { to: 'm-prop', text: 'Volume × time stays the same: inverse proportion, the shape of the longer wire, the door pulled open and the squashed air.' },
+        ],
+        screens: [
+          { type: 'choice', title: 'Wonder',
+            text: 'Starch turns brown iodine solution blue black; sugars do not. A tube holds starch solution and a carbohydrase, kept warm in a water bath. Every 10 seconds a drop of the mixture is added to a drop of iodine on a white tile.',
+            ask: 'How will you know that all the starch has been digested?',
+            options: ['A drop leaves the iodine brown', 'A drop turns the iodine blue black', 'The mixture in the tube turns blue black', 'The mixture starts to fizz'],
+            answer: 0,
+            wrong: { 1: 'Blue black means starch is still there. What colour would a drop with no starch leave?', 2: 'The iodine is on the tile, not in the tube. What happens to the drops on the tile?', 3: 'No gas is given off. What does the iodine show?' },
+            why: 'While starch is left, each drop turns the iodine blue black. Once the carbohydrase has broken all of it into sugars, a drop leaves the iodine its own brown. The time of the first brown drop is the time the starch took to be digested.' },
+
+          { type: 'sort', title: 'Plan a fair test',
+            ask: 'Sort each variable.',
+            bins: ['I change it', 'I measure it', 'I keep it the same'],
+            items: [['The volume of carbohydrase', 0], ['The time until a drop leaves the iodine brown', 1], ['The volume of starch solution', 2], ['The total volume, made up with water', 2], ['The temperature of the water bath', 2], ['How often a drop is tested', 2]],
+            hint: 'One thing you choose, one thing you time. Everything else stays as it is.',
+            why: 'Change the carbohydrase, time the starch, and keep the rest the same. Water makes every tube up to 10 cm³, so the starch is equally concentrated in each and only the amount of enzyme differs.' },
+
+          { type: 'predict', title: 'Predict',
+            ask: 'If you double the carbohydrase, the time for the starch to be digested will:',
+            options: ['Halve', 'Double', 'Stay the same: the enzyme is not used up', 'Fall a little'] },
+
+          { type: 'run', title: 'Time the starch',
+            ask: 'Choose an amount of carbohydrase, mix and start the clock, and record the time when a drop first leaves the iodine brown. Take at least five readings, from 0.5 cm³ to 5 cm³.',
+            rig: { type: 'starchrig', V: 2 }, need: 5, max: 10, spread: 3,
+            start: 'Mix a tube with 2.0 cm³ of carbohydrase and start the clock, then record.', more: 'Choose a different amount, mix a fresh tube, then record.',
+            auto: [0.5, 1, 1.5, 2, 3, 4, 5],
+            hint: 'Include 0.5 cm³ and 5 cm³.',
+            why: 'Amounts from small to large: enough to see the shape of the pattern.' },
+
+          { type: 'plot', title: 'Plot your graph',
+            ask: 'Plot each reading as a cross: across to the carbohydrase, then up to the time.' },
+
+          { type: 'trend', title: 'Find the pattern',
+            ask: 'Which description fits your graph?',
+            options: ['A straight line sloping down', 'A curve: steep for small amounts, flattening out for large ones', 'A straight line through the origin', 'No clear pattern'],
+            answer: 1,
+            wrong: { 0: 'Check the steps: from 0.5 to 1 cm³ the time falls by about 300 s, but from 4 to 5 cm³ by only about 20 s. Equal steps, unequal changes: is that a straight line?', 2: 'A line through the origin would need more time with more enzyme. Which way do your crosses go?', 3: 'Cover any one cross. Do the rest follow a smooth path?' },
+            why: 'Adding 0.5 cm³ to the smallest amount cuts the time by about 300 s; adding 1 cm³ to 4 cm³ cuts it by only about 20 s. Equal steps, shrinking changes: a curve, steep for small amounts.' },
+
+          { type: 'verdict', ask: 'Do your readings support your prediction?', truth: [0],
+            no: 'Find two of your readings where one amount is twice the other, such as 1 cm³ and 2 cm³, or 2 cm³ and 4 cm³. What happened to the time?' },
+
+          { type: 'number', title: 'Look for a hidden rule',
+            fig: { type: 'iqtable' },
+            ask: (lab) => { const r = Studio.inq.mid(lab); return `Take your reading at ${r.x} cm³. Multiply the volume of carbohydrase by the time.`; },
+            answer: (lab) => { const r = Studio.inq.mid(lab); return +(r.x * r.y).toFixed(1); }, tol: 1, unit: 'cm³ s',
+            hint: 'Volume × time, using the two numbers in that row of your table.',
+            why: (lab) => { const r = Studio.inq.mid(lab); return `${r.x} × ${r.y} = ${+(r.x * r.y).toFixed(1)} cm³ s.`; } },
+
+          { type: 'choice',
+            fig: { type: 'iqtable', extra: { label: 'volume × time', dp: 0, fn: (r) => r.x * r.y } },
+            ask: 'The last column is volume × time for every reading. What do you notice?',
+            options: ['It is about 300 every time: the time is inversely proportional to the volume of carbohydrase', 'It grows as the volume grows', 'It falls as the volume grows', 'It changes with no pattern'],
+            answer: 0,
+            wrong: { 1: 'Read down the last column. Do the numbers grow, or do they stay close to one value?', 2: 'Read down the last column. Do the numbers fall, or do they stay close to one value?', 3: 'Read down the last column. Which number do they all stay close to?' },
+            why: 'The product stays close to 300 cm³ s. So doubling the carbohydrase halves the time: inverse proportion, the same shape as the longer wire, the door pulled open and the squashed air.' },
+
+          { type: 'choice', title: 'Every 10 seconds',
+            ask: 'A drop is tested only every 10 seconds, so a time can be up to 10 s late. Which readings does that affect most?',
+            options: ['The shortest times, with the most carbohydrase: 10 s is a large part of 60 s', 'The longest times, with the least carbohydrase', 'Every reading equally', 'None: the stopwatch reads to 1 s'],
+            answer: 0,
+            wrong: { 1: 'Up to 10 s late out of 600 s: is that a large part?', 2: 'The lateness is up to 10 s every time. Is 10 s the same share of 60 s as of 600 s?', 3: 'The stopwatch reads to 1 s, but the starch is checked only every 10 s. When could it really have gone?' },
+            why: 'Up to 10 s late is less than 2% of 600 s, but up to a sixth of 60 s. The short times are the least precise, so their products can wander furthest from 300. Testing a drop every 5 seconds would make them more precise.' },
+
+          { type: 'choice', title: 'The control tube',
+            text: 'A control tube had 5 cm³ of water in place of any carbohydrase. After 10 minutes every drop still turned the iodine blue black.',
+            ask: 'What does the control tube show?',
+            options: ['Starch is not broken down without the carbohydrase, so it is the carbohydrase that digests it', 'The carbohydrase is used up after 10 minutes', 'Water digests starch slowly', 'The iodine stopped working'],
+            answer: 0,
+            wrong: { 1: 'The control tube had no carbohydrase in it at all. What does that tube tell you?', 2: 'After 10 minutes the starch in water was all still there. Did the water digest any?', 3: 'The iodine still turned blue black, so it was working. What was it showing?' },
+            why: 'Everything in the control tube was the same except the carbohydrase, and its starch stayed. So the starch in the other tubes was broken down by the carbohydrase, not by the water, the warmth or time alone.' },
+
+          { type: 'choice', title: 'Explain it',
+            ask: 'Why does twice the carbohydrase digest the starch in half the time?',
+            options: ['Each bit of carbohydrase breaks down starch at the same rate and is not used up, so twice as much breaks down the same starch twice as fast', 'More enzyme lasts longer before it is used up', 'The extra carbohydrase makes the starch more dilute', 'More enzyme makes the starch dissolve faster'],
+            answer: 0,
+            wrong: { 1: 'An enzyme is not used up, and an enzyme that lasted longer would not finish sooner. What does more enzyme do each second?', 2: 'Every tube was made up to 10 cm³ with water, so the starch was equally dilute in each. What else differs?', 3: 'The starch is already dissolved: it is broken into sugars. What does each bit of enzyme do?' },
+            why: 'Each bit of enzyme keeps breaking starch into sugars, again and again, without being used up. With twice as much enzyme, twice as much starch is broken down each second, so the same starch is gone in half the time.' },
+
+          { type: 'aim', title: 'Use it, then test it',
+            text: 'Your rule: volume × time stays at about 300 cm³ s.',
+            ask: 'What volume of carbohydrase digests the starch in 4 minutes, 240 s? Work it out; then a fresh tube is mixed and timed.',
+            rig: { type: 'starchrig' }, range: [0.25, 5], unit: 'cm³',
+            outside: (v) => `The tubes take from 0.25 cm³ to 5 cm³ of carbohydrase, so ${v} cm³ will not do. Check your working.`,
+            answer: 1.25,
+            goal: (r) => (r.y === 240 ? '' : `With ${r.x} cm³ the starch was all digested at ${r.y} s: ${r.y > 240 ? 'too slow. More carbohydrase is needed.' : 'too fast. Less carbohydrase is needed.'}`),
+            hint: 'Volume × 240 = 300. What volume makes that true?',
+            hint2: 'Divide 300 by 240.',
+            why: '300 ÷ 240 = 1.25, so 1.25 cm³ of carbohydrase. Less would take longer than 4 minutes; more would take less.' },
+
+          { type: 'number', title: 'Use it: a smaller amount',
+            text: 'The smallest amount on the apparatus was 0.5 cm³, which took about 600 s.',
+            ask: 'Predict the time for 0.25 cm³ of carbohydrase, in a tube made up to 10 cm³ in the same way.',
+            answer: 1200, tol: 60, unit: 's',
+            hint: 'Volume × time = 300. Or: half the carbohydrase of 0.5 cm³, so what happens to the time?',
+            why: '300 ÷ 0.25 = 1200 s, which is 20 minutes: half the enzyme of 0.5 cm³, so twice its time. The rule lets you predict beyond your readings, as long as the enzyme and the starch behave the same there.' },
+
+          { type: 'write', title: 'Write your conclusion',
+            ask: 'Claim, evidence from your own readings, then the reason.',
+            starters: ['The more carbohydrase, the', 'For example, with', 'Volume × time stayed', 'This is because each bit of enzyme'],
+            points: ['Claim: the more carbohydrase, the less time the starch takes to be digested.', 'Evidence: two readings where one amount is about twice the other, with units.', 'Pattern: volume × time stays at about 300 cm³ s, so the time is inversely proportional to the volume.', 'Reason: each bit of enzyme breaks down starch at the same rate and is not used up; the control shows that the carbohydrase does the digesting.'],
+            model: (lab) => { const d = Studio.inq.sorted(lab); const a = d[0], b = d[d.length - 1]; return `The more carbohydrase, the less time the starch took to be digested. ${a && b ? `With ${a.x} cm³ the starch was all digested at ${a.y} s; with ${b.x} cm³, at only ${b.y} s. ` : ''}Volume × time stayed at about 300 cm³ s, so the time is inversely proportional to the volume of carbohydrase: doubling the carbohydrase halves the time. This is because each bit of enzyme breaks starch into sugars at the same rate and is not used up, so twice the enzyme breaks down the same starch twice as fast. The control tube, with water in place of the carbohydrase, still had its starch after 10 minutes, so it is the carbohydrase that digests the starch.`; } },
+
+          { type: 'next', title: 'Your next question',
+            ask: 'What would you investigate next?',
+            ideas: ['With the same carbohydrase, does twice the starch take twice as long?', 'Does saliva digest starch the way the carbohydrase solution does?', 'Would a protease digest the starch?', 'Does the carbohydrase work as fast in a cold water bath as at 37 °C?'] },
+        ] },
+
+      /* egg white in a protease, one piece or cut into eight: chewing as more surface; modelled */
+      { id: 'eggwhite', shape: 'curve', title: 'One lump or many pieces?', mins: 16,
+        question: 'How does the mass of egg white left in a protease change over the hours, and does cutting it into pieces, as chewing does, speed up its digestion?',
+        finding: 'The mass of egg white left fell fastest at the start, then more and more slowly, until there was none left to weigh at hour 8. It slows down because the protease works on the surface of the egg white, and as the piece shrinks its surface shrinks too. The same 2.00 g cut into eight pieces has twice the surface, so it was digested about twice as fast and was gone by hour 4. Chewing does the same for food: smaller pieces give the enzymes more surface to work on.',
+        sets: { data: 'one piece', data2: 'eight pieces' },
+        vars: {
+          x: { label: 'time', unit: 'hours', min: 0, max: 8, major: 1, minor: 0.5, dp: 0 },
+          y: { label: 'mass of egg white left', unit: 'g', min: 0, max: 2.5, major: 0.5, minor: 0.1, dp: 2 },
+        },
+        model: (h) => 2 * Math.pow(Math.max(0, 1 - h / 8), 3),
+        model2: (h) => 2 * Math.pow(Math.max(0, 1 - h / 4), 3),
+        links: [
+          { to: 'lb-enz', text: 'A protease breaks down proteins, such as egg white, into amino acids.' },
+          { to: 'lb-gut', text: 'Chewing in the mouth breaks food into small pieces: physical digestion, which gives the enzymes more surface.' },
+          { to: 'lc-dissolve', text: 'Smaller pieces have more surface: the same reason a sugar cube cut smaller dissolves faster.' },
+          { to: 'm-vol', text: 'A cube cut into eight keeps its volume and doubles its surface area: the agar cubes and the sugar cubes again.' },
+        ],
+        screens: [
+          { type: 'predict', title: 'Wonder',
+            text: 'Chewing digests nothing by itself: it only breaks food into smaller pieces. Here 2.00 g of boiled egg white, a protein, is put in a protease solution at 37 °C and weighed every hour. Then the same 2.00 g is cut into eight smaller cubes and tested again.',
+            ask: 'Cut into eight pieces, how do you think the egg white will be digested?',
+            options: ['Faster: the pieces have more surface for the protease', 'At the same speed: it is the same mass of egg white', 'More slowly: each piece is smaller', 'Not at all: the protease needs a whole piece'],
+            after: 'Your prediction is saved. First, plan a fair test.' },
+
+          { type: 'sort', title: 'Plan a fair test',
+            ask: 'Sort each variable.',
+            bins: ['I change it', 'I measure it', 'I keep it the same'],
+            items: [['One piece or eight pieces', 0], ['The mass of egg white left each hour', 1], ['The mass of egg white at the start', 2], ['The volume of protease solution', 2], ['The temperature of the water bath', 2], ['Blotting the egg white dry before each weighing', 2]],
+            hint: 'One thing you choose, one thing you weigh. Everything else stays as it is.',
+            why: 'Change only how the egg white is cut, weigh what is left, and keep the same 2.00 g, the same protease and the same 37 °C. Blotting it dry each time means the balance weighs egg white, not the solution clinging to it.' },
+
+          { type: 'run', title: 'One piece, weighed every hour',
+            ask: 'Record the egg white now, at hour 0. Then wait an hour, record again, and carry on to at least hour 6.',
+            rig: { type: 'eggrig' }, need: 6, max: 9,
+            start: 'Record the egg white now, at hour 0. Then wait an hour.', more: 'Wait an hour, then record again.',
+            auto: [0, 1, 2, 3, 4, 5, 6, 7, 8],
+            enough: (lab, set) => { const xs = (lab[set || 'data'] || []).map((r) => r.x); return Math.min(...xs) > 0 ? 'Your readings miss the start. Press Start again, and record the egg white at hour 0.' : Math.max(...xs) < 6 ? `Your readings stop at hour ${Math.max(...xs)}. Keep going to at least hour 6, to see the shape.` : ''; },
+            why: 'A reading every hour, from the start until almost nothing is left: enough to see how the falls change.' },
+
+          { type: 'plot', title: 'Plot your readings',
+            ask: 'Plot each reading as a cross: across to the hour, then up to the mass of egg white left.' },
+
+          { type: 'trend', title: 'The pattern',
+            ask: 'Describe the shape of your graph.',
+            options: ['A curve that falls fastest at the start, then more and more gently, down to zero', 'A straight line falling to zero', 'A curve that falls slowly at first, then faster and faster', 'No clear pattern'],
+            answer: 0,
+            wrong: { 1: 'Compare the fall in the first hour with the fall between hour 5 and hour 6.', 2: 'Where is your graph steepest, at the start or near the end?', 3: 'Cover any one cross. Do the rest follow a smooth curve?' },
+            why: 'About 0.6 g went in the first hour, but less than 0.1 g between hour 5 and hour 6. Each fall is smaller than the one before, until there is nothing left to weigh.' },
+
+          { type: 'choice', title: 'Why does it slow down?',
+            ask: 'The protease is the same all the way through. Why is less egg white digested each hour as time goes on?',
+            options: ['The protease works on the surface of the egg white, and as the piece shrinks its surface shrinks too', 'The protease is used up', 'The egg white gets harder to digest', 'The water bath cools down'],
+            answer: 0,
+            wrong: { 1: 'An enzyme is not used up. What is happening to the piece of egg white?', 2: 'It is the same egg white all the way through. What changes about the piece as it is digested?', 3: 'The water bath stays at 37 °C. What changes about the piece of egg white?' },
+            why: 'The protease can only reach the egg white at its surface. As the piece is digested it gets smaller, so its surface gets smaller, and less is digested each hour. That is why the curve falls more and more gently.' },
+
+          { type: 'number', title: 'Read your curve',
+            fig: { type: 'iqgraph' },
+            ask: 'From your crosses, about how many hours did it take for half the egg white, 1.00 g, to be digested?',
+            answer: 1.7, tol: 0.3, unit: 'hours',
+            hint: 'Find 1.00 g on the mass axis, go across to where your crosses would be, then down to the time.',
+            why: 'Half the egg white was gone after about 1.7 hours, yet the other half took about 6 hours more. The first half goes quickly while the piece is large; the second goes slowly as it shrinks.' },
+
+          { type: 'run', set: 'data2', title: 'Now cut it into eight',
+            text: 'A fresh 2.00 g cube of egg white is cut in half three ways, into eight smaller cubes. It is the same egg white, the same mass and the same protease: only the cutting has changed.',
+            ask: 'Record the pieces at hour 0, then every hour, to at least hour 5.',
+            rig: { type: 'eggrig', pieces: 8 }, need: 5, max: 9,
+            start: 'Record the pieces now, at hour 0. Then wait an hour.', more: 'Wait an hour, then record again.',
+            auto: [0, 1, 2, 3, 4, 5, 6, 7, 8],
+            enough: (lab, set) => { const xs = (lab[set || 'data2'] || []).map((r) => r.x); return Math.min(...xs) > 0 ? 'Your readings miss the start. Press Start again, and record the pieces at hour 0.' : Math.max(...xs) < 5 ? `Your readings stop at hour ${Math.max(...xs)}. Keep going to at least hour 5.` : ''; },
+            why: 'The same hours and the same egg white, with only the cutting changed.' },
+
+          { type: 'plot', set: 'data2', title: 'Plot them on the same graph',
+            ask: 'Your readings for one piece are already there, as crosses. Plot each reading for eight pieces as a ring.' },
+
+          { type: 'multi', title: 'Compare the two',
+            fig: { type: 'iqgraph' },
+            ask: 'Which of these are true? Choose every one that is.',
+            options: ['The eight pieces were digested faster', 'The eight pieces were all gone by hour 4, half the time of one piece', 'Both curves fall fastest at the start', 'Cutting it up digested less egg white in the end', 'The two curves cross'],
+            answers: [0, 1, 2],
+            hint: 'Find the hour at which each set first reads 0.00 g, and compare the falls in the first hour.',
+            why: 'The rings fall much faster: about 1.2 g went in the first hour, against about 0.6 g for one piece, and nothing was left to weigh by hour 4, against hour 8 for one piece. Both curves fall fastest at the start, and both end at zero: all the egg white is digested either way, only sooner when it is cut up.' },
+
+          { type: 'verdict', ask: 'Does your evidence support your prediction?', truth: [0],
+            yes: 'Your evidence supports it: cut into eight, the egg white was digested in half the time.',
+            no: 'Your evidence overturned it. Cut into eight, the same 2.00 g was gone by hour 4, against hour 8 for one piece: twice as fast.' },
+
+          { type: 'number', title: 'Twice the surface',
+            text: 'Suppose a cube of egg white is 2 cm along each edge, with a surface area of 6 × 2 × 2 = 24 cm². Cut in half three ways, it makes eight cubes, each 1 cm along each edge.',
+            ask: 'What is the total surface area of the eight small cubes?',
+            answer: 48, tol: 0, unit: 'cm²',
+            hint: 'Each small cube has six faces of 1 cm by 1 cm. Then there are eight cubes.',
+            why: 'Each small cube has 6 cm² of surface, so the eight have 48 cm²: twice the 24 cm² of the whole cube, with the same volume. Twice the surface for the protease to work on, so about twice as fast: the sugar cube cut smaller, and the agar cubes in Cells, again.' },
+
+          { type: 'choice', title: 'Explain it: chewing',
+            ask: 'Chewing does not break any protein into amino acids. So how does it help digestion?',
+            options: ['It breaks food into small pieces with far more surface, so the enzymes can digest it faster', 'It adds more enzyme to the food', 'It turns large molecules into small ones', 'It makes the food more concentrated'],
+            answer: 0,
+            wrong: { 1: 'Saliva adds a carbohydrase, but the question is about the chewing itself. What does chewing do to the food?', 2: 'That is chemical digestion, done by enzymes. What does chewing do?', 3: 'The amount of food is the same. What changes about the pieces?' },
+            why: 'Chewing is physical digestion: the food is still the same substance, only in smaller pieces. Smaller pieces have more surface for the enzymes, which do the chemical digestion, so the food is digested faster, as the eight pieces of egg white were.' },
+
+          { type: 'choice', title: 'Use it: few teeth',
+            ask: 'An elderly man has lost most of his teeth and swallows his food in large lumps. Why might a doctor suggest that his food be minced or cut small?',
+            options: ['Large lumps have little surface, so they may not be fully digested and absorbed while they pass through the small intestine', 'Minced food has more protein in it', 'Large lumps are digested faster', 'Enzymes cannot digest food that has not been chewed'],
+            answer: 0,
+            wrong: { 1: 'Mincing adds no protein. What does it change about the food?', 2: 'Think of your one piece of egg white against the eight. Which went faster?', 3: 'The one piece of egg white was digested in the end, without any chewing. What did cutting it change?' },
+            why: 'Food spends only a few hours in the small intestine. Large lumps have little surface, so the enzymes digest them slowly, and some may pass on before it is digested and absorbed. Minced food has far more surface: it does the job his teeth cannot.' },
+
+          { type: 'write', title: 'Write your conclusion',
+            ask: 'Say how the mass of egg white changed, compare one piece with eight, and explain why.',
+            starters: ['The mass of egg white left fell', 'Cut into eight pieces,', 'This is because the protease', 'So chewing'],
+            points: ['The mass fell fastest at the start, then more and more slowly, until none was left.', 'Eight pieces were digested about twice as fast as one: gone by hour 4 against hour 8.', 'The protease works on the surface: eight pieces have twice the surface of one, and a shrinking piece has less surface each hour.', 'Chewing gives food more surface, so enzymes digest it faster.'],
+            model: (lab) => { const a = (lab.data || []).find((r) => r.x === 1), b = (lab.data2 || []).find((r) => r.x === 1); return `The mass of egg white left fell fastest at the start, then more and more slowly, until there was none left to weigh at hour 8.${a && b ? ` After 1 hour one piece still had ${a.y.toFixed(2)} g, but the eight pieces only ${b.y.toFixed(2)} g.` : ''} Cut into eight, the same 2.00 g was digested about twice as fast and was gone by hour 4. This is because the protease digests the egg white at its surface: eight pieces have twice the surface of one, and as a piece shrinks its surface shrinks too, so less is digested each hour. So chewing, which breaks food into small pieces, gives the enzymes more surface and helps food to be digested faster.`; } },
+
+          { type: 'next', title: 'Your next question',
+            ask: 'What would you investigate next?',
+            ideas: ['Would egg white cut into 27 pieces be gone in a third of the time?', 'Does the protease digest raw egg white as fast as boiled?', 'Would a carbohydrase digest the egg white?', 'Does a stronger protease solution digest the egg white faster?'] },
+        ] },
+    ],
 
     simulate: [
       { title: 'Follow a meal', intro: 'A meal of rice, chicken and vegetables, followed from the mouth to the large intestine.',
