@@ -235,6 +235,22 @@ const ok = (name, cond, extra) => res.push(`${cond ? 'PASS' : 'FAIL'} ${name}${e
   await go('#/i/b-eco/litter', { 'draft:b-eco/litter': { i: 7, lab: { data: [] } } });
   for (let k = 0; k < 8; k++) { await p.click('.rg-ctl [data-go]'); await p.waitForFunction((s) => !document.querySelector(s).disabled, recBtn, { timeout: 6000 }); }
   ok('litterrig: fine mesh holds 5.2 g at week 16', /Week16.*bag5\.2 g/.test(await p.$eval('.rg-read', (e) => e.textContent)), await p.$eval('.rg-read', (e) => e.textContent));
+  await go('#/i/b-eco/caterpillar', { 'draft:b-eco/caterpillar': { i: 2, lab: { data: [] } } });
+  ok('catrig: record disabled before the caterpillar is fed', await p.$eval(recBtn, (e) => e.disabled));
+  await p.click('.rg-ctl [data-go]');
+  await p.waitForFunction((s) => !document.querySelector(s).disabled, recBtn, { timeout: 8000 });
+  ok('catrig: 2.0 g of leaf, from 0.80 g to 1.05 g, a gain of 0.25 g', /eaten2\.0 g.*before0\.80 g.*after1\.05 g.*mass0\.25 g/.test(await p.$eval('.rg-read', (e) => e.textContent)), await p.$eval('.rg-read', (e) => e.textContent));
+  await p.click('.rg-ctl .nw-step[data-d="1"]');
+  ok('catrig: a new piece of leaf needs a new caterpillar fed', await p.$eval(recBtn, (e) => e.disabled) && /eaten\?/.test(await p.$eval('.rg-read', (e) => e.textContent)), await p.$eval('.rg-read', (e) => e.textContent));
+  await go('#/i/b-eco/duckweed', { 'draft:b-eco/duckweed': { i: 2, lab: { data: [] } } });
+  ok('duckrig: day 0, ten fronds, ready to record', /Day0.*counted10/.test(await p.$eval('.rg-read', (e) => e.textContent)) && !(await p.$eval(recBtn, (e) => e.disabled)), await p.$eval('.rg-read', (e) => e.textContent));
+  for (let k = 0; k < 3; k++) { await p.click('.rg-ctl [data-go]'); await p.waitForFunction((s) => !document.querySelector(s).disabled, recBtn, { timeout: 6000 }); }
+  ok('duckrig: 52 fronds on day 6, with minerals', /Day6.*counted52/.test(await p.$eval('.rg-read', (e) => e.textContent)), await p.$eval('.rg-read', (e) => e.textContent));
+  for (let k = 0; k < 3; k++) { await p.click('.rg-ctl [data-go]'); await p.waitForFunction((s) => !document.querySelector(s).disabled, recBtn, { timeout: 6000 }); }
+  ok('duckrig: 282 fronds on day 12, and it stops there', /Day12.*counted282/.test(await p.$eval('.rg-read', (e) => e.textContent)) && await p.$eval('.rg-ctl [data-go]', (e) => e.disabled), await p.$eval('.rg-read', (e) => e.textContent));
+  await go('#/i/b-eco/duckweed', { 'draft:b-eco/duckweed': { i: 7, lab: { data: [] } } });
+  for (let k = 0; k < 6; k++) { await p.click('.rg-ctl [data-go]'); await p.waitForFunction((s) => !document.querySelector(s).disabled, recBtn, { timeout: 6000 }); }
+  ok('duckrig: only 25 fronds on day 12 in distilled water', /Day12.*counted25/.test(await p.$eval('.rg-read', (e) => e.textContent)), await p.$eval('.rg-read', (e) => e.textContent));
   ok('no console errors', errs.length === 0, errs.slice(0, 3).join(' | '));
   console.log(res.join('\n'));
   await b.close();

@@ -45,6 +45,8 @@
    rustrig    damp iron wool in a tube of air standing in water, read each day (Chemistry)
    woodrig    twenty woodlice in a choice chamber, dry on one side and damp on the other, counted each minute (Biology)
    litterrig  bags of dead leaves in coarse or fine mesh on a forest floor, one dug up, dried and weighed every two weeks (Biology)
+   catrig     a caterpillar weighed, fed a weighed piece of cabbage leaf until it is all eaten, weighed again (Biology)
+   duckrig    duckweed fronds in a dish of water with or without minerals, counted every two days (Biology)
    A rig shows the apparatus and its controls and gives a reading
    when asked: read() for the current setting (or null while a run
    is going), at(x) for a setting chosen by code. See inquiry.js.
@@ -3107,4 +3109,140 @@
     };
   });
   S.litMass = litMass;
+
+  /* ---------- catrig: a caterpillar weighed, fed a weighed piece of cabbage leaf until it is all eaten, weighed again ---------- */
+  // Each run is a fresh caterpillar of about 0.80 g. It gains about 0.12 g for each 1 g of leaf it eats: most of the food
+  // is released in respiration or passes out as droppings. Modelled on typical class results, not measured, with a small
+  // fixed error on each gain; the balance reads to 0.01 g.
+  const CAT_BEF = [0.02, -0.01, 0.03, 0, -0.02, 0.01, -0.03, 0.02, 0, -0.01];
+  const CAT_ERR = [0.01, -0.01, 0, 0.01, -0.01, 0, 0.01, -0.01, 0, 0.01];
+  const catIdx = (x) => { const k = Math.round(x * 2) - 1; return Math.abs(x * 2 - Math.round(x * 2)) < 1e-9 && k >= 0 && k < 10 ? k : -1; };
+  const catGain = (x) => { const k = catIdx(x); return r2(0.12 * x + (k >= 0 ? CAT_ERR[k] : 0)); };
+  const catRow = (x) => { const k = catIdx(x), before = r2(0.8 + (k >= 0 ? CAT_BEF[k] : 0)), y = catGain(x); return { x, y, before, after: r2(before + y) }; };
+  S.rig('catrig', (host, cfg, api) => {
+    const W = 340, H = 214, still = S.reducedMotion();
+    let L = cfg.L || 2, state = 'ready', p = 0, raf = 0, t0 = 0, off = false;
+    const w = el('div', 'rg'); host.appendChild(w);
+    w.innerHTML = `<div class="rg-stage"><svg class="rg-svg" viewBox="0 66 ${W} ${H - 66}" role="img"></svg></div>`;
+    const svg = w.querySelector('svg');
+    const read = el('div', 'rg-read'); w.appendChild(read);
+    const st = stepper(w, { label: 'Cabbage leaf given', fmt: (v) => `${v.toFixed(1)} g`, min: 0.5, max: 5, step: 0.5, value: L, minus: 'Less leaf', plus: 'More leaf', onChange: (v) => { L = v; reset(); } });
+    const row = el('div', 'rg-ctl', '<button class="btn" type="button" data-go>Feed it</button>'); w.appendChild(row);
+    const go = row.querySelector('[data-go]');
+    const note = el('div', 'rg-note'); w.appendChild(note);
+    w.appendChild(el('div', 'rg-small', 'Each time: a fresh cabbage white caterpillar of about 0.80 g, weighed, then kept in a pot at the same temperature with a weighed piece of cabbage leaf until the leaf is all eaten (a few days, with the droppings cleared away each day), and weighed again. The days are sped up. Modelled on typical class results, not measured, with a small error on each gain.'));
+    function reset() { cancelAnimationFrame(raf); raf = 0; state = 'ready'; p = 0; draw(); api.changed(); }
+    function frame(now) {
+      if (!host.isConnected) { raf = 0; return; }
+      p = clamp((now - t0) / 1800, 0, 1); draw();
+      if (p < 1) raf = requestAnimationFrame(frame); else { raf = 0; state = 'done'; draw(); api.changed(); }
+    }
+    go.addEventListener('click', () => {
+      if (off || state === 'running') return;
+      if (state === 'done') { reset(); return; }
+      state = 'running'; api.changed();
+      if (still) { p = 1; state = 'done'; draw(); api.changed(); return; }
+      t0 = performance.now(); raf = requestAnimationFrame(frame);
+    });
+    function cater(x, y, s) {
+      let g = '';
+      for (let k = 6; k >= 0; k--) g += `<circle cx="${f1(x - k * 7.4 * s)}" cy="${f1(y - Math.sin(k * 0.9) * 2.2 * s)}" r="${f1((k === 0 ? 5.6 : 5) * s)}" style="fill:color-mix(in srgb,#7fa83a 75%,var(--paper));stroke:color-mix(in srgb,#3f5a1a 80%,var(--ink));stroke-width:1"/>`;
+      for (let k = 1; k < 7; k++) g += `<circle cx="${f1(x - k * 7.4 * s)}" cy="${f1(y - Math.sin(k * 0.9) * 2.2 * s - 1.5 * s)}" r="${f1(1 * s)}" style="fill:#e3c64a"/>`;
+      return g + `<circle cx="${f1(x + 2.2 * s)}" cy="${f1(y - 1.4 * s)}" r="${f1(1.1 * s)}" style="fill:var(--ink)"/>`;
+    }
+    function draw() {
+      const R = catRow(L), done = state === 'done', run = state === 'running', q = done ? 1 : run ? p : 0;
+      let g = `<line class="bench" x1="8" y1="200" x2="332" y2="200"/>`;
+      // the pot, seen from the side, with what is left of the leaf
+      g += `<path d="M24 92V188Q24 196 32 196H176Q184 196 184 188V92" class="glass" style="stroke-width:2.2"/><line x1="20" y1="92" x2="188" y2="92" style="stroke:var(--ink2);stroke-width:2.4"/>`;
+      const left = L * (1 - q), lw = 30 + 26 * Math.sqrt(left / 5) * 2.2;
+      if (left > 0.01) g += `<path d="M${f1(104 - lw / 2)} 188Q${104} ${f1(188 - lw * 0.55)} ${f1(104 + lw / 2)} 188Z" style="fill:color-mix(in srgb,#8fbf5a 70%,var(--paper));stroke:color-mix(in srgb,#3f6a1a 80%,var(--ink));stroke-width:1.2"/><path d="M${f1(104 - lw / 2 + 4)} 187Q104 ${f1(188 - lw * 0.32)} ${f1(104 + lw / 2 - 4)} 187" style="fill:none;stroke:color-mix(in srgb,#3f6a1a 60%,var(--paper));stroke-width:.9"/>`;
+      const s = 1 + 0.5 * (R.y * q) / 0.6, cy = left > 0.01 ? Math.max(150, 186 - lw * 0.4) : 184;
+      if (run) g += cater(118 + 20 * s, cy, s);
+      g += `<text x="104" y="84" text-anchor="middle">pot</text>`;
+      // the balance and its reading
+      g += `<rect class="scale" x="212" y="166" width="112" height="26" rx="4"/><rect class="lcd" x="238" y="171" width="80" height="16" rx="2"/><text class="lcdt" x="314" y="184" text-anchor="end" style="font-size:13px">${done ? `${R.after.toFixed(2)} g` : run ? '…' : `${R.before.toFixed(2)} g`}</text><line x1="220" y1="164" x2="316" y2="164" style="stroke:var(--ink2);stroke-width:2.2"/>`;
+      if (!run) g += cater(282, 158, done ? 1 + 0.5 * R.y / 0.6 : 1);
+      g += `<text x="268" y="${done ? 124 : 132}" text-anchor="middle" style="font-size:11px">${done ? 'weighed after' : 'weighed before'}</text>`;
+      g += `<text class="halo" x="104" y="${f1(Math.min(170, 188 - lw * 0.55 - 8))}" text-anchor="middle">${left > 0.01 ? `${left.toFixed(1)} g of leaf` : 'all eaten'}</text>`;
+      svg.innerHTML = g;
+      svg.setAttribute('aria-label', done ? `The caterpillar ate all ${L.toFixed(1)} grams of leaf and went from ${R.before.toFixed(2)} grams to ${R.after.toFixed(2)} grams, a gain of ${R.y.toFixed(2)} grams.` : `A caterpillar of ${R.before.toFixed(2)} grams in a pot with ${L.toFixed(1)} grams of cabbage leaf.`);
+      read.innerHTML = `<span>Leaf eaten</span><b>${done ? `${L.toFixed(1)} g` : run ? 'eating' : '?'}</b><span>Caterpillar before</span><b>${R.before.toFixed(2)} g</b><span>Caterpillar after</span><b>${done ? `${R.after.toFixed(2)} g` : '?'}</b><span>Gain in mass</span><b>${done ? `${R.y.toFixed(2)} g` : '?'}</b>`;
+      go.textContent = run ? 'Eating' : done ? 'A new caterpillar' : 'Feed it';
+      go.disabled = off || run;
+      note.textContent = done ? `It ate all ${L.toFixed(1)} g of leaf and gained ${R.y.toFixed(2)} g. Record it, or try a different piece of leaf.` : run ? 'A few days pass while it eats.' : `Weighed: ${R.before.toFixed(2)} g. Give it the leaf, and wait until it is all eaten.`;
+    }
+    draw();
+    return {
+      read: () => (state === 'done' ? { x: L, y: catGain(L) } : null),
+      at: (x) => ({ x, y: catGain(x) }),
+      set(x) { if (!(x >= 0.25 && x <= 6)) return null; cancelAnimationFrame(raf); raf = 0; L = x; if (catIdx(x) >= 0) st.set(x); state = 'done'; p = 1; draw(); return { x, y: catGain(x) }; },
+      lock(on) { off = on; st.lock(on); draw(); },
+      destroy() { cancelAnimationFrame(raf); },
+    };
+  });
+  S.catGain = catGain;
+
+  /* ---------- duckrig: duckweed in a dish of water with or without minerals, the fronds counted every two days ---------- */
+  // Ten fronds to start. With minerals, the number is multiplied by about 1.74 every two days (it doubles in about two and a
+  // half days); in distilled water, with no minerals, by about 1.17. Modelled, with rates typical of duckweed in good light,
+  // not measured; the counts carry a small fixed error.
+  const DUCK = { minerals: [10, 17, 31, 52, 94, 158, 282], distilled: [10, 12, 14, 16, 19, 22, 25] };
+  const duckCount = (water, d) => (DUCK[water] || DUCK.minerals)[d / 2];
+  const DSLOTS = (() => { const a = []; for (let k = 0; k < 300; k++) { const r = 84 * Math.sqrt((k + 0.5) / 300), t = k * 2.39996; a.push([r * Math.cos(t), r * Math.sin(t), hsh(k, 31)]); } return a.sort((u, v) => u[2] - v[2]); })();
+  S.rig('duckrig', (host, cfg, api) => {
+    const W = 340, H = 232, CX = 132, CY = 116, END = 12, water = cfg.water === 'distilled' ? 'distilled' : 'minerals', still = S.reducedMotion();
+    let d = 0, shown = 0, moving = false, raf = 0, off = false;
+    const w = el('div', 'rg'); host.appendChild(w);
+    w.innerHTML = `<div class="rg-stage"><svg class="rg-svg" viewBox="0 0 ${W} ${H}" role="img"></svg></div>`;
+    const svg = w.querySelector('svg');
+    const note = el('div', 'rg-note'); w.appendChild(note);
+    const read = el('div', 'rg-read'); w.appendChild(read);
+    const row = el('div', 'rg-ctl', '<button class="btn" type="button" data-go>Wait two days</button><button class="btn quiet small" type="button" data-again>Start again</button>'); w.appendChild(row);
+    const go = row.querySelector('[data-go]'), again = row.querySelector('[data-again]');
+    w.appendChild(el('div', 'rg-small', `Ten duckweed fronds from one plant, floating on 200 cm³ of ${water === 'distilled' ? 'distilled water, with no minerals' : 'water with minerals added'}, in a dish under a lamp, at the same temperature. The fronds are counted every two days. Modelled, with rates typical of duckweed in good light, not measured.`));
+    go.addEventListener('click', () => {
+      if (off || moving || d >= END) return;
+      d += 2;
+      if (still) { shown = d; draw(); api.changed(); return; }
+      moving = true; frame.from = shown; frame.t0 = performance.now(); draw(); api.changed(); raf = requestAnimationFrame(frame);
+    });
+    again.addEventListener('click', () => { if (off || moving) return; d = 0; shown = 0; draw(); api.changed(); });
+    function frame(now) {
+      if (!host.isConnected) return;
+      const q = clamp((now - frame.t0) / 1000, 0, 1);
+      shown = frame.from + (d - frame.from) * q; draw();
+      if (q < 1) raf = requestAnimationFrame(frame); else { raf = 0; moving = false; shown = d; draw(); api.changed(); }
+    }
+    function draw() {
+      const a = Math.floor(shown / 2) * 2, b = Math.min(END, a + 2), q = (shown - a) / 2;
+      const n = Math.round(duckCount(water, a) + (duckCount(water, b) - duckCount(water, a)) * q);
+      const pale = water === 'distilled', col = pale ? 'color-mix(in srgb,#b7c75a 70%,var(--paper))' : 'color-mix(in srgb,#5f9a2e 82%,var(--paper))', sz = pale ? 0.82 : 1;
+      let g = `<circle cx="${CX}" cy="${CY}" r="96" style="fill:color-mix(in srgb,var(--physics) 12%,var(--paper))"/><circle cx="${CX}" cy="${CY}" r="96" class="glass" style="stroke-width:2.4"/>`;
+      for (let k = 0; k < n; k++) {
+        const [x, y, h] = DSLOTS[k];
+        g += `<ellipse cx="${f1(CX + x)}" cy="${f1(CY + y)}" rx="${f1(4.6 * sz)}" ry="${f1(3.3 * sz)}" transform="rotate(${Math.round(h * 180)} ${f1(CX + x)} ${f1(CY + y)})" style="fill:${col};stroke:color-mix(in srgb,#2f4a12 70%,var(--ink));stroke-width:.6"/>`;
+      }
+      g += `<rect x="248" y="18" width="84" height="46" rx="10" style="fill:color-mix(in srgb,var(--ink) 8%,var(--paper));stroke:var(--ink2);stroke-width:1.4"/><rect class="lcd" x="256" y="26" width="68" height="26" rx="4"/><text class="lcdt" x="318" y="45" text-anchor="end">${moving ? '…' : `day ${d}`}</text>`;
+      g += `<text x="290" y="96" text-anchor="middle" style="font-size:11px">${pale ? 'distilled' : 'with'}</text><text x="290" y="110" text-anchor="middle" style="font-size:11px">${pale ? 'water' : 'minerals'}</text>`;
+      g += `<text x="${CX}" y="226" text-anchor="middle" style="font-size:11px">seen from above</text>`;
+      svg.innerHTML = g;
+      const c = duckCount(water, d);
+      svg.setAttribute('aria-label', `Day ${d}. ${c} duckweed fronds float on ${pale ? 'distilled water' : 'water with minerals'}, from 10 at the start.`);
+      read.innerHTML = `<span>Day</span><b>${moving ? 'passing' : d}</b><span>Fronds counted</span><b>${moving ? 'growing' : c}</b>`;
+      note.textContent = moving ? 'Two days pass.' : d === 0 ? 'Day 0: ten fronds. Record the count, then wait two days.' : `Day ${d}: ${c} fronds, from ${duckCount(water, d - 2)} two days before.${d >= END ? ` That is ${END} days.` : ''}`;
+      go.disabled = off || moving || d >= END;
+      go.textContent = d >= END ? `That is ${END} days` : 'Wait two days';
+      again.disabled = off || moving || d === 0;
+    }
+    draw();
+    return {
+      read: () => (moving ? null : { x: d, y: duckCount(water, d) }),
+      at: (x) => ({ x, y: duckCount(water, x) }),
+      set(x) { if (!Number.isInteger(x) || x < 0 || x > END || x % 2) return null; cancelAnimationFrame(raf); raf = 0; moving = false; d = x; shown = x; draw(); return { x, y: duckCount(water, x) }; },
+      lock(on) { off = on; draw(); },
+      destroy() { cancelAnimationFrame(raf); raf = 0; },
+    };
+  });
+  S.duckCount = duckCount;
 })();

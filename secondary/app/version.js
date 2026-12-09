@@ -7,8 +7,9 @@
 (function () {
   'use strict';
   window.Studio.VERSION = {
-    n: 68, date: '9 Dec 2026',
+    n: 69, date: '9 Dec 2026',
     log: [
+      [69, '9 Dec 2026', 'Ecology has all four investigations. How much leaf becomes caterpillar?: weigh a caterpillar before and after it eats a weighed piece of cabbage leaf, and find that only about a tenth of the food becomes caterpillar, which is why food chains are short. Duckweed on the water: count the fronds every two days and find them multiplied by about 1.75 each time, then see how little they grow with no minerals.'],
       [68, '9 Dec 2026', 'Ecology gains its first two investigations. Damp or dry?: count twenty woodlice in a choice chamber each minute and watch them gather on the damp side, then run a control with both sides dry to show the damp caused it. Where do the dead leaves go?: dig up a bag of dead leaves every two weeks and find the same fraction left each time, then compare fine mesh, which keeps the earthworms and woodlice out.'],
       [67, '9 Dec 2026', 'Ecology gains its written questions and its mind map. Five to write, one for each lesson: ferns in the shade, a cactus in the desert, the energy that reaches a snake, why the owls peak after the mice, and what happens to the minerals without decomposers. The mind map grows from Ecology through 14 ideas, from physical factors and adaptation to producers, consumers, decomposers and the nutrients they return.'],
       [66, '9 Dec 2026', 'Ecology completes its five lessons. Living together: run an island of owls and mice for 30 years and see the owls peak a few years after the mice, then decide how each partner is affected in pairs from a bee and a flower to a tick and a dog, which names the relationship: mutualism, parasitism, or predator and prey. Decomposers and conservation: run a tree for ten years with and without decomposers, and see why a bleached coral starves, why biodiversity helps an ecosystem survive, and how Bali\u2019s rice farmers use fallow fields against pests.'],

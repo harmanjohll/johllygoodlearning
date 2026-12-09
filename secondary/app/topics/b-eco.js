@@ -53,12 +53,22 @@
    not measured. Earthworms and woodlice are called animals that
    feed on dead leaves; their later name, detritivores, is not
    used, and bacteria and fungi stay the decomposers.
+   The caterpillar gains are modelled on typical class results,
+   about 0.12 g for each 1 g of leaf; the mass gained stands for
+   the energy passed on, though leaf and caterpillar hold different
+   amounts of water and energy in each gram, and the screens say
+   roughly. The tenth passed on up a longer chain is a supposed
+   number, said so on its screen. The duckweed counts are modelled
+   with rates typical of duckweed in good light, not measured;
+   which minerals a plant needs is Sec 3 and 4, and none is named.
    Interactives are in widgets/eco.js.
    Copy rule: no hyphens or dashes in any visible text.
    ========================================================= */
 (function () {
   'use strict';
   const term = (s) => `<span class="term">${s}</span>`;
+  const sn = (v, dp = 1) => { const r = +v.toFixed(dp); return (r < 0 ? '−' : '') + Math.abs(r).toFixed(dp); };
+  const fitOf = (lab, m) => (lab && lab.fit ? lab.fit : { m, c: 0 });
 
   const cactus = `<svg viewBox="0 0 340 190" role="img" aria-label="A cactus in sand: a thick green stem with two arms, covered in spines in place of leaves">
     <rect x="0" y="160" width="340" height="30" style="fill:color-mix(in srgb,#c9a96a 30%,var(--paper))"/>
@@ -860,6 +870,215 @@
           { type: 'next', title: 'Your next question',
             ask: 'What would you investigate next?',
             ideas: ['Do leaves break down faster in a damp place than a dry one?', 'Do thick, waxy leaves break down more slowly than thin ones?', 'Do leaves cut into small pieces break down faster in fine mesh?', 'How quickly do leaves break down in a compost bin?'] },
+        ] },
+
+      /* a caterpillar fed weighed leaf: it gains only about a tenth of the mass it eats, which is why food chains are short */
+      { id: 'caterpillar', shape: 'direct', title: 'How much leaf becomes caterpillar?', mins: 15,
+        question: 'How does the mass a caterpillar gains depend on the mass of leaf it eats?',
+        finding: 'The gain in mass is directly proportional to the mass of leaf eaten: a straight line through the origin, about 0.12 g for each 1 g of leaf, about 12%. Most of the food does not become caterpillar: much of it is used in respiration, which releases the energy the caterpillar needs to move and stay alive, and some passes out undigested as droppings. So only a small part of the energy in the leaf is passed on to whatever eats the caterpillar.',
+        vars: {
+          x: { label: 'mass of leaf eaten', unit: 'g', min: 0, max: 5, major: 1, minor: 0.25, dp: 1 },
+          y: { label: 'gain in mass', unit: 'g', min: 0, max: 0.7, major: 0.1, minor: 0.05, dp: 2 },
+        },
+        model: (v) => 0.12 * v,
+        links: [
+          { to: 'lb-flow', text: 'Energy passes along a food chain as one organism eats another, but most of it is released in respiration at each step.' },
+          { to: 'lb-cellresp', text: 'Respiration releases the energy stored in food, and gives out carbon dioxide and water: that is where most of the leaf goes.' },
+          { to: 'm-prop', text: 'The gain is directly proportional to the leaf eaten: y = kx, with k about 0.12.' },
+          { to: 'lm-pctof', text: 'About 12% of the mass eaten becomes caterpillar: a percentage of the food.' },
+        ],
+        screens: [
+          { type: 'predict', title: 'Wonder',
+            text: 'In the food web lesson, energy passed from the grass to the grasshopper to the frog. Now you will weigh it: a caterpillar is weighed, fed a weighed piece of cabbage leaf until it is all eaten, and weighed again.',
+            ask: 'A caterpillar eats 1 g of leaf. About how much heavier do you think it gets?',
+            options: ['About 1 g: all the food becomes caterpillar', 'About half a gram', 'Only about a tenth of a gram', 'It gets no heavier: it uses all the food to move'],
+            after: 'Your prediction is saved. First, plan a fair test.' },
+
+          { type: 'sort', title: 'Plan a fair test',
+            ask: 'Sort each variable.',
+            bins: ['I change it', 'I measure it', 'I keep it the same'],
+            items: [['The mass of leaf given', 0], ['The gain in mass of the caterpillar', 1], ['The kind of caterpillar and its size at the start', 2], ['The kind of leaf', 2], ['The temperature of the pot', 2]],
+            hint: 'One thing you choose, one thing you weigh. Everything else stays as it is.',
+            why: 'Change the leaf given, weigh the gain, and keep the same kind and size of caterpillar, the same kind of leaf and the same temperature, so only the food can explain a difference.' },
+
+          { type: 'run', title: 'Feed it and weigh it',
+            ask: 'Give a caterpillar a weighed piece of leaf, let it eat it all, and record its gain. Take at least five readings, from small pieces to large.',
+            rig: { type: 'catrig', L: 2 }, need: 5, max: 10, spread: 3,
+            start: 'Feed it, then record the gain.', more: 'Choose a different piece of leaf for a new caterpillar, then feed it.',
+            auto: [0.5, 1.5, 2.5, 3.5, 4.5],
+            hint: 'Try 0.5, 1.5, 2.5, 3.5 and 4.5 g.',
+            why: 'Pieces from small to large: wide enough to show the pattern.' },
+
+          { type: 'plot', title: 'Plot your readings',
+            ask: 'Plot each reading as a cross: across to the leaf eaten, then up to the gain in mass.' },
+
+          { type: 'fitline', title: 'Draw the line of best fit',
+            ask: 'Drag the two ends of the line until it runs through the middle of your crosses.',
+            why: 'No two caterpillars are quite alike, so the crosses sit a little either side of the line. The line shows the trend.' },
+
+          { type: 'trend', title: 'The pattern',
+            ask: 'Which description fits your graph?',
+            options: ['A straight line through the origin', 'A straight line that misses the origin', 'A curve that levels off', 'No clear pattern'],
+            answer: 0,
+            wrong: { 1: 'Follow your line back to no leaf at all. What gain would a caterpillar make with no food?', 2: 'Lay a ruler along your crosses. Do they bend away from it?', 3: 'Cover any one cross. Do the rest lie close to one straight line?' },
+            why: 'Each extra gram of leaf adds about the same gain, about 0.12 g, and no leaf would give no gain, so the line passes through the origin. The gain is directly proportional to the leaf eaten.' },
+
+          { type: 'verdict', ask: 'Does your evidence support your prediction?', truth: [2],
+            yes: 'Your evidence supports it: about a tenth of a gram for each gram of leaf.',
+            no: 'Your evidence overturned it. Each gram of leaf added only about 0.12 g to the caterpillar: about a tenth.' },
+
+          { type: 'number', title: 'The gradient',
+            fig: { type: 'iqgraph', fit: true },
+            ask: 'Find the gradient of your line: the gain in mass for each gram of leaf eaten.',
+            answer: (lab) => +fitOf(lab, 0.12).m.toFixed(2), tol: 0.02, unit: '',
+            hint: 'Read the gain on your line at 5 g of leaf, and divide by 5.',
+            why: (lab) => `Your line rises about ${sn(fitOf(lab, 0.12).m, 2)} g for each gram of leaf: about ${Math.round(fitOf(lab, 0.12).m * 100)}% of the food becomes caterpillar.` },
+
+          { type: 'choice', title: 'Where does the rest go?',
+            ask: 'Nearly nine tenths of the leaf did not become caterpillar. Where did most of it go?',
+            options: ['Much was used in respiration, releasing energy to move and stay alive, and given out as carbon dioxide and water; some passed out undigested as droppings', 'It was destroyed as the caterpillar used it', 'It is stored in the caterpillar’s droppings, all of it', 'It turned into heat and vanished'],
+            answer: 0,
+            wrong: { 1: 'Mass is never destroyed. What does respiration give out?', 2: 'Droppings hold some of it. What else does every living thing do with its food?', 3: 'Energy is released as heat, but what happens to the mass of the food?' },
+            why: 'A caterpillar respires all the time: respiration releases the energy in its food for moving, feeding and keeping its body working, and gives out carbon dioxide and water. Some leaf is not digested and passes out as droppings. Only what is left builds new caterpillar.' },
+
+          { type: 'aim', title: 'Use it, then test it',
+            text: 'A caterpillar gains about 0.12 g for each 1 g of leaf it eats.',
+            ask: 'What mass of leaf must a caterpillar eat to gain 0.33 g? Work it out; then a caterpillar is given that piece of leaf.',
+            rig: { type: 'catrig' }, range: [0.25, 6], unit: 'g',
+            outside: (v) => `The pieces of leaf go from 0.25 g to 6 g, and ${v} g is outside that.`,
+            answer: 2.75,
+            goal: (r) => (Math.abs(r.y - 0.33) <= 0.015 ? '' : r.y < 0.33 ? `With ${r.x} g of leaf it gained only ${r.y.toFixed(2)} g: too little leaf.` : `With ${r.x} g of leaf it gained ${r.y.toFixed(2)} g: too much leaf.`),
+            hint: '0.12 × the mass of leaf = 0.33 g.',
+            hint2: 'Divide 0.33 by 0.12.',
+            why: '0.12 × leaf = 0.33, so the leaf is 0.33 ÷ 0.12 = 2.75 g. Your line read backwards: from the gain to the food.' },
+
+          { type: 'choice', title: 'Use it: up the chain',
+            text: 'Suppose each animal in the chain cabbage → caterpillar → bird → hawk passes on about a tenth of the food it eats as new body.',
+            ask: 'From 1000 g of cabbage, about how much hawk can be built?',
+            options: ['About 1 g: a tenth of a tenth of a tenth of 1000 g', 'About 100 g', 'About 333 g: a third at each of three steps', 'About 1000 g, passed all the way along'],
+            answer: 0,
+            wrong: { 1: 'That is only the first step, to the caterpillars. Keep going up the chain.', 2: 'A tenth is passed on at each step, not a third, and each step takes a tenth of what is left.', 3: 'Your caterpillars kept only about a tenth. What happens at each step after that?' },
+            why: '1000 g of cabbage builds about 100 g of caterpillar, which builds about 10 g of bird, which builds about 1 g of hawk. So much is lost at each step that a chain rarely has more than four or five links, and there are far fewer hawks than caterpillars. The tenth is a supposed number here, for working out.' },
+
+          { type: 'write', title: 'Write your conclusion',
+            ask: 'Say how the gain in mass depends on the leaf eaten, with evidence, and explain why so little of the leaf becomes caterpillar.',
+            starters: ['As the mass of leaf eaten increased, the gain', 'For example,', 'Most of the leaf', 'So only a small part of the energy'],
+            points: ['The gain in mass is directly proportional to the leaf eaten: a straight line through the origin.', 'Evidence: about 0.12 g gained for each 1 g of leaf, about 12%, from your line.', 'Most of the leaf is used in respiration, releasing energy and giving out carbon dioxide and water; some passes out as droppings.', 'So only a small part of the energy in the leaf is passed on to the next organism in the food chain.'],
+            model: (lab) => { const d = Studio.inq.sorted(lab); const a = d[0], b = d[d.length - 1]; return `As the mass of leaf eaten increased, the gain in mass increased in direct proportion: the graph is a straight line through the origin.${a && b ? ` A caterpillar that ate ${a.x.toFixed(1)} g of leaf gained ${a.y.toFixed(2)} g, and one that ate ${b.x.toFixed(1)} g gained ${b.y.toFixed(2)} g.` : ''} My line gives about ${sn(fitOf(lab, 0.12).m, 2)} g for each gram of leaf, about ${Math.round(fitOf(lab, 0.12).m * 100)}%. Most of the leaf was used in respiration, which released energy for the caterpillar to move and stay alive and gave out carbon dioxide and water, and some passed out undigested as droppings. So only a small part of the energy in the leaf is passed on to the next organism in the food chain.`; } },
+
+          { type: 'next', title: 'Your next question',
+            ask: 'What would you investigate next?',
+            ideas: ['Does a caterpillar gain more from a gram of cabbage than a gram of lettuce?', 'Does a warmer caterpillar gain less from the same leaf?', 'How much of the leaf ends up as droppings?', 'Does a young caterpillar turn more of its food into body than an older one?'] },
+        ] },
+
+      /* duckweed counted every two days: with minerals it multiplies by the same number each time; without, it hardly grows */
+      { id: 'duckweed', shape: 'exponential', title: 'Duckweed on the water', mins: 16,
+        question: 'How does the number of duckweed fronds grow over two weeks, and what difference do minerals make?',
+        finding: 'With minerals, the number of fronds was multiplied by about the same number, about 1.75, every two days, so the graph climbs faster and faster: exponential growth, from 10 to about 280 in 12 days. Each frond grows new fronds, so the more there are, the faster the number rises. In distilled water, with no minerals, the fronds grew slowly and turned pale, reaching only about 25. Plants need minerals to grow; minerals are one of the physical factors an organism needs to survive.',
+        vars: {
+          x: { label: 'time', unit: 'days', min: 0, max: 12, major: 2, minor: 1, dp: 0 },
+          y: { label: 'number of fronds', unit: '', min: 0, max: 300, major: 50, minor: 10, dp: 0 },
+        },
+        model: (d) => 10 * Math.pow(1.745, d / 2),
+        model2: (d) => 10 * Math.pow(1.08, d),
+        links: [
+          { to: 'lb-ecosys', text: 'Minerals are one of the physical factors a plant needs: without them, the duckweed barely grows.' },
+          { to: 'm-exp', text: 'Multiplied by the same number every two days: exponential growth, the shape of paper folded again and again.' },
+          { to: 'lb-rel', text: 'A population cannot grow like this for ever: like the mice on the island, it is held back once space, light or food runs short.' },
+        ],
+        screens: [
+          { type: 'predict', title: 'Wonder',
+            text: 'Duckweed is a tiny floating plant: each frond is a leaf about the size of a grain of rice, and each one grows new fronds from its edge. Ten fronds are floated on water with minerals added, in a dish under a lamp.',
+            ask: 'How do you think the number of fronds will grow over twelve days?',
+            options: ['Faster and faster: the more fronds there are, the more new ones grow', 'By the same number every two days', 'Quickly at first, then more slowly', 'Hardly at all: ten fronds cannot make many more'],
+            after: 'Your prediction is saved. First, plan a fair test.' },
+
+          { type: 'sort', title: 'Plan a fair test',
+            text: 'Later you will compare water with minerals and distilled water, with no minerals.',
+            ask: 'Sort each variable.',
+            bins: ['I change it', 'I measure it', 'I keep it the same'],
+            items: [['Minerals in the water or not', 0], ['The number of fronds', 1], ['The light from the lamp', 2], ['The temperature', 2], ['Ten fronds from one plant at the start', 2], ['The volume of water', 2]],
+            hint: 'One thing differs between the dishes, one thing you count. Everything else stays as it is.',
+            why: 'Change only the minerals, count the fronds, and keep the light, the temperature, the starting fronds and the water the same, so only the minerals can explain a difference.' },
+
+          { type: 'run', title: 'Count them every two days',
+            ask: 'Record the count now, on day 0. Then wait two days and count again, every two days, to at least day 10.',
+            rig: { type: 'duckrig' }, need: 5, max: 7,
+            start: 'Record the count now, on day 0. Then wait two days.', more: 'Wait two days, then record the next count.',
+            auto: [0, 2, 4, 6, 8, 10, 12],
+            enough: (lab, set) => { const xs = (lab[set || 'data'] || []).map((r) => r.x); return Math.min(...xs) > 0 ? 'Your counts miss the start. Press Start again, and record the first count on day 0.' : Math.max(...xs) < 10 ? `Your counts stop at day ${Math.max(...xs)}. Keep going to at least day 10, to see the shape.` : ''; },
+            why: 'A count every two days for nearly two weeks: enough to see the whole shape.' },
+
+          { type: 'plot', title: 'Plot your counts',
+            ask: 'Plot each count as a cross: across to the day, then up to the number of fronds.' },
+
+          { type: 'trend', title: 'The pattern',
+            ask: 'Describe the shape of your graph.',
+            options: ['A curve that climbs faster and faster', 'A straight line', 'A curve that climbs quickly, then levels off', 'No clear pattern'],
+            answer: 0,
+            wrong: { 1: 'Compare the rise in the first two days with the rise in the last two.', 2: 'Where is your graph steepest, at the start or at the end?', 3: 'Cover any one cross. Do the rest follow a smooth curve?' },
+            why: 'The count rose by 7 in the first two days but by about 120 in the last two. Each rise is bigger than the one before, so the curve climbs faster and faster.' },
+
+          { type: 'verdict', ask: 'Does your evidence support your prediction?', truth: [0],
+            yes: 'Your evidence supports it: the more fronds there were, the faster the number grew.',
+            no: 'Your evidence overturned it. The count rose by 7 in the first two days and by about 120 in the last two: faster and faster.' },
+
+          { type: 'number', title: 'The same multiplier',
+            fig: { type: 'iqtable' },
+            ask: 'Divide a count by the count two days before, for a few pairs. About what number is the count multiplied by every two days?',
+            answer: 1.75, tol: 0.12, unit: '',
+            hint: 'For example, the count on day 6 ÷ the count on day 4. Try two or three pairs.',
+            why: 'Each pair gives about 1.75: whatever the number of fronds, two days later there are about 1.75 times as many, because every frond is growing new ones. Multiplying by the same number each time is exponential growth, the same rule as folding paper, where each fold multiplies the layers by 2.' },
+
+          { type: 'run', set: 'data2', title: 'Now with no minerals',
+            text: 'A second dish: ten fronds from the same plant, on distilled water, with no minerals, under the same lamp at the same temperature.',
+            ask: 'Count the fronds every two days again, from day 0 to at least day 10.',
+            rig: { type: 'duckrig', water: 'distilled' }, need: 5, max: 7,
+            start: 'Record the count now, on day 0. Then wait two days.', more: 'Wait two days, then record the next count.',
+            auto: [0, 2, 4, 6, 8, 10, 12],
+            enough: (lab, set) => { const xs = (lab[set || 'data2'] || []).map((r) => r.x); return Math.min(...xs) > 0 ? 'Your counts miss the start. Press Start again, and record the first count on day 0.' : Math.max(...xs) < 10 ? `Your counts stop at day ${Math.max(...xs)}. Keep going to at least day 10.` : ''; },
+            why: 'The same days and the same start, with only the minerals taken away.' },
+
+          { type: 'plot', set: 'data2', title: 'Plot them on the same graph',
+            ask: 'Your counts with minerals are already there, as crosses. Plot each count with no minerals as a ring.' },
+
+          { type: 'multi', title: 'Compare the two dishes',
+            fig: { type: 'iqgraph' },
+            ask: 'Which of these are true? Choose every one that is.',
+            options: ['With no minerals, the fronds still grew, but far more slowly', 'By day 12, the dish with minerals had more than ten times as many fronds', 'Minerals made the difference, since everything else was kept the same', 'With no minerals, the fronds died at once', 'Both dishes grew by the same number every two days'],
+            answers: [0, 1, 2],
+            hint: 'Compare the two counts on day 12, and look at whether the rings rise at all.',
+            why: 'Without minerals the count crept from 10 to about 25, while with minerals it reached about 280, more than ten times as many. The light, temperature, water and starting fronds were the same, so the minerals made the difference.' },
+
+          { type: 'choice', title: 'Why minerals?',
+            ask: 'The fronds in distilled water still had light, water and carbon dioxide for photosynthesis. Why did they grow so little?',
+            options: ['Plants need minerals, as well as the food they make, to build new cells; without them growth almost stops', 'Distilled water is poisonous to plants', 'Distilled water stops photosynthesis completely', 'They needed more light'],
+            answer: 0,
+            wrong: { 1: 'Distilled water is just pure water. What is missing from it?', 2: 'They still made some food: they grew a little. What else does a plant need to build new fronds?', 3: 'Both dishes had the same lamp. What differed?' },
+            why: 'Photosynthesis makes the plant’s food, but building new cells also needs minerals, which a plant takes in with water. With none, the fronds grow slowly, stay small and turn pale. Minerals are one of the physical factors an organism needs, beside air, water, light, temperature and acidity.' },
+
+          { type: 'number', title: 'Use it: day 14',
+            ask: 'On day 12 there were about 280 fronds. Predict the count on day 14.',
+            answer: 490, tol: 30, unit: 'fronds',
+            hint: 'Multiply the day 12 count by the multiplier for two days.',
+            why: '280 × 1.75 is about 490. Two more days add about 210 fronds, more than the whole dish held on day 10: the number keeps climbing faster for as long as the rule holds.' },
+
+          { type: 'choice', title: 'Use it: the pond',
+            ask: 'In a pond with plenty of minerals, can duckweed keep multiplying by 1.75 every two days for ever?',
+            options: ['No: once it covers the surface, it runs out of space and light, and the number levels off', 'Yes, as long as there are minerals', 'No: duckweed only lives for twelve days', 'Yes: there is always room on the water'],
+            answer: 0,
+            wrong: { 1: 'Minerals are not the only thing it needs. What does a frond need to float in the light?', 2: 'Each frond dies in time, but its new fronds go on. What else could stop the growth?', 3: 'A pond has only so much surface. What happens when it is covered?' },
+            why: 'Growth like this lasts only while there is room. Once the fronds cover the surface they shade each other and run short of space, and the number levels off, as the mice on the island levelled off at the limit their food set. A pond with fertiliser running into it can be covered in duckweed within weeks, shading the plants beneath.' },
+
+          { type: 'write', title: 'Write your conclusion',
+            ask: 'Say how the number of fronds grew, with evidence from both dishes, and explain the effect of the minerals.',
+            starters: ['With minerals, the number of fronds', 'Every two days,', 'With no minerals,', 'This shows that'],
+            points: ['With minerals, the number of fronds climbed faster and faster: exponential growth.', 'Evidence: multiplied by about 1.75 every two days, from 10 to about 280 by day 12.', 'With no minerals, the fronds grew far more slowly, to about 25, and everything else was the same.', 'Plants need minerals to grow: minerals are a physical factor an organism needs to survive.'],
+            model: (lab) => { const d = Studio.inq.sorted(lab), e = (lab.data2 || []).slice().sort((a, b) => a.x - b.x); const a = d[d.length - 1], b = e[e.length - 1]; return `With minerals, the number of fronds climbed faster and faster: it was multiplied by about 1.75 every two days, which is exponential growth.${a ? ` It went from 10 to ${a.y} by day ${a.x}.` : ''} Each frond grows new fronds, so the more there are, the faster the number rises.${b ? ` With no minerals, it reached only ${b.y} by day ${b.x}.` : ''} The light, temperature, water and starting fronds were the same, so the minerals made the difference. Plants need minerals to build new cells: minerals are one of the physical factors an organism needs to survive.`; } },
+
+          { type: 'next', title: 'Your next question',
+            ask: 'What would you investigate next?',
+            ideas: ['How does the number of fronds grow under a dimmer lamp?', 'When does the duckweed stop multiplying in a small dish?', 'Does duckweed grow faster in pond water than in tap water?', 'Does duckweed grow faster in warmer water?'] },
         ] },
     ],
 
