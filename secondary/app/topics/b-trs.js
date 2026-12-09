@@ -62,11 +62,25 @@
    unless they opt out, and those who opt out get lower priority if
    they later need one of these organs. Its details should be
    checked against the Ministry of Health if the law changes.
+   In the investigations: the celery's dye rises about 5 cm an hour,
+   the celery widget's rate, modelled with a small fixed error on
+   each reading; that the rise is steady goes beyond the syllabus,
+   which asks only that he infer from it that the xylem carries
+   water and mineral salts (the starred practice). The dye stands
+   for the dissolved mineral salts, and the screen says so. The dye
+   in jelly follows the rule diffusion follows, the depth growing
+   with the square root of the time, so twice as deep takes four
+   times as long; the rule is beyond Lower Secondary and is used
+   only through his own readings, and its rate is illustrative.
+   Oxygen in a body diffuses faster than a dye in jelly, but by the
+   same rule, and the screen says so.
    Copy rule: no hyphens or dashes in any visible text.
    ========================================================= */
 (function () {
   'use strict';
   const term = (s) => `<span class="term">${s}</span>`;
+  const sn = (v, dp = 1) => { const r = +v.toFixed(dp); return (r < 0 ? '−' : '') + Math.abs(r).toFixed(dp); };
+  const fitOf = (lab, m) => (lab && lab.fit ? lab.fit : { m, c: 0 });
 
   window.Studio.topic({
     id: 'b-trs', subject: 'biology', floor: 1,
@@ -536,6 +550,213 @@
         ['Xylem', 'Water', 'carries up from the roots'], ['Root hair cells', 'Osmosis', 'take in water by'], ['Osmosis', 'Water', 'moves through a membrane'],
       ],
     },
+
+    investigations: [
+      /* the dye in celery against time: the starred practice, infer that the xylem carries water and mineral salts (LSS 15); modelled */
+      { id: 'celery', shape: 'direct', title: 'How fast does water climb a stalk?', mins: 15,
+        question: 'How does the height the red dye climbs up a stalk of celery depend on how long the stalk stands in the dye?',
+        finding: 'The height the dye climbed was directly proportional to the time in the dye: a straight line through the origin, about 5 cm each hour. Cut across, a stalk showed red only in small spots near its edge, so the water, with the dye dissolved in it, travelled up in particular tubes: the xylem, which carries water and mineral salts from the roots to the rest of the plant.',
+        vars: {
+          x: { label: 'time in the dye', unit: 'hours', min: 0, max: 6, major: 1, minor: 0.5, dp: 1 },
+          y: { label: 'height the dye climbed', unit: 'cm', min: 0, max: 35, major: 5, minor: 1, dp: 1 },
+        },
+        model: (t) => 5 * t,
+        links: [
+          { to: 'lb-xyl', text: 'The red climbs only in the xylem: the evidence that the xylem carries water and the substances dissolved in it.' },
+          { to: 'lb-osmroot', text: 'In a living plant, the water the xylem carries entered through the root hair cells, by osmosis.' },
+          { to: 'm-prop', text: 'The height is directly proportional to the time: y = kx, with k about 5 cm an hour.' },
+          { to: 'lm-travel', text: 'Height against time with a steady gradient: the same reading as a distance and time graph, where the gradient is a speed.' },
+        ],
+        screens: [
+          { type: 'predict', title: 'Wonder',
+            text: 'In Transport in plants, red dye climbed a stalk of celery and showed in its xylem. Now you will measure the climb: fresh stalks stood in red dye for different times, then split along their length and the red streak measured.',
+            ask: 'How do you think the red climbs as the hours pass?',
+            options: ['Steadily: twice the time, twice the height', 'Quickly at first, then more and more slowly', 'Slowly at first, then faster and faster', 'A little way, and then it stops'],
+            after: 'Your prediction is saved. First, plan a fair test.' },
+
+          { type: 'sort', title: 'Plan a fair test',
+            ask: 'Sort each variable.',
+            bins: ['I change it', 'I measure it', 'I keep it the same'],
+            items: [['The time the stalk stands in the dye', 0], ['The height the red has climbed', 1], ['The kind of stalk, from the same bunch', 2], ['The dye and how strong it is', 2], ['The temperature and light of the room', 2]],
+            hint: 'One thing you choose, one thing you measure. Everything else stays as it is.',
+            why: 'Change the time, measure the height of the red, and keep the stalks, the dye, the warmth and the light the same, so only the time can explain a difference.' },
+
+          { type: 'choice', title: 'A fresh stalk each time',
+            ask: 'Why is a fresh stalk used for each reading, instead of one stalk measured again and again?',
+            options: ['To see how far the red has climbed, the stalk must be split along its length, so it can be measured only once', 'One stalk would run out of dye', 'A stalk can only take up dye once', 'Fresh stalks always climb faster'],
+            answer: 0,
+            wrong: { 1: 'The beaker holds plenty of dye. What must you do to a stalk to see inside it?', 2: 'A stalk left in longer keeps taking up dye. What does measuring it do to the stalk?', 3: 'All the stalks come from the same bunch. What happens to a stalk when you measure it?' },
+            why: 'The red is inside the stalk, so measuring it means splitting the stalk open. Each stalk gives one reading, as each bag of leaves dug up in the leaf litter gave one. Stalks from the same bunch keep the test fair.' },
+
+          { type: 'run', title: 'Stand it in the dye',
+            ask: 'Stand a fresh stalk in the dye, then record how far the red has climbed. Take at least five readings, from short times to long ones.',
+            rig: { type: 'celeryrig', t: 2 }, need: 5, max: 12, spread: 3,
+            start: 'Stand it in the dye, then record the red streak.', more: 'Choose a different time for a fresh stalk, then stand it in the dye.',
+            auto: [1, 2, 3, 4, 5],
+            hint: 'Try 1, 2, 3, 4 and 5 hours.',
+            why: 'Times from short to long: wide enough to show the pattern.' },
+
+          { type: 'plot', title: 'Plot your readings',
+            ask: 'Plot each reading as a cross: across to the time in the dye, then up to the height the red climbed.' },
+
+          { type: 'fitline', title: 'Draw the line of best fit',
+            ask: 'Drag the two ends of the line until it runs through the middle of your crosses.',
+            why: 'No two stalks are quite alike, so the crosses sit a little either side of the line. The line shows the trend.' },
+
+          { type: 'trend', title: 'The pattern',
+            ask: 'Which description fits your graph?',
+            options: ['A straight line through the origin', 'A straight line that misses the origin', 'A curve that levels off', 'No clear pattern'],
+            answer: 0,
+            wrong: { 1: 'Follow your line back to no time at all. How far would the red have climbed in no time?', 2: 'Lay a ruler along your crosses. Do they bend away from it?', 3: 'Cover any one cross. Do the rest lie close to one straight line?' },
+            why: 'Each extra hour adds about the same height, and no time in the dye means no climb, so the line passes through the origin. The height is directly proportional to the time.' },
+
+          { type: 'verdict', ask: 'Does your evidence support your prediction?', truth: [0],
+            yes: 'Your evidence supports it: the red climbed steadily, twice the time, twice the height.',
+            no: 'Your evidence overturned it. The red climbed steadily: each hour added about the same height.' },
+
+          { type: 'number', title: 'The gradient',
+            fig: { type: 'iqgraph', fit: true },
+            ask: 'Find the gradient of your line: how many centimetres the red climbs each hour.',
+            answer: (lab) => +fitOf(lab, 5).m.toFixed(1), tol: 0.4, unit: 'cm an hour',
+            hint: 'Read the height on your line at 6 hours, and divide by 6.',
+            why: (lab) => `Your line rises about ${sn(fitOf(lab, 5).m, 1)} cm for each hour: the speed at which the water climbs this stalk.` },
+
+          { type: 'choice', title: 'What the red shows',
+            fig: { type: 'celery', t: 3, cut: 'mid', static: true },
+            text: 'A stalk that stood in the dye for 3 hours is cut across, 10 cm up, below the top of the red.',
+            ask: 'What does the cut tell you about how water travels up the stalk?',
+            options: ['It travels in particular tubes, the xylem, which carry water and the substances dissolved in it', 'Every cell of the stalk carries water upwards', 'It travels in the phloem, which carries food', 'The stalk makes the red itself as the water rises'],
+            answer: 0,
+            wrong: { 1: 'If every cell carried water, the whole cut would be red. Where is the red?', 2: 'The phloem carries food made in the leaves. Which tubes carry water up from the base?', 3: 'A stalk stood in plain water shows no red. Where did the red come from?' },
+            why: 'The red shows only in small spots near the edge: the xylem. The dye is dissolved in the water, as mineral salts are dissolved in soil water, so the xylem carries water and the mineral salts dissolved in it up the plant.' },
+
+          { type: 'aim', title: 'Use it, then test it',
+            text: 'The red climbs about 5 cm each hour.',
+            ask: 'How long must a fresh stalk stand in the dye for the red to climb 22 cm? Work it out; then a stalk stands in the dye for that time.',
+            rig: { type: 'celeryrig' }, range: [0.25, 6.5], unit: 'hours',
+            outside: (v) => `The stalks stand in the dye for between 0.25 and 6.5 hours, and ${v} hours is outside that.`,
+            answer: 4.4,
+            goal: (r) => (Math.abs(r.y - 22) <= 0.55 ? '' : r.y < 22 ? `After ${r.x} hours the red has climbed only ${r.y.toFixed(1)} cm: not long enough.` : `After ${r.x} hours the red has climbed ${r.y.toFixed(1)} cm: too long.`),
+            hint: '5 × the time = 22 cm.',
+            hint2: 'Divide 22 by 5.',
+            why: '5 × time = 22, so the time is 22 ÷ 5 = 4.4 hours, about 4 hours and 24 minutes. Your line read backwards: from the height to the time.' },
+
+          { type: 'choice', title: 'Use it: a taller stem',
+            text: 'A florist stands white carnations in blue ink, and the petals turn blue once the ink reaches them. The ink climbs their stems at a steady rate.',
+            ask: 'One carnation has a stem 20 cm long; another, of the same kind, has a stem 40 cm long. What happens?',
+            options: ['The longer stem takes about twice as long to turn its petals blue', 'Both turn blue at the same moment', 'The longer stem turns blue first, since it holds more ink', 'The longer stem never turns blue'],
+            answer: 0,
+            wrong: { 1: 'The ink climbs at a steady rate. Which petals does it reach first?', 2: 'The ink must climb further in the longer stem. At the same rate, which arrives first?', 3: 'At a steady rate the ink keeps climbing. What does a longer stem change?' },
+            why: 'At a steady rate, twice the distance takes twice the time, so the ink reaches the petals of the 40 cm stem about twice as late. It climbs in the xylem, as the dye did in the celery.' },
+
+          { type: 'write', title: 'Write your conclusion',
+            ask: 'Say how the height the dye climbed depends on the time, with evidence, and what the cut stalk shows about the xylem.',
+            starters: ['As the time in the dye increased, the height', 'For example,', 'When a stalk was cut across,', 'So the xylem'],
+            points: ['The height is directly proportional to the time: a straight line through the origin.', 'Evidence: about 5 cm each hour, from your line.', 'Cut across, the stalk shows red only in small spots near its edge: particular tubes, the xylem.', 'The dye is dissolved in the water, so the xylem carries water and the mineral salts dissolved in it up the plant.'],
+            model: (lab) => { const d = Studio.inq.sorted(lab); const a = d[0], b = d[d.length - 1]; return `As the time in the dye increased, the height the red climbed increased in direct proportion: the graph is a straight line through the origin.${a && b ? ` After ${a.x} hours it had climbed ${a.y.toFixed(1)} cm, and after ${b.x} hours ${b.y.toFixed(1)} cm.` : ''} My line gives about ${sn(fitOf(lab, 5).m, 1)} cm each hour. When a stalk was cut across, the red showed only in small spots near its edge, so the water travelled up in particular tubes, the xylem. The dye was dissolved in the water, as mineral salts are in the soil water, so the xylem carries water and dissolved mineral salts up the plant.`; } },
+
+          { type: 'next', title: 'Your next question',
+            ask: 'What would you investigate next?',
+            ideas: ['Does the dye climb faster in a warm, bright room?', 'Does a stalk with its leaves cut off take up the dye as fast?', 'Does the dye climb as fast in a thick stalk as a thin one?', 'Does the dye climb at night as fast as in the day?'] },
+        ] },
+
+      /* a dye spreading into jelly: why diffusion alone cannot supply a large body, the starred need for a transport system (LSS 15); modelled */
+      { id: 'jelly', shape: 'curve', title: 'How far can diffusion reach?', mins: 16,
+        question: 'How does the depth a dye spreads into jelly by diffusion change over two days?',
+        finding: 'The depth rose quickly at first, then more and more slowly: about 1 cm in the first 4 hours, 2 cm after 16 hours and 3 cm only after 36. Twice as deep took four times as long. So diffusion is fast over a short distance and far too slow over a long one, which is why a large body needs a transport system to carry substances close to every cell.',
+        vars: {
+          x: { label: 'time', unit: 'hours', min: 0, max: 48, major: 8, minor: 4, dp: 0 },
+          y: { label: 'depth of the purple', unit: 'cm', min: 0, max: 4, major: 1, minor: 0.2, dp: 1 },
+        },
+        model: (h) => 0.5 * Math.sqrt(h),
+        links: [
+          { to: 'lb-need', text: 'Diffusion is fast over a short distance and far too slow over a long one: why a large body needs a transport system.' },
+          { to: 'lb-difftr', text: 'At the capillaries, substances need to diffuse only a very short way, between the blood and the cells.' },
+          { to: 'lc-diffu', text: 'The dye spreads because its particles move about at random, from where they are more concentrated to where they are less.' },
+          { to: 'm-num', text: 'Twice as deep takes 2² = 4 times as long, three times as deep 3² = 9 times: square numbers.' },
+        ],
+        screens: [
+          { type: 'predict', title: 'Wonder',
+            text: 'In Why a transport system?, oxygen reached only a few cells deep into a thick body. How far can a substance spread by diffusion alone? A purple dye is poured onto clear jelly in a test tube, and its particles spread down into the jelly.',
+            ask: 'The purple is about 1 cm deep after 4 hours. How deep do you think it will be after 16 hours, four times as long?',
+            options: ['About 4 cm: four times the time, four times as deep', 'About 2 cm: it slows down as it goes deeper', 'More than 4 cm: it speeds up', 'Still about 1 cm: it stops'],
+            after: 'Your prediction is saved. Now plan the test.' },
+
+          { type: 'choice', title: 'Keep it fair',
+            ask: 'Why must the tube stay at the same temperature for the whole two days?',
+            options: ['Warmer particles move faster, so a change of temperature would change how fast the dye spreads', 'The jelly would melt in the dark', 'The ruler would change length', 'Cold dye cannot spread at all'],
+            answer: 0,
+            wrong: { 1: 'The jelly stays set at room temperature. What does warmth do to the particles of the dye?', 2: 'A ruler changes length far too little to matter. What does warmth do to the particles?', 3: 'Cold dye still spreads, only more slowly. Why does that matter for a fair test?' },
+            why: 'In Dye in warm and cold water, the dye spread faster when warmer, because its particles move faster. Only the time should change here, so the temperature is kept the same.' },
+
+          { type: 'run', title: 'Wait and measure',
+            ask: 'Record the depth now, at hour 0. Then wait 4 hours, record again, and carry on to at least hour 36.',
+            rig: { type: 'jellyrig' }, need: 8, max: 13,
+            start: 'Record the depth now, at hour 0. Then wait 4 hours.', more: 'Wait 4 hours, then record the depth again.',
+            auto: [0, 4, 8, 12, 16, 20, 24, 28, 32, 36, 40, 44, 48],
+            enough: (lab, set) => { const xs = (lab[set || 'data'] || []).map((r) => r.x); return Math.min(...xs) > 0 ? 'Your readings miss the start. Press Start again, and record the depth at hour 0.' : Math.max(...xs) < 36 ? `Your readings stop at hour ${Math.max(...xs)}. Keep going to at least hour 36, to see the shape.` : ''; },
+            why: 'A reading every 4 hours for at least a day and a half: enough to see how the depth grows.' },
+
+          { type: 'plot', title: 'Plot your readings',
+            ask: 'Plot each reading as a cross: across to the time, then up to the depth of the purple.' },
+
+          { type: 'trend', title: 'The pattern',
+            ask: 'Which description fits your graph?',
+            options: ['A curve: the depth rises quickly at first, then more and more slowly', 'A straight line through the origin', 'A curve that rises more and more steeply', 'It rises, then stops completely'],
+            answer: 0,
+            wrong: { 1: 'Compare the first 4 hours with the last 4. Does the purple go as far in each?', 2: 'Look at how much deeper it goes in each 4 hours. Is that growing or shrinking?', 3: 'Look at the last few readings. Is the purple still going deeper?' },
+            why: 'In the first 4 hours the purple went about 1 cm; in the last 4 hours, only about 0.1 cm more. It keeps spreading, but more and more slowly. This curve has no rule you know yet.' },
+
+          { type: 'verdict', ask: 'Does your evidence support your prediction?', truth: [1],
+            yes: 'Your evidence supports it: after 16 hours the purple was only about 2 cm deep.',
+            no: 'Your evidence overturned it. Four times the time took the purple only about twice as deep: about 2 cm after 16 hours.' },
+
+          { type: 'choice', title: 'Twice as deep',
+            fig: { type: 'iqtable' },
+            text: 'From your table: about 1 cm at hour 4, and about 2 cm at hour 16.',
+            ask: 'About how long did the purple take to reach 3 cm?',
+            options: ['About 36 hours: three times as deep took nine times as long', 'About 12 hours: three times the 4 hours', 'About 20 hours: 4 more hours than 2 cm', 'About 24 hours: 8 more hours than 2 cm'],
+            answer: 0,
+            wrong: { 1: 'At 12 hours your table shows less than 2 cm. Find 3 cm in your table.', 2: 'At 20 hours your table shows about 2.2 cm. Find 3 cm in your table.', 3: 'At 24 hours your table shows about 2.4 cm. Find 3 cm in your table.' },
+            why: 'Twice as deep took 4 times as long, and three times as deep 9 times as long: 1 × 1, 2 × 2, 3 × 3 times the 4 hours. Each extra centimetre takes longer than the one before.' },
+
+          { type: 'aim', title: 'Use it, then test it',
+            text: 'The purple reaches 1 cm in 4 hours, 2 cm in 2 × 2 × 4 hours, and 3 cm in 3 × 3 × 4 hours.',
+            ask: 'At which hour will the purple be 2.5 cm deep? Work it out, in whole hours; then the tube is looked at, at that hour.',
+            rig: { type: 'jellyrig' }, range: [0, 60], unit: 'hours', whole: true,
+            notWhole: 'Give a whole number of hours.',
+            outside: (v) => `The tube is watched for 60 hours at most, and hour ${v} is outside that.`,
+            answer: 25,
+            goal: (r) => (r.x >= 24 && r.x <= 26 ? '' : r.x < 24 ? `At hour ${r.x} the purple is ${r.y.toFixed(1)} cm deep: not yet.` : `At hour ${r.x} the purple is already ${r.y.toFixed(1)} cm deep: too late.`),
+            hint: '2.5 cm is 2.5 times as deep as 1 cm, so it takes 2.5 × 2.5 times the 4 hours.',
+            hint2: '2.5 × 2.5 = 6.25, and 6.25 × 4 hours = 25 hours.',
+            why: '2.5 × 2.5 × 4 = 25 hours. Your table has readings at 24 and 28 hours; the rule you found fills the gap between them.' },
+
+          { type: 'number', title: 'Use it: across a body',
+            text: 'At this rate, a substance spreading by diffusion reaches 1 cm in 4 hours, and 20 cm, about halfway through your body, in 20 × 20 × 4 hours.',
+            ask: 'About how many days is that?',
+            answer: 67, tol: 2, unit: 'days',
+            hint: '20 × 20 × 4 = 1600 hours. There are 24 hours in a day.',
+            why: '1600 ÷ 24 is about 67 days: more than two months. Oxygen diffuses faster than this dye, but by the same rule, twice as far taking four times as long, so it could never reach the middle of a large body by diffusion alone.' },
+
+          { type: 'choice', title: 'So a body needs blood',
+            ask: 'Your cells need oxygen every second. How does the body get it to cells far from its surface?',
+            options: ['The blood carries it, pumped by the heart, through capillaries that pass within a short distance of every cell, so diffusion only has a very short way to go', 'Oxygen diffuses faster in a larger body', 'Cells far from the surface do not need oxygen', 'The skin pushes oxygen deep into the body'],
+            answer: 0,
+            wrong: { 1: 'Diffusion follows the same rule in any body. How does oxygen get close to the cells?', 2: 'Every living cell respires. How does oxygen reach the cells in the middle?', 3: 'Very little oxygen enters through human skin. How does it reach the cells?' },
+            why: 'Diffusion is fast over a very short distance and far too slow over a long one. So the transport system carries oxygen in the blood, pumped by the heart, to capillaries close to every cell, and diffusion crosses only the last short way.' },
+
+          { type: 'write', title: 'Write your conclusion',
+            ask: 'Say how the depth of the purple changed over time, with evidence, and explain what this means for a large body.',
+            starters: ['As time went on, the depth', 'For example,', 'Twice as deep', 'So a large body'],
+            points: ['The depth rose quickly at first, then more and more slowly.', 'Evidence: about 1 cm after 4 hours, 2 cm after 16 hours and 3 cm after 36 hours, from your table.', 'Twice as deep took four times as long: diffusion is fast over a short distance and very slow over a long one.', 'So a large body needs a transport system to carry substances close to every cell.'],
+            model: (lab) => { const d = Studio.inq.sorted(lab); const at = (h) => d.find((r) => r.x === h); const a = at(4), b = at(16), c = at(36); return `As time went on, the purple went deeper into the jelly, quickly at first and then more and more slowly.${a && b && c ? ` It was ${a.y.toFixed(1)} cm deep after 4 hours, ${b.y.toFixed(1)} cm after 16 hours and ${c.y.toFixed(1)} cm after 36 hours.` : ''} Twice as deep took about four times as long, so diffusion is fast over a short distance but very slow over a long one. So a large body needs a transport system: the blood carries substances close to every cell, and diffusion crosses only the last short distance.`; } },
+
+          { type: 'next', title: 'Your next question',
+            ask: 'What would you investigate next?',
+            ideas: ['Does the dye spread faster into warm jelly?', 'Does a dye with smaller particles spread faster?', 'Does the dye spread as fast sideways as downwards?', 'How deep would the purple be after a week?'] },
+        ] },
+    ],
 
     simulate: [
       { title: 'Round the body', intro: 'Follow the blood from the heart to the body organs and the lungs, and back.',

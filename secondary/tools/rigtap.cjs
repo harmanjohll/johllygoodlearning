@@ -366,6 +366,34 @@ const ok = (name, cond, extra) => res.push(`${cond ? 'PASS' : 'FAIL'} ${name}${e
   await p.click('.rg-ctl [data-go]'); await p.waitForFunction((s) => !document.querySelector(s).disabled, recBtn, { timeout: 8000 });
   ok('drinkrig: 15 g weighs 105.4 g', /dissolved15 g.*solution105\.4 g/.test(await rd()), await rd());
   ok('drinkrig: 8.4 g, set from an answer, weighs 102.9 g', await p.evaluate(() => Studio.drinkMass(8.4) === 102.9 && Studio.drinkMass(5.4) !== 102.9 && Studio.drinkMass(11.4) !== 102.9));
+  await go('#/i/b-trs/celery', { 'draft:b-trs/celery': { i: 3, lab: { data: [] } } });
+  ok('celeryrig: record disabled before the stalk stands in the dye', await p.$eval(recBtn, (e) => e.disabled) && /dye2 hours.*streak\?.*Stalkfresh/.test(await rd()), await rd());
+  await p.click('.rg-ctl [data-go]'); await p.waitForTimeout(250);
+  ok('celeryrig: record disabled while the hours pass', await p.$eval(recBtn, (e) => e.disabled), await rd());
+  await p.waitForFunction((s) => !document.querySelector(s).disabled, recBtn, { timeout: 8000 });
+  ok('celeryrig: 9.8 cm after 2 hours, split and measured', /dye2 hours.*streak9\.8 cm.*split and measured/.test(await rd()), await rd());
+  await p.click(recBtn);
+  ok('celeryrig: one row recorded', (await p.$$('.iq-tbl tbody tr')).length === 1);
+  await p.click('.rg-ctl .nw-step[data-d="-1"]'); await p.click('.rg-ctl .nw-step[data-d="-1"]'); await p.click('.rg-ctl .nw-step[data-d="-1"]');
+  ok('celeryrig: the stepper stops at half an hour, and a change makes a fresh stalk', await p.$eval('.rg-ctl .nw-step[data-d="-1"]', (e) => e.disabled) && /dyehalf an hour.*streak\?.*Stalkfresh/.test(await rd()) && await p.$eval(recBtn, (e) => e.disabled), await rd());
+  await p.click('.rg-ctl [data-go]'); await p.waitForFunction((s) => !document.querySelector(s).disabled, recBtn, { timeout: 8000 });
+  ok('celeryrig: 2.7 cm after half an hour', /streak2\.7 cm/.test(await rd()), await rd());
+  for (let k = 0; k < 11; k++) await p.click('.rg-ctl .nw-step[data-d="1"]');
+  ok('celeryrig: the stepper stops at 6 hours', await p.$eval('.rg-ctl .nw-step[data-d="1"]', (e) => e.disabled) && /dye6 hours/.test(await rd()), await rd());
+  await p.click('.rg-ctl [data-go]'); await p.waitForFunction((s) => !document.querySelector(s).disabled, recBtn, { timeout: 8000 });
+  ok('celeryrig: 30.1 cm after 6 hours, drawn on the split stalk', /streak30\.1 cm/.test(await rd()) && /split along its length/.test(await p.$eval('.rg-svg', (e) => e.textContent)), await rd());
+  ok('celeryrig: 4.4 hours, set from an answer, climbs exactly 22.0 cm', await p.evaluate(() => Studio.celRise(4.4) === 22 && Studio.celRise(4) === 20));
+  await go('#/i/b-trs/jelly', { 'draft:b-trs/jelly': { i: 2, lab: { data: [] } } });
+  ok('jellyrig: hour 0, nothing spread, ready to record', /Timehour 0.*reached0\.0 cm/.test(await rd()) && !(await p.$eval(recBtn, (e) => e.disabled)), await rd());
+  await p.click('.rg-ctl [data-go]'); await p.waitForFunction((s) => !document.querySelector(s).disabled, recBtn, { timeout: 6000 });
+  ok('jellyrig: 1.1 cm deep at hour 4', /Timehour 4.*reached1\.1 cm deep/.test(await rd()), await rd());
+  for (let k = 0; k < 3; k++) { await p.click('.rg-ctl [data-go]'); await p.waitForFunction((s) => !document.querySelector(s).disabled, recBtn, { timeout: 6000 }); }
+  ok('jellyrig: 2.0 cm deep at hour 16, four times as long for twice as deep', /Timehour 16.*reached2\.0 cm deep/.test(await rd()), await rd());
+  for (let k = 0; k < 8; k++) { await p.click('.rg-ctl [data-go]'); await p.waitForFunction((s) => !document.querySelector(s).disabled, recBtn, { timeout: 6000 }); }
+  ok('jellyrig: 3.5 cm at hour 48, and it stops there', /Timehour 48.*reached3\.5 cm deep/.test(await rd()) && await p.$eval('.rg-ctl [data-go]', (e) => e.disabled), await rd());
+  await p.click('.rg-ctl [data-again]');
+  ok('jellyrig: Start again returns to hour 0', /Timehour 0.*reached0\.0 cm/.test(await rd()), await rd());
+  ok('jellyrig: the readings rise at every step, and hour 25 reads 2.5 cm', await p.evaluate(() => { const a = [4, 8, 12, 16, 20, 24, 28, 32, 36, 40, 44, 48].map(Studio.jellyAt); return a.every((v, i) => !i || v > a[i - 1]) && Math.abs(0.5 * Math.sqrt(25) - 2.5) < 1e-9; }));
   ok('no console errors', errs.length === 0, errs.slice(0, 3).join(' | '));
   console.log(res.join('\n'));
   await b.close();

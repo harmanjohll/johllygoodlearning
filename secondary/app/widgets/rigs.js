@@ -3861,4 +3861,151 @@
     };
   });
   S.drinkMass = drinkMass;
+  /* ---------- celeryrig: a fresh stalk of celery stood in red dye for a time, then split along its length and the red measured ---------- */
+  // The dye rises about 5 cm an hour, the celery widget's rate, in a room kept at the same temperature and light. Modelled, not
+  // measured, with a small fixed error at each half hour; the red streak is measured from the surface of the dye, to 0.1 cm.
+  const CEL_ERR = [0.2, -0.1, 0.3, -0.2, 0.1, -0.3, 0.2, 0, -0.2, 0.3, -0.1, 0.1];
+  const DYE = '#c2453a';
+  const celIdx = (t) => { const k = Math.round(t * 2) - 1; return Math.abs(t * 2 - Math.round(t * 2)) < 1e-9 && k >= 0 && k < CEL_ERR.length ? k : -1; };
+  const celRise = (t) => { const k = celIdx(t); return f1(5 * t + (k >= 0 ? CEL_ERR[k] : 0)); };
+  const hrs = (v) => (v === 0.5 ? 'half an hour' : v === 1 ? '1 hour' : `${v} hours`);
+  S.rig('celeryrig', (host, cfg, api) => {
+    const W = 340, H = 250, LEN = 35, SC = 3.4, SURF = 140, RX = 20, RS = 8.4, still = S.reducedMotion();
+    let t = cfg.t || 2, state = 'ready', p = 0, raf = 0, t0 = 0, off = false;
+    const w = el('div', 'rg'); host.appendChild(w);
+    w.innerHTML = `<div class="rg-stage"><svg class="rg-svg" viewBox="0 0 ${W} ${H}" role="img"></svg></div>`;
+    const svg = w.querySelector('svg');
+    const read = el('div', 'rg-read'); w.appendChild(read);
+    const st = stepper(w, { label: 'Time in the dye', fmt: hrs, min: 0.5, max: 6, step: 0.5, value: t, minus: 'Less time', plus: 'More time', onChange: (v) => { t = v; reset(); } });
+    const row = el('div', 'rg-ctl', '<button class="btn" type="button" data-go>Stand it in the dye</button>'); w.appendChild(row);
+    const go = row.querySelector('[data-go]');
+    const note = el('div', 'rg-note'); w.appendChild(note);
+    w.appendChild(el('div', 'rg-small', 'Each time: a fresh stalk from the same bunch, its base cut just before it goes in, stood in the same red dye in a room kept at the same temperature and light. After its time in the dye it is split along its length, and the red streak is measured from the surface of the dye, to 0.1 cm. The hours are sped up. Modelled, not measured: about 5 cm an hour, with a small error on each reading.'));
+    function reset() { cancelAnimationFrame(raf); raf = 0; state = 'ready'; p = 0; draw(); api.changed(); }
+    function frame(now) {
+      if (!host.isConnected) { raf = 0; return; }
+      p = clamp((now - t0) / 1600, 0, 1); draw();
+      if (p < 1) raf = requestAnimationFrame(frame); else { raf = 0; state = 'done'; draw(); api.changed(); }
+    }
+    go.addEventListener('click', () => {
+      if (off || state === 'running') return;
+      if (state === 'done') { reset(); return; }
+      state = 'running'; api.changed();
+      if (still) { p = 1; state = 'done'; draw(); api.changed(); return; }
+      t0 = performance.now(); raf = requestAnimationFrame(frame);
+    });
+    function draw() {
+      const y = celRise(t), done = state === 'done', run = state === 'running', q = done ? 1 : run ? p : 0, h = y * q;
+      const top = SURF - LEN * SC;
+      let g = '';
+      // the beaker of dye and the stalk standing in it
+      g += `<rect x="20" y="${SURF}" width="70" height="30" rx="3" style="fill:color-mix(in srgb,${DYE} 55%,var(--paper))"/><path class="glass" d="M18 106V166Q18 172 24 172H86Q92 172 92 166V106"/>`;
+      if (!done) {
+        g += `<rect x="48" y="${f1(top)}" width="14" height="${f1(168 - top)}" rx="5" style="fill:color-mix(in srgb,#8fbf5a 50%,var(--paper));stroke:color-mix(in srgb,#3f6a1a 70%,var(--ink));stroke-width:1.1"/>`;
+        g += `<ellipse cx="46" cy="${f1(top - 4)}" rx="9" ry="5" transform="rotate(-30 46 ${f1(top - 4)})" style="fill:color-mix(in srgb,#6f9f3a 60%,var(--paper));stroke:color-mix(in srgb,#3f6a1a 70%,var(--ink));stroke-width:1"/><ellipse cx="64" cy="${f1(top - 4)}" rx="9" ry="5" transform="rotate(30 64 ${f1(top - 4)})" style="fill:color-mix(in srgb,#6f9f3a 60%,var(--paper));stroke:color-mix(in srgb,#3f6a1a 70%,var(--ink));stroke-width:1"/>`;
+        if (h > 0) g += `<line x1="52" y1="166" x2="52" y2="${f1(SURF - h * SC)}" style="stroke:${DYE};stroke-width:2"/><line x1="58" y1="166" x2="58" y2="${f1(SURF - h * SC)}" style="stroke:${DYE};stroke-width:2"/>`;
+        g += `<text x="70" y="70">${run ? 'standing in the dye' : 'a fresh stalk'}</text>`;
+      } else g += `<text x="28" y="96">the stalk, taken out</text>`;
+      g += `<text x="98" y="160">red dye</text>`;
+      // the clock
+      g += `<rect x="190" y="18" width="130" height="40" rx="9" style="fill:color-mix(in srgb,var(--ink) 8%,var(--paper));stroke:var(--ink2);stroke-width:1.4"/><rect class="lcd" x="197" y="25" width="116" height="26" rx="4"/><text class="lcdt" x="307" y="44" text-anchor="end">${(t * q).toFixed(1)} h</text><text x="255" y="74" text-anchor="middle" style="font-size:11px">time in the dye</text>`;
+      // split along its length, beside a ruler
+      if (done) {
+        g += `<text x="${RX}" y="184">split along its length</text>`;
+        g += `<rect x="${RX}" y="190" width="${f1(LEN * RS)}" height="14" rx="6" style="fill:color-mix(in srgb,#8fbf5a 40%,var(--paper));stroke:color-mix(in srgb,#3f6a1a 70%,var(--ink));stroke-width:1"/>`;
+        g += `<line x1="${RX}" y1="194" x2="${f1(RX + y * RS)}" y2="194" style="stroke:${DYE};stroke-width:2.2"/><line x1="${RX}" y1="200" x2="${f1(RX + y * RS)}" y2="200" style="stroke:${DYE};stroke-width:2.2"/>`;
+        g += `<line x1="${f1(RX + y * RS)}" y1="186" x2="${f1(RX + y * RS)}" y2="214" style="stroke:var(--ink);stroke-width:1.2;stroke-dasharray:3 2"/>`;
+      } else g += `<text x="170" y="196" text-anchor="middle">${run ? 'The hours pass.' : 'After its time, it is split and measured.'}</text>`;
+      g += `<rect x="${RX - 4}" y="208" width="${f1(LEN * RS + 8)}" height="26" rx="3" style="fill:color-mix(in srgb,#d9b26a 30%,var(--paper));stroke:var(--ink2);stroke-width:1"/>`;
+      for (let c = 0; c <= LEN; c++) g += `<line x1="${f1(RX + c * RS)}" y1="208" x2="${f1(RX + c * RS)}" y2="${c % 5 ? 213 : 218}" style="stroke:var(--ink2);stroke-width:${c % 5 ? 0.7 : 1.1}"/>`;
+      for (let c = 0; c <= LEN; c += 5) g += `<text x="${f1(RX + c * RS)}" y="230" text-anchor="middle" style="font:500 11px var(--mono)">${c}</text>`;
+      g += `<text x="${RX + LEN * RS + 4}" y="246" text-anchor="end" style="font-size:11px">cm from the surface of the dye</text>`;
+      svg.innerHTML = g;
+      svg.setAttribute('aria-label', done ? `A stalk of celery that stood in red dye for ${hrs(t)}, split along its length beside a ruler. The red streak reaches ${y.toFixed(1)} cm from the surface of the dye.` : `A fresh stalk of celery ${run ? 'standing' : 'ready to stand'} in red dye for ${hrs(t)}.`);
+      read.innerHTML = `<span>In the dye</span><b>${hrs(t)}</b><span>Red streak</span><b>${done ? `${y.toFixed(1)} cm` : run ? 'rising' : '?'}</b><span>Stalk</span><b>${done ? 'split and measured' : run ? 'in the dye' : 'fresh'}</b>`;
+      go.textContent = run ? 'In the dye' : done ? 'A fresh stalk' : 'Stand it in the dye';
+      go.disabled = off || run;
+      note.textContent = done ? `After ${hrs(t)} the red has risen ${y.toFixed(1)} cm. Record it, or choose a different time for a fresh stalk.` : run ? 'The hours pass, sped up.' : `A fresh stalk, ready to stand in the dye for ${hrs(t)}.`;
+    }
+    draw();
+    return {
+      read: () => (state === 'done' ? { x: t, y: celRise(t) } : null),
+      at: (x) => ({ x, y: celRise(x) }),
+      set(x) { if (!(x >= 0.25 && x <= 6.5)) return null; cancelAnimationFrame(raf); raf = 0; t = Math.round(x * 10) / 10; if (celIdx(t) >= 0) st.set(t); state = 'done'; p = 1; draw(); return { x: t, y: celRise(t) }; },
+      lock(on) { off = on; st.lock(on); draw(); },
+      destroy() { cancelAnimationFrame(raf); },
+    };
+  });
+  S.celRise = celRise;
+
+  /* ---------- jellyrig: a purple dye spreading down into clear jelly in a test tube, its depth read every 4 hours ---------- */
+  // The depth to which the purple can be seen is 0.5 × √(hours) cm, so going twice as deep takes four times as long: the rule
+  // diffusion follows. The rate is illustrative, chosen for a dye in jelly at room temperature; read to 0.1 cm, with a small fixed
+  // error at each reading.
+  const JEL_ERR = { 4: 0.1, 8: 0, 12: -0.1, 16: 0, 20: 0, 24: 0, 28: 0.1, 32: 0, 36: 0, 40: 0, 44: 0.1, 48: 0 };
+  const PURPLE = '#7a3d8f';
+  const jellyAt = (hh) => f1(0.5 * Math.sqrt(hh) + (JEL_ERR[hh] || 0));
+  S.rig('jellyrig', (host, cfg, api) => {
+    const W = 340, H = 250, END = 48, SURF = 64, SC = 30, still = S.reducedMotion();
+    let hr = 0, moving = false, tm = 0, off = false;
+    const w = el('div', 'rg'); host.appendChild(w);
+    w.innerHTML = `<div class="rg-stage"><svg class="rg-svg" viewBox="0 0 ${W} ${H}" role="img"></svg></div>`;
+    const svg = w.querySelector('svg');
+    const note = el('div', 'rg-note'); w.appendChild(note);
+    const read = el('div', 'rg-read'); w.appendChild(read);
+    const row = el('div', 'rg-ctl', '<button class="btn" type="button" data-go>Wait 4 hours</button><button class="btn quiet small" type="button" data-again>Start again</button>'); w.appendChild(row);
+    const go = row.querySelector('[data-go]'), again = row.querySelector('[data-again]');
+    w.appendChild(el('div', 'rg-small', 'A test tube of clear jelly, with a purple dye poured on top at hour 0, kept in a room at the same temperature. Every 4 hours the depth to which the purple can be seen is measured from the surface of the jelly, to 0.1 cm. Modelled: the dye follows the rule diffusion follows, but its rate is illustrative, with a small error on each reading.'));
+    go.addEventListener('click', () => {
+      if (off || moving || hr >= END) return;
+      hr += 4;
+      if (still) { draw(); api.changed(); return; }
+      moving = true; draw(); api.changed();
+      tm = setTimeout(() => { tm = 0; if (!host.isConnected) return; moving = false; draw(); api.changed(); }, 900);
+    });
+    again.addEventListener('click', () => { if (off || moving) return; hr = 0; draw(); api.changed(); });
+    const dots = (() => { const a = []; for (let k = 0; k < 140; k++) a.push([hsh(k, 41), hsh(k, 42), hsh(k, 43)]); return a; })();
+    function draw() {
+      const d = hr === 0 ? 0 : (Number.isInteger(hr) && JEL_ERR[hr] !== undefined ? jellyAt(hr) : f1(0.5 * Math.sqrt(hr))), dd = moving ? Math.max(0, d - 0.15) : d;
+      let g = '';
+      // the tube: dye on top, jelly below, the purple shading down to its front
+      g += `<rect x="72" y="36" width="36" height="${SURF - 36}" style="fill:color-mix(in srgb,${PURPLE} 80%,var(--paper))"/>`;
+      g += `<path d="M72 ${SURF}V214Q72 232 90 232Q108 232 108 214V${SURF}Z" style="fill:color-mix(in srgb,#cfe3e8 35%,var(--paper))"/>`;
+      const bands = 12;
+      for (let b = 0; b < bands && dd > 0; b++) { const y0 = SURF + (dd * SC * b) / bands, hb = (dd * SC) / bands; g += `<rect x="72" y="${f1(y0)}" width="36" height="${f1(hb + 0.6)}" style="fill:${PURPLE};opacity:${(0.62 * (1 - b / bands) + 0.04).toFixed(2)}"/>`; }
+      g += `<path class="glass" d="M70 20V214Q70 234 90 234Q110 234 110 214V20"/>`;
+      if (dd > 0) g += `<line x1="64" y1="${f1(SURF + dd * SC)}" x2="116" y2="${f1(SURF + dd * SC)}" style="stroke:var(--ink);stroke-width:1.2;stroke-dasharray:3 2"/>`;
+      g += `<text x="62" y="54" text-anchor="end">purple dye</text><text x="62" y="208" text-anchor="end">clear jelly</text>`;
+      // the ruler, 0 at the surface of the jelly
+      g += `<rect x="118" y="${SURF - 6}" width="22" height="${5 * SC + 12}" rx="2" style="fill:color-mix(in srgb,#d9b26a 30%,var(--paper));stroke:var(--ink2);stroke-width:1"/>`;
+      for (let k = 0; k <= 50; k++) g += `<line x1="118" y1="${f1(SURF + k * SC / 10)}" x2="${k % 10 ? (k % 5 ? 122 : 125) : 129}" y2="${f1(SURF + k * SC / 10)}" style="stroke:var(--ink2);stroke-width:${k % 10 ? 0.6 : 1.1}"/>`;
+      for (let k = 0; k <= 5; k++) g += `<text x="132" y="${SURF + k * SC + 4}" style="font:500 10.5px var(--mono)">${k}</text>`;
+      g += `<text x="129" y="${SURF + 5 * SC + 22}" text-anchor="middle" style="font-size:11px">cm</text>`;
+      // the clock
+      g += `<rect x="190" y="18" width="130" height="40" rx="9" style="fill:color-mix(in srgb,var(--ink) 8%,var(--paper));stroke:var(--ink2);stroke-width:1.4"/><rect class="lcd" x="197" y="25" width="116" height="26" rx="4"/><text class="lcdt" x="307" y="44" text-anchor="end">${moving ? '…' : `hour ${hr}`}</text>`;
+      // a close up of the particles near the surface
+      const PX = 176, PY = 92, PW = 152, PH = 128;
+      g += `<rect x="${PX}" y="${PY}" width="${PW}" height="${PH}" rx="10" style="fill:color-mix(in srgb,#cfe3e8 30%,var(--paper));stroke:var(--ink3);stroke-width:1.2"/><rect x="${PX}" y="${PY}" width="${PW}" height="18" rx="9" style="fill:color-mix(in srgb,${PURPLE} 70%,var(--paper))"/>`;
+      const reach = dd / 3.5;
+      dots.forEach(([a, b, c]) => { const yy = PY + 22 + b * (PH - 28); const depth = (yy - PY - 18) / (PH - 18); if (dd > 0 && c > depth / Math.max(0.02, reach)) g += `<circle cx="${f1(PX + 8 + a * (PW - 16))}" cy="${f1(yy)}" r="2.4" style="fill:${PURPLE}"/>`; });
+      g += `<text x="${PX + PW / 2}" y="${PY + PH + 16}" text-anchor="middle" style="font-size:11px">close up: dye particles spreading</text>`;
+      svg.innerHTML = g;
+      svg.setAttribute('aria-label', hr === 0 ? 'A test tube of clear jelly with purple dye just poured on top.' : `Hour ${hr}. The purple has spread ${d.toFixed(1)} cm down into the clear jelly, fading towards its front.`);
+      read.innerHTML = `<span>Time</span><b>${moving ? 'passing' : `hour ${hr}`}</b><span>Purple has reached</span><b>${moving ? 'spreading' : hr === 0 ? '0.0 cm' : `${d.toFixed(1)} cm deep`}</b><span>Room</span><b>the same temperature</b>`;
+      note.textContent = moving ? 'Four hours pass.' : hr === 0 ? 'Hour 0: the dye has just been poured on, and none has spread into the jelly yet. Record it, then wait 4 hours.' : `Hour ${hr}: the purple can be seen ${d.toFixed(1)} cm below the surface of the jelly.${hr >= END ? ' That was the last reading.' : ''}`;
+      go.disabled = off || moving || hr >= END;
+      go.textContent = hr >= END ? 'Two days are up' : 'Wait 4 hours';
+      again.disabled = off || moving || hr === 0;
+    }
+    draw();
+    const rowAt = (x) => ({ x, y: x === 0 ? 0 : JEL_ERR[x] !== undefined ? jellyAt(x) : f1(0.5 * Math.sqrt(x)) });
+    return {
+      read: () => (moving ? null : rowAt(hr)),
+      at: (x) => rowAt(x),
+      set(x) { if (!Number.isInteger(x) || x < 0 || x > 60) return null; clearTimeout(tm); tm = 0; moving = false; hr = x; draw(); return rowAt(x); },
+      lock(on) { off = on; draw(); },
+      destroy() { clearTimeout(tm); tm = 0; },
+    };
+  });
+  S.jellyAt = jellyAt;
 })();
