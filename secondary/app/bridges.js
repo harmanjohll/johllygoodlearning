@@ -342,5 +342,38 @@
       text: 'In How high does it bounce?, a ball dropped from 150 cm onto the hard floor bounced back to 90 cm. Its gravitational potential energy is in proportion to its height above the floor.',
       ask: 'What percentage of its gravitational potential energy did the ball have back at the top of its bounce?', answer: 60, unit: '%',
       why: `The height, and so the energy, at the top of the bounce is ${m(`${fr(90, 150)} × 100% = 60%`)} of what it had at the start (Out of a hundred). The other 40% was converted into heat and sound as the ball squashed and hit the floor: none of it was destroyed, as How high does it bounce? showed. On carpet the ball kept only about 30%.` },
+
+    { id: 'gas-volume', name: 'How much room the gas takes', subjects: ['chemistry', 'physics'], needs: ['c-chg/inv:fizzmass', 'p-meas/density'],
+      type: 'number',
+      text: 'In Where does the mass go?, 5 g of marble chips gave off about 2.2 g of carbon dioxide. At room temperature, carbon dioxide has a density of about 0.0018 g/cm³.',
+      ask: 'What volume does 2.2 g of carbon dioxide take up, to the nearest 100 cm³?', answer: 1200, tol: 50, unit: 'cm³',
+      why: `volume = mass ÷ density = ${m('2.2 ÷ 0.0018')}, about 1200 cm³ (Density): more than a litre of gas from a small heap of chips, far more than the space in the flask, so it had to escape (Where does the mass go?). The marble itself is about 2.7 g/cm³, some 1500 times denser. A gas has so little mass for its volume that its mass is easy to forget, which is why burning and fizzing seem to destroy matter.` },
+
+    { id: 'candle-convect', name: 'Which candle goes out first?', subjects: ['chemistry', 'physics'], needs: ['c-chg/inv:candlejar', 'p-tp/convect'],
+      type: 'choice',
+      text: 'A short candle and a tall candle burn side by side under one tall glass jar.',
+      ask: 'Which goes out first, and why?',
+      options: ['The tall one: the hot gases from the flames, low in oxygen, rise and collect at the top of the jar first', 'The short one: carbon dioxide is denser than air, so it sinks to the bottom first', 'Both at once: they share one jar of oxygen', 'The short one: the tall candle is nearer the oxygen at the top'], answer: 0,
+      why: 'The gases from a flame are hot, so they have expanded and are less dense than the cooler air around them, and they rise (Convection), as warm air rises above a heater. So air low in oxygen, with carbon dioxide and water vapour, gathers at the top of the jar first, and the tall candle goes out first (How long does the candle burn?). Cold carbon dioxide is denser than air and would sink, but these gases are far from cold.' },
+
+    { id: 'marble-percent', name: 'The share of marble that leaves', subjects: ['chemistry', 'maths'], needs: ['c-chg/inv:fizzmass', 'm-rat/percent'],
+      type: 'number',
+      text: 'In Where does the mass go?, 5 g of marble chips reacted with acid in an open flask, and 2.2 g of carbon dioxide escaped.',
+      ask: 'What percentage of the marble’s mass escaped as carbon dioxide?', answer: 44, unit: '%',
+      why: `${m(`${fr('2.2', '5')} × 100% = 44%`)} (Out of a hundred). The gradient of your line, about 0.44, is the same figure as a decimal: every gram of marble loses 0.44 g, whatever mass you start with, which is what a straight line through the origin means (Where does the mass go?). The other 56% of the marble’s mass stays in the flask, in the calcium chloride and water that formed.` },
+
+    { id: 'leaf-light', name: 'A plant in the dark', subjects: ['chemistry', 'biology'], needs: ['c-chg/kinds', 'b-cell/parts'],
+      type: 'choice',
+      text: 'Photosynthesis is a chemical change caused by light: carbon dioxide + water → glucose + oxygen.',
+      ask: 'A potted plant is kept in a dark cupboard with plenty of carbon dioxide and water. Why does it stop making glucose?',
+      options: ['The change is caused by light, and in the dark the chlorophyll in its chloroplasts has no light to trap', 'The dark destroys its chloroplasts', 'It has no oxygen to react with', 'Glucose can only be made from the soil'], answer: 0,
+      why: 'Some chemical changes are caused by light (Kinds of chemical change). In a leaf cell, the light is trapped by chlorophyll in the chloroplasts (Inside a cell), so with no light the change cannot happen, however much carbon dioxide and water there is. Oxygen is a product of photosynthesis, not something it needs; it is respiration that uses oxygen.' },
+
+    { id: 'air-ratio', name: 'Oxygen to the rest of the air', subjects: ['chemistry', 'maths'], needs: ['c-chg/inv:rustair', 'm-rat/share'],
+      type: 'choice',
+      text: 'In How much of the air does rust use?, the iron wool used up 10.4 cm³ of the 50.0 cm³ of air, about a fifth of it: the oxygen.',
+      ask: 'In its simplest form, about what is the ratio of oxygen to the rest of the air?',
+      options: [m('1 : 4'), m('1 : 5'), m('4 : 1'), m('5 : 1')], answer: 0,
+      why: `A fifth is oxygen, so the rest is four fifths: ${m('10.4 : 39.6')}, about ${m('1 : 4')}. Draw it as a bar of 5 equal units (Sharing with bars): 1 unit of oxygen, 4 units of the rest. ${m('1 : 5')} compares the oxygen with the whole of the air, not with the rest (How much of the air does rust use?).` },
   ];
 })();

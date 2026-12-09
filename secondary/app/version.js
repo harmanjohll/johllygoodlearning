@@ -7,8 +7,9 @@
 (function () {
   'use strict';
   window.Studio.VERSION = {
-    n: 63, date: '9 Dec 2026',
+    n: 64, date: '9 Dec 2026',
     log: [
+      [64, '9 Dec 2026', 'Five bridges from Chemical changes join it to the rest of the studio: the volume of the carbon dioxide from the marble, worked out from its density (more than a litre); which of two candles under one tall jar goes out first, by convection; the share of the marble that escapes as a percentage, which is the gradient of the line; why a plant in the dark stops photosynthesising; and the ratio of oxygen to the rest of the air, 1 : 4, not 1 : 5. Chemical changes is now complete.'],
       [63, '9 Dec 2026', 'Two more Chemical changes investigations, so the topic has four. How long does the candle burn?: cover a candle with jars from 250 to 2000 cm³ and find that the time is in proportion to the air in the jar, then work out the jar that keeps it burning for 33 s. How much of the air does rust use?: watch damp iron wool in a tube of air over water for eight days, beside a control tube, and find that it uses up about a fifth of the air, the oxygen, and then stops. Also a correction in Kinds of chemical change: a candle under a jar goes out when the oxygen runs too low, not when it is all used up.'],
       [62, '9 Dec 2026', 'Chemical changes gains its first two investigations. Where does the mass go?: tip different masses of marble chips into acid in an open flask on a balance and find that the mass lost, the carbon dioxide that escapes, is in proportion to the marble, about 0.44 g for every gram. How much alkali?: run alkali from a burette into different volumes of acid until Universal Indicator turns green, then into an acid twice as concentrated, and compare the two lines.'],
       [61, '9 Dec 2026', 'Chemical changes gains five written questions (a candle melted or burnt, magnesium that gains mass as it burns, the gas from zinc in acid, lime on acidic soil, an oiled bicycle chain by the sea) and a mind map of 14 ideas, from a new substance and a word equation through atoms and mass to acids, alkalis and oxygen.'],
