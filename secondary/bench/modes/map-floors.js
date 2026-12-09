@@ -197,12 +197,6 @@
   add('b-resp', [
     ['lb-cellresp', 'Cellular respiration', 'Cells release the energy stored in digested food by respiration. It is a chemical change that usually uses oxygen and gives out carbon dioxide and water.', 'LSS 11 and 14'],
   ]);
-  add('b-coord', [
-    ['lb-puberty', 'Puberty and hormones', 'During puberty, hormones act on other systems of the body and bring physical changes, such as a growth spurt, a deeper voice in boys and the start of menstruation in girls.', 'LSS 16'],
-  ]);
-  add('b-inf', [
-    ['lb-sti', 'Bacteria, viruses, antibiotics', 'Some sexually transmitted infections, such as syphilis and gonorrhoea, are caused by bacteria and can be cured with antibiotics. Infections caused by viruses, such as HIV, which leads to AIDS, cannot be cured by antibiotics.', 'LSS 16'],
-  ]);
   add('b-plant', [
     ['lb-ps0', 'Plants make their own food', 'Green plants use light energy to make food from carbon dioxide and water, giving out oxygen. It is a chemical change that needs light.', 'LSS 11 and 12'],
   ]);
@@ -214,11 +208,12 @@
     ['lb-decomp', 'Decomposers', 'Decomposers such as bacteria and fungi break down dead organisms and waste, returning nutrients to the environment for plants to use again.', 'LSS 12'],
   ]);
   add('b-repro', [
+    ['lb-repsys', 'The reproductive systems', 'The testes make sperm, which the sperm ducts carry to the urethra; the ovaries release eggs, which the oviducts carry towards the uterus, where a baby develops. Each part has its own job in reproduction.', 'LSS 16'],
     ['lb-fert', 'Fertilisation', 'A sperm from the testes and an egg released by an ovary meet in the oviduct, where their nuclei fuse to form a fertilised egg. It develops into a new individual in the uterus.', 'LSS 16'],
     ['lb-mens', 'The menstrual cycle', 'About once a month an ovary releases an egg and the lining of the uterus thickens. If the egg is not fertilised, the lining breaks down and leaves the body during menstruation.', 'LSS 16'],
-  ]);
-  add('b-inh', [
+    ['lb-puberty', 'Puberty and hormones', 'During puberty, hormones act on other systems of the body and bring physical changes, such as a growth spurt, a deeper voice in boys and the start of menstruation in girls.', 'LSS 16'],
     ['lb-hered', 'Heredity', 'Sexual reproduction passes genetic material from parents to offspring. Each child receives a unique combination from the mother, through the egg, and the father, through the sperm, so siblings differ.', 'LSS 16'],
+    ['lb-sti', 'Bacteria, viruses, antibiotics', 'Some sexually transmitted infections, such as syphilis and gonorrhoea, are caused by bacteria and can be cured with antibiotics. Infections caused by viruses, such as HIV, which leads to AIDS, cannot be cured by antibiotics.', 'LSS 16'],
   ]);
 
   /* ---------- 3. Topics with no idea of their own on a floor: which topics' floor below opens them ---------- */
@@ -250,6 +245,9 @@
     'b-move': ['b-trs', 'c-part'], // diffusion and osmosis in living things; diffusion in the particle model
     'b-plant': ['b-trs'], // the xylem and phloem, and osmosis at the roots, at Lower Secondary in Transport systems
     'b-mol': ['b-nuth'], // classes of digestive enzyme, at Lower Secondary in the digestive system
+    'b-coord': ['b-repro'], // puberty and hormones, at Lower Secondary in Reproduction
+    'b-inf': ['b-repro'], // sexually transmitted infections, bacteria and viruses
+    'b-inh': ['b-repro'], // heredity: a unique combination from each parent
   };
   M.topics.forEach((t) => { if (needs[t.id]) t.needs = needs[t.id]; });
 

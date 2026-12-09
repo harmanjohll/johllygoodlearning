@@ -256,7 +256,7 @@
   T('b-mg', 'biology', 'Molecular genetics');
   I('b-dna', 'DNA and genes', 'A double helix whose sequence of bases codes for the polypeptides a cell makes.');
   I('b-ge', 'Genetic engineering', 'Moving a gene into another organism, as when bacteria are made to produce human insulin.');
-  T('b-repro', 'biology', 'Reproduction');
+  T('b-repro', 'biology', 'Reproduction', 'Reproduction', 'Lower Secondary Science topic 16, the human sexual reproductive system. Its ideas open the Sec 3 and 4 topics on coordination, infectious diseases and inheritance.');
   I('b-div', 'Mitosis and meiosis', 'Mitosis makes identical cells for growth and repair; meiosis halves the chromosome number to make gametes.');
   I('b-prep', 'Reproduction in plants', 'Pollination, then fertilisation, then the seed and the fruit.');
   I('b-hrep', 'Human reproduction', 'Gametes, fertilisation, the menstrual cycle, and the placenta that supports the fetus.');
