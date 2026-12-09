@@ -2,7 +2,8 @@
    Physics · Electrical systems · Lower Secondary
    Unit: circuits and their symbols; current and potential
    difference; resistance, fixed and variable, and resistors in
-   series and in parallel.
+   series and in parallel; the heating, magnetic and chemical
+   effects of a current; using electricity safely.
    Source: MOE G2/G3 Lower Secondary Science syllabus (2021),
    topic 13, "Electrical Systems": describe current, potential
    difference and resistance, stating their SI units; draw and
@@ -33,7 +34,22 @@
    conventional one, from the positive terminal round to the
    negative; that electrons move the other way is left for Sec 3
    and 4.
-   Interactives are in widgets/circuits.js.
+   The effects of a current and safety: the heater, electromagnet and
+   fuse widgets (widgets/elec.js) use modelled numbers: a 2 Ω coil in
+   100 g of water with no heat lost in 2 minutes; 3 clips held for each
+   ampere for each 20 turns, illustrative; appliance currents for
+   typical powers on the 230 V mains, rounded, and a fuse that melts as
+   soon as the current passes its rating (a real one takes a little
+   more, for a short time). That more turns or more current make an
+   electromagnet stronger goes a little beyond the syllabus wording,
+   which asks for the applications of the effect. Choosing a fuse just
+   above the normal current is Sec 3 and 4 (practical electricity) and
+   is used once, with the numbers shown; live, neutral and earth wires
+   and earthing are Sec 3 and 4 and are not named. Nichrome is named as
+   the usual wire of a heating element. The chemical effect reuses the
+   electroplating apparatus from Chemical changes, where the terminals
+   are not named.
+   Interactives are in widgets/circuits.js and widgets/elec.js.
    Copy rule: no hyphens or dashes in any visible text.
    ========================================================= */
 (function () {
@@ -42,9 +58,9 @@
 
   window.Studio.topic({
     id: 'p-elec', subject: 'physics', floor: 1,
-    unit: 'Lower Sec: circuits, current, potential difference and resistance',
-    blurb: 'Every electrical device is a system of parts that work only together, in a closed circuit. This unit reads and builds circuit diagrams, measures current and potential difference with real meter readings, and finds what resistance does to the current.',
-    coming: ['Three effects of a current', 'Using electricity safely', 'Power and the bill'],
+    unit: 'Lower Sec: circuits, current, potential difference, resistance, the effects of a current and safety',
+    blurb: 'Every electrical device is a system of parts that work only together, in a closed circuit. This unit reads and builds circuit diagrams, measures current and potential difference with real meter readings, finds what resistance does to the current, puts its three effects to work, and keeps it safe at home.',
+    coming: ['Power and the bill'],
 
     lessons: [
       /* ---------------- 1 ---------------- */
@@ -258,6 +274,118 @@
         ],
         say: { prompt: 'In your own words: why does adding a resistor in parallel increase the current from the battery, when adding it in series decreases it?', ref: 'In series the current must pass through both resistors, so the circuit opposes it more and the current falls. In parallel the new resistor is another path, so more charge flows from the battery each second and the current rises.' },
       },
+      /* ---------------- 4 ---------------- */
+      {
+        id: 'effects', title: 'Three effects of a current', mins: 7, ideas: ['lp-heat', 'lp-magfx'],
+        goal: 'Describe the heating, magnetic and chemical effects of an electric current, and name a use of each.',
+        screens: [
+          { type: 'widget', title: 'Warm the water',
+            text: 'A coil of wire sits in 100 g of water at 30.0 °C, joined to a battery and a switch. Switch on for 2 minutes and read the thermometer.',
+            ask: 'Warm the water by at least 2 °C in the 2 minutes.',
+            widget: { type: 'heater', cells: 1, goal: { rise: 2 }, solution: 3 },
+            hint: 'A larger current heats the coil more. What makes the current in the coil larger?',
+            why: 'With three or four cells the current is larger, and the water warms by 2.9 °C or 5.1 °C in the same 2 minutes. A current heats the wire it passes through, and the wire heats the water.' },
+          { type: 'say', title: 'The heating effect',
+            text: [`A current heats any wire it passes through. This is the ${term('heating effect')} of a current.`, 'The heating elements in kettles, irons, rice cookers, toasters and hair dryers are coils of wire, often of nichrome, an alloy of nickel and chromium. It is chosen because it has a high resistance and does not melt or burn away when red hot.', 'A filament lamp works the same way: its thin coil of wire becomes white hot and gives out light.'] },
+          { type: 'choice', title: 'Not for heat',
+            text: 'Each of these appliances uses an electric current.',
+            ask: 'In which one is heating not the main job of the current?',
+            options: ['An electric fan', 'An electric kettle', 'A clothes iron', 'A toaster'], answer: 0,
+            wrong: { 1: 'A kettle’s element is a coil of wire that heats the water. Which appliance turns the current into movement?', 2: 'An iron’s plate is heated by a coil of wire inside it. Which appliance would do its job just as well if its wires stayed cool?', 3: 'A toaster’s glowing wires brown the bread. Which appliance moves air?' },
+            why: 'A fan’s motor converts the electrical energy mainly into kinetic energy. Its wires still warm a little, since every current heats the wire it passes through, but that heat is wasted.' },
+          { type: 'widget', title: 'Pick up the clips',
+            text: 'An iron nail with a coil of insulated wire round it hangs over a dish of paper clips.',
+            ask: 'Make it hold at least 9 clips, then switch off.',
+            widget: { type: 'emagnet', cells: 1, turns: 20, turnsCtl: true, cellsCtl: [1, 3], goal: { clips: 9, drop: true }, solution: { cells: 3 } },
+            hint: 'A larger current in the coil, or more turns of wire, makes a stronger magnet.',
+            why: 'With a larger current or more turns the nail holds more clips, and when the current stops the clips fall. The coil and nail make a magnet only while the current flows.' },
+          { type: 'choice', title: 'The scrapyard crane',
+            text: 'A crane in a scrapyard lifts old cars with a large electromagnet instead of a hook.',
+            ask: 'Why is an electromagnet better than a permanent magnet here?',
+            options: ['It can be switched off to drop the load where it is wanted', 'It is always stronger than any permanent magnet', 'It attracts aluminium as well as iron', 'It needs no electricity once it has picked up the load'], answer: 0,
+            wrong: { 1: 'Some permanent magnets are very strong. What can an electromagnet do that a permanent magnet cannot?', 2: 'Aluminium is not attracted by either kind of magnet. What happened to the clips when you opened the switch?', 3: 'The clips fell as soon as the current stopped. What does that tell you?' },
+            why: 'An electromagnet is magnetic only while the current flows. The operator switches it on to lift the scrap, and off to drop it in the right place.' },
+          { type: 'say', title: 'The magnetic effect',
+            text: [`A current in a coil of wire makes it a magnet. With an iron core inside, it is an ${term('electromagnet')}: magnetic while the current flows, and not when it stops. This is the ${term('magnetic effect')} of a current.`, 'A larger current, or more turns in the coil, makes it stronger.', 'Electromagnets work scrapyard cranes, electric bells and magnetic door locks, and the same effect turns the motors in fans and washing machines.'] },
+          { type: 'widget', title: 'Coat the key',
+            text: 'An iron key and a copper strip stand in copper sulfate solution, joined to a cell. You met this in Chemical changes.',
+            ask: 'Switch on, and leave the current on until the key is coated.',
+            widget: { type: 'plate', goal: { coat: true } },
+            hint: 'Switch on, and wait until the key has changed colour all over.',
+            why: 'Copper leaves the strip and coats the key. The current has caused a chemical change.' },
+          { type: 'say', title: 'The chemical effect',
+            text: [`A current passed through some liquids causes a chemical change. This is the ${term('chemical effect')} of a current.`, `${term('Electroplating')} uses it to coat an object with a thin layer of another metal: chromium on taps and bicycle handlebars, which stays shiny and does not rust, or gold on jewellery.`, 'A current also breaks water down into hydrogen and oxygen, as Experimental chemistry showed.'] },
+          { type: 'sort', title: 'Which effect?',
+            ask: 'Sort each use by the effect of a current it depends on.',
+            bins: ['Heating', 'Magnetic', 'Chemical'],
+            items: [['A rice cooker', 0], ['An electric bell', 1], ['A gold plated ring', 2], ['A scrapyard crane', 1], ['A toaster', 0], ['A chromium plated tap', 2]],
+            hint: 'Ask what the current does: makes something hot, makes a magnet, or causes a chemical change.',
+            why: 'A rice cooker and a toaster heat food with coils of wire. A bell and a crane use electromagnets. Gold and chromium are put on by electroplating, a chemical change.' },
+        ],
+        takeaways: [
+          'A current heats the wire it passes through: the heating effect, used in kettles, irons and rice cookers.',
+          'A current in a coil makes a magnet that can be switched on and off: the magnetic effect, used in cranes, bells and motors.',
+          'A current through some liquids causes a chemical change: the chemical effect, used in electroplating.',
+        ],
+        say: { prompt: 'In your own words: name the three effects of an electric current, with one use of each.', ref: 'A current heats the wire it passes through, which is used in a kettle’s heating element. A current in a coil makes an electromagnet, which a scrapyard crane uses because it can be switched off to drop its load. A current through a solution can cause a chemical change, which is used to electroplate a key with copper.' },
+      },
+      /* ---------------- 5 ---------------- */
+      {
+        id: 'safety', title: 'Using electricity safely', mins: 7, ideas: ['lp-heat'],
+        goal: 'State how changes to an electrical system can cause hazards, and the precautions that keep electricity at home safe.',
+        screens: [
+          { type: 'widget', title: 'One cord, many plugs',
+            text: 'An extension cord has three sockets and a 13 A fuse in its plug. Plug appliances in and watch the current in the cable.',
+            ask: 'What happens when the appliances take more than 13 A? Find out.',
+            widget: { type: 'fuse', offer: ['kettle', 'dryer', 'cooker', 'tv', 'fan'], fuse: 13, goal: { blow: true }, solution: { plugged: ['kettle', 'dryer'] } },
+            hint: 'Each appliance adds its own current. Which two together take more than 13 A?',
+            why: 'The kettle and the hair dryer together take 16.1 A. The fuse’s thin wire heats up and melts, breaking the circuit before the cable can overheat.' },
+          { type: 'say', title: 'Overloading and the fuse',
+            text: [`Each appliance plugged in is another branch in parallel, so the current in the cable is their total. Too many at once is ${term('overloading')}: the large current heats the cable, and it could start a fire.`, `A ${term('fuse')} is a short, thin wire in the plug. If the current rises above the fuse’s rating, the wire melts and breaks the circuit.`, `A ${term('circuit breaker')} does the same job: it is a switch that turns itself off, and it can be reset instead of replaced. Homes have them in a box called the distribution board.`] },
+          { type: 'choice', title: 'A wire for a fuse',
+            text: 'The fuse in this plug kept melting, so someone replaced it with a piece of thick wire.',
+            fig: { type: 'fuse', plugged: ['kettle', 'dryer', 'tv'], fuse: 'wire', static: true },
+            ask: 'What is the hazard now?',
+            options: ['Nothing breaks the circuit, so the cable can overheat and start a fire', 'The appliances stop working', 'The current falls, so the appliances run slowly', 'There is no hazard: a thicker wire is stronger'], answer: 0,
+            wrong: { 1: 'The appliances still work. Look at the current in the cable: what is the cable made for?', 2: 'The current is the total for the three appliances, 16.5 A. What does that do to a cable made for 13 A?', 3: 'A thick wire does not melt. So what stops the current when it is too large?' },
+            why: 'With a thick wire in place of the fuse, 16.5 A flows in a cable made for 13 A, and nothing breaks the circuit, so the cable overheats. A fuse that keeps melting is a warning to find the cause, not a reason to remove the fuse.' },
+          { type: 'widget', title: 'The right fuse',
+            text: 'A thin extension cord, made for 5 A, powers a rice cooker and a fan.',
+            ask: 'Fit the fuse that keeps the cord safe and still lets both work.',
+            widget: { type: 'fuse', plugged: ['cooker', 'fan'], offer: false, fuses: [3, 5, 13], fuse: null, cord: 5, goal: { fuse: 5 }, solution: { fuse: 5 } },
+            hint: 'The fuse must not melt in normal use, but it should melt before the current is too large for the cord.',
+            why: 'The appliances take 3.3 A, so a 3 A fuse melts in normal use. A 13 A fuse would let up to 13 A through a cord made for 5 A. The 5 A fuse is just above the normal current, so it protects the cord.' },
+          { type: 'choice', title: 'Wet hands',
+            text: 'Ravi has just washed his hands and reaches for a light switch.',
+            ask: 'Why should he dry his hands first?',
+            options: ['Tap water conducts electricity, so a current could pass through his body', 'Water makes the switch rust at once', 'Wet hands make the lamp flicker', 'Water stops the current, so the switch will not work'], answer: 0,
+            wrong: { 1: 'Rusting takes days. What could the water do to him straight away?', 2: 'The lamp is not the danger. What can tap water carry?', 3: 'Tap water has substances dissolved in it. Does that make it a conductor or an insulator?' },
+            why: 'Tap water has substances dissolved in it, so it conducts electricity. If water gets into the switch, a current could pass through his body: an electric shock.' },
+          { type: 'multi', title: 'A worn cord',
+            text: 'The plastic covering on an iron’s cord has worn through, and the metal wires inside show.',
+            ask: 'Which hazards does this cause? Choose every one.',
+            options: ['Touching a bare wire could give an electric shock', 'If the two bare wires touch, a short circuit makes a very large current that could start a fire', 'The iron uses less electricity', 'The fuse can no longer melt'], answers: [0, 1],
+            hint: 'The plastic is an insulator. What does it stop, and what could happen without it?',
+            why: 'The plastic insulation keeps the current inside the wires. Without it, a hand could complete a path through the body, or the two wires could touch and make a short circuit. The cord should be replaced, not taped.' },
+          { type: 'multi', title: 'Safe at home',
+            ask: 'Which of these keep electricity at home safe? Choose every one.',
+            options: ['Switch off and unplug an appliance before cleaning it', 'Keep appliances and cords away from water', 'Replace a cord whose covering is damaged', 'Plug a kettle, an iron and a heater into one adaptor', 'Pull a plug out by its cord'], answers: [0, 1, 2],
+            hint: 'For each one, ask: could it cause a shock, overheating or damage to the insulation?',
+            why: 'Unplugging before cleaning, keeping water away and replacing damaged cords prevent shocks. Three high power appliances on one adaptor overload it, and pulling by the cord can loosen the wires inside the plug.' },
+          { type: 'choice', title: 'The lights go off',
+            text: 'The oven, the kettle and a heater are on together, and the lights and sockets in the kitchen go off. At the distribution board, one switch has flipped down.',
+            ask: 'What happened, and what should be done?',
+            options: ['The circuit was overloaded and the circuit breaker switched off; switch some appliances off before resetting it', 'The lamps all broke at once; replace them', 'The supply to the whole street was cut; wait for it to return', 'The circuit breaker is faulty; tape it in the on position'], answer: 0,
+            wrong: { 1: 'The sockets went off too, not only the lamps. What turns a whole circuit off at once?', 2: 'Only the kitchen went off. What in the home switches off one circuit?', 3: 'Taping it on would stop it protecting the wiring. Why did it switch off?' },
+            why: 'Three high power appliances together took too large a current, so the circuit breaker switched off, as a fuse would melt. Switching some off first and then resetting the breaker is safe.' },
+        ],
+        takeaways: [
+          'Overloading a socket or cable makes a large current that heats the cable and can start a fire.',
+          'A fuse melts, and a circuit breaker switches off, when the current is too large, breaking the circuit.',
+          'Water, damaged insulation and a wire in place of a fuse are hazards; dry hands, sound cords, the right fuse and not overloading keep electricity safe.',
+        ],
+        say: { prompt: 'In your own words: how does a fuse protect a cable from overheating?', ref: 'If too many appliances are plugged in, or there is a fault, the current becomes larger than the fuse’s rating. The fuse’s thin wire heats up and melts, which breaks the circuit, so the current stops before the cable can overheat and start a fire.' },
+      },
     ],
 
     keyIdeas: [
@@ -267,6 +395,9 @@
       { id: 'pd', text: 'The <b>potential difference</b> across a part is the electrical energy converted into other forms for each unit of charge that passes through it. Its SI unit is the volt (V), and it is measured with a voltmeter connected across the part.', say: 'What is potential difference, what is its SI unit, and how is it measured?' },
       { id: 'resistance', text: '<b>Resistance</b> is a measure of how much a part opposes the current. Its SI unit is the ohm (Ω); with the same p.d., a larger resistance gives a smaller current.', say: 'What is resistance, and what does more resistance do to the current from the same battery?' },
       { id: 'sp', text: 'Adding a resistor <b>in series</b> lowers the current; adding one in parallel gives the current another path and raises the current from the battery.', say: 'How does adding a resistor in series, or in parallel, change the current from the battery?' },
+      { id: 'effects', text: 'An electric current has three effects: the <b>heating effect</b> (kettles, irons, rice cookers), the <b>magnetic effect</b> (electromagnets, bells, motors) and the <b>chemical effect</b> (electroplating).', say: 'Name the three effects of an electric current, with a use of each.' },
+      { id: 'emag', text: 'An <b>electromagnet</b> is magnetic only while a current flows in its coil, so it can be switched on and off; a larger current or more turns make it stronger.', say: 'Why can a scrapyard crane drop its load, and what would make its electromagnet stronger?' },
+      { id: 'safety', text: '<b>Overloading</b>, damaged insulation, water and a wire in place of a fuse are hazards. A <b>fuse</b> melts, and a circuit breaker switches off, when the current is too large, breaking the circuit.', say: 'Name two electrical hazards at home, and explain how a fuse protects against overloading.' },
     ],
 
     glossary: [
@@ -281,6 +412,16 @@
       { term: 'voltmeter', def: 'A meter that measures potential difference, connected across a part, in parallel with it.' },
       { term: 'resistance', def: 'A measure of how much a part opposes the flow of current. Its SI unit is the ohm (Ω).' },
       { term: 'variable resistor', def: 'A resistor whose resistance can be changed, used to control the current in a circuit.' },
+      { term: 'heating effect', def: 'A current heats the wire it passes through. Heating elements in kettles, irons and rice cookers use it.' },
+      { term: 'magnetic effect', def: 'A current in a coil of wire makes it a magnet. Electromagnets, electric bells and motors use it.' },
+      { term: 'electromagnet', def: 'A coil of wire, usually round an iron core, that is a magnet only while a current flows in it.' },
+      { term: 'chemical effect', def: 'A current passed through some liquids causes a chemical change, as in electroplating.' },
+      { term: 'electroplating', def: 'Coating an object with a thin layer of a metal by passing a current through a solution.' },
+      { term: 'overloading', def: 'Too many appliances on one socket or cable, so that the total current is large enough to overheat it.' },
+      { term: 'fuse', def: 'A short, thin wire that melts and breaks the circuit when the current rises above its rating.' },
+      { term: 'circuit breaker', def: 'A switch that turns itself off when the current is too large, and can be reset.' },
+      { term: 'short circuit', def: 'A path of very low resistance, such as two bare wires touching, so that a very large current flows.' },
+      { term: 'insulation', def: 'The plastic or rubber covering on a wire, which stops the current leaving the wire.' },
     ],
 
     quiz: [
@@ -328,18 +469,48 @@
         ask: 'What happens to the current from the battery?',
         options: ['It becomes larger than 0.30 A', 'It becomes smaller than 0.30 A', 'It stays at 0.30 A', 'It falls to zero'], answer: 0,
         why: 'The second resistor gives the current another path, so more charge flows from the battery each second: the current doubles, to 0.60 A. Added in series instead, it would have fallen.' },
+      { type: 'choice', lesson: 'effects',
+        text: 'A hair dryer blows warm air.',
+        ask: 'Which effects of a current does it use?',
+        options: ['Heating and magnetic', 'Heating and chemical', 'Magnetic and chemical', 'Heating only'], answer: 0,
+        why: 'A coil of wire heats the air (the heating effect), and a motor turns the fan (the magnetic effect).' },
+      { type: 'choice', lesson: 'effects',
+        text: 'An electromagnet made of 20 turns of wire round an iron nail holds 6 paper clips.',
+        ask: 'Which change makes it hold more?',
+        options: ['Adding a cell, to increase the current', 'Opening the switch', 'Taking away a cell', 'Using 10 turns instead of 20'], answer: 0,
+        why: 'A larger current in the coil makes a stronger electromagnet. Fewer turns or less current make it weaker, and with the switch open it is not a magnet at all.' },
+      { type: 'choice', lesson: 'effects',
+        text: 'A ring made of a cheap metal is given a thin coat of gold.',
+        ask: 'Which effect of a current is used?',
+        options: ['The chemical effect', 'The heating effect', 'The magnetic effect', 'None: the gold is painted on'], answer: 0,
+        why: 'Electroplating passes a current through a solution, causing a chemical change that coats the ring with gold. It uses the chemical effect.' },
+      { type: 'choice', lesson: 'safety',
+        text: 'A kettle (9.6 A) and an iron (4.3 A) are plugged into an extension cord with a 13 A fuse.',
+        ask: 'What happens?',
+        options: ['The fuse melts: together they take 13.9 A', 'Both work: each takes less than 13 A', 'Only the kettle works', 'The current is shared, so each gets 6.5 A'], answer: 0,
+        why: 'Each appliance is a branch in parallel, so the cable carries their total, 9.6 + 4.3 = 13.9 A. That is more than 13 A, so the fuse melts.' },
+      { type: 'choice', lesson: 'safety',
+        text: 'A fuse is a short piece of thin wire.',
+        ask: 'Why is it thin?',
+        options: ['So that it heats up and melts quickly when the current is too large', 'So that it never heats up', 'So that it uses less electricity', 'So that it stores charge'], answer: 0,
+        why: 'A thin wire heats up quickly, so when the current rises above its rating it melts and breaks the circuit, before the cable can overheat.' },
+      { type: 'choice', lesson: 'safety',
+        text: 'Homes use circuit breakers in place of many of the fuses they once had.',
+        ask: 'What is one advantage of a circuit breaker?',
+        options: ['It can be reset after it switches off, instead of being replaced', 'It lets a larger current through safely', 'It never switches off', 'It makes appliances use less electricity'], answer: 0,
+        why: 'A circuit breaker switches off when the current is too large, as a fuse melts; but it can simply be switched back on once the cause is fixed.' },
     ],
 
     simulate: [
       { title: 'A circuit of your own', intro: 'Tap a dashed box to change what is in it, add cells, and turn a variable resistor if you add one.',
         widget: { type: 'circuit', layout: 'series', cells: 2, cellsCtl: [1, 4], parts: { tl: 'sw', r: 'lamp', br: 'amm' }, edit: ['tl', 'r', 'br', 'bl', 'l'], choices: ['wire', 'gap', 'lamp', 'sw', 'res:10', 'var', 'amm', 'volt'], flow: true },
         prompts: ['Add a second lamp in series. What happens to the current, and to each lamp?', 'Put the voltmeter in place of a wire. Why does nothing work?', 'Make a circuit of wires and the ammeter only. Why is a short circuit dangerous?'] },
-      { title: 'Two branches', intro: 'A battery with a main wire and two branches. Change any part.',
-        widget: { type: 'circuit', layout: 'parallel', cells: 2, cellsCtl: [1, 4], parts: { m: 'amm', a1: 'lamp', a2: 'swc', b1: 'lamp', b2: 'swc' }, edit: ['m', 'a1', 'a2', 'b1', 'b2'], choices: ['wire', 'gap', 'lamp', 'sw', 'res:10', 'amm'], flow: true },
-        prompts: ['Open each switch in turn. Which lamps go out?', 'Put an ammeter in each branch. How do their readings compare with the one beside the battery?', 'Swap a lamp for a wire. Why do both lamps go out?'] },
-      { title: 'Measure the p.d.', intro: 'Tap any part to connect the voltmeter across it.',
-        widget: { type: 'circuit', layout: 'series', cells: 2, cellsCtl: [1, 4], parts: { r: 'lamp', bl: 'res:10', tl: 'amm' }, moveV: true, v: 'r', flow: true },
-        prompts: ['How do the p.d.s across the lamp and the resistor compare with the battery’s?', 'Add a cell. What happens to each reading?', 'Which part has the larger p.d. across it? Which has the larger resistance?'] },
+      { title: 'An electromagnet', intro: 'Change the battery and the number of turns, and switch it on and off.',
+        widget: { type: 'emagnet', cells: 1, turns: 20, turnsCtl: true, cellsCtl: [1, 3] },
+        prompts: ['How many clips do 2 cells and 20 turns hold? What else holds the same number?', 'Double the turns and keep the cells. What happens to the clips?', 'Why do the clips fall when you switch off?'] },
+      { title: 'One cord, many plugs', intro: 'Plug appliances in, and choose the fuse.',
+        widget: { type: 'fuse', offer: ['kettle', 'dryer', 'iron', 'cooker', 'tv', 'fan', 'charger'], fuses: [3, 5, 13, 'wire'], fuse: 13 },
+        prompts: ['Which pairs of appliances can share this cord without melting the 13 A fuse?', 'Fit a 3 A fuse. Which appliance can still run on its own?', 'Put a thick wire in place of the fuse and overload the cord. Why is this so dangerous?'] },
     ],
   });
 })();

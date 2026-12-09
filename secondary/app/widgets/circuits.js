@@ -179,6 +179,7 @@
     }
     return g;
   }
+  S.circuitArt = { cellSVG: (n) => cellSVG(n), cellHalf: (n) => cellHalf(n) };
 
   /* ---------- circuit ---------- */
   S.widget('circuit', (host, cfg, ctx) => {
