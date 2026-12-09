@@ -473,5 +473,37 @@
       text: 'Suppose 100 cm³ of a soft drink holds 11.0 g of dissolved sugar, as How much sugar is in a can? found, and that 100 cm³ of the drink has a mass of 103.9 g.',
       ask: 'To one decimal place, what percentage of the drink’s mass is sugar?', answer: 10.6, tol: 0.1, unit: '%',
       why: `A percentage compares a part with the whole in the same units (Out of a hundred). The whole is the mass of the drink, 103.9 g, not 100 g, so ${m('11.0 ÷ 103.9 × 100% ≈ 10.6%')}. Saying 11 g in 100 cm³ is 11% compares a mass with a volume, which is not a percentage. For a 330 cm³ can, ${m('3.3 × 11.0 ≈ 36 g')} of sugar, the figure the investigation reached (How much sugar is in a can?).` },
+    { id: 'jelly-squares', name: 'Five times as deep', subjects: ['biology', 'maths'], needs: ['b-trs/inv:jelly', 'm-num/roots'],
+      type: 'number',
+      text: 'In How far can diffusion reach?, a purple dye spread about 1 cm into clear jelly in 4 hours, 2 cm in 16 hours and 3 cm only after 36 hours: twice as deep took four times as long.',
+      ask: 'At this rate, how many hours would the purple take to spread 5 cm into the jelly?', answer: 100, tol: 1, unit: 'hours',
+      why: `Twice as deep took ${m('2<sup>2</sup> = 4')} times as long, and three times as deep ${m('3<sup>2</sup> = 9')} times (Squares, cubes and roots). So five times as deep takes ${m('5<sup>2</sup> = 25')} times as long: ${m('25 × 4 = 100')} hours, more than four days. Check it with the depth, ${m('0.5 × √100 = 0.5 × 10 = 5 cm')}. For this dye to spread 1 m, a hundred times 1 cm, would take ${m('100<sup>2</sup> × 4 = 40 000')} hours, about four and a half years. Diffusion is fast over a short way and far too slow over a long one, which is why a large body needs a transport system (How far can diffusion reach?).` },
+
+    { id: 'celery-speed', name: 'A steady climb', subjects: ['biology', 'maths'], needs: ['b-trs/inv:celery', 'm-func/inv:walk'],
+      type: 'choice',
+      text: 'In How fast does water climb a stalk?, the red dye climbed about 5 cm in the first hour, 10 cm by the second and 30 cm by the sixth: a straight line through the origin. Diffusion alone carries a dye only about 1 cm into jelly in 4 hours, and more and more slowly as it goes deeper.',
+      ask: 'What does the celery’s straight line through the origin tell you about how the water travelled?',
+      options: ['It climbed at a steady speed, the gradient, about 5 cm each hour: carried up the xylem far faster than diffusion could', 'It climbed faster and faster, because more water pushed in behind it', 'It spread by diffusion, which is fast inside a living plant', 'Nothing about its speed, because the graph shows a height, not a distance'], answer: 0,
+      why: `In A walk against the clock, a straight line of distance against time through the origin meant a steady speed, and the gradient was the speed. The celery’s line is read the same way, since the height climbed is a distance: ${m('30 ÷ 6 = 5')} cm each hour, at every height. Faster and faster would curve upwards. Diffusion slows as it goes deeper, so its graph flattens, and at the jelly’s rate 30 cm would take months. The steady climb shows the water was carried up the xylem as a flow (How fast does water climb a stalk?). How the water is drawn up the xylem is Sec 3 and 4 Biology.` },
+
+    { id: 'pulse-count', name: 'Counting the beats', subjects: ['biology', 'physics'], needs: ['b-trs/inv:pulse', 'p-meas/errors'],
+      type: 'choice',
+      text: 'In How fast does the heart beat?, the beats at the wrist were counted for 30 seconds and the count doubled to give the pulse in beats a minute. Any count can easily be one beat out, either way.',
+      ask: 'Why count for 30 seconds and double, rather than for 10 seconds and multiply by 6?',
+      options: ['A count one beat out puts the pulse only 2 beats a minute out, not 6: the same slip matters less over a longer count', 'In 10 seconds the heart may not beat at all', 'Multiplying by 6 is harder than doubling, so it causes more mistakes', 'Over 30 seconds the pulse has time to settle back to its resting value'], answer: 0,
+      why: 'Miscounting by one beat is an unpredictable error, as likely high as low (Good measurements). Over 10 seconds, one beat out becomes 6 beats a minute out once multiplied by 6; over 30 seconds, only 2. The longer count gives the more precise reading, which is why the crosses sat close to the line, and why every pulse was an even number (How fast does the heart beat?). A whole minute would be more precise still, but soon after the stepping stops the pulse begins to fall back towards its resting value, so the count must be taken straight away: 30 seconds balances the two.' },
+
+    { id: 'drip-height', name: 'Why the drip hangs high', subjects: ['biology', 'physics'], needs: ['b-trs/vessels', 'p-dyn/fluid'],
+      type: 'choice',
+      text: 'In hospital, a drip of salt solution runs into a vein in the back of a patient’s hand. The bag of solution hangs on a stand well above the hand, joined to the needle by a long, thin tube.',
+      ask: 'Why is the bag hung high above the hand?',
+      options: ['The higher the bag, the deeper the needle is below the top of the liquid, so the greater the pressure pushing the solution into the vein', 'To keep the solution away from the warmth of the patient’s body', 'A vein carries blood away from the heart, so the solution needs a push to flow against it', 'A liquid in a thin tube flows uphill on its own'], answer: 0,
+      why: 'In a liquid the pressure is greater the deeper you go, which is why the lowest hole in the tank sent its jet furthest (Air and water press). Hanging the bag high puts the needle far below the top of the liquid, so the pressure there is enough to push the solution into the vein against the blood already in it. Raise the bag and the drip runs faster; lower it to the level of the hand and it stops. A vein carries blood towards the heart (Arteries, veins and capillaries), so the solution reaches the heart and is pumped out round the body along the arteries.' },
+
+    { id: 'raisin-back', name: 'Back to dry raisins', subjects: ['biology', 'maths'], needs: ['b-trs/inv:raisins', 'm-rat/reverse'],
+      type: 'number',
+      text: 'A bowl of raisins is left in water overnight, as in How much water can a raisin take in?. In the morning, blotted dry, they weigh 10.2 g, which is 70% more than they weighed before they went in.',
+      ask: 'What did the raisins weigh before they went into the water?', answer: 6, tol: 0.05, unit: 'g',
+      why: `The 70% is a percentage of the mass before, not of 10.2 g (Working back). The mass before is 100%, so 10.2 g is 170% of it: ${m('10.2 ÷ 1.7 = 6.0 g')}. Taking 70% off 10.2 g gives 3.06 g, which fails the check: a 70% gain from 3.06 g reaches only about 5.2 g. Check the answer instead: ${m('6.0 × 1.7 = 10.2 g')}. The raisins in the investigation gained a similar share in 8 hours, from 5.00 g to about 8.4 g, as water entered their cells by osmosis (How much water can a raisin take in?).` },
   ];
 })();
