@@ -220,7 +220,7 @@
   I('b-ftest', 'Food tests', "Iodine for starch, Benedict's for reducing sugar, biuret for protein, the ethanol emulsion test for fats.");
   I('b-lk', 'How enzymes work', 'Biological catalysts; the substrate fits the active site, as in the lock and key model.');
   I('b-etemp', 'Enzymes, temperature and pH', 'Activity rises to an optimum, then falls as the active site changes shape and the enzyme is denatured.');
-  T('b-nuth', 'biology', 'Human nutrition', 'Nutrition in humans');
+  T('b-nuth', 'biology', 'Human digestive system', 'Nutrition in humans', 'Lower Secondary Science topic 14. Its ideas open the Sec 3 and 4 nutrition and enzyme topics.');
   I('b-dig', 'Digestion', 'Enzymes break large insoluble molecules into small soluble ones that can be absorbed.');
   I('b-abs', 'Absorption', 'Villi give the small intestine a huge surface area for nutrients to pass into the blood.');
   T('b-th', 'biology', 'Transport in humans');
