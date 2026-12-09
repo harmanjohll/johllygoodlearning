@@ -4008,4 +4008,157 @@
     };
   });
   S.jellyAt = jellyAt;
+
+  /* ---------- pulserig: steps up onto a bench and down in time with a metronome for 2 minutes, then the pulse counted at the wrist ---------- */
+  // The pulse is about 70 beats a minute standing still and rises about 2 beats a minute for each extra step a minute, a typical
+  // pattern for a teenager over this range. Modelled, not measured. The beats are counted for 30 s and doubled, so every pulse is
+  // an even number, with a fixed miscount of up to one beat at some rates.
+  const PUL_ERR = [0, 1, -1, 0, 1, -1, 1, 0, -1];
+  const BLOOD = '#a8323a';
+  const pulBeats = (r) => { const k = r % 5 === 0 && r >= 0 && r <= 40 ? r / 5 : -1; return 35 + r + (k >= 0 ? PUL_ERR[k] : 0); };
+  const pulseOf = (r) => 2 * pulBeats(r);
+  const spm = (v) => (v === 0 ? 'standing still' : `${v} steps a minute`);
+  S.rig('pulserig', (host, cfg, api) => {
+    const W = 340, H = 250, FLOOR = 224, still = S.reducedMotion(), STEP = 1400, COUNT = 1400;
+    let r = cfg.r != null ? cfg.r : 20, state = 'ready', q = 0, up = false, raf = 0, t0 = 0, off = false;
+    const w = el('div', 'rg'); host.appendChild(w);
+    w.innerHTML = `<div class="rg-stage"><svg class="rg-svg" viewBox="0 0 ${W} ${H}" role="img"></svg></div>`;
+    const svg = w.querySelector('svg');
+    const read = el('div', 'rg-read'); w.appendChild(read);
+    const st = stepper(w, { label: 'Stepping rate', fmt: spm, min: 0, max: 40, step: 5, value: r, minus: 'Slower', plus: 'Faster', onChange: (v) => { r = v; reset(); } });
+    const row = el('div', 'rg-ctl', '<button class="btn" type="button" data-go>Step for 2 minutes</button>'); w.appendChild(row);
+    const go = row.querySelector('[data-go]');
+    const note = el('div', 'rg-note'); w.appendChild(note);
+    w.appendChild(el('div', 'rg-small', 'One person, rested until the pulse is back to normal before each go, steps up onto a bench 30 cm high and down again in time with a metronome for 2 minutes. Straight away, two fingers on the artery at the wrist count the beats for 30 seconds, and the count is doubled to give beats a minute. The minutes are sped up. Modelled, not measured: a typical teenager, with a miscount of up to one beat on some readings.'));
+    function reset() { cancelAnimationFrame(raf); raf = 0; state = 'ready'; q = 0; up = false; draw(); api.changed(); }
+    function frame(now) {
+      if (!host.isConnected) { raf = 0; return; }
+      const e = now - t0;
+      if (e < STEP) { state = 'stepping'; up = r > 0 && Math.floor(e / (420 - 8 * r)) % 2 === 1; }
+      else if (e < STEP + COUNT) { if (state !== 'counting') { state = 'counting'; up = false; api.changed(); } q = (e - STEP) / COUNT; }
+      else { raf = 0; state = 'done'; q = 1; up = false; draw(); api.changed(); return; }
+      draw(); raf = requestAnimationFrame(frame);
+    }
+    go.addEventListener('click', () => {
+      if (off || state === 'stepping' || state === 'counting') return;
+      if (state === 'done') { reset(); return; }
+      if (still) { state = 'done'; q = 1; draw(); api.changed(); return; }
+      state = 'stepping'; api.changed(); t0 = performance.now(); raf = requestAnimationFrame(frame);
+    });
+    const person = (x, foot) => {
+      const k = 'style="stroke:var(--ink);stroke-width:3.2;stroke-linecap:round;fill:none"';
+      return `<circle cx="${x}" cy="${foot - 80}" r="9" style="fill:var(--paper);stroke:var(--ink);stroke-width:2.6"/><path d="M${x} ${foot - 70}V${foot - 34}M${x} ${foot - 34}L${x - 7} ${foot}M${x} ${foot - 34}L${x + 7} ${foot}M${x} ${foot - 62}L${x - 13} ${foot - 42}M${x} ${foot - 62}L${x + 13} ${foot - 42}" ${k}/>`;
+    };
+    function draw() {
+      const n = pulBeats(r), done = state === 'done', stepping = state === 'stepping', counting = state === 'counting';
+      let g = '';
+      // the bench and the person, on the floor or up on the bench
+      g += `<line x1="10" y1="${FLOOR}" x2="176" y2="${FLOOR}" style="stroke:var(--ink2);stroke-width:1.4"/>`;
+      g += `<rect x="86" y="196" width="80" height="${FLOOR - 196}" rx="2" style="fill:color-mix(in srgb,#d9b26a 40%,var(--paper));stroke:var(--ink2);stroke-width:1.2"/><text x="126" y="214" text-anchor="middle" style="font-size:11px">bench</text>`;
+      g += up ? person(126, 196) : person(50, FLOOR);
+      g += `<text x="14" y="24">${stepping ? (r === 0 ? 'standing still' : 'stepping up and down') : counting ? 'counting the pulse' : done ? 'pulse counted' : 'rested'}</text>`;
+      // the metronome and the stopwatch
+      g += `<rect x="190" y="14" width="130" height="40" rx="9" style="fill:color-mix(in srgb,var(--ink) 8%,var(--paper));stroke:var(--ink2);stroke-width:1.4"/><rect class="lcd" x="197" y="21" width="116" height="26" rx="4"/><text class="lcdt" x="307" y="40" text-anchor="end">${r === 0 ? 'off' : r}</text><text x="255" y="68" text-anchor="middle" style="font-size:11px">metronome: steps a minute</text>`;
+      const secs = done ? 30 : counting ? Math.floor(30 * q) : 0;
+      g += `<rect x="190" y="80" width="130" height="40" rx="9" style="fill:color-mix(in srgb,var(--ink) 8%,var(--paper));stroke:var(--ink2);stroke-width:1.4"/><rect class="lcd" x="197" y="87" width="116" height="26" rx="4"/><text class="lcdt" x="307" y="106" text-anchor="end">0:${String(secs).padStart(2, '0')}</text><text x="255" y="134" text-anchor="middle" style="font-size:11px">stopwatch</text>`;
+      // the wrist, two fingers on the artery
+      g += `<rect x="196" y="156" width="124" height="40" rx="18" style="fill:color-mix(in srgb,var(--ink) 7%,var(--paper));stroke:var(--ink2);stroke-width:1.2"/>`;
+      const pulseNow = counting && Math.floor(q * n * 2) % 2 === 0;
+      g += `<line x1="204" y1="170" x2="312" y2="170" style="stroke:${BLOOD};stroke-width:${pulseNow ? 4 : 2.4};stroke-linecap:round"/>`;
+      g += `<ellipse cx="248" cy="166" rx="13" ry="7" style="fill:var(--paper);stroke:var(--ink);stroke-width:1.4"/><ellipse cx="274" cy="166" rx="13" ry="7" style="fill:var(--paper);stroke:var(--ink);stroke-width:1.4"/>`;
+      g += `<text x="258" y="214" text-anchor="middle" style="font-size:11px">the artery at the wrist</text>`;
+      g += `<text x="258" y="236" text-anchor="middle" style="font:600 13px var(--mono)">${done ? `${n} beats` : counting ? `${Math.floor(q * n)} beats` : ''}</text>`;
+      svg.innerHTML = g;
+      svg.setAttribute('aria-label', done ? `After 2 minutes ${r === 0 ? 'standing still' : `stepping at ${r} steps a minute`}, the pulse at the wrist counted ${n} beats in 30 seconds: ${2 * n} beats a minute.` : `A bench, a metronome set to ${r === 0 ? 'off' : `${r} steps a minute`}, and a stopwatch. ${stepping ? 'Stepping.' : counting ? 'Counting the pulse.' : 'Rested.'}`);
+      read.innerHTML = `<span>Stepping</span><b>${spm(r)}</b><span>Beats in 30 s</span><b>${done ? n : counting ? 'counting' : '?'}</b><span>Pulse</span><b>${done ? `${2 * n} beats a minute` : '?'}</b>`;
+      go.textContent = stepping ? (r === 0 ? 'Standing still' : 'Stepping') : counting ? 'Counting' : done ? 'Rest, then go again' : r === 0 ? 'Stand still for 2 minutes' : 'Step for 2 minutes';
+      go.disabled = off || stepping || counting;
+      note.textContent = done ? `${n} beats in 30 seconds, so ${2 * n} beats a minute. Record it, or rest and choose another rate.` : stepping ? 'Two minutes, sped up.' : counting ? 'Counting the beats for 30 seconds.' : r === 0 ? 'Rested. Stand still beside the bench for 2 minutes, then count the pulse.' : `Rested, the pulse back to normal. Step up and down in time with the metronome, ${r} steps a minute, for 2 minutes.`;
+    }
+    draw();
+    const rowAt = (x) => ({ x, n: pulBeats(x), y: pulseOf(x) });
+    return {
+      read: () => (state === 'done' ? rowAt(r) : null),
+      at: (x) => rowAt(x),
+      set(x) { if (!Number.isInteger(x) || x < 0 || x > 45) return null; cancelAnimationFrame(raf); raf = 0; r = x; if (x % 5 === 0 && x <= 40) st.set(x); state = 'done'; q = 1; up = false; draw(); return rowAt(x); },
+      lock(on) { off = on; st.lock(on); draw(); },
+      destroy() { cancelAnimationFrame(raf); },
+    };
+  });
+  S.pulseOf = pulseOf;
+
+  /* ---------- raisinrig: ten raisins soaked in water or a strong syrup, lifted out, blotted dry and weighed every hour ---------- */
+  // In water the mass rises from 5.00 g towards 8.6 g, 5 + 3.6(1 − e^(−t/2.5)); in a syrup about as concentrated as their sap it
+  // hardly changes, 5 + 0.15(1 − e^(−t/2.5)). Modelled on typical class results, not measured; weighed to 0.01 g, with a small
+  // fixed error at each hour.
+  const RAI_ERR = { water: [0, 0.03, -0.04, 0.02, -0.02, 0.04, -0.03, 0.01, -0.02], syrup: [0, 0.01, -0.01, 0.01, 0, -0.01, 0.01, 0, -0.01] };
+  const RAISIN = '#4b2a3c';
+  const raiTrue = (liq, t) => 5 + (liq === 'syrup' ? 0.15 : 3.6) * (1 - Math.exp(-t / 2.5));
+  const raisinMass = (liq, t) => r2(raiTrue(liq, t) + (Number.isInteger(t) && t >= 0 && t <= 8 ? RAI_ERR[liq][t] : 0));
+  S.rig('raisinrig', (host, cfg, api) => {
+    const W = 340, H = 250, END = 8, liq = cfg.liquid === 'syrup' ? 'syrup' : 'water', still = S.reducedMotion();
+    let hr = 0, moving = false, tm = 0, off = false;
+    const w = el('div', 'rg'); host.appendChild(w);
+    w.innerHTML = `<div class="rg-stage"><svg class="rg-svg" viewBox="0 0 ${W} ${H}" role="img"></svg></div>`;
+    const svg = w.querySelector('svg');
+    const note = el('div', 'rg-note'); w.appendChild(note);
+    const read = el('div', 'rg-read'); w.appendChild(read);
+    const row = el('div', 'rg-ctl', '<button class="btn" type="button" data-go>Wait 1 hour</button><button class="btn quiet small" type="button" data-again>Start again</button>'); w.appendChild(row);
+    const go = row.querySelector('[data-go]'), again = row.querySelector('[data-again]');
+    w.appendChild(el('div', 'rg-small', `Ten raisins, 5.00 g in all, put into 100 cm³ of ${liq === 'syrup' ? 'a strong sugar syrup' : 'water'} at hour 0, in a room at the same temperature. Every hour they are lifted out, blotted dry on a paper towel, weighed together to 0.01 g and put back. Modelled on typical class results, not measured, with a small error on each reading.`));
+    go.addEventListener('click', () => {
+      if (off || moving || hr >= END) return;
+      hr += 1;
+      if (still) { draw(); api.changed(); return; }
+      moving = true; draw(); api.changed();
+      tm = setTimeout(() => { tm = 0; if (!host.isConnected) return; moving = false; draw(); api.changed(); }, 900);
+    });
+    again.addEventListener('click', () => { if (off || moving) return; hr = 0; draw(); api.changed(); });
+    const spots = [[34, 176], [52, 184], [70, 174], [88, 186], [106, 176], [42, 196], [62, 200], [80, 198], [98, 202], [116, 194]];
+    function draw() {
+      const m = raisinMass(liq, hr), s = Math.sqrt(m / 5), wr = Math.max(0, Math.round(3 * (1 - (m - 5) / 3.4))), rate = (liq === 'syrup' ? 0.15 : 3.6) * Math.exp(-hr / 2.5) / 2.5;
+      let g = '';
+      // the beaker and the raisins
+      const fill = liq === 'syrup' ? 'color-mix(in srgb,#d9a441 45%,var(--paper))' : 'color-mix(in srgb,#cfe3e8 55%,var(--paper))';
+      g += `<rect x="22" y="150" width="108" height="64" style="fill:${fill}"/><path class="glass" d="M20 120V210Q20 216 26 216H126Q132 216 132 210V120"/>`;
+      spots.forEach(([x, y], i) => {
+        const rx = 7.5 * s, ry = 5 * s, a = (i * 37) % 60 - 30;
+        g += `<ellipse cx="${x}" cy="${y}" rx="${f1(rx)}" ry="${f1(ry)}" transform="rotate(${a} ${x} ${y})" style="fill:${RAISIN};stroke:color-mix(in srgb,${RAISIN} 60%,var(--ink));stroke-width:0.8"/>`;
+        for (let k = 0; k < wr; k++) g += `<path d="M${f1(x - rx * 0.6)} ${f1(y - ry * 0.4 + k * ry * 0.4)}Q${x} ${f1(y - ry * 0.7 + k * ry * 0.4)} ${f1(x + rx * 0.6)} ${f1(y - ry * 0.3 + k * ry * 0.4)}" transform="rotate(${a} ${x} ${y})" style="fill:none;stroke:color-mix(in srgb,${RAISIN} 40%,var(--paper));stroke-width:0.8"/>`;
+      });
+      g += `<text x="76" y="140" text-anchor="middle">${liq === 'syrup' ? 'strong syrup' : 'water'}</text><text x="76" y="236" text-anchor="middle" style="font-size:11px">ten raisins</text>`;
+      // the clock and the balance
+      g += `<rect x="190" y="14" width="130" height="40" rx="9" style="fill:color-mix(in srgb,var(--ink) 8%,var(--paper));stroke:var(--ink2);stroke-width:1.4"/><rect class="lcd" x="197" y="21" width="116" height="26" rx="4"/><text class="lcdt" x="307" y="40" text-anchor="end">${moving ? '…' : `hour ${hr}`}</text>`;
+      g += `<rect x="190" y="68" width="130" height="40" rx="9" style="fill:color-mix(in srgb,var(--ink) 8%,var(--paper));stroke:var(--ink2);stroke-width:1.4"/><rect class="lcd" x="197" y="75" width="116" height="26" rx="4"/><text class="lcdt" x="307" y="94" text-anchor="end">${moving ? '…' : `${m.toFixed(2)} g`}</text><text x="255" y="122" text-anchor="middle" style="font-size:11px">blotted dry, weighed</text>`;
+      // a close up of one cell at the surface of a raisin
+      const CX = 196, CY = 140, CW = 124, CH = 74;
+      g += `<rect x="${CX}" y="${CY}" width="${CW}" height="${CH}" rx="10" style="fill:${fill};stroke:var(--ink3);stroke-width:1.2"/>`;
+      g += `<rect x="${CX + 40}" y="${CY + 14}" width="${CW - 54}" height="${CH - 28}" rx="10" style="fill:color-mix(in srgb,${RAISIN} 22%,var(--paper));stroke:var(--ink2);stroke-width:1.4"/>`;
+      g += `<text x="${CX + 75}" y="${CY + CH / 2 + 4}" text-anchor="middle" style="font-size:10.5px">sugary sap</text>`;
+      const arrow = (y, inward) => { const x1 = inward ? CX + 10 : CX + 50, x2 = inward ? CX + 34 : CX + 14; return `<line x1="${x1}" y1="${y}" x2="${x2}" y2="${y}" style="stroke:var(--ink);stroke-width:1.5"/><path d="M${x2} ${y}l${inward ? -6 : 6} -4v8z" style="fill:var(--ink)"/>`; };
+      if (!moving) {
+        if (liq === 'syrup') { g += arrow(CY + 26, true) + arrow(CY + 48, false); }
+        else { const k = rate > 0.6 ? 3 : rate > 0.2 ? 2 : 1; for (let i = 0; i < k; i++) g += arrow(CY + 22 + i * 15, true); }
+      }
+      g += `<text x="${CX + CW / 2}" y="${CY + CH + 16}" text-anchor="middle" style="font-size:11px">close up: water and a raisin cell</text>`;
+      svg.innerHTML = g;
+      svg.setAttribute('aria-label', `Hour ${hr}. Ten raisins in ${liq === 'syrup' ? 'a strong syrup' : 'water'} weigh ${m.toFixed(2)} g after blotting.`);
+      const look = hr === 0 ? 'wrinkled' : liq === 'syrup' ? 'hardly changed' : m > 8 ? 'plump' : 'swelling';
+      read.innerHTML = `<span>Time</span><b>${moving ? 'passing' : `hour ${hr}`}</b><span>Ten raisins</span><b>${moving ? 'soaking' : `${m.toFixed(2)} g`}</b><span>Raisins</span><b>${moving ? 'soaking' : look}</b>`;
+      note.textContent = moving ? 'An hour passes.' : hr === 0 ? `Hour 0: ten wrinkled raisins, 5.00 g, just put into the ${liq === 'syrup' ? 'syrup' : 'water'}. Record it, then wait 1 hour.` : `Hour ${hr}: blotted dry, the ten raisins weigh ${m.toFixed(2)} g.${hr >= END ? ' That was the last reading.' : ''}`;
+      go.disabled = off || moving || hr >= END;
+      go.textContent = hr >= END ? 'Eight hours are up' : 'Wait 1 hour';
+      again.disabled = off || moving || hr === 0;
+    }
+    draw();
+    const rowAt = (x) => ({ x, y: raisinMass(liq, x) });
+    return {
+      read: () => (moving ? null : rowAt(hr)),
+      at: (x) => rowAt(x),
+      set(x) { if (!Number.isInteger(x) || x < 0 || x > 12) return null; clearTimeout(tm); tm = 0; moving = false; hr = x; draw(); return rowAt(x); },
+      lock(on) { off = on; draw(); },
+      destroy() { clearTimeout(tm); tm = 0; },
+    };
+  });
+  S.raisinMass = raisinMass;
 })();

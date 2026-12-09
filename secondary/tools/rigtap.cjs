@@ -394,6 +394,26 @@ const ok = (name, cond, extra) => res.push(`${cond ? 'PASS' : 'FAIL'} ${name}${e
   await p.click('.rg-ctl [data-again]');
   ok('jellyrig: Start again returns to hour 0', /Timehour 0.*reached0\.0 cm/.test(await rd()), await rd());
   ok('jellyrig: the readings rise at every step, and hour 25 reads 2.5 cm', await p.evaluate(() => { const a = [4, 8, 12, 16, 20, 24, 28, 32, 36, 40, 44, 48].map(Studio.jellyAt); return a.every((v, i) => !i || v > a[i - 1]) && Math.abs(0.5 * Math.sqrt(25) - 2.5) < 1e-9; }));
+  await go('#/i/b-trs/pulse', { 'draft:b-trs/pulse': { i: 4, lab: { data: [] } } });
+  ok('pulserig: record disabled until the pulse is counted', await p.$eval(recBtn, (e) => e.disabled) && /Stepping20 steps a minute.*30 s\?.*Pulse\?/.test(await rd()), await rd());
+  await p.click('.rg-ctl [data-go]'); await p.waitForFunction((s) => !document.querySelector(s).disabled, recBtn, { timeout: 8000 });
+  ok('pulserig: 20 steps a minute gives 56 beats in 30 s, 112 a minute', /30 s56.*Pulse112 beats a minute/.test(await rd()), await rd());
+  await p.click(recBtn); await p.waitForTimeout(80);
+  ok('pulserig: one row recorded, with its count', (await p.$$('.iq-tbl tbody tr')).length === 1 && /56/.test(await p.$eval('.iq-tbl tbody tr', (e) => e.textContent)));
+  for (let k = 0; k < 4; k++) await p.click('.rg-ctl .nw-step[data-d="-1"]');
+  ok('pulserig: the stepper stops at standing still, and a change means a rest', await p.$eval('.rg-ctl .nw-step[data-d="-1"]', (e) => e.disabled) && /Steppingstanding still.*Pulse\?/.test(await rd()) && await p.$eval(recBtn, (e) => e.disabled) && /Stand still/.test(await p.$eval('.rg-ctl [data-go]', (e) => e.textContent)), await rd());
+  await p.click('.rg-ctl [data-go]'); await p.waitForFunction((s) => !document.querySelector(s).disabled, recBtn, { timeout: 8000 });
+  ok('pulserig: 70 beats a minute standing still', /Pulse70 beats a minute/.test(await rd()), await rd());
+  ok('pulserig: every pulse is even, and 29 steps a minute gives exactly 128', await p.evaluate(() => [0, 5, 10, 15, 20, 25, 30, 35, 40].every((r) => Studio.pulseOf(r) % 2 === 0) && Studio.pulseOf(29) === 128 && Studio.pulseOf(28) !== 128 && Studio.pulseOf(30) !== 128));
+  await go('#/i/b-trs/raisins', { 'draft:b-trs/raisins': { i: 3, lab: { data: [] } } });
+  ok('raisinrig: hour 0, 5.00 g, ready to record', /Timehour 0.*raisins5\.00 g.*wrinkled/.test(await rd()) && !(await p.$eval(recBtn, (e) => e.disabled)), await rd());
+  await p.click('.rg-ctl [data-go]'); await p.waitForFunction((s) => !document.querySelector(s).disabled, recBtn, { timeout: 8000 });
+  ok('raisinrig: 6.22 g at hour 1', /Timehour 1.*raisins6\.22 g.*swelling/.test(await rd()), await rd());
+  for (let k = 0; k < 7; k++) { await p.click('.rg-ctl [data-go]'); await p.waitForFunction((s) => !document.querySelector(s).disabled, recBtn, { timeout: 8000 }); }
+  ok('raisinrig: 8.43 g at hour 8, plump, and it stops there', /Timehour 8.*raisins8\.43 g.*plump/.test(await rd()) && await p.$eval('.rg-ctl [data-go]', (e) => e.disabled), await rd());
+  await p.click('.rg-ctl [data-again]'); await p.waitForTimeout(60);
+  ok('raisinrig: Start again returns to hour 0', /Timehour 0.*raisins5\.00 g/.test(await rd()), await rd());
+  ok('raisinrig: in water the mass rises every hour; in the syrup it stays within 0.2 g of 5.00', await p.evaluate(() => { const a = [0, 1, 2, 3, 4, 5, 6, 7, 8].map((t) => Studio.raisinMass('water', t)), b = [0, 1, 2, 3, 4, 5, 6, 7, 8].map((t) => Studio.raisinMass('syrup', t)); return a.every((v, i) => !i || v > a[i - 1]) && b.every((v) => Math.abs(v - 5) < 0.2); }));
   ok('no console errors', errs.length === 0, errs.slice(0, 3).join(' | '));
   console.log(res.join('\n'));
   await b.close();

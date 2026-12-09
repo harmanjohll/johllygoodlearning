@@ -73,14 +73,27 @@
    times as long; the rule is beyond Lower Secondary and is used
    only through his own readings, and its rate is illustrative.
    Oxygen in a body diffuses faster than a dye in jelly, but by the
-   same rule, and the screen says so.
+   same rule, and the screen says so. The pulse after stepping is
+   modelled on a typical teenager, about 70 beats a minute standing
+   still and about 2 more for each extra step a minute, counted for
+   30 s and doubled, with a miscount of up to one beat; that the heart
+   beats faster in exercise is Primary Science, and its structure is
+   not required. A heart that races at rest is one of the general
+   harms of drug abuse the lesson names; no drug is named. The
+   raisins follow 5 + 3.6(1 − e^(−t/2.5)) g in water and hardly
+   change in a syrup about as concentrated as their sap, modelled on
+   typical class results; their levelling off is put down to the sap
+   becoming less concentrated, with the firm cell walls in a phrase,
+   since water potential and turgor are Sec 3 and 4. A plant wilting
+   from too much fertiliser is common gardening advice, explained by
+   osmosis, not modelled.
    Copy rule: no hyphens or dashes in any visible text.
    ========================================================= */
 (function () {
   'use strict';
   const term = (s) => `<span class="term">${s}</span>`;
   const sn = (v, dp = 1) => { const r = +v.toFixed(dp); return (r < 0 ? '−' : '') + Math.abs(r).toFixed(dp); };
-  const fitOf = (lab, m) => (lab && lab.fit ? lab.fit : { m, c: 0 });
+  const fitOf = (lab, m, c = 0) => (lab && lab.fit ? lab.fit : { m, c });
 
   window.Studio.topic({
     id: 'b-trs', subject: 'biology', floor: 1,
@@ -755,6 +768,258 @@
           { type: 'next', title: 'Your next question',
             ask: 'What would you investigate next?',
             ideas: ['Does the dye spread faster into warm jelly?', 'Does a dye with smaller particles spread faster?', 'Does the dye spread as fast sideways as downwards?', 'How deep would the purple be after a week?'] },
+        ] },
+
+      /* the pulse after two minutes of stepping at different rates: the heart and the arteries at work, and the exchange at the capillaries (LSS 15); modelled */
+      { id: 'pulse', shape: 'linear', title: 'How fast does the heart beat?', mins: 16,
+        question: 'How does the pulse after two minutes of stepping depend on how fast the stepping is?',
+        finding: 'The faster the stepping, the higher the pulse, in a straight line that meets the pulse axis at about 70 beats a minute, the pulse standing still, and rises about 2 beats a minute for each extra step a minute. Working muscles respire faster, so they need oxygen and digested food brought faster and carbon dioxide taken away faster: the heart pumps faster, sending the blood round more often, and the pulse felt in an artery rises with it.',
+        vars: {
+          x: { label: 'stepping rate', unit: 'steps a minute', min: 0, max: 40, major: 10, minor: 5, dp: 0 },
+          y: { label: 'pulse', unit: 'beats a minute', min: 0, max: 160, major: 20, minor: 5, dp: 0 },
+          cols: [
+            { k: 'x', label: 'stepping rate', unit: 'steps a minute', dp: 0 },
+            { k: 'n', label: 'beats in 30 s', unit: '', dp: 0 },
+            { k: 'y', label: 'pulse', unit: 'beats a minute', dp: 0 },
+          ],
+        },
+        model: (r) => 70 + 2 * r,
+        links: [
+          { to: 'lb-vessels', text: 'The pulse is felt in an artery, which carries blood away from the heart in a surge at every beat.' },
+          { to: 'lb-difftr', text: 'At the capillaries, oxygen and digested food diffuse into the working muscle cells and carbon dioxide diffuses out: faster blood keeps the supply up.' },
+          { to: 'lb-need', text: 'The leg muscles are far from the lungs and the gut: only the blood, pumped by the heart, brings them what they need fast enough.' },
+          { to: 'lm-linf', text: 'pulse = 70 + 2 × stepping rate: a linear function whose graph misses the origin, like the taxi fare.' },
+        ],
+        screens: [
+          { type: 'predict', title: 'Wonder',
+            text: 'Your heart pumps blood round your body without stopping. Each beat sends a surge of blood along the arteries, which you can feel as a pulse at your wrist. Here, one person steps up onto a bench and down again in time with a metronome for 2 minutes, then counts the pulse.',
+            ask: 'How do you think the pulse changes as the stepping gets faster?',
+            options: ['It rises steadily: each extra step a minute adds about the same', 'It rises at first, then stays the same', 'It stays the same: the heart has one speed', 'It doubles when the stepping rate doubles'],
+            after: 'Your prediction is saved. First, where is the pulse felt?' },
+
+          { type: 'choice', title: 'Where the pulse is felt',
+            ask: 'The pulse is counted with two fingers on the wrist. What kind of blood vessel carries the surge felt there?',
+            options: ['An artery: it carries blood away from the heart, with a surge at every beat', 'A vein: it carries blood towards the heart', 'A capillary: it is where substances are exchanged', 'The heart itself, which reaches down the arm'],
+            answer: 0,
+            wrong: { 1: 'A vein carries blood back towards the heart, after it has passed through the capillaries. Which vessel carries blood straight from the pumping heart?', 2: 'Capillaries are far too fine to feel. Which vessel carries blood straight from the heart?', 3: 'The heart stays in the chest. What carries its blood out to the arm?' },
+            why: 'Each beat of the heart pushes blood along the arteries, which carry it away from the heart, so a surge passes along them at every beat: that surge is the pulse. By the time the blood reaches the veins it has passed through the capillaries, and the surge has gone.' },
+
+          { type: 'sort', title: 'Plan a fair test',
+            ask: 'Sort each variable.',
+            bins: ['I change it', 'I measure it', 'I keep it the same'],
+            items: [['The stepping rate', 0], ['The pulse', 1], ['The person', 2], ['The height of the bench', 2], ['How long each go lasts', 2], ['How long the beats are counted', 2]],
+            hint: 'One thing you choose, one thing you measure. Everything else stays as it is.',
+            why: 'Change the stepping rate and measure the pulse. Keep the person, the bench, the 2 minutes of stepping and the 30 seconds of counting the same, so only the stepping rate can explain a difference.' },
+
+          { type: 'choice', title: 'Rest first',
+            ask: 'Before each go, the person rests until the pulse is back to what it is standing still. Why?',
+            options: ['So every go starts from the same pulse, and only the stepping rate can explain a difference', 'So the person does not get bored', 'Resting makes the next pulse higher', 'So the metronome can be reset'],
+            answer: 0,
+            wrong: { 1: 'Think about the readings, not the person. What would a raised pulse at the start do to the next reading?', 2: 'Resting brings the pulse down. What would happen to the next reading without it?', 3: 'The metronome is set in a moment. What else is still changed by the last go?' },
+            why: 'Straight after stepping, the pulse stays high for a few minutes. Without the rest, the next go would start from a raised pulse and its reading would be too high, so the test would not be fair.' },
+
+          { type: 'run', title: 'Step, then count',
+            ask: 'Step for 2 minutes at a rate, then record the pulse. Take at least six readings, from standing still to 40 steps a minute.',
+            rig: { type: 'pulserig', r: 20 }, need: 6, max: 9, spread: 30,
+            start: 'Step for 2 minutes, then record the pulse.', more: 'Rest, choose another rate, and go again.',
+            auto: [0, 10, 20, 30, 40, 5],
+            hint: 'Try 0, 10, 20, 30 and 40 steps a minute, and one more in between.',
+            why: 'Rates from standing still to fast stepping: wide enough to show the pattern. The beats are counted for 30 seconds and doubled, so every pulse is an even number.' },
+
+          { type: 'plot', title: 'Plot your readings',
+            ask: 'Plot each reading as a cross: across to the stepping rate, then up to the pulse.' },
+
+          { type: 'fitline', title: 'Draw the line of best fit',
+            ask: 'Drag the two ends of the line until it runs through the middle of your crosses.',
+            why: 'A count can be a beat out either way, so the crosses sit a little either side of the line. The line shows the trend.' },
+
+          { type: 'trend', title: 'The pattern',
+            ask: 'Which description fits your graph?',
+            options: ['A straight line that misses the origin', 'A straight line through the origin', 'A curve that levels off', 'No clear pattern'],
+            answer: 0,
+            wrong: { 1: 'Follow your line back to standing still, 0 steps a minute. Is the pulse 0 there?', 2: 'Lay a ruler along your crosses. Do they bend away from it at the fast end?', 3: 'Cover any one cross. Do the rest lie close to one straight line?' },
+            why: 'Each extra 10 steps a minute adds about the same, about 20 beats a minute, so the crosses lie close to a straight line. But standing still the pulse is not 0: the line meets the pulse axis well above the origin.' },
+
+          { type: 'verdict', ask: 'Does your evidence support your prediction?', truth: [0],
+            yes: 'Your evidence supports it: each extra step a minute added about the same, about 2 beats a minute.',
+            no: 'Your evidence overturned it. The pulse rose steadily: each extra 10 steps a minute added about 20 beats a minute. It did not double when the rate doubled, because it started at about 70, not at 0.' },
+
+          { type: 'number', title: 'Where the line starts',
+            fig: { type: 'iqgraph', fit: true },
+            ask: 'Where does your line meet the pulse axis? That is the pulse at 0 steps a minute.',
+            answer: (lab) => Math.round(fitOf(lab, 2, 70).c), tol: 4, unit: 'beats a minute',
+            hint: 'Follow your line back to 0 steps a minute, and read the pulse there.',
+            why: (lab) => `About ${Math.round(fitOf(lab, 2, 70).c)} beats a minute: the pulse standing still, the resting pulse. Even at rest every cell respires, so the heart never stops pumping.` },
+
+          { type: 'number', title: 'The gradient',
+            fig: { type: 'iqgraph', fit: true },
+            ask: 'Find the gradient of your line: how many beats a minute the pulse rises for each extra step a minute.',
+            answer: (lab) => +fitOf(lab, 2, 70).m.toFixed(1), tol: 0.3, unit: 'beats a minute',
+            hint: 'Read your line at 0 and at 40 steps a minute. Divide the rise by 40.',
+            why: (lab) => `About ${sn(fitOf(lab, 2, 70).m, 1)}: each extra step a minute raises the pulse by about ${sn(fitOf(lab, 2, 70).m, 1)} beats a minute.` },
+
+          { type: 'choice', title: 'Why it rises',
+            fig: { type: 'capillary', act: 'work', static: true, at: 'end' },
+            ask: 'Why does the heart beat faster when the stepping is faster?',
+            options: ['The leg muscles respire faster, so the blood must bring oxygen and digested food, and take carbon dioxide away, faster', 'The heart needs the exercise, so it speeds itself up', 'The blood is used up faster, so more must be made', 'The leg muscles push the blood round, so the heart has less to do'],
+            answer: 0,
+            wrong: { 1: 'The heart speeds up for what the rest of the body needs. Which cells are working harder?', 2: 'Blood is not used up: it goes round and round. What does it carry to the muscles, and away from them?', 3: 'If the heart had less to do, would it beat faster? What do working muscle cells need more of?' },
+            why: 'Working muscle cells respire faster, releasing the energy for each step. They take oxygen and digested food from the blood in the capillaries faster, and give out more carbon dioxide. A faster heartbeat sends the blood round more often, so fresh blood reaches the capillaries before the cells run short.' },
+
+          { type: 'aim', title: 'Use it, then test it',
+            text: 'From your line: the pulse at 0 steps a minute, and how much it rises for each step a minute.',
+            ask: 'At what stepping rate will the pulse be 128 beats a minute? Work it out; then the person steps at that rate for 2 minutes.',
+            rig: { type: 'pulserig' }, range: [0, 45], whole: true, unit: 'steps a minute',
+            outside: (v) => `The metronome is set between 0 and 45 steps a minute, and ${v} is outside that.`,
+            answer: 29,
+            goal: (r) => (r.y === 128 ? '' : r.y < 128 ? `At ${r.x} steps a minute the pulse is ${r.y} beats a minute: not fast enough.` : `At ${r.x} steps a minute the pulse is ${r.y} beats a minute: too fast.`),
+            hint: '70 + 2 × the rate = 128.',
+            hint2: 'Take 70 from 128, then divide by 2.',
+            why: '70 + 2 × rate = 128, so 2 × rate = 58, and the rate is 29 steps a minute. Your line read backwards: from the pulse to the stepping rate.' },
+
+          { type: 'choice', title: 'Use it: a heart under strain',
+            text: 'Some drugs, when abused, make the heart race even at rest.',
+            ask: 'On a graph like yours, how would the line for someone whose heart races at rest be different?',
+            options: ['It would meet the pulse axis higher up: the heart works harder all the time, even before any exercise', 'It would pass through the origin', 'It would be exactly the same line', 'It would slope downwards'],
+            answer: 0,
+            wrong: { 1: 'At 0 steps a minute, would a racing heart beat 0 times a minute?', 2: 'Where does your line show the pulse at rest? Would a racing heart read the same there?', 3: 'Stepping still makes the muscles work harder. Would the pulse fall as the stepping gets faster?' },
+            why: 'Where the line meets the pulse axis is the pulse at rest. A heart that races at rest starts higher, so it works harder all day, with less to spare when the body needs more. Over time this strains the heart and the blood vessels: one of the ways drug abuse harms the transport system.' },
+
+          { type: 'write', title: 'Write your conclusion',
+            ask: 'Say how the pulse depends on the stepping rate, with evidence, and explain why.',
+            starters: ['As the stepping rate increased, the pulse', 'For example,', 'My line meets the pulse axis at', 'This is because the working muscles'],
+            points: ['The pulse rises steadily with the stepping rate: a straight line that misses the origin.', 'Evidence: readings from your table, about 2 beats a minute more for each extra step a minute.', 'Standing still the pulse is about 70 beats a minute, not 0: the heart pumps even at rest.', 'Working muscles respire faster, so the heart pumps faster to bring oxygen and digested food and take carbon dioxide away.'],
+            model: (lab) => { const d = Studio.inq.sorted(lab); const a = d[0], b = d[d.length - 1], f = fitOf(lab, 2, 70); return `As the stepping rate increased, the pulse rose steadily: the graph is a straight line that misses the origin.${a && b ? ` At ${a.x} steps a minute the pulse was ${a.y} beats a minute; at ${b.x}, ${b.y}.` : ''} My line meets the pulse axis at about ${Math.round(f.c)} beats a minute, the pulse standing still, and rises about ${sn(f.m, 1)} beats a minute for each extra step a minute. This is because the working leg muscles respire faster, so they need oxygen and digested food brought faster and carbon dioxide taken away faster. The heart pumps faster, sending the blood round more often, so fresh blood reaches the capillaries in the muscles before the cells run short; each beat is felt as a pulse in an artery.`; } },
+
+          { type: 'next', title: 'Your next question',
+            ask: 'What would you investigate next?',
+            ideas: ['How quickly does the pulse fall back once the stepping stops?', 'Does a higher bench raise the pulse more at the same rate?', 'Does someone who trains every day have a lower pulse at rest?', 'Does stepping for 4 minutes raise the pulse more than stepping for 2?'] },
+        ] },
+
+      /* raisins in water and in a strong syrup over 8 hours: osmosis, as water enters root hair cells (LSS 15, starred); modelled */
+      { id: 'raisins', shape: 'curve', title: 'How much water can a raisin take in?', mins: 17,
+        question: 'How does the mass of raisins soaked in water change over 8 hours, compared with raisins soaked in a strong syrup?',
+        finding: 'In water the raisins gained mass quickly at first, then more and more slowly, levelling off at about 8.4 g from 5.00 g, a gain of about 70%. In a strong syrup, about as concentrated as their sap, they hardly changed. Water moved by osmosis through the cell membranes from the dilute water into the very concentrated sap, more and more slowly as the sap became less concentrated; with the syrup outside about as concentrated as the sap, there was no net movement. Water enters root hair cells in the same way, from the dilute soil water.',
+        sets: { data: 'in water', data2: 'in strong syrup' },
+        vars: {
+          x: { label: 'time', unit: 'hours', min: 0, max: 8, major: 1, minor: 0.5, dp: 0 },
+          y: { label: 'mass of ten raisins', unit: 'g', min: 0, max: 10, major: 1, minor: 0.2, dp: 2 },
+        },
+        model: (t) => 5 + 3.6 * (1 - Math.exp(-t / 2.5)),
+        model2: (t) => 5 + 0.15 * (1 - Math.exp(-t / 2.5)),
+        links: [
+          { to: 'lb-osmroot', text: 'Water entered the raisins’ cells by osmosis, from the dilute water into the concentrated sap, as it enters root hair cells from the soil water.' },
+          { to: 'lc-diffu', text: 'Osmosis is a net movement of water particles through a membrane, from a dilute solution into a more concentrated one: a kind of diffusion.' },
+          { to: 'lb-parts', text: 'The cell membrane lets water through: water crossing it is what changed the raisins’ mass.' },
+          { to: 'lm-pctof', text: 'From 5.00 g to about 8.4 g is a gain of about 70%: the change taken as a percentage of the starting mass.' },
+        ],
+        screens: [
+          { type: 'predict', title: 'Wonder',
+            text: 'A raisin is a grape dried in the sun. Its cells have lost most of their water, and the sap left inside them is very sugary: a very concentrated solution. Ten raisins, 5.00 g in all, are put into water. Every hour they are lifted out, blotted dry and weighed.',
+            ask: 'How do you think their mass changes over 8 hours?',
+            options: ['It rises quickly at first, then more and more slowly', 'It rises steadily: the same each hour', 'It stays the same: raisins are dry', 'It falls, as the sugar dissolves out'],
+            after: 'Your prediction is saved. First, plan a fair test.' },
+
+          { type: 'sort', title: 'Plan a fair test',
+            ask: 'Sort each variable.',
+            bins: ['I change it', 'I measure it', 'I keep it the same'],
+            items: [['The time in the water', 0], ['The mass of the ten raisins', 1], ['The volume of water', 2], ['The temperature of the room', 2], ['How the raisins are blotted each time', 2]],
+            hint: 'One thing that passes, one thing you measure. Everything else stays as it is.',
+            why: 'The time passes and the mass is measured. Keep the water, the warmth and the blotting the same, so only the time in the water can explain a change.' },
+
+          { type: 'choice', title: 'Blot them first',
+            ask: 'Why are the raisins blotted dry before each weighing?',
+            options: ['Water clinging to the outside would add mass that is not inside the raisins', 'Blotting squeezes the water out of the cells', 'Wet raisins cannot be weighed', 'So the balance stays clean'],
+            answer: 0,
+            wrong: { 1: 'A gentle blot only dries the skin. What would be weighed along with the raisins if they were not blotted?', 2: 'A balance weighs wet things easily. What extra mass would it count?', 3: 'Think about the reading, not the balance. What extra mass would a wet raisin carry?' },
+            why: 'The balance would also weigh any water on their skins. Blotted the same way each time, only the water taken into the raisins counts.' },
+
+          { type: 'run', title: 'Ten raisins in water',
+            ask: 'Record the raisins at hour 0. Then wait 1 hour, record again, and carry on to at least hour 6.',
+            rig: { type: 'raisinrig' }, need: 6, max: 9,
+            start: 'Record the raisins now, at hour 0. Then wait 1 hour.', more: 'Wait 1 hour, then record again.',
+            auto: [0, 1, 2, 3, 4, 5, 6, 7, 8],
+            enough: (lab, set) => { const xs = (lab[set || 'data'] || []).map((r) => r.x); return Math.min(...xs) > 0 ? 'Your readings miss the start. Press Start again, and record the raisins at hour 0.' : Math.max(...xs) < 6 ? `Your readings stop at hour ${Math.max(...xs)}. Keep going to at least hour 6, to see the shape.` : ''; },
+            why: 'A reading every hour from the start: enough to see how the gain changes as the hours pass.' },
+
+          { type: 'plot', title: 'Plot your readings',
+            ask: 'Plot each reading as a cross: across to the time, then up to the mass of the ten raisins.' },
+
+          { type: 'trend', title: 'The pattern',
+            ask: 'Describe the shape of your graph.',
+            options: ['A curve: rising quickly at first, then more and more slowly', 'A straight line through the origin', 'A straight line that misses the origin', 'A curve: rising slowly at first, then faster and faster'],
+            answer: 0,
+            wrong: { 1: 'Does your graph start at 0 g? And is each hour’s gain the same?', 2: 'Compare the gain in the first hour with the gain in the last hour. Are they equal?', 3: 'Compare the gain in the first hour with the gain from hour 7 to hour 8. Which is bigger?' },
+            why: 'About 1.2 g went in during the first hour, but only a few hundredths of a gram in the last. The mass rises quickly at first, then levels off.' },
+
+          { type: 'verdict', ask: 'Does your evidence support your prediction?', truth: [0],
+            yes: 'Your evidence supports it: the raisins gained mass quickly at first, then more and more slowly.',
+            no: 'Your evidence overturned it. The raisins gained about 1.2 g in the first hour, then less each hour, levelling off.' },
+
+          { type: 'choice', title: 'Why the water goes in',
+            ask: 'Why does water enter the raisins?',
+            options: ['Osmosis: water moves through the cell membranes from the dilute water into the very concentrated sap', 'The sugar leaves the raisins, and water takes its place', 'The dry skin soaks up water like a sponge, without it passing into the cells', 'The raisins’ cells pump water in so that they can grow'],
+            answer: 0,
+            wrong: { 1: 'If water only took the sugar’s place, would the raisins swell so much? Which way does water move by osmosis: into the dilute solution, or into the concentrated one?', 2: 'The raisins swell all through, not only at the skin. What separates the water outside from the sap inside each cell?', 3: 'A dried raisin is not growing. Compare the water outside with the sap inside: which is more dilute?' },
+            why: 'The sap inside the raisins’ cells is very concentrated, and the water outside is dilute. Water moves through the cell membranes from the dilute solution into the more concentrated one: osmosis. As the cells fill, the raisins swell and their mass rises.' },
+
+          { type: 'choice', title: 'Levelling off',
+            ask: 'Why does the mass rise more and more slowly, and level off?',
+            options: ['As water enters, the sap becomes less concentrated, closer to the water outside, so less water moves in each hour', 'The water in the beaker runs out', 'The raisins have taken in all the sugar they need', 'The balance cannot weigh more than about 8.4 g'],
+            answer: 0,
+            wrong: { 1: '100 cm³ of water is far more than ten raisins take in. What is changing inside the raisins as the water enters?', 2: 'The raisins take in water, not sugar. What happens to the sap as more water enters it?', 3: 'The balance can weigh far more. What is changing inside the raisins?' },
+            why: 'Each hour the sap holds more water, so it is less concentrated and nearer to the water outside. The difference that drives osmosis shrinks, so less water enters each hour. The firm cell walls also stop the cells swelling much further.' },
+
+          { type: 'number', title: 'By what percentage?',
+            ask: 'Work out the percentage gain in mass from hour 0 to your last reading, to the nearest whole number.',
+            answer: (lab) => { const d = Studio.inq.sorted(lab); const a = d[0], b = d[d.length - 1]; return a && b && a.y ? Math.round(((b.y - a.y) / a.y) * 100) : 69; }, tol: 2, unit: '%',
+            hint: 'Take the mass at hour 0 from your last mass, divide by the mass at hour 0, then multiply by 100%.',
+            why: (lab) => { const d = Studio.inq.sorted(lab); const a = d[0], b = d[d.length - 1]; return a && b && a.y ? `(${b.y.toFixed(2)} − ${a.y.toFixed(2)}) ÷ ${a.y.toFixed(2)} × 100% ≈ ${Math.round(((b.y - a.y) / a.y) * 100)}%. A percentage lets raisins of any starting mass be compared, as the potato pieces were.` : 'A percentage lets raisins of any starting mass be compared, as the potato pieces were.'; } },
+
+          { type: 'run', set: 'data2', title: 'Now in a strong syrup',
+            text: 'Ten fresh raisins, 5.00 g in all, go into a strong sugar syrup, about as concentrated as the sap in their cells: the same volume, the same room, blotted and weighed the same way. Only the liquid has changed.',
+            ask: 'Record them at hour 0, then every hour, to at least hour 6.',
+            rig: { type: 'raisinrig', liquid: 'syrup' }, need: 6, max: 9,
+            start: 'Record the raisins now, at hour 0. Then wait 1 hour.', more: 'Wait 1 hour, then record again.',
+            auto: [0, 1, 2, 3, 4, 5, 6, 7, 8],
+            enough: (lab, set) => { const xs = (lab[set || 'data2'] || []).map((r) => r.x); return Math.min(...xs) > 0 ? 'Your readings miss the start. Press Start again, and record the raisins at hour 0.' : Math.max(...xs) < 6 ? `Your readings stop at hour ${Math.max(...xs)}. Keep going to at least hour 6.` : ''; },
+            why: 'The same readings, with only the liquid changed.' },
+
+          { type: 'plot', set: 'data2', title: 'Plot them on the same graph',
+            ask: 'Your readings in water are already there, as crosses. Plot each reading in the syrup as a ring.' },
+
+          { type: 'multi', title: 'Compare the two',
+            fig: { type: 'iqgraph' },
+            ask: 'Which of these are true? Choose every one that is.',
+            options: ['In water the raisins gained a lot of mass', 'In the syrup they hardly changed', 'In the syrup they gained more mass than in water', 'Both levelled off at about the same mass', 'In water the gain slowed as the hours passed'],
+            answers: [0, 1, 4],
+            hint: 'Compare where each set ends, and how each one rises.',
+            why: 'In water the raisins went from 5.00 g to about 8.4 g, gaining less each hour. In the syrup they stayed close to 5.1 g all along.' },
+
+          { type: 'choice', title: 'Why the syrup made little difference',
+            ask: 'Why did the raisins in the syrup hardly change?',
+            options: ['The syrup is about as concentrated as the sap, so water moves in and out at about the same rate: no net movement', 'Syrup is too thick for water to move through', 'The raisins were full of water already', 'Sugar from the syrup blocked the membranes'],
+            answer: 0,
+            wrong: { 1: 'Water moves through syrup easily: syrup is mostly water. Compare how concentrated the syrup and the sap are.', 2: 'These were fresh, dry raisins, the same as the first ten. What was different outside them?', 3: 'Membranes are not blocked by sugar. Compare the solutions on the two sides of each membrane.' },
+            why: 'Osmosis needs a difference: water moves from the more dilute solution into the more concentrated one. With the syrup about as concentrated as the sap, water passes in and out at about the same rate, so there is no net movement and the mass hardly changes.' },
+
+          { type: 'choice', title: 'Use it: too much fertiliser',
+            text: 'A gardener dissolves far too much fertiliser in a little water and pours it on a pot plant. Fertiliser is mostly mineral salts. By evening the plant has wilted, though its soil is wet.',
+            ask: 'Why has it wilted?',
+            options: ['The soil water is now more concentrated than the sap, so water leaves the root hair cells by osmosis instead of entering', 'Every fertiliser is poisonous to plants', 'The mineral salts block the xylem', 'The plant now has too much food'],
+            answer: 0,
+            wrong: { 1: 'Gardeners use fertiliser all the time, in small amounts. What has so much of it done to the soil water?', 2: 'The xylem carries mineral salts all the time. Compare the soil water with the sap in the root hair cells.', 3: 'Mineral salts are not food: the plant makes its food by photosynthesis. Compare the soil water with the sap.' },
+            why: 'Water moves by osmosis from the dilute solution into the more concentrated one. With so much fertiliser dissolved in it, the soil water is more concentrated than the sap, like the syrup or more so, so water leaves the root hair cells, the xylem carries less water up, and the leaves wilt. Watering well dilutes the soil water again.' },
+
+          { type: 'write', title: 'Write your conclusion',
+            ask: 'Compare the raisins in water and in the syrup, with evidence from your readings, and explain the difference.',
+            starters: ['In water the raisins', 'In the syrup they', 'This is because the sap', 'The gain slowed because'],
+            points: ['In water the raisins gained mass quickly at first, then more slowly, levelling off.', 'Evidence: from 5.00 g to your last mass in water, against little change in the syrup.', 'Water entered by osmosis, from the dilute water into the very concentrated sap; the syrup was about as concentrated as the sap, so there was no net movement.', 'The gain slowed as the sap became less concentrated, nearer to the water outside.'],
+            model: (lab) => { const d = Studio.inq.sorted(lab); const a = d[0], b = d[d.length - 1]; const s2 = (lab.data2 || []).slice().sort((p, q) => p.x - q.x), c = s2[s2.length - 1]; return `In water the raisins gained mass quickly at first, then more and more slowly, levelling off.${a && b ? ` They went from ${a.y.toFixed(2)} g at hour ${a.x} to ${b.y.toFixed(2)} g at hour ${b.x}.` : ''}${c ? ` In the syrup they hardly changed: ${c.y.toFixed(2)} g at hour ${c.x}.` : ''} This is because the sap in the raisins’ cells is very concentrated, so water moved by osmosis through the cell membranes from the dilute water into the sap. The gain slowed as the sap became less concentrated, nearer to the water outside. The syrup was about as concentrated as the sap, so water moved in and out at about the same rate, with no net movement. Water enters root hair cells by osmosis in the same way, from the dilute soil water.`; } },
+
+          { type: 'next', title: 'Your next question',
+            ask: 'What would you investigate next?',
+            ideas: ['Do raisins in very salty water lose mass?', 'Do raisins swell faster in warm water?', 'Do dried apricots take in water the same way?', 'How long does a raisin take to lose its water again on a sunny windowsill?'] },
         ] },
     ],
 
