@@ -7,8 +7,9 @@
 (function () {
   'use strict';
   window.Studio.VERSION = {
-    n: 74, date: '9 Dec 2026',
+    n: 75, date: '9 Dec 2026',
     log: [
+      [75, '9 Dec 2026', 'Two Electrical systems investigations. A longer wire: a nichrome wire on a metre rule with a crocodile clip, where length × current stays at about 30, so the current is inversely proportional to the length, and the clip is set to give 0.40 A. Side by side, or end to end?: 10 Ω resistors added one at a time, where side by side each adds 0.30 A (a straight line through the origin) and end to end the current falls as a curve, on one graph.'],
       [74, '9 Dec 2026', 'Electrical systems gains six written questions, one for each lesson, each with marking points for the daily mix and a model answer: lamps in a shop window, the current that is not used up, a variable resistor, the scrapyard crane, an overloaded cord, and two kettles. Its mind map joins current, charge, potential difference, resistance, the meters, the effects, the fuse, power and the kilowatt hour.'],
       [73, '9 Dec 2026', 'Electrical systems gains Power and the bill. Time three kettles of different power boiling the same water, and see that each converts the same energy, the more powerful one faster; then the watt, the kilowatt hour and the cost of running an appliance, a family’s monthly bill to bring under $75, why power is not energy, and ways to use less at home.'],
       [72, '9 Dec 2026', 'Electrical systems gains two lessons. Three effects of a current: warm water with a coil of wire and more cells, pick up paper clips with an electromagnet and drop them by switching off, coat a key with copper, and sort uses by effect. Using electricity safely: plug appliances into one cord until its fuse melts, see why a thick wire in place of a fuse lets the cable overheat, choose the fuse that protects a thin cord, and work out the hazards of wet hands and worn cords, and what a circuit breaker does.'],

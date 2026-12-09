@@ -61,12 +61,28 @@
    kilowatt hours is starred (optional for G2), taught here for G3. The
    energy label's ticks and setting an air conditioner to 25 °C are named
    as ways to use less, under the values outcome.
-   Interactives are in widgets/circuits.js and widgets/elec.js.
+   Investigations: A longer wire (wirerig) and Side by side, or end to
+   end? (resrig) serve the two starred practices, varying resistance and
+   the series or parallel arrangement of fixed resistors, without V = IR.
+   Both rigs are modelled, not measured, on the circuit lessons' cells of
+   1.5 V with no resistance of their own: a nichrome wire of 10 Ω for each
+   metre (current = 30 ÷ length in cm) and 10 Ω resistors, each reading
+   with a small fixed error. That a wire's resistance is in proportion to
+   its length, and the inverse and direct proportions themselves, go
+   beyond the syllabus wording; they come from his own readings, and the
+   one screen that works out a wire's ohms says so. A real wire warms and
+   its resistance rises, which is left out; the clip is kept to 20 cm or
+   more, and the switch opened between readings, as in a school lab.
+   Interactives are in widgets/circuits.js and widgets/elec.js; the rigs
+   are in widgets/rigs.js.
    Copy rule: no hyphens or dashes in any visible text.
    ========================================================= */
 (function () {
   'use strict';
   const term = (s) => `<span class="term">${s}</span>`;
+  const m = (s) => `<span class="m">${s}</span>`;
+  const sn = (v, dp = 1) => { const r = +v.toFixed(dp); return (r < 0 ? '−' : '') + Math.abs(r).toFixed(dp); };
+  const fitOf = (lab, k) => (lab && lab.fit ? lab.fit : { m: k, c: 0 });
 
   window.Studio.topic({
     id: 'p-elec', subject: 'physics', floor: 1,
@@ -637,6 +653,237 @@
         ['Power', 'Kilowatt hour', 'times hours gives energy in'], ['Kilowatt hour', 'Energy', 'is a unit of'], ['Potential difference', 'Energy', 'converts electrical'],
       ],
     },
+
+    investigations: [
+      /* a longer wire, a smaller current: varying resistance (starred practice, LSS 13); modelled, not measured */
+      { id: 'wire', shape: 'inverse', title: 'A longer wire', mins: 14,
+        question: 'How does the current in a circuit depend on the length of resistance wire it passes through?',
+        finding: 'The longer the wire in the circuit, the smaller the current: double the length and the current halves. Length × current stayed at about 30 A cm for every reading, so the current is inversely proportional to the length. Each extra length of wire adds resistance, as resistors added end to end do: a wire twice as long has twice the resistance. A variable resistor works this way, with a slider that chooses how much wire the current passes through.',
+        vars: {
+          x: { label: 'length of wire', unit: 'cm', min: 0, max: 100, major: 20, minor: 5, dp: 0 },
+          y: { label: 'current', unit: 'A', min: 0, max: 1.6, major: 0.2, minor: 0.05, dp: 2, tdp: 1 },
+        },
+        model: (L) => 30 / L,
+        links: [
+          { to: 'lp-ivr', text: 'With the same supply, a larger resistance lets a smaller current flow: more wire, more resistance, less current.' },
+          { to: 'lp-sp0', text: 'A wire twice as long is like two equal resistors end to end, in series: twice the resistance, half the current.' },
+          { to: 'm-prop', text: 'Length × current stays the same: inverse proportion, the shape of the door pulled open, the shadow and the squashed air.' },
+          { to: 'lp-heat', text: 'Nichrome is the wire of a heating element, chosen for its resistance: the same wire is in this circuit.' },
+        ],
+        screens: [
+          { type: 'choice', title: 'Wonder',
+            text: 'Inside a variable resistor is a long coil of thin wire, with a slider that chooses how much of it the current passes through. Here the wire is laid out straight instead: a nichrome wire along a metre rule, in a circuit with two cells, a switch and an ammeter. A crocodile clip can bite the wire anywhere.',
+            ask: 'What changes when the clip is moved further along the wire?',
+            options: ['The length of wire the current passes through', 'The potential difference of the cells', 'The kind of wire in the circuit', 'Where the ammeter is in the circuit'],
+            answer: 0,
+            wrong: { 1: 'The same two cells stay in the circuit. What does the clip decide?', 2: 'It is the same nichrome wire wherever the clip is. What about it changes?', 3: 'The ammeter stays where it is, in the main wire. What does the clip change?' },
+            why: 'The current passes only through the wire between its end and the clip. Moving the clip changes that length and nothing else: a variable resistor laid out straight.' },
+
+          { type: 'sort', title: 'Plan a fair test',
+            ask: 'Sort each variable.',
+            bins: ['I change it', 'I measure it', 'I keep it the same'],
+            items: [['Length of wire between the end and the clip', 0], ['Current on the ammeter', 1], ['The cells', 2], ['The same nichrome wire', 2], ['Opening the switch between readings, so the wire stays cool', 2]],
+            hint: 'One thing you choose, where the clip goes; one thing you read. Everything else stays as it is.',
+            why: 'Change the length, read the current, and keep the same cells and the same wire. A wire left with a current in it grows warm, and a warm wire would not behave quite the same, so the switch is opened between readings.' },
+
+          { type: 'predict', title: 'Predict',
+            ask: 'If you double the length of wire in the circuit, the current will:',
+            options: ['Halve', 'Double', 'Stay the same: the current is the same all round a circuit', 'Fall a little'] },
+
+          { type: 'run', title: 'Move the clip',
+            ask: 'Put the clip on the wire, close the switch, and record the current. Take at least six readings, from 20 cm to the far end.',
+            rig: { type: 'wirerig', L: 50 }, need: 6, max: 9, spread: 60,
+            start: 'Close the switch with the clip at 50 cm, then record.', more: 'Move the clip, close the switch again, and record.',
+            auto: [20, 30, 40, 50, 60, 80, 100],
+            hint: 'Include 20 cm and 100 cm.',
+            why: 'Six or more lengths, from short to the whole metre: enough to see the shape of the pattern.' },
+
+          { type: 'plot', title: 'Plot your graph',
+            ask: 'Plot each reading as a cross: across to the length, then up to the current.' },
+
+          { type: 'trend', title: 'Find the pattern',
+            ask: 'Which description fits your graph?',
+            options: ['A straight line sloping down', 'A curve: steep for short wires, flattening out for long ones', 'A straight line through the origin', 'No clear pattern'],
+            answer: 1,
+            wrong: { 0: 'Check the steps: from 20 cm to 40 cm the current falls by about 0.75 A, but from 80 cm to 100 cm by only about 0.07 A. Equal steps, unequal changes: is that a straight line?', 2: 'A line through the origin would need more current with more wire. Which way do your crosses go?', 3: 'Cover any one cross. Do the rest follow a smooth path?' },
+            why: 'Adding 20 cm to a 20 cm wire cuts the current by about 0.75 A; adding 20 cm to an 80 cm wire cuts it by only about 0.07 A. Equal steps, shrinking changes: a curve, steep for short wires.' },
+
+          { type: 'verdict', ask: 'Do your readings support your prediction?', truth: [0],
+            no: 'Find two of your readings where one length is twice the other, such as 30 cm and 60 cm, or 50 cm and 100 cm. What happened to the current?' },
+
+          { type: 'number', title: 'Look for a hidden rule',
+            fig: { type: 'iqtable' },
+            ask: (lab) => { const r = Studio.inq.mid(lab); return `Take your reading at ${r.x} cm. Multiply the length by the current.`; },
+            answer: (lab) => { const r = Studio.inq.mid(lab); return +(r.x * r.y).toFixed(2); }, tol: 0.1, unit: 'A cm',
+            hint: 'Length × current, using the two numbers in that row of your table.',
+            why: (lab) => { const r = Studio.inq.mid(lab); return `${r.x} × ${r.y.toFixed(2)} = ${+(r.x * r.y).toFixed(2)} A cm.`; } },
+
+          { type: 'choice',
+            fig: { type: 'iqtable', extra: { label: 'length × current', dp: 1, fn: (r) => r.x * r.y } },
+            ask: 'The last column is length × current for every reading. What do you notice?',
+            options: ['It is about 30 every time: the current is inversely proportional to the length', 'It grows as the length grows', 'It falls as the length grows', 'It changes with no pattern'],
+            answer: 0,
+            wrong: { 1: 'Read down the last column. Do the numbers grow, or do they stay close to one value?', 2: 'Read down the last column. Do the numbers fall, or do they stay close to one value?', 3: 'Read down the last column. Which number do they all stay close to?' },
+            why: `The product stays close to 30 A cm; the small differences come from reading the ammeter to 0.01 A. So doubling the length halves the current: inverse proportion, ${m('xy = k')}, the same shape as the door pulled open, the shadow and the squashed air.` },
+
+          { type: 'choice', title: 'Explain it',
+            ask: 'Why does a longer wire give a smaller current?',
+            options: ['Each length of wire has resistance, so a longer wire has more: twice the length is like two equal resistors end to end, so twice the resistance and half the current', 'The current is used up as it travels along the wire, so less is left after a long wire', 'A longer wire stores some of the current inside it', 'The cells give out a smaller potential difference to a long wire'],
+            answer: 0,
+            wrong: { 1: 'In the current lesson, the ammeter read the same in every part of a loop. Is current ever used up?', 2: 'Charge flows through the wire; none of it is stored. What does the wire do to the flow?', 3: 'The same two cells give the same 3.0 V. What about the wire changes the current?' },
+            why: 'Resistance opposes the current. Every centimetre of wire adds some, so 40 cm of wire is like two 20 cm pieces end to end, in series: twice the resistance. In the Resistance lesson, a second equal resistor in series halved the current; a wire twice as long does the same. Current is never used up: the ammeter would read the same anywhere in this loop.' },
+
+          { type: 'aim', title: 'Use it, then test it',
+            text: 'Your rule: length × current stays at about 30 A cm.',
+            ask: 'What length of wire gives a current of 0.40 A? Work it out, then the clip is put there and the switch closed.',
+            rig: { type: 'wirerig', L: 50 }, range: [15, 100], unit: 'cm',
+            outside: (v) => `The wire is 100 cm long and the clip goes no nearer than 15 cm, so ${v} cm will not do. Check your working.`,
+            answer: 75,
+            goal: (r) => (Math.abs(r.y - 0.4) <= 0.01 ? '' : `With ${r.x} cm of wire the current is ${r.y.toFixed(2)} A: ${r.y > 0.4 ? 'too large. More wire is needed.' : 'too small. Less wire is needed.'}`),
+            hint: 'Length × 0.40 = 30. What length makes that true?',
+            hint2: 'Divide 30 by 0.40.',
+            why: '30 ÷ 0.40 = 75, so 75 cm of wire. Any shorter and the current is larger; any longer and it is smaller.' },
+
+          { type: 'number', title: 'Use it: the wire in ohms',
+            text: 'With the whole metre in the circuit, the current was 0.30 A: the same current as the 10 Ω resistor in the Resistance lesson gave with the same cells. So 100 cm of this wire has a resistance of 10 Ω.',
+            ask: 'What is the resistance of 40 cm of the same wire?', answer: 4, tol: 0, unit: 'Ω',
+            hint: 'Each centimetre of wire has the same resistance. What fraction of a metre is 40 cm?',
+            why: 'Each 10 cm of the wire has 1 Ω, so 40 cm has 4 Ω. That a wire’s resistance is in proportion to its length goes beyond Lower Secondary; here it comes from your own readings.' },
+
+          { type: 'write', title: 'Write your conclusion',
+            ask: 'Claim, evidence from your own readings, then the reason.',
+            starters: ['The longer the wire in the circuit, the', 'For example, at', 'Length × current stayed', 'This is because each length of wire'],
+            points: ['Claim: the longer the wire in the circuit, the smaller the current.', 'Evidence: two readings where one length is about twice the other, with units.', 'Pattern: length × current stays at about 30 A cm, so the current is inversely proportional to the length.', 'Reason: a longer wire has more resistance, like resistors added in series; current is not used up.'],
+            model: (lab) => { const d = Studio.inq.sorted(lab); const a = d[0], b = d[d.length - 1]; return `The longer the wire in the circuit, the smaller the current. ${a && b ? `With ${a.x} cm of wire the current was ${a.y.toFixed(2)} A; with ${b.x} cm it was only ${b.y.toFixed(2)} A. ` : ''}Length × current stayed at about 30 A cm, so the current is inversely proportional to the length: doubling the length halves the current. This is because each length of wire has resistance, so a longer wire has more resistance, as equal resistors added in series do, and with the same cells a larger resistance lets a smaller current flow. The current is not used up: it is the same all round the circuit.`; } },
+
+          { type: 'next', title: 'Your next question',
+            ask: 'What would you investigate next?',
+            ideas: ['Does a thicker nichrome wire of the same length give a larger current?', 'Would a copper wire of the same length give a different current from nichrome?', 'What happens to the current if the wire is left with the switch closed and grows warm?', 'With four cells in place of two, would length × current still stay the same, and at what number?'] },
+        ] },
+
+      /* the same resistors side by side, then end to end: the starred series or parallel practice (LSS 13); modelled */
+      { id: 'arrange', shape: 'direct', title: 'Side by side, or end to end?', mins: 16,
+        question: 'How does the current from a battery depend on the number of identical resistors, joined side by side or end to end?',
+        finding: 'Side by side, in parallel, each 10 Ω resistor added another 0.30 A: the current from the battery is directly proportional to the number of resistors, a straight line through the origin, because each one adds another path for the current. End to end, in series, the current fell: two resistors gave half of 0.30 A, three a third, so resistors × current stayed at about 0.30 A and the current is inversely proportional to the number of resistors, because each one adds resistance to the only path there is.',
+        sets: { data: 'side by side', data2: 'end to end' },
+        vars: {
+          x: { label: 'number of resistors', unit: '', min: 0, max: 6, major: 1, minor: 1, dp: 0 },
+          y: { label: 'current from the battery', unit: 'A', min: 0, max: 2, major: 0.5, minor: 0.1, dp: 2, tdp: 1 },
+          key: 'tl',
+        },
+        model: (n) => 0.3 * n, model2: (n) => (n >= 1 ? 0.3 / n : NaN),
+        links: [
+          { to: 'lp-sp0', text: 'A resistor added in parallel gives the current another path, so the total current rises; one added in series makes the only path harder, so it falls.' },
+          { to: 'lp-ivr', text: 'The ammeter in the main wire reads the whole current from the battery, in amperes.' },
+          { to: 'm-prop', text: 'Side by side, the current is directly proportional to the number of resistors; end to end, inversely proportional.' },
+          { to: 'lp-heat', text: 'Each appliance switched on at home is another branch in parallel, so the current in the cable rises: why too many on one cord melts its fuse.' },
+        ],
+        screens: [
+          { type: 'predict', title: 'Wonder',
+            text: 'In the Resistance lesson, one 10 Ω resistor with two cells gave a current of 0.30 A. Now you will add identical resistors one at a time, first side by side, in parallel, with the ammeter in the main wire beside the battery.',
+            ask: 'As you add resistors side by side, the current from the battery will:',
+            options: ['Rise in equal steps: two resistors give twice the current, three give three times', 'Rise, but by less each time', 'Fall, because there is more resistance in the circuit', 'Stay the same'],
+            after: 'Your prediction is saved. First, plan a fair test.' },
+
+          { type: 'sort', title: 'Plan a fair test',
+            text: 'Later you will join the same resistors end to end, in series.',
+            ask: 'Sort each variable.',
+            bins: ['I change it', 'I measure it', 'I keep it the same'],
+            items: [['The number of resistors', 0], ['The current from the battery', 1], ['The two cells', 2], ['Each resistor: 10 Ω', 2], ['The ammeter, in the main wire beside the battery', 2]],
+            hint: 'One thing you choose, one thing you read. Everything else stays as it is.',
+            why: 'Change the number of resistors, read the current, and keep the same cells, the same kind of resistor and the ammeter in the same place, so only the number of resistors can explain a change.' },
+
+          { type: 'run', title: 'Side by side',
+            ask: 'Choose how many resistors, close the switch, and record the current. Take at least five readings, from one resistor to six.',
+            rig: { type: 'resrig', arr: 'parallel', n: 1 }, need: 5, max: 6, spread: 4,
+            start: 'Close the switch with one resistor, then record.', more: 'Add a resistor, close the switch again, and record.',
+            auto: [1, 2, 3, 4, 5, 6],
+            hint: 'Go from one resistor to six.',
+            why: 'From one resistor to six: enough to see the pattern.' },
+
+          { type: 'plot', title: 'Plot your readings',
+            ask: 'Plot each reading as a cross: across to the number of resistors, then up to the current.' },
+
+          { type: 'fitline', title: 'Draw the line of best fit',
+            ask: 'Drag the two ends of the line until it runs through the middle of your crosses.',
+            why: 'The ammeter is read to 0.01 A, so the crosses sit a little either side of the line. The line shows the trend.' },
+
+          { type: 'trend', title: 'The pattern',
+            ask: 'Which description fits your graph?',
+            options: ['A straight line through the origin', 'A straight line that misses the origin', 'A curve that levels off', 'No clear pattern'],
+            answer: 0,
+            wrong: { 1: 'Follow your line back to no resistors at all. With no resistor between the wires, there is a gap. What current flows across a gap?', 2: 'Lay a ruler along your crosses. Do they bend away from it?', 3: 'Cover any one cross. Do the rest lie close to one straight line?' },
+            why: 'Each resistor added side by side adds about the same current, and with no resistor there is a gap and no current, so the line passes through the origin. The current is directly proportional to the number of resistors.' },
+
+          { type: 'verdict', ask: 'Does your evidence support your prediction?', truth: [0],
+            yes: 'Your evidence supports it: each resistor side by side added about 0.30 A.',
+            no: 'Your evidence overturned it. Each resistor added side by side raised the current by about 0.30 A, though the circuit had more resistors in it.' },
+
+          { type: 'number', title: 'The gradient',
+            fig: { type: 'iqgraph', fit: true },
+            ask: 'Find the gradient of your line: the current each resistor adds.',
+            answer: (lab) => +fitOf(lab, 0.3).m.toFixed(2), tol: 0.03, unit: 'A',
+            hint: 'Read the current on your line at 6 resistors, and divide by 6.',
+            why: (lab) => `Your line rises about ${sn(fitOf(lab, 0.3).m, 2)} A for each resistor: the 0.30 A that one resistor alone gave.` },
+
+          { type: 'choice', title: 'Explain it',
+            ask: 'Why does each resistor added side by side raise the current from the battery?',
+            options: ['Each one is another path from the battery and back, carrying as much as one resistor alone, and the main wire carries the currents of every path together', 'Resistors side by side have no resistance', 'The battery makes more current when it has more resistors to fill', 'The resistors pass current to each other'],
+            answer: 0,
+            wrong: { 1: 'Each resistor is still 10 Ω. What does a new branch give the current?', 2: 'The battery is the same two cells. What did the new resistor add to the circuit?', 3: 'Each branch goes from one side of the battery to the other. What does a new branch add?' },
+            why: 'Side by side, every resistor sits on its own branch from one side of the battery to the other, as the single resistor did, so each carries about 0.30 A. The main wire, where the ammeter is, carries all the branches’ currents at once. More paths, a smaller total resistance, a larger current.' },
+
+          { type: 'run', set: 'data2', title: 'Now end to end',
+            ask: 'The same resistors, joined end to end in a row. Choose how many, close the switch, and record the current, from one resistor to six.',
+            rig: { type: 'resrig', arr: 'series', n: 1 }, need: 5, max: 6, spread: 4,
+            start: 'Close the switch with one resistor, then record.', more: 'Add a resistor, close the switch again, and record.',
+            auto: [1, 2, 3, 4, 5, 6],
+            hint: 'Go from one resistor to six.',
+            why: 'The same numbers of resistors as before, so the two sets can be compared.' },
+
+          { type: 'plot', set: 'data2', title: 'Plot them on the same graph',
+            ask: 'Plot each new reading as a ring, beside your crosses.' },
+
+          { type: 'choice', title: 'Look for a hidden rule',
+            fig: { type: 'iqtable', set: 'data2', extra: { label: 'resistors × current', dp: 2, fn: (r) => r.x * r.y } },
+            ask: 'End to end, the last column is the number of resistors × the current. What do you notice?',
+            options: ['It stays at about 0.30: the current is inversely proportional to the number of resistors', 'It grows by 0.30 for each resistor', 'It falls to zero', 'It changes with no pattern'],
+            answer: 0,
+            wrong: { 1: 'That was side by side. Read down this last column: do the numbers grow?', 2: 'Read down the last column. Do the numbers fall, or stay close to one value?', 3: 'Read down the last column. Which number do they all stay close to?' },
+            why: 'Two resistors end to end give half of 0.30 A, three give a third, six a sixth: resistors × current stays at about 0.30 A, the odd 0.33 or 0.32 coming from reading to 0.01 A. Inverse proportion, the same rule as the longer wire.' },
+
+          { type: 'multi', title: 'Compare the two',
+            fig: { type: 'iqgraph', fit: true },
+            ask: 'Which of these do your two sets show? Choose every one that is true.',
+            options: ['With one resistor, both arrangements give the same current', 'Side by side, each resistor raises the current', 'End to end, each resistor lowers the current', 'End to end, the current falls by the same amount for each resistor', 'Side by side, the resistors use up less current'],
+            answers: [0, 1, 2],
+            hint: 'Look at where the crosses and the rings start, which way each set goes, and whether the rings fall by equal steps.',
+            why: 'Both start at 0.30 A with one resistor, since one resistor is the same circuit either way. Side by side the current climbs in equal steps; end to end it falls, by less each time: from 0.30 to 0.15 A is a fall of 0.15 A, but from 0.06 to 0.05 A only 0.01 A. Current is never used up in either.' },
+
+          { type: 'number', title: 'Use it: the classroom lights',
+            text: 'The ceiling lights of a classroom are six lamps side by side, in parallel, each with its own branch. Each lamp takes a current of 0.25 A from the mains.',
+            ask: 'What is the current in the main wire to the lights when all six are on?', answer: 1.5, tol: 0.01, unit: 'A',
+            hint: 'The main wire carries the currents of every branch together.',
+            why: 'Six branches of 0.25 A each: 6 × 0.25 = 1.5 A in the main wire. Every lamp switched on adds a branch and raises the current in the main wire, which is why too many appliances on one cord can overload it.' },
+
+          { type: 'choice', title: 'Explain it: end to end',
+            ask: 'Why does each resistor added end to end lower the current?',
+            options: ['There is only one path, and each resistor in it adds resistance, so with the same cells a smaller current flows all round the circuit', 'Each resistor uses up some of the current, so less reaches the next one', 'The resistors at the end of the row get no current', 'The cells give out less potential difference to more resistors'],
+            answer: 0,
+            wrong: { 1: 'In series, the ammeter reads the same in every part of the loop. Is any current used up?', 2: 'Every resistor in a series circuit is on the one path. Does the current reach them all?', 3: 'The same two cells give the same 3.0 V. What about the circuit has changed?' },
+            why: 'End to end, there is one path, and the charge must pass through every resistor on it. Each one adds resistance, so with the same cells the current falls, and it is the same smaller current everywhere in the loop: two resistors, half the current; three, a third. A longer wire behaves the same way.' },
+
+          { type: 'write', title: 'Write your conclusion',
+            ask: 'Compare the two arrangements, with evidence from your own readings, and explain each.',
+            starters: ['Side by side, each resistor', 'For example, with', 'End to end, the current', 'This is because'],
+            points: ['Side by side (in parallel), the current is directly proportional to the number of resistors: about 0.30 A more for each.', 'End to end (in series), the current falls: resistors × current stays at about 0.30 A.', 'Evidence: readings from both sets, with units.', 'Reason: in parallel each resistor adds a path; in series each adds resistance to the one path. Current is not used up.'],
+            model: (lab) => { const d = Studio.inq.sorted(lab), e = Studio.inq.sorted(lab, 'data2'); const a = d[d.length - 1], b = e[e.length - 1]; return `Side by side, in parallel, each 10 Ω resistor raised the current by about ${sn(fitOf(lab, 0.3).m, 2)} A: the current from the battery is directly proportional to the number of resistors.${a ? ` With ${a.x} resistors side by side, the current was ${a.y.toFixed(2)} A.` : ''} End to end, in series, the current fell${b ? `, to ${b.y.toFixed(2)} A with ${b.x} resistors` : ''}: resistors × current stayed at about 0.30 A, so the current is inversely proportional to the number of resistors. This is because in parallel each resistor adds another path from the battery and back, so the total resistance falls and the current rises, while in series each resistor adds resistance to the only path, so the current falls. The current is never used up in either.`; } },
+
+          { type: 'next', title: 'Your next question',
+            ask: 'What would you investigate next?',
+            ideas: ['With two resistors side by side and one end to end with them, what current flows?', 'Does a resistor of 20 Ω side by side add half as much current as a 10 Ω one?', 'How bright is each lamp when lamps are added side by side, and end to end?', 'Why are the lamps in a string of fairy lights often joined end to end?'] },
+        ] },
+    ],
 
     simulate: [
       { title: 'A circuit of your own', intro: 'Tap a dashed box to change what is in it, add cells, and turn a variable resistor if you add one.',

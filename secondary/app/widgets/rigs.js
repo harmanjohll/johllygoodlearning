@@ -47,6 +47,8 @@
    litterrig  bags of dead leaves in coarse or fine mesh on a forest floor, one dug up, dried and weighed every two weeks (Biology)
    catrig     a caterpillar weighed, fed a weighed piece of cabbage leaf until it is all eaten, weighed again (Biology)
    duckrig    duckweed fronds in a dish of water with or without minerals, counted every two days (Biology)
+   wirerig    a nichrome wire on a metre rule in a circuit, the current read with a crocodile clip at a chosen length (Physics)
+   resrig     10 Ω resistors added side by side or end to end across a 3.0 V battery, the current read on an ammeter (Physics)
    A rig shows the apparatus and its controls and gives a reading
    when asked: read() for the current setting (or null while a run
    is going), at(x) for a setting chosen by code. See inquiry.js.
@@ -3245,4 +3247,148 @@
     };
   });
   S.duckCount = duckCount;
+
+  /* ---------- circuit parts shared by wirerig and resrig, in the standard symbols of widgets/circuits.js ---------- */
+  const ckSwitch = (x, y, on) => `<path class="ck-w" d="M${x - 22} ${y}H${x - 14}M${x + 14} ${y}H${x + 22}"/><circle class="ck-term" cx="${x - 14}" cy="${y}" r="2.6"/><circle class="ck-term" cx="${x + 14}" cy="${y}" r="2.6"/>` + (on ? `<path class="ck-p" d="M${x - 12} ${y}L${x + 12} ${y}"/>` : `<path class="ck-p" d="M${x - 12} ${y - 1}L${x + 11} ${y - 13}"/>`);
+  const ckAmm = (x, y) => `<circle class="ck-pf" cx="${x}" cy="${y}" r="13"/><text class="ck-m" x="${x}" y="${y + 5}" text-anchor="middle">A</text>`;
+  const ckRes = (x, y) => `<rect class="ck-pf" x="${x - 16}" y="${y - 6.5}" width="32" height="13"/>`;
+  const ckBattery = (x, y) => { const art = S.circuitArt; return art ? `<g transform="translate(${x} ${y})">${art.cellSVG(2)}</g><text class="ck-n" x="${x - 9}" y="${y - 19}" text-anchor="middle" style="font-size:11px">+</text>` : `<rect class="ck-pf" x="${x - 14}" y="${y - 9}" width="28" height="18"/>`; };
+  const ckHalf = () => (S.circuitArt ? S.circuitArt.cellHalf(2) : 14);
+  /** The ammeter's reading climbing to its value, as a digital meter settles; at once when motion is reduced. */
+  function settle(api, get, to, done) {
+    const still = S.reducedMotion(), t0 = performance.now();
+    let raf = 0;
+    const step = (now) => { const p = clamp((now - t0) / 700, 0, 1); get(to * (1 - Math.pow(1 - p, 3))); if (p < 1) raf = requestAnimationFrame(step); else { raf = 0; done(); } };
+    if (still) { get(to); done(); return () => {}; }
+    raf = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(raf);
+  }
+
+  /* ---------- wirerig: a nichrome wire on a metre rule, the current read with the clip at a chosen length ---------- */
+  // Two cells, 3.0 V with no resistance of their own (as in the circuit lessons), and a nichrome wire of 10 ohms for each
+  // metre, so the current is 30 / length in cm, in amperes, read to 0.01 A on a digital ammeter with a small fixed error,
+  // as a class's readings would carry. The clip is never put nearer than 20 cm: a shorter wire would take a large current
+  // and grow hot. Modelled, not measured; a real wire warms a little and its resistance rises, which is left out.
+  const WIRE_K = 30;
+  const WERR = { 20: 0.02, 30: -0.01, 40: 0.01, 50: -0.01, 60: 0.01, 70: 0, 80: -0.01, 90: 0.01, 100: 0 };
+  const wireI = (L) => Math.round((WIRE_K / L + (WERR[L] || 0)) * 100) / 100;
+  S.rig('wirerig', (host, cfg, api) => {
+    const W = 340, H = 214, X0 = 30, PX = 2.8, YW = 158, YT = 46;
+    let L = cfg.L || 50, state = 'open', shown = 0, stop = () => {}, off = false;
+    const w = el('div', 'rg'); host.appendChild(w);
+    w.innerHTML = `<div class="rg-stage"><svg class="rg-svg fc-svg" viewBox="0 0 ${W} ${H}" role="img"></svg></div>`;
+    const svg = w.querySelector('svg');
+    const read = el('div', 'rg-read'); w.appendChild(read);
+    const st = stepper(w, { label: 'Length of wire in the circuit: from the end of the wire to the clip', fmt: (v) => `${v} cm`, min: 20, max: 100, step: 10, value: L, minus: 'Clip nearer the end', plus: 'Clip further along', onChange: (v) => { L = v; reset(); } });
+    const row = el('div', 'rg-ctl', '<button class="btn" type="button" data-go>Close the switch</button>'); w.appendChild(row);
+    const go = row.querySelector('[data-go]');
+    const note = el('div', 'rg-note'); w.appendChild(note);
+    w.appendChild(el('div', 'rg-small', 'A thin nichrome wire, the wire of a heating element, stretched along a metre rule. The current passes only through the wire between its end, at 0 cm, and the crocodile clip. Two cells give 3.0 V. The switch is opened between readings so the wire stays cool, and the clip is never put nearer than 20 cm. Modelled, not measured: each reading carries a small error, as a real ammeter’s would.'));
+    function reset() { stop(); state = 'open'; shown = 0; draw(); api.changed(); }
+    go.addEventListener('click', () => {
+      if (off || state === 'closing') return;
+      if (state === 'on') { reset(); return; }
+      state = 'closing'; api.changed();
+      stop = settle(api, (v) => { shown = v; draw(); }, wireI(L), () => { state = 'on'; shown = wireI(L); draw(); api.changed(); });
+    });
+    function draw() {
+      const xc = X0 + L * PX, on = state !== 'open', I = on ? shown : 0;
+      let g = '';
+      // the metre rule, under the wire
+      g += `<rect x="${X0 - 8}" y="${YW + 8}" width="${100 * PX + 16}" height="24" rx="2" style="fill:color-mix(in srgb,#d8b46a 30%,var(--paper));stroke:var(--ink3);stroke-width:1"/>`;
+      for (let c = 0; c <= 100; c += 5) g += `<line class="tick" x1="${f1(X0 + c * PX)}" y1="${YW + 8}" x2="${f1(X0 + c * PX)}" y2="${YW + (c % 10 === 0 ? 17 : 13)}"/>` + (c % 20 === 0 ? `<text class="num" x="${f1(X0 + c * PX)}" y="${YW + 29}" text-anchor="middle" style="font-size:10.5px">${c}</text>` : '');
+      g += `<text x="${X0 + 100 * PX + 4}" y="${YW + 46}" text-anchor="end" style="font-size:11px">cm</text>`;
+      // the wire: the part in the circuit drawn darker
+      g += `<line x1="${X0}" y1="${YW}" x2="${X0 + 100 * PX}" y2="${YW}" style="stroke:var(--ink3);stroke-width:1.6"/>`;
+      g += `<line x1="${X0}" y1="${YW}" x2="${f1(xc)}" y2="${YW}" style="stroke:${on ? 'var(--subj)' : 'var(--ink)'};stroke-width:2.6"/>`;
+      g += `<circle class="ck-term" cx="${X0}" cy="${YW}" r="3.4"/><circle class="ck-term" cx="${X0 + 100 * PX}" cy="${YW}" r="3.4"/>`;
+      // the circuit above: end of the wire up to the battery, the switch, the ammeter, then a lead down to the clip
+      const xb = 92, xs = 166, xa = 236, xr = 306, ch = ckHalf();
+      g += `<path class="ck-w" d="M${X0} ${YW}V${YT}H${xb - ch}M${xb + ch} ${YT}H${xs - 22}M${xs + 22} ${YT}H${xa - 13}M${xa + 13} ${YT}H${xr}V${YT + 26}"/>`;
+      g += ckBattery(xb, YT) + ckSwitch(xs, YT, on) + ckAmm(xa, YT);
+      g += `<path class="ck-w" d="M${xr} ${YT + 26}C${xr} ${YT + 70} ${f1(xc + 26)} ${YW - 46} ${f1(xc)} ${YW - 14}"/>`;
+      // the crocodile clip, biting the wire
+      g += `<path d="M${f1(xc - 5)} ${YW - 15}L${f1(xc + 5)} ${YW - 15}L${f1(xc + 3)} ${YW + 1}L${f1(xc - 3)} ${YW + 1}Z" style="fill:var(--shu);stroke:var(--ink);stroke-width:1"/><path d="M${f1(xc - 3)} ${YW + 1}L${f1(xc)} ${YW + 5}L${f1(xc + 3)} ${YW + 1}" style="fill:none;stroke:var(--ink);stroke-width:1"/>`;
+      g += `<text class="halo" x="${f1(clamp(xc, 60, 290))}" y="${YW - 22}" text-anchor="middle">clip at ${L} cm</text>`;
+      g += `<text class="halo" x="${xb}" y="${YT + 30}" text-anchor="middle" style="font-size:11.5px">3.0 V</text>`;
+      g += `<text class="key" x="${xa}" y="${YT - 20}" text-anchor="middle">${on ? `${I.toFixed(2)} A` : '0.00 A'}</text>`;
+      svg.innerHTML = g;
+      svg.setAttribute('aria-label', `A circuit: two cells, a switch, an ammeter and ${L} cm of nichrome wire between the end of the wire and a crocodile clip.${state === 'on' ? ` The ammeter reads ${wireI(L).toFixed(2)} A.` : ' The switch is open.'}`);
+      read.innerHTML = `<span>Length of wire in the circuit</span><b>${L} cm</b><span>Ammeter</span><b>${state === 'on' ? `${wireI(L).toFixed(2)} A` : state === 'closing' ? '…' : 'switch open'}</b>`;
+      go.textContent = state === 'on' ? 'Open the switch' : state === 'closing' ? 'Reading' : 'Close the switch';
+      go.disabled = off || state === 'closing';
+      note.textContent = state === 'on' ? `With ${L} cm of wire in the circuit, the current is ${wireI(L).toFixed(2)} A. Record it, or move the clip.` : state === 'closing' ? 'The ammeter settles.' : 'Put the clip where you want it, then close the switch.';
+    }
+    draw();
+    return {
+      read: () => (state === 'on' ? { x: L, y: wireI(L) } : null),
+      at: (x) => ({ x, y: wireI(x) }),
+      set(x) { if (!(x >= 15 && x <= 100)) return null; stop(); L = Math.round(x * 2) / 2; st.set(clamp(Math.round(L / 10) * 10, 20, 100)); state = 'on'; shown = wireI(L); draw(); return { x: L, y: wireI(L) }; },
+      lock(on) { off = on; st.lock(on); draw(); },
+      destroy() { stop(); },
+    };
+  });
+  S.wireI = wireI;
+
+  /* ---------- resrig: identical 10 ohm resistors side by side or end to end, the current from the battery read on an ammeter ---------- */
+  // 3.0 V from two cells with no resistance of their own, and 10 ohm resistors, as in the Resistance lesson: side by side
+  // (in parallel) each adds a path carrying 0.30 A, so the current is 0.30 A for each resistor; end to end (in series) the
+  // current is 0.30 A divided by the number of resistors. Read to 0.01 A, with a small fixed error. Modelled, not measured.
+  const RERR = { parallel: { 1: 0, 2: 0.01, 3: -0.01, 4: 0.02, 5: -0.01, 6: 0.01 }, series: { 1: 0, 2: 0, 3: 0.01, 4: 0, 5: 0, 6: 0 } };
+  const resI = (arr, n) => Math.round(((arr === 'series' ? 0.3 / n : 0.3 * n) + ((RERR[arr] || {})[n] || 0)) * 100) / 100;
+  S.rig('resrig', (host, cfg, api) => {
+    const W = 340, H = 232, YT = 40, arr = cfg.arr === 'series' ? 'series' : 'parallel';
+    let n = cfg.n || 1, state = 'open', shown = 0, stop = () => {}, off = false;
+    const w = el('div', 'rg'); host.appendChild(w);
+    w.innerHTML = `<div class="rg-stage"><svg class="rg-svg fc-svg" viewBox="0 0 ${W} ${H}" role="img"></svg></div>`;
+    const svg = w.querySelector('svg');
+    const read = el('div', 'rg-read'); w.appendChild(read);
+    const side = arr === 'series' ? 'end to end, in series' : 'side by side, in parallel';
+    const st = stepper(w, { label: `Resistors, each 10 Ω, ${side}`, fmt: (v) => String(v), min: 1, max: 6, step: 1, value: n, minus: 'One resistor fewer', plus: 'One more resistor', onChange: (v) => { n = v; reset(); } });
+    const row = el('div', 'rg-ctl', '<button class="btn" type="button" data-go>Close the switch</button>'); w.appendChild(row);
+    const go = row.querySelector('[data-go]');
+    const note = el('div', 'rg-note'); w.appendChild(note);
+    w.appendChild(el('div', 'rg-small', `Identical 10 Ω resistors, the resistors of the Resistance lesson, joined ${side}. Two cells give 3.0 V, and the ammeter is in the main wire beside the battery, so it reads the whole current from the battery. Modelled, not measured: each reading carries a small error, as a real ammeter’s would.`));
+    function reset() { stop(); state = 'open'; shown = 0; draw(); api.changed(); }
+    go.addEventListener('click', () => {
+      if (off || state === 'closing') return;
+      if (state === 'on') { reset(); return; }
+      state = 'closing'; api.changed();
+      stop = settle(api, (v) => { shown = v; draw(); }, resI(arr, n), () => { state = 'on'; shown = resI(arr, n); draw(); api.changed(); });
+    });
+    function draw() {
+      const on = state !== 'open', xl = 30, xr = 310, xb = 92, xs = 170, xa = 248, ch = ckHalf();
+      let g = `<path class="ck-w" d="M${xl} ${YT}H${xb - ch}M${xb + ch} ${YT}H${xs - 22}M${xs + 22} ${YT}H${xa - 13}M${xa + 13} ${YT}H${xr}"/>`;
+      g += ckBattery(xb, YT) + ckSwitch(xs, YT, on) + ckAmm(xa, YT);
+      g += `<text class="halo" x="${xb}" y="${YT + 30}" text-anchor="middle" style="font-size:11.5px">3.0 V</text>`;
+      g += `<text class="key" x="${xa}" y="${YT - 19}" text-anchor="middle">${on ? `${shown.toFixed(2)} A` : '0.00 A'}</text>`;
+      if (arr === 'series') {
+        const y = 150, gap = 40, x0 = 170 - ((n - 1) * gap) / 2;
+        let d = `M${xl} ${YT}V${y}H${x0 - 16}`;
+        for (let k = 0; k < n; k++) { const x = x0 + k * gap; g += ckRes(x, y); d += k < n - 1 ? `M${x + 16} ${y}H${x + gap - 16}` : `M${x + 16} ${y}H${xr}V${YT}`; }
+        g = `<path class="ck-w" d="${d}"/>` + g;
+      } else {
+        const ya = 88, gap = 22, ra = 104, rb = 236, yb = ya + (n - 1) * gap;
+        let d = `M${xl} ${YT}V${ya}H${ra}V${yb}M${rb} ${ya}V${yb}M${rb} ${ya}H${xr}V${YT}`;
+        for (let k = 0; k < n; k++) { const y = ya + k * gap; d += `M${ra} ${y}H${170 - 16}M${170 + 16} ${y}H${rb}`; g += ckRes(170, y); if (k < n - 1) g += `<circle class="ck-jn" cx="${ra}" cy="${y}" r="3"/><circle class="ck-jn" cx="${rb}" cy="${y}" r="3"/>`; }
+        g = `<path class="ck-w" d="${d}"/>` + g;
+      }
+      g += `<text x="170" y="${H - 8}" text-anchor="middle" style="font-size:11.5px">each resistor 10 Ω</text>`;
+      svg.innerHTML = g;
+      svg.setAttribute('aria-label', `A circuit: two cells, a switch, an ammeter in the main wire and ${n === 1 ? 'one 10 ohm resistor' : `${n} resistors of 10 ohms ${side}`}.${state === 'on' ? ` The ammeter reads ${resI(arr, n).toFixed(2)} A.` : ' The switch is open.'}`);
+      read.innerHTML = `<span>Resistors ${arr === 'series' ? 'end to end' : 'side by side'}</span><b>${n}</b><span>Ammeter</span><b>${state === 'on' ? `${resI(arr, n).toFixed(2)} A` : state === 'closing' ? '…' : 'switch open'}</b>`;
+      go.textContent = state === 'on' ? 'Open the switch' : state === 'closing' ? 'Reading' : 'Close the switch';
+      go.disabled = off || state === 'closing';
+      note.textContent = state === 'on' ? `With ${n === 1 ? 'one resistor' : `${n} resistors ${arr === 'series' ? 'end to end' : 'side by side'}`}, the current is ${resI(arr, n).toFixed(2)} A. Record it, or change the resistors.` : state === 'closing' ? 'The ammeter settles.' : `Choose how many resistors, then close the switch.`;
+    }
+    draw();
+    return {
+      read: () => (state === 'on' ? { x: n, y: resI(arr, n) } : null),
+      at: (x) => ({ x, y: resI(arr, x) }),
+      set(x) { if (!(x >= 1 && x <= 6 && Number.isInteger(x))) return null; stop(); n = x; st.set(n); state = 'on'; shown = resI(arr, n); draw(); return { x: n, y: resI(arr, n) }; },
+      lock(on) { off = on; st.lock(on); draw(); },
+      destroy() { stop(); },
+    };
+  });
+  S.resI = resI;
 })();
