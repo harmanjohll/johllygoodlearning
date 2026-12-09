@@ -56,6 +56,16 @@
    Sec 3 and 4, and neither is named. Both rigs are modelled, with
    a small fixed error on each reading. The lime on a field
    question uses supposed numbers, and says so.
+   How long does the candle burn? (jarrig) times a candle under
+   jars of 250 to 2000 cm³; the time in proportion to the volume
+   (0.024 s for each cm³) is modelled, not measured, with a small
+   error on each timing. How much of the air does rust use?
+   (rustrig) reads damp iron wool in 50.0 cm³ of air over water for
+   eight days, beside a control tube; the readings are modelled on
+   typical class results. That air is about 21% oxygen is Sec 3 and
+   4 Chemistry (Air quality), and the screens say so. That a flame
+   goes out at about 16 parts in 100 of oxygen is a typical figure,
+   and the screen says typically.
    Interactives are in widgets/change.js, widgets/acids.js and
    widgets/kinds.js; iron and sulfur come from
    widgets/mixtures.js.
@@ -403,10 +413,10 @@
           { type: 'choice', title: 'Burning',
             text: `Burning is a fast reaction with oxygen that gives out heat and light: ${term('combustion')}. A burning candle is covered with a glass jar, and after a few seconds its flame goes out.`,
             ask: 'Why does the flame go out?',
-            options: ['Most of the oxygen in the jar has been used up', 'The jar traps the heat, and the candle melts', 'The wax has all burned away', 'The glass stops light reaching the flame'], answer: 0,
+            options: ['The oxygen in the jar has run too low', 'The jar traps the heat, and the candle melts', 'The wax has all burned away', 'The glass stops light reaching the flame'], answer: 0,
             hint: 'What does combustion need from the air?',
             wrong: { 1: 'A candle in the open stays hot too, and keeps burning.', 2: 'The candle is still there, with plenty of wax.', 3: 'A flame makes its own light.' },
-            why: 'Combustion needs oxygen. Once most of the oxygen in the jar has reacted, the candle cannot keep burning.' },
+            why: 'Combustion needs oxygen. Once the oxygen in the jar runs too low, the candle cannot keep burning, even though some oxygen is still left.' },
           { type: 'choice', title: 'Heat it',
             text: 'Copper carbonate is a green powder.',
             fig: { type: 'heatcarb' },
@@ -831,6 +841,207 @@
           { type: 'next', title: 'Your next question',
             ask: 'What would you investigate next?',
             ideas: ['Would an alkali twice as concentrated give a line half as steep?', 'How much alkali does vinegar need, compared with hydrochloric acid?', 'Does warm acid need any more alkali than cold acid?', 'How many antacid tablets does it take to neutralise a spoonful of vinegar?'] },
+        ] },
+      /* a candle covered by jars of different sizes: the time it burns is in proportion to the air in the jar */
+      { id: 'candlejar', shape: 'direct', title: 'How long does the candle burn?', mins: 15,
+        question: 'How does the time a candle burns under a jar depend on the volume of the jar?',
+        finding: 'The time the candle burns is directly proportional to the volume of the jar: a straight line through the origin, about 24 s for each 1000 cm³. The candle uses oxygen at about the same rate under any jar, and goes out once the oxygen runs too low. A jar twice as big holds twice the oxygen, so the candle burns for twice as long.',
+        vars: {
+          x: { label: 'volume of the jar', unit: 'cm³', min: 0, max: 2000, major: 500, minor: 100, dp: 0 },
+          y: { label: 'time until the flame goes out', unit: 's', min: 0, max: 50, major: 10, minor: 2, dp: 1 },
+        },
+        model: (v) => 0.024 * v,
+        links: [
+          { to: 'lc-comb', text: 'Combustion needs oxygen: the candle burns until the oxygen in the jar runs too low.' },
+          { to: 'm-prop', text: 'The time is directly proportional to the volume of the jar: twice the air, twice the time, y = kx.' },
+          { to: 'm-grad', text: 'The gradient is the time the candle burns for each cm³ of air in the jar.' },
+        ],
+        screens: [
+          { type: 'predict', title: 'Wonder',
+            text: 'In the lesson, a burning candle covered with a glass jar went out after a few seconds. Now you will cover the same candle with jars of different sizes and time it.',
+            ask: 'If the jar holds twice as much air, what do you think happens to the time the candle burns?',
+            options: ['It burns for twice as long', 'It burns a little longer, but less than twice as long', 'It burns for the same time: a candle goes out after a few seconds under any jar', 'It burns for more than twice as long'],
+            after: 'Your prediction is saved. First, plan a fair test.' },
+
+          { type: 'sort', title: 'Plan a fair test',
+            ask: 'Sort each variable.',
+            bins: ['I change it', 'I measure it', 'I keep it the same'],
+            items: [['The volume of the jar', 0], ['The time until the flame goes out', 1], ['The candle', 2], ['Fresh air in the jar each time', 2], ['Starting the stopwatch as the jar touches the mat', 2]],
+            hint: 'One thing you choose, one thing you time. Everything else stays as it is.',
+            why: 'Change the jar, time the flame, and keep the same candle, a jar of fresh air and the same moment to start the stopwatch, so only the size of the jar can explain a difference.' },
+
+          { type: 'run', title: 'Cover the candle',
+            ask: 'Choose a jar, cover the candle, and record how long it burns. Take at least five readings, from small jars to large.',
+            rig: { type: 'jarrig', V: 1000 }, need: 5, max: 8, spread: 1000,
+            start: 'Cover the candle, then record the time.', more: 'Air the jar and relight, or choose a different jar, then cover the candle again.',
+            auto: [250, 750, 1000, 1500, 2000],
+            hint: 'Try 250, 750, 1000, 1500 and 2000 cm³.',
+            why: 'Jars from small to large: wide enough to show the pattern.' },
+
+          { type: 'plot', title: 'Plot your readings',
+            ask: 'Plot each reading as a cross: across to the volume of the jar, then up to the time.' },
+
+          { type: 'fitline', title: 'Draw the line of best fit',
+            ask: 'Drag the two ends of the line until it runs through the middle of your crosses.',
+            why: 'Each time was taken by hand on a stopwatch, so the crosses sit a little either side of the line. The line shows the trend.' },
+
+          { type: 'trend', title: 'The pattern',
+            ask: 'Which description fits your graph?',
+            options: ['A straight line through the origin', 'A straight line that misses the origin', 'A curve that levels off', 'No clear pattern'],
+            answer: 0,
+            wrong: { 1: 'Follow your line back to a jar with no air in it. How long could the candle burn?', 2: 'Lay a ruler along your crosses. Do they bend away from it?', 3: 'Cover any one cross. Do the rest lie close to one straight line?' },
+            why: 'Each extra 500 cm³ of jar adds about the same time, about 12 s, and a jar with no air would give no time at all, so the line passes through the origin. The time is directly proportional to the volume of the jar.' },
+
+          { type: 'verdict', ask: 'Does your evidence support your prediction?', truth: [0],
+            yes: 'Your evidence supports it: twice the air, twice the time.',
+            no: 'Your evidence overturned it. The candle burned about 12 s under a 500 cm³ jar and about 24 s under a 1000 cm³ jar: twice the air, twice the time.' },
+
+          { type: 'number', title: 'Read your line',
+            fig: { type: 'iqgraph', fit: true },
+            ask: 'Read your line at 1000 cm³. How long does the candle burn under a 1000 cm³ jar?',
+            answer: (lab) => +(fitOf(lab, 0.024).m * 1000 + fitOf(lab, 0.024).c).toFixed(1), tol: 1, unit: 's',
+            hint: 'Go up from 1000 cm³ to your line, then across to the time axis.',
+            why: (lab) => `Your line gives about ${sn(fitOf(lab, 0.024).m * 1000 + fitOf(lab, 0.024).c, 1)} s at 1000 cm³: about 0.024 s for each cm³ of air, which is the gradient of your line.` },
+
+          { type: 'choice', title: 'Why in proportion?',
+            ask: 'Why does a jar twice as big keep the candle burning for twice as long?',
+            options: ['It holds twice the oxygen, and the candle uses oxygen at about the same rate under any jar', 'A bigger jar keeps the flame cooler', 'A bigger jar lets more light reach the flame', 'The candle burns more slowly under a bigger jar'],
+            answer: 0,
+            wrong: { 1: 'A flame does not go out from being too hot. What does burning need from the air?', 2: 'A flame makes its own light. What does burning use up?', 3: 'The same candle burns in the same way. What does the bigger jar hold more of?' },
+            why: 'Combustion needs oxygen. The same candle uses oxygen at about the same rate whatever the jar, and goes out once the oxygen in the jar runs too low. A jar twice as big holds twice the air, so twice the oxygen, and it takes twice as long to run low.' },
+
+          { type: 'choice', title: 'Why air the jar?',
+            ask: 'Between runs, the jar is lifted off and aired before it covers the relit candle again. Why?',
+            options: ['After a run it holds air low in oxygen, so the next run would be shorter and the test unfair', 'To cool the glass so it does not crack', 'To let the smoke out so the stopwatch can be seen', 'To dry the water off the glass'],
+            answer: 0,
+            wrong: { 1: 'The glass only gets warm. What has the flame done to the air inside?', 2: 'Smoke would not change the time. What has the flame used up?', 3: 'A little water forms, but it would not change the time much. What has the flame used up?' },
+            why: 'A run leaves the jar holding air low in oxygen, with carbon dioxide and water vapour from the burning. Used again straight away, it would put the candle out sooner. Each run must start with a jar of fresh air, or the jar would not be the only thing changed.' },
+
+          { type: 'aim', title: 'Use it, then test it',
+            text: 'The candle burns for about 0.024 s for each cm³ of air in the jar.',
+            ask: 'What volume of jar keeps the candle burning for 33 s? Work it out; then a jar of that volume covers the candle.',
+            rig: { type: 'jarrig' }, range: [100, 3000], unit: 'cm³', whole: true, notWhole: 'Give the volume to the nearest cm³.',
+            outside: (v) => `The jars go from 100 cm³ to 3000 cm³, and ${v} cm³ is outside that.`,
+            answer: 1375,
+            goal: (r) => (Math.abs(r.y - 33) <= 0.7 ? '' : r.y < 33 ? `Under ${r.x} cm³ it burned for only ${r.y.toFixed(1)} s: the jar is too small.` : `Under ${r.x} cm³ it burned for ${r.y.toFixed(1)} s: the jar is too big.`),
+            hint: '0.024 × the volume of the jar = 33 s.',
+            hint2: 'Divide 33 by 0.024.',
+            why: '0.024 × volume = 33, so the volume is 33 ÷ 0.024 = 1375 cm³. Your line read backwards: from a time to a jar.' },
+
+          { type: 'choice', title: 'Use it: two candles',
+            ask: 'Two candles, side by side, are covered with a 1000 cm³ jar. About how long do they burn?',
+            options: ['About 12 s: half as long, because two flames use the oxygen twice as fast', 'About 24 s: the same jar gives the same time', 'About 48 s: two candles burn twice as long', 'They go out at once'],
+            answer: 0,
+            wrong: { 1: 'The jar holds the same oxygen. How fast do two flames use it?', 2: 'Two flames share the same oxygen. Does that make it last longer?', 3: 'The jar holds plenty of oxygen to start with. How fast do two flames use it?' },
+            why: 'The jar holds the same oxygen as before, but two flames use it about twice as fast, so it runs low in about half the time: about 12 s instead of about 24 s.' },
+
+          { type: 'write', title: 'Write your conclusion',
+            ask: 'Say how the time the candle burns depends on the volume of the jar, with evidence from your readings, and explain why.',
+            starters: ['As the volume of the jar increased, the time', 'For example,', 'This is because', 'A bigger jar'],
+            points: ['The time is directly proportional to the volume of the jar: a straight line through the origin.', 'Evidence: two readings with units, or about 24 s for each 1000 cm³ from your line.', 'Combustion needs oxygen, and the candle goes out when the oxygen in the jar runs too low.', 'A jar twice as big holds twice the oxygen, and the candle uses it at about the same rate, so it burns for twice as long.'],
+            model: (lab) => { const d = Studio.inq.sorted(lab); const a = d[0], b = d[d.length - 1]; return `As the volume of the jar increased, the time the candle burned increased in direct proportion: the graph is a straight line through the origin.${a && b ? ` Under ${a.x} cm³ it burned for ${a.y.toFixed(1)} s, and under ${b.x} cm³ for ${b.y.toFixed(1)} s.` : ''} My line gives about ${sn(fitOf(lab, 0.024).m * 1000 + fitOf(lab, 0.024).c, 1)} s for each 1000 cm³. This is because combustion needs oxygen, and the candle goes out when the oxygen in the jar runs too low. A jar twice as big holds twice the oxygen, and the candle uses it at about the same rate, so it burns for twice as long.`; } },
+
+          { type: 'next', title: 'Your next question',
+            ask: 'What would you investigate next?',
+            ideas: ['Does a thicker candle go out sooner under the same jar?', 'Would a jar filled with breathed out air put the candle out sooner?', 'Does the candle burn longer if the jar stands in a dish of water?', 'How much of the oxygen is left in the jar when the flame goes out?'] },
+        ] },
+
+      /* damp iron wool in a tube of air over water: it uses up about a fifth of the air, the oxygen, and then stops */
+      { id: 'rustair', shape: 'curve', title: 'How much of the air does rust use?', mins: 15,
+        question: 'How much of the air in a tube does damp iron wool use up as it rusts, and how quickly?',
+        finding: 'The air used up rose quickly at first, then more and more slowly, and levelled off at about 10.4 cm³ of the 50.0 cm³: about a fifth of the air, about 21%. Rusting takes oxygen from the air, and the water rises to take its place; once the oxygen is used up, the rusting stops, though plenty of iron is left. The tube with no iron wool did not change, so the iron wool caused it.',
+        vars: {
+          x: { label: 'time', unit: 'days', min: 0, max: 8, major: 1, minor: 0.5, dp: 0 },
+          y: { label: 'air used up', unit: 'cm³', min: 0, max: 12, major: 2, minor: 0.5, dp: 1 },
+        },
+        model: (d) => 10.4 * (1 - Math.exp(-d / 1.6)),
+        links: [
+          { to: 'lc-oxid', text: 'Rusting is oxidation: the iron combines with oxygen from the air, and takes it out of the tube.' },
+          { to: 'lm-pctof', text: '10.4 cm³ out of 50.0 cm³ is about 21%: a percentage puts the oxygen on a scale of a hundred.' },
+          { to: 'lp-press', text: 'The air outside presses on the water in the trough and pushes it up into the space the oxygen left, as it pushes a drink up a straw.' },
+          { to: 'c-air', text: 'In Sec 3 and 4 Chemistry, dry air is described as about 78% nitrogen and 21% oxygen: the oxygen is what this tube measures.' },
+        ],
+        screens: [
+          { type: 'predict', title: 'Wonder',
+            text: 'In the lesson, iron rusted only where it had both air and water. Rusting takes something from the air. Now you will push damp iron wool to the top of a tube of air, stand it in water, and watch the level each day.',
+            ask: 'How much of the 50 cm³ of air in the tube do you think the rusting will use up?',
+            options: ['About a fifth of it, and then no more', 'All of it, given long enough', 'Hardly any: rust forms only on the surface', 'About half of it'],
+            after: 'Your prediction is saved. First, look at how the test is set up.' },
+
+          { type: 'choice', title: 'Why the second tube?',
+            text: 'Tube A holds damp iron wool. Tube B is set up in exactly the same way, with no iron wool.',
+            ask: 'Why set up tube B?',
+            options: ['It is a control: if its level stays put, any change in A is caused by the iron wool, not by the room warming or cooling', 'To have twice as many results', 'To show that water rises up a tube by itself', 'To catch any rust that falls from A'],
+            answer: 0,
+            wrong: { 1: 'Tube B has no iron wool, so it cannot repeat A. What could it rule out?', 2: 'If water rose by itself, what would that do to the readings in A?', 3: 'Tube B stands on its own. What is different about it?' },
+            why: 'Air in a tube swells a little when the room warms and shrinks when it cools, and that alone moves the level. Tube B goes through everything A does except the iron wool. If its level stays at 50.0 cm³, the rise in A is caused by the rusting.' },
+
+          { type: 'run', title: 'Read it each day',
+            ask: 'Record the reading now, on day 0. Then wait a day and record it again, each day, for at least a week.',
+            rig: { type: 'rustrig' }, need: 8, max: 10,
+            start: 'Record the first reading now, on day 0. Then wait a day.', more: 'Wait a day, then record the next reading.',
+            auto: [0, 1, 2, 3, 4, 5, 6, 7, 8],
+            enough: (lab, set) => { const xs = (lab[set || 'data'] || []).map((r) => r.x); return Math.min(...xs) > 0 ? 'Your readings miss the start. Press Start again, and record the first reading on day 0.' : Math.max(...xs) < 7 ? `Your readings stop at day ${Math.max(...xs)}. Keep going to at least day 7, to see what happens in the end.` : ''; },
+            why: 'A reading each day, from the day the tubes were set up until the level had stopped moving: enough to see the whole shape.' },
+
+          { type: 'plot', title: 'Plot your readings',
+            ask: 'Plot each reading as a cross: across to the day, then up to the air used up.' },
+
+          { type: 'trend', title: 'The pattern',
+            ask: 'Describe the shape of your graph.',
+            options: ['It rises quickly at first, then more and more slowly, and levels off', 'It rises by the same amount each day', 'It rises more and more quickly', 'It rises, then falls'],
+            answer: 0,
+            wrong: { 1: 'Compare the air used up on the first day with the air used up between day 7 and day 8.', 2: 'Where is your graph steepest, at the start or at the end?', 3: 'Is any reading lower than the one before it, allowing for a fifth of a cm³ of wobble?' },
+            why: 'About 5 cm³ was used up on the first day, but almost nothing in the last two. The crosses climb steeply, then level off at about 10.4 cm³.' },
+
+          { type: 'verdict', ask: 'Does your evidence support your prediction?', truth: [0],
+            yes: 'Your evidence supports it: the rusting used up about a fifth of the air, and then no more.',
+            no: 'Your evidence overturned it. The rusting used up about 10.4 cm³ of the 50.0 cm³, about a fifth of the air, and then stopped.' },
+
+          { type: 'number', title: 'Where it levels off',
+            fig: { type: 'iqgraph', fit: true },
+            ask: 'Follow the curve to the right. About how much air is used up by the time it levels off?',
+            answer: 10.4, tol: 0.6, unit: 'cm³',
+            hint: 'Look at your last two or three readings. Where are they settling?',
+            why: 'The last readings settle at about 10.4 cm³: after that, waiting longer uses up no more air.' },
+
+          { type: 'number', title: 'What share of the air?',
+            ask: 'The tube held 50.0 cm³ of air. What percentage of it did the rusting use up?',
+            answer: 21, tol: 2, unit: '%',
+            hint: 'The air used up ÷ 50.0 × 100%.',
+            why: '10.4 ÷ 50.0 × 100% is about 21%: about a fifth of the air.' },
+
+          { type: 'choice', title: 'Why does it stop?',
+            ask: 'There is plenty of iron wool left, still grey under the rust. So why does the level stop rising?',
+            options: ['The oxygen in the tube is used up, and the rest of the air does not react with the iron', 'The iron wool is all used up', 'The water in the trough is all used up', 'The tube is full of water'],
+            answer: 0,
+            wrong: { 1: 'Plenty of grey iron is left. What else does rusting need from the tube?', 2: 'The trough is still full. What does rusting take from the air?', 3: 'Most of the tube still holds gas. What is that gas, if not oxygen?' },
+            why: 'Rusting takes oxygen from the air. Once the oxygen is used up, the rusting stops, though iron and water are left. So about 21 parts in every 100 of the air are oxygen; the rest is mostly nitrogen, which does not react with the iron. The make up of air is studied in Sec 3 and 4.' },
+
+          { type: 'choice', title: 'Why does the water rise?',
+            ask: 'Nothing pulls on the water. Why does it rise up tube A?',
+            options: ['With the oxygen gone, the gas left in the tube presses less on the water, and the air outside pushes water up the tube', 'The rust sucks the water up', 'The iron wool soaks it up like a sponge', 'Water is attracted to iron'],
+            answer: 0,
+            wrong: { 1: 'Rust does not suck. What has changed in the gas above the water?', 2: 'The iron wool is at the top of the tube, out of the water. What has changed in the gas?', 3: 'Tube B has no iron wool. Would that explain A rising while B stays put?' },
+            why: 'With its oxygen gone, the gas left in the tube presses less on the water. The air outside still presses on the water in the trough, so it pushes water up the tube until the pressures balance: the same push that sends a drink up a straw.' },
+
+          { type: 'choice', title: 'Use it: the candle',
+            text: 'A candle covered by a jar goes out when the oxygen runs too low. A sensor in the jar shows that the flame typically goes out while about 16 parts in every 100 of the air are still oxygen. Fresh air has about 21.',
+            ask: 'About what share of the oxygen in the jar did the candle use before it went out?',
+            options: ['About a quarter: 5 of the 21 parts', 'All of it', 'About half of it', 'About three quarters: 16 of the 21 parts'],
+            answer: 0,
+            wrong: { 1: 'The sensor still shows oxygen when the flame goes out. How much is left?', 2: 'Work out how many of the 21 parts were used: 21 − 16.', 3: '16 parts are what is left, not what was used.' },
+            why: '21 − 16 = 5 parts in every 100 used, out of 21: about a quarter of the oxygen. A flame stops long before the oxygen runs out, but rusting iron goes on until almost none is left. That is why rusting, not a candle, is used to measure the oxygen in air.' },
+
+          { type: 'write', title: 'Write your conclusion',
+            ask: 'Say how much of the air the rusting used up, and how quickly, with evidence from your readings, and explain what happened.',
+            starters: ['The air used up rose', 'By day', 'The rusting stopped because', 'Tube B'],
+            points: ['The air used up rose quickly at first, then more slowly, and levelled off: a curve.', 'Evidence: about 5 cm³ by day 1, levelling off at about 10.4 cm³ of the 50.0 cm³.', 'Rusting used up the oxygen in the air, about a fifth of it (about 21%), then stopped though iron was left.', 'Tube B, the control, did not change, so the rise in A was caused by the rusting iron.'],
+            model: (lab) => { const d = Studio.inq.sorted(lab); const one = d.find((r) => r.x === 1), last = d[d.length - 1]; return `The air used up rose quickly at first, then more and more slowly, and levelled off: the graph is a curve.${one ? ` By day 1, ${one.y.toFixed(1)} cm³ had been used up;` : ''}${last ? ` by day ${last.x} it was ${last.y.toFixed(1)} cm³ of the 50.0 cm³, about ${Math.round(last.y / 50 * 100)}%.` : ''} Rusting takes oxygen from the air, and the water rose to take its place. The rusting stopped once the oxygen was used up, though iron wool was left, so about a fifth of the air is oxygen. Tube B, with no iron wool, did not change, so the rise in tube A was caused by the rusting.`; } },
+
+          { type: 'next', title: 'Your next question',
+            ask: 'What would you investigate next?',
+            ideas: ['Would dry iron wool use up any of the air at all?', 'Does iron wool wetted with salty water use up the oxygen sooner?', 'Would twice as much iron wool use up more than a fifth of the air?', 'Does iron wool coated in oil use up any air?'] },
         ] },
     ],
 

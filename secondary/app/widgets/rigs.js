@@ -41,6 +41,8 @@
    salerig    a jacket on sale: a percentage, or a fixed sum, off every week (Mathematics)
    fizzrig    marble chips tipped into acid in an open flask on a balance, weighed before and after (Chemistry)
    neutrig    alkali run in from a burette until Universal Indicator turns green (Chemistry)
+   jarrig     a lit candle covered with a jar of air, timed until the flame goes out (Chemistry)
+   rustrig    damp iron wool in a tube of air standing in water, read each day (Chemistry)
    A rig shows the apparatus and its controls and gives a reading
    when asked: read() for the current setting (or null while a run
    is going), at(x) for a setting chosen by code. See inquiry.js.
@@ -2817,4 +2819,138 @@
     };
   });
   S.neutVol = neutVol;
+
+  /* ---------- jarrig: a lit candle covered with a jar of air, timed until the flame goes out ---------- */
+  // The candle uses oxygen at a steady rate and goes out when the oxygen in the jar falls to the same level, about 16 parts
+  // in every 100 of the air, whatever the jar. So the time is in proportion to the volume: 0.024 s for every cm³ (a small
+  // candle; real candles and jars vary). Modelled, not measured, with a small fixed error on each timing (up to 0.3 s), as a
+  // hand on a stopwatch adds.
+  const JAR_ERR = [0.2, -0.3, 0.1, 0.3, -0.2, 0.2, -0.1, -0.3];
+  const jarTime = (V) => Math.round((0.024 * V + (V % 250 === 0 ? JAR_ERR[V / 250 - 1] || 0 : 0)) * 10) / 10;
+  S.rig('jarrig', (host, cfg, api) => {
+    const W = 340, H = 232, BY = 214, MAT = 208, CX = 128, still = S.reducedMotion();
+    let V = cfg.V || 1000, state = 'ready', p = 0, raf = 0, t0 = 0, D = 2000, off = false;
+    const w = el('div', 'rg'); host.appendChild(w);
+    w.innerHTML = `<div class="rg-stage"><svg class="rg-svg" viewBox="0 0 ${W} ${H}" role="img"></svg></div>`;
+    const svg = w.querySelector('svg');
+    const read = el('div', 'rg-read'); w.appendChild(read);
+    const st = stepper(w, { label: 'Volume of the jar', fmt: (v) => `${v} cm³`, min: 250, max: 2000, step: 250, value: V, minus: 'A smaller jar', plus: 'A bigger jar', onChange: (v) => { V = v; reset(); } });
+    const row = el('div', 'rg-ctl', '<button class="btn" type="button" data-go>Cover the candle</button>'); w.appendChild(row);
+    const go = row.querySelector('[data-go]');
+    const note = el('div', 'rg-note'); w.appendChild(note);
+    w.appendChild(el('div', 'rg-small', 'Each time: the same small candle, relit and burning steadily on a heatproof mat, is covered with a jar full of fresh air, and the stopwatch runs from the moment the jar touches the mat until the flame goes out. The jar is aired between runs. The clock is sped up. Modelled, not measured, with a small error on each timing, as a hand on a stopwatch adds.'));
+    function reset() { cancelAnimationFrame(raf); raf = 0; state = 'ready'; p = 0; draw(); api.changed(); }
+    function frame(now) {
+      if (!host.isConnected) { raf = 0; return; }
+      p = clamp((now - t0) / D, 0, 1); draw();
+      if (p < 1) raf = requestAnimationFrame(frame); else { raf = 0; state = 'done'; draw(); api.changed(); }
+    }
+    go.addEventListener('click', () => {
+      if (off || state === 'running') return;
+      if (state === 'done') { reset(); return; }
+      state = 'running'; api.changed();
+      if (still) { p = 1; state = 'done'; draw(); api.changed(); return; }
+      D = 1400 + 25 * jarTime(V); t0 = performance.now(); raf = requestAnimationFrame(frame);
+    });
+    function draw() {
+      const T = jarTime(V), done = state === 'done', run = state === 'running';
+      const down = run ? Math.min(1, p / 0.12) : done ? 1 : 0, q = run ? clamp((p - 0.12) / 0.88, 0, 1) : done ? 1 : 0;
+      const clock = run ? Math.floor(T * q * 10) / 10 : done ? T : 0;
+      let g = `<line class="bench" x1="8" y1="${BY}" x2="332" y2="${BY}"/><rect x="${CX - 80}" y="${MAT}" width="160" height="6" rx="1.5" style="fill:color-mix(in srgb,var(--ink) 18%,var(--paper));stroke:var(--ink3);stroke-width:1"/>`;
+      // the candle, its wick and its flame, which shrinks and flickers as the oxygen runs low
+      g += `<rect x="${CX - 8}" y="${MAT - 32}" width="16" height="32" rx="2" style="fill:var(--paper);stroke:var(--ink2);stroke-width:1.4"/><line x1="${CX}" y1="${MAT - 32}" x2="${CX}" y2="${MAT - 37}" style="stroke:var(--ink);stroke-width:1.6"/>`;
+      const fl = done ? 0 : 1 - 0.55 * Math.pow(q, 2.5);
+      if (fl > 0) { const fh = 15 * fl, fw = 5 * fl, fy = MAT - 37; g += `<path d="M${CX} ${f1(fy - fh)}C${f1(CX + fw)} ${f1(fy - fh * 0.45)} ${f1(CX + fw)} ${fy} ${CX} ${fy}C${f1(CX - fw)} ${fy} ${f1(CX - fw)} ${f1(fy - fh * 0.45)} ${CX} ${f1(fy - fh)}Z" style="fill:#e2602a"/><path d="M${CX} ${f1(fy - fh * 0.55)}C${f1(CX + fw * 0.45)} ${f1(fy - fh * 0.25)} ${f1(CX + fw * 0.4)} ${fy - 1} ${CX} ${fy - 1}C${f1(CX - fw * 0.4)} ${fy - 1} ${f1(CX - fw * 0.45)} ${f1(fy - fh * 0.25)} ${CX} ${f1(fy - fh * 0.55)}Z" style="fill:#f3c34a"/>`; }
+      if (done) g += `<path d="M${CX} ${MAT - 39}c-4 -6 4 -10 0 -16s4 -10 0 -16" style="fill:none;stroke:var(--ink3);stroke-width:1.2;stroke-dasharray:2 3"/>`;
+      // the jar: an upturned glass, its size from its volume, held above until it covers the candle
+      const s = Math.cbrt(V / 2000), jw = 150 * s, jh = 170 * s, lift = 26 * (1 - down), bot = MAT - lift, top = bot - jh;
+      g += `<path d="M${f1(CX - jw / 2)} ${f1(bot)}V${f1(top + 8)}Q${f1(CX - jw / 2)} ${f1(top)} ${f1(CX - jw / 2 + 8)} ${f1(top)}H${f1(CX + jw / 2 - 8)}Q${f1(CX + jw / 2)} ${f1(top)} ${f1(CX + jw / 2)} ${f1(top + 8)}V${f1(bot)}" style="fill:color-mix(in srgb,var(--physics) 6%,transparent)" class="glass"/>`;
+      g += `<text class="halo" x="${CX}" y="${f1(top - 8)}" text-anchor="middle">${V} cm³</text>`;
+      // the stopwatch
+      g += `<rect x="236" y="120" width="92" height="56" rx="12" style="fill:color-mix(in srgb,var(--ink) 8%,var(--paper));stroke:var(--ink2);stroke-width:1.4"/><rect x="${282 - 4}" y="112" width="8" height="8" rx="2" style="fill:var(--ink3)"/>`;
+      g += `<rect class="lcd" x="246" y="134" width="72" height="28" rx="5"/><text class="lcdt" x="310" y="154" text-anchor="end">${clock.toFixed(1)} s</text><text x="282" y="194" text-anchor="middle">stopwatch</text>`;
+      svg.innerHTML = g;
+      svg.setAttribute('aria-label', done ? `The flame went out ${T.toFixed(1)} seconds after the ${V} cubic centimetre jar covered it.` : run ? `A ${V} cubic centimetre jar covers a burning candle. The stopwatch reads ${clock.toFixed(1)} seconds.` : `A burning candle on a heatproof mat, with a ${V} cubic centimetre jar held above it, and a stopwatch at zero.`);
+      read.innerHTML = `<span>Jar</span><b>${V} cm³</b><span>Burned for</span><b>${done ? `${T.toFixed(1)} s` : run ? 'timing' : '?'}</b>`;
+      go.textContent = run ? 'Burning' : done ? 'Air the jar and relight' : 'Cover the candle';
+      go.disabled = off || run;
+      note.textContent = done ? `The flame went out after ${T.toFixed(1)} s. Record it, or try a different jar.` : run ? 'Timing: watch the flame.' : 'The candle is burning steadily. Cover it with the jar, and the stopwatch starts.';
+    }
+    draw();
+    return {
+      read: () => (state === 'done' ? { x: V, y: jarTime(V) } : null),
+      at: (x) => ({ x, y: jarTime(x) }),
+      set(x) { if (!(x >= 100 && x <= 3000)) return null; cancelAnimationFrame(raf); raf = 0; V = x; if (x % 250 === 0 && x <= 2000) st.set(x); state = 'done'; p = 1; draw(); return { x, y: jarTime(x) }; },
+      lock(on) { off = on; st.lock(on); draw(); },
+      destroy() { cancelAnimationFrame(raf); },
+    };
+  });
+  S.jarTime = jarTime;
+
+  /* ---------- rustrig: damp iron wool in a tube of air standing in water, read each day ---------- */
+  // 50.0 cm³ of air is trapped above the water. Rusting iron takes oxygen from it, and the water rises to take its place. Air
+  // is about 21 parts in every 100 oxygen, and damp iron wool uses almost all of it, 10.4 cm³, most in the first two days.
+  // The tube is read to the nearest 0.2 cm³. Modelled on typical class results, not measured, with a small fixed error.
+  const RUST_ERR = [0, 0.2, -0.2, 0.2, 0, 0, 0, 0, 0];
+  const rustUsed = (d) => Math.round((10.4 * (1 - Math.exp(-d / 1.6)) + (RUST_ERR[d] || 0)) * 5) / 5;
+  S.rig('rustrig', (host, cfg, api) => {
+    const W = 340, H = 240, END = 8, TOP = 30, ZERO = 166, still = S.reducedMotion(), PER = (ZERO - TOP) / 50;
+    let d = 0, shown = 0, moving = false, raf = 0, off = false;
+    const w = el('div', 'rg'); host.appendChild(w);
+    w.innerHTML = `<div class="rg-stage"><svg class="rg-svg" viewBox="0 0 ${W} ${H}" role="img"></svg></div>`;
+    const svg = w.querySelector('svg');
+    const note = el('div', 'rg-note'); w.appendChild(note);
+    const read = el('div', 'rg-read'); w.appendChild(read);
+    const row = el('div', 'rg-ctl', '<button class="btn" type="button" data-go>Wait a day</button><button class="btn quiet small" type="button" data-again>Start again</button>'); w.appendChild(row);
+    const go = row.querySelector('[data-go]'), again = row.querySelector('[data-again]');
+    w.appendChild(el('div', 'rg-small', 'Two tubes, each holding 50.0 cm³ of air above water in a trough. Tube A has damp iron wool pushed to its top; tube B, the control, has none. The level is read each day to the nearest 0.2 cm³. Modelled on typical class results, not measured, with a small error on each reading.'));
+    go.addEventListener('click', () => {
+      if (off || moving || d >= END) return;
+      d += 1;
+      if (still) { shown = d; draw(); api.changed(); return; }
+      moving = true; frame.from = shown; frame.t0 = performance.now(); draw(); api.changed(); raf = requestAnimationFrame(frame);
+    });
+    again.addEventListener('click', () => { if (off || moving) return; d = 0; shown = 0; draw(); api.changed(); });
+    function frame(now) {
+      if (!host.isConnected) return;
+      const q = clamp((now - frame.t0) / 900, 0, 1);
+      shown = frame.from + (d - frame.from) * q; draw();
+      if (q < 1) raf = requestAnimationFrame(frame); else { raf = 0; moving = false; shown = d; draw(); api.changed(); }
+    }
+    // the volume used, drawn smoothly between whole days while the day passes
+    const usedAt = (x) => { const a = Math.floor(x), b = Math.min(END, a + 1); return a === x ? rustUsed(a) : rustUsed(a) + (rustUsed(b) - rustUsed(a)) * (x - a); };
+    function tube(cx, used, wool, label) {
+      const lvl = ZERO - used * PER;
+      let g = `<rect class="water" x="${cx - 12}" y="${f1(lvl)}" width="24" height="${f1(204 - lvl)}"/><line x1="${cx - 12}" y1="${f1(lvl)}" x2="${cx + 12}" y2="${f1(lvl)}" style="stroke:var(--ink2);stroke-width:1.2"/>`;
+      if (wool != null) { const c = `color-mix(in srgb,#a0522d ${Math.round(wool * 85)}%,#8b8d92)`; g += `<path d="M${cx - 9} ${TOP + 4}c4 6 8 -4 12 3s-6 8 -2 12 8 -6 8 2-10 6-14 2 2 -8 -4 -9z" style="fill:none;stroke:${c};stroke-width:2.4;stroke-linejoin:round"/><path d="M${cx - 8} ${TOP + 14}c5 -4 9 4 14 -1" style="fill:none;stroke:${c};stroke-width:2"/>`; }
+      for (let v = 0; v <= 50; v += 5) { const y = TOP + v * PER; g += `<line class="tick" x1="${cx + 12}" y1="${f1(y)}" x2="${cx + (v % 10 ? 7 : 4)}" y2="${f1(y)}"/>`; if (v % 10 === 0) g += `<text class="num" x="${cx + 16}" y="${f1(y + 4)}" style="font-size:10.5px">${v}</text>`; }
+      g += `<path d="M${cx - 13} 206V${TOP + 6}Q${cx - 13} ${TOP - 2} ${cx - 5} ${TOP - 2}H${cx + 5}Q${cx + 13} ${TOP - 2} ${cx + 13} ${TOP + 6}V206" class="glass" style="stroke-width:2"/>`;
+      return g + `<text x="${cx}" y="${TOP - 12}" text-anchor="middle">${label}</text>`;
+    }
+    function draw() {
+      const u = usedAt(shown), wool = u / 10.4;
+      let g = `<line class="bench" x1="8" y1="226" x2="332" y2="226"/>`;
+      // the trough of water
+      g += `<rect class="water" x="34" y="184" width="272" height="38"/><path d="M30 178V222H310V178" class="glass" style="stroke-width:2.2"/><line x1="34" y1="184" x2="306" y2="184" style="stroke:var(--ink3);stroke-width:1"/>`;
+      g += tube(118, u, wool, 'A: damp iron wool') + tube(236, 0, null, 'B: no iron wool');
+      g += `<text x="300" y="216" text-anchor="end">water</text><text x="20" y="${ZERO + 4}" style="font-size:11px">start</text><line x1="50" y1="${ZERO}" x2="102" y2="${ZERO}" style="stroke:var(--ink3);stroke-width:1;stroke-dasharray:3 3"/>`;
+      svg.innerHTML = g;
+      const r = rustUsed(d);
+      svg.setAttribute('aria-label', `Day ${d}. In tube A, with damp iron wool, the water has risen ${r.toFixed(1)} cubic centimetres, so ${(50 - r).toFixed(1)} cubic centimetres of air are left. In tube B, with no iron wool, the water has not moved.`);
+      read.innerHTML = `<span>Day</span><b>${moving ? 'passing' : d}</b><span>Air left in A</span><b>${moving ? 'changing' : `${(50 - r).toFixed(1)} cm³`}</b><span>Air used up in A</span><b>${moving ? 'changing' : `${r.toFixed(1)} cm³`}</b><span>Air left in B</span><b>50.0 cm³</b>`;
+      note.textContent = moving ? 'A day passes.' : d === 0 ? 'Day 0: the tubes have just been set up. Record the reading, then wait a day.' : `Day ${d}: ${r.toFixed(1)} cm³ of air used up in tube A since the start; tube B has not changed.${d >= END ? ` That is ${END} days.` : ''}`;
+      go.disabled = off || moving || d >= END;
+      go.textContent = d >= END ? `That is ${END} days` : 'Wait a day';
+      again.disabled = off || moving || d === 0;
+    }
+    draw();
+    return {
+      read: () => (moving ? null : { x: d, y: rustUsed(d) }),
+      at: (x) => ({ x, y: rustUsed(x) }),
+      set(x) { if (!Number.isInteger(x) || x < 0 || x > END) return null; cancelAnimationFrame(raf); raf = 0; moving = false; d = x; shown = x; draw(); return { x, y: rustUsed(x) }; },
+      lock(on) { off = on; draw(); },
+      destroy() { cancelAnimationFrame(raf); raf = 0; },
+    };
+  });
+  S.rustUsed = rustUsed;
 })();

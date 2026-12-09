@@ -204,6 +204,19 @@ const ok = (name, cond, extra) => res.push(`${cond ? 'PASS' : 'FAIL'} ${name}${e
   await p.waitForFunction((s) => !document.querySelector(s).disabled, recBtn, { timeout: 6000 });
   await p.click(recBtn);
   ok('neutrig: 28 cm³ of the stronger acid needs more than the burette holds, and is refused', /bad/.test(await p.$eval('.iq-status', (e) => e.className)) && /more than the 50 cm³ the burette holds/.test(await p.$eval('.iq-status', (e) => e.textContent)), await p.$eval('.iq-status', (e) => e.textContent));
+  await go('#/i/c-chg/candlejar', { 'draft:c-chg/candlejar': { i: 2, lab: { data: [] } } });
+  ok('jarrig: record disabled before the jar covers the candle', await p.$eval(recBtn, (e) => e.disabled));
+  await p.click('.rg-ctl [data-go]');
+  await p.waitForFunction((s) => !document.querySelector(s).disabled, recBtn, { timeout: 8000 });
+  ok('jarrig: under a 1000 cm³ jar the candle burns for 24.3 s', /1000 cm³.*24\.3 s/.test(await p.$eval('.rg-read', (e) => e.textContent)), await p.$eval('.rg-read', (e) => e.textContent));
+  await p.click('.rg-ctl .nw-step[data-d="-1"]');
+  ok('jarrig: a new jar must cover the candle again', await p.$eval(recBtn, (e) => e.disabled) && /750 cm³/.test(await p.$eval('.rg-read', (e) => e.textContent)), await p.$eval('.rg-read', (e) => e.textContent));
+  await go('#/i/c-chg/rustair', { 'draft:c-chg/rustair': { i: 2, lab: { data: [] } } });
+  ok('rustrig: day 0, nothing used up, ready to record', /Day0.*Air used up in A0\.0 cm³.*Air left in B50\.0 cm³/.test(await p.$eval('.rg-read', (e) => e.textContent)) && !(await p.$eval(recBtn, (e) => e.disabled)), await p.$eval('.rg-read', (e) => e.textContent));
+  for (let k = 0; k < 2; k++) { await p.click('.rg-ctl [data-go]'); await p.waitForFunction((s) => !document.querySelector(s).disabled, recBtn, { timeout: 6000 }); }
+  ok('rustrig: by day 2, 7.2 cm³ used up in A, and B unchanged', /Day2.*Air left in A42\.8 cm³.*Air used up in A7\.2 cm³.*Air left in B50\.0 cm³/.test(await p.$eval('.rg-read', (e) => e.textContent)), await p.$eval('.rg-read', (e) => e.textContent));
+  for (let k = 0; k < 6; k++) { await p.click('.rg-ctl [data-go]'); await p.waitForFunction((s) => !document.querySelector(s).disabled, recBtn, { timeout: 6000 }); }
+  ok('rustrig: levels off at 10.4 cm³ on day 8, and stops there', /Day8.*Air used up in A10\.4 cm³/.test(await p.$eval('.rg-read', (e) => e.textContent)) && await p.$eval('.rg-ctl [data-go]', (e) => e.disabled), await p.$eval('.rg-read', (e) => e.textContent));
   ok('no console errors', errs.length === 0, errs.slice(0, 3).join(' | '));
   console.log(res.join('\n'));
   await b.close();
