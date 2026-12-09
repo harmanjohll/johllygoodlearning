@@ -43,6 +43,8 @@
    neutrig    alkali run in from a burette until Universal Indicator turns green (Chemistry)
    jarrig     a lit candle covered with a jar of air, timed until the flame goes out (Chemistry)
    rustrig    damp iron wool in a tube of air standing in water, read each day (Chemistry)
+   woodrig    twenty woodlice in a choice chamber, dry on one side and damp on the other, counted each minute (Biology)
+   litterrig  bags of dead leaves in coarse or fine mesh on a forest floor, one dug up, dried and weighed every two weeks (Biology)
    A rig shows the apparatus and its controls and gives a reading
    when asked: read() for the current setting (or null while a run
    is going), at(x) for a setting chosen by code. See inquiry.js.
@@ -2953,4 +2955,156 @@
     };
   });
   S.rustUsed = rustUsed;
+
+  /* ---------- woodrig: twenty woodlice in a choice chamber, counted on each side once a minute ---------- */
+  // Ten woodlice start on each side. Over damp paper they slow down and stay; over the drying agent they keep moving, so
+  // they collect on the damp side, about 18 of the 20 after a few minutes. With both sides dry (the control) they stay
+  // about evenly spread. The counts are fixed, modelled on typical class results, not measured.
+  const WOOD = { damp: [10, 13, 15, 15, 17, 17, 18, 18, 17, 18, 18], control: [10, 9, 11, 10, 10, 9, 11, 10, 11, 10, 9] };
+  const woodCount = (mode, t) => (WOOD[mode] || WOOD.damp)[t];
+  const WRANK = [3, 11, 7, 16, 0, 9, 14, 5, 18, 2, 12, 6, 19, 1, 10, 15, 4, 13, 8, 17];
+  const hsh = (a, b) => { const v = Math.sin(a * 12.9898 + b * 78.233) * 43758.5453; return v - Math.floor(v); };
+  let woodSeq = 0;
+  S.rig('woodrig', (host, cfg, api) => {
+    const cid = `wdclip${++woodSeq}`;
+    const W = 340, H = 252, CX = 150, CY = 112, R = 92, END = 10, mode = cfg.mode === 'control' ? 'control' : 'damp', still = S.reducedMotion();
+    let t = 0, shown = 0, moving = false, raf = 0, off = false;
+    const w = el('div', 'rg'); host.appendChild(w);
+    w.innerHTML = `<div class="rg-stage"><svg class="rg-svg" viewBox="0 0 ${W} ${H}" role="img"></svg></div>`;
+    const svg = w.querySelector('svg');
+    const note = el('div', 'rg-note'); w.appendChild(note);
+    const read = el('div', 'rg-read'); w.appendChild(read);
+    const row = el('div', 'rg-ctl', '<button class="btn" type="button" data-go>Wait a minute</button><button class="btn quiet small" type="button" data-again>Start again</button>'); w.appendChild(row);
+    const go = row.querySelector('[data-go]'), again = row.querySelector('[data-again]');
+    w.appendChild(el('div', 'rg-small', mode === 'control'
+      ? 'The control: the same chamber with drying agent under both halves, so both sides are dry. Twenty woodlice on a gauze floor, ten put on each side, in an even, dim light. Counted once a minute. Modelled on typical class results, not measured.'
+      : 'A choice chamber: drying agent under the left half, wet paper under the right, and a gauze floor between the woodlice and both. Twenty woodlice, ten put on each side, in an even, dim light. Counted once a minute. Modelled on typical class results, not measured.'));
+    go.addEventListener('click', () => {
+      if (off || moving || t >= END) return;
+      t += 1;
+      if (still) { shown = t; draw(); api.changed(); return; }
+      moving = true; frame.t0 = performance.now(); draw(); api.changed(); raf = requestAnimationFrame(frame);
+    });
+    again.addEventListener('click', () => { if (off || moving) return; t = 0; shown = 0; draw(); api.changed(); });
+    function frame(now) {
+      if (!host.isConnected) return;
+      const q = clamp((now - frame.t0) / 1100, 0, 1);
+      shown = t - 1 + q; draw();
+      if (q < 1) raf = requestAnimationFrame(frame); else { raf = 0; moving = false; shown = t; draw(); api.changed(); }
+    }
+    // where woodlouse i is at minute m: its side from its rank, its place in that half from a fixed hash
+    function spot(i, m) {
+      const right = WRANK[i] < woodCount(mode, m);
+      const settle = mode === 'damp' && right && m > 0 ? Math.min(1, m / 4) : 0;
+      const a = (hsh(i, m * 3 + 1) - 0.5) * 2.6, r = 12 + (52 - 10 * settle) * Math.sqrt(hsh(i, m * 3 + 2)) + 12 * settle;
+      const ang = right ? a : Math.PI + a;
+      return [CX + Math.cos(ang) * r + (right ? 6 : -6), CY + Math.sin(ang) * r * 0.97];
+    }
+    function louse(x, y, hd) {
+      const d = hd * 180 / Math.PI;
+      return `<g transform="translate(${f1(x)} ${f1(y)}) rotate(${f1(d)})"><ellipse rx="7" ry="4.3" style="fill:color-mix(in srgb,var(--ink) 52%,var(--paper));stroke:var(--ink);stroke-width:.9"/><line x1="-2.6" y1="-4" x2="-2.6" y2="4" style="stroke:var(--paper);stroke-width:.8"/><line x1="0.6" y1="-4.2" x2="0.6" y2="4.2" style="stroke:var(--paper);stroke-width:.8"/><line x1="3.6" y1="-3.6" x2="3.6" y2="3.6" style="stroke:var(--paper);stroke-width:.8"/><line x1="7" y1="-1.5" x2="10" y2="-3.5" style="stroke:var(--ink);stroke-width:.9"/><line x1="7" y1="1.5" x2="10" y2="3.5" style="stroke:var(--ink);stroke-width:.9"/></g>`;
+    }
+    function draw() {
+      const a = Math.floor(shown), b = Math.min(END, a + 1), q = shown - a;
+      let g = `<defs><clipPath id="${cid}"><circle cx="${CX}" cy="${CY}" r="${R}"/></clipPath></defs>`;
+      const dry = 'color-mix(in srgb,#C9B27A 26%,var(--paper))', damp = 'color-mix(in srgb,var(--physics) 20%,var(--paper))';
+      g += `<g clip-path="url(#${cid})"><rect x="${CX - R}" y="${CY - R}" width="${R}" height="${2 * R}" style="fill:${dry}"/><rect x="${CX}" y="${CY - R}" width="${R}" height="${2 * R}" style="fill:${mode === 'control' ? dry : damp}"/>`;
+      for (let k = -R; k <= R; k += 9) g += `<line x1="${CX - R}" y1="${CY + k}" x2="${CX + R}" y2="${CY + k}" style="stroke:var(--ink3);stroke-width:.4;opacity:.5"/><line x1="${CX + k}" y1="${CY - R}" x2="${CX + k}" y2="${CY + R}" style="stroke:var(--ink3);stroke-width:.4;opacity:.5"/>`;
+      g += `</g><line x1="${CX}" y1="${CY - R}" x2="${CX}" y2="${CY + R}" style="stroke:var(--ink2);stroke-width:1.6;stroke-dasharray:6 4"/><circle cx="${CX}" cy="${CY}" r="${R}" class="glass" style="stroke-width:2.4"/>`;
+      for (let i = 0; i < 20; i++) {
+        const p0 = spot(i, a), p1 = spot(i, b), x = p0[0] + (p1[0] - p0[0]) * q, y = p0[1] + (p1[1] - p0[1]) * q;
+        const mv = Math.hypot(p1[0] - p0[0], p1[1] - p0[1]) > 1 && moving;
+        g += louse(x, y, mv ? Math.atan2(p1[1] - p0[1], p1[0] - p0[0]) : hsh(i, a * 7 + 5) * 6.283);
+      }
+      g += `<text x="${CX - 50}" y="${CY + R + 18}" text-anchor="middle">left: dry</text><text x="${CX + 50}" y="${CY + R + 18}" text-anchor="middle">right: ${mode === 'control' ? 'dry' : 'damp'}</text>`;
+      g += `<text x="${CX - 50}" y="${CY + R + 33}" text-anchor="middle" style="font-size:11px">drying agent below</text><text x="${CX + 50}" y="${CY + R + 33}" text-anchor="middle" style="font-size:11px">${mode === 'control' ? 'drying agent below' : 'wet paper below'}</text>`;
+      g += `<rect x="258" y="14" width="74" height="46" rx="10" style="fill:color-mix(in srgb,var(--ink) 8%,var(--paper));stroke:var(--ink2);stroke-width:1.4"/><rect class="lcd" x="266" y="22" width="58" height="26" rx="4"/><text class="lcdt" x="318" y="41" text-anchor="end">${moving ? '…' : `${t} min`}</text>`;
+      svg.innerHTML = g;
+      const n = woodCount(mode, t);
+      svg.setAttribute('aria-label', `Minute ${t}. ${n} of the 20 woodlice are on the right side, which is ${mode === 'control' ? 'dry' : 'damp'}, and ${20 - n} on the left side, which is dry.`);
+      read.innerHTML = `<span>Minute</span><b>${moving ? 'passing' : t}</b><span>On the right (${mode === 'control' ? 'dry' : 'damp'})</span><b>${moving ? 'moving' : n}</b><span>On the left (dry)</span><b>${moving ? 'moving' : 20 - n}</b>`;
+      note.textContent = moving ? 'A minute passes. Watch where they go.' : t === 0 ? 'Minute 0: ten on each side. Record the count, then wait a minute.' : `Minute ${t}: ${n} on the right, ${20 - n} on the left.${t >= END ? ` That is ${END} minutes.` : ''}`;
+      go.disabled = off || moving || t >= END;
+      go.textContent = t >= END ? `That is ${END} minutes` : 'Wait a minute';
+      again.disabled = off || moving || t === 0;
+    }
+    draw();
+    return {
+      read: () => (moving ? null : { x: t, y: woodCount(mode, t) }),
+      at: (x) => ({ x, y: woodCount(mode, x) }),
+      set(x) { if (!Number.isInteger(x) || x < 0 || x > END) return null; cancelAnimationFrame(raf); raf = 0; moving = false; t = x; shown = x; draw(); return { x, y: woodCount(mode, x) }; },
+      lock(on) { off = on; draw(); },
+      destroy() { cancelAnimationFrame(raf); raf = 0; },
+    };
+  });
+  S.woodCount = woodCount;
+
+  /* ---------- litterrig: bags of dead leaves on a forest floor, one dug up, dried and weighed every two weeks ---------- */
+  // Each bag starts with 10.0 g of dried leaves. The same fraction of what is left goes each week: 10% in coarse mesh, which
+  // lets in earthworms, woodlice and other small animals, and 4% in fine mesh, which keeps them out and leaves the leaves to
+  // bacteria and fungi alone. The rates are chosen to show the pattern, typical of a warm, wet forest floor, not measured.
+  // The balance reads to 0.1 g, with a small fixed error.
+  const LIT = { coarse: { r: 0.9, err: [0, 0.1, -0.1, 0.1, 0, -0.1, 0.1, 0, 0] }, fine: { r: 0.96, err: [0, -0.1, 0.1, 0, 0.1, -0.1, 0, 0.1, 0] } };
+  const litMass = (mesh, wk) => { const L = LIT[mesh] || LIT.coarse; return Math.round((10 * Math.pow(L.r, wk) + (wk % 2 === 0 ? L.err[wk / 2] || 0 : 0)) * 10) / 10; };
+  S.rig('litterrig', (host, cfg, api) => {
+    const W = 340, H = 236, END = 16, mesh = cfg.mesh === 'fine' ? 'fine' : 'coarse', still = S.reducedMotion();
+    let wk = 0, moving = false, tm = 0, off = false;
+    const w = el('div', 'rg'); host.appendChild(w);
+    w.innerHTML = `<div class="rg-stage"><svg class="rg-svg" viewBox="0 0 ${W} ${H}" role="img"></svg></div>`;
+    const svg = w.querySelector('svg');
+    const note = el('div', 'rg-note'); w.appendChild(note);
+    const read = el('div', 'rg-read'); w.appendChild(read);
+    const row = el('div', 'rg-ctl', '<button class="btn" type="button" data-go>Wait two weeks</button><button class="btn quiet small" type="button" data-again>Start again</button>'); w.appendChild(row);
+    const go = row.querySelector('[data-go]'), again = row.querySelector('[data-again]');
+    w.appendChild(el('div', 'rg-small', `Nine bags of ${mesh} mesh (holes ${mesh === 'fine' ? '0.5 mm' : '5 mm'} across), each holding 10.0 g of dried leaves, laid in the leaf litter on a forest floor. One bag is dug up at the start and one every two weeks; its leaves are rinsed of soil, dried in an oven and weighed. Modelled, with rates chosen to show the pattern, not measured.`));
+    go.addEventListener('click', () => {
+      if (off || moving || wk >= END) return;
+      wk += 2;
+      if (still) { draw(); api.changed(); return; }
+      moving = true; draw(); api.changed();
+      tm = setTimeout(() => { tm = 0; if (!host.isConnected) return; moving = false; draw(); api.changed(); }, 900);
+    });
+    again.addEventListener('click', () => { if (off || moving) return; wk = 0; draw(); api.changed(); });
+    function leaf(x, y, a, s, c) { return `<path transform="translate(${f1(x)} ${f1(y)}) rotate(${f1(a)}) scale(${s})" d="M-7 0Q0 -5 7 0Q0 5 -7 0Z" style="fill:${c};stroke:color-mix(in srgb,#6b4a22 70%,var(--ink));stroke-width:.7"/>`; }
+    function draw() {
+      const m = litMass(mesh, wk), dug = wk / 2 + 1, left = 9 - dug, GY = 72;
+      let g = `<rect x="8" y="${GY}" width="324" height="44" style="fill:color-mix(in srgb,#7a5a35 22%,var(--paper))"/><rect x="8" y="${GY + 44}" width="324" height="20" style="fill:color-mix(in srgb,#7a5a35 34%,var(--paper))"/>`;
+      g += `<text x="14" y="${GY + 59}" style="font-size:11px">soil</text><text x="14" y="${GY - 6}" style="font-size:11px">leaf litter on the forest floor</text>`;
+      for (let k = 0; k < 26; k++) g += leaf(20 + k * 12.3, GY + 4 + hsh(k, 2) * 12, hsh(k, 3) * 180, 0.9, `color-mix(in srgb,#b07a3a ${40 + Math.round(hsh(k, 4) * 30)}%,var(--paper))`);
+      // the bags still in the ground, nine at the start, one fewer each time one is dug up
+      const sp = mesh === 'fine' ? 2.2 : 5.5;
+      for (let k = 0; k < 9; k++) {
+        const x = 26 + k * 34, y = GY + 16, here = k >= dug;
+        if (!here) { g += `<rect x="${x}" y="${y}" width="26" height="16" rx="2" style="fill:none;stroke:var(--ink3);stroke-width:1;stroke-dasharray:3 3"/>`; continue; }
+        g += `<rect x="${x}" y="${y}" width="26" height="16" rx="2" style="fill:color-mix(in srgb,#b07a3a ${Math.round(18 + 40 * litMass(mesh, wk) / 10)}%,var(--paper));stroke:var(--ink2);stroke-width:1.2"/>`;
+        for (let u = sp; u < 26; u += sp) g += `<line x1="${f1(x + u)}" y1="${y}" x2="${f1(x + u)}" y2="${y + 16}" style="stroke:var(--ink3);stroke-width:.5"/>`;
+        for (let u = sp; u < 16; u += sp) g += `<line x1="${x}" y1="${f1(y + u)}" x2="${x + 26}" y2="${f1(y + u)}" style="stroke:var(--ink3);stroke-width:.5"/>`;
+      }
+      if (mesh === 'coarse') g += `<path d="M${Math.min(282, 26 + Math.min(8, dug) * 34 - 6)} ${GY + 46}c6 -8 12 4 18 -4s10 2 14 -6" style="fill:none;stroke:color-mix(in srgb,#b0606a 80%,var(--ink));stroke-width:3.2;stroke-linecap:round"/>`;
+      // the balance with the last bag's dried leaves
+      const BX = 214, BY = 224;
+      g += `<rect class="scale" x="${BX}" y="${BY - 22}" width="112" height="22" rx="4"/><rect class="lcd" x="${BX + 40}" y="${BY - 18}" width="66" height="15" rx="2"/><text class="lcdt" x="${BX + 102}" y="${BY - 6}" text-anchor="end" style="font-size:12.5px">${moving ? '…' : `${m.toFixed(1)} g`}</text>`;
+      g += `<line x1="${BX + 8}" y1="${BY - 24}" x2="${BX + 104}" y2="${BY - 24}" style="stroke:var(--ink2);stroke-width:2.2"/>`;
+      if (!moving) { const n = Math.max(1, Math.round(m * 1.6)); for (let k = 0; k < n; k++) g += leaf(BX + 56 + (hsh(k, 9) - 0.5) * (12 + m * 5), BY - 28 - hsh(k, 8) * (2 + m * 1.6), hsh(k, 7) * 180, 0.8, 'color-mix(in srgb,#8a5a2a 60%,var(--paper))'); }
+      g += `<text x="${BX + 56}" y="${BY - 58}" text-anchor="middle" style="font-size:11px">dried, then weighed</text>`;
+      g += `<text x="20" y="${BY - 34}">${mesh === 'fine' ? 'fine' : 'coarse'} mesh bags</text><text x="20" y="${BY - 16}" style="font-size:11px">${mesh === 'fine' ? 'holes 0.5 mm: animals kept out' : 'holes 5 mm: small animals get in'}</text>`;
+      g += `<rect x="20" y="14" width="96" height="40" rx="9" style="fill:color-mix(in srgb,var(--ink) 8%,var(--paper));stroke:var(--ink2);stroke-width:1.4"/><rect class="lcd" x="27" y="21" width="82" height="26" rx="4"/><text class="lcdt" x="103" y="40" text-anchor="end">${moving ? '…' : `week ${wk}`}</text>`;
+      svg.innerHTML = g;
+      svg.setAttribute('aria-label', `Week ${wk}. The ${mesh} mesh bag dug up this week holds ${m.toFixed(1)} grams of dried leaves, from 10.0 grams at the start. ${left} bags are still in the ground.`);
+      read.innerHTML = `<span>Week</span><b>${moving ? 'passing' : wk}</b><span>Leaves left in the bag</span><b>${moving ? 'drying' : `${m.toFixed(1)} g`}</b><span>Bags still in the ground</span><b>${left}</b>`;
+      note.textContent = moving ? 'Two weeks pass. A bag is dug up, dried and weighed.' : wk === 0 ? 'Week 0: the first bag, dug up at once, holds the 10.0 g it started with. Record it, then wait two weeks.' : `Week ${wk}: ${m.toFixed(1)} g of leaves left in the bag.${wk >= END ? ' That was the last bag.' : ''}`;
+      go.disabled = off || moving || wk >= END;
+      go.textContent = wk >= END ? 'No bags left' : 'Wait two weeks';
+      again.disabled = off || moving || wk === 0;
+    }
+    draw();
+    return {
+      read: () => (moving ? null : { x: wk, y: litMass(mesh, wk) }),
+      at: (x) => ({ x, y: litMass(mesh, x) }),
+      set(x) { if (!Number.isInteger(x) || x < 0 || x > 24) return null; clearTimeout(tm); tm = 0; moving = false; wk = x; draw(); return { x, y: litMass(mesh, x) }; },
+      lock(on) { off = on; draw(); },
+      destroy() { clearTimeout(tm); tm = 0; },
+    };
+  });
+  S.litMass = litMass;
 })();

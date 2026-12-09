@@ -66,7 +66,7 @@ fs.mkdirSync(out, { recursive: true });
       }
       return;
     }
-    if (info.rig === 'coolrig' || info.rig === 'foldrig' || info.rig === 'warmrig' || info.rig === 'salerig' || info.rig === 'rustrig') { // record, then wait a minute, from wherever the clock stands; when wrong, stop after `need` readings, short of the end
+    if (info.rig === 'coolrig' || info.rig === 'foldrig' || info.rig === 'warmrig' || info.rig === 'salerig' || info.rig === 'rustrig' || info.rig === 'woodrig' || info.rig === 'litterrig') { // record, then wait a minute, from wherever the clock stands; when wrong, stop after `need` readings, short of the end
       for (let n = 0; n < 12; n++) {
         await p.waitForFunction(() => { const b = document.querySelector('.iq-rec [data-rec]'); return b && !b.disabled; }, null, { timeout: 8000 });
         await p.click(rec); await p.waitForTimeout(30);

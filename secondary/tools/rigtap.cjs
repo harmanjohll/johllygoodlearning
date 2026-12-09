@@ -217,6 +217,24 @@ const ok = (name, cond, extra) => res.push(`${cond ? 'PASS' : 'FAIL'} ${name}${e
   ok('rustrig: by day 2, 7.2 cm³ used up in A, and B unchanged', /Day2.*Air left in A42\.8 cm³.*Air used up in A7\.2 cm³.*Air left in B50\.0 cm³/.test(await p.$eval('.rg-read', (e) => e.textContent)), await p.$eval('.rg-read', (e) => e.textContent));
   for (let k = 0; k < 6; k++) { await p.click('.rg-ctl [data-go]'); await p.waitForFunction((s) => !document.querySelector(s).disabled, recBtn, { timeout: 6000 }); }
   ok('rustrig: levels off at 10.4 cm³ on day 8, and stops there', /Day8.*Air used up in A10\.4 cm³/.test(await p.$eval('.rg-read', (e) => e.textContent)) && await p.$eval('.rg-ctl [data-go]', (e) => e.disabled), await p.$eval('.rg-read', (e) => e.textContent));
+  await go('#/i/b-eco/woodlice', { 'draft:b-eco/woodlice': { i: 2, lab: { data: [] } } });
+  ok('woodrig: minute 0, ten on each side, ready to record', /Minute0.*damp\)10.*dry\)10/.test(await p.$eval('.rg-read', (e) => e.textContent)) && !(await p.$eval(recBtn, (e) => e.disabled)), await p.$eval('.rg-read', (e) => e.textContent));
+  for (let k = 0; k < 4; k++) { await p.click('.rg-ctl [data-go]'); await p.waitForFunction((s) => !document.querySelector(s).disabled, recBtn, { timeout: 6000 }); }
+  ok('woodrig: by minute 4, 17 on the damp side and 3 on the dry', /Minute4.*damp\)17.*dry\)3/.test(await p.$eval('.rg-read', (e) => e.textContent)), await p.$eval('.rg-read', (e) => e.textContent));
+  for (let k = 0; k < 6; k++) { await p.click('.rg-ctl [data-go]'); await p.waitForFunction((s) => !document.querySelector(s).disabled, recBtn, { timeout: 6000 }); }
+  ok('woodrig: 18 on the damp side at minute 10, and it stops there', /Minute10.*damp\)18/.test(await p.$eval('.rg-read', (e) => e.textContent)) && await p.$eval('.rg-ctl [data-go]', (e) => e.disabled), await p.$eval('.rg-read', (e) => e.textContent));
+  await go('#/i/b-eco/woodlice', { 'draft:b-eco/woodlice': { i: 6, lab: { data: [] } } });
+  for (let k = 0; k < 5; k++) { await p.click('.rg-ctl [data-go]'); await p.waitForFunction((s) => !document.querySelector(s).disabled, recBtn, { timeout: 6000 }); }
+  ok('woodrig: in the control, both sides dry, 9 on the right at minute 5', /Minute5.*dry\)9.*dry\)11/.test(await p.$eval('.rg-read', (e) => e.textContent)), await p.$eval('.rg-read', (e) => e.textContent));
+  await go('#/i/b-eco/litter', { 'draft:b-eco/litter': { i: 2, lab: { data: [] } } });
+  ok('litterrig: week 0, 10.0 g, eight bags left, ready to record', /Week0.*bag10\.0 g.*ground8/.test(await p.$eval('.rg-read', (e) => e.textContent)) && !(await p.$eval(recBtn, (e) => e.disabled)), await p.$eval('.rg-read', (e) => e.textContent));
+  for (let k = 0; k < 2; k++) { await p.click('.rg-ctl [data-go]'); await p.waitForFunction((s) => !document.querySelector(s).disabled, recBtn, { timeout: 6000 }); }
+  ok('litterrig: coarse mesh holds 6.5 g at week 4', /Week4.*bag6\.5 g.*ground6/.test(await p.$eval('.rg-read', (e) => e.textContent)), await p.$eval('.rg-read', (e) => e.textContent));
+  for (let k = 0; k < 6; k++) { await p.click('.rg-ctl [data-go]'); await p.waitForFunction((s) => !document.querySelector(s).disabled, recBtn, { timeout: 6000 }); }
+  ok('litterrig: 1.9 g at week 16, the last bag', /Week16.*bag1\.9 g.*ground0/.test(await p.$eval('.rg-read', (e) => e.textContent)) && await p.$eval('.rg-ctl [data-go]', (e) => e.disabled), await p.$eval('.rg-read', (e) => e.textContent));
+  await go('#/i/b-eco/litter', { 'draft:b-eco/litter': { i: 7, lab: { data: [] } } });
+  for (let k = 0; k < 8; k++) { await p.click('.rg-ctl [data-go]'); await p.waitForFunction((s) => !document.querySelector(s).disabled, recBtn, { timeout: 6000 }); }
+  ok('litterrig: fine mesh holds 5.2 g at week 16', /Week16.*bag5\.2 g/.test(await p.$eval('.rg-read', (e) => e.textContent)), await p.$eval('.rg-read', (e) => e.textContent));
   ok('no console errors', errs.length === 0, errs.slice(0, 3).join(' | '));
   console.log(res.join('\n'));
   await b.close();

@@ -7,8 +7,9 @@
 (function () {
   'use strict';
   window.Studio.VERSION = {
-    n: 67, date: '9 Dec 2026',
+    n: 68, date: '9 Dec 2026',
     log: [
+      [68, '9 Dec 2026', 'Ecology gains its first two investigations. Damp or dry?: count twenty woodlice in a choice chamber each minute and watch them gather on the damp side, then run a control with both sides dry to show the damp caused it. Where do the dead leaves go?: dig up a bag of dead leaves every two weeks and find the same fraction left each time, then compare fine mesh, which keeps the earthworms and woodlice out.'],
       [67, '9 Dec 2026', 'Ecology gains its written questions and its mind map. Five to write, one for each lesson: ferns in the shade, a cactus in the desert, the energy that reaches a snake, why the owls peak after the mice, and what happens to the minerals without decomposers. The mind map grows from Ecology through 14 ideas, from physical factors and adaptation to producers, consumers, decomposers and the nutrients they return.'],
       [66, '9 Dec 2026', 'Ecology completes its five lessons. Living together: run an island of owls and mice for 30 years and see the owls peak a few years after the mice, then decide how each partner is affected in pairs from a bee and a flower to a tick and a dog, which names the relationship: mutualism, parasitism, or predator and prey. Decomposers and conservation: run a tree for ten years with and without decomposers, and see why a bleached coral starves, why biodiversity helps an ecosystem survive, and how Bali\u2019s rice farmers use fallow fields against pests.'],
       [65, '9 Dec 2026', 'Ecology opens in Biology with three lessons: take a data logger with light, temperature, humidity and pH probes round a school garden to see why ferns grow in the shade; let birds hunt pale and dark moths on pale or sooty bark to see how camouflage, and a change in conditions, decide who survives; and build food chains in a garden food web, then remove one kind of organism and follow what happens to the rest.'],

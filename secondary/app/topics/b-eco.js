@@ -43,6 +43,16 @@
    is described without naming years. The Subak's pest control is
    told as the farmers' practice; modern pesticide use in Bali is
    not discussed.
+   Investigations (apparatus in widgets/rigs.js): the woodlice
+   counts are fixed, modelled on typical class results, not
+   measured; that woodlice move about more in dry air and slow
+   down in damp air (how they collect there) is beyond the
+   syllabus, and the screen says so. The leaf litter bags lose
+   10% (coarse mesh) or 4% (fine mesh) of what is left each week,
+   rates chosen to show the pattern on a warm, wet forest floor,
+   not measured. Earthworms and woodlice are called animals that
+   feed on dead leaves; their later name, detritivores, is not
+   used, and bacteria and fungi stay the decomposers.
    Interactives are in widgets/eco.js.
    Copy rule: no hyphens or dashes in any visible text.
    ========================================================= */
@@ -620,6 +630,238 @@
         ['Decomposers', 'Nutrients', 'recycle'], ['Nutrients', 'Producer', 'are taken up again by a'], ['Decomposers', 'Community', 'break down the dead of the'],
       ],
     },
+
+    investigations: [
+      /* twenty woodlice in a choice chamber: they collect on the damp side, and a control with both sides dry shows why */
+      { id: 'woodlice', shape: 'curve', title: 'Damp or dry?', mins: 15,
+        question: 'Given a choice between damp air and dry air, where do woodlice go, and how quickly?',
+        finding: 'The woodlice on the damp side rose quickly at first, then more slowly, and levelled off at about 18 of the 20, about 90%. In the control, with both sides dry, they stayed about evenly spread, so the move was caused by the damp, not by the chamber. Woodlice dry out easily in dry air; moving to damp places is a behavioural adaptation that helps them survive.',
+        vars: {
+          x: { label: 'time', unit: 'min', min: 0, max: 10, major: 1, minor: 0.5, dp: 0 },
+          y: { label: 'woodlice on the right side', unit: '', min: 0, max: 20, major: 4, minor: 1, dp: 0 },
+        },
+        model: (t) => 10 + 8 * (1 - Math.exp(-t / 2.5)),
+        model2: () => 10,
+        links: [
+          { to: 'lb-adapt', text: 'Moving to damp places is a behavioural adaptation: it keeps the woodlice from drying out.' },
+          { to: 'lb-ecosys', text: 'Water is one of the physical factors an organism needs; the woodlice gather where the air is humid, as under the log in the data logger lesson.' },
+          { to: 'lm-pctof', text: '18 of the 20 woodlice is 90%: a percentage compares groups of any size.' },
+        ],
+        screens: [
+          { type: 'predict', title: 'Wonder',
+            text: 'In the data logger lesson, the air under a log was the most humid of the four places, and woodlice live there. Now twenty woodlice go into a choice chamber: dry air on the left, damp air on the right, ten put on each side.',
+            ask: 'What do you think the woodlice will do over ten minutes?',
+            options: ['Most of them move to the damp side and stay there', 'They stay about evenly spread', 'Most of them move to the dry side', 'They all move to the damp side, then spread out again'],
+            after: 'Your prediction is saved. First, look at how the chamber is set up.' },
+
+          { type: 'choice', title: 'Why the same light?',
+            text: 'Woodlice also move away from bright light. The chamber is kept in an even, dim light, with no lamp on one side.',
+            ask: 'Why must the light be the same on both sides?',
+            options: ['So the damp is the only difference between the sides; otherwise the light could explain where they go', 'So the woodlice can be counted', 'Because woodlice cannot live in the light', 'So the paper stays wet'],
+            answer: 0,
+            wrong: { 1: 'Counting needs some light, but why the same on both sides?', 2: 'Woodlice survive in light for a while. What would uneven light do to the test?', 3: 'The paper stays wet either way. What would a lamp on one side change?' },
+            why: 'If one side were brighter, the woodlice might leave it because of the light, not the dry air, and the test could not tell which. With the light the same, only the damp differs between the two sides.' },
+
+          { type: 'run', title: 'Count them each minute',
+            ask: 'Record the count now, at minute 0. Then wait a minute and count again, each minute, for at least eight minutes.',
+            rig: { type: 'woodrig' }, need: 8, max: 11,
+            start: 'Record the count now, at minute 0. Then wait a minute.', more: 'Wait a minute, then record the next count.',
+            auto: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
+            enough: (lab, set) => { const xs = (lab[set || 'data'] || []).map((r) => r.x); return Math.min(...xs) > 0 ? 'Your counts miss the start. Press Start again, and record the first count at minute 0.' : Math.max(...xs) < 8 ? `Your counts stop at minute ${Math.max(...xs)}. Keep going to at least minute 8, to see what happens in the end.` : ''; },
+            why: 'A count each minute, from the start until the numbers had settled: enough to see the whole shape.' },
+
+          { type: 'plot', title: 'Plot your counts',
+            ask: 'Plot each count as a cross: across to the minute, then up to the woodlice on the right, damp, side.' },
+
+          { type: 'trend', title: 'The pattern',
+            ask: 'Describe the shape of your graph.',
+            options: ['It rises quickly at first, then more slowly, and levels off', 'It rises by the same amount each minute', 'It stays about the same', 'It rises, then falls back to 10'],
+            answer: 0,
+            wrong: { 1: 'Compare the rise in the first two minutes with the rise in the last two.', 2: 'Compare the count at minute 0 with the count at minute 6.', 3: 'Look at your last few counts. Do they head back towards 10?' },
+            why: 'Five more woodlice reached the damp side in the first two minutes; in the last four, the count hardly changed. The crosses climb, then level off at about 18 of the 20.' },
+
+          { type: 'verdict', ask: 'Does your evidence support your prediction?', truth: [0],
+            yes: 'Your evidence supports it: most of the woodlice moved to the damp side and stayed.',
+            no: 'Your evidence overturned it. The count on the damp side rose from 10 to about 18 of the 20, and stayed there.' },
+
+          { type: 'run', set: 'data2', title: 'Now the control',
+            text: 'Perhaps woodlice simply crowd to the right side of any dish. The control: the same chamber with drying agent under both halves, so both sides are dry.',
+            ask: 'Count the woodlice on the right side each minute again, from minute 0 to at least minute 8.',
+            rig: { type: 'woodrig', mode: 'control' }, need: 8, max: 11,
+            start: 'Record the count now, at minute 0. Then wait a minute.', more: 'Wait a minute, then record the next count.',
+            auto: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
+            enough: (lab, set) => { const xs = (lab[set || 'data2'] || []).map((r) => r.x); return Math.min(...xs) > 0 ? 'Your counts miss the start. Press Start again, and record the first count at minute 0.' : Math.max(...xs) < 8 ? `Your counts stop at minute ${Math.max(...xs)}. Keep going to at least minute 8.` : ''; },
+            why: 'The same counts, the same times, with only the damp taken away.' },
+
+          { type: 'plot', set: 'data2', title: 'Plot them on the same graph',
+            ask: 'Your damp side counts are already there, as crosses. Plot each count from the control as a ring.' },
+
+          { type: 'multi', title: 'Compare the two runs',
+            fig: { type: 'iqgraph' },
+            ask: 'Which of these are true? Choose every one that is.',
+            options: ['In the control, the count on the right stays close to 10', 'So the woodlice moved because of the damp, not because of the right side of the chamber', 'In the control, the woodlice stop moving', 'The control shows that woodlice prefer dry air'],
+            answers: [0, 1],
+            hint: 'Compare the rings with the crosses after five minutes.',
+            why: 'With both sides dry, the woodlice kept moving and stayed about evenly spread, 9 to 11 on the right. With one side damp, about 18 gathered there. The only difference was the damp, so the damp caused it.' },
+
+          { type: 'number', title: 'What share?',
+            ask: 'By the end, about 18 of the 20 woodlice were on the damp side. What percentage is that?',
+            answer: 90, tol: 3, unit: '%',
+            hint: '18 ÷ 20 × 100%.',
+            why: '18 ÷ 20 × 100% = 90%. A percentage lets you compare this with a class that used 30 woodlice, or 12.' },
+
+          { type: 'choice', title: 'Why damp?',
+            ask: 'Why does gathering where it is damp help a woodlouse survive?',
+            options: ['Its outer covering does not keep water in well, so in dry air it dries out; in damp air it loses water slowly', 'It drinks the water from the paper', 'Damp places are warmer', 'Its predators cannot find it in damp air'],
+            answer: 0,
+            wrong: { 1: 'The gauze keeps the woodlice off the paper. What does the damp air do for them?', 2: 'Both sides are at room temperature. What differs?', 3: 'There are no predators in the chamber. What does dry air do to a woodlouse?' },
+            why: 'A woodlouse loses water easily through its outer covering, and in dry air it soon dries out and dies. Staying where it is damp is a behavioural adaptation. They do not choose as we do: in dry air they keep moving, and in damp air they slow down and stay, so they collect where it is damp. That way of moving is beyond the syllabus.' },
+
+          { type: 'choice', title: 'Use it: in a garden',
+            text: 'The data logger lesson found the open field at 55% humidity at midday, and under a log at 96%, with almost no light.',
+            ask: 'At midday, where in a garden are you most likely to find woodlice?',
+            options: ['Under a log or a stone: damp and dark', 'On the open lawn in the sun', 'On the top of a wall', 'Spread evenly over the whole garden'],
+            answer: 0,
+            wrong: { 1: 'What would sunshine and dry air do to a woodlouse?', 2: 'A wall top is dry and exposed. Where is the air most humid?', 3: 'Your counts showed they do not stay evenly spread when one place is damper.' },
+            why: 'Under a log the air is humid and the light dim, so a woodlouse loses little water. On the lawn at midday it would dry out. That is why turning over a log or a stone finds them, and why they come out to feed at night, when the air is damper.' },
+
+          { type: 'choice', title: 'Use it: a new chamber',
+            ask: 'A chamber is damp on both sides, but the left side is covered with black card and the right side is lit. What do you predict?',
+            options: ['Most move to the dark side, since woodlice move away from bright light', 'They stay evenly spread, because both sides are damp', 'Most move to the lit side', 'They all stop moving'],
+            answer: 0,
+            wrong: { 1: 'Now the damp is the same on both sides. What else differs?', 2: 'The note on the light screen said which way woodlice go from bright light.', 3: 'Woodlice keep moving until conditions suit them. Which side suits them?' },
+            why: 'With the damp the same on both sides, the light is the only difference, so this tests light alone. Woodlice move away from bright light, so most gather under the card. Light and damp go together under a log: dark places are usually damp places too.' },
+
+          { type: 'write', title: 'Write your conclusion',
+            ask: 'Say where the woodlice went and how quickly, with evidence from both runs, and explain why it helps them survive.',
+            starters: ['On the damp side, the number of woodlice', 'In the control,', 'So the woodlice moved because', 'This helps them survive because'],
+            points: ['The count on the damp side rose quickly at first, then levelled off: a curve.', 'Evidence: from 10 at the start to about 18 of 20 (about 90%), while the control stayed close to 10.', 'The control shows the damp caused the move, not the chamber itself.', 'Woodlice dry out easily, so moving to damp places is a behavioural adaptation that helps them survive.'],
+            model: (lab) => { const d = Studio.inq.sorted(lab); const last = d[d.length - 1]; return `The number of woodlice on the damp side rose quickly at first, then levelled off: the graph is a curve.${last ? ` It went from 10 at the start to ${last.y} of the 20 by minute ${last.x}, about ${Math.round(last.y / 20 * 100)}%.` : ''} In the control, with both sides dry, the count on the right stayed close to 10, so the woodlice moved because of the damp, not because of the chamber. Woodlice lose water easily through their outer covering and dry out in dry air, so moving to damp places is a behavioural adaptation that helps them survive.`; } },
+
+          { type: 'next', title: 'Your next question',
+            ask: 'What would you investigate next?',
+            ideas: ['Do woodlice move away from light as strongly as they move to the damp?', 'Do woodlice gather faster when the dry side is warmer?', 'What happens when one side is damp but lit, and the other dry but dark?', 'Do woodlice move more quickly in dry air than in damp air?'] },
+        ] },
+
+      /* bags of dead leaves in coarse and fine mesh: the same fraction goes every two weeks, faster where animals get in */
+      { id: 'litter', shape: 'decay', title: 'Where do the dead leaves go?', mins: 16,
+        question: 'How does the mass of dead leaves in a bag on the forest floor change over the weeks, and does it matter whether small animals can get in?',
+        finding: 'The mass of leaves left fell more and more gently: about the same fraction, about 0.81 of what was there, was left after each two weeks, so the curve falls steeply at first and never quite reaches zero. In fine mesh, which keeps out earthworms and woodlice, the leaves broke down more slowly, about 0.92 left after each two weeks. Bacteria and fungi break the leaves down; animals that feed on dead leaves break them into small pieces, giving the decomposers more surface to work on.',
+        vars: {
+          x: { label: 'time', unit: 'weeks', min: 0, max: 16, major: 2, minor: 1, dp: 0 },
+          y: { label: 'mass of leaves left', unit: 'g', min: 0, max: 12, major: 2, minor: 0.5, dp: 1 },
+        },
+        model: (w) => 10 * Math.pow(0.9, w),
+        model2: (w) => 10 * Math.pow(0.96, w),
+        links: [
+          { to: 'lb-decomp', text: 'Bacteria and fungi break down the dead leaves and return their nutrients to the soil.' },
+          { to: 'm-exp', text: 'The same fraction is left after each two weeks, so the mass is 10 × 0.81 to the power of the number of fortnights: exponential decay, the shape of the jacket on sale.' },
+          { to: 'lc-dissolve', text: 'Small pieces have more surface: the same reason a sugar cube cut smaller dissolves faster.' },
+          { to: 'lc-conserve', text: 'The mass is not destroyed: the decomposers release it as carbon dioxide and water, and the minerals pass into the soil.' },
+        ],
+        screens: [
+          { type: 'predict', title: 'Wonder',
+            text: 'Leaves fall on a forest floor all year, yet the floor is not buried. Bags of dead leaves, 10.0 g in each, are laid in the leaf litter, and one is dug up every two weeks and weighed.',
+            ask: 'How do you think the mass of leaves left will change?',
+            options: ['It falls quickly at first, then more and more slowly', 'It falls by the same amount every two weeks, to zero', 'It hardly changes for months, then falls quickly', 'It does not change: leaves in a bag cannot rot'],
+            after: 'Your prediction is saved. First, a question about the weighing.' },
+
+          { type: 'choice', title: 'Why dry them?',
+            text: 'Before each bag is weighed, its leaves are rinsed of soil and dried in an oven.',
+            ask: 'Why dry the leaves before weighing them?',
+            options: ['Leaves soak up rain, so their mass would change with the weather; dried, only the leaf itself is weighed', 'To kill the decomposers', 'To make the leaves easier to see', 'So the balance does not get wet'],
+            answer: 0,
+            wrong: { 1: 'The bag has already been dug up. What could change a wet leaf’s mass from one week to the next?', 2: 'Seeing is not the problem. What does a wet leaf hold besides leaf?', 3: 'That is a fair worry, but what would wet leaves do to the readings?' },
+            why: 'After a wet week the leaves would hold more rain than after a dry one, and the mass would rise and fall with the weather. Drying removes the water, so each reading is the leaf that is left, and readings from different weeks can be compared.' },
+
+          { type: 'run', title: 'Dig one up every two weeks',
+            ask: 'Record the first bag now, at week 0. Then wait two weeks, record the next bag, and carry on to at least week 12.',
+            rig: { type: 'litterrig' }, need: 6, max: 9,
+            start: 'Record the first bag now, at week 0. Then wait two weeks.', more: 'Wait two weeks, then record the next bag.',
+            auto: [0, 2, 4, 6, 8, 10, 12, 14, 16],
+            enough: (lab, set) => { const xs = (lab[set || 'data'] || []).map((r) => r.x); return Math.min(...xs) > 0 ? 'Your readings miss the start. Press Start again, and record the first bag at week 0.' : Math.max(...xs) < 12 ? `Your readings stop at week ${Math.max(...xs)}. Keep going to at least week 12, to see the shape.` : ''; },
+            why: 'A bag every two weeks for months: enough to see how the falls change.' },
+
+          { type: 'plot', title: 'Plot your readings',
+            ask: 'Plot each reading as a cross: across to the week, then up to the mass of leaves left.' },
+
+          { type: 'trend', title: 'The pattern',
+            ask: 'Describe the shape of your graph.',
+            options: ['A curve that falls more and more gently', 'A straight line falling to zero', 'A curve that falls more and more steeply', 'No clear pattern'],
+            answer: 0,
+            wrong: { 1: 'Compare the fall in the first two weeks with the fall in the last two.', 2: 'Where is your graph steepest, at the start or at the end?', 3: 'Cover any one cross. Do the rest follow a smooth curve?' },
+            why: 'About 1.8 g went in the first two weeks, but only about 0.4 g in the last two. Each fall is smaller than the one before, so the curve falls more and more gently.' },
+
+          { type: 'verdict', ask: 'Does your evidence support your prediction?', truth: [0],
+            yes: 'Your evidence supports it: the mass fell quickly at first, then more and more slowly.',
+            no: 'Your evidence overturned it. The mass fell by about 1.8 g in the first two weeks and about 0.4 g in the last two: quickly at first, then more and more slowly.' },
+
+          { type: 'number', title: 'The same fraction',
+            fig: { type: 'iqtable' },
+            ask: 'Divide a reading by the one two weeks before, for a few pairs. About what fraction of the leaves is left after each two weeks?',
+            answer: 0.81, tol: 0.04, unit: '',
+            hint: 'For example, the reading at week 4 ÷ the reading at week 2. Try two or three pairs.',
+            why: 'Each pair gives about 0.81: whatever is there, about 81% of it is left two weeks later. Losing the same fraction each time, not the same amount, is what makes the curve fall more and more gently. It is the jacket losing 10% a week, in a forest.' },
+
+          { type: 'run', set: 'data2', title: 'Now the fine mesh',
+            text: 'The first bags had holes 5 mm across, which let in earthworms, woodlice and millipedes. The second set has holes 0.5 mm across: the animals are kept out, but bacteria and fungi still get in.',
+            ask: 'Record a bag every two weeks again, from week 0 to at least week 12.',
+            rig: { type: 'litterrig', mesh: 'fine' }, need: 6, max: 9,
+            start: 'Record the first bag now, at week 0. Then wait two weeks.', more: 'Wait two weeks, then record the next bag.',
+            auto: [0, 2, 4, 6, 8, 10, 12, 14, 16],
+            enough: (lab, set) => { const xs = (lab[set || 'data2'] || []).map((r) => r.x); return Math.min(...xs) > 0 ? 'Your readings miss the start. Press Start again, and record the first bag at week 0.' : Math.max(...xs) < 12 ? `Your readings stop at week ${Math.max(...xs)}. Keep going to at least week 12.` : ''; },
+            why: 'The same weeks and the same leaves, with only the mesh changed.' },
+
+          { type: 'plot', set: 'data2', title: 'Plot them on the same graph',
+            ask: 'Your coarse mesh readings are already there, as crosses. Plot each fine mesh reading as a ring.' },
+
+          { type: 'multi', title: 'Compare the two meshes',
+            fig: { type: 'iqgraph' },
+            ask: 'Which of these are true? Choose every one that is.',
+            options: ['The fine mesh leaves also fall more and more gently', 'The fine mesh leaves break down more slowly', 'By week 16, the fine mesh bag holds more than twice the leaves of the coarse one', 'Without the animals, the leaves do not break down at all', 'The two curves cross'],
+            answers: [0, 1, 2],
+            hint: 'Compare the two readings at week 16, and look at whether the rings fall at all.',
+            why: 'Both curves fall more and more gently, but the rings fall more slowly: about 5.2 g was left at week 16 against about 1.9 g, more than twice as much. The fine mesh leaves still broke down, because bacteria and fungi do most of the work, but the animals speed it up a great deal.' },
+
+          { type: 'choice', title: 'Why faster with animals?',
+            ask: 'Earthworms and woodlice eat some of the leaves, but why do they speed up the bacteria and fungi too?',
+            options: ['They break the leaves into small pieces, giving the bacteria and fungi far more surface to work on', 'They carry the bacteria and fungi away', 'They keep the bag dry', 'They make the leaves heavier'],
+            answer: 0,
+            wrong: { 1: 'The leaves would then break down more slowly. What do the animals do to the leaves?', 2: 'A dry bag would slow the decomposers down. What do the animals do to the leaves?', 3: 'The mass falls faster with the animals. What do they do to the size of the pieces?' },
+            why: 'Bacteria and fungi work on the surface of the leaf. Chewed into small pieces, the same leaf has far more surface, so they break it down faster, the same reason a sugar cube cut smaller dissolves faster. Animals that feed on dead leaves in this way are given their own name in later biology.' },
+
+          { type: 'choice', title: 'Where does the mass go?',
+            ask: 'Mass is never destroyed. So where have the missing grams gone?',
+            options: ['The decomposers respire, releasing carbon dioxide and water into the air, and the minerals pass into the soil', 'The leaves turn into soil, which is rinsed off', 'The mass is used up as energy and disappears', 'The leaves dry out and the water is lost'],
+            answer: 0,
+            wrong: { 1: 'Some does end up in the soil, but most of the mass leaves as gases. What does respiration give out?', 2: 'Atoms are never destroyed. Where do they go when the decomposers use the leaf for food?', 3: 'The leaves were dried before each weighing, so water in the leaf is not counted.' },
+            why: 'The decomposers feed on the leaf and respire, releasing its carbon and hydrogen as carbon dioxide and water into the air, the same change that releases energy in your own cells. The minerals the leaf held pass into the soil, where a tree can take them up again. The atoms are all still there; they have moved.' },
+
+          { type: 'number', title: 'Use it: week 20',
+            text: 'The coarse mesh bags ran out at week 16, with about 1.9 g left. About 0.81 of what is there is left after each two weeks.',
+            ask: 'Predict the mass left in a coarse mesh bag dug up at week 20.',
+            answer: 1.2, tol: 0.15, unit: 'g',
+            hint: 'Week 20 is two lots of two weeks after week 16: multiply 1.9 by 0.81, then by 0.81 again.',
+            why: '1.9 × 0.81 × 0.81 is about 1.2 g. The same multiplier lets you predict beyond your readings, and it never reaches zero: each fortnight only takes a fraction of what is left.' },
+
+          { type: 'choice', title: 'Use it: the rainforest floor',
+            ask: 'Leaves fall all year in Singapore’s rainforest, yet the layer of dead leaves on the floor stays thin. Why?',
+            options: ['It is warm and wet all year, with many decomposers and animals, so leaves break down within months and the trees take up the minerals again', 'The leaves are washed away by rain', 'Rainforest trees hardly drop any leaves', 'The leaves are eaten by birds'],
+            answer: 0,
+            wrong: { 1: 'Some are, but most stay where they fall. What happens to them there?', 2: 'Rainforest trees drop leaves all year. What stops them piling up?', 3: 'Birds eat very few leaves. What lives in the leaf litter?' },
+            why: 'Decomposers work fastest where it is warm and damp, the opposite of the cold, dry fridge that slows mould on bread. In a rainforest the leaves break down within months, so the litter stays thin and the minerals return quickly to the soil, where the trees take them up again.' },
+
+          { type: 'write', title: 'Write your conclusion',
+            ask: 'Say how the mass of leaves changed, with evidence from both meshes, and explain what broke the leaves down.',
+            starters: ['The mass of leaves left fell', 'After each two weeks,', 'In the fine mesh,', 'The leaves were broken down by'],
+            points: ['The mass fell quickly at first, then more and more slowly: a curve that falls more and more gently.', 'About the same fraction, about 0.81, was left after each two weeks.', 'Fine mesh, which kept the animals out, broke down more slowly (about 5.2 g left at week 16 against about 1.9 g).', 'Bacteria and fungi break the leaves down and return the minerals to the soil; animals break the leaves into small pieces, giving them more surface.'],
+            model: (lab) => { const d = Studio.inq.sorted(lab), e = (lab.data2 || []).slice().sort((a, b) => a.x - b.x); const a = d[d.length - 1], b = e[e.length - 1]; return `The mass of leaves left fell quickly at first, then more and more slowly: the curve falls more and more gently. About the same fraction, about 0.81 of what was there, was left after each two weeks.${a && b ? ` By week ${a.x} the coarse mesh bag held ${a.y.toFixed(1)} g, and by week ${b.x} the fine mesh bag ${b.y.toFixed(1)} g.` : ''} The leaves in fine mesh, which kept earthworms and woodlice out, broke down more slowly. Bacteria and fungi break the leaves down, releasing carbon dioxide and water as they respire and returning the minerals to the soil. The animals break the leaves into small pieces, which gives the decomposers more surface to work on.`; } },
+
+          { type: 'next', title: 'Your next question',
+            ask: 'What would you investigate next?',
+            ideas: ['Do leaves break down faster in a damp place than a dry one?', 'Do thick, waxy leaves break down more slowly than thin ones?', 'Do leaves cut into small pieces break down faster in fine mesh?', 'How quickly do leaves break down in a compost bin?'] },
+        ] },
+    ],
 
     simulate: [
       { title: 'The data logger', intro: 'Take a data logger and four probes to four places in a school garden.',
