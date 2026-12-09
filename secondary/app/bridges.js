@@ -441,5 +441,37 @@
       ask: 'How could this small change at home help an ecosystem such as a coral reef?',
       options: ['Fewer kilowatt hours mean less natural gas burnt, so less carbon dioxide, a greenhouse gas that warms the Earth and its seas', 'It saves the family money, but electricity used at home cannot affect a reef far away', 'An air conditioner gives out carbon dioxide into the room, so using it less keeps the air at home clean', 'Cooler homes let cooler air drift out over the sea, which cools the water around the reef'], answer: 0,
       why: 'Energy used is power × time, so fewer hours at a lower power mean fewer kilowatt hours (Power and the bill). Less electricity means less natural gas burnt at the power station, and less carbon dioxide released there, not in the home. Carbon dioxide is a greenhouse gas: more of it warms the Earth and its seas, and in water that is too warm corals lose the algae that live in them and bleach (Decomposers and conservation). One home makes a tiny difference; many homes together make a large one. How a greenhouse gas warms the Earth goes beyond Lower Secondary.' },
+    { id: 'gut-cold', name: 'A colder model gut', subjects: ['biology', 'chemistry'], needs: ['b-nuth/inv:tubing', 'c-part/inv:warmdye'],
+      type: 'choice',
+      text: 'In Which gets through sooner?, a bag of glucose solution stood in water at 37 °C. The sugar in the water outside reached 1.0 g in 100 cm³ in about 7 minutes, then levelled off at about 2.0 g in 100 cm³. Suppose the same bag is set up again in water at 25 °C.',
+      ask: 'What would you expect the sugar in the water outside to do?',
+      options: ['Rise more slowly, but level off at about the same 2.0 g in 100 cm³', 'Rise faster, because cooler water can hold more sugar', 'Rise more slowly and level off lower, at about 1.0 g in 100 cm³', 'Stay at zero until the water is warmed back to 37 °C'], answer: 0,
+      why: 'In cooler water the particles move more slowly, so the glucose diffuses through the tiny holes in the wall more slowly, as the dye spread more slowly in cold water (Dye in warm and cold water). It still levels off at about 2.0 g in 100 cm³: the same sugar is shared between the same water inside and outside the bag, and once it is as concentrated outside as inside there is no net movement (Which gets through sooner?). The temperature changes how fast the sugar passes, not where it ends. This is the bag of glucose only; with starch and a carbohydrase, the temperature changes how fast the enzyme works as well, which is Sec 3 and 4.' },
+
+    { id: 'chew-sugar', name: 'Chewing and a sugar block', subjects: ['biology', 'chemistry'], needs: ['b-nuth/inv:eggwhite', 'c-exp/inv:pieces'],
+      type: 'choice',
+      text: 'In One lump or many pieces?, a 2 cm cube of boiled egg white in a protease was all digested in about 8 hours; the same cube cut into eight pieces was digested in about 4 hours. In Cut it smaller, a whole 2 cm block of sugar dissolved in about 360 s.',
+      ask: 'About how long would the sugar block take to dissolve once it is cut into eight cubes?',
+      options: ['About 180 s, because cutting it into eight doubles the surface touching the water', 'About 45 s, because there are eight pieces, so each takes an eighth of the time', 'About 360 s, because the mass of sugar is the same', 'About 720 s, because more pieces take longer to dissolve'], answer: 0,
+      why: `A 2 cm cube has ${m('6 × 2<sup>2</sup> = 24 cm<sup>2</sup>')} of surface; eight 1 cm cubes have ${m('8 × 6 = 48 cm<sup>2</sup>')}, twice as much, with the same volume. In Cut it smaller, surface area × time stayed at about the same value, so twice the surface halves the time, ${m('360 ÷ 2 = 180 s')}. The egg white went from 8 hours to 4 for the same reason: the protease works only at the surface (One lump or many pieces?). It is not an eighth of the time, because the surface only doubles, and each piece is still worn away from its own faces. Chewing is physical digestion: it makes no new substance, but gives the enzymes more surface for chemical digestion.` },
+
+    { id: 'glucose-run', name: 'Glucose for a race', subjects: ['biology', 'physics'], needs: ['b-nuth/absorb', 'p-dyn/energy'],
+      type: 'choice',
+      text: 'A runner has a glucose drink before a race. The glucose is absorbed in the small intestine, and the blood carries it to the muscles in the runner’s legs.',
+      ask: 'Which describes what happens to the energy in the glucose as the runner runs?',
+      options: ['Chemical energy in the glucose is converted into kinetic energy of the moving body, and much of it into heat', 'Kinetic energy in the glucose is converted into chemical energy in the muscles', 'Heat in the glucose is converted into chemical energy, and then into kinetic energy', 'The energy in the glucose is used up, so it no longer exists anywhere'], answer: 0,
+      why: 'Glucose is a small, soluble end product, so it needs no digestion and is absorbed straight away; in the muscle cells it is used in respiration (Where digested food goes). Respiration releases the chemical energy stored in the glucose. The muscles convert it into kinetic energy as the legs move, and much of it into heat, which is why a runner warms up and sweats (Work and energy). The energy is never used up: it is converted, and the heat passes to the surroundings.' },
+
+    { id: 'drink-density', name: 'How dense is a soft drink?', subjects: ['biology', 'physics'], needs: ['b-nuth/inv:drinks', 'p-meas/density'],
+      type: 'number',
+      text: 'In How much sugar is in a can?, 100 cm³ of a flat soft drink, made up to the mark of the flask, had a mass of 103.9 g. The same volume of water had a mass of 99.7 g.',
+      ask: 'To three decimal places, what is the density of the soft drink?', answer: 1.039, tol: 0.001, unit: 'g/cm³',
+      why: `Density is mass ÷ volume (Density): ${m('103.9 ÷ 100 = 1.039 g/cm<sup>3</sup>')}, against ${m('99.7 ÷ 100 = 0.997 g/cm<sup>3</sup>')} for water. The dissolved sugar adds mass and takes up only a little room, so the drink is denser than water (How much sugar is in a can?). It is why, in a tank of water, an unopened can of a regular soft drink usually sinks while a can of its sugar free version usually floats.` },
+
+    { id: 'drink-percent', name: 'Sugar as a percentage', subjects: ['biology', 'maths'], needs: ['b-nuth/inv:drinks', 'm-rat/percent'],
+      type: 'number',
+      text: 'Suppose 100 cm³ of a soft drink holds 11.0 g of dissolved sugar, as How much sugar is in a can? found, and that 100 cm³ of the drink has a mass of 103.9 g.',
+      ask: 'To one decimal place, what percentage of the drink’s mass is sugar?', answer: 10.6, tol: 0.1, unit: '%',
+      why: `A percentage compares a part with the whole in the same units (Out of a hundred). The whole is the mass of the drink, 103.9 g, not 100 g, so ${m('11.0 ÷ 103.9 × 100% ≈ 10.6%')}. Saying 11 g in 100 cm³ is 11% compares a mass with a volume, which is not a percentage. For a 330 cm³ can, ${m('3.3 × 11.0 ≈ 36 g')} of sugar, the figure the investigation reached (How much sugar is in a can?).` },
   ];
 })();
