@@ -28,5 +28,6 @@ node algtest.cjs 390 | node -e "let s='';process.stdin.on('data',d=>s+=d).on('en
 node graphtest.cjs 390 | grep -q 'graph widgets OK' && echo 'graph widgets OK' || echo 'graph widgets ISSUES'
 node measuretest.cjs 390 | head -1
 bash walkall.sh p-meas c-exp c-part p-dyn p-tp m-rat c-chg
+curl -s -m 2 http://127.0.0.1:8787/health >/dev/null && echo "sync $(node synctest.cjs | tail -1)" || echo 'sync skipped: start the locker with  cd ../sync && npx wrangler dev --port 8787 --ip 127.0.0.1'
 node audit.cjs 390 | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>{const r=JSON.parse(s);const bad=r.bad.filter(x=>!/^#\/mix/.test(x));console.log('audit', r.routes, 'routes', bad.length||r.boot.length ? 'ISSUES '+JSON.stringify(bad)+JSON.stringify(r.boot) : 'OK')})"
 echo done

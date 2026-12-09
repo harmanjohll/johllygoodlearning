@@ -7,8 +7,9 @@
 (function () {
   'use strict';
   window.Studio.VERSION = {
-    n: 59, date: '7 Dec 2026',
+    n: 60, date: '9 Dec 2026',
     log: [
+      [60, '9 Dec 2026', 'Your progress can now follow you between devices. In Coach and settings, under Your devices, make a sync code on one device and type it on the others. A locked copy is kept online in Dad’s Cloudflare account, locked with the code before it leaves the device, so only someone with the code can read it. Finished work is never lost when two devices are merged. Works on the live site once Dad switches the locker on.'],
       [59, '7 Dec 2026', 'The version number now sits under the greeting on the home page, so it is seen without scrolling; tap it to open what changed.'],
       [58, '6 Dec 2026', 'Kinds of chemical change, the fifth and last Chemical changes lesson: leave iron nails in four tubes for a week to find what rusting needs, heat green copper carbonate until it breaks down, coat an iron key with copper by electroplating, then sort combustion, oxidation, thermal decomposition and neutralisation, and weigh benefits against harms.'],
       [57, '6 Dec 2026', 'Acids and alkalis react, the fourth Chemical changes lesson: neutralise an acid from a burette a drop at a time, find the salt it leaves, and name the gas an acid makes with magnesium and with marble chips by testing it with a lighted splint or limewater.'],

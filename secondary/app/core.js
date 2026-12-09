@@ -28,10 +28,13 @@
     clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
   };
 
-  /* ---------- storage: one key, jgl.sec.bench ---------- */
+  /* ---------- storage: one key, jgl.sec ---------- */
   const KEY = 'jgl.sec';
   function readAll() { try { return JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (_) { return {}; } }
-  function writeAll(o) { try { localStorage.setItem(KEY, JSON.stringify(o)); } catch (_) {} }
+  function writeAll(o) {
+    try { localStorage.setItem(KEY, JSON.stringify(o)); } catch (_) { return; }
+    if (Studio.store.onwrite) { try { Studio.store.onwrite(); } catch (_) {} }   // sync.js: push the change to the other devices
+  }
   Studio.store = {
     get(ns, k, fallback) { const all = readAll(); return all[ns] && k in all[ns] ? all[ns][k] : fallback; },
     set(ns, k, v) { const all = readAll(); all[ns] = all[ns] || {}; all[ns][k] = v; writeAll(all); },
@@ -286,6 +289,7 @@
       <h2>You</h2>
       <div><label class="lab" for="myname">Name on the home page</label><input class="field" id="myname" type="text" maxlength="24" value="${Studio.esc(name)}"></div>
       <label class="setting-check"><input type="checkbox" id="openAll" ${Studio.store.get('me', 'openAll', false) ? 'checked' : ''}><span>Open every lesson. For a parent or teacher looking round; lessons normally open one after another.</span></label>
+      ${Studio.sync ? '<hr class="rule"><h2>Your devices</h2><div class="sync-panel"></div>' : ''}
       <div class="row" style="justify-content:flex-end">
         <button class="btn quiet" value="clear" type="submit">Remove key</button>
         <button class="btn primary" value="save" type="submit">Save</button>
@@ -306,6 +310,7 @@
       } catch (_) { Studio.toast('This browser blocked saving'); }
       setTimeout(() => { refreshEngine(); if (Studio.rerender) Studio.rerender(); }, 50);
     });
+    if (Studio.sync) Studio.sync.panel(dlg.querySelector('.sync-panel'));
     if (typeof dlg.showModal === 'function') dlg.showModal(); else dlg.setAttribute('open', '');
   };
 
