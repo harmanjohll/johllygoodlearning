@@ -334,6 +334,38 @@ const ok = (name, cond, extra) => res.push(`${cond ? 'PASS' : 'FAIL'} ${name}${e
   ok('eggrig: cut into eight, 0.26 g left at hour 2', /Hour2.*left0\.26 g.*start8/.test(await rd()), await rd());
   for (let k = 0; k < 2; k++) { await p.click('.rg-ctl [data-go]'); await p.waitForFunction((s) => !document.querySelector(s).disabled, recBtn, { timeout: 6000 }); }
   ok('eggrig: cut into eight, nothing left at hour 4', /Hour4.*left0\.00 g/.test(await rd()), await rd());
+  await go('#/i/b-nuth/tubing', { 'draft:b-nuth/tubing': { i: 2, lab: { data: [] } } });
+  ok('tuberig: minute 0, no sugar outside, ready to record', /Time0 min.*outside0\.0 g in 100 cm³.*bagstarch and carbohydrase/.test(await rd()) && !(await p.$eval(recBtn, (e) => e.disabled)), await rd());
+  await p.click('.rg-ctl [data-go]'); await p.waitForTimeout(200);
+  ok('tuberig: record disabled while 5 minutes pass', await p.$eval(recBtn, (e) => e.disabled), await rd());
+  await p.waitForFunction((s) => !document.querySelector(s).disabled, recBtn, { timeout: 6000 });
+  for (let k = 0; k < 2; k++) { await p.click('.rg-ctl [data-go]'); await p.waitForFunction((s) => !document.querySelector(s).disabled, recBtn, { timeout: 6000 }); }
+  ok('tuberig: 0.9 g outside at minute 15, from the starch', /Time15 min.*outside0\.9 g/.test(await rd()), await rd());
+  ok('tuberig: three samples drawn as tubes, labelled 5, 10 and 15', /5\s*10\s*15/.test(await p.$eval('.rg-svg', (e) => e.textContent)), await p.$eval('.rg-svg', (e) => e.textContent));
+  for (let k = 0; k < 9; k++) { await p.click('.rg-ctl [data-go]'); await p.waitForFunction((s) => !document.querySelector(s).disabled, recBtn, { timeout: 6000 }); }
+  ok('tuberig: 2.0 g at minute 60, and it stops there', /Time60 min.*outside2\.0 g/.test(await rd()) && await p.$eval('.rg-ctl [data-go]', (e) => e.disabled), await rd());
+  await p.click('.rg-ctl [data-again]');
+  ok('tuberig: Start again returns to minute 0', /Time0 min.*outside0\.0 g/.test(await rd()), await rd());
+  await go('#/i/b-nuth/tubing', { 'draft:b-nuth/tubing': { i: 8, lab: { data: [{ x: 0, y: 0 }, { x: 40, y: 1.8 }] } } });
+  for (let k = 0; k < 2; k++) { await p.click('.rg-ctl [data-go]'); await p.waitForFunction((s) => !document.querySelector(s).disabled, recBtn, { timeout: 6000 }); }
+  ok('tuberig: the glucose bag gives 1.3 g at minute 10', /Time10 min.*outside1\.3 g.*bagglucose/.test(await rd()), await rd());
+  await go('#/i/b-nuth/drinks', { 'draft:b-nuth/drinks': { i: 2, lab: { data: [] } } });
+  ok('drinkrig: record disabled before the flask is made up', await p.$eval(recBtn, (e) => e.disabled) && /dissolved6 g.*solutionempty.*solution\?/.test(await rd()), await rd());
+  await p.click('.rg-ctl [data-go]'); await p.waitForTimeout(300);
+  ok('drinkrig: record disabled while the flask fills', await p.$eval(recBtn, (e) => e.disabled), await rd());
+  await p.waitForFunction((s) => !document.querySelector(s).disabled, recBtn, { timeout: 8000 });
+  ok('drinkrig: 6 g made up to 100 cm³ weighs 102.0 g', /dissolved6 g.*solution100 cm³.*solution102\.0 g/.test(await rd()), await rd());
+  await p.click(recBtn);
+  ok('drinkrig: one row recorded', (await p.$$('.iq-tbl tbody tr')).length === 1);
+  for (let k = 0; k < 6; k++) await p.click('.rg-ctl .nw-step[data-d="-1"]');
+  ok('drinkrig: the stepper goes down to no sugar, and no further', await p.$eval('.rg-ctl .nw-step[data-d="-1"]', (e) => e.disabled) && /dissolved0 g/.test(await rd()), await rd());
+  await p.click('.rg-ctl [data-go]'); await p.waitForFunction((s) => !document.querySelector(s).disabled, recBtn, { timeout: 8000 });
+  ok('drinkrig: plain water, 100 cm³, weighs 99.7 g', /dissolved0 g.*solution99\.7 g/.test(await rd()), await rd());
+  for (let k = 0; k < 15; k++) await p.click('.rg-ctl .nw-step[data-d="1"]');
+  ok('drinkrig: the stepper stops at 15 g', await p.$eval('.rg-ctl .nw-step[data-d="1"]', (e) => e.disabled) && /dissolved15 g.*solutionempty/.test(await rd()), await rd());
+  await p.click('.rg-ctl [data-go]'); await p.waitForFunction((s) => !document.querySelector(s).disabled, recBtn, { timeout: 8000 });
+  ok('drinkrig: 15 g weighs 105.4 g', /dissolved15 g.*solution105\.4 g/.test(await rd()), await rd());
+  ok('drinkrig: 8.4 g, set from an answer, weighs 102.9 g', await p.evaluate(() => Studio.drinkMass(8.4) === 102.9 && Studio.drinkMass(5.4) !== 102.9 && Studio.drinkMass(11.4) !== 102.9));
   ok('no console errors', errs.length === 0, errs.slice(0, 3).join(' | '));
   console.log(res.join('\n'));
   await b.close();

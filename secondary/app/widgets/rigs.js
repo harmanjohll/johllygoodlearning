@@ -53,6 +53,8 @@
    coilrig    a heating coil in water in a covered polystyrene cup, the temperature read every minute (Physics)
    starchrig  starch solution and a carbohydrase in a water bath, a drop tested on iodine every 10 s (Biology)
    eggrig     boiled egg white in a protease, as one piece or cut into eight, weighed every hour (Biology)
+   tuberig    a model gut of Visking tubing in water, the water outside tested for sugar every 5 minutes (Biology)
+   drinkrig   sugar dissolved and made up to 100 cm³ in a flask, weighed on a zeroed balance (Biology)
    A rig shows the apparatus and its controls and gives a reading
    when asked: read() for the current setting (or null while a run
    is going), at(x) for a setting chosen by code. See inquiry.js.
@@ -3694,4 +3696,169 @@
     };
   });
   S.eggMass = eggMass;
+  /* ---------- tuberig: a model gut of Visking tubing in water at 37 °C, the water outside tested for sugar every 5 minutes ---------- */
+  // A bag of Visking tubing holds 10 cm³ of starch solution and a carbohydrase, or a glucose solution holding the same mass of
+  // sugar the starch gives once digested. It hangs in 30 cm³ of water at 37 °C. Only small molecules pass the tubing, so the
+  // starch must first be broken into sugars; the sugars then spread out until they are as concentrated outside as inside,
+  // 2.0 g in each 100 cm³. Glucose: 2(1 − e^(−t/10)); starch and carbohydrase, digested and spreading at the same pace:
+  // 2(1 − (1 + t/10)e^(−t/10)). Each sample is tested for sugar and its colour matched to a chart, to the nearest 0.1 g.
+  // Modelled, not measured.
+  const tubeSugar = (what, t) => { const e = Math.exp(-t / 10), c = what === 'glucose' ? 2 * (1 - e) : 2 * (1 - (1 + t / 10) * e); return Math.round(Math.max(0, c) * 10 + 1e-9) / 10; };
+  // the colour of the sugar test: blue with no sugar, then green, yellow and orange, brick red with plenty
+  const SUG_STOPS = ['#3c6fb4', '#4f9a6a', '#c9b23a', '#d27a2c', '#a8442c'];
+  const sugarCol = (c) => { const u = clamp(c / 0.5, 0, 4), i = Math.min(3, Math.floor(u)), p = Math.round((u - i) * 100); return p <= 0 ? SUG_STOPS[i] : `color-mix(in srgb,${SUG_STOPS[i + 1]} ${p}%,${SUG_STOPS[i]})`; };
+  S.rig('tuberig', (host, cfg, api) => {
+    const W = 340, H = 256, END = 60, STEP = 5, what = cfg.what === 'glucose' ? 'glucose' : 'starch', still = S.reducedMotion();
+    let t = 0, moving = false, tm = 0, off = false;
+    const w = el('div', 'rg'); host.appendChild(w);
+    w.innerHTML = `<div class="rg-stage"><svg class="rg-svg" viewBox="0 0 ${W} ${H}" role="img"></svg></div>`;
+    const svg = w.querySelector('svg');
+    const note = el('div', 'rg-note'); w.appendChild(note);
+    const read = el('div', 'rg-read'); w.appendChild(read);
+    const row = el('div', 'rg-ctl', '<button class="btn" type="button" data-go>Wait 5 minutes</button><button class="btn quiet small" type="button" data-again>Start again</button>'); w.appendChild(row);
+    const go = row.querySelector('[data-go]'), again = row.querySelector('[data-again]');
+    w.appendChild(el('div', 'rg-small', `The bag of Visking tubing holds 10 cm³ of ${what === 'glucose' ? 'a glucose solution, with the same mass of sugar the starch gives once it is all digested' : 'starch solution with a carbohydrase'}. It hangs in 30 cm³ of water in a water bath at 37 °C. Every 5 minutes a sample of the water outside is tested for sugar, and its colour matched to a chart made from known sugar solutions, to the nearest 0.1 g. The minutes are sped up. Modelled, not measured.`));
+    go.addEventListener('click', () => {
+      if (off || moving || t >= END) return;
+      t += STEP;
+      if (still) { draw(); api.changed(); return; }
+      moving = true; draw(); api.changed();
+      tm = setTimeout(() => { tm = 0; if (!host.isConnected) return; moving = false; draw(); api.changed(); }, 900);
+    });
+    again.addEventListener('click', () => { if (off || moving) return; t = 0; draw(); api.changed(); });
+    function tube(x, top, c, label) { // a test tube of sugar test, coloured by the sugar in its sample
+      let g = `<path d="M${x} ${top}V${top + 40}Q${x} ${top + 48} ${x + 7} ${top + 48}Q${x + 14} ${top + 48} ${x + 14} ${top + 40}V${top}" style="fill:none;stroke:var(--ink2);stroke-width:1.4"/>`;
+      g += `<path d="M${x + 1.2} ${top + 18}H${x + 12.8}V${top + 40}Q${x + 12.8} ${top + 46.6} ${x + 7} ${top + 46.6}Q${x + 1.2} ${top + 46.6} ${x + 1.2} ${top + 40}Z" style="fill:${sugarCol(c)}"/>`;
+      return g + `<text x="${x + 7}" y="${top + 64}" text-anchor="middle" style="font:500 10.5px var(--mono)">${label}</text>`;
+    }
+    function draw() {
+      const c = tubeSugar(what, t), sh = moving ? tubeSugar(what, t - STEP) : c;
+      const left = what === 'glucose' ? 0 : Math.exp(-t / 10); // the share of the starch not yet digested
+      let g = '';
+      // the water bath, a boiling tube of water, and the bag hanging in it from a rod
+      g += `<path d="M12 40V178Q12 186 20 186H134Q142 186 142 178V40" class="glass" style="stroke-width:2.2"/>`;
+      g += `<path d="M14 60H140V178Q140 184 134 184H20Q14 184 14 178Z" class="water"/>`;
+      g += `<path d="M42 16V164Q42 176 54 176H100Q112 176 112 164V16" style="fill:none;stroke:var(--ink2);stroke-width:2"/>`;
+      g += `<path d="M43.5 48H110.5V164Q110.5 174.5 100 174.5H54Q43.5 174.5 43.5 164Z" style="fill:color-mix(in srgb,#ffffff 30%,color-mix(in srgb,var(--physics) 12%,var(--paper)))"/>`;
+      g += `<line x1="30" y1="24" x2="124" y2="24" style="stroke:var(--ink2);stroke-width:3;stroke-linecap:round"/>`;
+      const bag = 'M64 24Q60 26 61 34L62 136Q62 146 71 150L77 152L83 150Q92 146 92 136L93 34Q94 26 90 24Z';
+      const fill = what === 'glucose' ? 'color-mix(in srgb,#e9e2c8 34%,var(--paper))' : `color-mix(in srgb,#cfc6ab ${Math.round(70 - 30 * (1 - left))}%,var(--paper))`;
+      g += `<path d="${bag}" style="fill:${fill};stroke:#8f8a78;stroke-width:1.4;stroke-dasharray:1.5 2.5"/>`;
+      g += `<path d="M73 152L77 160L81 152" style="fill:none;stroke:var(--ink2);stroke-width:1.2"/>`;
+      g += `<text x="77" y="204" text-anchor="middle" style="font-size:11px">water bath, 37 °C</text>`;
+      // the clock and what is in the bag
+      g += `<rect x="196" y="10" width="128" height="44" rx="9" style="fill:color-mix(in srgb,var(--ink) 8%,var(--paper));stroke:var(--ink2);stroke-width:1.4"/><rect class="lcd" x="203" y="17" width="114" height="28" rx="4"/><text class="lcdt" x="311" y="37" text-anchor="end">${moving ? '…' : `${t} min`}</text>`;
+      g += `<text class="halo" x="164" y="76" style="font-size:11.5px">In the bag:</text><text class="halo" x="164" y="91" style="font-size:11.5px">${what === 'glucose' ? 'glucose solution' : 'starch and carbohydrase'}</text><text class="halo" x="164" y="108" style="font-size:11.5px">Outside: water</text>`;
+      // the test tubes: the last six samples of the water outside
+      const n = Math.floor((moving ? t - STEP : t) / STEP), first = Math.max(1, n - 5);
+      for (let k = 0; k < 6; k++) {
+        const j = first + k, x = 168 + k * 27;
+        if (j <= n) g += tube(x, 122, tubeSugar(what, j * STEP), j * STEP);
+        else g += `<path d="M${x} 122V162Q${x} 170 ${x + 7} 170Q${x + 14} 170 ${x + 14} 162V122" style="fill:none;stroke:var(--ink3);stroke-width:1.2;stroke-dasharray:3 3"/>`;
+      }
+      g += `<text x="164" y="204" style="font-size:11px">samples tested (minutes)</text>`;
+      // the colour chart
+      for (let k = 0; k < 20; k++) g += `<rect x="${f1(168 + k * 8)}" y="222" width="8.4" height="12" style="fill:${sugarCol((k + 0.5) / 10)}"/>`;
+      g += `<rect x="168" y="222" width="160" height="12" style="fill:none;stroke:var(--ink3);stroke-width:1"/>`;
+      g += `<text x="168" y="248" text-anchor="middle" style="font:500 10.5px var(--mono)">0</text><text x="248" y="248" text-anchor="middle" style="font:500 10.5px var(--mono)">1.0</text><text x="328" y="248" text-anchor="end" style="font:500 10.5px var(--mono)">2.0</text>`;
+      g += `<text x="12" y="232" style="font-size:11px">colour chart, g in</text><text x="12" y="246" style="font-size:11px">each 100 cm³</text>`;
+      if (!moving && t > 0) g += `<path d="M${f1(168 + Math.min(2, c) * 80)} 216l-4 -6h8z" style="fill:var(--ink)"/>`;
+      svg.innerHTML = g;
+      svg.setAttribute('aria-label', `A bag of Visking tubing holding ${what === 'glucose' ? 'a glucose solution' : 'starch solution and a carbohydrase'}, hanging in water in a water bath. ${t === 0 ? 'Minute 0: the bag has just gone in.' : `Minute ${t}: the water outside holds ${sh.toFixed(1)} grams of sugar in each 100 cubic centimetres.`}`);
+      read.innerHTML = `<span>Time</span><b>${moving ? 'passing' : `${t} min`}</b><span>Sugar in the water outside</span><b>${moving ? 'testing' : `${c.toFixed(1)} g in 100 cm³`}</b><span>In the bag</span><b>${what === 'glucose' ? 'glucose' : 'starch and carbohydrase'}</b>`;
+      note.textContent = moving ? 'Five minutes pass. A sample of the water outside is tested for sugar.' : t === 0 ? 'Minute 0: the bag has just gone in, and the water outside holds no sugar. Record it, then wait 5 minutes.' : `Minute ${t}: the sample matches ${c.toFixed(1)} g of sugar in each 100 cm³ on the chart.${t >= END ? ' That is the last sample.' : ''}`;
+      go.disabled = off || moving || t >= END;
+      go.textContent = t >= END ? 'Time is up' : 'Wait 5 minutes';
+      again.disabled = off || moving || t === 0;
+    }
+    draw();
+    return {
+      read: () => (moving ? null : { x: t, y: tubeSugar(what, t) }),
+      at: (x) => ({ x, y: tubeSugar(what, x) }),
+      set(x) { if (!Number.isInteger(x) || x % STEP || x < 0 || x > END) return null; clearTimeout(tm); tm = 0; moving = false; t = x; draw(); return { x, y: tubeSugar(what, x) }; },
+      lock(on) { off = on; draw(); },
+      destroy() { clearTimeout(tm); tm = 0; },
+    };
+  });
+  S.tubeSugar = tubeSugar;
+
+  /* ---------- drinkrig: sugar dissolved and made up to 100 cm³ in a flask, weighed on a zeroed balance ---------- */
+  // Each gram of table sugar, once dissolved, takes up about 0.62 cm³, so making it up to the 100 cm³ mark leaves room for
+  // about 0.62 g less water: the 100 cm³ gains about 0.38 g for each gram of sugar. Water alone, at about 25 °C, is 99.7 g.
+  // So the mass is 99.7 + 0.38 × sugar, from measured densities of sugar solutions, rounded, read to 0.1 g, with a small
+  // fixed error on some readings from filling to the mark.
+  const DRK_ERR = { 1: 0.1, 3: -0.1, 5: 0.1, 7: -0.1, 8: 0.1, 10: -0.1, 12: 0.1, 14: -0.1 };
+  const drinkMass = (s) => Math.round((99.7 + 0.38 * s + (Number.isInteger(s) ? DRK_ERR[s] || 0 : 0)) * 10 + 1e-6) / 10;
+  const drkFmt = (s) => (Number.isInteger(s) ? String(s) : s.toFixed(1));
+  let drkN = 0;
+  S.rig('drinkrig', (host, cfg, api) => {
+    const W = 340, H = 232, still = S.reducedMotion(), cid = `drk-clip${++drkN}`;
+    let s = cfg.s != null ? cfg.s : 6, state = 'ready', p = 0, raf = 0, t0 = 0, off = false;
+    const w = el('div', 'rg'); host.appendChild(w);
+    w.innerHTML = `<div class="rg-stage"><svg class="rg-svg" viewBox="0 0 ${W} ${H}" role="img"></svg></div>`;
+    const svg = w.querySelector('svg');
+    const read = el('div', 'rg-read'); w.appendChild(read);
+    const st = stepper(w, { label: 'Sugar dissolved, then made up to 100 cm³', fmt: (v) => `${drkFmt(v)} g`, min: 0, max: 15, step: 1, value: s, minus: 'Less sugar', plus: 'More sugar', onChange: (v) => { s = v; reset(); } });
+    const row = el('div', 'rg-ctl', '<button class="btn" type="button" data-go>Make it up and weigh</button>'); w.appendChild(row);
+    const go = row.querySelector('[data-go]');
+    const note = el('div', 'rg-note'); w.appendChild(note);
+    w.appendChild(el('div', 'rg-small', 'The sugar is dissolved in a little water in the flask, then water is added until the bottom of the meniscus sits on the mark, at exactly 100 cm³. The balance was zeroed with the empty, dry flask on it, so it weighs only the solution, to 0.1 g, at about 25 °C. Modelled on measured densities of sugar solutions, with a small error on some readings from filling to the mark.'));
+    function reset() { cancelAnimationFrame(raf); raf = 0; state = 'ready'; p = 0; draw(); api.changed(); }
+    function frame(now) {
+      if (!host.isConnected) { raf = 0; return; }
+      p = clamp((now - t0) / 1600, 0, 1); draw();
+      if (p < 1) raf = requestAnimationFrame(frame); else { raf = 0; state = 'done'; draw(); api.changed(); }
+    }
+    go.addEventListener('click', () => {
+      if (off || state === 'running') return;
+      if (state === 'done') { reset(); return; }
+      state = 'running'; api.changed();
+      if (still) { p = 1; state = 'done'; draw(); api.changed(); return; }
+      t0 = performance.now(); raf = requestAnimationFrame(frame);
+    });
+    function draw() {
+      const run = state === 'running', done = state === 'done', m = drinkMass(s);
+      const sugarIn = done ? 1 : run ? clamp(p / 0.35, 0, 1) : 0, lvl = done ? 1 : run ? clamp((p - 0.3) / 0.6, 0, 1) : 0;
+      let g = '';
+      // the balance, zeroed with the flask on it
+      const BX = 30, BY = 214;
+      g += `<rect class="scale" x="${BX}" y="${BY - 22}" width="168" height="22" rx="4"/><rect class="lcd" x="${BX + 82}" y="${BY - 18}" width="80" height="15" rx="2"/><text class="lcdt" x="${BX + 158}" y="${BY - 6}" text-anchor="end" style="font-size:12.5px">${run ? '…' : done ? `${m.toFixed(1)} g` : '0.0 g'}</text>`;
+      g += `<line x1="${BX + 10}" y1="${BY - 24}" x2="${BX + 158}" y2="${BY - 24}" style="stroke:var(--ink2);stroke-width:2.2"/>`;
+      // the flask: a round bulb and a long neck with a mark at 100 cm³
+      const cx = 114, cy = 156, r = 32, nTop = 30, mark = 64, jy = f1(cy - Math.sqrt(r * r - 49));
+      const outline = `M${cx - 7} ${nTop}V${jy}A${r} ${r} 0 1 0 ${cx + 7} ${jy}V${nTop}`;
+      // the liquid: the bulb fills first, then the neck up to the mark
+      const bulbTop = cy + r - 2 * r * clamp(lvl / 0.82, 0, 1), neckTop = lvl > 0.82 ? jy - (jy - mark) * (lvl - 0.82) / 0.18 : null;
+      if (lvl > 0.01) {
+        g += `<clipPath id="${cid}"><path d="${outline}Z"/></clipPath>`;
+        g += `<g clip-path="url(#${cid})"><rect x="${cx - r}" y="${f1(neckTop != null ? neckTop : bulbTop)}" width="${2 * r}" height="${f1(cy + r - (neckTop != null ? neckTop : bulbTop))}" style="fill:color-mix(in srgb,var(--physics) 24%,var(--paper))"/></g>`;
+      }
+      if (sugarIn > 0 && sugarIn < 1) g += `<path d="M${cx - 5} ${f1(cy + r - 6 - 6 * (1 - sugarIn))}h10l-5 6z" style="fill:#f4efe2;stroke:#a9a395;stroke-width:0.8"/>`;
+      g += `<path d="${outline}" style="fill:none;stroke:var(--ink2);stroke-width:2"/>`;
+      g += `<line x1="${cx - 11}" y1="${mark}" x2="${cx + 11}" y2="${mark}" style="stroke:var(--ink);stroke-width:1.6"/>`;
+      g += `<text class="halo" x="${cx + 16}" y="${mark + 4}" style="font-size:11px">mark: 100 cm³</text>`;
+      // the sugar, weighed out on a watch glass, until it is tipped in
+      const heap = (1 - sugarIn) * Math.sqrt(s / 15);
+      g += `<path d="M232 70Q270 82 308 70" style="fill:none;stroke:var(--ink2);stroke-width:1.6"/>`;
+      if (heap > 0.02) g += `<path d="M${f1(270 - 30 * heap)} ${f1(75 - 0)}Q270 ${f1(75 - 26 * heap)} ${f1(270 + 30 * heap)} 75Z" style="fill:#f4efe2;stroke:#a9a395;stroke-width:1"/>`;
+      g += `<text x="270" y="98" text-anchor="middle" style="font-size:11.5px">${drkFmt(s)} g of sugar</text>`;
+      g += `<text x="270" y="40" text-anchor="middle" style="font-size:11px">${sugarIn >= 1 ? 'tipped in and dissolved' : 'weighed out'}</text>`;
+      g += `<text class="halo" x="156" y="150" style="font-size:11.5px">${done ? 'made up to the mark' : run ? 'dissolving, then filling' : 'the empty flask'}</text>`;
+      svg.innerHTML = g;
+      svg.setAttribute('aria-label', `A flask with a mark at 100 cubic centimetres on a zeroed balance, and ${drkFmt(s)} grams of sugar. ${done ? `The solution, made up to the mark, weighs ${m.toFixed(1)} grams.` : 'The flask is empty.'}`);
+      read.innerHTML = `<span>Sugar dissolved</span><b>${drkFmt(s)} g</b><span>Volume of solution</span><b>${done ? '100 cm³' : run ? 'filling' : 'empty'}</b><span>Mass of the solution</span><b>${done ? `${m.toFixed(1)} g` : run ? 'weighing' : '?'}</b>`;
+      go.textContent = run ? 'Filling to the mark' : done ? 'A fresh flask' : 'Make it up and weigh';
+      go.disabled = off || run;
+      note.textContent = run ? 'The sugar dissolves, then water is added up to the mark.' : done ? `100 cm³ of solution with ${drkFmt(s)} g of sugar weighs ${m.toFixed(1)} g. Record it, or make a fresh flask.` : 'Choose how much sugar, then make it up to the mark and weigh it.';
+    }
+    draw();
+    return {
+      read: () => (state !== 'done' ? null : { x: s, y: drinkMass(s) }),
+      at: (x) => ({ x, y: drinkMass(x) }),
+      set(x) { if (!(x >= 0 && x <= 15)) return null; cancelAnimationFrame(raf); raf = 0; s = Math.round(x * 10) / 10; if (Number.isInteger(s)) st.set(s); state = 'done'; p = 1; draw(); return { x: s, y: drinkMass(s) }; },
+      lock(on) { off = on; st.lock(on); draw(); },
+      destroy() { cancelAnimationFrame(raf); },
+    };
+  });
+  S.drinkMass = drinkMass;
 })();

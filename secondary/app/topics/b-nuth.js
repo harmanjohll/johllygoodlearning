@@ -57,12 +57,29 @@
    enzyme's rate is Sec 3 and 4 and is only offered as a next question.
    Food spending a few hours in the small intestine is a typical
    textbook figure.
+   Two more investigations serve the importance of digestion and
+   the values outcome on food choices. The model gut is Visking
+   tubing, starch and a carbohydrase against glucose, the water
+   outside tested for sugar every 5 minutes: modelled, with sugar
+   2(1 − (1 + t ÷ 10)e^(−t ÷ 10)) g in 100 cm³ from the starch and
+   2(1 − e^(−t ÷ 10)) from the glucose. The sugar test is Benedict's
+   solution, a Sec 3 and 4 food test, used only as a colour matched
+   to a chart; it is not named on screen. Levelling off is
+   diffusion (LSS 7); diffusion in living things is LSS 15. The
+   sugar in a drink comes from the mass of 100 cm³, 99.7 + 0.38 ×
+   sugar g, from measured densities of sugar solutions at about
+   25 °C, rounded; each gram of dissolved sugar takes up about
+   0.6 cm³. The tea (102.9 g) and the soft drink (103.9 g, about
+   11 g in 100 cm³, typical of a regular cola) are supposed; a
+   teaspoon of sugar as about 4 g is a common figure.
    Interactives are in widgets/digest.js.
    Copy rule: no hyphens or dashes in any visible text.
    ========================================================= */
 (function () {
   'use strict';
   const term = (s) => `<span class="term">${s}</span>`;
+  const sn = (v, dp = 1) => { const r = +v.toFixed(dp); return (r < 0 ? '−' : '') + Math.abs(r).toFixed(dp); };
+  const fitOf = (lab, m, c = 0) => (lab && lab.fit ? lab.fit : { m, c });
 
   window.Studio.topic({
     id: 'b-nuth', subject: 'biology', floor: 1,
@@ -813,6 +830,268 @@
           { type: 'next', title: 'Your next question',
             ask: 'What would you investigate next?',
             ideas: ['Would egg white cut into 27 pieces be gone in a third of the time?', 'Does the protease digest raw egg white as fast as boiled?', 'Would a carbohydrase digest the egg white?', 'Does a stronger protease solution digest the egg white faster?'] },
+        ] },
+      /* a model gut of Visking tubing, starch and a carbohydrase against glucose: why food is digested; modelled */
+      { id: 'tubing', shape: 'curve', title: 'Which gets through sooner?', mins: 17,
+        question: 'How does the sugar that passes through a model gut wall change over an hour, for starch with a carbohydrase compared with glucose?',
+        finding: 'From the bag of starch and carbohydrase, sugar reached the water outside slowly at first, then faster, then levelled off at about 2.0 g in each 100 cm³. From the bag of glucose it came fastest at the very start, and levelled off at the same amount. The starch had first to be broken down into sugars before anything could pass through the tubing, so its sugar arrived about 10 minutes later. Both levelled off once the sugar was as concentrated outside the bag as inside. Starch with no carbohydrase put no sugar outside at all: its molecules are too large to pass.',
+        sets: { data: 'starch and carbohydrase', data2: 'glucose' },
+        vars: {
+          x: { label: 'time', unit: 'min', min: 0, max: 60, major: 10, minor: 5, dp: 0 },
+          y: { label: 'sugar in the water outside', unit: 'g in 100 cm³', min: 0, max: 2.5, major: 0.5, minor: 0.1, dp: 1 },
+        },
+        model: (t) => 2 * (1 - (1 + t / 10) * Math.exp(-t / 10)),
+        model2: (t) => 2 * (1 - Math.exp(-t / 10)),
+        links: [
+          { to: 'lb-whydig', text: 'Starch is too large to pass through the gut wall; broken down into sugars by a carbohydrase, it can be absorbed.' },
+          { to: 'lb-enz', text: 'A carbohydrase breaks down starch into sugars, and is not used up.' },
+          { to: 'lc-diffu', text: 'The sugar spreads from the bag, where it is more concentrated, into the water, where it is less: diffusion, a net movement of particles.' },
+          { to: 'lb-difftr', text: 'In the body, digested food diffuses from the small intestine into the blood, which carries it away to the cells.' },
+        ],
+        screens: [
+          { type: 'predict', title: 'Wonder',
+            text: 'Visking tubing has tiny holes: small molecules pass through it and large ones do not, so a bag of it can stand for the wall of the small intestine. One bag holds starch solution and a carbohydrase. Another holds a glucose solution with the same mass of sugar as the starch gives once it is digested. Each hangs in water at 37 °C, and every 5 minutes the water outside is tested for sugar.',
+            ask: 'Which bag do you think will put sugar into the water outside sooner?',
+            options: ['The glucose: it is already small enough to pass', 'The starch and carbohydrase: the enzyme speeds things up', 'Both at once: they hold the same mass of sugar', 'Neither: sugar cannot pass through the tubing'],
+            after: 'Your prediction is saved. First, plan a fair test.' },
+
+          { type: 'sort', title: 'Plan a fair test',
+            ask: 'Sort each variable.',
+            bins: ['I change it', 'I measure it', 'I keep it the same'],
+            items: [['What is in the bag', 0], ['The sugar in the water outside', 1], ['The volume in the bag', 2], ['The volume of water outside', 2], ['The temperature of the water bath', 2], ['The length of tubing', 2]],
+            hint: 'One thing you choose, one thing you test for. Everything else stays as it is.',
+            why: 'Change only what is in the bag, and test the water outside for sugar. Keep the volumes, the tubing and the 37 °C the same, so any difference comes from what is in the bag.' },
+
+          { type: 'run', title: 'The starch bag, every 5 minutes',
+            ask: 'Record the water outside now, at minute 0. Then wait 5 minutes, record again, and carry on to at least minute 40.',
+            rig: { type: 'tuberig' }, need: 7, max: 13,
+            start: 'Record the water outside now, at minute 0. Then wait 5 minutes.', more: 'Wait 5 minutes, then record again.',
+            auto: [0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60],
+            enough: (lab, set) => { const xs = (lab[set || 'data'] || []).map((r) => r.x); return Math.min(...xs) > 0 ? 'Your readings miss the start. Press Start again, and record the water outside at minute 0.' : Math.max(...xs) < 40 ? `Your readings stop at minute ${Math.max(...xs)}. Keep going to at least minute 40, to see the shape.` : ''; },
+            why: 'A sample every 5 minutes, from the start until the sugar stops rising: enough to see how the rise changes.' },
+
+          { type: 'plot', title: 'Plot your readings',
+            ask: 'Plot each reading as a cross: across to the minute, then up to the sugar in the water outside.' },
+
+          { type: 'trend', title: 'The pattern',
+            ask: 'Describe the shape of your graph.',
+            options: ['A curve: slow at first, then rising steeply, then levelling off', 'A straight line through the origin', 'A curve that rises fastest at the very start, then levels off', 'No clear pattern'],
+            answer: 0,
+            wrong: { 1: 'Compare the rise in the first 5 minutes with the rise from minute 10 to minute 15, and then from minute 45 to minute 50. Are they equal?', 2: 'Compare the rise in the first 5 minutes with the rise in the next 5. Which is bigger?', 3: 'Cover any one cross. Do the rest follow a smooth path?' },
+            why: 'Only about 0.2 g arrived in the first 5 minutes, then about 0.4 g from minute 10 to minute 15, and almost none after minute 45. Slow, then steep, then level: an S shaped curve.' },
+
+          { type: 'choice', title: 'A slow start',
+            ask: 'Why did so little sugar reach the water in the first 5 minutes?',
+            options: ['The starch had first to be broken down into sugars; only the sugars could pass through', 'The tubing takes time to let anything through', 'The carbohydrase passed out of the bag first', 'The water outside was too cold at first'],
+            answer: 0,
+            wrong: { 1: 'The tubing lets small molecules through straight away. What was in the bag at the start: small molecules, or large ones?', 2: 'An enzyme is a large molecule too. And what must happen to the starch before there is anything small to pass?', 3: 'The water bath held it at 37 °C all along. What was in the bag at the start?' },
+            why: 'At the start the bag held starch, whose molecules are too large to pass. Sugar can appear outside only as the carbohydrase breaks the starch down into sugars, so the first minutes bring little.' },
+
+          { type: 'choice', title: 'Levelling off',
+            ask: 'After about minute 45 the sugar outside hardly rose. Why?',
+            options: ['The sugar outside is now about as concentrated as the sugar inside, so there is no longer a net movement out', 'The carbohydrase has been used up', 'The holes in the tubing have become blocked', 'The water outside cannot dissolve any more sugar'],
+            answer: 0,
+            wrong: { 1: 'An enzyme is not used up. By minute 45, how much starch is left in the bag to digest?', 2: 'Nothing blocks the holes. Compare how concentrated the sugar is on each side of the tubing.', 3: 'Far more sugar than this dissolves in water. Compare the two sides of the tubing.' },
+            why: 'Sugar spreads from where it is more concentrated, inside the bag, to where it is less, the water outside: diffusion. Once the starch is all digested and the sugar is as concentrated outside as inside, about 2.0 g in each 100 cm³, as many sugar particles move in as move out, and the level stops rising.' },
+
+          { type: 'number', title: 'Read your curve',
+            fig: { type: 'iqgraph' },
+            ask: 'From your crosses, at about what minute did the sugar outside first reach 1.0 g in each 100 cm³, half its final level?',
+            answer: 17, tol: 3, unit: 'min',
+            hint: 'Find 1.0 on the sugar axis, go across to where your crosses would be, then down to the time.',
+            why: 'At about 17 minutes. Keep that in mind for the glucose bag.' },
+
+          { type: 'run', set: 'data2', title: 'Now the glucose bag',
+            text: 'A fresh bag holds a glucose solution with the same mass of sugar as the starch gives once it is digested: the same tubing, the same water and the same water bath. Only what is in the bag has changed.',
+            ask: 'Record the water outside at minute 0, then every 5 minutes, to at least minute 30.',
+            rig: { type: 'tuberig', what: 'glucose' }, need: 6, max: 13,
+            start: 'Record the water outside now, at minute 0. Then wait 5 minutes.', more: 'Wait 5 minutes, then record again.',
+            auto: [0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60],
+            enough: (lab, set) => { const xs = (lab[set || 'data2'] || []).map((r) => r.x); return Math.min(...xs) > 0 ? 'Your readings miss the start. Press Start again, and record the water outside at minute 0.' : Math.max(...xs) < 30 ? `Your readings stop at minute ${Math.max(...xs)}. Keep going to at least minute 30.` : ''; },
+            why: 'The same samples and the same bag, with only what is inside it changed.' },
+
+          { type: 'plot', set: 'data2', title: 'Plot them on the same graph',
+            ask: 'Your readings for the starch bag are already there, as crosses. Plot each reading for the glucose bag as a ring.' },
+
+          { type: 'number', title: 'Read the rings',
+            fig: { type: 'iqgraph' },
+            ask: 'From your rings, at about what minute did the sugar outside first reach 1.0 g in each 100 cm³?',
+            answer: 7, tol: 2, unit: 'min',
+            hint: 'Find 1.0 on the sugar axis, go across to where your rings would be, then down to the time.',
+            why: 'At about 7 minutes, against about 17 for the starch: the glucose got through about 10 minutes sooner.' },
+
+          { type: 'multi', title: 'Compare the two',
+            fig: { type: 'iqgraph' },
+            ask: 'Which of these are true? Choose every one that is.',
+            options: ['The glucose put sugar into the water outside sooner', 'Both levelled off at about the same amount of sugar', 'The glucose rose fastest at the very start; the starch rose slowly at first', 'The starch put more sugar into the water in the end', 'The glucose curve is a straight line'],
+            answers: [0, 1, 2],
+            hint: 'Compare the first 5 minutes of each set, and where each one ends.',
+            why: 'In the first 5 minutes the glucose put about 0.8 g into each 100 cm³ of the water, the starch only about 0.2 g. Both end near 2.0 g: the same mass of sugar, spread through the same water. The glucose is steepest at the very start; the starch is steepest later, once its sugars have been made.' },
+
+          { type: 'verdict', ask: 'Does your evidence support your prediction?', truth: [0],
+            yes: 'Your evidence supports it: the glucose, already small, got through about 10 minutes sooner.',
+            no: 'Your evidence overturned it. The glucose reached 1.0 g in each 100 cm³ at about 7 minutes, the starch at about 17: the starch had to be digested first.' },
+
+          { type: 'choice', title: 'The third bag',
+            text: 'A third bag held starch solution with water in place of the carbohydrase. After an hour the water outside still gave no sugar at all, and a drop of it left iodine solution brown.',
+            ask: 'What does the third bag show?',
+            options: ['Starch cannot pass through the tubing: its molecules are too large until they are digested into sugars', 'The tubing lets nothing through at all', 'Starch passes through, but cannot be tested for', 'The carbohydrase makes the holes in the tubing larger'],
+            answer: 0,
+            wrong: { 1: 'The glucose got through quickly. So what is different about the starch?', 2: 'Starch turns iodine blue black. What did the drop of water from outside do to the iodine?', 3: 'The glucose passed with no carbohydrase at all. What does the carbohydrase do to the starch?' },
+            why: 'With no carbohydrase no sugar formed, and the iodine shows that no starch got out either: its molecules are too large. Food must be digested into small molecules before it can be absorbed. That is the importance of the digestive system, seen in a bag.' },
+
+          { type: 'choice', title: 'Use it: the blood flows on',
+            text: 'In the body, the blood does not sit still beside the small intestine as the water did. It flows on, carrying the sugar away to the cells.',
+            ask: 'How does the flowing blood change what happens to the sugar in the gut?',
+            options: ['The blood beside the gut wall stays less concentrated, so sugar keeps passing into it until nearly all of it is absorbed', 'The sugar levels off sooner, as it did in the bag', 'The flowing blood pushes the sugar back into the gut', 'It makes no difference'],
+            answer: 0,
+            wrong: { 1: 'In the bag it levelled off once the water caught up with the bag. Can blood that keeps flowing away ever catch up?', 2: 'Sugar moves from where it is more concentrated to where it is less. Where is there less sugar?', 3: 'Think about why the sugar in the bag stopped rising. Would that still happen?' },
+            why: 'In the bag, the sugar stopped once it was as concentrated outside as inside. The flowing blood carries sugar away, so the blood beside the gut wall never catches up, and sugar keeps diffusing into it until nearly all of it is absorbed. Diffusion in living things returns with transport systems.' },
+
+          { type: 'write', title: 'Write your conclusion',
+            ask: 'Compare the two bags with evidence from your readings, and explain the difference.',
+            starters: ['From the starch bag, sugar reached the water', 'From the glucose bag,', 'This is because the starch', 'Both levelled off because'],
+            points: ['The starch bag put sugar outside slowly at first, then faster, then levelled off.', 'The glucose bag put sugar outside sooner, fastest at the start, and levelled off at about the same amount.', 'Starch molecules are too large to pass; the carbohydrase must first break them into sugars, which can.', 'Both level off when the sugar is as concentrated outside as inside: diffusion.'],
+            model: (lab) => { const a = (lab.data || []).find((r) => r.x === 10), b = (lab.data2 || []).find((r) => r.x === 10); return `From the starch bag, sugar reached the water outside slowly at first, then faster, then levelled off at about 2.0 g in each 100 cm³. From the glucose bag it came sooner, fastest at the very start, and levelled off at about the same amount.${a && b ? ` At minute 10 the water held ${b.y.toFixed(1)} g from the glucose but only ${a.y.toFixed(1)} g from the starch.` : ''} This is because starch molecules are too large to pass through the tubing: the carbohydrase must first break them down into sugars, which are small enough to pass, while glucose is small already. The bag of starch with no carbohydrase put no sugar outside at all. Both levelled off once the sugar was as concentrated outside the bag as inside, so there was no longer a net movement out. So food must be digested before it can be absorbed.`; } },
+
+          { type: 'next', title: 'Your next question',
+            ask: 'What would you investigate next?',
+            ideas: ['Does twice the carbohydrase put sugar outside sooner?', 'Would egg white with a protease put amino acids outside the bag?', 'Does a longer bag, with more surface, let the sugar through faster?', 'Would the sugar pass as fast at room temperature as at 37 °C?'] },
+        ] },
+
+      /* the mass of 100 cm³ of sugar solutions, read backwards to find the sugar in a drink: food choices and diabetes; modelled */
+      { id: 'drinks', shape: 'linear', title: 'How much sugar is in a can?', mins: 18,
+        question: 'How does the mass of 100 cm³ of a sugar solution depend on the sugar dissolved in it, and can that tell us how much sugar is in a drink?',
+        finding: 'The more sugar dissolved, the greater the mass of the 100 cm³: a straight line that meets the mass axis at about 99.7 g, the mass of 100 cm³ of water, and rises about 0.38 g for each gram of sugar. It rises by less than a gram because dissolved sugar takes up a little room, so a little less water fits below the mark. Read backwards, the line turns the mass of a flat drink into its sugar: a soft drink of 103.9 g holds about 11 g in each 100 cm³, about 36 g in a 330 cm³ can. Its other dissolved substances add a little mass too, so the estimate is a little high.',
+        vars: {
+          x: { label: 'sugar dissolved', unit: 'g in 100 cm³', min: 0, max: 15, major: 3, minor: 1, dp: 0 },
+          y: { label: 'mass of 100 cm³ of solution', unit: 'g', min: 99, max: 106, major: 1, minor: 0.2, dp: 1 },
+        },
+        model: (s) => 99.7 + 0.38 * s,
+        links: [
+          { to: 'lb-diab', text: 'A can of soft drink holds about 36 g of sugar, quickly absorbed. Choosing water in its place is one of the food choices that lower the risk of diabetes.' },
+          { to: 'lp-dens', text: 'The same 100 cm³ with more mass: the sugar solution is denser than water, as salty water is.' },
+          { to: 'lc-mix', text: 'A sugar solution is a mixture: dissolved, the sugar keeps its mass, which the balance finds.' },
+          { to: 'lm-linf', text: 'mass = 99.7 + 0.38 × sugar: a linear function whose graph misses the origin, like the taxi fare.' },
+        ],
+        screens: [
+          { type: 'predict', title: 'Wonder',
+            text: 'Sugar dissolved in water cannot be seen, but it is still there. A flask with a mark at exactly 100 cm³ is filled to the mark with sugar solutions of different strengths, and each is weighed on a balance zeroed with the empty flask on it.',
+            ask: 'If you double the sugar dissolved in the 100 cm³, its mass will:',
+            options: ['Rise, but not double', 'Double', 'Stay the same: it is still 100 cm³', 'Fall: sugar makes water lighter'],
+            after: 'Your prediction is saved. First, plan a fair test.' },
+
+          { type: 'sort', title: 'Plan a fair test',
+            ask: 'Sort each variable.',
+            bins: ['I change it', 'I measure it', 'I keep it the same'],
+            items: [['The mass of sugar dissolved', 0], ['The mass of the solution in the flask', 1], ['Filling to the same 100 cm³ mark', 2], ['The kind of sugar', 2], ['The temperature of the solution', 2], ['Zeroing the balance with the empty flask on it', 2]],
+            hint: 'One thing you choose, one thing you weigh. Everything else stays as it is.',
+            why: 'Change the sugar, weigh the solution, and keep the rest the same. Filling to the same mark makes every volume 100 cm³, and zeroing the balance with the empty flask on it means it weighs only the solution.' },
+
+          { type: 'run', title: 'Make up and weigh',
+            ask: 'Choose how much sugar, make it up to 100 cm³ and weigh it. Take at least five readings, from 0 g to 15 g.',
+            rig: { type: 'drinkrig', s: 6 }, need: 5, max: 10, spread: 10,
+            start: 'Make up 6 g of sugar to 100 cm³ and weigh it, then record.', more: 'Choose a different amount of sugar, make up a fresh flask, then record.',
+            auto: [0, 3, 6, 9, 12, 15],
+            hint: 'Include 0 g, plain water, and 15 g.',
+            why: 'Amounts from none to plenty: wide enough to see the pattern, and the flask of plain water shows where the line starts.' },
+
+          { type: 'plot', title: 'Plot your graph',
+            text: 'The mass axis starts at 99 g, not at 0, so that the small changes can be seen. A graph with a false origin like this is fine, as long as you notice it.',
+            ask: 'Plot each reading as a cross: across to the sugar, then up to the mass.' },
+
+          { type: 'fitline', title: 'Draw the line of best fit',
+            ask: 'Drag the two ends of the line until it runs through the middle of your crosses.',
+            why: 'Filling exactly to the mark is never perfect, so the crosses sit a little either side of the line. The line shows the trend.' },
+
+          { type: 'trend', title: 'The pattern',
+            ask: 'Which description fits your graph?',
+            options: ['A straight line that misses the origin', 'A straight line through the origin', 'A curve that levels off', 'No clear pattern'],
+            answer: 0,
+            wrong: { 1: 'Look at your reading for 0 g of sugar. Is its mass 0 g?', 2: 'Lay a ruler along your crosses. Do they bend away from it?', 3: 'Cover any one cross. Do the rest lie close to one straight line?' },
+            why: 'Each extra gram of sugar adds about the same mass, so the crosses lie on a straight line. But with no sugar the flask still holds 100 cm³ of water, so the line starts at about 99.7 g, not at 0.' },
+
+          { type: 'verdict', ask: 'Do your readings support your prediction?', truth: [0],
+            yes: 'Your evidence supports it: twice the sugar adds twice the extra mass, but the water is there either way, so the total does not double.',
+            no: 'Your evidence overturned it. From 6 g to 12 g of sugar the mass rose only from about 102.0 g to about 104.3 g: the 100 cm³ of water is there either way, so the total cannot double.' },
+
+          { type: 'number', title: 'Where your line starts',
+            fig: { type: 'iqgraph', fit: true },
+            ask: 'Read your line at 0 g of sugar. What mass does it give?',
+            answer: (lab) => +fitOf(lab, 0.38, 99.7).c.toFixed(1), tol: 0.15, unit: 'g',
+            hint: 'Follow your line to the left edge of the graph, where the sugar is 0 g, and read across to the mass axis.',
+            why: (lab) => `About ${fitOf(lab, 0.38, 99.7).c.toFixed(1)} g: the mass of 100 cm³ of plain water, at about 25 °C. It is what the flask holds before any sugar is added: the starting value of the line, as $3 was the taxi fare before the first kilometre.` },
+
+          { type: 'number', title: 'The gradient',
+            fig: { type: 'iqgraph', fit: true },
+            ask: 'Find the gradient of your line: the extra mass for each gram of sugar dissolved.',
+            answer: (lab) => +fitOf(lab, 0.38, 99.7).m.toFixed(2), tol: 0.02, unit: 'g',
+            hint: 'Read your line at 0 g and at 15 g of sugar. Divide the rise in mass by 15.',
+            why: (lab) => `Your line rises about ${sn(fitOf(lab, 0.38, 99.7).m, 2)} g for each gram of sugar dissolved.` },
+
+          { type: 'choice', title: 'Not a whole gram',
+            ask: 'Each gram of sugar dissolved adds only about 0.4 g to the 100 cm³. Where did the rest of its gram go?',
+            options: ['Nowhere: the dissolved sugar takes up a little room, so a little less water fits below the mark', 'Some of the sugar is destroyed as it dissolves', 'Dissolved sugar has less mass than solid sugar', 'The balance cannot weigh dissolved sugar'],
+            answer: 0,
+            wrong: { 1: 'In Solutions and dissolving, a sugar cube dissolved on a balance did not change the reading. Is any mass destroyed?', 2: 'Dissolving never loses mass. What else changes, when the flask is filled only to the mark?', 3: 'The balance weighs everything in the flask. What is in the flask besides the sugar?' },
+            why: 'All of the sugar’s mass is there. But each gram of dissolved sugar takes up about 0.6 cm³, so about 0.6 g of water no longer fits below the mark: 1 g of sugar in, about 0.6 g of water out, about 0.4 g gained.' },
+
+          { type: 'aim', title: 'Use it, then test it',
+            text: 'Your line: the mass of the 100 cm³ is about 99.7 g, and 0.38 g more for each gram of sugar.',
+            ask: 'A bottle of sweetened tea, measured into the flask to the mark, weighs 102.9 g. How much sugar would you dissolve to make 100 cm³ of solution that weighs the same? Work it out from your line; then a flask is made up and weighed.',
+            rig: { type: 'drinkrig' }, range: [0, 15], unit: 'g',
+            outside: (v) => `The flask takes from 0 g to 15 g of sugar, so ${v} g will not do. Check your working.`,
+            answer: 8.4,
+            goal: (r) => (Math.abs(r.y - 102.9) < 0.05 ? '' : `With ${r.x} g of sugar the 100 cm³ weighs ${r.y.toFixed(1)} g: ${r.y < 102.9 ? 'too light. More sugar is needed.' : 'too heavy. Less sugar is needed.'}`),
+            hint: 'The tea is 102.9 − 99.7 = 3.2 g heavier than water. How many grams of sugar add 3.2 g?',
+            hint2: 'Divide 3.2 by 0.38.',
+            why: '102.9 − 99.7 = 3.2 g more than water, and 3.2 ÷ 0.38 is about 8.4 g of sugar. So the tea holds about 8.4 g of sugar in each 100 cm³: your line read backwards, from the mass to the sugar.' },
+
+          { type: 'number', title: 'A soft drink',
+            text: 'A soft drink is left to go flat, then measured into the flask to the mark. It weighs 103.9 g.',
+            fig: { type: 'iqgraph', fit: true },
+            ask: 'From your line, about how much sugar is in each 100 cm³ of the drink?',
+            answer: (lab) => { const f = fitOf(lab, 0.38, 99.7); return +((103.9 - f.c) / f.m).toFixed(1); }, tol: 0.6, unit: 'g',
+            hint: 'Find 103.9 g on the mass axis, go across to your line, then down to the sugar. Or: how much heavier than water is it, and how many grams of sugar add that much?',
+            why: (lab) => { const f = fitOf(lab, 0.38, 99.7); return `About ${((103.9 - f.c) / f.m).toFixed(1)} g of sugar in each 100 cm³. A label gives the sugar in each 100 ml, which is the same thing: 1 ml is 1 cm³.`; } },
+
+          { type: 'number', title: 'In the whole can',
+            ask: 'Take it as about 11 g of sugar in each 100 cm³. How much sugar is in a 330 cm³ can?',
+            answer: 36.3, tol: 1.5, unit: 'g',
+            hint: '330 cm³ is 3.3 lots of 100 cm³.',
+            why: '11 × 3.3 = 36.3, so about 36 g of sugar in one can: about 9 teaspoons, at about 4 g each.' },
+
+          { type: 'choice', title: 'Why let it go flat?',
+            ask: 'Why must a fizzy drink go flat before it is measured into the flask?',
+            options: ['Bubbles of gas in the flask take up room, so less drink fills it to the mark and the mass reads too low', 'The gas makes the drink heavier', 'A flat drink has more sugar in it', 'The bubbles would stop the sugar dissolving'],
+            answer: 0,
+            wrong: { 1: 'A bubble of gas has almost no mass. What does it do to the room left for the drink?', 2: 'Going flat lets out gas, not sugar. What would bubbles do in the flask?', 3: 'The sugar is already dissolved in the drink. What would bubbles do in the flask?' },
+            why: 'A bubble takes up room but has almost no mass. Bubbles in the flask would leave less drink below the mark, so the mass, and the sugar worked out from it, would read too low.' },
+
+          { type: 'choice', title: 'How good is the estimate?',
+            text: 'Besides sugar, a soft drink holds other dissolved substances, such as an acid and flavourings.',
+            ask: 'What do they do to your estimate of the sugar?',
+            options: ['Make it a little too high: they add mass too, which the line counts as sugar', 'Make it a little too low', 'Nothing: the balance weighs only the sugar', 'Make it useless: the line works only for water'],
+            answer: 0,
+            wrong: { 1: 'They add mass to the flask. Which way does extra mass move the answer your line gives?', 2: 'The balance weighs everything in the flask. Is the sugar all that is dissolved?', 3: 'The other substances are a small part of the drink. Does the estimate become useless, or only a little out?' },
+            why: 'The line was made with sugar alone, so it counts every extra gram as sugar. The other substances add a little mass, so the drink’s real sugar is a little less than the line says. A test for sugar itself, or the label, would check it.' },
+
+          { type: 'choice', title: 'Use it: a choice to make',
+            ask: 'Why do health guides suggest plain water in place of a can of soft drink, most days?',
+            options: ['The can’s sugar is dissolved and absorbed quickly, so the sugar in the blood rises steeply; too much sugar, day after day, raises the risk of the most common kind of diabetes', 'Sugar in a drink cannot be absorbed, so it is wasted', 'Water gives the body more energy than a soft drink', 'A soft drink has no sugar in it'],
+            answer: 0,
+            wrong: { 1: 'Dissolved sugar is small and quickly absorbed, like the glucose in the model gut. What happens to the sugar in the blood?', 2: 'Water gives the body no energy at all. What does the soft drink add that water does not?', 3: 'You have just found about 36 g of sugar in one can.' },
+            why: 'The sugar in a drink is already dissolved, so it is absorbed quickly and the sugar in the blood rises steeply, as you saw in Looking after your gut. About 36 g in a single can, day after day, adds to weight gain, which raises the risk of the most common kind of diabetes. Water quenches thirst with none.' },
+
+          { type: 'write', title: 'Write your conclusion',
+            ask: 'Claim, evidence from your own readings, then what the line lets you do.',
+            starters: ['The more sugar dissolved, the', 'For example, with', 'My line meets the mass axis at', 'Read backwards, the line'],
+            points: ['Claim: the mass of 100 cm³ rises steadily as more sugar is dissolved: a straight line.', 'Evidence: two of your readings, with units.', 'The line meets the mass axis at about 99.7 g, the mass of 100 cm³ of water, and rises about 0.38 g for each gram of sugar, because dissolved sugar takes up a little room.', 'Use: a drink’s mass, read back through the line, gives its sugar; its other dissolved substances make the estimate a little high.'],
+            model: (lab) => { const d = Studio.inq.sorted(lab); const a = d[0], b = d[d.length - 1], f = fitOf(lab, 0.38, 99.7); return `The more sugar dissolved, the greater the mass of the 100 cm³, in a straight line.${a && b ? ` With ${a.x} g of sugar it weighed ${a.y.toFixed(1)} g; with ${b.x} g, ${b.y.toFixed(1)} g.` : ''} My line meets the mass axis at about ${f.c.toFixed(1)} g, the mass of 100 cm³ of plain water, and rises about ${sn(f.m, 2)} g for each gram of sugar: less than a gram, because dissolved sugar takes up a little room, so a little less water fits below the mark. Read backwards, the line turns a drink’s mass into its sugar: a flat soft drink of 103.9 g holds about 11 g in each 100 cm³, about 36 g in a 330 cm³ can. The drink’s other dissolved substances add a little mass too, so the estimate is a little high.`; } },
+
+          { type: 'next', title: 'Your next question',
+            ask: 'What would you investigate next?',
+            ideas: ['Does salt add more mass to 100 cm³ than the same mass of sugar does?', 'How much sugar is in a sports drink, a juice and a lemon tea?', 'Does the line change if the solutions are warmed to 40 °C?', 'Would a hydrometer, which floats higher in a denser liquid, give the same answers?'] },
         ] },
     ],
 
