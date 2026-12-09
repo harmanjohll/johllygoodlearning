@@ -278,6 +278,29 @@ const ok = (name, cond, extra) => res.push(`${cond ? 'PASS' : 'FAIL'} ${name}${e
   await p.click('.rg-ctl [data-go]');
   await p.waitForFunction((s) => !document.querySelector(s).disabled, recBtn, { timeout: 8000 });
   ok('resrig: four end to end give 0.08 A', /end to end4.*0\.08 A/.test(await rd()) && (await p.$$('.rg-svg .ck-jn')).length === 0, await rd());
+  await go('#/i/p-elec/emag', { 'draft:p-elec/emag': { i: 2, lab: { data: [] } } });
+  ok('magrig: record disabled with the switch open', await p.$eval(recBtn, (e) => e.disabled) && /nail20.*held0/.test(await rd()), await rd());
+  await p.click('.rg-ctl [data-go]');
+  await p.waitForFunction((s) => !document.querySelector(s).disabled, recBtn, { timeout: 8000 });
+  ok('magrig: 20 turns at 2.00 A hold 6 clips', /nail20.*coil2\.00 A.*held6/.test(await rd()), await rd());
+  await p.click('.rg-ctl .nw-step[data-d="1"]');
+  ok('magrig: changing the turns opens the switch', await p.$eval(recBtn, (e) => e.disabled) && /nail30.*held0/.test(await rd()), await rd());
+  await p.click('.rg-ctl [data-go]');
+  await p.waitForFunction((s) => !document.querySelector(s).disabled, recBtn, { timeout: 8000 });
+  ok('magrig: 30 turns hold 10 clips', /nail30.*held10/.test(await rd()), await rd());
+  await go('#/i/p-elec/emag', { 'draft:p-elec/emag': { i: 9, lab: { data: [{ x: 20, y: 6 }, { x: 40, y: 12 }] } } });
+  await p.click('.rg-ctl [data-go]');
+  await p.waitForFunction((s) => !document.querySelector(s).disabled, recBtn, { timeout: 8000 });
+  ok('magrig: 20 turns at 1.00 A hold 3 clips', /nail20.*coil1\.00 A.*held3/.test(await rd()), await rd());
+  await go('#/i/p-elec/coil', { 'draft:p-elec/coil': { i: 2, lab: { data: [] } } });
+  ok('coilrig: 30.0 °C at 0 min, ready to record', /Time0 min.*Temperature30\.0 °C/.test(await rd()) && !(await p.$eval(recBtn, (e) => e.disabled)), await rd());
+  for (let k = 0; k < 3; k++) { await p.click('.rg-ctl [data-go]'); await p.waitForFunction((s) => !document.querySelector(s).disabled, recBtn, { timeout: 6000 }); }
+  ok('coilrig: 34.3 °C at 3 min, 100 g', /Time3 min.*34\.3 °C/.test(await rd()), await rd());
+  for (let k = 0; k < 7; k++) { await p.click('.rg-ctl [data-go]'); await p.waitForFunction((s) => !document.querySelector(s).disabled, recBtn, { timeout: 6000 }); }
+  ok('coilrig: 44.6 °C at 10 min, and it stops there', /Time10 min.*44\.6 °C/.test(await rd()) && await p.$eval('.rg-ctl [data-go]', (e) => e.disabled), await rd());
+  await go('#/i/p-elec/coil', { 'draft:p-elec/coil': { i: 10, lab: { data: [{ x: 0, y: 30 }, { x: 10, y: 44.6 }] } } });
+  for (let k = 0; k < 10; k++) { await p.click('.rg-ctl [data-go]'); await p.waitForFunction((s) => !document.querySelector(s).disabled, recBtn, { timeout: 6000 }); }
+  ok('coilrig: 200 g reaches only 37.2 °C at 10 min', /Time10 min.*37\.2 °C/.test(await rd()), await rd());
   ok('no console errors', errs.length === 0, errs.slice(0, 3).join(' | '));
   console.log(res.join('\n'));
   await b.close();

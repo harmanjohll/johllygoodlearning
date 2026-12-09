@@ -73,6 +73,17 @@
    one screen that works out a wire's ohms says so. A real wire warms and
    its resistance rises, which is left out; the clip is kept to 20 cm or
    more, and the switch opened between readings, as in a school lab.
+   How strong is an electromagnet? (magrig) and Warm it with a current
+   (coilrig) put two of the effects to work. The clips are modelled as
+   0.15 for each ampere for each turn, the electromagnet widget's rule,
+   with the scatter of real counts; a real nail stops getting stronger
+   once strongly magnetised, which is left out. That more turns or more
+   current make an electromagnet stronger goes a little beyond the
+   syllabus wording, as in the lesson. The coil is the heater widget's 2 Ω
+   coil on three cells (about 10 W) in a covered polystyrene cup, with no
+   heat lost; a real line bends a little as the water grows warmer than
+   the room. That twice the water warms half as fast is shown, not named
+   as heat capacity, which is Sec 3 and 4.
    Interactives are in widgets/circuits.js and widgets/elec.js; the rigs
    are in widgets/rigs.js.
    Copy rule: no hyphens or dashes in any visible text.
@@ -882,6 +893,253 @@
           { type: 'next', title: 'Your next question',
             ask: 'What would you investigate next?',
             ideas: ['With two resistors side by side and one end to end with them, what current flows?', 'Does a resistor of 20 Ω side by side add half as much current as a 10 Ω one?', 'How bright is each lamp when lamps are added side by side, and end to end?', 'Why are the lamps in a string of fairy lights often joined end to end?'] },
+        ] },
+      /* an electromagnet's clips against its turns, with the current kept the same; modelled, not measured */
+      { id: 'emag', shape: 'direct', title: 'How strong is an electromagnet?', mins: 15,
+        question: 'How does the number of paper clips an electromagnet holds depend on the number of turns in its coil?',
+        finding: 'With the current kept at 2.0 A, the clips held were directly proportional to the turns: a straight line through the origin, about 3 more clips for every 10 more turns. The current in every turn has a magnetic effect, and the turns all wrap the same iron nail, so their effects add up. With half the current, the line was about half as steep: more turns and a larger current both make an electromagnet stronger.',
+        sets: { data: '2.0 A', data2: '1.0 A' },
+        vars: {
+          x: { label: 'turns on the nail', unit: '', min: 0, max: 100, major: 20, minor: 10, dp: 0 },
+          y: { label: 'paper clips held', unit: '', min: 0, max: 35, major: 5, minor: 1, dp: 0 },
+          key: 'tl',
+        },
+        model: (t) => 0.3 * t, model2: (t) => 0.15 * t,
+        links: [
+          { to: 'lp-magfx', text: 'A current in a coil has a magnetic effect, and the iron nail inside it becomes an electromagnet that can be switched off.' },
+          { to: 'm-prop', text: 'The clips held are directly proportional to the turns: y = kx, and half the current halves k.' },
+          { to: 'lp-ivr', text: 'A longer coil has more resistance, so a variable resistor keeps the current the same, checked on the ammeter.' },
+        ],
+        screens: [
+          { type: 'predict', title: 'Wonder',
+            text: 'In Three effects of a current, an iron nail with 40 turns of wire held more paper clips than one with 20. Now you will count the clips for coils from 10 turns to 100, with the same current each time.',
+            ask: 'How do you think the number of clips will depend on the number of turns?',
+            options: ['In proportion: twice the turns, twice the clips', 'More turns, more clips, but fewer extra clips each time', 'The turns make no difference once the nail is a magnet', 'Fewer clips with more turns'],
+            after: 'Your prediction is saved. First, plan a fair test.' },
+
+          { type: 'sort', title: 'Plan a fair test',
+            text: 'More turns need a longer wire, and a longer wire has more resistance.',
+            ask: 'Sort each variable.',
+            bins: ['I change it', 'I measure it', 'I keep it the same'],
+            items: [['The number of turns on the nail', 0], ['The number of paper clips held', 1], ['The current, set with the variable resistor and checked on the ammeter', 2], ['The same iron nail', 2], ['The same kind of paper clips', 2]],
+            hint: 'One thing you choose, one thing you count. What would change by itself if you did nothing about it?',
+            why: 'Change the turns, count the clips, and keep the nail and the clips the same. A longer coil has more resistance, so with nothing done the current would fall; turning the variable resistor until the ammeter reads the same keeps the current the same.' },
+
+          { type: 'run', title: 'Count the clips',
+            ask: 'Choose the turns, close the switch, and record how many clips the nail lifts. Take at least five readings, from 10 turns to 100.',
+            rig: { type: 'magrig', I: 2, t: 20 }, need: 5, max: 10, spread: 60,
+            start: 'Close the switch with 20 turns, then record.', more: 'Change the turns, close the switch again, and record.',
+            auto: [10, 20, 30, 40, 60, 80, 100],
+            hint: 'Include 10 turns and 100 turns.',
+            why: 'From 10 turns to 100: wide enough to see the pattern through the scatter of the counts.' },
+
+          { type: 'plot', title: 'Plot your readings',
+            ask: 'Plot each reading as a cross: across to the turns, then up to the clips.' },
+
+          { type: 'fitline', title: 'Draw the line of best fit',
+            ask: 'Drag the two ends of the line until it runs through the middle of your crosses.',
+            why: 'Clips come in whole numbers and hang a little differently each time, so the crosses scatter either side of the line. The line shows the trend.' },
+
+          { type: 'trend', title: 'The pattern',
+            ask: 'Which description fits your graph?',
+            options: ['A straight line through the origin', 'A straight line that misses the origin', 'A curve that levels off', 'No clear pattern'],
+            answer: 0,
+            wrong: { 1: 'Follow your line back to no turns at all. With no coil, would the nail hold any clips?', 2: 'Lay a ruler along your crosses. Do they bend away from it?', 3: 'Cover any one cross. Do the rest lie close to one straight line?' },
+            why: 'Each 10 extra turns added about the same number of clips, and with no turns there is no electromagnet and no clips, so the line passes through the origin. The clips held are directly proportional to the turns.' },
+
+          { type: 'verdict', ask: 'Does your evidence support your prediction?', truth: [0],
+            yes: 'Your evidence supports it: twice the turns held about twice the clips.',
+            no: 'Your evidence overturned it. Find two readings where one coil has twice the turns of the other, such as 20 and 40, or 40 and 80. What happened to the clips?' },
+
+          { type: 'number', title: 'The gradient',
+            fig: { type: 'iqgraph', fit: true },
+            ask: 'Find the gradient of your line: the extra clips held for each extra turn.',
+            answer: (lab) => +fitOf(lab, 0.3).m.toFixed(2), tol: 0.03, unit: '',
+            hint: 'Read the clips on your line at 100 turns, and divide by 100.',
+            why: (lab) => `Your line rises about ${sn(fitOf(lab, 0.3).m, 2)} clips for each turn: about ${Math.round(fitOf(lab, 0.3).m * 10)} more clips for every 10 more turns.` },
+
+          { type: 'choice', title: 'Explain it',
+            ask: 'Why does a coil with more turns hold more clips, when the current is the same?',
+            options: ['The current in every turn has a magnetic effect, and all the turns wrap the same nail, so their effects add up', 'More turns let more current flow', 'A longer wire is heavier, so it pulls the clips harder', 'The extra turns heat the nail, and a hot nail is a stronger magnet'],
+            answer: 0,
+            wrong: { 1: 'The ammeter read the same for every coil. What else changed?', 2: 'Weight pulls the coil downwards, not the clips upwards. What does each turn of wire carry?', 3: 'Heating is a different effect of a current. Which effect holds the clips?' },
+            why: 'Each turn carries the current once around the nail, and a current has a magnetic effect. Twice the turns carry the same current around the same nail twice as often, so the magnetic effects add up to about twice as much, and the nail holds about twice the clips.' },
+
+          { type: 'run', set: 'data2', title: 'Now with half the current',
+            ask: 'The variable resistor is turned until the ammeter reads 1.0 A for every coil. Count the clips again, from 10 turns to 100.',
+            rig: { type: 'magrig', I: 1, t: 20 }, need: 5, max: 10, spread: 60,
+            start: 'Close the switch with 20 turns, then record.', more: 'Change the turns, close the switch again, and record.',
+            auto: [10, 20, 30, 40, 60, 80, 100],
+            hint: 'Include 10 turns and 100 turns.',
+            why: 'The same turns as before, so the two currents can be compared.' },
+
+          { type: 'plot', set: 'data2', title: 'Plot them on the same graph',
+            ask: 'Plot each new reading as a ring, beside your crosses.' },
+
+          { type: 'multi', title: 'Compare the two currents',
+            fig: { type: 'iqgraph', fit: true },
+            ask: 'Which of these do your two sets show? Choose every one that is true.',
+            options: ['Both sets lie close to straight lines through the origin', 'With half the current the line is about half as steep', 'With 1.0 A, it takes about twice the turns to hold the same clips', 'With 1.0 A the nail holds no clips at all', 'The current makes no difference to the clips held'],
+            answers: [0, 1, 2],
+            hint: 'Compare the clips held at 100 turns with each current.',
+            why: 'At 100 turns the nail held about 30 clips with 2.0 A but only about 15 with 1.0 A. Both are straight lines through the origin, the second about half as steep, so 1.0 A needs about twice the turns for the same clips. More turns and a larger current both make an electromagnet stronger.' },
+
+          { type: 'aim', title: 'Use it, then test it',
+            text: 'Your rule, with 2.0 A: the clips held are about 0.3 × the turns.',
+            ask: 'How many turns does the nail need to hold 15 clips? Work it out, then the coil is wound and the switch closed.',
+            rig: { type: 'magrig', I: 2, t: 20 }, range: [5, 120], whole: true, notWhole: 'Give a whole number of turns.', unit: 'turns',
+            outside: (v) => `The nail has room for 5 to 120 turns, and ${v} is outside that.`,
+            answer: 50,
+            goal: (r) => (r.y === 15 ? '' : r.y < 15 ? `With ${r.x} turns it holds only ${r.y} clips: more turns are needed.` : `With ${r.x} turns it holds ${r.y} clips: fewer turns would do.`),
+            hint: '0.3 × turns = 15. What number of turns makes that true?',
+            hint2: 'Divide 15 by 0.3.',
+            why: '15 ÷ 0.3 = 50 turns. Your line, read backwards: from the clips to the coil.' },
+
+          { type: 'multi', title: 'Use it: the scrapyard crane',
+            text: 'A scrapyard crane lifts old cars with an electromagnet, and drops them by switching off the current.',
+            ask: 'The crane must lift a heavier car. Which changes would make its electromagnet stronger?',
+            options: ['More turns in its coil', 'A larger current in its coil', 'Switching it off and on again', 'A plastic rod in place of the iron inside the coil'],
+            answers: [0, 1],
+            hint: 'Which two things did you change on your apparatus?',
+            why: 'More turns and a larger current each made your electromagnet stronger, and they would make the crane’s stronger too. The iron inside the coil matters as well: it is the iron that becomes magnetised, so a plastic rod would make the crane far weaker.' },
+
+          { type: 'write', title: 'Write your conclusion',
+            ask: 'Say how the clips held depend on the turns, with evidence, compare the two currents, and explain.',
+            starters: ['With the current kept the same, the clips held', 'For example,', 'With half the current', 'This is because the current in every turn'],
+            points: ['The clips held are directly proportional to the turns: a straight line through the origin.', 'Evidence: two readings, or about 3 more clips for every 10 more turns at 2.0 A.', 'With 1.0 A the line is about half as steep: a larger current makes it stronger too.', 'Reason: the magnetic effect of the current in each turn adds up around the same nail.'],
+            model: (lab) => { const d = Studio.inq.sorted(lab); const a = d[0], b = d[d.length - 1]; return `With the current kept at 2.0 A, the clips held were directly proportional to the turns: the graph is a straight line through the origin.${a && b ? ` With ${a.x} turns the nail held ${a.y} clips; with ${b.x} turns it held ${b.y}.` : ''} My line gives about ${Math.round(fitOf(lab, 0.3).m * 10)} more clips for every 10 more turns. With half the current, 1.0 A, the line was about half as steep, so a larger current also makes the electromagnet stronger. This is because the current in every turn has a magnetic effect, and the turns all wrap the same iron nail, so their effects add up.`; } },
+
+          { type: 'next', title: 'Your next question',
+            ask: 'What would you investigate next?',
+            ideas: ['Does a thicker iron nail hold more clips with the same coil?', 'Does a steel nail stay magnetised after the current is switched off?', 'What happens to the clips if the current is reversed?', 'Do the turns have to be wound close together, or does spreading them out change anything?'] },
+        ] },
+
+      /* water warmed by a heating coil, read every minute; the line misses the origin; modelled, not measured */
+      { id: 'coil', shape: 'linear', title: 'Warm it with a current', mins: 15,
+        question: 'How does the temperature of water warmed by a heating coil change over ten minutes, and what difference does more water make?',
+        finding: 'The temperature rose by about the same amount every minute: a straight line that starts at 30 °C, where the water began, and so misses the origin. 100 g of water rose about 1.45 °C each minute; 200 g rose about half as fast. The current converts electrical energy into heat in the coil at a steady rate, and twice the water needs twice the energy for the same rise.',
+        sets: { data: '100 g of water', data2: '200 g of water' },
+        vars: {
+          x: { label: 'time', unit: 'min', min: 0, max: 10, major: 2, minor: 1, dp: 0 },
+          y: { label: 'temperature', unit: '°C', min: 25, max: 50, major: 5, minor: 1, dp: 1 },
+          key: 'tl',
+        },
+        model: (t) => 30 + 1.446 * t, model2: (t) => 30 + 0.723 * t,
+        links: [
+          { to: 'lp-heat', text: 'The heating effect of a current: the coil converts electrical energy into heat, which warms the water.' },
+          { to: 'lp-kwh', text: 'Power is the energy converted each second: the coil’s steady power gives a steady rise.' },
+          { to: 'lm-linf', text: 'Temperature = 30 + 1.45 × time: a linear function whose line meets the axis at the starting temperature.' },
+          { to: 'lp-conv', text: 'Twice the water needs twice the energy for the same rise: no energy is lost, it is shared by more water.' },
+        ],
+        screens: [
+          { type: 'predict', title: 'Wonder',
+            text: 'In Three effects of a current, a coil warmed water for 2 minutes. Now the current stays on for 10 minutes, and the water is stirred and read every minute.',
+            ask: 'How do you think the temperature of the water will rise?',
+            options: ['By about the same amount every minute', 'Faster and faster', 'Quickly at first, then more and more slowly', 'Not at all until the water is hot'],
+            after: 'Your prediction is saved. First, plan a fair test.' },
+
+          { type: 'sort', title: 'Plan a fair test',
+            text: 'Later you will warm 200 g of water instead of 100 g.',
+            ask: 'Sort each variable.',
+            bins: ['I change it', 'I measure it', 'I keep it the same'],
+            items: [['The time since the switch was closed', 0], ['The temperature of the water', 1], ['The three cells and the coil', 2], ['The mass of water', 2], ['The cup and its lid', 2], ['Stirring before each reading', 2]],
+            hint: 'Here time is the thing that changes, and you read the thermometer each minute.',
+            why: 'Time goes on by itself, so you choose when to read; the thermometer gives the temperature. The same cells, coil, water, cup and lid keep the heating the same, and stirring makes the reading the temperature of all the water, not just the water by the coil.' },
+
+          { type: 'run', title: 'Read it every minute',
+            ask: 'Record the temperature, wait a minute, and record again, for ten minutes.',
+            rig: { type: 'coilrig', mass: 100 }, need: 6, max: 11, spread: 8,
+            start: 'Record the temperature at 0 minutes, then wait.', more: 'Wait a minute, then record again.',
+            auto: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
+            hint: 'Read it every minute, for the full ten minutes.',
+            why: 'A reading every minute for ten minutes: enough to see whether the rise is steady.' },
+
+          { type: 'plot', title: 'Plot your readings',
+            ask: 'Plot each reading as a cross: across to the time, then up to the temperature.' },
+
+          { type: 'fitline', title: 'Draw the line of best fit',
+            ask: 'Drag the two ends of the line until it runs through the middle of your crosses.',
+            why: 'Each reading carries a small error, so the crosses sit a little either side of the line. The line shows the trend.' },
+
+          { type: 'trend', title: 'The pattern',
+            ask: 'Which description fits your graph?',
+            options: ['A straight line that misses the origin', 'A straight line through the origin', 'A curve that gets steeper', 'A curve that levels off'],
+            answer: 0,
+            wrong: { 1: 'Where does your line meet the temperature axis? Is it at 0 °C?', 2: 'Lay a ruler along your crosses. Do they bend upwards, away from it?', 3: 'Lay a ruler along your crosses. Do they bend away from it?' },
+            why: 'The temperature rose by about the same amount every minute, so the crosses lie close to a straight line. It starts at 30 °C, the temperature of the water when the switch was closed, not at 0, so it misses the origin.' },
+
+          { type: 'verdict', ask: 'Does your evidence support your prediction?', truth: [0],
+            yes: 'Your evidence supports it: about the same rise every minute.',
+            no: 'Your evidence overturned it. Look at the rise from 0 to 1 minute, then from 9 to 10 minutes. Are they very different?' },
+
+          { type: 'number', title: 'The gradient',
+            fig: { type: 'iqgraph', fit: true },
+            ask: 'Find the gradient of your line: the rise in temperature each minute.',
+            answer: (lab) => +fitOf(lab, 1.45).m.toFixed(2), tol: 0.08, unit: '°C',
+            hint: 'Read the temperature on your line at 10 minutes, take away 30, and divide by 10.',
+            why: (lab) => `Your line rises about ${sn(fitOf(lab, 1.45).m, 2)} °C each minute.` },
+
+          { type: 'choice', title: 'Where it starts',
+            ask: 'Your line meets the temperature axis at about 30 °C. What does that number stand for?',
+            options: ['The temperature of the water when the switch was closed', 'The rise in temperature each minute', 'The temperature at which the water stops warming', 'The temperature of the coil'],
+            answer: 0,
+            wrong: { 1: 'The rise each minute is the gradient, how steep the line is. Where the line starts is something else.', 2: 'Your line is still rising at 10 minutes. Where on the graph is 30 °C?', 3: 'The thermometer is in the water. At 0 minutes, what was it reading?' },
+            why: 'At 0 minutes no time has passed, so the line starts at the water’s temperature when the switch was closed: 30.0 °C, the temperature of the room. In y = ax + b, b is that start and a is the rise each minute.' },
+
+          { type: 'choice', title: 'Explain it',
+            ask: 'Why does the water warm by about the same amount every minute?',
+            options: ['The current in the coil converts electrical energy into heat at a steady rate, so each minute the same energy goes into the same water', 'The coil warms up more each minute as it gets used to the current', 'The current is used up a little more each minute', 'The water takes in heat only while it is cold'],
+            answer: 0,
+            wrong: { 1: 'The current and the coil stay the same all the way through. What does that say about the heat each minute?', 2: 'Current is never used up. What does the coil do to the electrical energy?', 3: 'Your line kept rising at the same rate as the water got warmer. What does that tell you?' },
+            why: 'The cells and the coil stay the same, so the coil converts electrical energy into heat at a steady rate, a power of about 10 W, 10 J each second. The lid and the polystyrene keep nearly all of it in the water, so each minute brings the same rise. Hot water loses heat faster, so with no lid the line would begin to bend.' },
+
+          { type: 'run', set: 'data2', title: 'Now with 200 g of water',
+            ask: 'The same coil and cells, with 200 g of water at 30.0 °C. Read it every minute again, for ten minutes.',
+            rig: { type: 'coilrig', mass: 200 }, need: 6, max: 11, spread: 8,
+            start: 'Record the temperature at 0 minutes, then wait.', more: 'Wait a minute, then record again.',
+            auto: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
+            hint: 'Read it every minute, for the full ten minutes.',
+            why: 'The same times as before, so the two sets can be compared.' },
+
+          { type: 'plot', set: 'data2', title: 'Plot them on the same graph',
+            ask: 'Plot each new reading as a ring, beside your crosses.' },
+
+          { type: 'multi', title: 'Compare the two',
+            fig: { type: 'iqgraph', fit: true },
+            ask: 'Which of these do your two sets show? Choose every one that is true.',
+            options: ['Both lines start at about 30 °C', 'The 200 g line is about half as steep', 'The coil gives out the same heat each minute, so twice the water warms about half as much', 'The coil gives out less heat to 200 g of water', 'The 200 g line passes through the origin'],
+            answers: [0, 1, 2],
+            hint: 'Compare where the two lines start, and how far each has risen at 10 minutes.',
+            why: 'Both start at 30 °C. In 10 minutes, 100 g rose about 14.5 °C and 200 g only about 7.2 °C: half as steep. The coil converts the same energy each minute either way; shared by twice the water, it warms each gram half as much.' },
+
+          { type: 'aim', title: 'Use it, then test it',
+            text: 'Your rule, for 100 g: the water starts at 30.0 °C and rises about 1.45 °C each minute.',
+            ask: 'At what time, to the nearest tenth of a minute, does the thermometer reach 40.0 °C? Work it out; then the clock is stopped there and the thermometer read.',
+            rig: { type: 'coilrig', mass: 100 }, range: [0, 10], unit: 'min',
+            outside: (v) => `The current is on for 10 minutes, and ${v} minutes is outside that.`,
+            answer: 6.9,
+            goal: (r) => (Math.abs(r.y - 40) <= 0.15 ? '' : r.y < 40 ? `At ${r.x} minutes it reads ${r.y.toFixed(1)} °C: not yet 40.0 °C. Later.` : `At ${r.x} minutes it reads ${r.y.toFixed(1)} °C: past 40.0 °C. Sooner.`),
+            hint: '30 + 1.45 × time = 40. What time makes that true?',
+            hint2: 'The water must rise 10.0 °C. Divide 10 by 1.45.',
+            why: 'It must rise 40.0 − 30.0 = 10.0 °C at about 1.45 °C a minute: 10 ÷ 1.45 is about 6.9 minutes, a little under 7. Your line, read backwards: from a temperature to a time.' },
+
+          { type: 'choice', title: 'Use it: the kettle',
+            text: 'A kettle boils 1 litre of water in 3 minutes.',
+            ask: 'About how long will the same kettle take to boil 2 litres from the same starting temperature?',
+            options: ['About 6 minutes: twice the water needs twice the energy, and the kettle converts the same energy each second', 'About 3 minutes: the kettle has the same power', 'About 1.5 minutes', 'About 12 minutes'],
+            answer: 0,
+            wrong: { 1: 'The same power means the same energy each second. Does 2 litres need the same energy as 1 litre?', 2: 'Would more water boil sooner? Think of your 200 g line.', 3: 'Twice the water needs twice the energy, not four times.' },
+            why: 'The kettle’s power, the energy it converts each second, stays the same. Twice the water needs twice the energy for the same rise, so about twice the time: about 6 minutes, a little more in practice, since a kettle loses some heat. Boiling only the water you need saves energy.' },
+
+          { type: 'write', title: 'Write your conclusion',
+            ask: 'Say how the temperature changed, with evidence, compare the two masses of water, and explain.',
+            starters: ['The temperature of the water rose', 'For example, in', 'With 200 g of water', 'This is because the current'],
+            points: ['The temperature rose steadily: a straight line starting at 30 °C, which misses the origin.', 'Evidence: the rise each minute from your line, about 1.45 °C for 100 g, with units.', 'With 200 g, the line was about half as steep.', 'Reason: the coil converts electrical energy into heat at a steady rate; twice the water needs twice the energy for the same rise.'],
+            model: (lab) => { const d = Studio.inq.sorted(lab); const a = d[0], b = d[d.length - 1]; return `The temperature of the water rose by about the same amount every minute: the graph is a straight line that starts at 30 °C and misses the origin.${a && b ? ` It read ${a.y.toFixed(1)} °C at ${a.x} minutes and ${b.y.toFixed(1)} °C at ${b.x} minutes.` : ''} My line rises about ${sn(fitOf(lab, 1.45).m, 2)} °C each minute for 100 g of water. With 200 g the line was about half as steep. This is because the current in the coil converts electrical energy into heat at a steady rate, so the same energy goes into the water each minute, and twice the water needs twice the energy for the same rise.`; } },
+
+          { type: 'next', title: 'Your next question',
+            ask: 'What would you investigate next?',
+            ideas: ['With four cells in place of three, how much faster does the water warm?', 'Without the lid, does the line begin to bend as the water grows warmer?', 'Does cooking oil warm faster than water with the same coil?', 'How long would the coil take to boil the water, and would the line stay straight?'] },
         ] },
     ],
 

@@ -49,6 +49,8 @@
    duckrig    duckweed fronds in a dish of water with or without minerals, counted every two days (Biology)
    wirerig    a nichrome wire on a metre rule in a circuit, the current read with a crocodile clip at a chosen length (Physics)
    resrig     10 Ω resistors added side by side or end to end across a 3.0 V battery, the current read on an ammeter (Physics)
+   magrig     an iron nail wound with a chosen number of turns, the current kept the same, the paper clips it holds counted (Physics)
+   coilrig    a heating coil in water in a covered polystyrene cup, the temperature read every minute (Physics)
    A rig shows the apparatus and its controls and gives a reading
    when asked: read() for the current setting (or null while a run
    is going), at(x) for a setting chosen by code. See inquiry.js.
@@ -3391,4 +3393,138 @@
     };
   });
   S.resI = resI;
+
+  /* ---------- magrig: an electromagnet's paper clips against its turns, with the current kept the same ---------- */
+  // An iron nail wound with 10 to 100 turns, the current set with a variable resistor and checked on the ammeter, at 2.0 A
+  // or 1.0 A. The clips held are modelled as 0.15 for each ampere for each turn (the electromagnet widget's 3 for each
+  // ampere for each 20 turns), with the scatter a real count would have. A real nail stops getting stronger once it is
+  // strongly magnetised, which is left out. Modelled, not measured.
+  const CLIPS = { 2: { 10: 3, 20: 6, 30: 10, 40: 12, 50: 15, 60: 17, 70: 22, 80: 24, 90: 27, 100: 31 }, 1: { 10: 1, 20: 3, 30: 5, 40: 6, 50: 8, 60: 9, 70: 10, 80: 12, 90: 13, 100: 15 } };
+  const clipsHeld = (I, t) => { const T = CLIPS[I] || CLIPS[2]; return t in T ? T[t] : Math.round(0.15 * (I || 2) * t); };
+  const clipPath = (x, y, a = 0) => `<path class="el-clip" transform="translate(${f1(x)} ${f1(y)}) rotate(${a})" d="M-5 -2H4A2 2 0 0 1 4 2H-4A1.4 1.4 0 0 1 -4 -0.8H3"/>`;
+  S.rig('magrig', (host, cfg, api) => {
+    const W = 340, H = 256, I = cfg.I === 1 ? 1 : 2, DISH = 40;
+    let t = cfg.t || 20, state = 'open', stop = () => {}, off = false;
+    const w = el('div', 'rg'); host.appendChild(w);
+    w.innerHTML = `<div class="rg-stage"><svg class="rg-svg fc-svg" viewBox="0 0 ${W} ${H}" role="img"></svg></div>`;
+    const svg = w.querySelector('svg');
+    const read = el('div', 'rg-read'); w.appendChild(read);
+    const st = stepper(w, { label: 'Turns of wire on the nail', fmt: (v) => String(v), min: 10, max: 100, step: 10, value: t, minus: 'Ten turns fewer', plus: 'Ten turns more', onChange: (v) => { t = v; reset(); } });
+    const row = el('div', 'rg-ctl', '<button class="btn" type="button" data-go>Close the switch</button>'); w.appendChild(row);
+    const go = row.querySelector('[data-go]');
+    const note = el('div', 'rg-note'); w.appendChild(note);
+    w.appendChild(el('div', 'rg-small', `An iron nail wound with insulated wire, held over a dish of steel paper clips. The current is kept at ${I.toFixed(1)} A for every coil: more turns means a longer wire, so the variable resistor is turned until the ammeter reads ${I.toFixed(1)} A again. Modelled, not measured: the counts scatter a little, as real ones do.`));
+    function reset() { stop(); state = 'open'; draw(); api.changed(); }
+    go.addEventListener('click', () => {
+      if (off || state === 'closing') return;
+      if (state === 'on') { reset(); return; }
+      state = 'closing'; draw(); api.changed();
+      stop = settle(api, () => {}, 1, () => { state = 'on'; draw(); api.changed(); });
+    });
+    function draw() {
+      const on = state === 'on', held = on ? clipsHeld(I, t) : 0, nx = 170, ch = ckHalf();
+      const xb = 70, xv = 136, xa = 204, xs = 262, y = 34;
+      let g = `<path class="ck-w" d="M40 ${y}H${xb - ch}M${xb + ch} ${y}H${xv - 16}M${xv + 16} ${y}H${xa - 13}M${xa + 13} ${y}H${xs - 22}M${xs + 22} ${y}H300V84H${nx + 9}M${nx - 9} 136H40V${y}"/>`;
+      g += ckBattery(xb, y) + ckRes(xv, y) + `<path class="ck-p" d="M${xv - 18} ${y + 11}L${xv + 13} ${y - 9}"/><path class="ck-p" d="M${xv + 7} ${y - 10.5}L${xv + 14} ${y - 9.6}L${xv + 11} ${y - 3.4}"/>` + ckAmm(xa, y) + ckSwitch(xs, y, state !== 'open');
+      g += `<text class="key" x="${xa}" y="${y - 19}" text-anchor="middle">${state !== 'open' ? `${I.toFixed(2)} A` : '0.00 A'}</text>`;
+      // the nail and its coil
+      g += `<rect class="el-nail" x="${nx - 9}" y="58" width="18" height="6" rx="1"/><path class="el-nail" d="M${nx - 4} 64H${nx + 4}V150L${nx} 159L${nx - 4} 150Z"/>`;
+      const shown = clamp(Math.round(t / 4), 3, 25);
+      for (let i = 0; i < shown; i++) { const yy = 84 + (52 * i) / (shown - 1); g += `<line class="el-turn" x1="${nx - 9}" y1="${f1(yy + 1.5)}" x2="${nx + 9}" y2="${f1(yy - 1.5)}"/>`; }
+      g += `<text class="halo" x="${nx - 18}" y="114" text-anchor="end">iron nail</text><text class="halo" x="${nx + 18}" y="114">${t} turns</text>`;
+      // the dish and the clips
+      g += `<ellipse class="el-dish" cx="${nx}" cy="242" rx="72" ry="8"/>`;
+      for (let i = 0; i < DISH - held; i++) { const x = nx - 56 + ((i * 37) % 112), yy = 240 + ((i * 5) % 5) - 2; g += clipPath(x, yy, (i * 47) % 60 - 30); }
+      for (let i = 0; i < held; i++) { const r = Math.floor(i / 5), c = i % 5; g += clipPath(nx - 24 + c * 12, 166 + r * 9, r % 2 ? 12 : -12); }
+      g += `<text x="${nx + 80}" y="246">paper clips</text>`;
+      svg.innerHTML = g;
+      svg.setAttribute('aria-label', `An iron nail with ${t} turns of wire, in a circuit with a battery, a variable resistor, an ammeter and a switch.${on ? ` With ${I.toFixed(1)} amperes in the coil it holds ${held} paper clips.` : ' The switch is open and it holds no clips.'}`);
+      read.innerHTML = `<span>Turns on the nail</span><b>${t}</b><span>Current in the coil</span><b>${state !== 'open' ? `${I.toFixed(2)} A` : '0 A'}</b><span>Clips held</span><b>${on ? held : state === 'closing' ? '…' : 0}</b>`;
+      go.textContent = on ? 'Open the switch' : state === 'closing' ? 'Lifting' : 'Close the switch';
+      go.disabled = off || state === 'closing';
+      note.textContent = on ? `With ${t} turns it holds ${held} paper clips. Record it, or change the turns.` : state === 'closing' ? 'The nail is lowered into the clips and lifted.' : 'Choose the number of turns, then close the switch.';
+    }
+    draw();
+    return {
+      read: () => (state === 'on' ? { x: t, y: clipsHeld(I, t) } : null),
+      at: (x) => ({ x, y: clipsHeld(I, x) }),
+      set(x) { if (!(x >= 5 && x <= 120 && Number.isInteger(x))) return null; stop(); t = x; st.set(clamp(Math.round(x / 10) * 10, 10, 100)); state = 'on'; draw(); return { x, y: clipsHeld(I, x) }; },
+      lock(on) { off = on; st.lock(on); draw(); },
+      destroy() { stop(); },
+    };
+  });
+  S.clipsHeld = clipsHeld;
+
+  /* ---------- coilrig: a heating coil in water in a covered polystyrene cup, read every minute ---------- */
+  // Three cells, 4.5 V, drive 2.25 A through a 2 ohm coil (the heater widget's coil), converting about 10 J each second, all
+  // of it taken to warm the water: 100 g rises 1.45 °C a minute, 200 g half as fast. Read to 0.1 °C with a small fixed
+  // error. The cup and lid keep the heat in, and the room is at 30 °C, so little heat is lost in 10 minutes; a real line
+  // would bend a little as the water grows warmer than the room, which is left out. Modelled, not measured.
+  const COILR = { 100: (S.heatRise ? S.heatRise(3) : 2.893) / 2 };
+  COILR[200] = COILR[100] / 2;
+  const COILE = { 100: [0, 0.1, -0.1, 0, 0.1, -0.1, 0, 0.1, 0, -0.1, 0.1], 200: [0, 0, 0.1, -0.1, 0, 0.1, 0, -0.1, 0.1, 0, 0] };
+  const coilT = (m, t, exact) => Math.round((30 + COILR[m] * t + (exact || !Number.isInteger(t) ? 0 : COILE[m][t] || 0)) * 10) / 10;
+  S.rig('coilrig', (host, cfg, api) => {
+    const W = 340, H = 236, m = cfg.mass === 200 ? 200 : 100, END = 10, still = S.reducedMotion();
+    let t = 0, shown = 0, moving = false, raf = 0, off = false, exact = false;
+    const w = el('div', 'rg'); host.appendChild(w);
+    w.innerHTML = `<div class="rg-stage"><svg class="rg-svg fc-svg" viewBox="0 0 ${W} ${H}" role="img"></svg></div>`;
+    const svg = w.querySelector('svg');
+    const note = el('div', 'rg-note'); w.appendChild(note);
+    const read = el('div', 'rg-read'); w.appendChild(read);
+    const row = el('div', 'rg-ctl', '<button class="btn" type="button" data-go>Wait 1 minute</button><button class="btn quiet small" type="button" data-again>Start again</button>'); w.appendChild(row);
+    const go = row.querySelector('[data-go]'), again = row.querySelector('[data-again]');
+    w.appendChild(el('div', 'rg-small', `${m} g of water at 30.0 °C, the temperature of the room, in a polystyrene cup with a lid. A heating coil in the water is joined to three cells and a switch, closed at 0 minutes, and the water is stirred before each reading. The thermometer reads to 0.1 °C. Modelled, not measured, with a small error on each reading.`));
+    go.addEventListener('click', () => {
+      if (off || moving || t >= END) return;
+      t += 1; exact = false;
+      if (still) { shown = t; draw(); api.changed(); return; }
+      moving = true; frame.t0 = performance.now(); draw(); api.changed(); raf = requestAnimationFrame(frame);
+    });
+    again.addEventListener('click', () => { if (off || moving) return; t = 0; shown = 0; exact = false; draw(); api.changed(); });
+    function frame(now) {
+      if (!host.isConnected) return;
+      const p = clamp((now - frame.t0) / 800, 0, 1);
+      shown = t - 1 + p; draw();
+      if (p < 1) raf = requestAnimationFrame(frame); else { shown = t; moving = false; draw(); api.changed(); }
+    }
+    function draw() {
+      const T = moving ? Math.round((30 + COILR[m] * shown) * 10) / 10 : coilT(m, t, exact);
+      const cx = 104, top = 112, bot = 206, wl = top + (m === 200 ? 14 : 42), ch = S.circuitArt ? S.circuitArt.cellHalf(3) : 22, y = 40;
+      let g = `<line class="bench" x1="16" y1="${bot + 8}" x2="324" y2="${bot + 8}"/>`;
+      // the circuit: three cells and a closed switch, leads down through the lid to the coil
+      g += `<path class="ck-w" d="M${cx - 14} ${top - 4}V${y}H${70 - ch}M${70 + ch} ${y}H${150 - 22}M${150 + 22} ${y}H${cx + 74}V${y + 30}H${cx + 14}V${top - 4}"/>`;
+      g += (S.circuitArt ? `<g transform="translate(70 ${y})">${S.circuitArt.cellSVG(3)}</g>` : '') + ckSwitch(150, y, true);
+      g += `<text class="halo" x="70" y="${y + 30}" text-anchor="middle" style="font-size:11.5px">4.5 V</text>`;
+      // the cup, the water, the coil and the lid
+      g += `<path d="M${cx - 46} ${top}L${cx - 38} ${bot}H${cx + 38}L${cx + 46} ${top}Z" style="fill:var(--paper);stroke:var(--ink2);stroke-width:1.4;stroke-linejoin:round"/>`;
+      g += `<path class="el-water" d="M${f1(cx - 46 + 8 * (wl - top) / (bot - top))} ${wl}L${cx - 38} ${bot - 1}H${cx + 38}L${f1(cx + 46 - 8 * (wl - top) / (bot - top))} ${wl}Z"/>`;
+      let coil = `M${cx - 14} ${top - 4}V${bot - 34}`;
+      for (let k = 0; k < 7; k++) coil += `L${cx - 14 + 4 * k + 2} ${k % 2 ? bot - 34 : bot - 20}`;
+      coil += `L${cx + 14} ${bot - 34}V${top - 4}`;
+      g += `<path class="el-coil hot" d="${coil}"/>`;
+      g += `<rect x="${cx - 52}" y="${top - 8}" width="104" height="8" rx="2" style="fill:var(--bg2);stroke:var(--ink2);stroke-width:1.2"/>`;
+      // the thermometer probe and its display
+      g += `<line x1="${cx + 30}" y1="${top - 26}" x2="${cx + 30}" y2="${bot - 14}" style="stroke:var(--ink3);stroke-width:3;stroke-linecap:round"/><path d="M${cx + 30} ${top - 26}H200" style="fill:none;stroke:var(--ink3);stroke-width:1.4"/>`;
+      g += `<rect x="200" y="${top - 60}" width="120" height="50" rx="8" style="fill:color-mix(in srgb,var(--ink) 8%,var(--paper));stroke:var(--ink2);stroke-width:1.4"/><rect x="208" y="${top - 52}" width="104" height="26" rx="4" class="lcd"/><text class="lcdt" x="304" y="${top - 33}" text-anchor="end" style="font-size:17px">${T.toFixed(1)} °C</text><text x="260" y="${top - 14}" text-anchor="middle" style="font-size:11px">thermometer</text>`;
+      g += `<rect x="200" y="${top + 14}" width="120" height="50" rx="8" style="fill:color-mix(in srgb,var(--ink) 8%,var(--paper));stroke:var(--ink2);stroke-width:1.4"/><rect x="208" y="${top + 22}" width="104" height="26" rx="4" class="lcd"/><text class="lcdt" x="304" y="${top + 41}" text-anchor="end" style="font-size:17px">${Math.floor(shown + 1e-9)}:${String(Math.round(((shown + 1e-9) % 1) * 60) % 60).padStart(2, '0')}</text><text x="260" y="${top + 60}" text-anchor="middle" style="font-size:11px">minutes</text>`;
+      g += `<text class="halo" x="${cx}" y="${bot + 24}" text-anchor="middle" style="font-size:11.5px">${m} g of water</text>`;
+      svg.innerHTML = g;
+      svg.setAttribute('aria-label', `A heating coil in ${m} grams of water in a covered polystyrene cup, ${t} minutes after the current was switched on. The thermometer reads ${T.toFixed(1)} °C.`);
+      read.innerHTML = `<span>Time</span><b>${moving ? 'running' : `${t} min`}</b><span>Temperature</span><b>${moving ? 'rising' : `${T.toFixed(1)} °C`}</b>`;
+      note.textContent = moving ? 'One minute, speeded up.' : t === 0 ? 'The switch has just been closed. Record the temperature, then wait.' : t >= END ? 'Ten minutes have passed. The switch is opened.' : 'Stir, record the temperature, then wait another minute.';
+      go.disabled = off || moving || t >= END;
+      go.textContent = t >= END ? 'Time is up' : 'Wait 1 minute';
+      again.disabled = off || moving || t === 0;
+    }
+    draw();
+    return {
+      read: () => (moving ? null : { x: t, y: coilT(m, t, exact) }),
+      at: (x) => ({ x, y: coilT(m, x, false) }),
+      set(x) { if (!(x >= 0 && x <= END)) return null; cancelAnimationFrame(raf); raf = 0; moving = false; t = Math.round(x * 10) / 10; shown = t; exact = true; draw(); return { x: t, y: coilT(m, t, true) }; },
+      lock(on) { off = on; draw(); },
+      destroy() { cancelAnimationFrame(raf); raf = 0; },
+    };
+  });
+  S.coilT = coilT;
 })();

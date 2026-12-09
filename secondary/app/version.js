@@ -7,8 +7,9 @@
 (function () {
   'use strict';
   window.Studio.VERSION = {
-    n: 75, date: '9 Dec 2026',
+    n: 76, date: '9 Dec 2026',
     log: [
+      [76, '9 Dec 2026', 'Two more Electrical systems investigations, so the topic has four. How strong is an electromagnet?: paper clips counted on an iron nail wound with 10 to 100 turns, the current kept at 2.0 A, then 1.0 A, two straight lines through the origin, the second half as steep, and the coil wound to hold 15 clips. Warm it with a current: water warmed by a coil and read every minute, a straight line that starts at 30 °C and misses the origin, 200 g warming half as fast as 100 g, and the clock stopped when it reaches 40.0 °C.'],
       [75, '9 Dec 2026', 'Two Electrical systems investigations. A longer wire: a nichrome wire on a metre rule with a crocodile clip, where length × current stays at about 30, so the current is inversely proportional to the length, and the clip is set to give 0.40 A. Side by side, or end to end?: 10 Ω resistors added one at a time, where side by side each adds 0.30 A (a straight line through the origin) and end to end the current falls as a curve, on one graph.'],
       [74, '9 Dec 2026', 'Electrical systems gains six written questions, one for each lesson, each with marking points for the daily mix and a model answer: lamps in a shop window, the current that is not used up, a variable resistor, the scrapyard crane, an overloaded cord, and two kettles. Its mind map joins current, charge, potential difference, resistance, the meters, the effects, the fuse, power and the kilowatt hour.'],
       [73, '9 Dec 2026', 'Electrical systems gains Power and the bill. Time three kettles of different power boiling the same water, and see that each converts the same energy, the more powerful one faster; then the watt, the kilowatt hour and the cost of running an appliance, a family’s monthly bill to bring under $75, why power is not energy, and ways to use less at home.'],
