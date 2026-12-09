@@ -1,4 +1,6 @@
 // The ecology widgets, with real clicks: logger (four places, four probes, the table filled, reveal),
+// preypred (three islands, the peaks, the animated run), partners (each partner benefits or is harmed,
+// and the relationship named), decomp (ten years with and without decomposers),
 // moths (pale and sooty bark, a week of hunting, the task and reveal) and foodweb (a chain built by
 // taps and keys, refused taps, take back; one kind removed and what follows; the static figure).
 // Each widget is mounted on its own over the studio page, as the lesson player would mount it.
@@ -196,6 +198,106 @@ const URL = 'http://localhost:8780/secondary/index.html';
   expect('foodweb: static, nothing to tap', !(await p.$('#mt-host [tabindex]')) && !(await p.$('#mt-host .fc-btns')));
   expect('foodweb: static chain lit', (await p.$$eval('#mt-host line.ecarr.on', (e) => e.length)) === 2);
   await all('foodweb static');
+
+
+  // 4. preypred: owls and mice.
+  await mount('preypred', { goal: { run: 'both' } });
+  expect('preypred: not ready before running', !(await call('ready')));
+  await all('preypred start');
+  await press('Run 30 years');
+  r = await readout();
+  expect('preypred: year 30', /Year \| 30/.test(r), r);
+  n = await note();
+  expect('preypred: mice peak in year 4, owls in year 7', /mice first peak in year 4/.test(n) && /owls first peak later, in year 7/.test(n), n);
+  c = await call('check');
+  expect('preypred: both run checks', c && c.ok, JSON.stringify(c));
+  await all('preypred both end');
+  await press('Start again');
+  await chip('c', 'mice'); await press('Run 30 years');
+  c = await call('check');
+  expect('preypred: the wrong island is refused', c && !c.ok && /mice and owls/.test(c.msg || ''), JSON.stringify(c));
+  expect('preypred: mice alone level off at 2 000', /rise to about 2.000/.test(await note()), await note());
+  await all('preypred mice end');
+  await mount('preypred', { goal: { run: 'both' } });
+  await call('reveal');
+  expect('preypred: reveal runs both', /Year \| 30/.test(await readout()) && /owls first peak/.test(await note()));
+  await mount('preypred', {}, { free: true });
+  expect('preypred: three islands when free', (await p.$$eval('#mt-host [data-c]', (e) => e.length)) === 3);
+  await chip('c', 'cull'); await press('Run 30 years');
+  expect('preypred: owls taken away', /taken away in year 12/.test(await note()) && /Owls \| 0/.test(await readout()), await note());
+  await all('preypred cull end');
+  await mount('preypred', { scen: 'both', at: 'end', static: true }, { figure: true });
+  expect('preypred: static figure, no buttons', !(await p.$('#mt-host .fc-btns')) && /Year \| 30/.test(await readout()));
+  await p.emulateMedia({ reducedMotion: 'no-preference' });
+  await mount('preypred', {}, { free: true });
+  await press('Run 30 years');
+  expect('preypred: waits while running', await disabled('Running'));
+  await p.waitForTimeout(2600);
+  expect('preypred: run ends', /Year \| 30/.test(await readout()), await readout());
+  await p.emulateMedia({ reducedMotion: 'reduce' });
+
+  // 5. partners: the bee and the flower, then the others.
+  const side = (sd, v) => p.locator(`#mt-host [data-side="${sd}"][data-v="${v}"]`).click().then(() => p.waitForTimeout(30));
+  await mount('partners', { pair: 'bee', goal: true });
+  expect('partners: not ready with no choice', !(await call('ready')));
+  await all('partners start');
+  await side('a', 1); await side('b', -1);
+  expect('partners: bee benefits, flower harmed, named back', /the bee benefiting and the flower harmed/.test(await note()), await note());
+  c = await call('check');
+  expect('partners: the flower is questioned', c && !c.ok && /carry from this flower/.test(c.msg || ''), JSON.stringify(c));
+  await side('b', 1);
+  expect('partners: both benefit is mutualism', /Both benefit: this is mutualism\./.test(await note()), await note());
+  c = await call('check');
+  expect('partners: bee checks', c && c.ok, JSON.stringify(c));
+  expect('partners: how each gains is shown after', /gets nectar/.test(await p.$eval('#mt-host .ec-pair', (e) => e.innerText)));
+  await all('partners bee done');
+  await side('a', 1);
+  expect('partners: a second tap clears', /Choose for both/.test(await note()), await note());
+  await mount('partners', {}, { free: true });
+  expect('partners: eight pairs when free', (await p.$$eval('#mt-host [data-p]', (e) => e.length)) === 8);
+  await chip('p', 'tick'); await side('a', 1); await side('b', -1);
+  expect('partners: tick is parasitism', /parasitism\. The tick is the parasite, and the dog its host\./.test(await note()), await note());
+  await chip('p', 'owl'); await side('a', 1); await side('b', -1);
+  expect('partners: owl is predator and prey', /kills and eats the mouse: predator and prey/.test(await note()), await note());
+  await side('a', -1);
+  expect('partners: both harmed questioned', /both harmed/.test(await note()), await note());
+  await all('partners owl');
+  await mount('partners', { pair: 'dodder', goal: true });
+  await call('reveal');
+  expect('partners: reveal on dodder', /parasitism/.test(await note()) && /takes food and water/.test(await note()), await note());
+  await all('partners dodder reveal');
+
+  // 6. decomp: ten years, with and without decomposers.
+  await mount('decomp', { goal: { run: 'off' } });
+  expect('decomp: not ready before running', !(await call('ready')));
+  await all('decomp start');
+  await press('Run ten years');
+  r = await readout();
+  expect('decomp: with decomposers, steady', /2\.5 kg/.test(r) && /soil \| 100%/.test(r) && /10\.0 kg/.test(r), r);
+  c = await call('check');
+  expect('decomp: with decomposers is refused for the task', c && !c.ok && /no decomposers/.test(c.msg || ''), JSON.stringify(c));
+  await all('decomp on end');
+  await press('Start again');
+  await chip('d', 'off'); await press('Run ten years');
+  r = await readout();
+  expect('decomp: without, leaves pile up and minerals fall', /82\.4 kg/.test(r) && /soil \| 20%/.test(r) && /4\.0 kg/.test(r), r);
+  c = await call('check');
+  expect('decomp: without checks', c && c.ok, JSON.stringify(c));
+  expect('decomp: note names the pile', /pile up to 82\.4 kg/.test(await note()), await note());
+  await all('decomp off end');
+  await mount('decomp', { goal: { run: 'off' } });
+  await call('reveal');
+  expect('decomp: reveal runs without', /82\.4 kg/.test(await readout()));
+  await mount('decomp', { on: true, at: 'end', static: true }, { figure: true });
+  expect('decomp: static figure', !(await p.$('#mt-host .fc-btns')) && /Year \| 10/.test(await readout()));
+  await all('decomp static');
+  await p.emulateMedia({ reducedMotion: 'no-preference' });
+  await mount('decomp', {}, { free: true });
+  await press('Run ten years');
+  expect('decomp: waits while running', await disabled('Running'));
+  await p.waitForTimeout(2700);
+  expect('decomp: run ends', /Year \| 10/.test(await readout()), await readout());
+  await p.emulateMedia({ reducedMotion: 'reduce' });
 
   console.log(JSON.stringify({ widths: W, dark: DARK, ok: ok.length, issues, errs }, null, 1));
   await b.close();

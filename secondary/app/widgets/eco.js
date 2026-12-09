@@ -72,6 +72,11 @@
 .ec-tab td:first-child{font:500 14px var(--text);white-space:normal}
 .ec-tab td.blank{color:var(--ink3)}
 .ec-tab td.cur{background:var(--soft)}
+.ec-pair{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;max-width:440px}
+.ec-card{border:1px solid var(--line);border-radius:12px;padding:10px 8px;background:var(--paper);display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center}
+.ec-card .fc-chips{flex-direction:column;align-items:stretch;width:100%}
+.ec-org{font:600 17px var(--display);color:var(--ink)}
+.ec-how{font-size:13.5px;line-height:1.35;color:var(--ink2)}
 .ec-chain{font:600 15px var(--text);color:var(--ink);text-align:center;line-height:1.5;min-height:1.5em}
 `);
 
@@ -363,6 +368,245 @@
       reveal() { if (need) { chain = ['grass', 'grasshopper', 'frog', 'snake'].slice(0, Math.max(need, 4)); } else if (goal && goal.remove) removed = goal.remove; msg = ''; bad = false; paint(); },
       lock(on) { frozen = on || fixed; paint(); },
       destroy() {},
+    };
+  });
+  /* ---------- preypred: owls and mice on an island, over 30 years ---------- */
+  // dN/dt = rN(1 − N/K) − aNP, dP/dt = caNP − mP, integrated in steps of 0.01 year and read once a year.
+  // r = 0.8, K = 2000 mice (the food sets the limit), a = 0.02, c = 0.05, m = 0.4. Illustrative, not data.
+  const PP_SCEN = {
+    both: { name: 'Mice and owls', owls: true },
+    mice: { name: 'Mice only', owls: false },
+    cull: { name: 'Owls taken away in year 12', owls: true, cull: 12 },
+  };
+  function ppRun(sc) {
+    let N = 200, P = sc.owls ? 10 : 0;
+    const out = [[N, P]];
+    for (let y = 1; y <= 30; y++) {
+      if (sc.cull && y === sc.cull + 1) P = 0;
+      for (let i = 0; i < 100; i++) { const dN = 0.8 * N * (1 - N / 2000) - 0.02 * N * P, dP = 0.05 * 0.02 * N * P - 0.4 * P; N += dN * 0.01; P += dP * 0.01; }
+      out.push([N, P]);
+    }
+    return out;
+  }
+  const PP = {}; Object.keys(PP_SCEN).forEach((k) => { PP[k] = ppRun(PP_SCEN[k]); });
+  const ppPeak = (arr, j) => { for (let y = 1; y < arr.length - 1; y++) if (arr[y][j] > arr[y - 1][j] && arr[y][j] >= arr[y + 1][j] && arr[y][j] > 1) return y; return -1; };
+  const mice10 = (v) => Math.round(v / 10) * 10;
+  S.PREYPRED = { PP, ppPeak };
+
+  S.widget('preypred', (host, cfg, ctx) => {
+    const W = 340, H = 262, fixed = !!cfg.static;
+    const goal = !ctx.figure && !ctx.free && cfg.goal ? cfg.goal : null;
+    let sc = cfg.scen || 'both', k = cfg.at === 'end' ? 30 : 0, ran = cfg.at === 'end', running = false, frozen = fixed, raf = 0;
+    const scens = cfg.scens || (ctx.free ? ['both', 'mice', 'cull'] : ['both', 'mice']);
+    const w = el('div', 'nw fc'); host.appendChild(w);
+    const { svg } = stageOf(w, W, H, 'Graphs of the numbers of mice and owls over 30 years');
+    const read = el('div', 'fc-read'); w.appendChild(read);
+    let chips = null, btns = null;
+    if (!fixed && scens.length > 1 && cfg.lockScen !== true) { chips = el('div', 'fc-chips', scens.map((id) => `<button class="fc-chip" type="button" data-c="${id}" aria-pressed="false">${PP_SCEN[id].name}</button>`).join('')); w.appendChild(chips); }
+    if (!fixed) { btns = el('div', 'fc-btns', '<button class="btn" type="button"></button>'); w.appendChild(btns); }
+    const note = el('div', 'nw-note'); w.appendChild(note);
+    if (!ctx.figure || ctx.free) w.appendChild(el('div', 'rg-small', 'A model of an island, with numbers chosen to show the pattern clearly. Real populations also vary with the weather and with disease.'));
+    if (chips) chips.addEventListener('click', (e) => { const b = e.target.closest('[data-c]'); if (!b || frozen || running) return; sc = b.dataset.c; ran = false; k = 0; paint(); ctx.changed(); });
+    if (btns) btns.querySelector('button').addEventListener('click', () => {
+      if (frozen || running) return;
+      if (ran) { ran = false; k = 0; paint(); ctx.changed(); return; }
+      if (S.reducedMotion()) { k = 30; ran = true; paint(); ctx.changed(); return; }
+      running = true; const t0 = performance.now();
+      const step = (t) => { if (!host.isConnected) return; k = Math.min(30, (t - t0) / 70); paint(); if (k < 30) raf = requestAnimationFrame(step); else { running = false; ran = true; paint(); ctx.changed(); } };
+      raf = requestAnimationFrame(step);
+    });
+    const X0 = 48, X1 = 328, gx = (y) => X0 + (X1 - X0) * y / 30;
+    const G = [{ j: 0, top: 18, bot: 108, max: 2000, ticks: [0, 1000, 2000], name: 'Mice', cls: 'ecmice' }, { j: 1, top: 140, bot: 222, max: 60, ticks: [0, 30, 60], name: 'Owls', cls: 'ecowls' }];
+    function paint() {
+      const data = PP[sc], kk = Math.floor(k);
+      let h = '';
+      G.forEach((g) => {
+        const gy = (v) => g.bot - (g.bot - g.top) * Math.min(v, g.max) / g.max;
+        h += `<rect x="${X0}" y="${g.top}" width="${X1 - X0}" height="${g.bot - g.top}" style="fill:none;stroke:var(--line)"/>`;
+        g.ticks.forEach((t) => { h += `<line x1="${X0 - 4}" y1="${f(gy(t))}" x2="${X0}" y2="${f(gy(t))}" style="stroke:var(--ink3)"/><text x="${X0 - 7}" y="${f(gy(t) + 4)}" text-anchor="end" style="font-size:11.5px">${thou(t)}</text>`; });
+        h += `<text class="key" x="${X0 + 6}" y="${g.top + 15}">${g.name}</text>`;
+        if (kk >= 1 || k > 0) {
+          const pts = []; for (let y = 0; y <= kk; y++) pts.push(`${f(gx(y))},${f(gy(data[y][g.j]))}`);
+          if (k > kk && kk < 30) { const fr = k - kk, v = data[kk][g.j] + (data[kk + 1][g.j] - data[kk][g.j]) * fr; pts.push(`${f(gx(k))},${f(gy(v))}`); }
+          h += `<polyline points="${pts.join(' ')}" style="fill:none;stroke:${g.j ? 'var(--ink)' : 'var(--subj)'};stroke-width:2.4;stroke-linejoin:round"/>`;
+        }
+      });
+      for (let y = 0; y <= 30; y += 5) h += `<line x1="${f(gx(y))}" y1="222" x2="${f(gx(y))}" y2="226" style="stroke:var(--ink3)"/><text x="${f(gx(y))}" y="240" text-anchor="middle" style="font-size:11.5px">${y}</text>`;
+      h += `<text x="${(X0 + X1) / 2}" y="256" text-anchor="middle" style="font-size:12px">years</text>`;
+      if (PP_SCEN[sc].cull && k >= PP_SCEN[sc].cull) h += `<line x1="${f(gx(PP_SCEN[sc].cull))}" y1="18" x2="${f(gx(PP_SCEN[sc].cull))}" y2="222" style="stroke:var(--shu);stroke-dasharray:3 3"/>`;
+      svg.innerHTML = h;
+      const now = data[Math.min(30, Math.round(k))];
+      const pm = ppPeak(data, 0), po = ppPeak(data, 1);
+      svg.setAttribute('aria-label', ran ? `${PP_SCEN[sc].name}, over 30 years. ${pm > 0 ? `The mice first peak in year ${pm}, at about ${mice10(data[pm][0])}` : `The mice rise to about ${mice10(data[30][0])}`}${po > 0 ? `; the owls first peak in year ${po}, at about ${Math.round(data[po][1])}` : ''}.` : `${PP_SCEN[sc].name}: 200 mice${PP_SCEN[sc].owls ? ' and 10 owls' : ''} at the start.`);
+      read.innerHTML = rows([['Year', String(Math.min(30, Math.round(k))), true], ['Mice', thou(mice10(now[0]))], ['Owls', String(Math.round(now[1]))]]);
+      if (chips) chips.querySelectorAll('[data-c]').forEach((b) => { b.setAttribute('aria-pressed', b.dataset.c === sc ? 'true' : 'false'); b.disabled = frozen || running; });
+      if (btns) { const b = btns.querySelector('button'); b.textContent = running ? 'Running' : ran ? 'Start again' : 'Run 30 years'; b.disabled = frozen || running; }
+      note.classList.remove('bad');
+      if (!ran) note.textContent = running ? 'The years go by.' : `${PP_SCEN[sc].name}: 200 mice${PP_SCEN[sc].owls ? ' and 10 owls' : ''} at the start. Run 30 years.`;
+      else if (sc === 'mice') note.textContent = `With no owls, the mice rise to about ${thou(mice10(data[30][0]))}, then stay there: the food on the island sets the limit.`;
+      else if (sc === 'cull') note.textContent = `The owls are taken away in year 12. The mice then rise to about ${thou(mice10(data[30][0]))}, the limit the food sets.`;
+      else note.textContent = `The mice first peak in year ${pm}, at about ${thou(mice10(data[pm][0]))}; the owls first peak later, in year ${po}, at about ${Math.round(data[po][1])}. Then both fall, and rise again.`;
+    }
+    paint();
+    const want = goal && goal.run;
+    return {
+      ready: () => !goal || ran,
+      check() {
+        if (!ran) return { ok: false, msg: 'Run the 30 years first.' };
+        if (want && sc !== want) return { ok: false, msg: `Choose ${PP_SCEN[want].name.toLowerCase()}, then run it.` };
+        return { ok: true };
+      },
+      retry() { frozen = false; paint(); },
+      reveal() { if (want) sc = want; ran = true; running = false; k = 30; cancelAnimationFrame(raf); paint(); },
+      lock(on) { frozen = on || fixed; paint(); },
+      destroy() { cancelAnimationFrame(raf); },
+    };
+  });
+
+  /* ---------- partners: how is each partner affected? ---------- */
+  const PAIRS = {
+    bee: { a: 'bee', b: 'flower', fa: 1, fb: 1, ha: 'gets nectar, a sugary food', hb: 'has its pollen carried to another flower, so it can make seeds', ka: 'What does the bee take away with it?', kb: 'What does the bee carry from this flower to the next?' },
+    clown: { a: 'clownfish', b: 'sea anemone', fa: 1, fb: 1, ha: 'is sheltered among the stinging arms, which do not sting it', hb: 'is cleaned, and guarded from fish that eat anemones', ka: 'What do the stinging arms do for a small fish that can live among them?', kb: 'What does the clownfish chase away?' },
+    lichen: { a: 'fungus', b: 'alga', fa: 1, fb: 1, ha: 'gets food that the alga makes by photosynthesis', hb: 'is kept moist and sheltered inside the fungus', ka: 'Can a fungus make its own food?', kb: 'What does the alga need in order to survive on a dry rock?' },
+    coral: { a: 'coral', b: 'alga', fa: 1, fb: 1, ha: 'gets much of the food the alga makes', hb: 'gets shelter, and a place in the light', ka: 'What does the alga make in the light?', kb: 'Where does the alga live, and what does it need?' },
+    tick: { a: 'tick', b: 'dog', fa: 1, fb: -1, para: true, ha: 'feeds on the dog’s blood', hb: 'loses blood, and may catch a disease', ka: 'What does the tick feed on?', kb: 'What does the dog lose?' },
+    tapeworm: { a: 'tapeworm', b: 'person', fa: 1, fb: -1, para: true, ha: 'absorbs digested food in the gut', hb: 'loses food, and may become ill', ka: 'Where does the tapeworm get its food?', kb: 'Whose food is the tapeworm taking?' },
+    dodder: { a: 'dodder', b: 'host plant', fa: 1, fb: -1, para: true, ha: 'takes food and water from the host', hb: 'loses food and water, and grows poorly', ka: 'Dodder has no leaves to make food. Where does it get food?', kb: 'What is the host plant losing?' },
+    owl: { a: 'owl', b: 'mouse', fa: 1, fb: -1, pred: true, ha: 'gets food', hb: 'is killed and eaten', ka: 'What does the owl get?', kb: 'What happens to the mouse?' },
+  };
+  S.PAIRS = PAIRS;
+  const kindOf = (P, A, B) => (A === 1 && B === 1 ? 'mutual' : A === 1 && B === -1 ? (P.pred ? 'pred' : P.para ? 'para' : 'onesided') : A === -1 && B === 1 ? 'flip' : 'both');
+
+  S.widget('partners', (host, cfg, ctx) => {
+    const fixed = !!cfg.static;
+    const goal = !ctx.figure && !ctx.free && cfg.goal ? cfg.goal : null;
+    const list2 = cfg.pairs || Object.keys(PAIRS);
+    let pair = cfg.pair || list2[0], fa = 0, fb = 0, frozen = fixed, shown = !!cfg.shown;
+    const w = el('div', 'nw fc'); host.appendChild(w);
+    let pick = null;
+    if (!fixed && !goal && list2.length > 1) { pick = el('div', 'fc-chips', list2.map((id) => `<button class="fc-chip" type="button" data-p="${id}" aria-pressed="false">${cap(PAIRS[id].a)} and ${PAIRS[id].b}</button>`).join('')); w.appendChild(pick); }
+    const cards = el('div', 'ec-pair'); w.appendChild(cards);
+    const note = el('div', 'nw-note'); w.appendChild(note);
+    if (pick) pick.addEventListener('click', (e) => { const b = e.target.closest('[data-p]'); if (!b || frozen) return; pair = b.dataset.p; fa = 0; fb = 0; shown = false; paint(); ctx.changed(); });
+    cards.addEventListener('click', (e) => {
+      const b = e.target.closest('[data-side]'); if (!b || frozen) return;
+      const v = +b.dataset.v; if (b.dataset.side === 'a') fa = fa === v ? 0 : v; else fb = fb === v ? 0 : v;
+      shown = false; paint(); ctx.changed();
+    });
+    function card(side) {
+      const P = PAIRS[pair], name = side === 'a' ? P.a : P.b, v = side === 'a' ? fa : fb;
+      return `<div class="ec-card"><div class="ec-org">The ${name}</div><div class="fc-chips">${[[1, 'benefits'], [-1, 'is harmed']].map(([x, t]) => `<button class="fc-chip" type="button" data-side="${side}" data-v="${x}" aria-pressed="${v === x ? 'true' : 'false'}" aria-label="The ${name} ${t}"${frozen ? ' disabled' : ''}>${t}</button>`).join('')}</div>${shown ? `<div class="ec-how">${side === 'a' ? P.ha : P.hb}</div>` : ''}</div>`;
+    }
+    function paint() {
+      const P = PAIRS[pair];
+      cards.innerHTML = card('a') + card('b');
+      if (pick) pick.querySelectorAll('[data-p]').forEach((b) => { b.setAttribute('aria-pressed', b.dataset.p === pair ? 'true' : 'false'); b.disabled = frozen; });
+      note.classList.remove('bad');
+      if (!fa || !fb) { note.textContent = `How is each partner affected by the other? Choose for both the ${P.a} and the ${P.b}.`; return; }
+      const kd = kindOf(P, fa, fb);
+      note.textContent = {
+        mutual: 'Both benefit: this is mutualism.',
+        pred: `One benefits and one is harmed. The ${P.a} kills and eats the ${P.b}: predator and prey.`,
+        para: `One benefits and one is harmed. The ${P.a} lives on or in the ${P.b} and feeds on it: parasitism. The ${P.a} is the parasite, and the ${P.b} its host.`,
+        onesided: `You have the ${P.a} benefiting and the ${P.b} harmed.`,
+        flip: `You have the ${P.b} benefiting and the ${P.a} harmed.`,
+        both: 'You have both harmed. Then neither would gain from living together.',
+      }[kd];
+      if (shown) note.textContent += ` The ${P.a} ${P.ha}; the ${P.b} ${P.hb}.`;
+    }
+    paint();
+    return {
+      ready: () => !goal || (fa !== 0 && fb !== 0),
+      check() {
+        const P = PAIRS[pair];
+        if (!fa || !fb) return { ok: false, msg: 'Choose for both partners.' };
+        if (fa === P.fa && fb === P.fb) { shown = true; paint(); return { ok: true }; }
+        return { ok: false, msg: fa !== P.fa ? P.ka : P.kb };
+      },
+      retry() { frozen = false; paint(); },
+      reveal() { const P = PAIRS[pair]; fa = P.fa; fb = P.fb; shown = true; paint(); },
+      lock(on) { frozen = on || fixed; paint(); },
+      destroy() {},
+    };
+  });
+
+  /* ---------- decomp: a tree, its fallen leaves and the soil, with and without decomposers ---------- */
+  // Each year the tree grows G = 10 kg of leaves while the soil holds at least 60% of its minerals (less in proportion
+  // below that), and drops them all. Decomposers break down 80% of the leaves on the ground each year and return their
+  // minerals; growing the leaves takes the same minerals up. Illustrative: minerals reach the soil here only from leaves.
+  function dcRun(on) {
+    let L = 2.5, M = 100;
+    const out = [{ L, M, G: 10 }];
+    for (let y = 1; y <= 10; y++) {
+      const G = 10 * Math.min(1, M / 60);
+      L += G; const d = on ? 0.8 * L : 0; L -= d; M = Math.max(0, M + d - G);
+      out.push({ L, M, G });
+    }
+    return out;
+  }
+  const DC = { on: dcRun(true), off: dcRun(false) };
+  S.DECOMP = DC;
+
+  S.widget('decomp', (host, cfg, ctx) => {
+    const W = 340, H = 220, fixed = !!cfg.static;
+    const goal = !ctx.figure && !ctx.free && cfg.goal ? cfg.goal : null;
+    let on = cfg.on !== false, y = cfg.at === 'end' ? 10 : 0, ran = cfg.at === 'end', running = false, frozen = fixed, timer = 0;
+    const w = el('div', 'nw fc'); host.appendChild(w);
+    const { svg } = stageOf(w, W, H, 'A tree, the dead leaves under it and the soil');
+    const read = el('div', 'fc-read'); w.appendChild(read);
+    let chips = null, btns = null;
+    if (!fixed && cfg.lock !== true) { chips = el('div', 'fc-chips', '<button class="fc-chip" type="button" data-d="on" aria-pressed="false">With decomposers</button><button class="fc-chip" type="button" data-d="off" aria-pressed="false">No decomposers</button>'); w.appendChild(chips); }
+    if (!fixed) { btns = el('div', 'fc-btns', '<button class="btn" type="button"></button>'); w.appendChild(btns); }
+    const note = el('div', 'nw-note'); w.appendChild(note);
+    if (!ctx.figure || ctx.free) w.appendChild(el('div', 'rg-small', 'A simple model: here the minerals reach the soil only from dead leaves. The numbers are illustrative.'));
+    if (chips) chips.addEventListener('click', (e) => { const b = e.target.closest('[data-d]'); if (!b || frozen || running) return; on = b.dataset.d === 'on'; ran = false; y = 0; paint(); ctx.changed(); });
+    if (btns) btns.querySelector('button').addEventListener('click', () => {
+      if (frozen || running) return;
+      if (ran) { ran = false; y = 0; paint(); ctx.changed(); return; }
+      if (S.reducedMotion()) { y = 10; ran = true; paint(); ctx.changed(); return; }
+      running = true; paint();
+      const tick = () => { if (!host.isConnected) return; y += 1; if (y >= 10) { y = 10; running = false; ran = true; paint(); ctx.changed(); return; } paint(); timer = setTimeout(tick, 220); };
+      timer = setTimeout(tick, 220);
+    });
+    function paint() {
+      const d = (on ? DC.on : DC.off)[y], gy = 150;
+      let h = `<rect class="ecsky" x="0" y="0" width="${W}" height="${gy}"/><rect class="ecsoil" x="0" y="${gy}" width="${W}" height="${H - gy}"/>`;
+      // tree: canopy blobs, fewer as fewer leaves grow
+      h += `<rect class="ectrunk" x="104" y="${gy - 92}" width="16" height="92"/>`;
+      const blobs = [[112, 40, 34], [80, 56, 26], [146, 56, 26], [96, 26, 22], [130, 26, 22], [112, 66, 24], [64, 40, 18], [160, 40, 18]];
+      const nb = Math.max(2, Math.round(blobs.length * d.G / 10));
+      blobs.slice(0, nb).forEach(([x, yy, r]) => { h += `<circle class="ecleaf" cx="${x}" cy="${yy}" r="${r}"/>`; });
+      // the layer of dead leaves: its thickness grows with the mass on the ground
+      const th = Math.min(40, 2 + d.L * 0.45);
+      h += `<rect x="10" y="${f(gy - th)}" width="220" height="${f(th)}" rx="4" style="fill:#9c6b3a;opacity:.85"/>`;
+      for (let i = 0; i < Math.min(30, Math.round(d.L / 2.5)); i++) { const x = 16 + ((i * 37) % 208), yy = gy - th + 3 + ((i * 13) % Math.max(4, th - 4)); h += `<path d="M${x} ${f(yy)}q5 -4 10 0q-5 4 -10 0z" style="fill:#c48a45"/>`; }
+      // minerals in the soil: one dot for every 5%
+      for (let i = 0; i < Math.round(d.M / 5); i++) { const x = 18 + ((i * 47) % 206), yy = gy + 14 + ((i * 23) % 50); h += `<circle cx="${x}" cy="${yy}" r="3.2" style="fill:var(--physics)"/>`; }
+      if (on) { [[40, gy - th], [196, gy - th]].forEach(([x, yy]) => { h += `<path d="M${x - 9} ${f(yy)}a9 7 0 0 1 18 0z" style="fill:#d8c7a4;stroke:var(--ink2);stroke-width:1"/><rect x="${x - 2}" y="${f(yy)}" width="4" height="6" style="fill:#d8c7a4"/>`; }); }
+      h += `<text class="key" x="290" y="40" text-anchor="middle">Year ${y}</text>`;
+      h += `<text x="290" y="${gy - 6}" text-anchor="middle" style="font-size:12px">dead leaves</text><text x="290" y="${gy + 36}" text-anchor="middle" style="font-size:12px">minerals</text><text x="290" y="${gy + 51}" text-anchor="middle" style="font-size:12px">in the soil</text>`;
+      svg.innerHTML = h;
+      svg.setAttribute('aria-label', `${on ? 'With decomposers' : 'No decomposers'}, year ${y}: ${f(d.L)} kg of dead leaves on the ground, minerals in the soil at ${Math.round(d.M)}% of the start, ${f(d.G)} kg of leaves grown this year.`);
+      read.innerHTML = rows([['Year', String(y), true], ['Dead leaves on the ground', `${d.L.toFixed(1)} kg`], ['Minerals left in the soil', `${Math.round(d.M)}%`], ['Leaves grown this year', `${d.G.toFixed(1)} kg`]]);
+      if (chips) chips.querySelectorAll('[data-d]').forEach((b) => { b.setAttribute('aria-pressed', (b.dataset.d === 'on') === on ? 'true' : 'false'); b.disabled = frozen || running; });
+      if (btns) { const b = btns.querySelector('button'); b.textContent = running ? 'Running' : ran ? 'Start again' : 'Run ten years'; b.disabled = frozen || running; }
+      note.classList.remove('bad');
+      if (!ran) note.textContent = running ? 'Each year the tree grows its leaves, then drops them.' : `${on ? 'Fungi and bacteria live in the dead leaves.' : 'Nothing breaks the dead leaves down.'} Run ten years.`;
+      else note.textContent = on ? 'Decomposers break down most of the fallen leaves each year and return their minerals to the soil, so the tree grows as many leaves in year 10 as in year 1.' : `The dead leaves pile up to ${d.L.toFixed(1)} kg. Their minerals stay locked in them, so the soil falls to ${Math.round(d.M)}% and the tree grows only ${d.G.toFixed(1)} kg of leaves in year 10.`;
+    }
+    paint();
+    const want = goal && goal.run;
+    return {
+      ready: () => !goal || ran,
+      check() {
+        if (!ran) return { ok: false, msg: 'Run the ten years first.' };
+        if (want && (want === 'on') !== on) return { ok: false, msg: `Choose ${want === 'on' ? 'with decomposers' : 'no decomposers'}, then run it.` };
+        return { ok: true };
+      },
+      retry() { frozen = false; paint(); },
+      reveal() { if (want) on = want === 'on'; y = 10; ran = true; running = false; clearTimeout(timer); paint(); },
+      lock(on2) { frozen = on2 || fixed; paint(); },
+      destroy() { clearTimeout(timer); },
     };
   });
 })();
