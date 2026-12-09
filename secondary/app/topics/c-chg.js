@@ -45,6 +45,17 @@
    the cell's terminals, the anode and the cathode are not shown or
    named, as the syllabus says. How much each nail rusts in a week
    is illustrative.
+   Investigations: Where does the mass go? (fizzrig) weighs marble
+   chips reacting with acid in an open flask; Every 1 g of marble
+   is taken as pure calcium carbonate and gives off 0.44 g of
+   carbon dioxide. How much alkali? (neutrig) uses the bottles of
+   the Acids and alkalis react lesson (20.0 cm³ of acid needs
+   18.35 cm³ of alkali). That the mass lost, and the alkali
+   needed, are in proportion to the amount of reactant goes beyond
+   the syllabus wording: the mole and volumetric analysis are
+   Sec 3 and 4, and neither is named. Both rigs are modelled, with
+   a small fixed error on each reading. The lime on a field
+   question uses supposed numbers, and says so.
    Interactives are in widgets/change.js, widgets/acids.js and
    widgets/kinds.js; iron and sulfur come from
    widgets/mixtures.js.
@@ -53,6 +64,8 @@
 (function () {
   'use strict';
   const term = (s) => `<span class="term">${s}</span>`;
+  const sn = (v, dp = 1) => { const r = +v.toFixed(dp); return (r < 0 ? '−' : '') + Math.abs(r).toFixed(dp); };
+  const fitOf = (lab, m) => (lab && lab.fit ? lab.fit : { m, c: 0 });
 
   window.Studio.topic({
     id: 'c-chg', subject: 'chemistry', floor: 1,
@@ -594,6 +607,232 @@
         ['Rusting', 'Oxygen', 'needs water and'], ['Combustion', 'New substance', 'of wax forms carbon dioxide and water, each a'], ['Mass', 'Oxygen', 'rises when a solid gains'],
       ],
     },
+
+    investigations: [
+      /* marble chips in acid in an open flask: the mass lost is the carbon dioxide, in proportion to the marble */
+      { id: 'fizzmass', shape: 'direct', title: 'Where does the mass go?', mins: 15,
+        question: 'How does the mass lost when marble chips react with acid in an open flask depend on the mass of marble?',
+        finding: 'The mass lost is directly proportional to the mass of marble: a straight line through the origin, with a gradient of about 0.44. The mass lost is the carbon dioxide that escapes from the open flask: every 1 g of marble gives off about 0.44 g of it. No atoms are destroyed; they leave in the gas, and with a stopper in, the reading would not change.',
+        vars: {
+          x: { label: 'mass of marble chips', unit: 'g', min: 0, max: 10, major: 2, minor: 0.5, dp: 0 },
+          y: { label: 'mass lost', unit: 'g', min: 0, max: 5, major: 1, minor: 0.2, dp: 2 },
+        },
+        model: (m) => 0.44 * m,
+        links: [
+          { to: 'lc-conserve', text: 'Mass is conserved: the mass lost is the carbon dioxide that escaped, and its atoms came from the marble and the acid.' },
+          { to: 'lc-acids', text: 'Acid + carbonate → salt + water + carbon dioxide: the gas that leaves the flask.' },
+          { to: 'm-prop', text: 'The mass lost is directly proportional to the mass of marble: twice the marble, twice the gas, y = kx.' },
+        ],
+        screens: [
+          { type: 'predict', title: 'Wonder',
+            text: 'In the lesson, marble chips fizzed in acid in an open flask, and the balance reading fell. Now you will react different masses of marble and find how far the reading falls each time.',
+            ask: 'If you use twice the mass of marble chips, what do you think happens to the mass lost?',
+            options: ['It doubles', 'It goes up, but less than double', 'It stays the same', 'Nothing is lost: mass is always conserved'],
+            after: 'Your prediction is saved. First, plan a fair test.' },
+
+          { type: 'sort', title: 'Plan a fair test',
+            ask: 'Sort each variable.',
+            bins: ['I change it', 'I measure it', 'I keep it the same'],
+            items: [['The mass of marble chips', 0], ['The mass lost', 1], ['The acid: how much, and how concentrated', 2], ['The size of the chips', 2], ['Waiting until the fizzing stops', 2]],
+            hint: 'One thing you set, one thing you read from the balance. Everything else stays as it is.',
+            why: 'Change the mass of marble, measure the mass lost, and keep the same acid, the same size of chips and the same wait, until the fizzing stops, so only the marble can explain a difference.' },
+
+          { type: 'run', title: 'Tip in the chips',
+            ask: 'Weigh out some marble chips, tip them into the acid, and record the mass lost once the fizzing stops. Take at least five readings, from small masses to large.',
+            rig: { type: 'fizzrig', m: 4 }, need: 5, max: 10, spread: 6,
+            start: 'Tip the chips in, then record the mass lost.', more: 'Weigh out a different mass, tip it in, and record again.',
+            auto: [2, 4, 6, 8, 10],
+            hint: 'Try 2, 4, 6, 8 and 10 g.',
+            why: 'Readings from small masses to large: wide enough to show the pattern.' },
+
+          { type: 'plot', title: 'Plot your readings',
+            ask: 'Plot each reading as a cross: across to the mass of marble, then up to the mass lost.' },
+
+          { type: 'fitline', title: 'Draw the line of best fit',
+            ask: 'Drag the two ends of the line until it runs through the middle of your crosses.',
+            why: 'Each loss was found by difference from two readings, so the crosses sit a little either side of the line. The line shows the trend.' },
+
+          { type: 'trend', title: 'The pattern',
+            ask: 'Which description fits your graph?',
+            options: ['A straight line through the origin', 'A straight line that misses the origin', 'A curve that levels off', 'No clear pattern'],
+            answer: 0,
+            wrong: { 1: 'Follow your line back to 0 g of marble. How much mass would be lost?', 2: 'Lay a ruler along your crosses. Do they bend away from it?', 3: 'Cover any one cross. Do the rest lie close to one straight line?' },
+            why: 'Each extra 2 g of marble loses about the same extra mass, about 0.9 g, and no marble loses nothing, so the line passes through the origin. The mass lost is directly proportional to the mass of marble.' },
+
+          { type: 'verdict', ask: 'Does your evidence support your prediction?', truth: [0],
+            yes: 'Your evidence supports it: twice the marble, twice the mass lost.',
+            no: 'Your evidence overturned it. Mass was lost from the open flask every time, and it doubled when the marble doubled: about 0.9 g from 2 g, and about 1.8 g from 4 g.' },
+
+          { type: 'choice', title: 'Where did it go?',
+            ask: 'Mass is conserved in every chemical change. So why does the balance reading fall?',
+            options: ['Carbon dioxide forms and escapes from the open flask into the air', 'Some of the atoms in the marble are destroyed', 'The acid evaporates as it warms up', 'The marble dissolves into nothing'],
+            answer: 0,
+            wrong: { 1: 'Atoms are never created or destroyed in a chemical change. Where could they have gone?', 2: 'A little water may evaporate, but far too little to explain the loss. What do the bubbles hold?', 3: 'The marble does not just dissolve: it reacts. What new substance do the bubbles show?' },
+            why: 'calcium carbonate + hydrochloric acid → calcium chloride + water + carbon dioxide. The carbon dioxide is a gas, and it escapes through the cotton wool. Its atoms came from the marble and the acid, and none were destroyed. With a stopper in, as in the lesson, the gas stays in and the reading does not change.' },
+
+          { type: 'number', title: 'The gradient',
+            fig: { type: 'iqgraph', fit: true },
+            ask: 'Find the gradient of your line.',
+            answer: (lab) => +fitOf(lab, 0.44).m.toFixed(2), tol: 0.03, unit: '',
+            hint: 'Read the mass lost on your line at 10 g of marble, and at 0 g. Divide the change by 10.',
+            why: (lab) => `Your line rises by about ${sn(fitOf(lab, 0.44).m, 2)} g for each gram of marble. Every 1 g of marble gives off about 0.44 g of carbon dioxide, so the gradient is the mass of gas from each gram.` },
+
+          { type: 'choice', title: 'Why the cotton wool?',
+            ask: 'A loose plug of cotton wool sits in the neck of the flask. Why?',
+            options: ['To let the gas out but stop drops of acid spraying out, so only the gas is lost', 'To keep the carbon dioxide in', 'To soak up the acid', 'To keep the chips from jumping out'],
+            answer: 0,
+            wrong: { 1: 'Cotton wool is loose: gas passes through it. What could it catch instead?', 2: 'The acid stays in the flask to react. What does the fizzing throw up?', 3: 'The chips sit at the bottom. What does the fizzing throw up into the neck?' },
+            why: 'The fizzing throws up a fine spray. If drops of acid escaped as well, the loss would be too large, and not all of it carbon dioxide. The cotton wool lets the gas through but catches the spray, so the mass lost is the carbon dioxide alone.' },
+
+          { type: 'aim', title: 'Use it, then test it',
+            text: 'Every 1 g of marble gives off about 0.44 g of carbon dioxide.',
+            ask: 'What mass of marble chips must react for the flask to lose 3.30 g? Work it out; then that mass is weighed out and tipped in.',
+            rig: { type: 'fizzrig' }, range: [1, 10], unit: 'g',
+            outside: (v) => `The boat takes from 1 g to 10 g of chips, and ${v} g is outside that.`,
+            answer: 7.5,
+            goal: (r) => (Math.abs(r.y - 3.3) <= 0.04 ? '' : r.y < 3.3 ? `${r.x} g of marble lost only ${r.y.toFixed(2)} g: not enough.` : `${r.x} g of marble lost ${r.y.toFixed(2)} g: more than 3.30 g.`),
+            hint: '0.44 × the mass of marble = 3.30 g.',
+            hint2: 'Divide 3.30 by 0.44.',
+            why: '0.44 × mass = 3.30, so the mass is 3.30 ÷ 0.44 = 7.5 g. Your line read backwards: from a mass lost to a mass of marble.' },
+
+          { type: 'choice', title: 'Use it: chips or powder?',
+            text: 'Powdered marble fizzes much faster than chips: more of its surface touches the acid, as smaller pieces of sugar dissolve faster.',
+            ask: '5 g of marble chips and 5 g of powdered marble each react with plenty of acid. Which loses more mass in the end?',
+            options: ['Both lose the same, about 2.2 g: the powder only gets there sooner', 'The powder, because it fizzes harder', 'The chips, because they fizz for longer', 'Neither loses any: mass is conserved'],
+            answer: 0,
+            wrong: { 1: 'Harder fizzing means the gas comes off sooner. Does more marble react?', 2: 'Longer fizzing means the gas comes off more slowly. Does more marble react?', 3: 'In an open flask the gas escapes. What did your balance show?' },
+            why: 'The mass lost depends on how much marble reacts, not on how fast: 5 g of marble gives off about 0.44 × 5 = 2.2 g of carbon dioxide, as chips or as powder. How fast a reaction goes is studied in Sec 3 and 4.' },
+
+          { type: 'write', title: 'Write your conclusion',
+            ask: 'Say how the mass lost depends on the mass of marble, with evidence from your readings, and explain where the mass went.',
+            starters: ['As the mass of marble increased, the mass lost', 'For example,', 'The mass lost is', 'No mass is destroyed because'],
+            points: ['The mass lost is directly proportional to the mass of marble: a straight line through the origin.', 'Evidence: two readings with units, or a gradient of about 0.44 from your line.', 'The mass lost is carbon dioxide, a gas made in the reaction, which escapes from the open flask.', 'No atoms are destroyed, so mass is conserved: with a stopper in, the reading would not change.'],
+            model: (lab) => { const d = Studio.inq.sorted(lab); const a = d[0], b = d[d.length - 1]; return `As the mass of marble increased, the mass lost increased in direct proportion: the graph is a straight line through the origin.${a && b ? ` ${a.x} g of marble lost ${a.y.toFixed(2)} g, and ${b.x} g lost ${b.y.toFixed(2)} g.` : ''} The gradient of my line is about ${sn(fitOf(lab, 0.44).m, 2)}, so each gram of marble lost about 0.44 g. The mass lost is carbon dioxide, a gas made when the marble reacts with the acid, which escapes from the open flask. No atoms are destroyed, so mass is conserved: with a stopper in, the reading would not have changed.`; } },
+
+          { type: 'next', title: 'Your next question',
+            ask: 'What would you investigate next?',
+            ideas: ['Would the reading stay the same with a balloon over the neck to catch the gas?', 'What happens to the line if the acid runs out before all the marble has reacted?', 'Does baking soda lose a larger or a smaller share of its mass than marble?', 'Do eggshells give the same gradient as marble?'] },
+        ] },
+
+      /* alkali from a burette into different volumes of acid: the alkali needed is in proportion, and twice for an acid twice as concentrated */
+      { id: 'neutvol', shape: 'direct', title: 'How much alkali?', mins: 16,
+        question: 'How does the volume of alkali needed to neutralise an acid depend on the volume of acid?',
+        finding: 'The volume of alkali needed is directly proportional to the volume of acid: a straight line through the origin. Each cm³ of the dilute acid needed about 0.92 cm³ of the alkali, because every cm³ from the same bottle holds the same amount of acid. The acid twice as concentrated needed twice as much alkali: a line twice as steep.',
+        sets: { data: 'dilute acid', data2: 'acid twice as concentrated' },
+        vars: {
+          x: { label: 'volume of acid', unit: 'cm³', min: 0, max: 30, major: 5, minor: 1, dp: 0 },
+          y: { label: 'alkali to neutralise', unit: 'cm³', min: 0, max: 60, major: 10, minor: 2, dp: 2 },
+          key: 'tl',
+        },
+        model: (a) => 0.9175 * a, model2: (a) => 1.835 * a,
+        links: [
+          { to: 'lc-acids', text: 'Acid + alkali → salt + water: neutral when every bit of the acid has reacted.' },
+          { to: 'lc-ind', text: 'Universal Indicator turns green at neutral, so it shows when to stop.' },
+          { to: 'm-prop', text: 'The alkali needed is directly proportional to the volume of acid: twice the acid, twice the alkali.' },
+          { to: 'm-grad', text: 'The gradient is the alkali needed for each cm³ of acid; a more concentrated acid gives a steeper line.' },
+        ],
+        screens: [
+          { type: 'predict', title: 'Wonder',
+            text: 'In the lesson, 20.0 cm³ of dilute hydrochloric acid needed 18.35 cm³ of dilute sodium hydroxide to turn Universal Indicator green. Now you will change how much acid is in the flask.',
+            ask: 'How do you think a graph of the alkali needed against the volume of acid will look?',
+            options: ['A straight line through the origin: twice the acid, twice the alkali', 'A flat line: always about 18 cm³', 'A curve that levels off', 'A straight line that starts above the origin'],
+            after: 'Your prediction is saved. First, plan a fair test.' },
+
+          { type: 'sort', title: 'Plan a fair test',
+            ask: 'Sort each variable.',
+            bins: ['I change it', 'I measure it', 'I keep it the same'],
+            items: [['The volume of acid', 0], ['The volume of alkali needed', 1], ['The bottle of acid', 2], ['The bottle of alkali', 2], ['Stopping at the first green', 2]],
+            hint: 'One thing you measure out, one thing you read from the burette. Everything else stays as it is.',
+            why: 'Change the volume of acid, read the volume of alkali from the burette, and keep the same two bottles and the same end point, the first green, so only the volume of acid can explain a difference.' },
+
+          { type: 'run', title: 'Neutralise it',
+            ask: 'Measure some acid into the flask, run the alkali in, and record the volume added when it turns green. Take at least five readings, from small volumes of acid to large.',
+            rig: { type: 'neutrig', k: 1, a: 20 }, need: 5, max: 10, spread: 18,
+            start: 'Run the alkali in, then record the volume added.', more: 'Measure out a different volume of acid, then run the alkali in again.',
+            auto: [6, 12, 18, 24, 30],
+            hint: 'Include volumes near 4 cm³ and near 30 cm³.',
+            why: 'Volumes of acid from small to large: wide enough to show the pattern.' },
+
+          { type: 'plot', title: 'Plot your readings',
+            ask: 'Plot each reading as a cross: across to the volume of acid, then up to the alkali needed.' },
+
+          { type: 'fitline', title: 'Draw the line of best fit',
+            ask: 'Drag the two ends of the line until it runs through the middle of your crosses.',
+            why: 'Each end point was judged to within a drop, so the crosses sit a hair either side of the line.' },
+
+          { type: 'trend', title: 'The pattern',
+            ask: 'Describe the pattern.',
+            options: ['A straight line through the origin: twice the acid, twice the alkali', 'A straight line that misses the origin', 'A curve that levels off', 'No clear pattern'],
+            answer: 0,
+            wrong: { 1: 'With no acid in the flask, how much alkali would turn it neutral?', 2: 'Lay a ruler along your crosses. Do they bend away from it?', 3: 'Cover any one cross. Do the rest lie close to one straight line?' },
+            why: 'The crosses lie along a straight line, and no acid needs no alkali, so the line passes through the origin. Double the acid and the alkali needed doubles.' },
+
+          { type: 'verdict', ask: 'Does your evidence support your prediction?', truth: [0],
+            yes: 'Your evidence supports it: the alkali needed is directly proportional to the volume of acid.',
+            no: 'Your evidence overturned it. The crosses lie on a straight line through the origin: about 9.2 cm³ of alkali for 10 cm³ of acid, and about 18.4 cm³ for 20 cm³.' },
+
+          { type: 'number', title: 'The gradient',
+            fig: { type: 'iqgraph', fit: true },
+            ask: 'Find the gradient of your line.',
+            answer: (lab) => +fitOf(lab, 0.92).m.toFixed(2), tol: 0.04, unit: '',
+            hint: 'Read the alkali needed on your line at 30 cm³ of acid, and at 0 cm³. Divide the change by 30.',
+            why: (lab) => `Your line rises by about ${sn(fitOf(lab, 0.92).m, 2)} cm³ of alkali for each cm³ of acid. That is the alkali that each cm³ of this acid needs, whatever the volume.` },
+
+          { type: 'choice', title: 'Why in step?',
+            ask: 'Why does twice the acid need twice the alkali?',
+            options: ['Every cm³ of the same acid holds the same amount of acid, and each bit of acid needs the same amount of alkali to react with it', 'A bigger volume of acid is more concentrated', 'The indicator needs more alkali to change colour in a bigger flask', 'The alkali is used up faster in a larger volume'],
+            answer: 0,
+            wrong: { 1: 'The acid comes from the same bottle each time. What does a bigger volume hold more of?', 2: 'A few drops of indicator only show the colour. What is the alkali reacting with?', 3: 'Each bit of alkali reacts with a bit of acid. What does twice the volume of acid hold?' },
+            why: 'acid + alkali → salt + water. Every cm³ from the same bottle holds the same amount of acid, so twice the volume holds twice the acid, and needs twice the alkali to react with all of it. The indicator only shows when that point is reached.' },
+
+          { type: 'run', set: 'data2', title: 'Now a stronger acid',
+            text: 'A second bottle: hydrochloric acid twice as concentrated, with twice as much acid dissolved in every cm³.',
+            ask: 'Take at least five readings again, from small volumes of acid to large.',
+            rig: { type: 'neutrig', k: 2, a: 10 }, need: 5, max: 10, spread: 16,
+            start: 'Run the alkali in, then record the volume added.', more: 'Measure out a different volume of acid, then run the alkali in again.',
+            auto: [4, 10, 16, 22, 26],
+            hint: 'The burette holds 50 cm³, so keep to the volumes it can neutralise in one filling.',
+            why: 'Readings across the range the burette allows, so the two acids can be compared.' },
+
+          { type: 'plot', set: 'data2', title: 'Plot them on the same graph',
+            ask: 'Your dilute acid readings are already there, as crosses. Plot each reading for the stronger acid as a ring.' },
+
+          { type: 'multi', title: 'Compare the two acids',
+            fig: { type: 'iqgraph', fit: true },
+            ask: 'Which of these are true? Choose every one that is.',
+            options: ['Both sets lie close to straight lines through the origin', 'The stronger acid’s line is about twice as steep', '10 cm³ of the stronger acid needs about as much alkali as 20 cm³ of the dilute acid', 'The stronger acid needs less alkali, because it reacts faster', 'The two lines meet at 18.35 cm³'],
+            answers: [0, 1, 2],
+            hint: 'Compare the alkali needed by 10 cm³ of each acid.',
+            why: '20 cm³ of the dilute acid needed about 18.4 cm³ of alkali, and 10 cm³ of the stronger acid about the same: half the volume, but twice the acid in every cm³. Both lines pass through the origin, so they meet only there, and the stronger acid’s gradient is about 1.84, twice 0.92.' },
+
+          { type: 'aim', title: 'Use it, then test it',
+            text: 'Each cm³ of the stronger acid needs about 1.84 cm³ of the alkali.',
+            ask: 'What volume of the stronger acid needs 33.0 cm³ of alkali? Work it out; then that volume is measured into the flask and the alkali run in.',
+            rig: { type: 'neutrig', k: 2 }, range: [2, 40], unit: 'cm³',
+            outside: (v) => `The flask takes from 2 cm³ to 40 cm³ of acid, and ${v} cm³ is outside that.`,
+            answer: 18,
+            goal: (r) => (r.bad ? r.bad : Math.abs(r.y - 33) <= 0.35 ? '' : r.y < 33 ? `${r.x} cm³ of acid needed only ${r.y.toFixed(2)} cm³ of alkali: too little acid.` : `${r.x} cm³ of acid needed ${r.y.toFixed(2)} cm³ of alkali: too much acid.`),
+            hint: '1.84 × the volume of acid = 33.0 cm³.',
+            hint2: 'Divide 33.0 by 1.84.',
+            why: '1.84 × volume = 33.0, so the volume is 33.0 ÷ 1.84, about 18 cm³, which needed 33.00 cm³. The dilute acid would need about 36 cm³ for the same alkali: twice the volume, because it holds half the acid in each cm³. Your line read backwards, from the alkali to the acid.' },
+
+          { type: 'number', title: 'Use it: lime on a field',
+            text: 'Farmers spread lime, an alkali, on soil that is too acidic. Suppose a test shows that 2 kg of lime neutralises the acid in 10 m² of a field.',
+            ask: 'How much lime is needed for 35 m² of the same field?', answer: 7, tol: 0.01, unit: 'kg',
+            hint: '35 m² is 3.5 lots of 10 m².',
+            why: 'The acid in the soil is in proportion to the area, as the acid in the flask was in proportion to its volume, so 3.5 × 2 kg = 7 kg. Too little leaves the soil acidic; too much makes it alkaline.' },
+
+          { type: 'write', title: 'Write your conclusion',
+            ask: 'Say how the alkali needed depends on the volume of acid, with evidence from both acids, and explain why.',
+            starters: ['The volume of alkali needed is', 'For the dilute acid,', 'For the acid twice as concentrated,', 'This is because'],
+            points: ['The alkali needed is directly proportional to the volume of acid: a straight line through the origin.', 'Evidence: a gradient of about 0.92 for the dilute acid, and about 1.84 for the acid twice as concentrated.', 'Every cm³ of the same acid holds the same amount of acid, so twice the volume needs twice the alkali to react with all of it.', 'The acid twice as concentrated holds twice the acid in each cm³, so it needs twice the alkali: a line twice as steep.'],
+            model: (lab) => `The volume of alkali needed is directly proportional to the volume of acid: the graph is a straight line through the origin. For the dilute acid my line had a gradient of about ${sn(fitOf(lab, 0.92).m, 2)}, so each cm³ of acid needed about 0.92 cm³ of alkali; for the acid twice as concentrated the gradient was about 1.84, twice as steep. This is because every cm³ of the same acid holds the same amount of acid, and each bit of acid needs the same amount of alkali to react with it, so twice the volume needs twice the alkali. The stronger acid holds twice the acid in each cm³, so it needs twice the alkali.` },
+
+          { type: 'next', title: 'Your next question',
+            ask: 'What would you investigate next?',
+            ideas: ['Would an alkali twice as concentrated give a line half as steep?', 'How much alkali does vinegar need, compared with hydrochloric acid?', 'Does warm acid need any more alkali than cold acid?', 'How many antacid tablets does it take to neutralise a spoonful of vinegar?'] },
+        ] },
+    ],
 
     simulate: [
       { title: 'Change it, then get it back', intro: 'Change a candle, sugar, ice or an iron nail, then try to get it back.',

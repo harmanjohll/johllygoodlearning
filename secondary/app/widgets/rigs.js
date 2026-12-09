@@ -39,6 +39,8 @@
    warmrig    a small can of water under a lamp, read every 10 minutes (Physics)
    tasterig   syrup and water mixed to taste the same as a recipe (Mathematics)
    salerig    a jacket on sale: a percentage, or a fixed sum, off every week (Mathematics)
+   fizzrig    marble chips tipped into acid in an open flask on a balance, weighed before and after (Chemistry)
+   neutrig    alkali run in from a burette until Universal Indicator turns green (Chemistry)
    A rig shows the apparatus and its controls and gives a reading
    when asked: read() for the current setting (or null while a run
    is going), at(x) for a setting chosen by code. See inquiry.js.
@@ -2641,4 +2643,178 @@
     };
   });
   S.saleAt = saleAt;
+
+  /* ---------- fizzrig: marble chips tipped into acid in an open flask on a balance, weighed before and after ---------- */
+  // Marble is taken as pure calcium carbonate: every 1 g gives off 0.44 g of carbon dioxide with plenty of acid. Real chips
+  // hold a little else, and a little of the gas stays dissolved, so a class's losses run a little smaller. The flask with its
+  // acid, the cotton wool and the paper boat weigh 165.30 g; a small fixed error (up to 0.02 g) is added to each loss.
+  const FIZZ_ERR = [0.01, -0.02, 0.02, 0, -0.01, 0.02, -0.02, 0.01, 0, -0.01];
+  const FLASK = 165.3;
+  const fizzLoss = (m) => r2(0.44 * m + (Number.isInteger(m) ? FIZZ_ERR[m - 1] || 0 : 0));
+  const fizzRow = (m) => { const before = r2(FLASK + m), y = fizzLoss(m); return { x: m, y, before, after: r2(before - y) }; };
+  let fizzSeq = 0;
+  S.rig('fizzrig', (host, cfg, api) => {
+    const W = 340, H = 232, BY = 222, PAN = 168, CX = 140, still = S.reducedMotion(), cid = `fizzclip${++fizzSeq}`;
+    let m = cfg.m || 4, state = 'ready', p = 0, raf = 0, t0 = 0, off = false;
+    const w = el('div', 'rg'); host.appendChild(w);
+    w.innerHTML = `<div class="rg-stage"><svg class="rg-svg ms-svg" viewBox="0 0 ${W} ${H}" role="img"></svg></div>`;
+    const svg = w.querySelector('svg');
+    const read = el('div', 'rg-read'); w.appendChild(read);
+    const st = stepper(w, { label: 'Marble chips weighed out', fmt: (v) => `${v} g`, min: 1, max: 10, step: 1, value: m, minus: 'Less marble', plus: 'More marble', onChange: (v) => { m = v; reset(); } });
+    const row = el('div', 'rg-ctl', '<button class="btn" type="button" data-go>Tip the chips in</button>'); w.appendChild(row);
+    const go = row.querySelector('[data-go]');
+    const note = el('div', 'rg-note'); w.appendChild(note);
+    w.appendChild(el('div', 'rg-small', 'Each time: fresh dilute hydrochloric acid in the flask, more than enough to react with all the chips, and a loose plug of cotton wool in its neck. The chips are weighed out, set on the pan in a paper boat, and tipped in; the reading is taken when the fizzing stops. Marble is taken as pure calcium carbonate, and a small error is added to each reading, as a class’s readings would have.'));
+    const ease = (q) => 1 - Math.pow(1 - q, 2.2);
+    function reset() { cancelAnimationFrame(raf); raf = 0; state = 'ready'; p = 0; draw(); api.changed(); }
+    function frame(now) {
+      if (!host.isConnected) { raf = 0; return; }
+      p = clamp((now - t0) / 2400, 0, 1); draw();
+      if (p < 1) raf = requestAnimationFrame(frame); else { raf = 0; state = 'done'; draw(); api.changed(); }
+    }
+    go.addEventListener('click', () => {
+      if (off || state === 'running') return;
+      if (state === 'done') { reset(); return; }
+      state = 'running'; api.changed();
+      if (still) { p = 1; state = 'done'; draw(); api.changed(); return; }
+      t0 = performance.now(); raf = requestAnimationFrame(frame);
+    });
+    // a chip of marble: a small rounded block, drawn the same way each time for the same mass
+    const chip = (x, y, s, R) => `<rect x="${f1(x - 3.4 * s)}" y="${f1(y - 3 * s)}" width="${f1(6.8 * s)}" height="${f1(5.6 * s)}" rx="${f1(1.6 * s)}" transform="rotate(${Math.round(R() * 60 - 30)} ${f1(x)} ${f1(y)})" style="fill:#ebe7dd;stroke:var(--ink2);stroke-width:.9"/>`;
+    const nChips = () => clamp(Math.round(m * 1.2), 1, 12);
+    function draw() {
+      const r = fizzRow(m), done = state === 'done', run = state === 'running';
+      const shown = state === 'ready' ? r.before : done ? r.after : r2(r.before - r.y * ease(p));
+      let g = `<line class="bench" x1="8" y1="${BY}" x2="332" y2="${BY}"/>`;
+      // the balance
+      g += `<rect class="body" x="56" y="${PAN + 10}" width="228" height="${BY - PAN - 12}" rx="10"/><rect class="pan" x="66" y="${PAN - 2}" width="208" height="12" rx="4"/>`;
+      g += `<rect class="lcd" x="178" y="${PAN + 18}" width="94" height="22" rx="5"/><text class="lcdt" x="264" y="${PAN + 34}" text-anchor="end">${shown.toFixed(2)} g</text>`;
+      // the conical flask, its acid, and the cotton wool in its neck
+      const top = 64, sh = 92, bw = 46, base = PAN - 2;
+      const out = `M${CX - 10} ${top}V${sh}L${CX - bw} ${base - 6}Q${CX - bw} ${base} ${CX - bw + 6} ${base}H${CX + bw - 6}Q${CX + bw} ${base} ${CX + bw} ${base - 6}L${CX + 10} ${sh}V${top}`;
+      g += `<clipPath id="${cid}"><path d="${out}Z"/></clipPath>`;
+      const lvl = base - 30;
+      g += `<rect class="water" clip-path="url(#${cid})" x="${CX - bw}" y="${lvl}" width="${2 * bw}" height="${base - lvl}"/><line clip-path="url(#${cid})" x1="${CX - bw}" y1="${lvl}" x2="${CX + bw}" y2="${lvl}" style="stroke:var(--ink3);stroke-width:1"/>`;
+      const R = rngR(m * 7 + 3), n = nChips();
+      if (run || done) {
+        const left = done ? 0 : 1 - ease(p);
+        for (let i = 0; i < n; i++) { const x = CX - 30 + R() * 60, s = 0.35 + 0.65 * left; if (left > 0.04) g += chip(x, base - 4 - R() * 4, s, R); else { R(); R(); } }
+        if (run) for (let i = 0; i < 14; i++) { const x = CX - 32 + ((i * 37) % 64), yy = base - 6 - ((p * 900 + i * 23) % (base - lvl - 6)); g += `<circle cx="${x}" cy="${f1(yy)}" r="${1.6 + (i % 3) * 0.5}" style="fill:var(--paper);stroke:var(--ink3);stroke-width:.8"/>`; }
+      }
+      g += `<path d="${out}" class="glass" style="stroke-width:2.2"/>`;
+      g += `<path d="M${CX - 11} ${top + 14}C${CX - 18} ${top + 8} ${CX - 14} ${top - 4} ${CX - 6} ${top - 3}C${CX - 3} ${top - 11} ${CX + 7} ${top - 10} ${CX + 8} ${top - 3}C${CX + 17} ${top - 3} ${CX + 18} ${top + 9} ${CX + 11} ${top + 14}Z" style="fill:var(--paper);stroke:var(--ink3);stroke-width:1.1"/>`;
+      if (run) for (let i = 0; i < 4; i++) { const yy = top - 14 - ((p * 400 + i * 12) % 40); g += `<circle cx="${CX - 6 + (i % 2) * 12}" cy="${f1(yy)}" r="2" style="fill:none;stroke:var(--ink3);stroke-width:.9"/>`; }
+      if (run || done) g += `<text class="halo" x="${CX + 24}" y="${top - 26}">${run ? 'carbon dioxide escapes' : 'the fizzing has stopped'}</text>`;
+      g += `<text x="${CX - bw - 8}" y="${lvl + 18}" text-anchor="end">acid</text><text x="${CX - 24}" y="${top + 4}" text-anchor="end">cotton wool</text>`;
+      // the paper boat: chips in it before, empty after
+      const bx = 232;
+      g += `<path d="M${bx - 22} ${PAN - 14}L${bx - 16} ${PAN - 2}H${bx + 16}L${bx + 22} ${PAN - 14}Z" style="fill:var(--paper);stroke:var(--ink2);stroke-width:1.2;stroke-linejoin:round"/>`;
+      if (state === 'ready') { const R2 = rngR(m * 7 + 3); for (let i = 0; i < n; i++) g += chip(bx - 14 + (i % 4) * 9.3, PAN - 15 - Math.floor(i / 4) * 5.5, 0.9, R2); }
+      g += `<text x="${bx}" y="${PAN - 44}" text-anchor="middle">${state === 'ready' ? `${m} g of marble` : 'empty boat'}</text>`;
+      svg.innerHTML = g;
+      svg.setAttribute('aria-label', done ? `The fizzing has stopped. The balance reads ${r.after.toFixed(2)} g, down from ${r.before.toFixed(2)} g: ${r.y.toFixed(2)} g of carbon dioxide escaped.` : run ? `Marble chips fizzing in acid in an open flask on a balance. The reading is falling: ${shown.toFixed(2)} g.` : `A flask of acid with cotton wool in its neck, and ${m} g of marble chips in a paper boat, on a balance reading ${r.before.toFixed(2)} g.`);
+      read.innerHTML = `<span>Marble chips</span><b>${m} g</b><span>Before</span><b>${r.before.toFixed(2)} g</b><span>After</span><b>${done ? `${r.after.toFixed(2)} g` : run ? 'falling' : '?'}</b><span>Mass lost</span><b>${done ? `${r.y.toFixed(2)} g` : '?'}</b>`;
+      go.textContent = run ? 'Fizzing' : done ? 'Start again' : 'Tip the chips in';
+      go.disabled = off || run;
+      note.textContent = done ? `The fizzing has stopped: all the marble has reacted. ${r.before.toFixed(2)} − ${r.after.toFixed(2)} = ${r.y.toFixed(2)} g was lost. Record it, or weigh out a different mass.`
+        : run ? 'Fizzing: carbon dioxide escapes through the cotton wool, and the reading falls.'
+          : `The balance weighs the flask, the acid, the cotton wool and the chips together: ${r.before.toFixed(2)} g. Tip the chips in.`;
+    }
+    draw();
+    return {
+      read: () => (state === 'done' ? fizzRow(m) : null),
+      at: (x) => fizzRow(x),
+      set(x) { if (!(x >= 0.5 && x <= 12)) return null; cancelAnimationFrame(raf); raf = 0; m = x; if (Number.isInteger(x) && x <= 10) st.set(x); state = 'done'; p = 1; draw(); return fizzRow(x); },
+      lock(on) { off = on; st.lock(on); draw(); },
+      destroy() { cancelAnimationFrame(raf); },
+    };
+  });
+  S.fizzLoss = fizzLoss;
+
+  /* ---------- neutrig: alkali run in from a burette until Universal Indicator turns green ---------- */
+  // The same bottles as the Acids and alkalis react lesson: 20.0 cm³ of the dilute acid needs 18.35 cm³ of the alkali, so
+  // each cm³ needs 0.9175 cm³, and the acid twice as concentrated needs twice as much. The burette is read to the nearest
+  // drop, 0.05 cm³, and the end is judged to within a drop: a small fixed error of one drop either way. It holds 50 cm³, so
+  // a reading that would need more is refused, as it could not have been taken in one filling.
+  const NEUT_K = 0.9175, NEUT_ERR = { 4: 1, 6: 0, 8: -1, 10: 0, 12: 1, 14: -1, 16: 0, 18: 1, 20: 0, 22: -1, 24: 1, 26: 0, 28: -1, 30: 1 };
+  const neutVol = (a, k) => Math.round((Math.round((NEUT_K * k * a) / 0.05) + (Number.isInteger(a) ? (NEUT_ERR[a] || 0) * (k === 2 ? -1 : 1) : 0)) * 5) / 100;
+  const neutRow = (a, k) => { const v = neutVol(a, k); return v > 50 ? { x: a, y: null, bad: `${a} cm³ of this acid needs more than the 50 cm³ the burette holds, so the reading cannot be taken in one filling. Use less acid.` } : { x: a, y: v }; };
+  S.rig('neutrig', (host, cfg, api) => {
+    const W = 340, H = 236, BY = 226, BX = 222, still = S.reducedMotion(), k = cfg.k === 2 ? 2 : 1;
+    const UI = S.INDICATORS.UI, strength = S.INDICATORS.strength;
+    let a = cfg.a || 20, state = 'ready', b = 0, raf = 0, t0 = 0, off = false;
+    const w = el('div', 'rg'); host.appendChild(w);
+    w.innerHTML = `<div class="rg-stage"><svg class="rg-svg" viewBox="0 0 ${W} ${H}" role="img"></svg></div>`;
+    const svg = w.querySelector('svg');
+    const read = el('div', 'rg-read'); w.appendChild(read);
+    const st = stepper(w, { label: 'Acid measured into the flask', fmt: (v) => `${v} cm³`, min: 4, max: 30, step: 2, value: a, minus: 'Less acid', plus: 'More acid', onChange: (v) => { a = v; reset(); } });
+    const row = el('div', 'rg-ctl', '<button class="btn" type="button" data-go>Run the alkali in</button>'); w.appendChild(row);
+    const go = row.querySelector('[data-go]');
+    const note = el('div', 'rg-note'); w.appendChild(note);
+    w.appendChild(el('div', 'rg-small', `Each time: ${k === 2 ? 'the stronger acid' : 'the dilute acid'} is measured into a clean flask with a measuring cylinder, with a few drops of Universal Indicator, on a white tile. The burette is filled to 0.00 cm³, and the flask is swirled as the alkali runs in: quickly at first, then a drop at a time, stopped at the first green. The bottles are the ones in the lesson; the burette is read to the nearest drop, 0.05 cm³, and the end judged to within a drop.`));
+    const target = () => neutRow(a, k);
+    const end = () => { const r = target(); return r.bad ? 50 : r.y; };
+    // the colour number Universal Indicator shows with b cm³ added, judged against the end this run reaches
+    function colourAt(bb) {
+      const r = target(), need = r.bad ? NEUT_K * k * a : r.y;
+      if (!r.bad && Math.abs(need - bb) < 0.025) return 7;
+      const c = (Math.abs(need - bb) * (0.1 / NEUT_K)) / (a + bb);
+      const ph = bb < need ? -Math.log10(c) : 14 + Math.log10(c);
+      return Math.max(1, Math.min(13, Math.round(ph)));
+    }
+    function reset() { cancelAnimationFrame(raf); raf = 0; state = 'ready'; b = 0; draw(); api.changed(); }
+    function frame(now) {
+      if (!host.isConnected) { raf = 0; return; }
+      const q = clamp((now - t0) / 2600, 0, 1), e = end();
+      b = q < 1 ? Math.floor((e * (1 - Math.pow(1 - q, 3))) / 0.05) * 0.05 : e; draw();
+      if (q < 1) raf = requestAnimationFrame(frame); else { raf = 0; state = 'done'; draw(); api.changed(); }
+    }
+    go.addEventListener('click', () => {
+      if (off || state === 'running') return;
+      if (state === 'done') { reset(); return; }
+      state = 'running'; api.changed();
+      if (still) { b = end(); state = 'done'; draw(); api.changed(); return; }
+      t0 = performance.now(); raf = requestAnimationFrame(frame);
+    });
+    function draw() {
+      const r = target(), done = state === 'done', run = state === 'running', pn = colourAt(b), col = UI[pn];
+      let g = `<line class="bench" x1="8" y1="${BY}" x2="332" y2="${BY}"/>`;
+      // the stand, its clamp, and the burette: 0 cm³ at the top, 50 cm³ at the bottom
+      const t0b = 10, t1b = 118, per = (t1b - t0b - 8) / 50;
+      g += `<rect x="298" y="10" width="6" height="${BY - 14}" rx="2" style="fill:var(--ink3)"/><rect x="282" y="${BY - 6}" width="44" height="6" rx="2" style="fill:var(--ink3)"/><rect x="${BX + 8}" y="58" width="${298 - BX - 8}" height="5" rx="2" style="fill:var(--ink3)"/>`;
+      g += `<rect x="${BX - 7}" y="${t0b}" width="14" height="${t1b - t0b}" rx="2" style="fill:var(--paper);stroke:var(--ink2);stroke-width:1.3"/>`;
+      const lvl = t0b + 4 + Math.min(50, b) * per;
+      if (b < 50) g += `<rect class="water" x="${BX - 5.5}" y="${f1(lvl)}" width="11" height="${f1(t1b - 1.5 - lvl)}"/><line x1="${BX - 5.5}" y1="${f1(lvl)}" x2="${BX + 5.5}" y2="${f1(lvl)}" style="stroke:var(--ink2);stroke-width:1"/>`;
+      for (let v = 0; v <= 50; v += 5) { const y = t0b + 4 + v * per; g += `<line class="tick" x1="${BX - 7}" y1="${f1(y)}" x2="${BX - (v % 10 ? 3 : 1)}" y2="${f1(y)}"/>`; if (v % 10 === 0) g += `<text class="num" x="${BX - 11}" y="${f1(y + 4)}" text-anchor="end" style="font-size:10.5px">${v}</text>`; }
+      g += `<path d="M${BX - 3} ${t1b}V${t1b + 9}H${BX + 3}V${t1b}" style="fill:var(--paper);stroke:var(--ink2);stroke-width:1.2"/><rect x="${BX - 9}" y="${t1b + 2}" width="18" height="5" rx="1.5" style="fill:var(--ink3)"/><path d="M${BX - 1.5} ${t1b + 9}V${t1b + 19}H${BX + 1.5}V${t1b + 9}" style="fill:var(--paper);stroke:var(--ink2);stroke-width:1"/>`;
+      if (run) g += `<circle cx="${BX}" cy="${t1b + 23 + ((b * 40) % 10)}" r="1.8" class="water" style="stroke:var(--ink3);stroke-width:.6"/>`;
+      g += `<text x="${BX - 30}" y="30" text-anchor="end">dilute sodium</text><text x="${BX - 30}" y="45" text-anchor="end">hydroxide</text>`;
+      // the flask on a white tile
+      const top = 146, pan = BY - 4, nw = 9, bw = 44, vol = a + b;
+      g += `<rect x="${BX - 56}" y="${pan}" width="112" height="4" rx="1" style="fill:var(--paper);stroke:var(--line2);stroke-width:1"/>`;
+      const lv = pan - 8 - Math.min(1, vol / 80) * 34, slope = (bw - nw) / (pan - 4 - top - 18), xl = BX - nw - Math.max(0, lv - top - 18) * slope;
+      g += `<path d="M${f1(xl)} ${f1(lv)}H${f1(2 * BX - xl)}L${BX + bw - 1.5} ${pan - 4}Q${BX + bw - 1.5} ${pan - 1.5} ${BX + bw - 5} ${pan - 1.5}H${BX - bw + 5}Q${BX - bw + 1.5} ${pan - 1.5} ${BX - bw + 1.5} ${pan - 4}Z" style="fill:${col[1]};stroke:none;opacity:.9"/>`;
+      g += `<path class="glass" style="stroke-width:1.8" d="M${BX - nw} ${top}V${top + 18}L${BX - bw} ${pan - 4}Q${BX - bw} ${pan} ${BX - bw + 4} ${pan}H${BX + bw - 4}Q${BX + bw} ${pan} ${BX + bw} ${pan - 4}L${BX + nw} ${top + 18}V${top}"/>`;
+      const al = k === 2 ? ['hydrochloric acid,', 'twice as concentrated,', 'and Universal Indicator'] : ['dilute', 'hydrochloric acid', 'and Universal Indicator'];
+      al.forEach((t, i) => { g += `<text x="${BX - 54}" y="${178 + i * 15}" text-anchor="end">${t}</text>`; });
+      svg.innerHTML = g;
+      const added = done ? end() : b;
+      svg.setAttribute('aria-label', `A burette of dilute sodium hydroxide over a flask of ${a} cubic centimetres of ${k === 2 ? 'hydrochloric acid twice as concentrated' : 'dilute hydrochloric acid'} with Universal Indicator. ${added.toFixed(2)} cubic centimetres added; the flask is ${col[0]}, ${strength(pn)}.`);
+      read.innerHTML = `<span>Acid in the flask</span><b>${a} cm³</b><span>Alkali added</span><b>${run ? 'running in' : `${added.toFixed(2)} cm³`}</b><span>Universal Indicator</span><b style="font-family:var(--text)">${col[0]}</b>`;
+      go.textContent = run ? 'Running in' : done ? 'Start again' : 'Run the alkali in';
+      go.disabled = off || run;
+      note.textContent = done ? (r.bad ? `The burette is empty at 50.00 cm³ and the flask is still ${col[0]}: this much acid needs more alkali than the burette holds. Use less acid.` : `Green at ${r.y.toFixed(2)} cm³: neutral. Record it, or measure out a different volume of acid.`)
+        : run ? (pn >= 3 ? `${col[0][0].toUpperCase()}${col[0].slice(1)}: close now, a drop at a time.` : `${col[0][0].toUpperCase()}${col[0].slice(1)}: ${strength(pn)}. The alkali reacts with the acid as it goes in.`)
+          : 'The burette is filled to 0.00 cm³. Run the alkali in, and it stops at the first green.';
+    }
+    draw();
+    return {
+      read: () => (state === 'done' ? target() : null),
+      at: (x) => neutRow(x, k),
+      set(x) { if (!(x >= 2 && x <= 40)) return null; cancelAnimationFrame(raf); raf = 0; a = x; if (Number.isInteger(x) && x % 2 === 0 && x >= 4 && x <= 30) st.set(x); state = 'done'; b = end(); draw(); return target(); },
+      lock(on) { off = on; st.lock(on); draw(); },
+      destroy() { cancelAnimationFrame(raf); },
+    };
+  });
+  S.neutVol = neutVol;
 })();

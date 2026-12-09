@@ -7,8 +7,9 @@
 (function () {
   'use strict';
   window.Studio.VERSION = {
-    n: 61, date: '9 Dec 2026',
+    n: 62, date: '9 Dec 2026',
     log: [
+      [62, '9 Dec 2026', 'Chemical changes gains its first two investigations. Where does the mass go?: tip different masses of marble chips into acid in an open flask on a balance and find that the mass lost, the carbon dioxide that escapes, is in proportion to the marble, about 0.44 g for every gram. How much alkali?: run alkali from a burette into different volumes of acid until Universal Indicator turns green, then into an acid twice as concentrated, and compare the two lines.'],
       [61, '9 Dec 2026', 'Chemical changes gains five written questions (a candle melted or burnt, magnesium that gains mass as it burns, the gas from zinc in acid, lime on acidic soil, an oiled bicycle chain by the sea) and a mind map of 14 ideas, from a new substance and a word equation through atoms and mass to acids, alkalis and oxygen.'],
       [60, '9 Dec 2026', 'Your progress can now follow you between devices. In Coach and settings, under Your devices, make a sync code on one device and type it on the others. A locked copy is kept online in Dad’s Cloudflare account, locked with the code before it leaves the device, so only someone with the code can read it. Finished work is never lost when two devices are merged. Works on the live site once Dad switches the locker on.'],
       [59, '7 Dec 2026', 'The version number now sits under the greeting on the home page, so it is seen without scrolling; tap it to open what changed.'],

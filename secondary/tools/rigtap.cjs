@@ -185,6 +185,25 @@ const ok = (name, cond, extra) => res.push(`${cond ? 'PASS' : 'FAIL'} ${name}${e
   await go('#/i/m-rat/sale', { 'draft:m-rat/sale': { i: 8, lab: { data: [] } } });
   for (let k = 0; k < 2; k++) { await p.click('.rg-ctl [data-go]'); await p.waitForFunction((s) => !document.querySelector(s).disabled, recBtn, { timeout: 6000 }); }
   ok('salerig: $8 off twice gives $64.00', /Week2.*\$64\.00/.test(await p.$eval('.rg-read', (e) => e.textContent)) && /\$8\.00 off \$72\.00/.test(await p.$eval('.rg-note', (e) => e.textContent)), await p.$eval('.rg-note', (e) => e.textContent));
+  await go('#/i/c-chg/fizzmass', { 'draft:c-chg/fizzmass': { i: 2, lab: { data: [] } } });
+  ok('fizzrig: record disabled before the chips go in', await p.$eval(recBtn, (e) => e.disabled));
+  await p.click('.rg-ctl .nw-step[data-d="1"]');
+  await p.click('.rg-ctl [data-go]');
+  await p.waitForFunction((s) => !document.querySelector(s).disabled, recBtn, { timeout: 6000 });
+  ok('fizzrig: 5 g of marble falls from 170.30 g to 168.11 g, a loss of 2.19 g', /5 g.*170\.30 g.*168\.11 g.*2\.19 g/.test(await p.$eval('.rg-read', (e) => e.textContent)), await p.$eval('.rg-read', (e) => e.textContent));
+  await p.click('.rg-ctl .nw-step[data-d="1"]');
+  ok('fizzrig: a new mass must be tipped in again', await p.$eval(recBtn, (e) => e.disabled));
+  await go('#/i/c-chg/neutvol', { 'draft:c-chg/neutvol': { i: 2, lab: { data: [] } } });
+  ok('neutrig: record disabled before the alkali runs in', await p.$eval(recBtn, (e) => e.disabled));
+  await p.click('.rg-ctl [data-go]');
+  await p.waitForFunction((s) => !document.querySelector(s).disabled, recBtn, { timeout: 6000 });
+  ok('neutrig: 20 cm³ of the dilute acid turns green at 18.35 cm³, as in the lesson', /20 cm³.*18\.35 cm³.*green/.test(await p.$eval('.rg-read', (e) => e.textContent)), await p.$eval('.rg-read', (e) => e.textContent));
+  await go('#/i/c-chg/neutvol', { 'draft:c-chg/neutvol': { i: 9, lab: { data: [] } } });
+  for (let k = 0; k < 9; k++) await p.click('.rg-ctl .nw-step[data-d="1"]');
+  await p.click('.rg-ctl [data-go]');
+  await p.waitForFunction((s) => !document.querySelector(s).disabled, recBtn, { timeout: 6000 });
+  await p.click(recBtn);
+  ok('neutrig: 28 cm³ of the stronger acid needs more than the burette holds, and is refused', /bad/.test(await p.$eval('.iq-status', (e) => e.className)) && /more than the 50 cm³ the burette holds/.test(await p.$eval('.iq-status', (e) => e.textContent)), await p.$eval('.iq-status', (e) => e.textContent));
   ok('no console errors', errs.length === 0, errs.slice(0, 3).join(' | '));
   console.log(res.join('\n'));
   await b.close();
