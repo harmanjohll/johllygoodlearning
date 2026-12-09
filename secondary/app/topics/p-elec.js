@@ -3,7 +3,8 @@
    Unit: circuits and their symbols; current and potential
    difference; resistance, fixed and variable, and resistors in
    series and in parallel; the heating, magnetic and chemical
-   effects of a current; using electricity safely.
+   effects of a current; using electricity safely; power, the
+   kilowatt hour and the bill.
    Source: MOE G2/G3 Lower Secondary Science syllabus (2021),
    topic 13, "Electrical Systems": describe current, potential
    difference and resistance, stating their SI units; draw and
@@ -49,6 +50,17 @@
    the usual wire of a heating element. The chemical effect reuses the
    electroplating apparatus from Chemical changes, where the terminals
    are not named.
+   Power and the bill: power is the energy converted each second, in
+   watts, and is related to output (heat each second, light from a lamp
+   of the same kind); P = VI is Sec 3 and 4 and is not used. The kettle
+   widget warms 1 litre of water by 70 °C with no heat lost (294 000 J);
+   the bill uses typical powers, rounded, a fridge's 50 W as an average
+   because it switches itself on and off, LED and filament lamps of 9 W
+   and 60 W taken to give the same light, and a supposed price of 30
+   cents a kWh (the real price changes every three months). The cost in
+   kilowatt hours is starred (optional for G2), taught here for G3. The
+   energy label's ticks and setting an air conditioner to 25 °C are named
+   as ways to use less, under the values outcome.
    Interactives are in widgets/circuits.js and widgets/elec.js.
    Copy rule: no hyphens or dashes in any visible text.
    ========================================================= */
@@ -58,9 +70,8 @@
 
   window.Studio.topic({
     id: 'p-elec', subject: 'physics', floor: 1,
-    unit: 'Lower Sec: circuits, current, potential difference, resistance, the effects of a current and safety',
-    blurb: 'Every electrical device is a system of parts that work only together, in a closed circuit. This unit reads and builds circuit diagrams, measures current and potential difference with real meter readings, finds what resistance does to the current, puts its three effects to work, and keeps it safe at home.',
-    coming: ['Power and the bill'],
+    unit: 'Lower Sec: circuits, current, potential difference, resistance, the effects of a current, safety, and power',
+    blurb: 'Every electrical device is a system of parts that work only together, in a closed circuit. This unit reads and builds circuit diagrams, measures current and potential difference with real meter readings, finds what resistance does to the current, puts its three effects to work, keeps it safe at home, and works out what it costs.',
 
     lessons: [
       /* ---------------- 1 ---------------- */
@@ -386,6 +397,66 @@
         ],
         say: { prompt: 'In your own words: how does a fuse protect a cable from overheating?', ref: 'If too many appliances are plugged in, or there is a fault, the current becomes larger than the fuse’s rating. The fuse’s thin wire heats up and melts, which breaks the circuit, so the current stops before the cable can overheat and start a fire.' },
       },
+      {
+        id: 'power', title: 'Power and the bill', mins: 8, ideas: ['lp-kwh'],
+        goal: 'Explain what power is and relate it to an appliance’s output, state its SI unit, work out the cost of using appliances in kilowatt hours, and name ways to use less.',
+        screens: [
+          { type: 'widget', title: 'Which kettle boils first?',
+            text: 'Three kettles each boil 1 litre of water from 30 °C. They differ only in their power, printed on the base in watts (W).',
+            ask: 'Find the kettle that boils the water within 2.5 minutes.',
+            widget: { type: 'boil', powers: [1000, 1500, 2200], power: 1000, goal: { within: 150 }, solution: 2200 },
+            hint: 'Every kettle must convert the same energy to boil this water. Which one converts it fastest?',
+            why: 'The 2200 W kettle boils it in 2 min 14 s. Each kettle converts about 294 000 J into heat to boil this water; the one with more power converts it faster.' },
+          { type: 'say', title: 'Power',
+            text: [`${term('Power')} is the rate at which energy is converted: the energy converted each second. Its SI unit is the ${term('watt')} (W). One watt is one joule converted each second.`, 'A 2200 W kettle converts 2200 J of electrical energy into heat every second; a 1000 W kettle converts 1000 J. Both must convert the same energy to boil the same water, so the 1000 W kettle takes longer.', `So power tells you an appliance’s output each second: more heat from a heater, more light from a lamp of the same kind, a faster motor. A ${term('kilowatt')} (kW) is 1000 W.`] },
+          { type: 'number', title: 'Each second',
+            text: 'A lamp converts 1200 J of electrical energy in 20 s.',
+            ask: 'What is its power?', answer: 60, tol: 0.01, unit: 'W',
+            hint: 'Power is the energy converted each second. How many joules does it convert in one second?',
+            why: 'Power is the energy converted each second: 1200 J ÷ 20 s = 60 J each second, so the power is 60 W.' },
+          { type: 'choice', title: 'Two hair dryers',
+            text: 'Two hair dryers are the same in every way except their power: one is 1000 W, the other 2000 W.',
+            ask: 'Which statement is right?',
+            options: ['The 2000 W dryer gives out twice as much heat each second', 'The 2000 W dryer takes twice as long to dry the same hair', 'Both give out the same heat each second; the power is only a label', 'The 1000 W dryer is hotter, because it converts its energy more slowly'], answer: 0,
+            wrong: { 1: 'It converts 2000 J each second, against 1000 J. Would that dry the hair faster or slower?', 2: 'A watt is a joule converted each second. What does twice the watts mean for the heat each second?', 3: 'Converting energy more slowly means less heat each second, not more. Which dryer converts more each second?' },
+            why: 'Power is the energy converted each second, so the 2000 W dryer converts twice as much electrical energy into heat each second, and dries the same hair in about half the time.' },
+          { type: 'say', title: 'The kilowatt hour',
+            text: [`Electricity is sold by the ${term('kilowatt hour')} (kWh): the energy a 1 kW appliance converts in 1 hour.`, 'Energy in kWh = power in kW × time in hours. A 1000 W air conditioner is 1 kW, so 3 hours of it uses 1 × 3 = 3 kWh.', 'The bill charges for each kWh: cost = energy in kWh × the price of 1 kWh.', 'One kWh is a lot of joules: 1000 J each second for 3600 seconds, 3 600 000 J. That is why a bill does not count in joules.'] },
+          { type: 'number', title: 'Fifteen minutes a day',
+            text: 'A 2200 W kettle is used for 15 minutes each day.',
+            ask: 'How much energy does it use each day, in kWh?', answer: 0.55, tol: 0.001, unit: 'kWh',
+            hint: 'Write the power in kilowatts and the time in hours first. What fraction of an hour is 15 minutes?',
+            why: '2200 W is 2.2 kW, and 15 minutes is 0.25 hours: 2.2 × 0.25 = 0.55 kWh a day.' },
+          { type: 'number', title: 'One night’s cooling',
+            text: 'A 1000 W air conditioner runs for 8 hours a night. Take the price of 1 kWh as 30 cents.',
+            ask: 'What does one night cost?', answer: 240, tol: 0.01, unit: 'cents',
+            hint: 'Find the energy in kWh first, then multiply by the price of 1 kWh.',
+            why: '1000 W is 1 kW, so 8 hours use 1 × 8 = 8 kWh. At 30 cents a kWh that is 8 × 30 = 240 cents, or $2.40, every night.' },
+          { type: 'widget', title: 'The monthly bill',
+            text: 'A family’s main appliances, and how long each is used a day. The fridge stays on all day (it switches itself on and off, so 50 W is its average), and the kettle is used for 15 minutes.',
+            ask: 'Bring the bill for 30 days under $75, taking 1 kWh as 30 cents.',
+            widget: { type: 'bill', goal: { under: 75 }, solution: { hours: { ac: 5 }, lamp: 'led' } },
+            hint: 'Which appliance uses the most energy each day? Could anything do the same job with less power?',
+            why: 'The air conditioner uses the most energy, because of its power and its long hours. Fewer hours with it, and LED lamps that give the same light with 9 W in place of 60 W, bring the bill down without switching off the fridge.' },
+          { type: 'choice', title: 'Power is not energy',
+            text: 'A 2000 W kettle boils water for 3 minutes. A 10 W LED lamp is left on for 10 hours.',
+            ask: 'Which converts more electrical energy?',
+            options: ['Both the same: 0.1 kWh each', 'The kettle: its power is 200 times larger', 'The lamp: it is on for much longer', 'Neither: a lamp converts no energy'], answer: 0,
+            wrong: { 1: 'Power is how fast. How long is the kettle on? Work out kW × hours for each.', 2: 'Time matters, but so does power. Work out kW × hours for each.', 3: 'A lamp converts electrical energy into light and heat. Work out kW × hours for each.' },
+            why: 'The kettle: 2 kW × 0.05 h = 0.1 kWh. The lamp: 0.01 kW × 10 h = 0.1 kWh. The energy used depends on the power and on how long the appliance is on.' },
+          { type: 'multi', title: 'Use less at home',
+            text: 'Most of Singapore’s electricity is made by burning natural gas, which gives out carbon dioxide.',
+            ask: 'Which of these reduce the electrical energy a home uses? Choose all that are right.',
+            options: ['Switching appliances off at the wall instead of leaving them on standby', 'Setting the air conditioner to 25 °C, with a fan to move the air', 'Choosing appliances with more ticks on the energy label', 'Leaving the fridge door open to cool the kitchen', 'Boiling a full kettle when only one cup is needed'], answers: [0, 1, 2],
+            why: 'Standby still uses energy, a warmer setting makes the air conditioner run less, and more ticks on the energy label mean less energy for the same job. An open fridge door makes its motor run much more, and boiling water that is not needed wastes the energy that heated it.' },
+        ],
+        takeaways: [
+          'Power is the energy converted each second, in watts (W): an appliance of higher power gives more output each second.',
+          'Energy in kWh = power in kW × time in hours, and the cost = kWh used × the price of 1 kWh.',
+          'Fewer hours, lower power and more efficient appliances, such as LED lamps, use less energy and cost less.',
+        ],
+        say: { prompt: 'In your own words: what does it mean that a kettle’s power is 2200 W, and how would you work out what it costs to run?', ref: 'A power of 2200 W means the kettle converts 2200 J of electrical energy into heat every second. To find the cost, write the power as 2.2 kW, multiply by the hours it is used to get the energy in kWh, and multiply that by the price of 1 kWh.' },
+      },
     ],
 
     keyIdeas: [
@@ -398,6 +469,8 @@
       { id: 'effects', text: 'An electric current has three effects: the <b>heating effect</b> (kettles, irons, rice cookers), the <b>magnetic effect</b> (electromagnets, bells, motors) and the <b>chemical effect</b> (electroplating).', say: 'Name the three effects of an electric current, with a use of each.' },
       { id: 'emag', text: 'An <b>electromagnet</b> is magnetic only while a current flows in its coil, so it can be switched on and off; a larger current or more turns make it stronger.', say: 'Why can a scrapyard crane drop its load, and what would make its electromagnet stronger?' },
       { id: 'safety', text: '<b>Overloading</b>, damaged insulation, water and a wire in place of a fuse are hazards. A <b>fuse</b> melts, and a circuit breaker switches off, when the current is too large, breaking the circuit.', say: 'Name two electrical hazards at home, and explain how a fuse protects against overloading.' },
+      { id: 'power', text: '<b>Power</b> is the rate at which energy is converted, the energy converted each second. Its SI unit is the watt (W): an appliance of higher power gives more output each second, such as more heat.', say: 'What is power, what is its SI unit, and what does a higher power mean for an appliance?' },
+      { id: 'kwh', text: 'Energy used in <b>kilowatt hours</b> = power in kilowatts × time in hours, and the cost = kWh used × the price of 1 kWh. Fewer hours, lower power and more efficient appliances use less.', say: 'How do you work out the cost of using an appliance, and how can a home use less electrical energy?' },
     ],
 
     glossary: [
@@ -422,6 +495,10 @@
       { term: 'circuit breaker', def: 'A switch that turns itself off when the current is too large, and can be reset.' },
       { term: 'short circuit', def: 'A path of very low resistance, such as two bare wires touching, so that a very large current flows.' },
       { term: 'insulation', def: 'The plastic or rubber covering on a wire, which stops the current leaving the wire.' },
+      { term: 'power', def: 'The rate at which energy is converted: the energy converted each second. Its SI unit is the watt (W).' },
+      { term: 'watt (W)', def: 'The SI unit of power: one joule of energy converted each second. A kilowatt (kW) is 1000 W.' },
+      { term: 'kilowatt hour (kWh)', def: 'The energy a 1 kW appliance converts in 1 hour; the unit an electricity bill charges for. Energy in kWh = power in kW × time in hours.' },
+      { term: 'standby', def: 'An appliance left switched on but not in use, ready to start; it still uses some electrical energy.' },
     ],
 
     quiz: [
@@ -499,18 +576,31 @@
         ask: 'What is one advantage of a circuit breaker?',
         options: ['It can be reset after it switches off, instead of being replaced', 'It lets a larger current through safely', 'It never switches off', 'It makes appliances use less electricity'], answer: 0,
         why: 'A circuit breaker switches off when the current is too large, as a fuse melts; but it can simply be switched back on once the cause is fixed.' },
+      { type: 'number', lesson: 'power',
+        text: 'An iron converts 54 000 J of electrical energy into heat in 1 minute.',
+        ask: 'What is its power?', answer: 900, tol: 0.5, unit: 'W',
+        why: 'Power is the energy converted each second. One minute is 60 s, so 54 000 J ÷ 60 s = 900 J each second, which is 900 W.' },
+      { type: 'number', lesson: 'power',
+        text: 'A 1500 W hair dryer is used for 20 minutes.',
+        ask: 'How much energy does it use, in kWh?', answer: 0.5, tol: 0.001, unit: 'kWh',
+        why: '1500 W is 1.5 kW, and 20 minutes is one third of an hour: 1.5 × 1/3 = 0.5 kWh.' },
+      { type: 'choice', lesson: 'power',
+        text: 'A family wants a smaller electricity bill.',
+        ask: 'Which single change saves the most energy each day?',
+        options: ['Running a 1000 W air conditioner 2 hours less', 'Switching off a 9 W LED lamp 2 hours earlier', 'Unplugging a 5 W phone charger for 2 hours', 'Using a 2200 W kettle for 1 minute less'], answer: 0,
+        why: 'Energy is power × time. The air conditioner saves 1 kW × 2 h = 2 kWh; the lamp saves 0.018 kWh, the charger 0.01 kWh and the kettle about 0.04 kWh. Cutting the long use of a high power appliance saves the most.' },
     ],
 
     simulate: [
       { title: 'A circuit of your own', intro: 'Tap a dashed box to change what is in it, add cells, and turn a variable resistor if you add one.',
         widget: { type: 'circuit', layout: 'series', cells: 2, cellsCtl: [1, 4], parts: { tl: 'sw', r: 'lamp', br: 'amm' }, edit: ['tl', 'r', 'br', 'bl', 'l'], choices: ['wire', 'gap', 'lamp', 'sw', 'res:10', 'var', 'amm', 'volt'], flow: true },
         prompts: ['Add a second lamp in series. What happens to the current, and to each lamp?', 'Put the voltmeter in place of a wire. Why does nothing work?', 'Make a circuit of wires and the ammeter only. Why is a short circuit dangerous?'] },
-      { title: 'An electromagnet', intro: 'Change the battery and the number of turns, and switch it on and off.',
-        widget: { type: 'emagnet', cells: 1, turns: 20, turnsCtl: true, cellsCtl: [1, 3] },
-        prompts: ['How many clips do 2 cells and 20 turns hold? What else holds the same number?', 'Double the turns and keep the cells. What happens to the clips?', 'Why do the clips fall when you switch off?'] },
       { title: 'One cord, many plugs', intro: 'Plug appliances in, and choose the fuse.',
         widget: { type: 'fuse', offer: ['kettle', 'dryer', 'iron', 'cooker', 'tv', 'fan', 'charger'], fuses: [3, 5, 13, 'wire'], fuse: 13 },
         prompts: ['Which pairs of appliances can share this cord without melting the 13 A fuse?', 'Fit a 3 A fuse. Which appliance can still run on its own?', 'Put a thick wire in place of the fuse and overload the cord. Why is this so dangerous?'] },
+      { title: 'The monthly bill', intro: 'Change how long each appliance is used, and the kind of lamps, and watch the bill.',
+        widget: { type: 'bill' },
+        prompts: ['Which appliance uses the most energy each day, and why: its power, its hours, or both?', 'Switch to LED lamps. How much does that save in 30 days?', 'Find two different ways to bring the bill under $60.'] },
     ],
   });
 })();

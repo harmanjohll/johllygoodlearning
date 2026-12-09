@@ -3,7 +3,9 @@
 // static figure), emagnet (clips held for cells and turns, the clips falling when switched off, the
 // goal, reveal, lock) and fuse (plugging and unplugging, three sockets at most, the fuse melting above
 // its rating, fitting a new fuse, choosing the right fuse, a thick wire letting the cable overheat,
-// no fuse at all, reveal, the static figure).
+// no fuse at all, reveal, the static figure), boil (the time to boil at each power, the same energy
+// every time, the goal, reveal) and bill (hours on steppers, LED or filament lamps, the cost, the goal,
+// the extremes, reveal).
 // Each widget is mounted on its own over the studio page, as the lesson player would mount it.
 // Every scene is checked for dashes in visible text, anything running past the widget, and labels
 // in the drawing that overlap one another or leave it.
@@ -47,6 +49,7 @@ const URL = 'http://localhost:8780/secondary/index.html';
   const press = () => p.locator('#mt-host .fc-btns button').first().click().then(() => p.waitForTimeout(40));
   const chip = (sel) => p.locator(`#mt-host ${sel}`).first().click().then(() => p.waitForTimeout(30));
   const step = (label) => p.locator(`#mt-host button[aria-label="${label}"]`).first().click().then(() => p.waitForTimeout(30));
+  const stepAll = async (label) => { for (let i = 0; i < 30 && !(await stepOff(label)); i++) await step(label); };
   const stepOff = (label) => p.locator(`#mt-host button[aria-label="${label}"]`).first().isDisabled();
   const count = (sel) => p.$$eval(`#mt-host ${sel}`, (x) => x.length);
   const dash = async (tag) => { const d = await p.evaluate(() => [...document.querySelector('#mt-host').innerText.matchAll(/.{0,16}[‐-―-].{0,16}/g)].map((m) => m[0])); if (d.length) issues.push(`${tag}: dash in visible text ${JSON.stringify(d)}`); };
@@ -247,6 +250,90 @@ const URL = 'http://localhost:8780/secondary/index.html';
   await mount('fuse', { plugged: ['kettle', 'dryer', 'tv'], fuse: 'wire', static: true }, { figure: true });
   expect('fuse: static figure overheats', (await count('button')) === 0 && /16\.5 A/.test(await readout()) && /overheating/.test(await readout()), await readout());
   await all('fuse static');
+
+  // 5. boil: the kettles
+  const secs = await p.evaluate(() => [1000, 1500, 2200].map((w) => Math.round(Studio.boilSecs(w))));
+  expect('boil: 294, 196, 134 s', JSON.stringify(secs) === '[294,196,134]', JSON.stringify(secs));
+  await mount('boil', { powers: [1000, 1500, 2200], power: 1000, goal: { within: 150 }, solution: 2200 });
+  expect('boil: cold water first', /One litre of water at 30 °C/.test(await note()) && /Water \| 30 °C/.test(await readout()), await readout());
+  expect('boil: no energy before switching on', /Energy converted each second \| 0 J/.test(await readout()), await readout());
+  expect('boil: not ready', (await call('ready')) === false);
+  const b0 = await call('check');
+  expect('boil: time it first', !b0.ok && /Switch on/.test(b0.msg));
+  await all('boil cold');
+  await press();
+  const rb = await readout();
+  expect('boil: 1000 W takes 4 min 54 s', /Time to boil at 1000 W \| 4 min 54 s/.test(rb) && /Water \| 100 °C/.test(rb) && /Energy converted so far \| 294 000 J/.test(rb) && /each second \| 1000 J/.test(rb), rb);
+  const b1 = await call('check');
+  expect('boil: too slow', !b1.ok && /At 1000 W the water took 4 min 54 s/.test(clean(b1.msg)) && /2 min 30 s/.test(clean(b1.msg)), JSON.stringify(b1));
+  expect('boil: clock and kettle drawn', /1000 W/.test(await drawn()) && /100 °C/.test(await drawn()) && /minutes/.test(await drawn()), await drawn());
+  await all('boil thousand');
+  await chip('[data-p="1500"]');
+  expect('boil: a new kettle means fresh water', /Water \| 30 °C/.test(await readout()) && /1000 W \| 4 min 54 s/.test(await readout()), await readout());
+  await press();
+  expect('boil: 1500 W takes 3 min 16 s', /1500 W \| 3 min 16 s/.test(await readout()) && /294 000 J/.test(await readout()), await readout());
+  expect('boil: 3 min 16 s still too slow', !(await call('check')).ok);
+  await chip('[data-p="2200"]'); await press();
+  expect('boil: 2200 W takes 2 min 14 s and passes', /2200 W \| 2 min 14 s/.test(await readout()) && (await call('check')).ok, await readout());
+  expect('boil: the same energy every time', /about 294 000 J/.test(await note()), await note());
+  await all('boil three runs');
+  await press();
+  expect('boil: pour in fresh water', /Water \| 30 °C/.test(await readout()) && (await btn()).text === 'Switch on');
+  await p.evaluate(() => window.__w.lock(true));
+  expect('boil: lock', (await btn()).off && (await p.$eval('#mt-host [data-p="1000"]', (e) => e.disabled)));
+  await mount('boil', { powers: [1000, 1500, 2200], power: 1000, goal: { within: 150 }, solution: 2200 });
+  await call('reveal');
+  expect('boil: reveal boils at 2200 W and passes', (await state()).P === 2200 && (await call('check')).ok);
+  await mount('boil', { power: 1500, goal: { compare: 2 }, powers: [1000, 1500] });
+  await press();
+  const bc = await call('check');
+  expect('boil: compare wants a second kettle', !bc.ok && /different power/.test(bc.msg), JSON.stringify(bc));
+  await mount('boil', { power: 2200, at: 'end', static: true }, { figure: true });
+  expect('boil: static figure', (await count('button')) === 0 && /2 min 14 s/.test(await readout()), await readout());
+  await all('boil static');
+
+  // 6. bill: kilowatt hours and the cost
+  await mount('bill', { goal: { under: 75 }, solution: { hours: { ac: 5 }, lamp: 'led' } });
+  const r0 = await readout();
+  expect('bill: starts at 11.65 kWh a day, $104.85', /Energy used each day \| 11\.65 kWh/.test(r0) && /in 30 days \| 349\.5 kWh/.test(r0) && /\$104\.85/.test(r0), r0);
+  expect('bill: names the biggest user', /air conditioner uses the most energy: 8\.0 kWh a day/.test(await note()), await note());
+  expect('bill: five bars drawn', (await drawn()).includes('8.0 kWh') && (await drawn()).includes('1.2 kWh') && (await drawn()).includes('0.55 kWh'), await drawn());
+  expect('bill: not ready before a change', (await call('ready')) === false);
+  const k1 = await call('check');
+  expect('bill: $104.85 is too much', !k1.ok && /\$104\.85/.test(k1.msg) && /air conditioner/.test(k1.msg), JSON.stringify(k1));
+  await all('bill start');
+  await step('Air conditioner, one hour less'); await step('Air conditioner, one hour less'); await step('Air conditioner, one hour less');
+  expect('bill: 5 hours of cooling, $77.85', /8\.65 kWh/.test(await readout()) && /\$77\.85/.test(await readout()), await readout());
+  expect('bill: still over $75', !(await call('check')).ok);
+  await chip('[data-l="led"]');
+  const r1 = await readout();
+  expect('bill: LED lamps, $66.38', /7\.375 kWh/.test(r1) && /221\.25 kWh/.test(r1) && /\$66\.38/.test(r1), r1);
+  expect('bill: LED note', /9 W each in place of 60 W/.test(await note()) && (await drawn()).includes('five LED lamps') && (await drawn()).includes('0.225 kWh'), await note());
+  expect('bill: under $75 passes', (await call('check')).ok);
+  await all('bill led');
+  await stepAll('Air conditioner, one hour more');
+  expect('bill: the air conditioner stops at 12 hours', await stepOff('Air conditioner, one hour more') && /12\.0 kWh/.test(await drawn()), await drawn());
+  await stepAll('Television, one hour more');
+  await chip('[data-l="filament"]');
+  await stepAll('Five lamps, one hour more');
+  const rmax = await readout();
+  expect('bill: everything at its most', /16\.95 kWh/.test(rmax) && /\$152\.55/.test(rmax), rmax);
+  await all('bill most');
+  await stepAll('Air conditioner, one hour less');
+  await stepAll('Television, one hour less');
+  await stepAll('Five lamps, one hour less');
+  const rmin = await readout();
+  expect('bill: only the fridge and kettle', /1\.75 kWh/.test(rmin) && /\$15\.75/.test(rmin) && /0\.0 kWh/.test(await drawn()), rmin);
+  expect('bill: the fridge leads when the rest are off', /fridge uses the most energy/.test(await note()), await note());
+  await all('bill least');
+  await p.evaluate(() => window.__w.lock(true));
+  expect('bill: lock', (await stepOff('Television, one hour more')) && (await p.$eval('#mt-host [data-l="led"]', (e) => e.disabled)));
+  await mount('bill', { goal: { under: 75 }, solution: { hours: { ac: 5 }, lamp: 'led' } });
+  await call('reveal');
+  expect('bill: reveal passes', (await state()).cents === 6638 && (await call('check')).ok, JSON.stringify(await state()));
+  await mount('bill', { static: true }, { figure: true });
+  expect('bill: static figure', (await count('button')) === 0 && /\$104\.85/.test(await readout()));
+  await all('bill static');
 
   console.log(JSON.stringify({ widths: W, dark: DARK, ok: ok.length, issues, errs }, null, 1));
   await b.close();
