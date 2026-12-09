@@ -179,10 +179,6 @@
   add('b-mg', [
     ['lb-dna', 'The nucleus and DNA', 'The nucleus controls the activities of the cell and contains DNA, the genetic material that is passed down to the next generation.', 'LSS 6'],
   ]);
-  add('b-move', [
-    ['lb-difftr', 'Diffusion in living things', 'Digested food and oxygen diffuse from the blood into the body’s cells. In a leaf, carbon dioxide and oxygen diffuse into and out of the cells.', 'LSS 15'],
-    ['lb-osmroot', 'Osmosis at the roots', 'Water enters the root hair cells from the soil by osmosis, then travels on to the rest of the plant.', 'LSS 15'],
-  ]);
   add('b-nuth', [
     ['lb-whydig', 'Why food is digested', 'Large food molecules, such as starch, proteins and fats, are broken down into small, soluble ones. Only these can pass through the gut wall into the blood, which carries them to every cell.', 'LSS 14'],
     ['lb-gut', 'The digestive system', 'The mouth, gullet, stomach, small intestine, large intestine, rectum and anus work together to break food down into substances small enough to be absorbed. These end products are used for respiration, growth and the repair of tissues.', 'LSS 14'],
@@ -190,9 +186,12 @@
     ['lb-gutbac', 'Bacteria in the gut', 'Bacteria living in the large intestine help to digest some food. Harmful bacteria in food or water can cause infections, such as food poisoning.', 'LSS 14'],
     ['lb-diab', 'Food choices and diabetes', 'In diabetes the body cannot keep the sugar in its blood at a healthy level. Sensible food choices and an active life lower the risk of the most common kind.', 'LSS 14'],
   ]);
-  add('b-th', [
-    ['lb-vessels', 'Arteries, veins, capillaries', 'Arteries carry blood away from the heart, veins carry it back to the heart, and capillaries are where substances pass between the blood and the body’s cells.', 'LSS 15'],
+  add('b-trs', [
     ['lb-need', 'Why we need a transport system', 'In a large multicellular organism most cells are far from the surface, so diffusion alone would be too slow to supply them. A transport system carries substances to every cell.', 'LSS 15'],
+    ['lb-vessels', 'Arteries, veins, capillaries', 'Arteries carry blood away from the heart, veins carry it back to the heart, and capillaries are where substances pass between the blood and the body’s cells.', 'LSS 15'],
+    ['lb-difftr', 'Diffusion in living things', 'Digested food and oxygen diffuse from the blood into the body’s cells. In a leaf, carbon dioxide and oxygen diffuse into and out of the cells.', 'LSS 15'],
+    ['lb-osmroot', 'Osmosis at the roots', 'Water enters the root hair cells from the soil by osmosis, then travels on to the rest of the plant.', 'LSS 15'],
+    ['lb-xyl', 'Evidence for the xylem', 'A cut stem stood in coloured water shows the dye in its xylem, so the xylem carries water and mineral salts up from the roots. The phloem carries food from the leaves to other parts of the plant.', 'LSS 15'],
   ]);
   add('b-resp', [
     ['lb-cellresp', 'Cellular respiration', 'Cells release the energy stored in digested food by respiration. It is a chemical change that usually uses oxygen and gives out carbon dioxide and water.', 'LSS 11 and 14'],
@@ -205,7 +204,6 @@
   ]);
   add('b-plant', [
     ['lb-ps0', 'Plants make their own food', 'Green plants use light energy to make food from carbon dioxide and water, giving out oxygen. It is a chemical change that needs light.', 'LSS 11 and 12'],
-    ['lb-xyl', 'Evidence for the xylem', 'A cut stem stood in coloured water shows the dye in its xylem, so the xylem carries water and mineral salts up from the roots. The phloem carries food from the leaves to other parts of the plant.', 'LSS 15'],
   ]);
   add('b-eco', [
     ['lb-ecosys', 'Ecosystems', 'An ecosystem is a community of organisms interacting with its physical environment: air, water, light, temperature, minerals and pH. A change in any one part affects the rest, which is why conservation matters.', 'LSS 12'],
@@ -247,6 +245,8 @@
     'c-org': ['c-chg', 'c-bond'], // combustion of fuels; molecules
     'c-air': ['c-chg'], // products of combustion
     'b-exc': ['b-th', 'b-move'], // blood vessels and diffusion
+    'b-th': ['b-trs'], // blood vessels and the need for transport, at Lower Secondary in Transport systems
+    'b-move': ['b-trs', 'c-part'], // diffusion and osmosis in living things; diffusion in the particle model
     'b-mol': ['b-nuth'], // classes of digestive enzyme, at Lower Secondary in the digestive system
   };
   M.topics.forEach((t) => { if (needs[t.id]) t.needs = needs[t.id]; });
@@ -265,6 +265,8 @@
   X('lb-whydig', 'lc-diffu', 'Digested food passes from the gut into the blood by the same net movement of particles as a smell crossing a room, from where there is more of it to where there is less.', 'After a meal there is more sugar in the small intestine than in the blood beside it. Which way does the sugar move, and why?');
   X('lb-enz', 'lc-chg', 'Chemical digestion is a chemical change: an enzyme breaks starch into sugar, a new substance, while chewing only makes smaller pieces of the same starch.', 'Chewing bread and saliva acting on it both happen in the mouth. Which is a chemical change, and how can you tell?');
   X('lb-gut', 'lc-dissolve', 'Chewing gives food a larger surface for the digestive juices, as crushing sugar gives it a larger surface to dissolve from.', 'Why does a crushed sugar cube dissolve faster than a whole one, and what does chewing do for digestion that is like it?');
+  X('lb-need', 'm-vol', 'A bigger body has less surface for each cm³ inside it, as a bigger cube has less surface area for each cm³ of volume, so most of its cells are far from the surface and need a transport system.', 'Why can a single cell get all its oxygen by diffusion, while an elephant cannot?');
+  X('lb-osmroot', 'lc-diffu', 'Osmosis at the roots is a net movement of water particles into the root hair cells from the dilute water in the soil, through the cell membrane, as diffusion is a net movement from where particles are more concentrated.', 'Why does a pot plant wilt if it is watered with very salty water?');
   X('lp-expand', 'lc-conserve', 'Mass is conserved when a substance expands and when it reacts, because no particles or atoms are created or destroyed.', 'A sealed flask is heated until its contents expand, then until they react. Does the mass change at either stage?');
 
   M.floorSource = 'Ground floors follow the MOE G2/G3 Lower Secondary Science syllabuses (2021) and the Sec 1 and 2 content of the MOE G3 Mathematics syllabus; floor 3 follows the MOE G3 Additional Mathematics syllabus.';
