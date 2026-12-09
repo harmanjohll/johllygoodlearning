@@ -128,17 +128,11 @@
     ['lp-mirror', 'Images in a plane mirror', 'The image is upright, the same size as the object and laterally inverted. It is as far behind the mirror as the object is in front, and it cannot be formed on a screen.', 'LSS 5'],
     ['lp-disp', 'Dispersion of white light', 'A prism refracts each colour in white light by a slightly different amount, spreading it into a spectrum from red to violet.', 'LSS 5'],
   ]);
-  add('p-cur', [
+  add('p-elec', [
     ['lp-ivr', 'Current, p.d. and resistance', 'Current is measured in amperes with an ammeter, potential difference in volts with a voltmeter, and resistance in ohms. With the same supply, a larger resistance lets a smaller current flow.', 'LSS 13'],
-  ]);
-  add('p-dc', [
     ['lp-sp0', 'Resistors in series and parallel', 'Adding a resistor in series makes it harder for charge to flow, so the current falls. Adding a resistor in parallel gives the current another path, so the total current rises.', 'LSS 13'],
-  ]);
-  add('p-prac', [
     ['lp-heat', 'Heating effect and safety', 'A current heats the wires and components it passes through, which is useful in kettles and irons. Damaged insulation, wet hands and overloaded sockets turn the same effect into a risk of shock or fire.', 'LSS 13'],
     ['lp-kwh', 'Power and electricity bills', 'Power is the rate at which an appliance uses energy, measured in watts. Energy in kilowatt hours = power in kilowatts × time in hours, and the bill charges for each kilowatt hour.', 'LSS 13'],
-  ]);
-  add('p-em', [
     ['lp-magfx', 'Magnetic effect of a current', 'A current in a coil of wire makes it a magnet that can be switched on and off: an electromagnet, as used in cranes that lift scrap iron.', 'LSS 13'],
   ]);
   add('p-rad', [
@@ -238,6 +232,10 @@
     'p-mom': ['p-dyn'], // the turning effect of a force, at Lower Secondary in Forces
     'p-pres': ['p-dyn'], // pressure in everyday life, at Lower Secondary in Forces
     'p-en': ['p-dyn'], // work done and the conservation of energy, at Lower Secondary in Forces
+    'p-cur': ['p-elec'], // current, p.d. and resistance, at Lower Secondary in Electrical systems
+    'p-dc': ['p-elec'], // resistors in series and parallel
+    'p-prac': ['p-elec'], // the heating effect, safety and the electricity bill
+    'p-em': ['p-elec'], // the magnetic effect of a current
     'p-mag': ['p-dyn', 'p-em'], // magnetic force acts without contact; electromagnets
     'p-emi': ['p-em', 'p-en'], // magnetic effect of a current; energy conversion
     'c-calc': ['c-chg'], // atoms rearranged and mass conserved

@@ -114,6 +114,7 @@
   I('p-refr', 'Refraction', 'Light changes speed and bends at a boundary; refractive index n = sin i / sin r.');
   I('p-tir', 'Total internal reflection', 'Beyond the critical angle, light is wholly reflected inside the denser medium, as in optical fibres.');
   I('p-lens', 'Thin converging lenses', 'Rays parallel to the principal axis converge at the focal point, forming real or virtual images.');
+  T('p-elec', 'physics', 'Electrical systems', 'Electrical systems', 'Lower Secondary Science topic 13. Its ideas open the Sec 3 and 4 electricity topics.');
   T('p-stat', 'physics', 'Static electricity');
   I('p-charge', 'Electric charge', 'Rubbing transfers electrons; like charges repel and unlike charges attract.');
   I('p-field', 'Electric fields', 'A region in which a charge feels a force, drawn with field lines.');
