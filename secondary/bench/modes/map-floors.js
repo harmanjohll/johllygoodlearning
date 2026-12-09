@@ -214,6 +214,7 @@
   ]);
   add('b-eco', [
     ['lb-ecosys', 'Ecosystems', 'An ecosystem is a community of organisms interacting with its physical environment: air, water, light, temperature, minerals and pH. A change in any one part affects the rest, which is why conservation matters.', 'LSS 12'],
+    ['lb-adapt', 'Adaptations and survival', 'Structural and behavioural adaptations help an organism survive in its environment. When conditions change, organisms without suitable traits may not survive.', 'LSS 12'],
     ['lb-rel', 'Relationships in a community', 'Predators eat their prey. In mutualism both partners benefit; in parasitism the parasite benefits and its host is harmed.', 'LSS 12'],
     ['lb-flow', 'Energy flow in food webs', 'Energy enters a food chain when plants photosynthesise, passes along as one organism eats another, and is released in every organism by respiration.', 'LSS 12'],
     ['lb-decomp', 'Decomposers', 'Decomposers such as bacteria and fungi break down dead organisms and waste, returning nutrients to the environment for plants to use again.', 'LSS 12'],
@@ -224,7 +225,6 @@
   ]);
   add('b-inh', [
     ['lb-hered', 'Heredity', 'Sexual reproduction passes genetic material from parents to offspring. Each child receives a unique combination from the mother, through the egg, and the father, through the sperm, so siblings differ.', 'LSS 16'],
-    ['lb-adapt', 'Adaptations and survival', 'Structural and behavioural adaptations help an organism survive in its environment. When conditions change, organisms without suitable traits may not survive.', 'LSS 12'],
   ]);
 
   /* ---------- 3. Topics with no idea of their own on a floor: which topics' floor below opens them ---------- */
