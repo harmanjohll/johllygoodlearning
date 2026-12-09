@@ -35,7 +35,7 @@ const URL = 'http://localhost:8780/secondary/index.html';
     Studio.store.set('review', 'wrote', Studio.progress.today()); // today's written question is done, so the round is bridges only
     return Studio.review.pool().filter((e) => e.bridge).map((e) => e.q.id);
   });
-  const want = ['cube-cell', 'hinge-factors', 'inverse-pair', 'oxygen-in', 'lens-cells', 'doubling-cells', 'mirror-solve', 'syringe-frac', 'beaker-line', 'hot-density', 'squash-density', 'egg-salt', 'cell-atoms', 'gold-density', 'atoms-terms', 'camel-roots', 'air-hits', 'aircon-high', 'metal-pan', 'formula-ratio', 'sugar-strength', 'moon-mass', 'leaf-light'];
+  const want = ['cube-cell', 'hinge-factors', 'inverse-pair', 'oxygen-in', 'lens-cells', 'doubling-cells', 'mirror-solve', 'syringe-frac', 'beaker-line', 'hot-density', 'squash-density', 'egg-salt', 'cell-atoms', 'gold-density', 'atoms-terms', 'camel-roots', 'air-hits', 'aircon-high', 'metal-pan', 'formula-ratio', 'sugar-strength', 'moon-mass', 'leaf-light', 'food-heat', 'compost-warm'];
   ok.push('open bridges: ' + opened.join(', '));
   if (JSON.stringify(opened.slice().sort()) !== JSON.stringify(want.slice().sort())) issues.push(`expected ${want.join(', ')}`);
 

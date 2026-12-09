@@ -375,5 +375,38 @@
       ask: 'In its simplest form, about what is the ratio of oxygen to the rest of the air?',
       options: [m('1 : 4'), m('1 : 5'), m('4 : 1'), m('5 : 1')], answer: 0,
       why: `A fifth is oxygen, so the rest is four fifths: ${m('10.4 : 39.6')}, about ${m('1 : 4')}. Draw it as a bar of 5 equal units (Sharing with bars): 1 unit of oxygen, 4 units of the rest. ${m('1 : 5')} compares the oxygen with the whole of the air, not with the rest (How much of the air does rust use?).` },
+    { id: 'food-heat', name: 'Where a frog’s energy goes', subjects: ['biology', 'physics'], needs: ['b-eco/foodweb', 'p-dyn/energy'],
+      type: 'choice',
+      text: 'A frog eats a grasshopper. Much of the energy in its food is released in respiration, as the frog moves, breathes and keeps its body working.',
+      ask: 'Where does most of that energy end up?',
+      options: ['As heat in the frog’s surroundings: transferred and converted, never destroyed', 'Nowhere: it is used up and destroyed', 'In the snake that eats the frog later', 'Back in the soil, for the plants to use again'], answer: 0,
+      why: 'Energy is converted from one form to another and transferred between objects, but never made or destroyed (Work and energy). The energy released in respiration becomes kinetic energy as the frog moves, and in the end most of it is heat in the frog and the air and ground around it. That is the energy lost at each step of a food chain (Food chains and webs): it still exists, but it can no longer be passed to the next consumer. Only the energy stored in the frog’s body can reach a snake, and energy, unlike nutrients, is not recycled through the soil.' },
+
+    { id: 'compost-warm', name: 'Why a compost heap is warm', subjects: ['biology', 'physics'], needs: ['b-eco/conserve', 'p-tp/keep'],
+      type: 'choice',
+      text: 'The middle of a large heap of grass cuttings can be much warmer than the air around it, even on a cool evening.',
+      ask: 'Why is the middle of the heap warm?',
+      options: ['Decomposers in it respire and release heat, and the grass around them, full of trapped air, keeps much of that heat in', 'The Sun heats the middle of the heap more than its outside', 'The cut grass goes on photosynthesising, which gives out heat', 'Rotting makes new energy from the dead grass'], answer: 0,
+      why: 'Bacteria and fungi feed on the grass and respire, releasing energy, much of it as heat (Decomposers and conservation). The outer layers of grass trap air, which is a poor conductor and cannot move in convection currents, so the heat escapes slowly from the middle, as a jumper keeps your own heat in (Keeping heat in or out). A small pile of the same grass stays near the temperature of the air: there is too little around its middle to keep the heat in. The energy was in the grass already, trapped from sunlight; rotting releases it and makes none.' },
+
+    { id: 'caterpillar-limewater', name: 'A caterpillar and limewater', subjects: ['biology', 'chemistry'], needs: ['b-eco/inv:caterpillar', 'c-chg/react'],
+      type: 'choice',
+      text: 'A caterpillar rests on a gauze platform for an hour in a stoppered tube, with a little limewater below it. A second tube is set up in the same way with no caterpillar. The limewater under the caterpillar turns chalky; the other stays clear.',
+      ask: 'What does this show, and why is the second tube there?',
+      options: ['The caterpillar gave out carbon dioxide in respiration; the second tube shows the air alone did not turn the limewater chalky', 'The caterpillar gave out oxygen; the second tube keeps the temperature the same', 'The caterpillar gave out water vapour; the second tube is a spare in case the first is spoilt', 'The limewater reacted with the caterpillar’s droppings; the second tube holds more air'], answer: 0,
+      why: 'Carbon dioxide turns limewater chalky (Acids and alkalis react). The caterpillar used most of the leaf it ate in respiration, giving out carbon dioxide and water (How much leaf becomes caterpillar?), so the gas collected in its tube. The tube with no caterpillar is a control: air holds a little carbon dioxide too, and the control shows that this alone was not enough. Oxygen is what respiration takes in, not what it gives out.' },
+
+    { id: 'litter-sale', name: 'Leaves and a jacket on sale', subjects: ['biology', 'maths'], needs: ['b-eco/inv:litter', 'm-rat/inv:sale'],
+      type: 'number',
+      text: `In Where do the dead leaves go?, the coarse bag kept about 0.81 of its mass every two weeks, starting at 10.0 g. Since ${m('0.9 × 0.9 = 0.81')}, that is 0.9 of its mass each week, the multiplier that took the jacket in Ten per cent off, again and again from $80 to $27.89 in 10 weeks.`,
+      ask: 'To one decimal place, how many grams of leaves were left after 10 weeks?', answer: 3.5, tol: 0.1, unit: 'g',
+      why: `Each week multiplies what is left by 0.9, so after 10 weeks ${m('10.0 × 0.9<sup>10</sup> ≈ 3.5 g')}, the same as five lots of two weeks, ${m('10.0 × 0.81<sup>5</sup>')} (Where do the dead leaves go?). The jacket cost ${m('80 × 0.9<sup>10</sup> ≈ $27.89')} (Ten per cent off, again and again). Both keep about 35% of what they started with: the multiplier, not the starting value, decides the share left. Each week’s loss is a tenth of a smaller amount, so both graphs curve down and never reach zero.` },
+
+    { id: 'duck-fold', name: 'Half a pond of duckweed', subjects: ['biology', 'maths'], needs: ['b-eco/inv:duckweed', 'm-num/inv:fold'],
+      type: 'choice',
+      text: 'Suppose the duckweed on a still pond doubles the area it covers every 2 days, as the layers of paper doubled with every fold, and covers the whole pond on day 30.',
+      ask: 'On which day did it cover half the pond?',
+      options: ['Day 28', 'Day 15', 'Day 29', 'Day 20'], answer: 0,
+      why: `Doubling every 2 days means that 2 days earlier it covered half as much, so half the pond was covered on day 28, a quarter on day 26 and an eighth on day 24. As in Fold it to the Moon, one step before the end holds half of the end: the stack one fold short had half the layers, ${A('2<sup>n−1</sup>')} against ${A('2<sup>n</sup>')}. Day 15 would be right only if the duckweed covered the same extra area every day, a straight line; but it is multiplied by the same number each time (Duckweed on the water), so for most of the month the pond looks almost clear.` },
   ];
 })();
