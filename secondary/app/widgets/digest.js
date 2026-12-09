@@ -11,6 +11,13 @@
    enzymes: starch, a protein and a fat, each a chain of smaller
             units, with a carbohydrase, a protease and a lipase:
             each class breaks down only its own kind of molecule.
+   mealtrack: a meal of rice, chicken and vegetables followed from
+            the mouth to the large intestine, as bars: what is still
+            to digest, the fibre, the water, and what has reached
+            the blood.
+   sugarcurve: sugar in the blood for four hours after a meal, for
+            three meals, with and without diabetes, and with a walk
+            after eating.
    Loads after forces.js (Studio.fc). The molecules are drawn as
    beads, not to scale; the numbers that pass through the wall are
    illustrative.
@@ -63,6 +70,24 @@
 .fc-svg .dgbadge{fill:var(--subj);stroke:var(--paper);stroke-width:1.5}
 .fc-svg text.dgbadget{font:700 11px var(--text);fill:var(--paper)}
 .fc-svg .dgenz{fill:color-mix(in srgb,var(--subj) 22%,var(--paper));stroke:var(--subj);stroke-width:1.6}
+.fc-svg .dgline{stroke:var(--line2);stroke-width:3;stroke-linecap:round}
+.fc-svg .dgdot{fill:var(--paper);stroke:var(--line2);stroke-width:2}
+.fc-svg .dgdot.past{fill:color-mix(in srgb,var(--subj) 35%,var(--paper));stroke:var(--subj)}
+.fc-svg .dgdot.on{fill:var(--subj);stroke:var(--subj)}
+.fc-svg .dgaxis{stroke:var(--ink3);stroke-width:1.2}
+.fc-svg .dgsep{stroke:var(--line2);stroke-width:1;stroke-dasharray:3 3}
+.fc-svg .dgbar{stroke-width:1.2}
+.fc-svg .dgbar.dgfib{fill:#9fb07a;stroke:#62723c}
+.fc-svg .dgbar.dgwat{fill:#8fb4cf;stroke:#4f7896}
+.fc-svg .dgbar.dgabs{fill:#c2604f;stroke:#8a3b2e}
+.fc-svg text.dgval{font:600 12px var(--mono);fill:var(--ink)}
+.fc-svg text.dgcap{font:500 11.5px var(--text);fill:var(--ink2)}
+.fc-svg text.dgcap.on{fill:var(--subj);font-weight:700}
+.fc-svg .dgband{fill:color-mix(in srgb,var(--subj) 14%,transparent);stroke:none}
+.fc-svg .dgcurve{fill:none;stroke:var(--ink3);stroke-width:1.6;stroke-dasharray:5 4;opacity:.7}
+.fc-svg .dgcurve.on{stroke:var(--subj);stroke-width:2.6;stroke-dasharray:none;opacity:1}
+.fc-svg .dgcurve.db.on{stroke:#b5412d}
+.fc-svg text.dgcap.on.db{fill:#b5412d}
 `);
 
   /* ---------- gutwall: a model gut, a tube with tiny holes in water ---------- */
@@ -328,6 +353,229 @@
       },
       retry() { frozen = false; paint(); },
       reveal() { cancelAnimationFrame(raf); need.forEach((id) => done.add(id)); food = need[need.length - 1] || food; enz = FOODS[food].enz; k = 1; msg = ''; bad = false; paint(); },
+      lock(on) { frozen = on || fixed; paint(); },
+      destroy() { cancelAnimationFrame(raf); },
+    };
+  });
+
+  /* ---------- mealtrack: one meal, followed through the gut as bars ---------- */
+  // Illustrative shares of a meal of rice, chicken and vegetables still in the gut as it leaves each part. Saliva starts on the
+  // starch, the stomach on the proteins, and the small intestine finishes all three and absorbs them; human enzymes cannot digest
+  // fibre, though bacteria in the large intestine break down a little. Water: most is absorbed in the small intestine, most of the
+  // rest in the large intestine. Times are rough and vary from person to person.
+  const STOPS = [
+    { id: 'mouth', place: 'mouth', name: 'Leaving the mouth', time: 'about a minute', st: 90, pr: 100, fat: 100, fib: 100, water: 70, abs: 0,
+      say: 'Chewed and moistened. Saliva has begun breaking the starch into sugar.' },
+    { id: 'stomach', place: 'stomach', name: 'Leaving the stomach', time: 'about 3 hours', st: 90, pr: 70, fat: 100, fib: 100, water: 100, abs: 0,
+      say: 'Churned with the stomach’s acidic juice, which adds water. Proteins have begun to be digested.' },
+    { id: 'small', place: 'small intestine', name: 'Leaving the small intestine', time: 'about 8 hours', st: 0, pr: 0, fat: 0, fib: 100, water: 20, abs: 100,
+      say: 'The starch, proteins and fats are all digested, and the small molecules have passed into the blood. Most of the water has been absorbed too. The fibre is left.' },
+    { id: 'large', place: 'large intestine', name: 'Leaving the large intestine', time: 'a day or more', st: 0, pr: 0, fat: 0, fib: 85, water: 5, abs: 100,
+      say: 'Most of the water left has been taken back, and bacteria have broken down a little of the fibre. What remains is faeces, stored in the rectum.' },
+  ];
+  S.MEALTRACK = STOPS;
+
+  S.widget('mealtrack', (host, cfg, ctx) => {
+    const W = 340, H = 268, fixed = !!cfg.static;
+    const goal = !ctx.figure && !ctx.free && cfg.goal ? cfg.goal : null;
+    const start = Math.max(0, STOPS.findIndex((s) => s.id === (cfg.at || 'mouth')));
+    let i = start, moved = false, frozen = fixed;
+    const w = el('div', 'nw fc'); host.appendChild(w);
+    const { svg } = stageOf(w, W, H, 'A meal followed through the gut');
+    const read = el('div', 'fc-read'); w.appendChild(read);
+    let btns = null;
+    if (!fixed) { btns = el('div', 'fc-btns', '<button class="btn quiet small" type="button" data-b>Back</button><button class="btn" type="button" data-n>Move it on</button>'); w.appendChild(btns); }
+    const note = el('div', 'nw-note'); w.appendChild(note);
+    if (!ctx.figure || ctx.free) w.appendChild(el('div', 'rg-small', 'A meal of rice, chicken and vegetables. The shares and times are typical, not measured; they vary from meal to meal and person to person.'));
+    if (btns) btns.addEventListener('click', (e) => {
+      const b = e.target.closest('button'); if (!b || frozen) return;
+      const d = b.hasAttribute('data-n') ? 1 : -1;
+      if (i + d < 0 || i + d >= STOPS.length) return;
+      i += d; moved = true; paint(); ctx.changed();
+    });
+    const COLS = [['st', 'starch', 'dgst'], ['pr', 'protein', 'dgpr'], ['fat', 'fat', 'dgfat'], ['fib', 'fibre', 'dgfib'], ['water', 'water', 'dgwat'], ['abs', 'blood', 'dgabs']];
+    function paint() {
+      const s = STOPS[i];
+      const xs = [44, 124, 214, 300];
+      let h = `<line x1="${xs[0]}" y1="30" x2="${xs[3]}" y2="30" class="dgline"/>`;
+      STOPS.forEach((t, j) => {
+        const two = t.place.split(' ');
+        h += `<circle cx="${xs[j]}" cy="30" r="${j === i ? 9 : 6}" class="${j === i ? 'dgdot on' : j < i ? 'dgdot past' : 'dgdot'}"/>`;
+        h += two.length > 1 ? label(xs[j], 54, two[0]) + label(xs[j], 67, two[1]) : label(xs[j], 54, t.place);
+      });
+      // bars: a baseline at y 236, full height 120
+      const base = 236, full = 120, bw = 34;
+      h += `<line x1="16" y1="${base}" x2="324" y2="${base}" class="dgaxis"/>`;
+      h += `<line x1="276" y1="96" x2="276" y2="${base + 26}" class="dgsep"/>`;
+      COLS.forEach(([k, name, cls], j) => {
+        const x = 40 + j * 46 + (j === 5 ? 12 : 0), v = s[k], hh = full * v / 100;
+        h += `<rect class="dgbar ${cls}" x="${x - bw / 2}" y="${(base - hh).toFixed(1)}" width="${bw}" height="${hh.toFixed(1)}" rx="3"/>`;
+        if (k !== 'water') h += `<text class="dgval" x="${x}" y="${(base - hh - 6).toFixed(1)}" text-anchor="middle">${v}%</text>`;
+        h += label(x, base + 16, name);
+      });
+      h += label(150, 92, 'still in the gut', 'middle', 'dgcap') + label(310, 92, 'absorbed', 'end', 'dgcap');
+      svg.innerHTML = h;
+      svg.setAttribute('aria-label', `${s.name}: starch ${s.st}%, protein ${s.pr}%, fat ${s.fat}% and fibre ${s.fib}% of what was eaten still in the gut; ${s.abs}% of the digested food absorbed into the blood.`);
+      read.innerHTML = rows([['Where the meal is', s.name.replace('Leaving', 'leaving'), true], ['Time since eating', s.time, true]]);
+      if (btns) { btns.querySelector('[data-b]').disabled = frozen || i === 0; btns.querySelector('[data-n]').disabled = frozen || i === STOPS.length - 1; }
+      note.classList.remove('bad');
+      note.textContent = s.say;
+    }
+    paint();
+    return {
+      ready: () => !goal || moved,
+      check() {
+        if (!goal) return { ok: true };
+        const want = STOPS.findIndex((s) => s.id === goal.stop);
+        if (i === want) return { ok: true };
+        const s = STOPS[i];
+        if (i < want) {
+          const left = [['st', 'starch'], ['pr', 'protein'], ['fat', 'fat']].filter(([k]) => s[k] > 0).map(([, n]) => n);
+          return { ok: false, msg: left.length ? `Not yet: some ${left.join(', ').replace(/, ([^,]*)$/, ' and $1')} is still to be digested here.` : 'Not yet.' };
+        }
+        return { ok: false, msg: (goal.late && goal.late[s.id]) || 'Nothing is left to digest here, but it was all gone one part earlier. Go back.' };
+      },
+      retry() { frozen = false; paint(); },
+      reveal() { i = Math.max(0, STOPS.findIndex((s) => s.id === goal?.stop)); moved = true; paint(); },
+      lock(on) { frozen = on || fixed; paint(); },
+      destroy() {},
+    };
+  });
+
+  /* ---------- sugarcurve: sugar in the blood after a meal ---------- */
+  // An illustrative model, not data: level = base + A (t / tp) e^(1 − t / tp), in arbitrary units with the healthy range from 4 to 8.
+  // A sweet drink's sugar needs no digesting, so it rises fastest and highest; white rice's starch is digested quickly; brown rice
+  // and vegetables, with more fibre, release their sugar slowly. With diabetes the level starts above the healthy range, rises
+  // higher and falls slowly. A walk after the meal lowers the rise, as working muscles use sugar in respiration.
+  const MEALS = { drink: { name: 'a sweet drink', short: 'Sweet drink', A: 4.4, tp: 0.5 }, white: { name: 'white rice', short: 'White rice', A: 3.2, tp: 0.75 }, brown: { name: 'brown rice and vegetables', short: 'Brown rice and vegetables', A: 2.2, tp: 1 } };
+  const BAND = [4, 8], BASE = { healthy: 5, diabetes: 8.6 };
+  function sugar(meal, who, walk, t) {
+    const m = MEALS[meal]; let A = m.A, tp = m.tp;
+    if (who === 'diabetes') { A *= 1.7; tp *= 1.8; }
+    if (walk) A *= 0.75;
+    return BASE[who] + A * (t / tp) * Math.exp(1 - t / tp);
+  }
+  function runStats(r) {
+    let peak = 0, tPeak = 0;
+    for (let t = 0; t <= 4.0001; t += 0.01) { const v = sugar(r.meal, r.who, r.walk, t); if (v > peak) { peak = v; tPeak = t; } }
+    const start = sugar(r.meal, r.who, r.walk, 0);
+    let back = null;
+    if (peak > BAND[1]) for (let t = tPeak; t <= 4.0001; t += 0.01) if (sugar(r.meal, r.who, r.walk, t) <= BAND[1]) { back = t; break; }
+    return { peak, tPeak, above: peak > BAND[1], startAbove: start > BAND[1], back };
+  }
+  S.sugarLevel = sugar; S.sugarStats = runStats;
+
+  S.widget('sugarcurve', (host, cfg, ctx) => {
+    const W = 340, H = 246, fixed = !!cfg.static;
+    const goal = !ctx.figure && !ctx.free && cfg.goal ? cfg.goal : null;
+    let meal = cfg.meal || 'drink', who = cfg.who || 'healthy', walk = !!cfg.walk, runs = (cfg.runs || []).map((r) => ({ ...r })), k = 1, raf = 0, frozen = fixed;
+    const w = el('div', 'nw fc'); host.appendChild(w);
+    const { svg } = stageOf(w, W, H, 'Sugar in the blood after a meal');
+    const read = el('div', 'fc-read'); w.appendChild(read);
+    let mchips = null, wchips = null, xchips = null, btns = null;
+    if (!fixed) {
+      mchips = el('div', 'fc-chips', Object.keys(MEALS).map((id) => `<button class="fc-chip" type="button" data-m="${id}" aria-pressed="false">${MEALS[id].short}</button>`).join('')); w.appendChild(mchips);
+      if (cfg.whoCtl !== false) { wchips = el('div', 'fc-chips', '<button class="fc-chip" type="button" data-p="healthy" aria-pressed="false">No diabetes</button><button class="fc-chip" type="button" data-p="diabetes" aria-pressed="false">Diabetes</button>'); w.appendChild(wchips); }
+      if (cfg.walkCtl !== false) { xchips = el('div', 'fc-chips', '<button class="fc-chip" type="button" data-x aria-pressed="false">A 20 minute walk after eating</button>'); w.appendChild(xchips); }
+      btns = el('div', 'fc-btns', '<button class="btn" type="button" data-go>Eat the meal</button><button class="btn quiet small" type="button" data-c>Clear the graph</button>'); w.appendChild(btns);
+    }
+    const note = el('div', 'nw-note'); w.appendChild(note);
+    if (!ctx.figure || ctx.free) w.appendChild(el('div', 'rg-small', 'A model, not one person’s readings: the curves show the usual pattern. Real levels vary from person to person and meal to meal.'));
+    const same = (a, b) => a.meal === b.meal && a.who === b.who && !!a.walk === !!b.walk;
+    if (mchips) mchips.addEventListener('click', (e) => { const b = e.target.closest('[data-m]'); if (!b || frozen) return; meal = b.dataset.m; paint(); });
+    if (wchips) wchips.addEventListener('click', (e) => { const b = e.target.closest('[data-p]'); if (!b || frozen) return; who = b.dataset.p; paint(); });
+    if (xchips) xchips.addEventListener('click', (e) => { if (!e.target.closest('[data-x]') || frozen) return; walk = !walk; paint(); });
+    if (btns) btns.addEventListener('click', (e) => {
+      const b = e.target.closest('button'); if (!b || frozen) return;
+      if (b.hasAttribute('data-c')) { runs = []; paint(); ctx.changed(); return; }
+      const r = { meal, who, walk };
+      runs = runs.filter((x) => !same(x, r)).concat([r]).slice(-4);
+      if (S.reducedMotion()) { k = 1; paint(); ctx.changed(); return; }
+      const t0 = performance.now(); k = 0;
+      const step = (t) => { if (!host.isConnected) return; k = Math.min(1, (t - t0) / 900); paint(); if (k < 1) raf = requestAnimationFrame(step); };
+      paint(); ctx.changed(); raf = requestAnimationFrame(step);
+    });
+    const X0 = 40, X1 = 324, Y0 = 204, Y1 = 30, YMIN = 2;
+    let YMAX = 11; // the scale opens out to 17 once a curve for diabetes is drawn
+    const px = (t) => X0 + (X1 - X0) * t / 4, py = (v) => Y0 - (Y0 - Y1) * (Math.min(YMAX, v) - YMIN) / (YMAX - YMIN);
+    function curve(r, upto) {
+      let d = '';
+      for (let t = 0; t <= upto + 1e-9; t += 0.04) d += `${d ? 'L' : 'M'}${px(t).toFixed(1)} ${py(sugar(r.meal, r.who, r.walk, t)).toFixed(1)}`;
+      return d;
+    }
+    function fmtBack(st) {
+      if (st.startAbove || (st.above && st.back == null)) return 'not within 4 hours';
+      if (!st.above) return 'never left it';
+      const m = Math.round(st.back * 60 / 15) * 15, hr = Math.floor(m / 60), mn = m % 60;
+      return `after about ${hr ? `${hr} hour${hr > 1 ? 's' : ''}` : ''}${hr && mn ? ' ' : ''}${mn ? `${mn} minutes` : ''}`;
+    }
+    function paint() {
+      YMAX = runs.some((r) => r.who === 'diabetes') ? 17 : 11;
+      let h = `<rect class="dgband" x="${X0}" y="${py(BAND[1]).toFixed(1)}" width="${X1 - X0}" height="${(py(BAND[0]) - py(BAND[1])).toFixed(1)}"/>`;
+      h += label(X0 + 6, py(BAND[0]) - 5, 'healthy range', 'start', 'dgcap');
+      h += `<line class="dgaxis" x1="${X0}" y1="${Y0}" x2="${X1}" y2="${Y0}"/><line class="dgaxis" x1="${X0}" y1="${Y0}" x2="${X0}" y2="${Y1 - 8}"/>`;
+      [0, 1, 2, 3, 4].forEach((t) => { h += `<line class="dgaxis" x1="${px(t)}" y1="${Y0}" x2="${px(t)}" y2="${Y0 + 4}"/>` + label(px(t), Y0 + 16, String(t)); });
+      h += label((X0 + X1) / 2, Y0 + 30, 'hours after eating') + label(X0 - 4, 14, 'sugar in the blood', 'start');
+      const last = runs[runs.length - 1];
+      runs.forEach((r, j) => {
+        const isLast = j === runs.length - 1;
+        h += `<path class="dgcurve${isLast ? ' on' : ''}${r.who === 'diabetes' ? ' db' : ''}" d="${curve(r, isLast ? 4 * k : 4)}"/>`;
+      });
+      if (last && k >= 1) {
+        const st = runStats(last);
+        const txt = `${MEALS[last.meal].short.toLowerCase()}${last.who === 'diabetes' ? ', diabetes' : ''}${last.walk ? ', walk' : ''}`;
+        const lx = px(st.tPeak) + 8, ly = Math.max(Y1, py(st.peak) - 6), fits = lx + txt.length * 6 <= X1;
+        h += label(fits ? lx : X1 - 4, ly, txt, fits ? 'start' : 'end', `dgcap on${last.who === 'diabetes' ? ' db' : ''}`);
+      }
+      svg.innerHTML = h;
+      const st = last ? runStats(last) : null;
+      svg.setAttribute('aria-label', last ? `Sugar in the blood after ${MEALS[last.meal].name}${last.who === 'diabetes' ? ', for a person with diabetes' : ''}${last.walk ? ', with a walk after eating' : ''}: its highest level is ${st.above ? 'above' : 'within'} the healthy range.` : 'An empty graph of sugar in the blood against hours after eating, with the healthy range shaded.');
+      read.innerHTML = last ? rows([['Highest level', st.above ? 'above the range' : 'within the range', true], ['Back in the range', fmtBack(st), true]]) : rows([['Highest level', 'eat a meal first', true]]);
+      if (mchips) mchips.querySelectorAll('[data-m]').forEach((b) => { b.setAttribute('aria-pressed', b.dataset.m === meal ? 'true' : 'false'); b.disabled = frozen; });
+      if (wchips) wchips.querySelectorAll('[data-p]').forEach((b) => { b.setAttribute('aria-pressed', b.dataset.p === who ? 'true' : 'false'); b.disabled = frozen; });
+      if (xchips) { const b = xchips.querySelector('[data-x]'); b.setAttribute('aria-pressed', walk ? 'true' : 'false'); b.disabled = frozen; }
+      if (btns) { btns.querySelector('[data-go]').disabled = frozen; btns.querySelector('[data-c]').disabled = frozen || !runs.length; }
+      note.classList.remove('bad');
+      if (!last) note.textContent = 'Choose a meal, then eat it.';
+      else if (last.who === 'diabetes') note.textContent = st.peak > 14 ? 'The level starts above the healthy range, shoots up and is still high four hours later: the body cannot bring it back down well.' : 'The level starts above the healthy range, rises further and falls only slowly.';
+      else if (last.meal === 'drink') note.textContent = 'The sugar in the drink needs no digesting, so it is absorbed almost at once: the level shoots up, then the body brings it back down.';
+      else if (last.meal === 'white') note.textContent = 'The starch in white rice is digested quickly into sugar, so the level rises fast, a little above the healthy range.';
+      else note.textContent = 'The fibre in brown rice and vegetables slows digestion, so the sugar enters the blood gradually and the level stays in the healthy range.';
+      if (last && last.walk && last.who === 'healthy') note.textContent += ' The walk lowered the rise: working muscles use sugar in respiration.';
+    }
+    paint();
+    const done = (r) => runs.some((x) => same(x, r));
+    return {
+      ready: () => !goal || runs.length > 0,
+      check() {
+        if (!goal) return { ok: true };
+        if (!runs.length) return { ok: false, msg: 'Eat a meal first.' };
+        if (goal.within) {
+          if (runs.some((r) => r.who === 'healthy' && !r.walk && !runStats(r).above)) return { ok: true };
+          const last = runs[runs.length - 1];
+          if (last.walk) return { ok: false, msg: 'Without the walk this time: which meal on its own keeps the level in the range?' };
+          if (last.who === 'diabetes') return { ok: false, msg: 'Try it for a person without diabetes first.' };
+          return { ok: false, msg: last.meal === 'drink' ? 'The drink’s sugar is absorbed almost at once. Which meal releases its sugar slowly?' : 'Closer, but still a little above the range. Which meal has more fibre?' };
+        }
+        if (goal.compare) {
+          const m = goal.compare;
+          if (done({ meal: m, who: 'healthy', walk: false }) && done({ meal: m, who: 'diabetes', walk: false })) return { ok: true };
+          return { ok: false, msg: `Give ${MEALS[m].name} to a person with diabetes and to one without, with no walk, and compare the curves.` };
+        }
+        if (goal.walk) {
+          const ok = runs.some((r) => r.walk && done({ meal: r.meal, who: r.who, walk: false }));
+          return ok ? { ok: true } : { ok: false, msg: 'Eat the same meal twice, once with the walk and once without, so the walk is the only thing that changes.' };
+        }
+        return { ok: true };
+      },
+      retry() { frozen = false; paint(); },
+      reveal() {
+        cancelAnimationFrame(raf); k = 1;
+        if (goal && goal.within) { meal = 'brown'; who = 'healthy'; walk = false; runs = [{ meal, who, walk }]; }
+        else if (goal && goal.compare) { meal = goal.compare; walk = false; runs = [{ meal, who: 'healthy', walk: false }, { meal, who: 'diabetes', walk: false }]; who = 'diabetes'; }
+        else if (goal && goal.walk) { meal = 'white'; who = 'healthy'; runs = [{ meal, who, walk: false }, { meal, who, walk: true }]; walk = true; }
+        paint();
+      },
       lock(on) { frozen = on || fixed; paint(); },
       destroy() { cancelAnimationFrame(raf); },
     };

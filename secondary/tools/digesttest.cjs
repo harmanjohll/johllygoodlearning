@@ -3,7 +3,10 @@
 // wrong taps explained, the keyboard, finding a part by its job with and without a set message, free
 // taps that read each part's job, and every part's tap area hitting that part and no other) and
 // enzymes (no enzyme chosen, the wrong enzyme, each class on its own food molecule, the goal, reveal,
-// lock, the static figure).
+// lock, the static figure), mealtrack (the meal moved on and back, the shares at each part, the goal
+// one part early and one part late, reveal, lock) and sugarcurve (the model's numbers, three meals
+// against the healthy range, diabetes compared, a walk tested fairly, clearing, reveal, every curve's
+// label).
 // Each widget is mounted on its own over the studio page, as the lesson player would mount it.
 // Every scene is checked for dashes in visible text, anything running past the widget, and labels
 // in the drawing that overlap one another or leave it.
@@ -231,6 +234,112 @@ const URL = 'http://localhost:8780/secondary/index.html';
   await mount('enzymes', { food: 'fat', enz: 'lipase', done: ['fat'], static: true }, { figure: true });
   expect('enzymes: static figure', (await count('button')) === 0 && /fatty acids and glycerol/.test(await drawn()), await drawn());
   await all('enzymes static');
+
+  // 4. mealtrack: one meal followed through the gut
+  const vals = () => p.$$eval('#mt-host .dgval', (x) => x.map((e) => e.textContent).join(' '));
+  await mount('mealtrack', { goal: { stop: 'small' } });
+  expect('mealtrack: starts leaving the mouth', /Where the meal is \| leaving the mouth/.test(await readout()) && /about a minute/.test(await readout()), await readout());
+  expect('mealtrack: starch 90%, protein and fat 100%', /starch/.test(await drawn()) && (await vals()) === '90% 100% 100% 100% 0%' && /blood/.test(await drawn()), await vals());
+  expect('mealtrack: back is off at the start', (await btnOff('[data-b]')) === true);
+  expect('mealtrack: not ready before a move', (await call('ready')) === false);
+  const m0 = await call('check');
+  expect('mealtrack: all three still to digest at the mouth', !m0.ok && /starch, protein and fat/.test(m0.msg), JSON.stringify(m0));
+  await all('mealtrack mouth');
+  await click('[data-n]');
+  expect('mealtrack: the stomach starts the protein', /leaving the stomach/.test(await readout()) && (await vals()) === '90% 70% 100% 100% 0%' && /Proteins have begun/.test(await note()), await vals());
+  const m1 = await call('check');
+  expect('mealtrack: not yet at the stomach', !m1.ok && /Not yet/.test(m1.msg), JSON.stringify(m1));
+  await all('mealtrack stomach');
+  await click('[data-n]');
+  expect('mealtrack: all digested and absorbed leaving the small intestine', (await vals()) === '0% 0% 0% 100% 100%' && /about 8 hours/.test(await readout()), await vals());
+  expect('mealtrack: small intestine passes', (await call('ready')) && (await call('check')).ok);
+  await all('mealtrack small');
+  await click('[data-n]');
+  expect('mealtrack: fibre 85% leaving the large intestine', (await vals()) === '0% 0% 0% 85% 100%' && /a day or more/.test(await readout()) && /faeces/.test(await note()), await vals());
+  expect('mealtrack: move on is off at the end', (await btnOff('[data-n]')) === true);
+  const m2 = await call('check');
+  expect('mealtrack: one part too far', !m2.ok && /one part earlier/.test(m2.msg), JSON.stringify(m2));
+  await all('mealtrack large');
+  const wh = await p.$$eval('#mt-host .dgwat', (x) => x.map((e) => +e.getAttribute('height')));
+  expect('mealtrack: a water bar drawn', wh.length === 1 && wh[0] > 0 && wh[0] < 10, JSON.stringify(wh));
+  await click('[data-b]');
+  expect('mealtrack: back to the small intestine', /leaving the small intestine/.test(await readout()));
+  await p.evaluate(() => window.__w.lock(true));
+  expect('mealtrack: lock', (await btnOff('[data-n]')) && (await btnOff('[data-b]')));
+  await mount('mealtrack', { goal: { stop: 'small' } });
+  await call('reveal');
+  expect('mealtrack: reveal', (await call('check')).ok && /leaving the small intestine/.test(await readout()));
+  await mount('mealtrack', { at: 'stomach', static: true }, { figure: true });
+  expect('mealtrack: static figure', (await count('button')) === 0 && /leaving the stomach/.test(await readout()));
+  await all('mealtrack static');
+
+  // 5. sugarcurve: the model's numbers
+  const sg = await p.evaluate(() => ['drink', 'white', 'brown'].map((m) => { const a = Studio.sugarStats({ meal: m, who: 'healthy', walk: false }), b = Studio.sugarStats({ meal: m, who: 'diabetes', walk: false }), c = Studio.sugarStats({ meal: m, who: 'healthy', walk: true }); return [a.above, b.above, c.above, +a.peak.toFixed(1), +c.peak.toFixed(1)]; }));
+  expect('sugarcurve: drink and white rice leave the range, brown rice does not', JSON.stringify(sg.map((x) => x[0])) === '[true,true,false]', JSON.stringify(sg));
+  expect('sugarcurve: diabetes leaves it for every meal', sg.every((x) => x[1]), JSON.stringify(sg));
+  expect('sugarcurve: a walk keeps white rice in the range, not the drink', sg[1][2] === false && sg[0][2] === true && sg.every((x) => x[4] < x[3]), JSON.stringify(sg));
+  // the lesson task: a meal that stays in the range
+  await mount('sugarcurve', { whoCtl: false, walkCtl: false, goal: { within: true } });
+  expect('sugarcurve: an empty graph first', /eat a meal first/.test(await readout()) && (await count('.dgcurve')) === 0 && /healthy range/.test(await drawn()), await readout());
+  expect('sugarcurve: only the meal chips', (await count('[data-p]')) === 0 && (await count('[data-x]')) === 0 && (await count('[data-m]')) === 3);
+  expect('sugarcurve: not ready', (await call('ready')) === false);
+  await all('sugarcurve empty');
+  await click('[data-go]');
+  expect('sugarcurve: the drink rises above and comes back in about an hour', /above the range/.test(await readout()) && /after about 1 hour/.test(await readout()) && /needs no digesting/.test(await note()), await readout());
+  const s1 = await call('check');
+  expect('sugarcurve: the drink fails the task', !s1.ok && /absorbed almost at once/.test(s1.msg), JSON.stringify(s1));
+  await all('sugarcurve drink');
+  await click('[data-m="white"]'); await click('[data-go]');
+  expect('sugarcurve: white rice just above', /above the range/.test(await readout()) && (await count('.dgcurve')) === 2 && (await count('.dgcurve.on')) === 1, await readout());
+  const s2 = await call('check');
+  expect('sugarcurve: white rice is closer', !s2.ok && /more fibre/.test(s2.msg), JSON.stringify(s2));
+  await click('[data-m="brown"]'); await click('[data-go]');
+  expect('sugarcurve: brown rice stays in the range', /within the range/.test(await readout()) && /never left it/.test(await readout()) && /fibre in brown rice/.test(await note()), await readout());
+  expect('sugarcurve: the task passes', (await call('check')).ok);
+  expect('sugarcurve: the last curve is labelled', /brown rice and vegetables/.test(await drawn()), await drawn());
+  await all('sugarcurve three meals');
+  await click('[data-go]');
+  expect('sugarcurve: eating the same meal again does not add a curve', (await count('.dgcurve')) === 3);
+  await click('[data-c]');
+  expect('sugarcurve: clear the graph', (await count('.dgcurve')) === 0 && (await btnOff('[data-c]')) === true);
+  await mount('sugarcurve', { whoCtl: false, walkCtl: false, goal: { within: true } });
+  await call('reveal');
+  expect('sugarcurve: reveal stays in range', (await call('check')).ok && /within/.test(await readout()));
+  // compare with diabetes
+  await mount('sugarcurve', { meal: 'drink', walkCtl: false, goal: { compare: 'drink' } });
+  await click('[data-go]');
+  const c1 = await call('check');
+  expect('sugarcurve: compare needs both people', !c1.ok && /with diabetes and to one without/.test(c1.msg), JSON.stringify(c1));
+  await click('[data-p="diabetes"]'); await click('[data-go]');
+  expect('sugarcurve: diabetes stays high', /not within 4 hours/.test(await readout()) && /still high four hours later/.test(await note()) && (await count('.dgcurve.db')) === 1, await readout());
+  expect('sugarcurve: compare passes', (await call('check')).ok);
+  expect('sugarcurve: diabetes label', /sweet drink, diabetes/.test(await drawn()), await drawn());
+  await all('sugarcurve diabetes');
+  // the walk, tested fairly
+  await mount('sugarcurve', { meal: 'white', whoCtl: false, goal: { walk: true } });
+  await click('[data-x]'); await click('[data-go]');
+  const w1 = await call('check');
+  expect('sugarcurve: the walk alone is not a fair test', !w1.ok && /only thing that changes/.test(w1.msg), JSON.stringify(w1));
+  expect('sugarcurve: the walk keeps white rice in range', /within the range/.test(await readout()) && /muscles use sugar in respiration/.test(await note()), await note());
+  await click('[data-x]'); await click('[data-go]');
+  expect('sugarcurve: with and without the walk passes', (await call('check')).ok);
+  await all('sugarcurve walk');
+  await p.evaluate(() => window.__w.lock(true));
+  expect('sugarcurve: lock', (await btnOff('[data-go]')) && (await btnOff('[data-m="drink"]')) && (await btnOff('[data-x]')));
+  await mount('sugarcurve', { meal: 'white', whoCtl: false, goal: { walk: true } });
+  await call('reveal');
+  expect('sugarcurve: reveal for the walk', (await call('check')).ok && (await count('.dgcurve')) === 2);
+  await mount('sugarcurve', { runs: [{ meal: 'drink', who: 'healthy' }, { meal: 'brown', who: 'healthy' }], static: true }, { figure: true });
+  expect('sugarcurve: static figure with two curves', (await count('button')) === 0 && (await count('.dgcurve')) === 2);
+  await all('sugarcurve static');
+  // every meal for both people, with and without the walk: no label collisions
+  await mount('sugarcurve', {});
+  for (const m of ['drink', 'white', 'brown']) for (const who of ['healthy', 'diabetes']) for (const wk of [false, true]) {
+    await click(`[data-m="${m}"]`); await click(`[data-p="${who}"]`);
+    if ((await p.$eval('#mt-host [data-x]', (e) => e.getAttribute('aria-pressed'))) !== String(wk)) await click('[data-x]');
+    await click('[data-go]');
+    await overlap(`sugarcurve ${m} ${who} ${wk ? 'walk' : ''}`); await dash(`sugarcurve ${m} ${who}`);
+  }
 
   console.log(JSON.stringify({ widths: W, dark: DARK, ok: ok.length, issues, errs }, null, 1));
   await b.close();
