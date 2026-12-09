@@ -192,6 +192,7 @@
     ['lb-difftr', 'Diffusion in living things', 'Digested food and oxygen diffuse from the blood into the body’s cells. In a leaf, carbon dioxide and oxygen diffuse into and out of the cells.', 'LSS 15'],
     ['lb-osmroot', 'Osmosis at the roots', 'Water enters the root hair cells from the soil by osmosis, then travels on to the rest of the plant.', 'LSS 15'],
     ['lb-xyl', 'Evidence for the xylem', 'A cut stem stood in coloured water shows the dye in its xylem, so the xylem carries water and mineral salts up from the roots. The phloem carries food from the leaves to other parts of the plant.', 'LSS 15'],
+    ['lb-trsill', 'When transport goes wrong', 'When one part of a transport system fails, parts far from it suffer: a blocked xylem wilts the leaves, a ringed trunk starves the roots, a blocked artery starves the muscle beyond it. Drug abuse harms the heart and blood vessels, and heart transplants raise questions of consent and fair allocation.', 'LSS 15'],
   ]);
   add('b-resp', [
     ['lb-cellresp', 'Cellular respiration', 'Cells release the energy stored in digested food by respiration. It is a chemical change that usually uses oxygen and gives out carbon dioxide and water.', 'LSS 11 and 14'],
@@ -247,6 +248,7 @@
     'b-exc': ['b-th', 'b-move'], // blood vessels and diffusion
     'b-th': ['b-trs'], // blood vessels and the need for transport, at Lower Secondary in Transport systems
     'b-move': ['b-trs', 'c-part'], // diffusion and osmosis in living things; diffusion in the particle model
+    'b-plant': ['b-trs'], // the xylem and phloem, and osmosis at the roots, at Lower Secondary in Transport systems
     'b-mol': ['b-nuth'], // classes of digestive enzyme, at Lower Secondary in the digestive system
   };
   M.topics.forEach((t) => { if (needs[t.id]) t.needs = needs[t.id]; });

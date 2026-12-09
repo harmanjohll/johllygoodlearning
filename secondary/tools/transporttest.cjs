@@ -4,12 +4,16 @@
 // stage, with the readout; naming every vessel with taps and with the keyboard, a wrong name for an
 // artery, a vein and a capillary bed each told why; reveal; lock; the look figure) and capillary
 // (resting and working cells, the blood blocked, the goals for more oxygen and for a blockage, reveal,
-// lock, the static figure).
+// lock, the static figure), celery (a stalk left in red dye for longer and cut low, halfway, high and
+// at a leaf; the see and leaf goals with every wrong step told why; changing the time standing a
+// fresh stalk; reveal; lock; the static figure), plant (the xylem and the phloem shown, the phloem
+// goal; every fault waited on, the ring and xylem goals with each wrong fault told why; start again;
+// reveal; lock; the static figure) and roothair (soil water after rain and after the sea, waited on
+// an hour; the into and out goals; reveal; lock; the static figure).
 // Each widget is mounted on its own over the studio page, as the lesson player would mount it.
 // Every scene is checked for dashes in visible text, anything running past the widget, and labels
 // in the drawing that overlap one another or leave it.
 // usage: node transporttest.cjs [width] [--dark] [--shots]
-// usage: node digesttest.cjs [width] [--dark] [--shots]
 const { chromium } = require('playwright');
 const path = require('path');
 const fs = require('fs');
@@ -251,6 +255,181 @@ const URL = 'http://localhost:8780/secondary/index.html';
   await mount('capillary', {}, { free: true });
   expect('capillary: free play has both sets of chips', (await count('[data-a]')) === 2 && (await count('[data-f]')) === 2);
   for (const a of ['rest', 'work']) for (const f of ['1', '0']) { await click(`[data-a="${a}"]`); await click(`[data-f="${f}"]`); await click('[data-go]'); await all(`capillary free ${a} ${f}`); }
+
+  // 4. celery: the lesson's first task, cut where the dye has reached
+  await mount('celery', { t: 0, cuts: ['low', 'mid', 'top'], goal: { see: true } });
+  expect('celery: starts just stood in the dye', /In the dye \| 0 hours/.test(await readout()) && /Dye has risen \| not yet/.test(await readout()) && /Red seen \| \?/.test(await readout()), await readout());
+  expect('celery: three cuts in the first task', (await count('[data-c]')) === 3);
+  expect('celery: not ready before a cut', (await call('ready')) === false);
+  const e0 = await call('check');
+  expect('celery: cut first', !e0.ok && /Cut across the stalk/.test(e0.msg), JSON.stringify(e0));
+  await all('celery fresh');
+  await click('[data-c="low"]');
+  const e1 = await call('check');
+  expect('celery: at 0 hours nothing has risen', !e1.ok && /only just gone into the dye/.test(e1.msg) && /none/.test(await readout()), JSON.stringify(e1));
+  await click('.nw-step[data-d="1"]');
+  expect('celery: more time stands a fresh stalk', /Cut \| not yet/.test(await readout()) && /5 cm up the stalk/.test(await readout()), await readout());
+  await click('[data-c="mid"]');
+  const e2 = await call('check');
+  expect('celery: halfway at 1 hour is too high', !e2.ok && /not risen this far/.test(e2.msg) && /no dye this high/.test(await drawn()), JSON.stringify(e2));
+  await all('celery mid unreached');
+  await click('[data-c="low"]');
+  expect('celery: low at 1 hour shows red spots', /small spots near the edge/.test(await readout()) && /xylem/.test(await drawn()) && /the rest stays pale/.test(await drawn()), await readout());
+  expect('celery: the dyed xylem is drawn', (await count('svg .trxyl.dyed')) === 7);
+  expect('celery: the see goal passes', (await call('check')).ok);
+  await all('celery low dyed');
+  await p.evaluate(() => window.__w.lock(true));
+  expect('celery: lock', (await btnOff('[data-c="top"]')) === true && (await btnOff('.nw-step[data-d="1"]')) === true);
+
+  // the leaf goal
+  await mount('celery', { t: 1, goal: { leaf: true } });
+  expect('celery: four cuts by default', (await count('[data-c]')) === 4);
+  await click('[data-c="low"]');
+  const e3 = await call('check');
+  expect('celery: the leaf goal wants a leaf', !e3.ok && /Now cut a leaf/.test(e3.msg), JSON.stringify(e3));
+  await click('[data-c="leaf"]');
+  const e4 = await call('check');
+  expect('celery: the leaf is green at 1 hour', !e4.ok && /not reached the leaves yet/.test(e4.msg) && /no dye in the leaf yet/.test(await drawn()), JSON.stringify(e4));
+  await all('celery leaf green');
+  for (let i = 0; i < 3; i++) await click('.nw-step[data-d="1"]');
+  expect('celery: at 4 hours it reaches the leaves', /up into the leaves/.test(await readout()), await readout());
+  await click('[data-c="top"]');
+  expect('celery: high cut dyed at 4 hours', /small spots/.test(await readout()));
+  await click('[data-c="leaf"]');
+  expect('celery: the veins are red', /in the veins/.test(await readout()) && /the veins are red/.test(await drawn()) && (await count('svg .trvein.dyed')) >= 4, await readout());
+  expect('celery: the leaf goal passes', (await call('check')).ok);
+  await all('celery leaf dyed');
+  for (const g of [{ see: true }, { leaf: true }]) {
+    await mount('celery', { t: 0, goal: g });
+    await call('reveal');
+    expect(`celery: reveal ${Object.keys(g)[0]}`, (await call('check')).ok);
+  }
+  await mount('celery', { t: 3, cut: 'mid', static: true }, { figure: true });
+  expect('celery: static has no buttons', (await count('button')) === 0 && /halfway up, 10 cm up/i.test(await readout()), await readout());
+  await all('celery static');
+  await mount('celery', {}, { free: true });
+  for (const t of [0, 2, 4, 6]) {
+    while ((await p.$eval('#mt-host .fc-step .v', (e) => e.textContent)).replace(/\D/g, '') * 1 < t) await click('.nw-step[data-d="1"]');
+    for (const c of ['low', 'mid', 'top', 'leaf']) { await click(`[data-c="${c}"]`); await all(`celery free ${t} ${c}`); }
+  }
+
+  // 5. plant: the xylem and the phloem
+  await mount('plant', { mode: 'flow', goal: { pick: 'phloem' } });
+  expect('plant: no tubes shown at first', /none shown yet/.test(await readout()), await readout());
+  expect('plant: not ready before a choice', (await call('ready')) === false);
+  expect('plant: choose first', /Choose which tubes/.test((await call('check')).msg));
+  await all('plant flow fresh');
+  await click('[data-k="xylem"]');
+  const f1 = await call('check');
+  expect('plant: the xylem is not the food', !f1.ok && /Which tubes carry food/.test(f1.msg), JSON.stringify(f1));
+  expect('plant: xylem arrows', (await count('svg .trxy')) === 9 && /water and mineral salts/.test(await readout()), await readout());
+  await all('plant flow xylem');
+  await click('[data-k="phloem"]');
+  expect('plant: phloem arrows', (await count('svg .trph')) === 9 && /the roots, fruits and growing tips/.test(await readout()), await readout());
+  expect('plant: the phloem goal passes', (await call('check')).ok);
+  await all('plant flow phloem');
+  await p.evaluate(() => window.__w.lock(true));
+  expect('plant: lock', (await btnOff('[data-k="xylem"]')) === true);
+  await mount('plant', { mode: 'flow', goal: { pick: 'xylem' } });
+  await click('[data-k="phloem"]');
+  expect('plant: the phloem is not the water', /Which tubes carry water/.test((await call('check')).msg));
+
+  // the ringed bark
+  await mount('plant', { mode: 'fault', faults: ['none', 'ring'], goal: { fault: 'ring' } });
+  expect('plant: two faults offered', (await count('[data-k]')) === 2);
+  expect('plant: not ready before waiting', (await call('ready')) === false);
+  const f2 = await call('check');
+  expect('plant: ring first', !f2.ok && /Remove a ring of bark first/.test(f2.msg), JSON.stringify(f2));
+  expect('plant: start again is off at first', (await btnOff('[data-r]')) === true);
+  await click('[data-go]');
+  expect('plant: the healthy tree stays fresh', /Leaves \| fresh/.test(await readout()) && (await btnOff('[data-go]')) === true, await readout());
+  const f3 = await call('check');
+  expect('plant: healthy is not ringed', !f3.ok && /Remove a ring of bark first/.test(f3.msg), JSON.stringify(f3));
+  await click('[data-k="ring"]');
+  expect('plant: a new fault waits again', (await call('ready')) === false && /a ring of bark removed/.test(await drawn()), await drawn());
+  expect('plant: ring chosen, now wait', /Now wait a few weeks/.test((await call('check')).msg));
+  await all('plant ring fresh');
+  await click('[data-go]');
+  const fr = await readout();
+  expect('plant: ringed, weeks later', /Leaves \| fresh/.test(fr) && /Roots \| short of food/.test(fr) && /swollen with food/.test(fr), fr);
+  expect('plant: swollen and starving drawn', /swollen above the ring/.test(await drawn()) && (await count('svg .trroot.starve')) === 1);
+  expect('plant: the ring goal passes', (await call('check')).ok);
+  await all('plant ring waited');
+  await click('[data-r]');
+  expect('plant: start again', (await call('ready')) === false && /as before/.test(await readout()), await readout());
+
+  // the fungus in the xylem
+  await mount('plant', { mode: 'fault', goal: { fault: 'xylem' } });
+  expect('plant: four faults by default', (await count('[data-k]')) === 4);
+  const f4 = await call('check');
+  expect('plant: choose a fault, then wait', !f4.ok && /Choose a fault, then wait/.test(f4.msg), JSON.stringify(f4));
+  for (const [k, re] of [['none', /healthy/], ['salty', /salty, not fresh/], ['ring', /the xylem in the wood still carries water/]]) {
+    await click(`[data-k="${k}"]`); await click('[data-go]');
+    const m = await call('check');
+    expect(`plant: ${k} is not the fungus`, !m.ok && re.test(m.msg), JSON.stringify(m));
+    await all(`plant fault ${k} waited`);
+  }
+  expect('plant: salty soil wilts', await (async () => { await click('[data-k="salty"]'); await click('[data-go]'); return /Leaves \| wilting/.test(await readout()) && /Roots \| losing water/.test(await readout()) && (await count('svg .trleaf.wilt')) === 5; })(), await readout());
+  await click('[data-k="xylem"]');
+  expect('plant: fungus drawn', /fungus in the wood/.test(await drawn()) && (await count('svg .trfungus')) === 1);
+  await click('[data-go]');
+  expect('plant: fungus wilts in fresh water', /wet with fresh water/.test(await readout()) && /Leaves \| wilting/.test(await readout()) && /blocks the xylem/.test(await note()), await readout());
+  expect('plant: the xylem goal passes', (await call('check')).ok);
+  await all('plant fault xylem waited');
+  await p.evaluate(() => window.__w.lock(true));
+  expect('plant: lock in fault mode', (await btnOff('[data-k="none"]')) === true && (await btnOff('[data-r]')) === true);
+  for (const g of [{ fault: 'ring' }, { fault: 'xylem' }]) {
+    await mount('plant', { mode: 'fault', goal: g });
+    await call('reveal');
+    expect(`plant: reveal ${g.fault}`, (await call('check')).ok);
+  }
+  await mount('plant', { mode: 'flow', goal: { pick: 'phloem' } });
+  await call('reveal');
+  expect('plant: reveal phloem', (await call('check')).ok);
+  await mount('plant', { mode: 'fault', fault: 'ring', at: 'end', static: true }, { figure: true });
+  expect('plant: static has no buttons', (await count('button')) === 0 && /short of food/.test(await readout()), await readout());
+  await all('plant static');
+  await mount('plant', { mode: 'fault' }, { free: true });
+  for (const k of ['none', 'salty', 'xylem', 'ring']) { await click(`[data-k="${k}"]`); await all(`plant free ${k}`); await click('[data-go]'); await all(`plant free ${k} waited`); }
+
+  // 6. roothair: into the root hair cell
+  await mount('roothair', { soil: 'sea', goal: { into: true } });
+  expect('roothair: starts in salty soil water', /Soil water \| very salty/.test(await readout()) && /Water moves \| \?/.test(await readout()), await readout());
+  expect('roothair: not ready before waiting', (await call('ready')) === false);
+  expect('roothair: wait first', /Wait an hour first/.test((await call('check')).msg));
+  expect('roothair: dots before', (await count('svg .trh2o')) === 28 && (await count('svg .trsol')) === 20, `${await count('svg .trh2o')} ${await count('svg .trsol')}`);
+  await all('roothair sea fresh');
+  await click('[data-go]');
+  const rs = await readout();
+  expect('roothair: the sea draws water out', /out of the cell/.test(rs) && /wilts/.test(rs) && /water moves out/.test(await drawn()), rs);
+  expect('roothair: dots kept', (await count('svg .trh2o')) === 28);
+  const h1 = await call('check');
+  expect('roothair: out is not in', !h1.ok && /In which soil water would water move in/.test(h1.msg), JSON.stringify(h1));
+  await all('roothair sea waited');
+  await click('[data-s="rain"]');
+  expect('roothair: a chip resets the run', (await call('ready')) === false && /dilute, after rain/.test(await readout()), await readout());
+  await click('[data-go]');
+  const rr = await readout();
+  expect('roothair: after rain water moves in', /into the cell/.test(rr) && /stays firm/.test(rr) && /water moves in/.test(await drawn()) && /osmosis/.test(await note()), rr);
+  expect('roothair: the into goal passes', (await call('check')).ok);
+  await all('roothair rain waited');
+  await click('[data-r]');
+  expect('roothair: start again', (await call('ready')) === false && (await btnOff('[data-go]')) === false);
+  await p.evaluate(() => window.__w.lock(true));
+  expect('roothair: lock', (await btnOff('[data-s="sea"]')) === true && (await btnOff('[data-go]')) === true);
+  await mount('roothair', { soil: 'rain', goal: { out: true } });
+  await click('[data-go]');
+  expect('roothair: in is not out', /would it move out/.test((await call('check')).msg));
+  for (const g of [{ into: true }, { out: true }]) {
+    await mount('roothair', { soil: g.into ? 'sea' : 'rain', goal: g });
+    await call('reveal');
+    expect(`roothair: reveal ${Object.keys(g)[0]}`, (await call('check')).ok);
+  }
+  await mount('roothair', { soil: 'sea', at: 'end', static: true }, { figure: true });
+  expect('roothair: static has no buttons', (await count('button')) === 0 && /wilts/.test(await readout()), await readout());
+  await all('roothair static');
+  await mount('roothair', {}, { free: true });
+  for (const s2 of ['rain', 'sea']) { await click(`[data-s="${s2}"]`); await all(`roothair free ${s2}`); await click('[data-go]'); await all(`roothair free ${s2} waited`); }
 
   console.log(JSON.stringify({ widths: W, dark: DARK, ok: ok.length, issues, errs }, null, 1));
   await b.close();

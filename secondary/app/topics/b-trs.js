@@ -37,6 +37,31 @@
    diffusion, as in the digestive system topic; that absorption
    also uses active transport is Sec 3 and 4. Red blood cells,
    plasma and haemoglobin are Sec 3 and 4 and are not named.
+   In the plant lessons: the dye's rise in celery, 5 cm an hour, is
+   illustrative. Xylem and phloem are named, but not the bundles
+   they run in (Sec 3 and 4). The phloem of a tree is placed in its
+   bark and the xylem in the wood, which is true of woody stems.
+   Osmosis is described, as the syllabus asks, as water moving
+   through a membrane from a dilute solution into a more
+   concentrated one; water potential is Sec 3 and 4. Mineral salts
+   are said to diffuse into root hair cells when there are more of
+   them outside, as the syllabus words it; that roots also take
+   them in by active transport is Sec 3 and 4. Leaves losing water
+   to the air is told without naming transpiration (Sec 3 and 4).
+   A fungus that blocks the xylem is real (it kills banana plants,
+   for one), and the plant's faults are drawn larger than life.
+   In When transport goes wrong: a blocked artery of the heart's
+   own muscle is told as a heart attack, without the heart's
+   structure, which is not required. The harms of drug abuse are
+   given in general terms (a racing or uneven heartbeat, raised
+   blood pressure, damaged vessels, infections from shared
+   needles), as health education gives them; no drug is named. The
+   Human Organ Transplant Act is described as it stands in 2026:
+   adult citizens and permanent residents are presumed to consent
+   to giving their kidneys, liver, heart and corneas after death
+   unless they opt out, and those who opt out get lower priority if
+   they later need one of these organs. Its details should be
+   checked against the Ministry of Health if the law changes.
    Copy rule: no hyphens or dashes in any visible text.
    ========================================================= */
 (function () {
@@ -46,8 +71,7 @@
   window.Studio.topic({
     id: 'b-trs', subject: 'biology', floor: 1,
     unit: 'Lower Sec: transport in humans and plants',
-    blurb: 'A large body needs a way to carry food and oxygen to cells far from its surface. This unit follows the blood from the heart round the body and back, and watches diffusion at work where the blood passes the cells.',
-    coming: ['Transport in plants', 'When transport goes wrong'],
+    blurb: 'A large body needs a way to carry food and oxygen to cells far from its surface. This unit follows the blood from the heart round the body and back, watches diffusion at work where the blood passes the cells, traces water and food through a plant, and asks what happens when one part fails.',
 
     lessons: [
       /* ---------------- 1 ---------------- */
@@ -235,6 +259,137 @@
         say: { prompt: 'In your own words: how does oxygen get from your blood into a muscle cell, and why does it go that way?',
           ref: 'Oxygen diffuses from the blood in the capillaries into the muscle cell, because it is more concentrated in the blood than in the cell. The cell keeps using oxygen in respiration, so the difference stays and oxygen keeps diffusing in.' },
       },
+      /* ---------------- 4 ---------------- */
+      {
+        id: 'plants', title: 'Transport in plants', mins: 8, ideas: ['lb-xyl', 'lb-osmroot', 'lb-difftr'],
+        goal: 'Say what the xylem and the phloem carry, and explain how water enters a root by osmosis.',
+        screens: [
+          { type: 'widget', title: 'Celery in red dye',
+            text: 'A stalk of celery, cut from its plant, stands in water coloured with red dye. Water will travel up the stalk, carrying the dye with it.',
+            ask: 'Leave the stalk in the dye, then cut across it where the dye has reached.',
+            widget: { type: 'celery', t: 0, cuts: ['low', 'mid', 'top'], goal: { see: true } },
+            hint: 'Give it a few hours in the dye first, then cut near the bottom.',
+            why: 'The red shows only in small spots, in a ring near the edge, and the rest of the stalk stays pale. The water travelled up in particular tubes, not through every cell.' },
+          { type: 'choice', title: 'Particular tubes',
+            ask: 'What do the red spots tell you?',
+            options: ['Water travels up the stalk in particular tubes, which carried the dye', 'Every cell of the stalk carries water upwards', 'The stalk makes red dye in some of its cells', 'Water travels down the stalk from the leaves'], answer: 0,
+            hint: 'Is the red everywhere in the cut, or only in some places?',
+            wrong: { 1: 'If every cell carried the water, the whole cut would be red. Where is the red?', 2: 'A stalk stood in plain water has no red spots, so the red came from the dye.', 3: 'The stalk stood with its base in the dye. Which way did the dye go?' },
+            why: 'Only some places took up the dye, so water moves up the stalk in particular tubes. They are called the xylem.' },
+          { type: 'say', title: 'Xylem and phloem',
+            text: [`The tubes that carried the dye are the ${term('xylem')}. Xylem carries water and ${term('mineral salts')} from the roots to the other parts of the plant.`, `Beside the xylem runs the ${term('phloem')}. Phloem carries food made in the leaves to the other parts of the plant: the roots, the growing tips, the flowers and the fruits.`] },
+          { type: 'widget', title: 'Up to the leaves',
+            text: 'The water rising in the stalk is on its way somewhere.',
+            ask: 'Find out whether the dye reaches the leaves.',
+            widget: { type: 'celery', t: 1, goal: { leaf: true } },
+            hint: 'Cut a leaf. If it is still green, give a fresh stalk longer in the dye.',
+            hint2: 'Set 4 hours in the dye, then cut a leaf.',
+            why: 'After about 4 hours the veins of the leaves turn red. The xylem runs up the stalk and on into every leaf, through its veins, carrying water to the cells that make food.' },
+          { type: 'widget', title: 'Food for the roots',
+            text: 'A young tree makes its food in its leaves, by photosynthesis. Its roots are underground in the dark and make none, yet they need food to stay alive and grow.',
+            ask: 'Show the tubes that carry food to the roots.',
+            widget: { type: 'plant', mode: 'flow', goal: { pick: 'phloem' } },
+            hint: 'Which tubes start in the leaves?',
+            why: 'The phloem carries food from the leaves to the parts that cannot make it: down to the roots, and up to the fruit and the growing tip. The xylem carries water and mineral salts only upwards, from the roots.' },
+          { type: 'widget', title: 'A ring of bark',
+            text: 'In a tree, the phloem lies in the bark and the xylem lies in the wood beneath. Gardeners have long known what happens when a ring of bark is cut from a trunk.',
+            ask: 'Remove a ring of bark, then wait a few weeks.',
+            widget: { type: 'plant', mode: 'fault', faults: ['none', 'ring'], goal: { fault: 'ring' } },
+            hint: 'Choose Bark ringed, then wait.',
+            why: 'The bark just above the ring swelled with food that the phloem carried down and could take no further, and the roots below were cut off from food. The leaves stayed fresh, because the xylem in the wood still carried water up.' },
+          { type: 'choice', title: 'Months later',
+            ask: 'What happens to the ringed tree over the following months?',
+            options: ['Its roots starve and die, and then the whole tree dies', 'Nothing, since its leaves still get water', 'The ring grows back at once and the tree recovers', 'Only the leaves die, since the phloem carries water to them'], answer: 0,
+            hint: 'What do the roots need that only the leaves can make?',
+            wrong: { 1: 'The leaves are fine for now. What are the roots missing?', 2: 'Bark takes years to grow across a full ring, if it ever does. What happens to the roots meanwhile?', 3: 'The phloem carries food, not water. Which part is cut off from its food?' },
+            why: 'Without food from the phloem, the roots cannot respire or grow, so they die. Then nothing takes in water, and the whole tree dies. Cutting one part harms the whole plant.' },
+          { type: 'widget', title: 'Into the root',
+            text: `Water enters a plant through its ${term('root hair cells')}, which grow out between the particles of soil. A field near the coast was flooded by the sea last week.`,
+            ask: 'Find soil water from which water moves into the root hair cell.',
+            widget: { type: 'roothair', soil: 'sea', goal: { into: true } },
+            hint: 'Wait an hour and watch which way the water goes. Then try the other soil water.',
+            why: 'After rain, the soil water is more dilute than the cell sap, so water moves into the root hair cell through its membrane. In soil flooded by the sea, the soil water is more concentrated than the sap, so water moves out.' },
+          { type: 'say', title: 'Osmosis',
+            text: [`${term('Osmosis')} is the movement of water through a membrane, from a dilute solution into a more concentrated one. It is how water enters the root hair cells from the soil.`, 'Other substances enter and leave plant cells by diffusion: mineral salts diffuse into the root hair cells when there are more of them in the soil water than in the cell, and gases diffuse into and out of the cells of a leaf.'] },
+          { type: 'choice', title: 'Gases in a leaf',
+            text: 'On a sunny day, the cells of a leaf photosynthesise, using carbon dioxide and making oxygen.',
+            ask: 'Which way does carbon dioxide move between the air and the leaf’s cells, and why?',
+            options: ['Into the cells, by diffusion, because they use it up, so it is less concentrated inside', 'Out of the cells, because they make it', 'Into the cells, carried there by the phloem', 'It does not move: the leaf makes its own'], answer: 0,
+            hint: 'Photosynthesis uses carbon dioxide. Where is there less of it?',
+            wrong: { 1: 'In sunlight a leaf uses carbon dioxide faster than it makes it. Where is it less concentrated?', 2: 'The phloem carries food from the leaves. How do gases get in?', 3: 'Photosynthesis uses carbon dioxide; it does not make it.' },
+            why: 'Photosynthesis uses carbon dioxide, so it stays less concentrated in the leaf’s cells than in the air, and it diffuses in. Oxygen, which photosynthesis makes, diffuses out.' },
+        ],
+        takeaways: [
+          'The xylem carries water and mineral salts from the roots to the other parts of the plant; the phloem carries food from the leaves to the other parts.',
+          'Water enters the root hair cells by osmosis, from the dilute soil water into the more concentrated cell sap.',
+          'Gases and mineral salts move into and out of plant cells by diffusion.',
+        ],
+        say: { prompt: 'In your own words: what do the xylem and the phloem each carry, and how does water get into a root?',
+          ref: 'The xylem carries water and mineral salts from the roots to the rest of the plant, and the phloem carries food from the leaves to the rest of the plant. Water enters the root hair cells by osmosis, from the dilute soil water into the more concentrated cell sap.' },
+      },
+
+      /* ---------------- 5 ---------------- */
+      {
+        id: 'wrong', title: 'When transport goes wrong', mins: 8, ideas: ['lb-trsill'],
+        goal: 'Explain how the failure of one part harms a whole transport system, and weigh the questions a heart transplant raises.',
+        screens: [
+          { type: 'widget', title: 'Wilting in wet soil',
+            text: 'A gardener waters a young tree well with fresh water, yet within a few weeks its leaves wilt.',
+            ask: 'Find the fault that makes the leaves wilt though the soil is wet with fresh water.',
+            widget: { type: 'plant', mode: 'fault', goal: { fault: 'xylem' } },
+            hint: 'Try each fault, waiting a few weeks each time. Read the soil as well as the leaves.',
+            why: 'A fungus growing in the wood blocks the xylem, so water from the roots cannot reach the leaves. Their cells keep losing water to the air and get none back, so the leaves wilt. Banana plants can be killed this way, by a fungus that blocks their xylem.' },
+          { type: 'choice', title: 'Water at the roots',
+            ask: 'The roots of the tree with the fungus still take in plenty of water. Why do its leaves wilt?',
+            options: ['The blocked xylem cannot carry the water up, while the leaves keep losing water to the air', 'The roots stop taking in water', 'The phloem stops carrying water to the leaves', 'The leaves take in too much water and burst'], answer: 0,
+            hint: 'Where is the blockage, and which way must the water travel?',
+            wrong: { 1: 'The soil is wet and the roots are healthy. Where does the water get stuck?', 2: 'The phloem carries food, not water.', 3: 'Wilting leaves are short of water, not full of it.' },
+            why: 'The roots do their job, but the xylem between them and the leaves is blocked. The leaves lose water and get none back. One failing part harms parts far from it.' },
+          { type: 'say', title: 'One part fails',
+            text: ['A transport system works as a whole. In a plant, the roots take in water, the xylem carries it up, the leaves make food and the phloem carries it to every part.', 'In you, the heart pumps, the vessels carry the blood, and the capillaries exchange substances with every cell. When one part fails, parts far from it suffer.'] },
+          { type: 'choice', title: 'The heart’s own supply',
+            text: 'The muscle of the heart works all your life, so its cells need oxygen too. It gets its blood through small arteries of its own. Over many years, fatty deposits can narrow one of them, until it is blocked.',
+            ask: 'What happens when it is blocked?',
+            options: ['The heart muscle beyond the blockage runs short of oxygen, so the heart pumps less well and every organ may get less blood', 'Nothing, since the heart is always full of blood', 'Only that artery is harmed', 'The blood flows backwards round the blockage'], answer: 0,
+            hint: 'Muscle cells beyond a blockage get no fresh blood. What does the heart do for the rest of the body?',
+            wrong: { 1: 'The blood inside the heart is pumped through it; the muscle cells are fed by their own arteries. What happens to cells beyond a blockage?', 2: 'The muscle beyond the blockage depends on that artery. What does it run short of?', 3: 'Blood cannot pass a complete blockage. What happens to the cells beyond it?' },
+            why: 'Beyond the blockage the muscle cells get no fresh blood, so they run short of oxygen and can stop working or die. This is a heart attack. A weakened heart pumps less blood to every organ, so one blocked vessel can affect the whole body.' },
+          { type: 'multi', title: 'Drugs and the transport system',
+            text: 'Abusing drugs harms many systems of the body, the transport system among them.',
+            ask: 'Which of these are harmful effects of drug abuse on the transport system?',
+            options: ['Some drugs make the heart beat too fast or unevenly', 'Some drugs raise blood pressure and damage the blood vessels', 'Sharing needles to inject drugs can carry infections into the blood', 'Drugs make the blood carry more oxygen to every cell', 'Drugs make new blood vessels grow to the muscles'], answers: [0, 1, 2],
+            hint: 'Three are harms. The other two would be benefits, which drug abuse does not bring.',
+            why: 'Some drugs make the heart race or beat unevenly, which can bring on a heart attack, and some raise blood pressure and damage the vessels, which can cause a stroke when a vessel in the brain is blocked or bursts. Shared needles carry infections straight into the blood, which takes them to every organ.' },
+          { type: 'choice', title: 'Every organ',
+            ask: 'Why can harm to the heart and blood vessels damage so many other organs?',
+            options: ['Every organ depends on the blood to bring oxygen and digested food and take away carbon dioxide', 'The heart controls every organ by sending it messages', 'What the blood carries never leaves the vessels', 'Every organ is part of the heart'], answer: 0,
+            hint: 'What does the blood bring to every cell?',
+            wrong: { 1: 'The heart is a pump. What does the blood it pumps bring to every organ?', 2: 'Substances pass out of the capillaries into the cells of every organ. What do the cells depend on?', 3: 'The organs are separate, but each depends on what the heart pumps.' },
+            why: 'Every cell, in every organ, depends on the blood for oxygen and digested food and to take away carbon dioxide. If the heart or the vessels fail, every organ suffers, the brain within minutes.' },
+          { type: 'say', title: 'A new heart',
+            text: [`When a heart fails beyond repair, a surgeon may give the patient a ${term('heart transplant')}: the healthy heart of a ${term('donor')} who has died is put in place of their own.`, 'In Singapore, under the Human Organ Transplant Act, adult citizens and permanent residents are counted as willing to give their kidneys, liver, heart and corneas after death, unless they have chosen to opt out.'] },
+          { type: 'choice', title: 'Consent',
+            text: 'Some countries take organs only from people who chose, while alive, to opt in. Singapore asks those who do not wish to give to opt out.',
+            ask: 'Why does the law let a person opt out?',
+            options: ['To respect each person’s right to decide what happens to their own body', 'Because organs from some people do not work', 'To make transplants cheaper', 'Because doctors cannot tell whether a heart is healthy'], answer: 0,
+            hint: 'What do opting in and opting out both let a person do?',
+            wrong: { 1: 'Whether an organ is suitable is decided by doctors at the time. What does opting out let the person decide?', 2: 'Cost is not the reason. What does the choice protect?', 3: 'Doctors test every organ. What does opting out protect?' },
+            why: 'Both systems turn on consent: a person’s say over their own body. Opting in waits for a yes; opting out takes a yes unless the person says no, which gives more organs but asks each person to know the law and decide. People weigh this differently, and that is the ethical question.' },
+          { type: 'multi', title: 'Who gets the heart?',
+            text: 'There are far fewer donor hearts than patients waiting for one, so doctors must decide who receives each heart.',
+            ask: 'Which of these are fair grounds for deciding?',
+            options: ['How urgently the patient needs a new heart', 'How well the heart matches the patient’s body, such as blood group and size', 'How long the patient has been waiting', 'How rich the patient is', 'How famous the patient is'], answers: [0, 1, 2],
+            hint: 'Three are about the patient’s need and the chance that the heart will work. Two are not.',
+            why: 'Urgency, a good match and time on the waiting list give each heart the best chance of saving a life and treat patients equally; wealth and fame do not. In Singapore, a person who has opted out is given lower priority if they later need one of these organs. Some people think that fair, and others do not.' },
+        ],
+        takeaways: [
+          'When one part of a transport system fails, parts far from it suffer: a blocked xylem wilts the leaves, and a blocked artery starves the heart muscle beyond it.',
+          'Drug abuse harms the heart and the blood vessels, and so every organ that depends on the blood.',
+          'Heart transplants raise questions of consent, and of who should receive the few hearts there are.',
+        ],
+        say: { prompt: 'In your own words: why can a problem in one part of a transport system harm the whole organism?',
+          ref: 'The parts of a transport system depend on one another, and every cell depends on what it carries. If one part fails, such as a blocked xylem or a blocked artery, substances stop reaching the cells beyond it, so parts far from the fault are harmed too.' },
+      },
     ],
 
     keyIdeas: [
@@ -243,6 +398,11 @@
       { id: 'capex', text: '<b>Capillaries</b> run between the cells of every organ, joining arteries to veins. They are the site of exchange, where substances pass between the blood and the cells.', say: 'What happens in the capillaries?' },
       { id: 'diffuse', text: 'At the capillaries, digested food and oxygen <b>diffuse</b> from the blood into the cells, and carbon dioxide diffuses from the cells into the blood, each from where it is more concentrated to where it is less.', say: 'How do substances pass between the blood and the cells?' },
       { id: 'pump', text: 'The heart is a <b>pump</b> that keeps the blood flowing, so fresh blood keeps up the difference in concentration. If a vessel is blocked, the cells beyond it run short.', say: 'Why must the blood keep flowing, and what happens if a vessel is blocked?' },
+      { id: 'xylem', text: 'The <b>xylem</b> carries water and mineral salts from the roots to the other parts of the plant. The phloem carries food from the leaves to the other parts.', say: 'What do the xylem and the phloem each carry?' },
+      { id: 'osmosis', text: 'Water enters the root hair cells by <b>osmosis</b>: it moves through the membrane from the dilute soil water into the more concentrated cell sap.', say: 'How does water get into a root?' },
+      { id: 'plantdiff', text: 'Gases and mineral salts move into and out of plant cells by <b>diffusion</b>: in sunlight, carbon dioxide diffuses into the cells of a leaf, and oxygen diffuses out.', say: 'How do gases and mineral salts get into and out of plant cells?' },
+      { id: 'fail', text: 'When <b>one part fails</b>, parts far from it suffer: a blocked xylem wilts the leaves, a ringed trunk starves the roots, and a blocked artery starves the heart muscle beyond it.', say: 'Why does the failure of one part harm the whole system?' },
+      { id: 'ethics', text: 'Drug abuse harms the heart and the blood vessels. A <b>heart transplant</b> raises questions of donor consent and of fair priority for the few hearts there are.', say: 'What questions does a heart transplant raise?' },
     ],
 
     glossary: [
@@ -254,6 +414,13 @@
       { term: 'vein', def: 'A blood vessel that carries blood towards the heart.' },
       { term: 'capillary', def: 'A tiny blood vessel between the cells of an organ, where substances pass between the blood and the cells.' },
       { term: 'diffusion', def: 'The net movement of particles from a region where they are more concentrated to a region where they are less concentrated.' },
+      { term: 'xylem', def: 'Tubes in a plant that carry water and mineral salts from the roots to the other parts.' },
+      { term: 'phloem', def: 'Tubes in a plant that carry food from the leaves to the other parts.' },
+      { term: 'mineral salts', def: 'Substances dissolved in the soil water that a plant takes in through its roots and needs to grow.' },
+      { term: 'root hair cell', def: 'A cell of a root that grows out between the soil particles, through which water enters the plant.' },
+      { term: 'osmosis', def: 'The movement of water through a membrane from a dilute solution into a more concentrated one.' },
+      { term: 'heart transplant', def: 'An operation that puts the healthy heart of a donor in place of a heart that has failed.' },
+      { term: 'donor', def: 'A person who gives an organ or blood to help another.' },
     ],
 
     quiz: [
@@ -298,18 +465,46 @@
         ask: 'What happens to the muscle cells beyond the clot?',
         options: ['They run short of oxygen and digested food, since no fresh blood reaches their capillaries', 'Nothing, since oxygen can still diffuse to them from the clot', 'They get more oxygen, since the blood stays beside them longer', 'Only the carbon dioxide in them is affected'], answer: 0,
         why: 'Without fresh blood, the oxygen in their capillaries soon runs low, so little is left to diffuse in. The cells beyond the blockage run short: one failing part affects the system.' },
+      { type: 'choice', lesson: 'plants',
+        text: 'A white carnation stands in water with blue ink for a day, and its petals turn blue.',
+        ask: 'Which tubes carried the ink up the stem?',
+        options: ['The xylem', 'The phloem', 'The xylem and the phloem equally', 'No tubes: each cell passed it to the next'], answer: 0,
+        why: 'The xylem carries water, and what is dissolved in it, from the base of the stem up to the leaves and flowers.' },
+      { type: 'choice', lesson: 'plants',
+        ask: 'Which tubes carry sugars from a mango tree’s leaves to its fruits?',
+        options: ['The phloem', 'The xylem', 'The root hair cells', 'The veins of the blood'], answer: 0,
+        why: 'The phloem carries food made in the leaves to the other parts of the plant, including the fruits.' },
+      { type: 'choice', lesson: 'plants',
+        text: 'Rice seedlings in a field flooded by the sea wilt and die.',
+        ask: 'Why?',
+        options: ['The soil water is more concentrated than the cell sap, so water leaves the roots by osmosis', 'The salt blocks the phloem', 'Seawater holds too much water for the roots', 'The roots take in so much water that they burst'], answer: 0,
+        why: 'Water moves by osmosis from a dilute solution into a more concentrated one. Salty soil water is more concentrated than the sap, so water leaves the root cells and the seedlings wilt.' },
+      { type: 'choice', lesson: 'wrong',
+        text: 'A fungus blocks the xylem in the stem of a tomato plant growing in wet soil.',
+        ask: 'What happens to its leaves?',
+        options: ['They wilt, though the soil is wet', 'They swell with food', 'They stay fresh, since the phloem brings them water', 'Nothing, since the roots take in more water'], answer: 0,
+        why: 'With the xylem blocked, water from the roots cannot reach the leaves, which keep losing water to the air, so they wilt. One failing part harms parts far from it.' },
+      { type: 'choice', lesson: 'wrong',
+        text: 'A ring of bark is removed from a tree’s trunk. Weeks later, the bark just above the ring has swollen.',
+        ask: 'Why?',
+        options: ['Food carried down in the phloem collects there, since it cannot pass the ring', 'Water carried up in the xylem collects there', 'The tree grows faster there to heal the cut', 'Air enters the trunk through the cut'], answer: 0,
+        why: 'The phloem lies in the bark. Food carried down from the leaves cannot pass the ring, so it collects above it, and the roots below go short.' },
+      { type: 'choice', lesson: 'wrong',
+        ask: 'Why can a drug that damages the heart harm the brain too?',
+        options: ['The brain depends on blood pumped by the heart for its oxygen and digested food', 'The heart sends messages that control the brain', 'Drugs can harm only the organ they first reach', 'The brain pumps blood as the heart does'], answer: 0,
+        why: 'Every organ, the brain among them, depends on the blood the heart pumps for oxygen and digested food. Harm to the heart harms every organ it supplies.' },
     ],
 
     simulate: [
-      { title: 'A body of cells', intro: 'A block of cells in water rich in oxygen. Change its thickness, add blood vessels or not, and let the oxygen diffuse in.',
-        widget: { type: 'reach' },
-        prompts: ['At which thickness do some cells first go short of oxygen?', 'Why does adding blood vessels help, though the oxygen still has to diffuse into each cell?', 'Why might a worm that has no blood vessels be flat?'] },
       { title: 'Round the body', intro: 'Follow the blood from the heart to the body organs and the lungs, and back.',
         widget: { type: 'bloodloop', mode: 'follow' },
         prompts: ['Which vessels leave the heart, and which return to it?', 'Where does the blood take in oxygen, and where does it give it up?', 'Which artery carries blood poor in oxygen, and why is it still an artery?'] },
       { title: 'At the capillary', intro: 'Blood flows past muscle cells. Choose resting or working, flowing or blocked, and watch for a minute.',
         widget: { type: 'capillary' },
         prompts: ['How much oxygen passes into resting cells each minute, and into working ones? Why the difference?', 'Which way does carbon dioxide move, and why?', 'Why do the cells run short when the blood is blocked, though the blood held oxygen at first?'] },
+      { title: 'A young tree', intro: 'Give a young tree a fault, or none, and wait a few weeks to see what fails.',
+        widget: { type: 'plant', mode: 'fault' },
+        prompts: ['Two faults make the leaves wilt. How are their causes different?', 'Why do the leaves of the ringed tree stay fresh, though the tree is dying?', 'Which part of the tree does each fault harm first, and which parts suffer later?'] },
     ],
   });
 })();
