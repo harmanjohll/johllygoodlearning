@@ -137,7 +137,7 @@ button.bpk-cell{appearance:none;cursor:pointer;touch-action:manipulation;border-
 button.bpk-cell:hover:not(:disabled){border-color:var(--subj)}
 button.bpk-cell.seen{background:var(--soft);border-color:var(--subj)}
 button.bpk-cell:disabled{cursor:default}
-.bpk-cell .nm{font-weight:700;font-size:15.5px;line-height:1.2}
+.bpk-cell .nm{font-weight:700;font-size:15px;line-height:1.2}
 .bpk-cell .nm.q{color:var(--ink3)}
 .bpk-line{font-size:18px;line-height:1.4;text-align:center;min-height:2.9em;color:var(--ink)}
 .bpk-tiga{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:100%}
@@ -171,7 +171,7 @@ button.bpk-cell:disabled{cursor:default}
 .bpk-lintas{display:grid;gap:12px;width:100%}
 .bpk-lintas .pic-svg{width:100%;max-width:none;margin:0}
 .bpk-acts{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
-.bpk-btn{appearance:none;font:700 18px/1.2 var(--text);color:var(--ink);background:var(--paper);border:1.5px solid var(--subj);border-bottom-width:3.5px;border-radius:12px;min-height:52px;padding:6px 16px;cursor:pointer;touch-action:manipulation;flex:1 1 120px;max-width:200px;transition:transform .1s,background .15s}
+.bpk-btn{appearance:none;font:700 17px/1.2 var(--text);color:var(--ink);background:var(--paper);border:1.5px solid var(--subj);border-bottom-width:3.5px;border-radius:12px;min-height:52px;padding:6px 10px;cursor:pointer;touch-action:manipulation;flex:1 1 120px;max-width:200px;transition:transform .1s,background .15s}
 .bpk-btn:active:not(:disabled){transform:translateY(2px)}
 .bpk-btn:hover:not(:disabled){background:var(--soft)}
 .bpk-btn:disabled{opacity:.45;cursor:default}
@@ -335,8 +335,8 @@ button.bpk-cell:disabled{cursor:default}
     const v = o.veh ? V[o.veh] : null, at = v ? v.at : null, d = o.place ? D[o.place] : null;
     const sea = !!(d && d.sea);
     const px = o.from ? 62 : 34, edge = sea ? 238 : 340;
-    let s = '';
-    if (at === 'udara') s += awan(110, 36, 0.9) + awan(220, 24, 0.7);
+    let s = '', labels = '';
+    if (at === 'udara') s += awan(104, 44, 0.9) + awan(222, 34, 0.7);
     // the land under the person, and the ground for land places
     if (at === 'laut') s += '<line class="ground" x1="0" y1="132" x2="76" y2="132"/>';
     else s += `<line class="ground" x1="0" y1="132" x2="${edge}" y2="132"/>`;
@@ -348,13 +348,13 @@ button.bpk-cell:disabled{cursor:default}
     if (d) {
       const sc = Math.min(1.1, 84 / d.w, 84 / d.h), by = sea ? 128 : 132;
       s += put(d.svg, 292, by, sc.toFixed(3));
-      s += `<text class="bpk-t" x="292" y="147">${esc(PL[o.place].nama)}</text>`;
+      labels += `<text class="bpk-t" x="292" y="147">${esc(PL[o.place].nama)}</text>`;
     } else s += '<rect class="bpk-tanya" x="258" y="64" width="68" height="62" rx="10"/><text class="bpk-tq" x="292" y="104">?</text>';
     // the person
     if (o.from) s += put(D[o.from].svg, 24, 132, 0.46);
     const w = WHO[o.who] || {};
     s += S.PERSON(px, 132, w.big ? 0.9 : 0.76, w);
-    s += `<text class="bpk-t" x="${px}" y="147">${esc(o.who || 'Saya')}</text>`;
+    labels += `<text class="bpk-t" x="${px}" y="147">${esc(o.who || 'Saya')}</text>`;
     // the vehicle
     if (v) {
       const sv = Math.min(1.1, 140 / v.w, (at === 'udara' ? 50 : 58) / v.h);
@@ -362,7 +362,7 @@ button.bpk-cell:disabled{cursor:default}
       s += `<g${o.anim ? ' class="bpk-masuk"' : ''}>${put(v.svg, 158, y, sv.toFixed(3))}</g>`;
       if (at === 'laut') s += `<rect class="bpk-airdepan" x="76" y="128" width="${sea ? 264 : 176}" height="22"/>${ombak(84, sea ? 330 : 244, 131)}`;
     } else s += '<rect class="bpk-tanya" x="118" y="70" width="80" height="54" rx="10"/><text class="bpk-tq" x="158" y="106">?</text>';
-    return s;
+    return s + labels;
   }
 
   /* ---------- the zebra crossing (viewBox 0 0 340 172) ---------- */
@@ -389,12 +389,12 @@ button.bpk-cell:disabled{cursor:default}
     return s;
   })();
   const LAJU_KANAN = '<path class="bpk-laju" d="M18 100h16M12 108h20M18 116h14"/>';
-  const LAJU_KIRI = '<path class="bpk-laju" d="M318 58h14M314 66h20M320 74h12"/>';
+  const LAJU_KIRI = '<path class="bpk-laju" d="M325 58h12M323 66h15M327 74h10"/>';
   /** The crossing as a still picture. o: { green, at: 'tepi'|'seberang', hair, press }. */
   function lintasSvg(o) {
     const g2 = !!o.green;
     return LINTAS_BG
-      + (g2 ? '' : LAJU_KIRI) + put(V.bas.svg, g2 ? 260 : 284, 82, 0.5, 'scale(-1 1)')
+      + (g2 ? '' : LAJU_KIRI) + put(V.bas.svg, 290, 82, 0.5, 'scale(-1 1)')
       + (g2 ? '' : LAJU_KANAN) + put(V.kereta.svg, g2 ? 88 : 72, 124, 0.75)
       + lampu(218, 40, 11, g2)
       + `<rect class="bpk-kotaklampu" x="227" y="126" width="15" height="17" rx="2"/><circle class="${o.press ? 'bpk-kin' : 'paper'}" cx="234.5" cy="134.5" r="3.8"/>`
@@ -410,10 +410,11 @@ button.bpk-cell:disabled{cursor:default}
     + '<rect class="bpk-kaki" x="0" y="96" width="340" height="8"/><rect class="bpk-jalan" x="0" y="104" width="340" height="62"/>'
     + '<path class="bpk-tanda" d="M6 135h18M40 135h18M74 135h18M108 135h18M142 135h18M176 135h18M210 135h18M244 135h18M278 135h18M312 135h18"/>'
     + '<rect class="bpk-kaki" x="0" y="166" width="340" height="6"/>'
-    + put(V.bas.svg, 84, 132, 0.8) + put(V.teksi.svg, 262, 132, 0.8)
-    + put(V.lori.svg, 178, 164, 0.82) + put(V.motosikal.svg, 302, 164, 0.62);
+    + put(V.bas.svg, 72, 132, 0.8) + put(V.teksi.svg, 272, 132, 0.8)
+    + put(V.lori.svg, 172, 164, 0.82) + put(V.motosikal.svg, 300, 164, 0.62);
   const MRT_SC = '<rect class="dye" x="0" y="6" width="340" height="14"/>'
-    + '<rect class="soft" x="14" y="70" width="40" height="80"/><rect class="soft" x="62" y="48" width="34" height="102"/><rect class="soft" x="104" y="84" width="46" height="66"/><rect class="soft" x="156" y="60" width="32" height="90"/>'
+    + [[14, 70, 40], [62, 48, 34], [104, 84, 46], [156, 60, 32]].map(([x, y, w]) => `<rect class="soft" x="${x}" y="${y}" width="${w}" height="${150 - y}"/>`
+      + Array.from({ length: Math.floor((140 - y) / 16) }, (_, r) => Array.from({ length: Math.floor((w - 6) / 12) }, (_, c) => `<rect class="paper" x="${x + 6 + c * 12}" y="${y + 8 + r * 16}" width="6" height="8"/>`).join('')).join('')).join('')
     + '<rect class="fill" x="202" y="20" width="6" height="106"/><rect class="fill" x="322" y="20" width="6" height="106"/>'
     + '<path class="ink" d="M248 20v12M284 20v12"/><rect class="bpk-putih" x="236" y="32" width="60" height="26" rx="4"/><text class="bpk-tb2" x="266" y="51">MRT</text>'
     + '<rect class="bpk-jalan" x="0" y="150" width="196" height="22"/><path class="bpk-rel" d="M0 150H196"/>'
@@ -549,7 +550,7 @@ button.bpk-cell:disabled{cursor:default}
     const changed = () => { if (ctx && ctx.changed) ctx.changed(); };
     const w = el('div', 'bpk-jln');
     if (stat) {
-      w.innerHTML = `<div class="bpk-strip"><svg class="pic-svg" viewBox="0 0 340 150" role="img" aria-label="${esc(cfg.alt || `${who}, ${nama(veh)}, ${PL[place].nama}`)}">${strip({ who, veh, place, from: cfg.from })}</svg></div>`;
+      w.innerHTML = `<div class="bpk-strip"><svg class="pic-svg" viewBox="0 14 340 136" role="img" aria-label="${esc(cfg.alt || `${who}, ${nama(veh)}, ${PL[place].nama}`)}">${strip({ who, veh, place, from: cfg.from })}</svg></div>`;
       host.appendChild(w);
       return { ready: () => true, check: () => ({ ok: true }) };
     }
@@ -565,7 +566,7 @@ button.bpk-cell:disabled{cursor:default}
     const whoObj = who === 'Saya' ? ['kamu', 'you'] : [who, who];
     const sentence = () => `${who} naik ${veh ? nama(veh) : '…'} ke ${place ? PL[place].nama : '…'}.`;
     function paint() {
-      stripEl.innerHTML = `<svg class="pic-svg" viewBox="0 0 340 150" role="img" aria-label="${esc(sentence())}">${strip({ who, veh, place, anim })}</svg>`;
+      stripEl.innerHTML = `<svg class="pic-svg" viewBox="0 14 340 136" role="img" aria-label="${esc(sentence())}">${strip({ who, veh, place, anim })}</svg>`;
       anim = false;
       const slot = (txt, m) => `<span class="bpk-slot${txt ? ' on' : ''}${m ? ' ' + m : ''}">${txt || ' '}</span>`;
       ayatEl.innerHTML = `${esc(who)} naik ${slot(veh && nama(veh), marks && marks.v)} ke ${slot(place && PL[place].nama, marks && marks.p)}.`;
@@ -660,7 +661,7 @@ button.bpk-cell:disabled{cursor:default}
     reset();
     const w = el('div', 'bpk-lintas');
     w.innerHTML = `<svg class="pic-svg" viewBox="0 0 340 172" role="img" aria-label="Sebatang jalan raya dengan lintasan pejalan kaki dan lampu isyarat. ${esc(who)} di tepi jalan.">${LINTAS_BG}
-      <g class="bpk-gerak" data-g="bas"><g class="bpk-lj">${LAJU_KIRI}</g>${put(V.bas.svg, 284, 82, 0.5, 'scale(-1 1)')}</g>
+      <g data-g="bas"><g class="bpk-lj">${LAJU_KIRI}</g>${put(V.bas.svg, 290, 82, 0.5, 'scale(-1 1)')}</g>
       <g class="bpk-gerak" data-g="kereta"><g class="bpk-lj">${LAJU_KANAN}</g>${put(V.kereta.svg, 72, 124, 0.75)}</g>
       <g data-g="lampu"></g>
       <rect class="bpk-kotaklampu" x="227" y="126" width="15" height="17" rx="2"/><circle data-g="butang" class="paper" cx="234.5" cy="134.5" r="3.8"/>
@@ -673,7 +674,7 @@ button.bpk-cell:disabled{cursor:default}
     keepEnter(w, '.bpk-btn,.btn');
     const q = (s) => w.querySelector(s);
     const lampEl = q('[data-g="lampu"]'), btnDot = q('[data-g="butang"]'), ring = q('[data-g="cincin"]'), siti = q('[data-g="siti"]');
-    const bas = q('[data-g="bas"]'), kereta = q('[data-g="kereta"]'), lineEl = q('.bpk-line'), again = q('[data-g="semula"]');
+    const kereta = q('[data-g="kereta"]'), lineEl = q('.bpk-line'), again = q('[data-g="semula"]');
     const bTekan = q('[data-a="tekan"]'), bLintas = q('[data-a="lintas"]');
     function paint() {
       const green = light === 'hijau';
@@ -681,7 +682,6 @@ button.bpk-cell:disabled{cursor:default}
       btnDot.setAttribute('class', light === 'tunggu' ? 'bpk-kin' : 'paper');
       ring.innerHTML = mark ? `<ellipse class="bpk-cincin ${mark}" cx="234" cy="68" rx="24" ry="36"/>` : '';
       siti.style.transform = crossed ? 'translateY(-124px)' : 'none';
-      bas.style.transform = green ? 'translateX(-24px)' : 'none';
       kereta.style.transform = green ? 'translateX(16px)' : 'none';
       w.querySelectorAll('.bpk-lj').forEach((x) => { x.style.display = green ? 'none' : ''; });
       bTekan.disabled = locked || crossed; bLintas.disabled = locked || crossed;
@@ -691,7 +691,7 @@ button.bpk-cell:disabled{cursor:default}
     }
     const speakLine = (ms) => { if (S.pref('readAloud', false)) S.speak(ms); };
     function turnGreen() {
-      timer = null; light = 'hijau';
+      timer = null; light = 'hijau'; mark = null;
       said = [`Lampu hijau. Kereta berhenti. ${who} boleh melintas sekarang.`, `The light is green. The cars stop. ${who} can cross now.`];
       S.sfx('tap'); speakLine(said[0]); paint();
     }
@@ -745,7 +745,7 @@ button.bpk-cell:disabled{cursor:default}
   const gbr = (items, o) => Object.assign({ type: 'bpk-gambar', items, static: true }, o || {});
   const jalan = (who, veh, place, alt, from) => ({ type: 'bpk-perjalanan', static: true, who, veh, place, from, alt });
   const tiga = () => box(`<div class="bpk-tiga">${[
-    ['darat', ['kereta', 'mrt'], 'jalan raya: bas, kereta, lori<br>landasan: kereta api, MRT'],
+    ['darat', ['kereta', 'mrt'], 'bas, kereta, MRT'],
     ['laut', ['kapal', 'feri'], 'kapal, feri, bot'],
     ['udara', ['kapalterbang'], 'kapal terbang'],
   ].map(([h, ics, words]) => `<div><b>${h}</b><div class="ik">${ics.map((x) => ico(V[x])).join('')}</div><span>${words}</span></div>`).join('')}</div>`);
@@ -1035,7 +1035,7 @@ button.bpk-cell:disabled{cursor:default}
     ],
     keyIdeas: [
       { id: 'kenderaan', text: g('Kenderaan membawa orang dan barang. Dalam ayat Melayu, gunakan nama Melayu: kereta, bukan car.', 'Vehicles carry people and things. In a Malay sentence, use the Malay name: kereta, not car.'),
-        say: g('Namakan tiga kenderaan di jalan raya.', 'Name three vehicles on the road.'), fig: gbr(L1, { labels: true, alt: 'Bas, kereta, teksi, van, lori, motosikal dan basikal' }) },
+        say: g('Namakan tiga kenderaan di jalan raya.', 'Name three vehicles on the road.'), fig: gbr(['bas', 'kereta', 'teksi', 'lori', 'motosikal', 'basikal'], { labels: true, cols: 3, alt: 'Bas, kereta, teksi, lori, motosikal dan basikal' }) },
       { id: 'tempat', text: g('Kereta api dan MRT bergerak di atas landasan. Kapal, feri dan bot bergerak di laut. Kapal terbang terbang di udara.', 'Trains and the MRT run on tracks. Ships, ferries and boats move at sea. Planes fly in the air.'),
         say: g('Di manakah kapal bergerak? Di manakah kapal terbang bergerak?', 'Where does a ship move? Where does a plane move?'), fig: tiga() },
       { id: 'sebuah', text: g('Kita mengira kenderaan dengan sebuah: sebuah bas. Apabila ada nombor, kita buang se: tiga buah lori.', 'We count vehicles with sebuah. After a number we drop se: tiga buah lori.'),
