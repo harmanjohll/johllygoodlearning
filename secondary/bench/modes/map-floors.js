@@ -213,6 +213,9 @@
     ['lb-mens', 'The menstrual cycle', 'About once a month an ovary releases an egg and the lining of the uterus thickens. If the egg is not fertilised, the lining breaks down and leaves the body during menstruation.', 'LSS 16'],
     ['lb-puberty', 'Puberty and hormones', 'During puberty, hormones act on other systems of the body and bring physical changes, such as a growth spurt, a deeper voice in boys and the start of menstruation in girls.', 'LSS 16'],
     ['lb-hered', 'Heredity', 'Sexual reproduction passes genetic material from parents to offspring. Each child receives a unique combination from the mother, through the egg, and the father, through the sperm, so siblings differ.', 'LSS 16'],
+    ['lb-birthctl', 'Birth control', 'Temporary methods, such as a condom or the contraceptive pill, and permanent ones, cutting and tying the sperm ducts or the oviducts, prevent conception: no egg is released, or a sperm and an egg cannot meet.', 'LSS 16'],
+    ['lb-foetus', 'Substances and the foetus', 'A foetus gets its food and oxygen from its mother’s blood, so substances she takes, such as the chemicals in cigarette smoke, alcohol and drugs, can reach it and harm it.', 'LSS 16'],
+    ['lb-pop', 'A growing population', 'The world’s population passed 8 billion in 2022, each billion since 1960 taking only about 12 to 14 years. More people need more food, water, energy and land.', 'LSS 16'],
     ['lb-sti', 'Bacteria, viruses, antibiotics', 'Some sexually transmitted infections, such as syphilis and gonorrhoea, are caused by bacteria and can be cured with antibiotics. Infections caused by viruses, such as HIV, which leads to AIDS, cannot be cured by antibiotics.', 'LSS 16'],
   ]);
 

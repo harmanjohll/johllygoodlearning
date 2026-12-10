@@ -2,8 +2,7 @@
    Biology · Reproduction · Lower Secondary
    Unit: the human sexual reproductive system. The parts of the
    male and female systems and what each does; fertilisation; the
-   menstrual cycle; puberty and heredity. Health and choices come
-   in the last lesson.
+   menstrual cycle; puberty and heredity; health and choices.
    Source: MOE G2/G3 Lower Secondary Science syllabus (2021),
    topic 16, "Human Sexual Reproductive System": the union of the
    nuclei of an egg and a sperm (inputs of a system) forms a
@@ -56,6 +55,27 @@
    passed on are Sec 3 and 4. The 2 × 2 × 2 × 2 kinds of egg count
    the model's combinations only. Identical twins from one
    fertilised egg are a common textbook point.
+   Health and choices: the birth control methods named (a condom,
+   the contraceptive pill, cutting and tying the sperm ducts or
+   the oviducts) are the usual textbook ones; the pill is said to
+   stop the ovaries releasing eggs, and how its hormones do this
+   is not described. HIV spreading through shared needles and from
+   a mother to her baby, condoms lowering the risk, and medicines
+   keeping HIV under control without a cure, are standard health
+   facts. The foetus is said to get food and oxygen from its
+   mother's blood; the placenta is Sec 3 and 4. Babies of mothers
+   who smoke being lighter on average and more often early, and
+   alcohol harming the growing brain, are standard health facts.
+   Population: 1 billion in about 1804, 2 in 1927, 7 in 2011 and 8
+   in 2022 are the United Nations figures; the slowing of growth
+   is from the same source. The practice outcome on abortion and
+   premarital sex is a say screen, never marked: their
+   consequences stated factually, abstinence as the only certain
+   way to avoid an infection and an unplanned pregnancy (in line
+   with MOE's sexuality education), and a plain note that families
+   and faiths hold different views, with an invitation to talk
+   them over with a parent. Harman was told this framing on 9 Dec
+   2026 and asked to change it if he wished.
    Copy rule: no hyphens or dashes in any visible text.
    ========================================================= */
 (function () {
@@ -67,7 +87,7 @@
   window.Studio.topic({
     id: 'b-repro', subject: 'biology', floor: 1,
     unit: 'Lower Sec: the human reproductive system',
-    blurb: 'Every living thing dies in the end, so every kind survives only by making new individuals. This unit names the parts of the male and female reproductive systems and what each does, follows an egg and a sperm to fertilisation, steps through the monthly cycle that prepares the uterus, and finds why every child is a new combination of its parents.',
+    blurb: 'Every living thing dies in the end, so every kind survives only by making new individuals. This unit names the parts of the male and female reproductive systems and what each does, follows an egg and a sperm to fertilisation, steps through the monthly cycle that prepares the uterus, finds why every child is a new combination of its parents, and weighs the choices that protect health.',
 
     lessons: [
       /* ---------------- 1 ---------------- */
@@ -346,6 +366,72 @@
         say: { prompt: 'In your own words: why do children look like both their parents, but brothers and sisters are not the same?',
           ref: 'The sex cells carry genetic information. At fertilisation the fertilised egg gets half its information from the mother, through the egg, and half from the father, through the sperm, so the child has characteristics from both. Each egg and each sperm carries a different combination of the parent’s information, so every fertilised egg is a new combination, and brothers and sisters differ, unless they are identical twins from one fertilised egg.' },
       },
+      /* ---------------- 5 ---------------- */
+      {
+        id: 'choices', title: 'Health and choices', mins: 7, ideas: ['lb-birthctl', 'lb-sti', 'lb-foetus', 'lb-pop'],
+        goal: 'Explain how birth control prevents conception, why some infections can be cured and others cannot, and how a mother’s choices reach her foetus.',
+        screens: [
+          { type: 'widget', title: 'A permanent method',
+            text: `${term('Birth control')} prevents ${term('conception')}: fertilisation and the start of a pregnancy. One permanent method is an operation in which a doctor cuts and ties a tube on each side of a man’s system.`,
+            ask: 'Which tube must be cut and tied so that semen leaves the body without sperm?',
+            widget: { type: 'repsys', sys: 'male', goal: { find: 'spermduct', wrong: { urethra: 'Cutting the urethra would stop urine leaving too. Which tube carries only sperm?', testis: 'The testes would go on making sperm. Which tubes carry the sperm away?', gland: 'The glands add the fluid. Which tubes bring the sperm to the urethra?' } } },
+            hint: 'Follow a sperm out from the testis. Which tube does it pass along before the urethra?',
+            why: 'With the sperm ducts cut and tied, sperm cannot reach the urethra. The glands still add their fluid, so semen still leaves the body, but with no sperm in it.' },
+          { type: 'widget', title: 'And for a woman',
+            text: 'In the operation for a woman, a tube on each side of her system is cut and tied.',
+            ask: 'Which tube must be cut and tied so that a sperm and an egg can never meet?',
+            widget: { type: 'repsys', sys: 'female', goal: { find: 'oviduct', wrong: { uterus: 'The uterus is not a tube: the baby develops there. Where do a sperm and an egg usually meet?', ovary: 'The ovaries would go on releasing eggs. Which tube does an egg travel along?', cervix: 'The cervix is the neck of the uterus. Where do a sperm and an egg usually meet?', vagina: 'Sperm would still reach the uterus. Where do a sperm and an egg usually meet?' } } },
+            hint: 'Where does fertilisation usually happen?',
+            why: 'With the oviducts cut and tied, an egg released by an ovary cannot meet a sperm, so fertilisation cannot happen. The menstrual cycle carries on.' },
+          { type: 'sort', title: 'For now, or for good?',
+            ask: 'Sort each method of birth control.',
+            bins: ['Temporary', 'Permanent'],
+            items: [['a condom', 0], ['the contraceptive pill', 0], ['cutting and tying the sperm ducts', 1], ['cutting and tying the oviducts', 1]],
+            hint: 'Which can a couple simply stop using when they want a child?',
+            why: 'A condom is a thin covering over the penis that stops sperm entering the vagina; the contraceptive pill, taken each day, stops the ovaries releasing eggs. Both are temporary: stop using them, and a pregnancy is possible again. Cutting and tying the tubes is permanent.' },
+          { type: 'choice', title: 'Bacteria or a virus?',
+            text: `Some infections spread through sexual contact: ${term('sexually transmitted infections')}. Syphilis and gonorrhoea are caused by bacteria. AIDS is caused by a virus, ${term('HIV')}.`,
+            ask: 'Why can antibiotics cure syphilis but not AIDS?',
+            options: ['Antibiotics kill bacteria, but they do not work against viruses', 'Syphilis is a milder infection than AIDS', 'AIDS does not spread through sexual contact', 'Antibiotics cannot reach the blood'], answer: 0,
+            hint: 'What causes each infection, and what do antibiotics act on?',
+            wrong: { 1: 'Untreated syphilis can damage the heart and the brain, so it is not mild. What causes each infection?', 2: 'HIV does spread through sexual contact, and also through shared needles and from a mother to her baby. What causes each infection?', 3: 'Antibiotics are carried in the blood to the whole body. What do they act on?' },
+            why: `${term('Antibiotics')} kill bacteria, so syphilis and gonorrhoea can be cured, best when treated early. They have no effect on viruses: medicines can keep HIV under control for many years, but there is no cure.` },
+          { type: 'choice', title: 'The only certain way',
+            text: 'Untreated, gonorrhoea can leave scar tissue that blocks the oviducts, and syphilis can damage the heart and the brain.',
+            ask: 'Which is the only certain way to avoid a sexually transmitted infection from sexual contact?',
+            options: ['Not having sexual intercourse', 'Using a condom', 'Taking antibiotics afterwards', 'Taking the contraceptive pill'], answer: 0,
+            hint: 'Which of these leaves no chance at all?',
+            wrong: { 1: 'A condom lowers the risk a great deal, but it is not certain. Which choice leaves no chance at all?', 2: 'Antibiotics do nothing against HIV, and damage may already be done. Which choice leaves no chance at all?', 3: 'The pill stops eggs being released; it does nothing against infections. Which choice leaves no chance at all?' },
+            why: 'Not having sexual intercourse is the only certain way to avoid both a sexually transmitted infection and an unplanned pregnancy. A condom lowers the risk of both, but does not remove it.' },
+          { type: 'choice', title: 'What reaches the foetus',
+            text: 'A foetus gets its food and oxygen from its mother’s blood.',
+            ask: 'Why should a pregnant woman not smoke?',
+            options: ['Harmful chemicals from the smoke pass from her blood to the foetus, and babies of mothers who smoke are often born smaller', 'Smoke fills the uterus', 'Smoking harms only the mother', 'The foetus breathes the smoke in through its mouth'], answer: 0,
+            hint: 'How does anything reach the foetus?',
+            wrong: { 1: 'Smoke goes into her lungs, not her uterus. How do substances reach the foetus?', 2: 'The foetus shares her blood supply. What else could reach it?', 3: 'A foetus does not breathe air; its oxygen comes from her blood. What else comes with it?' },
+            why: 'Chemicals from cigarette smoke enter the mother’s blood in her lungs and reach the foetus with its food and oxygen. Babies of mothers who smoke are, on average, lighter at birth and more likely to be born early.' },
+          { type: 'multi', title: 'Harmful to a foetus',
+            ask: 'Which of these can harm a developing foetus? Choose every one that does.',
+            options: ['The mother smoking', 'The mother drinking alcohol', 'The mother taking drugs that are abused', 'The mother eating a balanced diet', 'The mother taking gentle exercise'], answers: [0, 1, 2],
+            hint: 'Which of these puts a harmful substance into her blood?',
+            why: 'Smoke, alcohol and abused drugs all enter the mother’s blood and reach the foetus. Alcohol can harm the growing brain, and a baby can be born dependent on drugs its mother took. A balanced diet and gentle exercise help.' },
+          { type: 'number', title: 'Eight billion',
+            text: 'The world’s population reached 1 billion in about 1804 and 2 billion in 1927: 123 years for the second billion. It reached 7 billion in 2011 and 8 billion in 2022.',
+            ask: 'How many years did the eighth billion take?',
+            answer: 11, tol: 0, unit: 'years',
+            hint: 'From 2011 to 2022.',
+            why: 'Only 11 years, against 123 for the second billion; every billion since 1960 has taken about 12 to 14 years or less. Growth is now slowing, but the number is still rising. More people need more food, water, energy and land, which puts pressure on the ecosystems of the Ecology topic.' },
+          { type: 'say', title: 'Choices that matter',
+            text: ['Some questions in this topic are not only about science. Sexual intercourse before marriage can lead to an unplanned pregnancy and to sexually transmitted infections, and it can affect feelings, relationships and plans for the future.', `${term('Abortion')} is a medical procedure that ends a pregnancy. It carries risks to health, it can bring lasting emotional distress, and people hold strongly different views about it.`, 'Families and faiths think about these questions in different ways. Talk them over with your parents or another adult you trust.'] },
+        ],
+        takeaways: [
+          'Birth control prevents conception: temporary methods, a condom or the contraceptive pill, can be stopped; cutting and tying the sperm ducts or the oviducts is permanent.',
+          'Syphilis and gonorrhoea are caused by bacteria and can be cured with antibiotics; AIDS is caused by a virus, HIV, and antibiotics cannot cure it.',
+          'A foetus gets food and oxygen from its mother’s blood, so smoke, alcohol and drugs she takes can reach it and harm it.',
+        ],
+        say: { prompt: 'In your own words: why can a mother’s smoking harm her foetus?',
+          ref: 'The foetus gets its food and oxygen from its mother’s blood. When she smokes, harmful chemicals from the smoke enter her blood in her lungs and are carried to the foetus as well. Babies of mothers who smoke are often lighter at birth and more likely to be born early.' },
+      },
     ],
 
     keyIdeas: [
@@ -357,6 +443,9 @@
       { id: 'cycle', text: 'In the <b>menstrual cycle</b> of about 28 days, an egg is released on about day 14 while the lining of the uterus thickens. If no egg is fertilised, the lining breaks down: menstruation.', say: 'What happens in the menstrual cycle?' },
       { id: 'puberty', text: 'At <b>puberty</b> the reproductive system starts to work: the testes make sperm and the ovaries release eggs. Hormones carried in the blood cause the changes in other parts of the body.', say: 'What happens at puberty, and what causes the changes?' },
       { id: 'hered', text: '<b>Heredity</b> is the passing of characteristics from parents to young. Each sex cell carries a different combination of a parent’s genetic information, so every fertilised egg is a unique combination from the mother and the father.', say: 'Why are brothers and sisters alike, but not the same?' },
+      { id: 'birthctl', text: '<b>Birth control</b> prevents conception. Temporary methods, such as a condom or the contraceptive pill, can be stopped; permanent ones cut and tie the sperm ducts or the oviducts, so a sperm and an egg cannot meet.', say: 'How do temporary and permanent methods of birth control prevent conception?' },
+      { id: 'sti', text: 'Syphilis and gonorrhoea are <b>sexually transmitted infections</b> caused by bacteria, and antibiotics can cure them. AIDS is caused by a virus, HIV, which antibiotics cannot cure.', say: 'Why can antibiotics cure some sexually transmitted infections and not others?' },
+      { id: 'foetus', text: 'A <b>foetus</b> gets its food and oxygen from its mother’s blood, so the chemicals in cigarette smoke, alcohol and drugs she takes can reach it and harm it.', say: 'Why should a pregnant woman avoid smoking, alcohol and drugs?' },
     ],
 
     glossary: [
@@ -392,6 +481,15 @@
       { term: 'genetic information', def: 'The instructions in the nucleus of a cell for how a living thing grows and works, passed on by the sex cells.' },
       { term: 'inherited characteristic', def: 'A characteristic that comes from the genetic information in the fertilised egg, such as blood group.' },
       { term: 'identical twins', def: 'Twins that grow from one fertilised egg that split into two, so they have the same genetic information.' },
+      { term: 'birth control', def: 'Any method that prevents conception.' },
+      { term: 'conception', def: 'Fertilisation and the start of a pregnancy.' },
+      { term: 'condom', def: 'A thin covering worn over the penis that stops sperm entering the vagina; it also lowers the risk of sexually transmitted infections.' },
+      { term: 'contraceptive pill', def: 'A pill taken each day that stops the ovaries releasing eggs.' },
+      { term: 'sexually transmitted infection', def: 'An infection passed on through sexual contact, such as syphilis, gonorrhoea or HIV.' },
+      { term: 'antibiotic', def: 'A medicine that kills bacteria; it has no effect on viruses.' },
+      { term: 'HIV', def: 'The virus that attacks the body’s defences against disease and leads to AIDS.' },
+      { term: 'AIDS', def: 'The illness that HIV leads to, in which the body can no longer fight off other infections.' },
+      { term: 'abortion', def: 'A medical procedure that ends a pregnancy.' },
     ],
 
     quiz: [
@@ -447,6 +545,18 @@
         ask: 'Why are a brother and a sister with the same parents not exactly alike?',
         options: ['Each egg and each sperm carries a different combination of the parents’ genetic information', 'One of them inherited only from the mother', 'Genetic information is not passed on to children', 'The older child inherited more genetic information'], answer: 0,
         why: 'Each child gets half its genetic information from each parent, but a different combination each time, because every egg and every sperm is different. So each fertilised egg is unique.' },
+      { type: 'choice', lesson: 'choices',
+        ask: 'Which is a permanent method of birth control?',
+        options: ['Cutting and tying the oviducts', 'A condom', 'The contraceptive pill'], answer: 0,
+        why: 'Once the oviducts are cut and tied, an egg can never meet a sperm. A condom and the pill are temporary: a couple can stop using them.' },
+      { type: 'choice', lesson: 'choices',
+        ask: 'Which of these infections cannot be cured with antibiotics?',
+        options: ['AIDS', 'Syphilis', 'Gonorrhoea'], answer: 0,
+        why: 'AIDS is caused by a virus, HIV, and antibiotics have no effect on viruses. Syphilis and gonorrhoea are caused by bacteria, which antibiotics kill.' },
+      { type: 'choice', lesson: 'choices',
+        ask: 'How can alcohol drunk by a pregnant woman reach her foetus?',
+        options: ['In her blood, which brings the foetus its food and oxygen', 'Through the vagina and the cervix', 'It cannot reach the foetus', 'Through the foetus’s mouth as it breathes'], answer: 0,
+        why: 'Alcohol is absorbed into the mother’s blood, and the foetus gets its food and oxygen from her blood, so the alcohol reaches it too. It can harm the growing brain.' },
     ],
 
     simulate: [
