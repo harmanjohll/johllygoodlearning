@@ -1,8 +1,11 @@
 /* =========================================================
-   Secondary Studio: interactives for integers (Sec 1, N1.3 and N1.5)
+   Secondary Studio: interactives for integers and the real numbers
+   (Sec 1, N1.3 to N1.7)
    numline   a number line: marked points, tap to place numbers,
              or hop along it from a start to reach a target
    counters  +1 and −1 counters, with zero pairs, to add and take away
+   rounder   a number on a zoomed line between the two values it could
+             round to, with the halfway mark
    Each follows the contract in AUTHORING.md. Loads after number.js,
    whose small helpers (.nw, .nw-line, .nw-note, .nw-ctl, .nw-step) it uses.
    ========================================================= */
@@ -50,6 +53,12 @@
 .iw-cn .zp{fill:var(--soft);stroke:var(--line2);stroke-width:1}
 .iw-cn .gone{opacity:.28}
 .iw-cn .rl{font:500 12.5px var(--text);fill:var(--ink2)}
+.iw-rd .end{font:600 14px var(--mono);fill:var(--ink);text-anchor:middle}
+.iw-rd .half{font:500 11.5px var(--mono);fill:var(--ink3);text-anchor:middle}
+.iw-rd .hm{stroke:var(--ink3);stroke-width:1.4;stroke-dasharray:3 3}
+.iw-rd .vl{font:600 13px var(--mono);fill:var(--subj);text-anchor:middle}
+.iw-rd .va{fill:none;stroke:var(--subj);stroke-width:2}
+.iw-b[aria-pressed="true"]{background:var(--subj);border-color:var(--subj);color:var(--on)}
 `);
 
   /* ---------- numline: a number line ---------- */
@@ -293,6 +302,109 @@
         }
         paint();
       },
+    };
+  });
+
+  /* ---------- rounder: a number between the two values it could round to ---------- */
+  // cfg: value (a string, so the arithmetic is exact: '3.14159'), and one of dp, sf or nearest (10, 100, 1000);
+  // mode: 'pick' (tap the value it rounds to) | 'free' (change the places, decimal places or significant figures); static.
+  // Positive values only.
+  S.widget('rounder', (host, cfg, ctx) => {
+    const [ia, fa = ''] = String(cfg.value).split('.');
+    const M = BigInt(ia + fa), e = -fa.length;
+    const P = (k) => 10n ** BigInt(k);
+    const lead = M.toString().length - 1 + e; // the first significant figure is in the 10^lead place
+    const sigDigits = M.toString().replace(/0+$/, '').length;
+    const free = !cfg.static && (cfg.mode === 'free' || !!ctx.free);
+    const mode = cfg.static ? 'show' : free ? 'free' : 'pick';
+    let kind = cfg.sf != null ? 'sf' : cfg.nearest != null ? 'nearest' : 'dp';
+    let places = cfg.sf ?? cfg.dp ?? 0;
+    let chosen = null, shown = mode !== 'pick';
+    const grp = (a) => a.replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+    /** N × 10^u as a decimal string, keeping the zeros that show its accuracy. */
+    const fmt = (N, u) => {
+      if (u >= 0) return grp((N * P(u)).toString());
+      const t = N.toString().padStart(-u + 1, '0');
+      return `${grp(t.slice(0, t.length + u))}.${t.slice(t.length + u)}`;
+    };
+    const ORD = ['', 'first', 'second', 'third', 'fourth', 'fifth', 'sixth'];
+    const NEAR = { 1: 'whole number', 10: 'ten', 100: 'hundred', 1000: 'thousand', 10000: 'ten thousand' };
+    const maxPlaces = () => (kind === 'dp' ? Math.max(0, -e - 1) : Math.max(1, sigDigits - 1));
+    function calc() {
+      const u = kind === 'dp' ? -places : kind === 'sf' ? lead - places + 1 : Math.round(Math.log10(cfg.nearest));
+      const k = u - e;
+      if (k <= 0) return { u, exact: true };
+      const q = M / P(k), r = M % P(k), up = r * 2n >= P(k);
+      return { u, k, q, up, t: Number(r) / Number(P(k)), next: Number(r / P(k - 1)), lo: fmt(q, u), hi: fmt(q + 1n, u), half: fmt(q * 10n + 5n, u - 1) };
+    }
+    const value = fmt(M, e);
+    const what = () => (kind === 'dp' && !places ? 'the nearest whole number' : kind === 'dp' ? `${places} decimal place${places === 1 ? '' : 's'}` : kind === 'sf' ? `${places} significant figure${places === 1 ? '' : 's'}` : `the nearest ${NEAR[cfg.nearest] || cfg.nearest}`);
+    const placeWord = (c) => (kind === 'dp' && !places ? 'units digit' : kind === 'dp' ? `${ORD[places]} decimal place` : kind === 'sf' ? `${ORD[places]} significant figure` : `${NEAR[cfg.nearest]}s digit`);
+    const w = el('div', 'nw');
+    w.innerHTML = `<div class="nw-line iw-head"></div><svg class="iw-svg iw-rd" viewBox="0 0 340 104" role="img"></svg><div class="iw-ctl"></div><div class="nw-note" aria-live="polite"></div>`;
+    host.appendChild(w);
+    const svg = w.querySelector('svg'), head = w.querySelector('.iw-head'), ctl = w.querySelector('.iw-ctl'), note = w.querySelector('.nw-note');
+    const X = (t) => 52 + t * 236, Y = 58;
+    /** Keep a label of about 8 px a character inside the picture. */
+    const fit = (x, str, px = 8) => { const h = (str.length * px) / 2 + 2; return Math.max(h, Math.min(340 - h, x)); };
+    function reason(c) {
+      return `The digit after the ${placeWord(c)} is ${c.next}, which is ${c.up ? '5 or more, so it rounds up' : 'less than 5, so it rounds down'} to ${c.up ? c.hi : c.lo}.`;
+    }
+    function paint(msg, bad) {
+      const c = calc();
+      if (c.exact) {
+        svg.innerHTML = `<line class="ax" x1="${X(0)}" y1="${Y}" x2="${X(1)}" y2="${Y}"/><text class="end" x="170" y="${Y + 30}">${value}</text>`;
+        head.innerHTML = `${value} to ${what()}`;
+        note.textContent = `${value} needs no rounding to ${what()}: it is already exact.`;
+        return;
+      }
+      let g = `<line class="ax" x1="${X(0) - 10}" y1="${Y}" x2="${X(1) + 10}" y2="${Y}"/>`;
+      for (let i = 0; i <= 10; i++) g += i === 5 ? `<line class="hm" x1="${X(0.5)}" y1="${Y - 12}" x2="${X(0.5)}" y2="${Y + 12}"/>` : `<line class="tk${i % 10 ? '' : ' z'}" x1="${X(i / 10)}" y1="${Y - (i % 10 ? 5 : 9)}" x2="${X(i / 10)}" y2="${Y + (i % 10 ? 5 : 9)}"/>`;
+      g += `<text class="end" x="${fit(X(0), c.lo, 8.6)}" y="${Y + 30}">${c.lo}</text><text class="end" x="${fit(X(1), c.hi, 8.6)}" y="${Y + 30}">${c.hi}</text><text class="half" x="${X(0.5)}" y="${Y + 28}">halfway ${c.half}</text>`;
+      const vx = X(c.t);
+      if (shown) {
+        const tx = X(c.up ? 1 : 0), mid = (vx + tx) / 2, hgt = 16 + Math.abs(tx - vx) * 0.12;
+        g += `<path class="va" d="M${vx} ${Y - 8}Q${mid} ${Y - 8 - hgt} ${tx} ${Y - 10}"/><path class="va" d="M${tx} ${Y - 10}l${c.up ? -7 : 7} -3M${tx} ${Y - 10}l${c.up ? -4 : 4} -7"/>`;
+      }
+      g += `<circle class="pt" cx="${vx}" cy="${Y}" r="6"/><text class="vl" x="${fit(vx, value)}" y="${shown ? 17 : Y - 16}">${value}</text>`;
+      svg.innerHTML = g;
+      svg.setAttribute('aria-label', `${value} lies between ${c.lo} and ${c.hi}; the halfway mark is ${c.half}`);
+      head.innerHTML = shown ? `${value} = ${c.up ? c.hi : c.lo} to ${what()}` : `${value} to ${what()}`;
+      if (mode === 'pick') ctl.querySelectorAll('[data-c]').forEach((b) => { b.textContent = b.dataset.c === 'lo' ? c.lo : c.hi; b.setAttribute('aria-pressed', String(chosen === b.dataset.c)); });
+      if (mode === 'free') {
+        ctl.querySelector('.iw-val').textContent = String(places);
+        ctl.querySelector('[data-d="-1"]').disabled = places <= (kind === 'dp' ? 0 : 1);
+        ctl.querySelector('[data-d="1"]').disabled = places >= maxPlaces();
+        ctl.querySelectorAll('[data-k]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.k === kind)));
+      }
+      note.textContent = msg || (shown ? reason(c) : chosen ? '' : `Is ${value} nearer ${c.lo} or ${c.hi}?`);
+      note.classList.toggle('bad', !!bad);
+    }
+    if (mode === 'pick') {
+      ctl.innerHTML = '<button class="iw-b" type="button" data-c="lo"></button><button class="iw-b" type="button" data-c="hi"></button>';
+      ctl.addEventListener('click', (ev) => { const b = ev.target.closest('button'); if (!b) return; chosen = b.dataset.c; paint(); ctx.changed(); });
+    } else if (mode === 'free') {
+      ctl.style.flexDirection = 'column';
+      ctl.innerHTML = `<div class="iw-ctl"><button class="iw-b" type="button" data-k="dp">Decimal places</button><button class="iw-b" type="button" data-k="sf">Significant figures</button></div><div class="iw-ctl"><button class="nw-step" type="button" data-d="-1" aria-label="Fewer">${MINUS}</button><span class="iw-val" aria-live="polite"></span><button class="nw-step" type="button" data-d="1" aria-label="More">+</button></div>`;
+      if (kind === 'nearest') { kind = 'sf'; places = Math.max(1, lead - Math.round(Math.log10(cfg.nearest)) + 1); }
+      ctl.addEventListener('click', (ev) => {
+        const b = ev.target.closest('button'); if (!b) return;
+        if (b.dataset.k) { kind = b.dataset.k; places = S.clamp(places, kind === 'dp' ? 0 : 1, maxPlaces()); }
+        if (b.dataset.d) places = S.clamp(places + (+b.dataset.d), kind === 'dp' ? 0 : 1, maxPlaces());
+        paint();
+      });
+    } else ctl.remove();
+    paint();
+    return {
+      ready: () => mode !== 'pick' || chosen != null,
+      check() {
+        if (mode !== 'pick') return { ok: true };
+        const c = calc(), ok = chosen === (c.up ? 'hi' : 'lo');
+        if (ok) { shown = true; paint(); return { ok }; }
+        return { ok, msg: `Look at the digit after the ${placeWord(c)}. Is ${value} past the halfway mark, ${c.half}?` };
+      },
+      retry() { chosen = null; paint(); },
+      reveal() { const c = calc(); chosen = c.up ? 'hi' : 'lo'; shown = true; paint(); },
     };
   });
 

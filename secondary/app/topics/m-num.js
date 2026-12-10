@@ -1,14 +1,17 @@
 /* =========================================================
    Mathematics · Number and indices · Sec 1
    Unit: primes, prime factorisation, HCF, LCM, squares, cubes
-   and their roots; negative numbers, integers and their operations.
-   Source: MOE G3 Mathematics syllabus, Sec 1, N1.1 to N1.6. Interactives are in widgets/number.js and
-   widgets/integers.js (the number line and the counters).
+   and their roots; negative numbers, integers and their operations;
+   rational and real numbers; rounding and estimation.
+   Source: MOE G3 Mathematics syllabus, Sec 1, N1.1 to N1.7. Interactives are in widgets/number.js and
+   widgets/integers.js (the number line, the counters and the rounder).
    Scope notes: −18 °C is the usual recommended freezer temperature.
    Counters are the usual zero pair model; the hollow counter is −1.
    A negative times a negative is shown by a pattern and by taking
    groups of counters away, both usual school models, not a proof.
    That √2 and π are irrational is stated, not proved (beyond Sec 1).
+   The football crowd of 45 312 is a made up figure. Rounding half up
+   is the school convention; other conventions are not mentioned.
    Copy rule: no hyphens or dashes in any visible text.
    ========================================================= */
 (function () {
@@ -109,9 +112,8 @@
 
   window.Studio.topic({
     id: 'm-num', subject: 'maths', floor: 1,
-    unit: 'Sec 1: primes, roots and the real numbers',
-    blurb: 'Primes are the building blocks of every whole number. This first unit takes you from primes to prime factorisation, then uses it to find the HCF, the LCM, and square and cube roots. Then below zero: negative numbers on the number line and their four operations, and on to fractions, decimals and the real numbers.',
-    coming: ['Rounding and estimation'],
+    unit: 'Sec 1: primes, roots, the real numbers and rounding',
+    blurb: 'Primes are the building blocks of every whole number. This first unit takes you from primes to prime factorisation, then uses it to find the HCF, the LCM, and square and cube roots. Then below zero: negative numbers on the number line and their four operations, on to fractions, decimals and the real numbers, and last, rounding a number and estimating an answer to check a calculator.',
 
     lessons: [
       /* ---------------- 1 ---------------- */
@@ -595,6 +597,61 @@
         takeaways: ['A rational number can be written as a fraction of two integers. As a decimal it stops or repeats.', 'An irrational number, such as √2 or π, cannot: its decimal never stops and never repeats. 22/7 is only close to π.', 'The rational and irrational numbers together are the real numbers, and each has a place on the number line.'],
         say: { prompt: 'Explain the difference between a rational and an irrational number, with an example of each.', ref: 'A rational number can be written as a fraction of two integers, such as 3/4 = 0.75 or 1/3 = 0.333…, and its decimal either stops or repeats. An irrational number cannot be written as such a fraction, and its decimal goes on for ever without repeating, such as √2 = 1.41421… or π.' },
       },
+
+      /* ---------------- 10 ---------------- */
+      {
+        id: 'rounding', title: 'Rounding and estimation', mins: 8, ideas: ['lm-sf'],
+        goal: 'Round to decimal places and significant figures, and estimate an answer to check a calculator.',
+        screens: [
+          { type: 'widget', text: 'At a football match the exact count was 45 312 fans. A news report gives a rounder number.',
+            ask: 'Round 45 312 to the nearest thousand. Tap the value it rounds to.',
+            widget: { type: 'rounder', value: '45312', nearest: 1000 },
+            hint: 'The halfway mark between 45 000 and 46 000 is 45 500. Which side is 45 312 on?',
+            why: '45 312 is below the halfway mark, 45 500, so it is nearer 45 000. The digit after the thousands digit is 3, less than 5, so it rounds down.' },
+          { type: 'say', title: 'Decimal places',
+            text: ['To round to 2 decimal places, keep two digits after the decimal point and look only at the next digit. If it is 5 or more, round up; if it is less than 5, round down.'],
+            fig: { type: 'rounder', value: '3.14159', dp: 2, static: true } },
+          { type: 'widget', ask: 'Round 2.996 to 2 decimal places.',
+            widget: { type: 'rounder', value: '2.996', dp: 2 },
+            hint: 'The third decimal place is 6. Rounding the 9 up carries into the next place.',
+            why: '2.996 is past the halfway mark, 2.995, so it rounds up to 3.00. Write both zeros: 3.00 shows the answer is correct to 2 decimal places, and 3 alone would not.' },
+          { type: 'choice', ask: 'Round 7.449 to 1 decimal place.',
+            options: [m('7.5'), m('7.4'), m('7.45')], answer: 1, cols: true,
+            wrong: { 0: 'Rounding in two steps, 7.449 to 7.45 and then to 7.5, goes wrong. Look only at the digit after the first decimal place.', 2: 'That has 2 decimal places. Round to 1.' },
+            hint: 'The first decimal place is 4. Look only at the digit after it.',
+            why: 'The digit after the first decimal place is 4, less than 5, so 7.449 rounds down to 7.4. It is below the halfway mark, 7.45. Rounding twice, first to 7.45 and then to 7.5, gives the wrong answer.' },
+          { type: 'say', title: 'Significant figures',
+            text: [`The first ${term('significant figure')} is the first digit that is not 0. Zeros at the start only show the place value, so 0.00407 has 3 significant figures: 4, 0 and 7. A zero between other digits counts.`, 'To round to 2 significant figures, keep two digits from the first significant figure, and look at the next digit.'],
+            fig: { type: 'rounder', value: '0.00407', sf: 2, static: true } },
+          { type: 'choice', ask: 'How many significant figures does 0.0305 have?',
+            options: ['2', '3', '4', '5'], answer: 1, cols: true,
+            wrong: { 0: 'A zero between other digits counts.', 2: 'The zeros before the 3 only show the place value. Start counting at the 3.', 3: 'Zeros at the start do not count.' },
+            hint: 'Start counting at the first digit that is not 0.',
+            why: 'Counting starts at the 3: the 3, the 0 between the 3 and the 5, and the 5. The zeros before the 3 only show the place value, so 0.0305 has 3 significant figures.' },
+          { type: 'widget', ask: 'Round 45 678 to 2 significant figures.',
+            widget: { type: 'rounder', value: '45678', sf: 2 },
+            hint: 'The first two significant figures are 4 and 5. What is the next digit?',
+            why: 'The next digit is 6, which is 5 or more, so 45 678 rounds up to 46 000. The zeros hold the place value: 46 on its own would be far too small.' },
+          { type: 'choice', text: `To ${term('estimate')}, round every number to 1 significant figure and work out the easier calculation.`,
+            ask: `Estimate ${m('4.87 × 21.3 ÷ 0.49')}.`,
+            options: ['20', '50', '200', '2000'], answer: 2, cols: true,
+            wrong: { 0: 'Dividing by 0.5 doubles a number. Work out 5 × 20 first.', 1: 'Dividing by 0.5 is not the same as halving.', 3: 'Check the rounding: 21.3 is about 20, not 200.' },
+            hint: 'Round to 5 × 20 ÷ 0.5.',
+            why: `${m('5 × 20 ÷ 0.5 = 100 ÷ 0.5 = 200')}. The exact answer is 211.7…, close to the estimate.` },
+          { type: 'choice', text: `A calculator shows ${m('4.87 × 21.3 ÷ 0.49 = 21.17')}.`,
+            ask: 'Is that answer sensible?',
+            options: ['Yes, because a calculator is always right', 'Yes, because 21.17 is close to one of the numbers, 21.3', 'No. The estimate is 200, so 21.17 is about ten times too small', 'No. The estimate is 2000, so 21.17 is about a hundred times too small'], answer: 2,
+            wrong: { 0: 'A calculator does what is typed. Compare its answer with your estimate.', 1: 'Being close to one of the numbers in the question proves nothing. Compare it with the estimate.', 3: 'Look again at your estimate from the last screen: 5 × 20 ÷ 0.5.' },
+            hint: 'Compare the calculator answer with the estimate of 200.',
+            why: 'The estimate is 200, and 21.17 is about a tenth of it, so a key was pressed wrongly: 0.49 typed as 4.9 gives 4.87 × 21.3 ÷ 4.9 = 21.17. An estimate first is how mistakes like this are caught.' },
+          { type: 'number', text: 'A rope 10 m long is cut into 3 equal pieces. A calculator gives each piece as 3.333333333 m.',
+            ask: 'Give the length of each piece to the nearest centimetre.', answer: 3.33, unit: 'm',
+            hint: 'One centimetre is 0.01 m, so round to 2 decimal places.',
+            why: 'To the nearest centimetre is 2 decimal places of a metre: 3.33 m. More digits than a tape measure can show would claim an accuracy nobody can measure.' },
+        ],
+        takeaways: ['To round, look only at the next digit: 5 or more rounds up, less than 5 rounds down.', 'Significant figures start at the first digit that is not 0. A zero between digits counts; zeros at the start only show the place value.', 'Estimate by rounding each number to 1 significant figure, and use the estimate to check a calculator.'],
+        say: { prompt: 'Explain how to round 0.04076 to 2 significant figures.', ref: 'The first significant figure is the 4, the first digit that is not 0, and the second is the 0 after it. The next digit, 7, is 5 or more, so the 0 rounds up to 1: 0.04076 is 0.041 to 2 significant figures. The zeros before the 4 only show the place value.' },
+      },
     ],
 
     keyIdeas: [
@@ -610,6 +667,7 @@
       { id: 'zeropair', text: `A +1 and a −1 make a <b>zero pair</b>, worth 0. Adding a negative is taking away, ${m('3 + (−5) = 3 − 5')}; taking away a negative is adding, ${m('2 − (−3) = 2 + 3')}.`, say: 'Why is taking away a negative the same as adding?' },
       { id: 'intmul', text: `Multiplying or dividing two numbers with the <b>same sign</b> gives a positive answer, and with different signs a negative one: ${m('(−3) × (−2) = 6')} and ${m('(−12) ÷ 4 = −3')}.`, say: 'What do the signs tell you when you multiply or divide two numbers?' },
       { id: 'real', text: 'A <b>rational number</b> can be written as a fraction of two integers, and its decimal stops or repeats. An <b>irrational number</b>, such as √2 or π, cannot. Together they make up the <b>real numbers</b>.', say: 'What is the difference between a rational and an irrational number?' },
+      { id: 'round', text: 'To <b>round</b>, look only at the digit after the last one you keep: 5 or more rounds up, less than 5 rounds down. <b>Significant figures</b> are counted from the first digit that is not 0.', say: 'How do you round a number, and where do significant figures start?' },
     ],
 
     glossary: [
@@ -632,6 +690,9 @@
       { term: 'Recurring decimal', def: `A decimal whose digits repeat for ever, written with a dot over the first and last digits that repeat: ${m(`${fr(2, 11)} = 0.<span class="rdot">1</span><span class="rdot">8</span>`)}.` },
       { term: 'Irrational number', def: 'A number that cannot be written as a fraction of two integers. Its decimal never stops and never repeats, as with √2 and π.' },
       { term: 'Real number', def: 'Any rational or irrational number. Every real number has a place on the number line.' },
+      { term: 'Decimal places', def: 'The digits after the decimal point. 3.14 is π correct to 2 decimal places.' },
+      { term: 'Significant figures', def: 'The digits of a number counted from the first digit that is not 0. 0.00407 has 3 significant figures.' },
+      { term: 'Estimate', def: 'A rough answer worked out with rounded numbers, often each to 1 significant figure, used to check an exact answer.' },
     ],
 
     quiz: [
@@ -681,6 +742,12 @@
         why: `${m(`−${fr(2, 3)} = −0.666…`)}, which is further to the left than −0.6, so −0.6 is the greater.` },
       { type: 'number', lesson: 'rational', ask: `Use a calculator to work out ${m('(−1.2) × (−2.5) − 4')}.`, answer: -1, negative: true,
         why: `${m('(−1.2) × (−2.5) = 3')}, and ${m('3 − 4 = −1')}.` },
+      { type: 'number', lesson: 'rounding', ask: 'Round 0.06048 to 3 significant figures.', answer: 0.0605,
+        why: 'The first significant figure is the 6, so keep 6, 0 and 4. The next digit is 8, which is 5 or more, so the 4 rounds up: 0.0605.' },
+      { type: 'choice', lesson: 'rounding', ask: 'Round 12.95 to 1 decimal place.', options: [m('12.9'), m('13'), m('13.0'), m('12.10')], answer: 2, cols: true,
+        why: 'The next digit is 5, so the 9 rounds up and carries: 12.95 becomes 13.0. The zero is written to show 1 decimal place.' },
+      { type: 'choice', lesson: 'rounding', ask: `Estimate ${m('(398 × 0.52) ÷ 19.6')}.`, options: ['1', '10', '20', '100'], answer: 1, cols: true,
+        why: `To 1 significant figure, ${m('400 × 0.5 ÷ 20 = 200 ÷ 20 = 10')}. The exact answer is 10.55….` },
     ],
 
     explain: [
@@ -1146,23 +1213,28 @@
     simulate: [
       { title: 'Factor tree', intro: 'Split 360 any way you like.', widget: { type: 'ftree', n: 360 },
         prompts: ['Start again with a different first split. What changes, and what does not?', 'From the finished tree, how can you tell whether 360 is a perfect square?'] },
-      { title: 'Rectangles of dots', intro: '36 dots. Change the number of rows.', widget: { type: 'dots', n: 36 },
-        prompts: ['Which numbers of rows make a complete rectangle? Those are the factors of 36.', '36 can make a square. What does that say about its factors?'] },
       { title: 'Shared primes', intro: 'Pair the primes that 84 and 126 share.', widget: { type: 'pairs', a: 84, b: 126, show: 'both' },
         prompts: ['Which region gives the HCF, and which regions give the LCM?', 'Multiply the HCF by the LCM. Compare it with 84 × 126. Why might that be?'] },
+      { title: 'Counters', intro: 'Make any value with +1 and −1 counters, then add and take away.', widget: { type: 'counters', start: 3 },
+        prompts: ['Work out 3 − (−4). What has to happen before a −1 can be taken away?', 'Make 0 in three different ways. What do they have in common?'] },
+      { title: 'Round π', intro: 'π to as many places as you like, in decimal places or significant figures.', widget: { type: 'rounder', value: '3.14159265', sf: 3, mode: 'free' },
+        prompts: ['Which numbers of decimal places round π up, and which round it down? Why?', 'Compare 3 significant figures with 2 decimal places. Why are they the same here?'] },
     ],
 
     mindmap: {
-      root: 'Whole numbers',
-      nodes: ['Prime', 'Composite', 'Factor', 'Multiple', 'Prime factorisation', 'Index notation', 'HCF', 'LCM', 'Perfect square', 'Square root'],
-      links: [['Whole numbers', 'Prime', 'can be'], ['Whole numbers', 'Composite', 'can be']],
-      required: ['Prime', 'Composite', 'Factor', 'Multiple', 'Prime factorisation', 'Index notation', 'HCF', 'LCM', 'Perfect square', 'Square root'],
+      root: 'Numbers',
+      nodes: ['Whole number', 'Prime', 'Prime factorisation', 'Index notation', 'HCF', 'LCM', 'Perfect square', 'Integer', 'Negative number', 'Number line', 'Zero pair', 'Rational number', 'Irrational number', 'Rounding'],
+      links: [['Numbers', 'Whole number', 'include'], ['Numbers', 'Integer', 'include']],
+      required: ['Whole number', 'Prime', 'Prime factorisation', 'Index notation', 'HCF', 'LCM', 'Perfect square', 'Integer', 'Negative number', 'Number line', 'Zero pair', 'Rational number', 'Irrational number', 'Rounding'],
       model: [
-        ['Composite', 'Prime factorisation', 'can be written as a'], ['Prime factorisation', 'Prime', 'is a product of'],
+        ['Whole number', 'Prime factorisation', 'can be written as a'], ['Prime factorisation', 'Prime', 'is a product of'],
         ['Prime factorisation', 'Index notation', 'is written in'], ['Prime factorisation', 'HCF', 'is used to find'],
-        ['Prime factorisation', 'LCM', 'is used to find'], ['HCF', 'Factor', 'is the largest common'],
-        ['LCM', 'Multiple', 'is the smallest common'], ['Perfect square', 'Prime factorisation', 'has only even indices in its'],
-        ['Perfect square', 'Square root', 'has a whole number'],
+        ['Prime factorisation', 'LCM', 'is used to find'], ['Perfect square', 'Prime factorisation', 'has only even indices in its'],
+        ['Integer', 'Whole number', 'includes every'], ['Integer', 'Negative number', 'includes'],
+        ['Negative number', 'Number line', 'lies left of 0 on the'], ['Zero pair', 'Negative number', 'explains taking away a'],
+        ['Rational number', 'Integer', 'includes every'], ['Rational number', 'Number line', 'has a place on the'],
+        ['Irrational number', 'Number line', 'has a place on the'], ['Irrational number', 'Rational number', 'is not a'],
+        ['Irrational number', 'Rounding', 'can only be given approximately by'],
       ],
     },
   });

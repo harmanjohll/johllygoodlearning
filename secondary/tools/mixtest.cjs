@@ -61,7 +61,7 @@ const URL = 'http://localhost:8780/secondary/index.html';
       const click = (e) => e && e.dispatchEvent(new MouseEvent('click', { bubbles: true }));
       const title = document.querySelector('.ls-title') ? document.querySelector('.ls-title').textContent : '';
       const cls = document.querySelector('.ls').className;
-      if (sc.type === 'choice') click(c.querySelectorAll('.q-opt')[wrong ? (sc.answer + 1) % sc.options.length : sc.answer]);
+      if (sc.type === 'choice') click(c.querySelector(`.q-opt[data-i="${wrong ? (sc.answer + 1) % sc.options.length : sc.answer}"]`));
       else if (sc.type === 'number') { const inp = c.querySelector('input'); inp.value = String(wrong ? sc.answer + 7 : sc.answer); inp.dispatchEvent(new Event('input', { bubbles: true })); }
       else if (wrong) { if (now.ctl.reveal) now.ctl.reveal(); }
       else if (now.ctl.reveal) { now.ctl.reveal(); now.changed(); }

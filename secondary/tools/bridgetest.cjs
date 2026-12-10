@@ -51,7 +51,7 @@ const URL = 'http://localhost:8780/secondary/index.html';
     const info = await p.evaluate((wrong) => {
       const now = Studio._now, sc = now.sc, c = document.querySelector('.ls-ctl');
       const click = (e) => e && e.dispatchEvent(new MouseEvent('click', { bubbles: true }));
-      if (sc.type === 'choice') click(c.querySelectorAll('.q-opt')[wrong ? (sc.answer + 1) % sc.options.length : sc.answer]);
+      if (sc.type === 'choice') click(c.querySelector(`.q-opt[data-i="${wrong ? (sc.answer + 1) % sc.options.length : sc.answer}"]`));
       else if (sc.type === 'number') { const inp = c.querySelector('input'); inp.value = String(wrong ? sc.answer + 7 : sc.answer); inp.dispatchEvent(new Event('input', { bubbles: true })); }
       return { title: document.querySelector('.ls-title').textContent, cls: document.querySelector('.ls').className, id: sc.id };
     }, k === MISS);
@@ -104,8 +104,8 @@ const URL = 'http://localhost:8780/secondary/index.html';
     await p.evaluate((id) => {
       const q = Studio.BRIDGES.find((b) => b.id === id), c = document.querySelector('.ls-ctl');
       const click = (e) => e && e.dispatchEvent(new MouseEvent('click', { bubbles: true }));
-      if (q.type === 'choice') click(c.querySelectorAll('.q-opt')[q.answer]);
-      else if (q.type === 'multi') q.answers.forEach((k) => click(c.querySelectorAll('.q-opt')[k]));
+      if (q.type === 'choice') click(c.querySelector(`.q-opt[data-i="${q.answer}"]`));
+      else if (q.type === 'multi') q.answers.forEach((k) => click(c.querySelector(`.q-opt[data-i="${k}"]`)));
       else if (q.type === 'number') { const inp = c.querySelector('input'); inp.value = String(q.answer); inp.dispatchEvent(new Event('input', { bubbles: true })); }
     }, x.id);
     const btn = await p.$('.ls-acts .btn.main');

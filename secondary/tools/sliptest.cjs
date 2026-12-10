@@ -37,7 +37,7 @@ const URL = 'http://localhost:8780/secondary/index.html';
   const practise = async () => {
     await p.click('.mx-slip .btn'); await p.waitForSelector('.ls-screen');
     for (let k = 0; k < 2; k++) {
-      await p.evaluate(() => { const sc = Studio._now.sc, c = document.querySelector('.ls-ctl'); const click = (e) => e.dispatchEvent(new MouseEvent('click', { bubbles: true })); if (sc.type === 'choice') click(c.querySelectorAll('.q-opt')[sc.answer]); else { const inp = c.querySelector('input'); inp.value = String(sc.answer); inp.dispatchEvent(new Event('input', { bubbles: true })); } });
+      await p.evaluate(() => { const sc = Studio._now.sc, c = document.querySelector('.ls-ctl'); const click = (e) => e.dispatchEvent(new MouseEvent('click', { bubbles: true })); if (sc.type === 'choice') click(c.querySelector(`.q-opt[data-i="${sc.answer}"]`)); else { const inp = c.querySelector('input'); inp.value = String(sc.answer); inp.dispatchEvent(new Event('input', { bubbles: true })); } });
       await p.waitForTimeout(60); await p.click('.ls-acts .btn.main'); await p.waitForTimeout(60); await p.click('.ls-acts .btn.main'); await p.waitForTimeout(60);
     }
     await p.waitForSelector('.ls-end');

@@ -280,6 +280,46 @@ const URL = 'http://localhost:8780/secondary/index.html';
   expect('cap: −1 counters stop at 12', (await disabled('[data-a="addm"]')) && (await disabled('[data-a="pair"]')) && !(await disabled('[data-a="add1"]')));
   await fits('cap');
 
+  /* rounder: pick the value it rounds to */
+  const pickR = async (which) => click(`[data-c="${which}"]`);
+  await mount('rounder', { value: '45312', nearest: 1000 });
+  expect('round: heading and question', (await head()) === '45 312 to the nearest thousand' && /Is 45 312 nearer 45 000 or 46 000\?/.test(await note()), (await head()) + ' | ' + (await note()));
+  expect('round: halfway mark drawn', /45 500/.test(await svgText()) && /halfway/.test(await svgText()), await svgText());
+  expect('round: not ready before a choice', (await call('ready')) === false);
+  await pickR('hi');
+  expect('round: a choice is pressed and counts', (await p.$eval('#mt-host [data-c="hi"]', (e) => e.getAttribute('aria-pressed'))) === 'true' && (await changed()) === 1);
+  c = await call('check'); expect('round: 46 000 is wrong, with a pointer to the halfway mark', c && !c.ok && /Look at the digit after the thousands digit\. Is 45 312 past the halfway mark, 45 500\?/.test(c.msg), JSON.stringify(c));
+  await call('retry'); await pickR('lo');
+  c = await call('check'); expect('round: 45 000 passes and gives the reason', c && c.ok && (await head()) === '45 312 = 45 000 to the nearest thousand' && /The digit after the thousands digit is 3, which is less than 5, so it rounds down to 45 000\./.test(await note()), JSON.stringify(c) + (await head()) + (await note()));
+  await shot('round-near'); await fits('round nearest'); await dash('round nearest');
+  await mount('rounder', { value: '2.996', dp: 2 });
+  expect('round: 2.996 lies between 2.99 and 3.00', /2\.99/.test(await svgText()) && /3\.00/.test(await svgText()) && /2\.995/.test(await svgText()), await svgText());
+  await call('reveal');
+  c = await call('check'); expect('round: reveal rounds 2.996 up to 3.00', c && c.ok && (await head()) === '2.996 = 3.00 to 2 decimal places' && /is 6, which is 5 or more, so it rounds up to 3\.00/.test(await note()), JSON.stringify(c) + (await head()) + (await note()));
+  await shot('round-dp'); await fits('round dp'); await dash('round dp');
+  await mount('rounder', { value: '0.00407', sf: 2, static: true });
+  expect('round fig: 0.00407 to 2 significant figures', (await head()) === '0.00407 = 0.0041 to 2 significant figures' && !(await p.$('#mt-host button')) && /0\.0040/.test(await svgText()), (await head()) + ' | ' + (await svgText()));
+  await shot('round-sf'); await fits('round sf'); await dash('round sf');
+  await mount('rounder', { value: '45678', sf: 2 });
+  await pickR('hi');
+  c = await call('check'); expect('round: 45 678 to 2 sf is 46 000', c && c.ok, JSON.stringify(c));
+  await mount('rounder', { value: '7.449', dp: 1 });
+  await pickR('hi');
+  c = await call('check'); expect('round: 7.449 to 1 dp is not 7.5', c && !c.ok && /halfway mark, 7\.45\?/.test(c.msg), JSON.stringify(c));
+  // free
+  await mount('rounder', { value: '3.14159265', sf: 3 }, { free: true });
+  expect('round free: π to 3 sf', (await head()) === '3.14159265 = 3.14 to 3 significant figures', await head());
+  await click('[data-d="1"]');
+  expect('round free: 4 sf rounds up', (await head()) === '3.14159265 = 3.142 to 4 significant figures' && /is 5, which is 5 or more, so it rounds up to 3\.142/.test(await note()), (await head()) + ' | ' + (await note()));
+  await click('[data-k="dp"]');
+  expect('round free: 4 dp', (await head()) === '3.14159265 = 3.1416 to 4 decimal places', await head());
+  for (let i = 0; i < 10 && !(await disabled('[data-d="-1"]')); i++) await click('[data-d="-1"]');
+  expect('round free: 0 dp is 3, and the stepper stops', (await head()) === '3.14159265 = 3 to the nearest whole number' && /after the units digit is 1/.test(await note()) && (await disabled('[data-d="-1"]')), await head());
+  await shot('round-free'); await fits('round free'); await dash('round free');
+  for (let i = 0; i < 12 && !(await disabled('[data-d="1"]')); i++) await click('[data-d="1"]');
+  expect('round free: the most places is 7 dp', (await head()) === '3.14159265 = 3.1415927 to 7 decimal places' && (await disabled('[data-d="1"]')), await head());
+  await fits('round free long');
+
   console.log(JSON.stringify({ ok: ok.length, issues, errs }, null, 1));
   await b.close();
 })();
