@@ -1,8 +1,12 @@
 /* =========================================================
    Mathematics · Number and indices · Sec 1
    Unit: primes, prime factorisation, HCF, LCM, squares, cubes
-   and their roots. Source: MOE G3 Mathematics syllabus, Sec 1,
-   N1.1 and N1.2. Interactives are in widgets/number.js.
+   and their roots; negative numbers, integers and their operations.
+   Source: MOE G3 Mathematics syllabus, Sec 1, N1.1 to N1.3, N1.5
+   and N1.6. Interactives are in widgets/number.js and
+   widgets/integers.js (the number line and the counters).
+   Scope notes: −18 °C is the usual recommended freezer temperature.
+   Counters are the usual zero pair model; the hollow counter is −1.
    Copy rule: no hyphens or dashes in any visible text.
    ========================================================= */
 (function () {
@@ -103,9 +107,9 @@
 
   window.Studio.topic({
     id: 'm-num', subject: 'maths', floor: 1,
-    unit: 'Sec 1: primes, HCF and LCM',
-    blurb: 'Primes are the building blocks of every whole number. This first unit takes you from primes to prime factorisation, then uses it to find the HCF, the LCM, and square and cube roots.',
-    coming: ['Negative numbers and the number line', 'Integers: the four operations', 'Rational and real numbers', 'Rounding and estimation'],
+    unit: 'Sec 1: primes, roots and integers',
+    blurb: 'Primes are the building blocks of every whole number. This first unit takes you from primes to prime factorisation, then uses it to find the HCF, the LCM, and square and cube roots. Then below zero: negative numbers on the number line, and how to add and take them away.',
+    coming: ['Multiplying and dividing integers', 'Rational and real numbers', 'Rounding and estimation'],
 
     lessons: [
       /* ---------------- 1 ---------------- */
@@ -359,6 +363,123 @@
         takeaways: ['Square root: pair the primes, which halves every index.', 'Cube root: group the primes in threes, which divides every index by 3.', 'A perfect square has only even indices. A perfect cube has only indices that are multiples of 3.'],
         say: { prompt: 'Explain how prime factors tell you whether a number is a perfect square.', ref: 'Write the number in index notation. If every index is even, all the primes can be paired, so the number is a perfect square, and halving each index gives its square root.' },
       },
+      /* ---------------- 6 ---------------- */
+      {
+        id: 'negatives', title: 'Below zero', mins: 7, ideas: ['lm-int'],
+        goal: 'Place negative numbers on the number line, compare them with < and >, and move along the line across 0.',
+        screens: [
+          { type: 'choice',
+            text: ['In many buildings in Singapore the lift goes below the ground floor, to basements marked B1, B2 and B3. On a number line the ground floor is 0, the floors above it are 1, 2 and 3, and the basements are −1, −2 and −3: negative numbers.'],
+            fig: { type: 'numline', min: -4, max: 4, points: [{ v: 2, label: 'you' }], static: true },
+            ask: 'You are on floor 2 and go down 5 floors. Which floor do you reach?',
+            options: ['B3', 'B2', 'B1', 'Floor 3'], answer: 0, cols: true,
+            wrong: { 1: 'Count every floor you pass: floor 1, the ground floor, then the basements. How many steps is that?', 2: 'Count every floor you pass: floor 1, the ground floor, then the basements. How many steps is that?', 3: 'Going down takes you towards the basements, not up.' },
+            hint: 'From 2, count 5 steps down: 1, 0, then on below 0.',
+            why: `Five floors down from floor 2 passes floor 1 and the ground floor, 0, then B1, B2 and B3: ${m('2 − 5 = −3')}.` },
+          { type: 'say', title: 'The number line',
+            text: [`Numbers to the right of 0 are ${term('positive')} and numbers to the left are ${term('negative')}. ${m('−3')}, read negative three, is three steps to the left of 0, as 3 is three steps to the right.`, `The whole numbers, their negatives and 0 together are the ${term('integers')}: …, ${m('−3, −2, −1, 0, 1, 2, 3')}, …`],
+            fig: { type: 'numline', min: -6, max: 6, points: [{ v: -3 }, { v: 3 }], static: true, cap: 'Each is 3 steps from 0, on opposite sides.' } },
+          { type: 'widget', ask: 'Place each number on the number line. Tap the line, or move the marker and press Place it here.',
+            widget: { type: 'numline', min: -10, max: 10, mode: 'pick', targets: [-4, 6, -9] },
+            hint: 'Negative numbers go to the left of 0. Count the steps from 0.',
+            why: 'Negative numbers lie to the left of 0, and the more negative a number, the further left it is: −9 is further from 0 than −4.' },
+          { type: 'choice', text: 'One winter night it is −8 °C in one city and −3 °C in another.',
+            fig: { type: 'numline', min: -10, max: 2, points: [{ v: -8 }, { v: -3 }], static: true },
+            ask: 'Which temperature is higher?',
+            options: ['−3 °C', '−8 °C', 'They are the same, both below zero'], answer: 0,
+            wrong: { 1: '8 is bigger than 3, but −8 is further below 0. Which is further to the right on the number line?', 2: 'Both are below zero, but one is further below. Which is further to the right?' },
+            hint: 'Higher means further to the right on the number line.',
+            why: 'On the number line, −3 is to the right of −8, so −3 is the greater number and −3 °C is the warmer night. For negative numbers, the bigger the digits, the smaller the number.' },
+          { type: 'order', ask: 'Put these in order, from the smallest to the largest.',
+            items: ['−10', '−7', '−2', '0', '3'],
+            hint: 'The smallest is furthest to the left on the number line.',
+            why: '−10 is furthest to the left, then −7, −2, 0 and 3. Each number is greater than every number to its left.' },
+          { type: 'fill', mathy: true,
+            text: [`The sign ${m('&lt;')} means is less than and ${m('&gt;')} means is greater than: ${m('−8 &lt; −3')} and ${m('2 &gt; −5')}. The wide side of the sign faces the larger number.`],
+            ask: 'Fill in each sign.',
+            template: '−5 {0} −2 &nbsp;&nbsp; 0 {1} −4 &nbsp;&nbsp; −7 {2} −6',
+            bank: ['&lt;', '&gt;', '='], answers: ['&lt;', '&gt;', '&lt;'], keepOrder: true, reuse: true,
+            hint: 'For each pair, which number is further to the right? The wide side of the sign faces it.',
+            why: `−5 is to the left of −2, so ${m('−5 &lt; −2')}. 0 is to the right of −4, so ${m('0 &gt; −4')}. −7 is to the left of −6, so ${m('−7 &lt; −6')}.` },
+          { type: 'multi',
+            text: [`${m('≤')} means is less than or equal to, and ${m('≥')} means is greater than or equal to. A freezer should be kept at −18 °C or colder, so its temperature ${m('<i>t</i>')} must satisfy ${m('<i>t</i> ≤ −18')}.`],
+            ask: `Which of these freezer temperatures satisfy ${m('<i>t</i> ≤ −18')}?`,
+            options: ['−20 °C', '−18 °C', '−15 °C', '−5 °C'], answers: [0, 1],
+            hint: 'Colder means further to the left. Does or equal to let −18 itself in?',
+            why: '−20 is less than −18, and −18 is equal to it, so both satisfy t ≤ −18. −15 and −5 are greater than −18, so the freezer would be too warm. With < instead of ≤, −18 itself would not count.' },
+          { type: 'widget', text: 'At 6 am the temperature on a mountain top is −4 °C. By noon it has risen by 9 °C.',
+            ask: 'Move along the number line to find the temperature at noon.',
+            widget: { type: 'numline', min: -10, max: 10, mode: 'hop', start: -4, target: 5, unit: '°C', words: ['Rise', 'Fall'], maxStep: 10 },
+            hint: 'Rising means moving to the right. Set the move to 9.',
+            why: `Rising 9 °C from −4 °C is 4 steps up to 0, then 5 more: ${m('−4 + 9 = 5')}, so it is 5 °C at noon.` },
+          { type: 'number', text: 'A diver is 12 m below the surface of the sea, which is written as −12 m. The diver swims up 5 m.',
+            ask: 'Where is the diver now?', answer: -7, unit: 'm', negative: true,
+            hint: 'Swimming up moves towards 0. From −12, move 5 towards 0.',
+            why: `${m('−12 + 5 = −7')}: the diver is 7 m below the surface.` },
+          { type: 'number', text: 'In a kitchen, the room is at 30 °C and the freezer at −18 °C.',
+            fig: { type: 'numline', min: -20, max: 30, every: 10, points: [{ v: -18 }, { v: 30 }], static: true },
+            ask: 'How many degrees warmer is the room than the freezer?', answer: 48, unit: '°C',
+            hint: 'Count in two parts: from −18 up to 0, then from 0 up to 30.',
+            why: '18 degrees from −18 °C up to 0 °C, then 30 more up to 30 °C: 48 degrees in all. In the next lesson this becomes a subtraction.' },
+        ],
+        takeaways: ['On the number line, numbers increase to the right: −3 is greater than −8, though 8 is bigger than 3.', 'The integers are the whole numbers, their negatives and 0. Compare them with < and >; ≤ and ≥ also include equal to.', 'Adding moves right and taking away moves left. To cross 0, count to 0 first, then on.'],
+        say: { prompt: 'Explain why −8 is less than −3.', ref: 'On the number line, numbers increase from left to right. −8 is 8 steps to the left of 0 and −3 only 3 steps, so −8 is further to the left, which means −8 < −3.' },
+      },
+
+      /* ---------------- 7 ---------------- */
+      {
+        id: 'addsub', title: 'Adding and subtracting integers', mins: 8, ideas: ['lm-int'],
+        goal: 'Add and take away negative numbers with counters, and see why taking away a negative is adding.',
+        screens: [
+          { type: 'say', title: 'Counters',
+            text: [`A solid counter is worth +1 and a hollow one is worth −1. A +1 and a −1 together make a ${term('zero pair')}: they cancel, so the pair is worth 0.`],
+            fig: { type: 'counters', pos: 3, neg: 1, static: true, cap: 'Three +1 and one −1: one zero pair, and the value is 2.' } },
+          { type: 'widget', ask: 'Make the value −2 with exactly 6 counters.',
+            widget: { type: 'counters', start: 0, goal: { value: -2, total: 6 } },
+            hint: 'Six counters in all, with the −1s outnumbering the +1s by 2.',
+            why: 'Two +1 and four −1: two zero pairs worth 0, and two −1 left over, so the value is −2. The same value can be made in many ways, because a zero pair changes the number of counters but not the value.' },
+          { type: 'widget', text: 'To add a negative number, put its counters in.',
+            ask: `Work out ${m('3 + (−5)')}: start with 3, then add five −1 counters.`,
+            widget: { type: 'counters', start: 3, task: { op: 'add', sign: -1, count: 5 } },
+            hint: 'Press Add −1 five times, then count what is left after the zero pairs.',
+            why: `Three zero pairs cancel and two −1 counters are left: ${m('3 + (−5) = −2')}. Adding −5 does the same as taking away 5.` },
+          { type: 'choice', ask: `What is ${m('4 + (−6)')}?`,
+            options: [m('−2'), m('2'), m('−10'), m('10')], answer: 0, cols: true,
+            wrong: { 1: 'Four +1 and six −1 counters. After the zero pairs, which kind is left over?', 2: 'The +1 counters cancel some of the −1 counters. Pair them off first.', 3: 'Adding a negative makes the value smaller, not larger.' },
+            hint: 'Pair off each +1 with a −1. What is left?',
+            why: `Four zero pairs cancel and two −1 are left: ${m('4 + (−6) = 4 − 6 = −2')}.` },
+          { type: 'widget', text: 'To take away a negative number, take its counters out. Start with 2: two +1 counters, and no −1 at all.',
+            ask: `Work out ${m('2 − (−3)')}: take away three −1 counters. Add zero pairs if there are none to take.`,
+            widget: { type: 'counters', start: 2, task: { op: 'take', sign: -1, count: 3 } },
+            hint: 'A zero pair does not change the value, but it gives you a −1 to take away.',
+            why: `Three zero pairs make five +1 and three −1, still worth 2. Taking away the three −1 leaves five +1: ${m('2 − (−3) = 5')}.` },
+          { type: 'choice', ask: 'Why did taking away −3 make the value go up by 3?',
+            options: ['Each −1 taken out of a zero pair leaves its +1 behind, adding 1 to the value', 'It did not: taking away always makes a number smaller, so 2 − (−3) = −1', 'Taking away −3 is the same as adding −3, so the value goes down', 'Because −3 is bigger than 2'], answer: 0,
+            wrong: { 1: 'Count the counters left at the end. Are they worth more or less than 2?', 2: 'Adding −3 puts −1 counters in. Taking away −3 takes them out. Which did you do?', 3: '−3 is less than 2. Look at what was left behind each time a −1 came out.' },
+            hint: 'Look at what was left behind each time you took a −1 out of a zero pair.',
+            why: `Each −1 taken out of a zero pair leaves a +1 behind, so the value rises by 1 each time. Taking away −3 is the same as adding 3: ${m('2 − (−3) = 2 + 3 = 5')}. Taking away a debt of $3 leaves you $3 better off.` },
+          { type: 'widget', text: 'Now take away more than there is.',
+            ask: `Work out ${m('−1 − 4')}: start with −1, then take away four +1 counters.`,
+            widget: { type: 'counters', start: -1, task: { op: 'take', sign: 1, count: 4 } },
+            hint: 'There is no +1 to take. Add zero pairs first.',
+            why: `Four zero pairs, worth 0, give four +1 to take away, leaving five −1: ${m('−1 − 4 = −5')}, the same as moving 4 to the left of −1 on the number line.` },
+          { type: 'fill', mathy: true, text: 'What the counters show, for any numbers a and b:',
+            ask: 'Fill in each sign.',
+            template: '<i>a</i> + (−<i>b</i>) = <i>a</i> {0} <i>b</i><br><i>a</i> − (−<i>b</i>) = <i>a</i> {1} <i>b</i>',
+            bank: ['+', '−', '×'], answers: ['−', '+'], keepOrder: true, reuse: true,
+            hint: 'Adding −1 counters lowers the value. Taking them away leaves their +1 partners.',
+            why: `Adding a negative is taking away: ${m('3 + (−5) = 3 − 5')}. Taking away a negative is adding: ${m('2 − (−3) = 2 + 3')}.` },
+          { type: 'number', ask: `Work out ${m('−7 − (−10)')}.`, answer: 3, negative: true,
+            hint: 'Taking away −10 is the same as adding 10.',
+            why: `${m('−7 − (−10) = −7 + 10 = 3')}.` },
+          { type: 'number', text: 'In the last lesson you counted from a freezer at −18 °C up to a room at 30 °C.',
+            ask: `Work out ${m('30 − (−18)')}, the difference between them.`, answer: 48, unit: '°C',
+            hint: 'Taking away −18 is the same as adding 18.',
+            why: `${m('30 − (−18) = 30 + 18 = 48')}, the 48 degrees you counted on the number line. The difference between two temperatures is the higher one minus the lower one, even when the lower one is below zero.` },
+        ],
+        takeaways: ['A +1 and a −1 make a zero pair, worth 0. Adding zero pairs never changes a value.', 'Adding a negative is taking away: 3 + (−5) = 3 − 5 = −2.', 'Taking away a negative is adding: 2 − (−3) = 2 + 3 = 5, because the +1 partners are left behind.'],
+        say: { prompt: 'Explain, with counters, why 2 − (−3) = 5.', ref: 'Start with two +1 counters. There is no −1 to take, so add three zero pairs, which leaves the value at 2. Taking away the three −1 counters leaves five +1 counters, so 2 − (−3) = 5.' },
+      },
     ],
 
     keyIdeas: [
@@ -370,6 +491,8 @@
       { id: 'lcm', text: 'The <b>lowest common multiple</b> (LCM) of two numbers is the smallest number that is a multiple of both. From prime factors, take every prime that appears, to the higher power.', say: 'What is the LCM, and how do prime factors give it?' },
       { id: 'sq', text: 'A number is a <b>perfect square</b> when every index in its prime factorisation is even. Halving each index gives its square root.', say: 'How do prime factors show that a number is a perfect square?' },
       { id: 'cube', text: 'A number is a <b>perfect cube</b> when every index in its prime factorisation is a multiple of 3. Dividing each index by 3 gives its cube root.', say: 'How do prime factors show that a number is a perfect cube?' },
+      { id: 'int', text: `The <b>integers</b> are the whole numbers, their negatives and 0. On the number line numbers increase to the right, so ${m('−8 &lt; −3')}, though 8 is bigger than 3.`, say: 'What are the integers, and why is −8 less than −3?' },
+      { id: 'zeropair', text: `A +1 and a −1 make a <b>zero pair</b>, worth 0. Adding a negative is taking away, ${m('3 + (−5) = 3 − 5')}; taking away a negative is adding, ${m('2 − (−3) = 2 + 3')}.`, say: 'Why is taking away a negative the same as adding?' },
     ],
 
     glossary: [
@@ -385,6 +508,9 @@
       { term: 'Square root', def: `The number which, multiplied by itself, gives the original number. ${m('√36 = 6')}.` },
       { term: 'Perfect cube', def: 'A number that is a whole number multiplied by itself twice, such as 64 = 4 × 4 × 4.' },
       { term: 'Cube root', def: `The number which, used three times in a multiplication, gives the original number. ${m('∛64 = 4')}.` },
+      { term: 'Negative number', def: `A number less than 0, written with a minus sign, such as ${m('−3')}, read negative three. It lies to the left of 0 on the number line.` },
+      { term: 'Integer', def: 'Any of the whole numbers, their negatives and 0: …, −2, −1, 0, 1, 2, ….' },
+      { term: 'Zero pair', def: 'A +1 counter and a −1 counter together. They cancel, so the pair is worth 0.' },
     ],
 
     quiz: [
@@ -412,6 +538,16 @@
         why: 'Halve every index: 2 × 3² × 5 = 90.' },
       { type: 'number', lesson: 'roots', ask: `What is the smallest whole number that ${m('2<sup>3</sup> × 5')} must be multiplied by to give a perfect square?`, answer: 10,
         why: `The 2 needs one more and so does the 5. Multiply by 2 × 5 = 10 to get ${m('2<sup>4</sup> × 5<sup>2</sup> = 400')}.` },
+      { type: 'choice', lesson: 'negatives', ask: 'Which of these is the greatest?', options: [m('−1'), m('−12'), m('−5'), m('−9')], answer: 0, cols: true,
+        why: '−1 is furthest to the right on the number line, so it is the greatest. −12 is the smallest.' },
+      { type: 'number', lesson: 'negatives', text: 'At midnight it was −2 °C. By 6 am the temperature had fallen by 5 °C.', ask: 'What was the temperature at 6 am?', answer: -7, unit: '°C', negative: true,
+        why: `Falling means moving left on the number line. From −2, five steps to the left reaches −7, so ${m('−2 − 5 = −7')}.` },
+      { type: 'number', lesson: 'addsub', ask: `Work out ${m('−6 + (−3)')}.`, answer: -9, negative: true,
+        why: `Adding a negative is taking away: ${m('−6 + (−3) = −6 − 3 = −9')}. With counters, six −1 and three more −1 make nine −1.` },
+      { type: 'choice', lesson: 'addsub', ask: `What is ${m('5 − (−4)')}?`, options: [m('9'), m('1'), m('−9'), m('−1')], answer: 0, cols: true,
+        why: `Taking away a negative is adding: ${m('5 − (−4) = 5 + 4 = 9')}. Each −1 taken out of a zero pair leaves a +1 behind.` },
+      { type: 'number', lesson: 'addsub', text: 'A lift goes from basement B2, which is −2, up to floor 9.', ask: 'How many floors does it rise?', answer: 11, unit: 'floors',
+        why: `The rise is the top minus the bottom: ${m('9 − (−2) = 9 + 2 = 11')}. That is 2 floors up to the ground floor, then 9 more.` },
     ],
 
     explain: [
@@ -424,6 +560,9 @@
       { q: `A student says that ${m('2<sup>5</sup> × 3<sup>2</sup>')} is a perfect square because ${m('3<sup>2</sup>')} is a square. Is the student right? Explain.`, marks: 2,
         points: ['The student is not right: every index must be even for a perfect square', 'The index of 2 is 5, which is odd, so one 2 cannot be paired'],
         model: 'The student is not right. A number is a perfect square only if every index in its prime factorisation is even. Here the index of 2 is 5, which is odd, so one factor of 2 is left without a partner.' },
+      { q: `A classmate says that ${m('5 − (−2) = 3')}, because taking away always makes a number smaller. Is the classmate right? Explain, using counters or the number line.`, marks: 3,
+        points: ['The classmate is not right: 5 − (−2) = 7', 'Start with five +1 counters and add two zero pairs, worth 0, so there are −1 counters to take away', 'Taking away the two −1 counters leaves their +1 partners, so the value rises by 2: taking away a negative is adding'],
+        model: 'The classmate is not right: 5 − (−2) = 7. With counters, start with five +1 counters. There is no −1 to take away, so add two zero pairs, which are worth 0 and leave the value at 5. Taking away the two −1 counters leaves their two +1 partners behind, so seven +1 counters are left. Taking away a negative is the same as adding: 5 − (−2) = 5 + 2 = 7.' },
     ],
 
     investigations: [
