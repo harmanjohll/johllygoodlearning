@@ -505,5 +505,37 @@
       text: 'A bowl of raisins is left in water overnight, as in How much water can a raisin take in?. In the morning, blotted dry, they weigh 10.2 g, which is 70% more than they weighed before they went in.',
       ask: 'What did the raisins weigh before they went into the water?', answer: 6, tol: 0.05, unit: 'g',
       why: `The 70% is a percentage of the mass before, not of 10.2 g (Working back). The mass before is 100%, so 10.2 g is 170% of it: ${m('10.2 ÷ 1.7 = 6.0 g')}. Taking 70% off 10.2 g gives 3.06 g, which fails the check: a 70% gain from 3.06 g reaches only about 5.2 g. Check the answer instead: ${m('6.0 × 1.7 = 10.2 g')}. The raisins in the investigation gained a similar share in 8 hours, from 5.00 g to about 8.4 g, as water entered their cells by osmosis (How much water can a raisin take in?).` },
+
+    { id: 'kinds-fold', name: 'A million kinds of egg', subjects: ['biology', 'maths'], needs: ['b-repro/inv:kinds', 'm-num/inv:fold'],
+      type: 'number',
+      text: `In How many kinds of egg?, every pair of cards added doubled the kinds of egg, so ${A('n')} pairs gave ${A('2<sup>n</sup>')} kinds. In Fold it to the Moon, every fold doubled the layers of paper in the same way.`,
+      ask: 'What is the fewest pairs of cards that would give more than a million kinds of egg?', answer: 20, tol: 0, unit: 'pairs',
+      why: `Both double at every step, so both follow ${A('2<sup>n</sup>')}. Ten doublings make ${m('2<sup>10</sup> = 1024')}, about a thousand, and ten more multiply by about a thousand again, as twenty folds did (Fold it to the Moon): ${m('2<sup>20</sup> = 1 048 576')}, just over a million. Nineteen pairs give only ${m('2<sup>19</sup> = 524 288')}, about half a million. The genetic information in a human nucleus comes in 23 pairs, so one person can make ${m('2<sup>23</sup>')}, about 8.4 million kinds of egg or sperm: three more doublings, eight times as many (How many kinds of egg?).` },
+
+    { id: 'billions-pct', name: 'Eight times as many', subjects: ['biology', 'maths'], needs: ['b-repro/inv:billions', 'm-rat/change'],
+      type: 'number',
+      text: 'In Eight billion people, the world’s population reached 1 billion in about 1804 and 8 billion in 2022.',
+      ask: 'By what percentage did the world’s population increase from 1804 to 2022?', answer: 700, tol: 0.5, unit: '%',
+      why: `A percentage increase is the increase as a percentage of the value before (Up or down by a percentage). The increase is ${m('8 − 1 = 7')} billion, and the value before is 1 billion, so ${m('7 ÷ 1 × 100% = 700%')}. The population now is 800% of what it was, but it grew by 700%, as the seedling now at 250% of its old height had grown by 150%. The last billion, from 7 billion in 2011 to 8 billion in 2022, was an increase of only ${m('1 ÷ 7 × 100% ≈ 14%')}: the same billion people, a smaller share of a bigger population (Eight billion people).` },
+
+    { id: 'smoke-solve', name: 'Beyond the records', subjects: ['biology', 'maths'], needs: ['b-repro/inv:smoke', 'm-alg/solve'],
+      type: 'choice',
+      text: `In Smoking and the baby, the line of best fit was close to ${A('m = 3.35 − 0.01c')}, where ${A('m')} is the mean birth mass in kilograms and ${A('c')} the cigarettes the mother smoked each day. The records covered 0 to 25 cigarettes a day. Doctors call a baby under 2.5 kg a low birth mass.`,
+      ask: `Solve ${A('3.35 − 0.01c = 2.5')}. What does the line predict, and how far should that be trusted?`,
+      options: ['c = 85 a day, but it should not be trusted: the records stop at 25 a day, and nothing shows that the line carries on that far', 'c = 85 a day, and it can be trusted, because the line fits the records closely', 'c = 8.5 a day, so mothers who smoke about 8 a day have babies of low birth mass, on average', 'There is no answer, because the gradient is negative'], answer: 0,
+      why: `Do the same to both sides (Solving linear equations): add ${A('0.01c')} and take away 2.5, so ${A('0.85 = 0.01c')}, and ${A('c = 0.85 ÷ 0.01 = 85')}. Check it: ${m('3.35 − 0.01 × 85 = 2.5')}. The algebra is right, but 85 a day is more than three times the most in the records. A line of best fit shows the pattern where there are readings; beyond them it assumes the pattern carries on, which may not be so (Use it: beyond the readings, in Functions and graphs). At 8.5 a day the line gives about 3.27 kg, far from 2.5 kg. A negative gradient only means the line falls; it still has a value everywhere.` },
+
+    { id: 'clear-dilute', name: 'Making up the solution', subjects: ['biology', 'chemistry'], needs: ['b-repro/inv:clear', 'c-chg/inv:neutvol'],
+      type: 'number',
+      text: 'For The clear zone, a teacher has 250 cm³ of a solution with 40 mg of antibiotic in every litre, and needs one with 10 mg in every litre to soak the discs in. A litre is 1000 cm³.',
+      ask: 'How much water should be added to the 250 cm³?', answer: 750, tol: 1, unit: 'cm³',
+      why: `In How much alkali?, an acid twice as concentrated had twice as much acid dissolved in every cm³. The same idea works backwards. 250 cm³ is a quarter of a litre, so it holds ${m('40 ÷ 4 = 10 mg')} of antibiotic. For 10 mg in every litre, those 10 mg must be spread through a whole litre, 1000 cm³, so ${m('1000 − 250 = 750 cm³')} of water is added, not 1000 cm³: a quarter as concentrated means four times the volume. Adding water changes how concentrated it is, not how much antibiotic there is. In The clear zone, 40 mg per litre gave a zone of about 27 mm and 10 mg per litre about 20 mm: a quarter of the antibiotic still made most of the zone.` },
+
+    { id: 'testes-cool', name: 'Drawn up on a cold day', subjects: ['biology', 'physics'], needs: ['b-repro/systems', 'p-tp/flow'],
+      type: 'choice',
+      text: 'Sperm develop best a little below body temperature, which is why the testes hang outside the body, in the scrotum. On a cold day, muscles draw the scrotum up close against the body; on a hot day it hangs lower.',
+      ask: 'Why does drawing the testes up close to the body help on a cold day?',
+      options: ['Heat flows from the testes into the cold air; held against the warmer body, less of them faces the air and heat flows into them from the body, so they do not get too cold', 'Close to the body, less cold can flow into the testes from the air', 'Sperm develop best as warm as possible, so the testes are warmed to body temperature', 'Close to the body, heat flows out of the testes into the body, which keeps them cool'], answer: 0,
+      why: 'Heat flows from a hotter place to a cooler one, and cold does not flow (Hot to cold). On a cold day the air is much cooler than the testes, so heat flows out of them into the air. Held against the body, which is warmer than they are, less of their surface faces the cold air, and heat flows into them from the body, so they stay close to the few degrees below body temperature at which sperm develop best (The reproductive systems). On a hot day, hanging lower lets more heat flow away into the air. How the body controls these muscles is beyond Lower Secondary.' },
   ];
 })();
