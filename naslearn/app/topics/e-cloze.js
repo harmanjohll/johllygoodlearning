@@ -308,7 +308,7 @@
     <path class="ink" d="M232 92l22-32"/>`);
 
   /* ---------- the passages ---------- */
-  const POOL = { title: 'At the pool', text: 'On Saturday, Ravi went to the {0} with Dad. He swam in the deep end. Then he dried himself with a {1}. He was hungry, so Dad bought him a {2}.',
+  const POOL = { title: 'Ravi’s Saturday', text: 'On Saturday, Ravi went to the {0} with Dad. He swam in the deep end. Then he dried himself with a {1}. He was hungry, so Dad bought him a {2}.',
     box: ['pool', 'towel', 'sandwich'],
     gaps: [
       { a: 'pool', clue: 'swam', msg: 'Read the next sentence. What did Ravi do there?' },
@@ -363,7 +363,7 @@
   const MONDAY = { title: 'Monday morning', text: '{0} is Monday morning. Mei looks out of the window. The sky is grey, so she takes {1} umbrella. Then she and her brother walk to school. {2} are never late.',
     gaps: [
       { a: ['It', 'Today', 'This'], clue: 'Monday morning', msg: 'Say the sentence with your word in. Which short word fits before “is Monday morning”?' },
-      { a: ['an', 'her', 'the', 'one', 'my', 'his', 'that', 'this', 'Mum’s', 'Dad’s'], clue: 'umbrella', msg: 'Read the word just after the gap. Which small word fits before it?',
+      { a: ['an', 'her', 'the', 'one', 'my', 'his', 'their', 'our', 'that', 'this', 'Mum’s', 'Dad’s', 'Mummy’s', 'Daddy’s'], clue: 'umbrella', msg: 'Read the word just after the gap. Which small word fits before it?',
         say: { a: 'Say “a umbrella” out loud. Umbrella starts with a vowel sound. Which small word goes before it?' } },
       { a: ['They', 'Both'], clue: 'she and her brother', msg: 'Who are never late? Mei and her brother: one, or more than one?' },
     ] };

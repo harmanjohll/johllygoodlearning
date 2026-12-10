@@ -57,7 +57,8 @@
   const chips = (list) => box(`<div class="sx-chips">${list.map((t) => `<span>${t}</span>`).join('')}</div>`);
   const qa = (rows) => box(`<div class="bkj-qa">${rows.map(([q, a]) => `<div><b>${q}</b><span class="a">${a}</span></div>`).join('')}</div>`);
   const pic = (scene, alt) => ({ type: 'pic', scene, alt });
-  const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+  /** A capital on the first letter, after any tags in front of it (cap(term('doktor')) shows Doktor). */
+  const cap = (s) => s.replace(/^((?:<[^>]*>)*)(.)/, (m, tags, c) => tags + c.toUpperCase());
   /** Enter on one of our buttons acts on that button, not on the lesson's Check button. */
   const keepEnter = (w, sel) => w.addEventListener('keydown', (ev) => { if (ev.key === 'Enter' && ev.target.closest(sel)) ev.stopPropagation(); });
 
@@ -207,7 +208,7 @@
   const SAYAP = '<path class="bkj-kin" d="M-9 -37q4-3 9-1q5-2 9 1q-5 2-9 1q-4 1-9-1z"/>';
   const BAHU = '<path class="bkj-jalur" d="M-12 -44.5h6M6 -44.5h6"/>';
 
-  /* Each worker: the Malay name, the English, the gender drawn by default (v2 is the other; the posmen stays a man, to match "postman"), one sentence on
+  /* Each worker: the Malay name, the English, the gender drawn by default (v2 is the other), one sentence on
      what they do and where (ms, en), and the drawing. */
   const W = {
     doktor: { nama: 'doktor', en: 'doctor', fakta: ['Doktor merawat orang sakit di klinik.', 'A doctor treats sick people at a clinic.'],
@@ -219,7 +220,7 @@
     bomba: { nama: 'anggota bomba', en: 'firefighter', fakta: ['Anggota bomba memadamkan kebakaran.', 'A firefighter puts out fires.'],
       o: (v) => ({ rambut: 'tiada', rambutBelakang: !!v, baju: 'bkj-gelap', depan: JALUR, topi: TOPI_KELEDAR }) },
     posmen: { nama: 'posmen', en: 'postman', fakta: ['Posmen menghantar surat ke rumah.', 'A postman takes letters to our homes.'],
-      o: () => ({ rambut: 'pendek', baju: 'fill', depan: '<path class="bkj-selempang" d="M-10 -46L14 -22"/>', topi: topiPet('dye', 0, false), tangan: BEG_SURAT + SURAT }) },
+      o: (v) => ({ rambut: v ? 'panjang' : 'pendek', baju: 'fill', depan: '<path class="bkj-selempang" d="M-10 -46L14 -22"/>', topi: topiPet('dye', 0, false), tangan: BEG_SURAT + SURAT }) },
     tukangmasak: { nama: 'tukang masak', en: 'cook', fakta: ['Tukang masak memasak makanan di dapur.', 'A cook cooks food in a kitchen.'],
       o: (v) => ({ rambut: 'tiada', rambutBelakang: !!v, baju: 'bkj-putih', depan: BUTANG, topi: TOPI_CHEF, tangan: SENDUK }) },
     petani: { nama: 'petani', en: 'farmer', fakta: ['Petani menanam sayur di ladang.', 'A farmer grows vegetables on a farm.'],
@@ -521,9 +522,9 @@
               g('Lelaki dan perempuan boleh membuat semua pekerjaan ini.', 'Men and women can do all of these jobs.')],
             fig: row(['doktor', 'jururawat', 'polis', 'bomba'], { labels: true, alt: 'Seorang doktor, seorang jururawat, seorang polis dan seorang anggota bomba' }) },
           { type: 'choice', ask: g('Tekan gambar anggota bomba.', 'Tap the picture of the firefighter.'),
-            options: [opt('bomba2', 'Orang yang memakai topi keledar'), opt('polis2', 'Orang yang memakai topi dan lencana'), opt('posmen', 'Orang yang membawa beg surat')], answer: 0,
+            options: [opt('bomba2', 'Orang yang memakai topi keledar'), opt('polis2', 'Orang yang memakai topi dan lencana'), opt('posmen2', 'Orang yang membawa beg surat')], answer: 0,
             wrong: { 1: g('Ini seorang polis. Polis menjaga keselamatan kita. Anggota bomba memadamkan kebakaran.', 'This is a police officer, who keeps us safe. A firefighter puts out fires.'),
-              2: g('Ini seorang posmen. Lihat begnya yang penuh dengan surat.', 'This is a postman. Look at the bag full of letters.') },
+              2: g('Ini seorang posmen. Lihat begnya yang penuh dengan surat.', 'This is a postal worker. Look at the bag full of letters.') },
             hint: g('Anggota bomba memakai topi yang keras untuk menjaga kepalanya.', 'A firefighter wears a hard hat to protect the head.'),
             why: g(`${cap(term('anggota bomba'))} memakai topi keledar. Dia memadamkan kebakaran.`, 'A firefighter wears a helmet and puts out fires.') },
           { type: 'sort', ask: g('Perkataan ini perkataan Melayu atau perkataan Inggeris?', 'Is this a Malay word or an English word?'), bins: ['Melayu', 'Inggeris'],
@@ -872,7 +873,7 @@
     ],
     simulate: [
       { title: 'Siapakah saya?',
-        intro: g('Baca petunjuk dan tekan pekerja yang betul. Tekan Petunjuk lagi bila kamu mahu petunjuk lain. Tekan Seterusnya untuk kad yang baru.', 'Read the clues and tap the right worker. Tap Petunjuk lagi when you want another clue. Tap Seterusnya for a new card.'),
+        intro: g('Baca petunjuk dan tekan pekerja yang betul. Tekan Petunjuk lagi apabila kamu mahu petunjuk lain. Tekan Seterusnya untuk kad yang baru.', 'Read the clues and tap the right worker. Tap Petunjuk lagi when you want another clue. Tap Seterusnya for a new card.'),
         widget: { type: 'bkj-teka' },
         prompts: [g('Tekan pekerja yang salah. Apakah yang baris di bawah beritahu kamu?', 'Tap a wrong worker. What does the line below tell you?'),
           g('Cari kad untuk juruterbang. Di manakah juruterbang bekerja?', 'Find the card for the pilot. Where does a pilot work?'),
