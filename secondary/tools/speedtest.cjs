@@ -194,6 +194,17 @@ const URL = process.env.STUDIO_URL || 'http://localhost:8780/secondary/index.htm
   expect('dnl: the end of the scale, and the stepper stops', (await head()) === '144 km/h = 40 m/s' && (await disabled('[data-d="1"]')), await head());
   await shot('dnl-free'); await fits('dnl free'); await dash('dnl free');
 
+  /* dnl, still: the scales and the rule only */
+  await mount('dnl', { a: { unit: 'km/h' }, b: { unit: 'm/s', max: 40, major: 10 }, k: 3.6, pointer: false, static: true });
+  expect('dnl still: the rule as speeds, no pointer and no buttons', (await head()) === 'speed in km/h = speed in m/s × 3.6' && (await count('.ptr')) === 0 && (await count('button')) === 0 && (await note()) === '', (await head()) + ' | ' + (await note()));
+  await fits('dnl still'); await dash('dnl still');
+
+  /* dnl, the lesson task: 90 km/h in steps of 2.5 m/s */
+  await mount('dnl', { a: { unit: 'km/h' }, b: { unit: 'm/s', max: 40, major: 10 }, k: 3.6, v: 10, step: 2.5, goal: { a: 90 } });
+  c = await call('check'); expect('dnl 90: 36 km/h is not 90', c && !c.ok && /The pointer is at 36 km\/h\. Move it to 90 km\/h/.test(c.msg), JSON.stringify(c));
+  await more(6);
+  c = await call('check'); expect('dnl 90: six steps reach 90 km/h = 25 m/s', c && c.ok && (await head()) === '90 km/h = 25 m/s', JSON.stringify(c) + ' ' + (await head()));
+
   /* dnl, task: find 72 km/h with the km/h reading hidden */
   await mount('dnl', { a: { unit: 'km/h' }, b: { unit: 'm/s', max: 40, major: 10 }, k: 3.6, v: 10, step: 1, hide: 'a', goal: { a: 72 } });
   expect('dnl task: the km/h reading is hidden', (await head()) === '? km/h = 10 m/s', await head());

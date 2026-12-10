@@ -258,7 +258,7 @@
       svg.innerHTML = g;
       svg.setAttribute('aria-label', `Two scales lined up: ${A.unit} above and ${B.unit} below, with ${n2(bmax * k)} ${A.unit} over ${n2(bmax)} ${B.unit}` + (cfg.pointer !== false ? `. The pointer is at ${cfg.hide === 'a' && !shown ? 'a value to read' : `${n2(av())} ${A.unit}`} and ${cfg.hide === 'b' && !shown ? 'a value to read' : `${n2(v)} ${B.unit}`}.` : '.'));
       const sa = cfg.hide === 'a' && !shown ? '?' : n2(av()), sb = cfg.hide === 'b' && !shown ? '?' : n2(v);
-      head.innerHTML = cfg.pointer === false ? `${esc(A.unit)} = ${esc(B.unit)} × ${n2(k)}` : `${sa} ${esc(A.unit)} = ${sb} ${esc(B.unit)}`;
+      head.innerHTML = cfg.pointer === false ? `speed in ${esc(A.unit)} = speed in ${esc(B.unit)} × ${n2(k)}` : `${sa} ${esc(A.unit)} = ${sb} ${esc(B.unit)}`;
       if (sp) sp.set(cfg.stepA ? `${n2(av())} ${A.unit}` : `${n2(v)} ${B.unit}`, v <= 1e-9, v >= bmax - 1e-9);
       note.textContent = msg || (cfg.pointer === false ? '' : `To go from ${B.unit} to ${A.unit}, multiply by ${n2(k)}; to go back, divide by ${n2(k)}.`);
       note.classList.toggle('bad', !!bad);
