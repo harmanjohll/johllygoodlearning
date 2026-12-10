@@ -52,6 +52,7 @@
   /* Mathematics: Sec 1 and 2 */
   add('m-num', [
     ['lm-prime', 'Prime factorisation', 'Every whole number greater than 1 is a product of primes, such as 60 = 2² × 3 × 5. The prime factors give the HCF and the LCM, and square and cube roots.', 'Maths N1, Sec 1'],
+    ['lm-int', 'Negative numbers and integers', 'On the number line numbers increase to the right, so −8 < −3. A +1 and a −1 make a zero pair, worth 0: adding a negative is taking away, and taking away a negative is adding, so 2 − (−3) = 5. Multiplying or dividing two negatives gives a positive: (−3) × (−2) = 6.', 'Maths N1, Sec 1'],
     ['lm-real', 'The real numbers', 'Integers, other rational numbers such as ¾, and irrational numbers such as √2 and π each have a place on the number line; together they make up the real numbers. Compare them with <, >, ≤ and ≥.', 'Maths N1, Sec 1'],
     ['lm-sf', 'Rounding and estimation', 'Round to a stated number of decimal places or significant figures, and estimate an answer first to check that a calculator result is sensible.', 'Maths N1, Sec 1'],
   ]);
@@ -128,17 +129,11 @@
     ['lp-mirror', 'Images in a plane mirror', 'The image is upright, the same size as the object and laterally inverted. It is as far behind the mirror as the object is in front, and it cannot be formed on a screen.', 'LSS 5'],
     ['lp-disp', 'Dispersion of white light', 'A prism refracts each colour in white light by a slightly different amount, spreading it into a spectrum from red to violet.', 'LSS 5'],
   ]);
-  add('p-cur', [
+  add('p-elec', [
     ['lp-ivr', 'Current, p.d. and resistance', 'Current is measured in amperes with an ammeter, potential difference in volts with a voltmeter, and resistance in ohms. With the same supply, a larger resistance lets a smaller current flow.', 'LSS 13'],
-  ]);
-  add('p-dc', [
     ['lp-sp0', 'Resistors in series and parallel', 'Adding a resistor in series makes it harder for charge to flow, so the current falls. Adding a resistor in parallel gives the current another path, so the total current rises.', 'LSS 13'],
-  ]);
-  add('p-prac', [
     ['lp-heat', 'Heating effect and safety', 'A current heats the wires and components it passes through, which is useful in kettles and irons. Damaged insulation, wet hands and overloaded sockets turn the same effect into a risk of shock or fire.', 'LSS 13'],
     ['lp-kwh', 'Power and electricity bills', 'Power is the rate at which an appliance uses energy, measured in watts. Energy in kilowatt hours = power in kilowatts × time in hours, and the bill charges for each kilowatt hour.', 'LSS 13'],
-  ]);
-  add('p-em', [
     ['lp-magfx', 'Magnetic effect of a current', 'A current in a coil of wire makes it a magnet that can be switched on and off: an electromagnet, as used in cranes that lift scrap iron.', 'LSS 13'],
   ]);
   add('p-rad', [
@@ -185,46 +180,44 @@
   add('b-mg', [
     ['lb-dna', 'The nucleus and DNA', 'The nucleus controls the activities of the cell and contains DNA, the genetic material that is passed down to the next generation.', 'LSS 6'],
   ]);
-  add('b-move', [
+  add('b-nuth', [
+    ['lb-whydig', 'Why food is digested', 'Large food molecules, such as starch, proteins and fats, are broken down into small, soluble ones. Only these can pass through the gut wall into the blood, which carries them to every cell.', 'LSS 14'],
+    ['lb-gut', 'The digestive system', 'The mouth, gullet, stomach, small intestine, large intestine, rectum and anus work together to break food down into substances small enough to be absorbed. These end products are used for respiration, growth and the repair of tissues.', 'LSS 14'],
+    ['lb-enz', 'Digestive enzymes', 'Enzymes speed up digestion. Carbohydrases break down carbohydrates, proteases break down proteins and lipases break down fats.', 'LSS 14'],
+    ['lb-gutbac', 'Bacteria in the gut', 'Bacteria living in the large intestine help to digest some food. Harmful bacteria in food or water can cause infections, such as food poisoning.', 'LSS 14'],
+    ['lb-diab', 'Food choices and diabetes', 'In diabetes the body cannot keep the sugar in its blood at a healthy level. Sensible food choices and an active life lower the risk of the most common kind.', 'LSS 14'],
+  ]);
+  add('b-trs', [
+    ['lb-need', 'Why we need a transport system', 'In a large multicellular organism most cells are far from the surface, so diffusion alone would be too slow to supply them. A transport system carries substances to every cell.', 'LSS 15'],
+    ['lb-vessels', 'Arteries, veins, capillaries', 'Arteries carry blood away from the heart, veins carry it back to the heart, and capillaries are where substances pass between the blood and the body’s cells.', 'LSS 15'],
     ['lb-difftr', 'Diffusion in living things', 'Digested food and oxygen diffuse from the blood into the body’s cells. In a leaf, carbon dioxide and oxygen diffuse into and out of the cells.', 'LSS 15'],
     ['lb-osmroot', 'Osmosis at the roots', 'Water enters the root hair cells from the soil by osmosis, then travels on to the rest of the plant.', 'LSS 15'],
-  ]);
-  add('b-mol', [
-    ['lb-enz', 'Digestive enzymes', 'Enzymes speed up digestion. Carbohydrases break down carbohydrates, proteases break down proteins and lipases break down fats.', 'LSS 14'],
-  ]);
-  add('b-nuth', [
-    ['lb-gut', 'The digestive system', 'The mouth, gullet, stomach, small intestine, large intestine, rectum and anus work together to break food down into substances small enough to be absorbed. These end products are used for respiration, growth and the repair of tissues.', 'LSS 14'],
-  ]);
-  add('b-th', [
-    ['lb-vessels', 'Arteries, veins, capillaries', 'Arteries carry blood away from the heart, veins carry it back to the heart, and capillaries are where substances pass between the blood and the body’s cells.', 'LSS 15'],
-    ['lb-need', 'Why we need a transport system', 'In a large multicellular organism most cells are far from the surface, so diffusion alone would be too slow to supply them. A transport system carries substances to every cell.', 'LSS 15'],
+    ['lb-xyl', 'Evidence for the xylem', 'A cut stem stood in coloured water shows the dye in its xylem, so the xylem carries water and mineral salts up from the roots. The phloem carries food from the leaves to other parts of the plant.', 'LSS 15'],
+    ['lb-trsill', 'When transport goes wrong', 'When one part of a transport system fails, parts far from it suffer: a blocked xylem wilts the leaves, a ringed trunk starves the roots, a blocked artery starves the muscle beyond it. Drug abuse harms the heart and blood vessels, and heart transplants raise questions of consent and fair allocation.', 'LSS 15'],
   ]);
   add('b-resp', [
     ['lb-cellresp', 'Cellular respiration', 'Cells release the energy stored in digested food by respiration. It is a chemical change that usually uses oxygen and gives out carbon dioxide and water.', 'LSS 11 and 14'],
   ]);
-  add('b-coord', [
-    ['lb-puberty', 'Puberty and hormones', 'During puberty, hormones act on other systems of the body and bring physical changes, such as a growth spurt, a deeper voice in boys and the start of menstruation in girls.', 'LSS 16'],
-  ]);
-  add('b-inf', [
-    ['lb-sti', 'Bacteria, viruses, antibiotics', 'Some sexually transmitted infections, such as syphilis and gonorrhoea, are caused by bacteria and can be cured with antibiotics. Infections caused by viruses, such as HIV, which leads to AIDS, cannot be cured by antibiotics.', 'LSS 16'],
-  ]);
   add('b-plant', [
     ['lb-ps0', 'Plants make their own food', 'Green plants use light energy to make food from carbon dioxide and water, giving out oxygen. It is a chemical change that needs light.', 'LSS 11 and 12'],
-    ['lb-xyl', 'Evidence for the xylem', 'A cut stem stood in coloured water shows the dye in its xylem, so the xylem carries water and mineral salts up from the roots. The phloem carries food from the leaves to other parts of the plant.', 'LSS 15'],
   ]);
   add('b-eco', [
     ['lb-ecosys', 'Ecosystems', 'An ecosystem is a community of organisms interacting with its physical environment: air, water, light, temperature, minerals and pH. A change in any one part affects the rest, which is why conservation matters.', 'LSS 12'],
+    ['lb-adapt', 'Adaptations and survival', 'Structural and behavioural adaptations help an organism survive in its environment. When conditions change, organisms without suitable traits may not survive.', 'LSS 12'],
     ['lb-rel', 'Relationships in a community', 'Predators eat their prey. In mutualism both partners benefit; in parasitism the parasite benefits and its host is harmed.', 'LSS 12'],
     ['lb-flow', 'Energy flow in food webs', 'Energy enters a food chain when plants photosynthesise, passes along as one organism eats another, and is released in every organism by respiration.', 'LSS 12'],
     ['lb-decomp', 'Decomposers', 'Decomposers such as bacteria and fungi break down dead organisms and waste, returning nutrients to the environment for plants to use again.', 'LSS 12'],
   ]);
   add('b-repro', [
+    ['lb-repsys', 'The reproductive systems', 'The testes make sperm, which the sperm ducts carry to the urethra; the ovaries release eggs, which the oviducts carry towards the uterus, where a baby develops. Each part has its own job in reproduction.', 'LSS 16'],
     ['lb-fert', 'Fertilisation', 'A sperm from the testes and an egg released by an ovary meet in the oviduct, where their nuclei fuse to form a fertilised egg. It develops into a new individual in the uterus.', 'LSS 16'],
     ['lb-mens', 'The menstrual cycle', 'About once a month an ovary releases an egg and the lining of the uterus thickens. If the egg is not fertilised, the lining breaks down and leaves the body during menstruation.', 'LSS 16'],
-  ]);
-  add('b-inh', [
+    ['lb-puberty', 'Puberty and hormones', 'During puberty, hormones act on other systems of the body and bring physical changes, such as a growth spurt, a deeper voice in boys and the start of menstruation in girls.', 'LSS 16'],
     ['lb-hered', 'Heredity', 'Sexual reproduction passes genetic material from parents to offspring. Each child receives a unique combination from the mother, through the egg, and the father, through the sperm, so siblings differ.', 'LSS 16'],
-    ['lb-adapt', 'Adaptations and survival', 'Structural and behavioural adaptations help an organism survive in its environment. When conditions change, organisms without suitable traits may not survive.', 'LSS 12'],
+    ['lb-birthctl', 'Birth control', 'Temporary methods, such as a condom or the contraceptive pill, and permanent ones, cutting and tying the sperm ducts or the oviducts, prevent conception: no egg is released, or a sperm and an egg cannot meet.', 'LSS 16'],
+    ['lb-foetus', 'Substances and the foetus', 'A foetus gets its food and oxygen from its mother’s blood, so substances she takes, such as the chemicals in cigarette smoke, alcohol and drugs, can reach it and harm it.', 'LSS 16'],
+    ['lb-pop', 'A growing population', 'The world’s population passed 8 billion in 2022, each billion since 1960 taking only about 12 to 14 years. More people need more food, water, energy and land.', 'LSS 16'],
+    ['lb-sti', 'Bacteria, viruses, antibiotics', 'Some sexually transmitted infections, such as syphilis and gonorrhoea, are caused by bacteria and can be cured with antibiotics. Infections caused by viruses, such as HIV, which leads to AIDS, cannot be cured by antibiotics.', 'LSS 16'],
   ]);
 
   /* ---------- 3. Topics with no idea of their own on a floor: which topics' floor below opens them ---------- */
@@ -238,6 +231,10 @@
     'p-mom': ['p-dyn'], // the turning effect of a force, at Lower Secondary in Forces
     'p-pres': ['p-dyn'], // pressure in everyday life, at Lower Secondary in Forces
     'p-en': ['p-dyn'], // work done and the conservation of energy, at Lower Secondary in Forces
+    'p-cur': ['p-elec'], // current, p.d. and resistance, at Lower Secondary in Electrical systems
+    'p-dc': ['p-elec'], // resistors in series and parallel
+    'p-prac': ['p-elec'], // the heating effect, safety and the electricity bill
+    'p-em': ['p-elec'], // the magnetic effect of a current
     'p-mag': ['p-dyn', 'p-em'], // magnetic force acts without contact; electromagnets
     'p-emi': ['p-em', 'p-en'], // magnetic effect of a current; energy conversion
     'c-calc': ['c-chg'], // atoms rearranged and mass conserved
@@ -248,6 +245,13 @@
     'c-org': ['c-chg', 'c-bond'], // combustion of fuels; molecules
     'c-air': ['c-chg'], // products of combustion
     'b-exc': ['b-th', 'b-move'], // blood vessels and diffusion
+    'b-th': ['b-trs'], // blood vessels and the need for transport, at Lower Secondary in Transport systems
+    'b-move': ['b-trs', 'c-part'], // diffusion and osmosis in living things; diffusion in the particle model
+    'b-plant': ['b-trs'], // the xylem and phloem, and osmosis at the roots, at Lower Secondary in Transport systems
+    'b-mol': ['b-nuth'], // classes of digestive enzyme, at Lower Secondary in the digestive system
+    'b-coord': ['b-repro'], // puberty and hormones, at Lower Secondary in Reproduction
+    'b-inf': ['b-repro'], // sexually transmitted infections, bacteria and viruses
+    'b-inh': ['b-repro'], // heredity: a unique combination from each parent
   };
   M.topics.forEach((t) => { if (needs[t.id]) t.needs = needs[t.id]; });
 
@@ -262,6 +266,11 @@
   X('lb-cellresp', 'lc-oxid', 'Cellular respiration and rusting are both oxidation: a substance combines with oxygen in a chemical change.', 'Respiration and rusting both use oxygen. What does respiration release that makes it useful to a cell?');
   X('lc-plate', 'lp-magfx', 'Electroplating and the electromagnet use two of the three effects of an electric current, the chemical and the magnetic; the third is heating.', 'Name the three effects of an electric current and one everyday use of each.');
   X('lb-flow', 'lp-conv', 'Energy in a food chain is transferred and converted from one organism to the next, never created or destroyed.', 'Where does the energy in a food chain come from in the first place, and where does it end up?');
+  X('lb-whydig', 'lc-diffu', 'Digested food passes from the gut into the blood by the same net movement of particles as a smell crossing a room, from where there is more of it to where there is less.', 'After a meal there is more sugar in the small intestine than in the blood beside it. Which way does the sugar move, and why?');
+  X('lb-enz', 'lc-chg', 'Chemical digestion is a chemical change: an enzyme breaks starch into sugar, a new substance, while chewing only makes smaller pieces of the same starch.', 'Chewing bread and saliva acting on it both happen in the mouth. Which is a chemical change, and how can you tell?');
+  X('lb-gut', 'lc-dissolve', 'Chewing gives food a larger surface for the digestive juices, as crushing sugar gives it a larger surface to dissolve from.', 'Why does a crushed sugar cube dissolve faster than a whole one, and what does chewing do for digestion that is like it?');
+  X('lb-need', 'm-vol', 'A bigger body has less surface for each cm³ inside it, as a bigger cube has less surface area for each cm³ of volume, so most of its cells are far from the surface and need a transport system.', 'Why can a single cell get all its oxygen by diffusion, while an elephant cannot?');
+  X('lb-osmroot', 'lc-diffu', 'Osmosis at the roots is a net movement of water particles into the root hair cells from the dilute water in the soil, through the cell membrane, as diffusion is a net movement from where particles are more concentrated.', 'Why does a pot plant wilt if it is watered with very salty water?');
   X('lp-expand', 'lc-conserve', 'Mass is conserved when a substance expands and when it reacts, because no particles or atoms are created or destroyed.', 'A sealed flask is heated until its contents expand, then until they react. Does the mass change at either stage?');
 
   M.floorSource = 'Ground floors follow the MOE G2/G3 Lower Secondary Science syllabuses (2021) and the Sec 1 and 2 content of the MOE G3 Mathematics syllabus; floor 3 follows the MOE G3 Additional Mathematics syllabus.';

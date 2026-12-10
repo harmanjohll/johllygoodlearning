@@ -44,8 +44,8 @@ fs.mkdirSync(out, { recursive: true });
     const click = (e) => e && e.dispatchEvent(new MouseEvent('click', { bubbles: true }));
     const N = Studio.num;
     if (!sc.type || sc.type === 'say') return 'say';
-    if (sc.type === 'choice') { const k = wrong ? (sc.answer + 1) % sc.options.length : sc.answer; click(c.querySelectorAll('.q-opt')[k]); return 'choice'; }
-    if (sc.type === 'multi') { c.querySelectorAll('.q-opt[aria-pressed=true]').forEach(click); (wrong ? sc.answers.slice(0, 1) : sc.answers).forEach((k) => click(c.querySelectorAll('.q-opt')[k])); return 'multi'; }
+    if (sc.type === 'choice') { const k = wrong ? (sc.answer + 1) % sc.options.length : sc.answer; click(c.querySelector(`.q-opt[data-i="${k}"]`)); return 'choice'; }
+    if (sc.type === 'multi') { c.querySelectorAll('.q-opt[aria-pressed=true]').forEach(click); (wrong ? sc.answers.slice(0, 1) : sc.answers).forEach((k) => click(c.querySelector(`.q-opt[data-i="${k}"]`))); return 'multi'; }
     if (sc.type === 'number') { const inp = c.querySelector('input'); inp.value = String(wrong ? sc.answer + 1 : sc.answer); inp.dispatchEvent(new Event('input', { bubbles: true })); return 'number'; }
     if (sc.type === 'fill') {
       [...c.querySelectorAll('.q-slot')].reverse().forEach(click); // empties every gap; the last click leaves the first gap current

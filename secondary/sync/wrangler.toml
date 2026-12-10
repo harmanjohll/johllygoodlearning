@@ -1,0 +1,23 @@
+# The Secondary Studio's sync locker: one small Worker on Harman's Cloudflare account.
+# It keeps one encrypted copy of the studio's progress per sync code. It never sees the
+# code, the key or the progress itself: the app encrypts before anything leaves the device.
+# Deployed by Cloudflare from this repository on every change to main (see README.md).
+name = "studio-sync"
+main = "src/worker.js"
+compatibility_date = "2026-11-01"
+workers_dev = true
+preview_urls = false
+
+# Each locker is its own Durable Object with SQLite storage (available on the free plan),
+# so it needs no database id and no separate setup. The registry caps how many exist.
+[[durable_objects.bindings]]
+name = "LOCKER"
+class_name = "Locker"
+
+[[durable_objects.bindings]]
+name = "REGISTRY"
+class_name = "Registry"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Locker", "Registry"]

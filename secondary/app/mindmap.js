@@ -53,7 +53,7 @@
     }
     let st = S.store.get('mindmap', o.id, null);
     if (!st || !Array.isArray(st.nodes) || !st.nodes.length) st = fresh();
-    const save = () => S.store.set('mindmap', o.id, st);
+    const save = () => { st.at = new Date().toISOString(); S.store.set('mindmap', o.id, st); };   // stamped, so sync can tell the newer map
 
     host.innerHTML = '';
     const w = el('div', 'mm');

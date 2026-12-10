@@ -66,7 +66,7 @@ fs.mkdirSync(out, { recursive: true });
       }
       return;
     }
-    if (info.rig === 'coolrig' || info.rig === 'foldrig' || info.rig === 'warmrig' || info.rig === 'salerig') { // record, then wait a minute, from wherever the clock stands; when wrong, stop after `need` readings, short of the end
+    if (info.rig === 'coolrig' || info.rig === 'foldrig' || info.rig === 'warmrig' || info.rig === 'salerig' || info.rig === 'rustrig' || info.rig === 'woodrig' || info.rig === 'litterrig' || info.rig === 'duckrig' || info.rig === 'coilrig' || info.rig === 'eggrig' || info.rig === 'tuberig' || info.rig === 'jellyrig' || info.rig === 'raisinrig' || info.rig === 'combirig' || info.rig === 'poprig') { // record, then wait a minute, from wherever the clock stands; when wrong, stop after `need` readings, short of the end
       for (let n = 0; n < 12; n++) {
         await p.waitForFunction(() => { const b = document.querySelector('.iq-rec [data-rec]'); return b && !b.disabled; }, null, { timeout: 8000 });
         await p.click(rec); await p.waitForTimeout(30);
@@ -121,8 +121,9 @@ fs.mkdirSync(out, { recursive: true });
       for (const pr of [[12, 18], [12, 20], [12, 22], [12, 24], [14, 18], [16, 18]].slice(0, info.need)) { await setStep(0, pr[0]); await setStep(1, pr[1]); await p.click(rec); await p.waitForTimeout(30); }
       return;
     }
-    if (wrong) { // record the same small region only: press record, step once, record ... (too narrow a spread)
-      for (let z = 0; z < info.need; z++) {
+    if (wrong) { // record the same small region only: press record, step once, record ... (too narrow a spread); where the run needs every value, one short
+      const nw = info.auto && info.need >= info.auto.length ? info.need - 1 : info.need;
+      for (let z = 0; z < nw; z++) {
         const go = await p.$('.rg-ctl [data-go]'); if (go) { await go.click(); await p.waitForTimeout(60); }
         const rb = await p.$(rec); if (rb) await rb.click({ timeout: 5000 }).catch(() => {});
         const plus = await p.$('.rg-ctl .nw-step[data-d="1"]'); if (plus && !(await plus.isDisabled())) await plus.click();
@@ -175,12 +176,12 @@ fs.mkdirSync(out, { recursive: true });
     const tryWrong = WRONG && i % WRONG === 1 && ['choice', 'number', 'aim', 'sort', 'fill', 'trend', 'verdict', 'run', 'multi', 'pick', 'fitline'].includes(info.type);
     const solve = async (wrong) => {
       const c = '.ls-ctl';
-      if (info.type === 'choice' || info.type === 'trend' || info.type === 'predict') { const k = info.type === 'predict' ? (wrong ? 0 : 1) : wrong ? (info.answer + 1) % info.options : info.answer; await p.click(`${c} .q-opt:nth-child(${k + 1})`); return; }
-      if (info.type === 'verdict') { const want = await p.evaluate(() => { const l = Studio._now.lab; const sc = Studio._now.sc; return l.predict != null && (sc.truth || []).includes(l.predict) ? 0 : 1; }); await p.click(`${c} .q-opt:nth-child(${(wrong ? 1 - want : want) + 1})`); return; }
+      if (info.type === 'choice' || info.type === 'trend' || info.type === 'predict') { const k = info.type === 'predict' ? (wrong ? 0 : 1) : wrong ? (info.answer + 1) % info.options : info.answer; await p.click(`${c} .q-opt[data-i="${k}"]`); return; }
+      if (info.type === 'verdict') { const want = await p.evaluate(() => { const l = Studio._now.lab; const sc = Studio._now.sc; return l.predict != null && (sc.truth || []).includes(l.predict) ? 0 : 1; }); await p.click(`${c} .q-opt[data-i="${wrong ? 1 - want : want}"]`); return; }
       if (info.type === 'number' || info.type === 'aim') { await p.fill(`${c} input`, String(wrong ? info.answer + Math.max(7, Math.round(Math.abs(info.answer) * 0.1)) : info.answer)); return; } // wrong: off by 7, or by a tenth for big answers
       if (info.type === 'sort') { await p.evaluate(([wrong]) => { const sc = Studio._now.sc; document.querySelectorAll('.ls-ctl .q-sortrow').forEach((r, ri) => { const it = sc.items[+r.dataset.i]; const k = wrong && ri === 0 ? (it[1] + 1) % sc.bins.length : it[1]; r.querySelector(`[data-b="${k}"]`).click(); }); }, [wrong]); return; }
       if (info.type === 'fill') { await p.evaluate(([wrong]) => { const sc = Studio._now.sc; const c = document.querySelector('.ls-ctl'); [...c.querySelectorAll('.q-slot.filled')].forEach((x) => x.click()); c.querySelector('.q-slot[data-k="0"]').click(); const used = []; sc.answers.forEach((a, k) => { const want = String(Array.isArray(a) ? a[0] : a); let idx = sc.bank.findIndex((v, bi) => String(v) === want && !used.includes(bi)); if (wrong && k === 0) idx = sc.bank.findIndex((v, bi) => !sc.answers.flat().map(String).includes(String(v)) && !used.includes(bi)); used.push(idx); c.querySelector(`.q-chip[data-i="${idx}"]`).click(); }); }, [wrong]); return; }
-      if (info.type === 'multi' || info.type === 'pick') { await p.evaluate(([wrong]) => { const sc = Studio._now.sc; const lab = Studio._now.lab; const c = document.querySelector('.ls-ctl'); c.querySelectorAll('.q-opt[aria-pressed=true]').forEach((x) => x.click()); let ans = sc.answers; if (sc.type === 'pick') { const rows = Studio.inq.sorted(lab); ans = rows.map((r, k) => (sc.rule(r) ? k : -1)).filter((k) => k !== -1); } (wrong ? ans.slice(0, 1) : ans).forEach((k) => c.querySelectorAll('.q-opt')[k].click()); }, [wrong]); return; }
+      if (info.type === 'multi' || info.type === 'pick') { await p.evaluate(([wrong]) => { const sc = Studio._now.sc; const lab = Studio._now.lab; const c = document.querySelector('.ls-ctl'); c.querySelectorAll('.q-opt[aria-pressed=true]').forEach((x) => x.click()); let ans = sc.answers; if (sc.type === 'pick') { const rows = Studio.inq.sorted(lab); ans = rows.map((r, k) => (sc.rule(r) ? k : -1)).filter((k) => k !== -1); } (wrong ? ans.slice(0, 1) : ans).forEach((k) => c.querySelector(`.q-opt[data-i="${k}"]`).click()); }, [wrong]); return; }
       if (info.type === 'run') { await doRun(info, wrong); return; }
       if (info.type === 'plot') { await doPlot(wrong); return; }
       if (info.type === 'fitline') { if (!wrong) await doFit(); return; } // wrong: leave the ruler flat, as it starts

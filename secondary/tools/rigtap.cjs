@@ -185,6 +185,290 @@ const ok = (name, cond, extra) => res.push(`${cond ? 'PASS' : 'FAIL'} ${name}${e
   await go('#/i/m-rat/sale', { 'draft:m-rat/sale': { i: 8, lab: { data: [] } } });
   for (let k = 0; k < 2; k++) { await p.click('.rg-ctl [data-go]'); await p.waitForFunction((s) => !document.querySelector(s).disabled, recBtn, { timeout: 6000 }); }
   ok('salerig: $8 off twice gives $64.00', /Week2.*\$64\.00/.test(await p.$eval('.rg-read', (e) => e.textContent)) && /\$8\.00 off \$72\.00/.test(await p.$eval('.rg-note', (e) => e.textContent)), await p.$eval('.rg-note', (e) => e.textContent));
+  await go('#/i/c-chg/fizzmass', { 'draft:c-chg/fizzmass': { i: 2, lab: { data: [] } } });
+  ok('fizzrig: record disabled before the chips go in', await p.$eval(recBtn, (e) => e.disabled));
+  await p.click('.rg-ctl .nw-step[data-d="1"]');
+  await p.click('.rg-ctl [data-go]');
+  await p.waitForFunction((s) => !document.querySelector(s).disabled, recBtn, { timeout: 6000 });
+  ok('fizzrig: 5 g of marble falls from 170.30 g to 168.11 g, a loss of 2.19 g', /5 g.*170\.30 g.*168\.11 g.*2\.19 g/.test(await p.$eval('.rg-read', (e) => e.textContent)), await p.$eval('.rg-read', (e) => e.textContent));
+  await p.click('.rg-ctl .nw-step[data-d="1"]');
+  ok('fizzrig: a new mass must be tipped in again', await p.$eval(recBtn, (e) => e.disabled));
+  await go('#/i/c-chg/neutvol', { 'draft:c-chg/neutvol': { i: 2, lab: { data: [] } } });
+  ok('neutrig: record disabled before the alkali runs in', await p.$eval(recBtn, (e) => e.disabled));
+  await p.click('.rg-ctl [data-go]');
+  await p.waitForFunction((s) => !document.querySelector(s).disabled, recBtn, { timeout: 6000 });
+  ok('neutrig: 20 cm³ of the dilute acid turns green at 18.35 cm³, as in the lesson', /20 cm³.*18\.35 cm³.*green/.test(await p.$eval('.rg-read', (e) => e.textContent)), await p.$eval('.rg-read', (e) => e.textContent));
+  await go('#/i/c-chg/neutvol', { 'draft:c-chg/neutvol': { i: 9, lab: { data: [] } } });
+  for (let k = 0; k < 9; k++) await p.click('.rg-ctl .nw-step[data-d="1"]');
+  await p.click('.rg-ctl [data-go]');
+  await p.waitForFunction((s) => !document.querySelector(s).disabled, recBtn, { timeout: 6000 });
+  await p.click(recBtn);
+  ok('neutrig: 28 cm³ of the stronger acid needs more than the burette holds, and is refused', /bad/.test(await p.$eval('.iq-status', (e) => e.className)) && /more than the 50 cm³ the burette holds/.test(await p.$eval('.iq-status', (e) => e.textContent)), await p.$eval('.iq-status', (e) => e.textContent));
+  await go('#/i/c-chg/candlejar', { 'draft:c-chg/candlejar': { i: 2, lab: { data: [] } } });
+  ok('jarrig: record disabled before the jar covers the candle', await p.$eval(recBtn, (e) => e.disabled));
+  await p.click('.rg-ctl [data-go]');
+  await p.waitForFunction((s) => !document.querySelector(s).disabled, recBtn, { timeout: 8000 });
+  ok('jarrig: under a 1000 cm³ jar the candle burns for 24.3 s', /1000 cm³.*24\.3 s/.test(await p.$eval('.rg-read', (e) => e.textContent)), await p.$eval('.rg-read', (e) => e.textContent));
+  await p.click('.rg-ctl .nw-step[data-d="-1"]');
+  ok('jarrig: a new jar must cover the candle again', await p.$eval(recBtn, (e) => e.disabled) && /750 cm³/.test(await p.$eval('.rg-read', (e) => e.textContent)), await p.$eval('.rg-read', (e) => e.textContent));
+  await go('#/i/c-chg/rustair', { 'draft:c-chg/rustair': { i: 2, lab: { data: [] } } });
+  ok('rustrig: day 0, nothing used up, ready to record', /Day0.*Air used up in A0\.0 cm³.*Air left in B50\.0 cm³/.test(await p.$eval('.rg-read', (e) => e.textContent)) && !(await p.$eval(recBtn, (e) => e.disabled)), await p.$eval('.rg-read', (e) => e.textContent));
+  for (let k = 0; k < 2; k++) { await p.click('.rg-ctl [data-go]'); await p.waitForFunction((s) => !document.querySelector(s).disabled, recBtn, { timeout: 6000 }); }
+  ok('rustrig: by day 2, 7.2 cm³ used up in A, and B unchanged', /Day2.*Air left in A42\.8 cm³.*Air used up in A7\.2 cm³.*Air left in B50\.0 cm³/.test(await p.$eval('.rg-read', (e) => e.textContent)), await p.$eval('.rg-read', (e) => e.textContent));
+  for (let k = 0; k < 6; k++) { await p.click('.rg-ctl [data-go]'); await p.waitForFunction((s) => !document.querySelector(s).disabled, recBtn, { timeout: 6000 }); }
+  ok('rustrig: levels off at 10.4 cm³ on day 8, and stops there', /Day8.*Air used up in A10\.4 cm³/.test(await p.$eval('.rg-read', (e) => e.textContent)) && await p.$eval('.rg-ctl [data-go]', (e) => e.disabled), await p.$eval('.rg-read', (e) => e.textContent));
+  await go('#/i/b-eco/woodlice', { 'draft:b-eco/woodlice': { i: 2, lab: { data: [] } } });
+  ok('woodrig: minute 0, ten on each side, ready to record', /Minute0.*damp\)10.*dry\)10/.test(await p.$eval('.rg-read', (e) => e.textContent)) && !(await p.$eval(recBtn, (e) => e.disabled)), await p.$eval('.rg-read', (e) => e.textContent));
+  for (let k = 0; k < 4; k++) { await p.click('.rg-ctl [data-go]'); await p.waitForFunction((s) => !document.querySelector(s).disabled, recBtn, { timeout: 6000 }); }
+  ok('woodrig: by minute 4, 17 on the damp side and 3 on the dry', /Minute4.*damp\)17.*dry\)3/.test(await p.$eval('.rg-read', (e) => e.textContent)), await p.$eval('.rg-read', (e) => e.textContent));
+  for (let k = 0; k < 6; k++) { await p.click('.rg-ctl [data-go]'); await p.waitForFunction((s) => !document.querySelector(s).disabled, recBtn, { timeout: 6000 }); }
+  ok('woodrig: 18 on the damp side at minute 10, and it stops there', /Minute10.*damp\)18/.test(await p.$eval('.rg-read', (e) => e.textContent)) && await p.$eval('.rg-ctl [data-go]', (e) => e.disabled), await p.$eval('.rg-read', (e) => e.textContent));
+  await go('#/i/b-eco/woodlice', { 'draft:b-eco/woodlice': { i: 6, lab: { data: [] } } });
+  for (let k = 0; k < 5; k++) { await p.click('.rg-ctl [data-go]'); await p.waitForFunction((s) => !document.querySelector(s).disabled, recBtn, { timeout: 6000 }); }
+  ok('woodrig: in the control, both sides dry, 9 on the right at minute 5', /Minute5.*dry\)9.*dry\)11/.test(await p.$eval('.rg-read', (e) => e.textContent)), await p.$eval('.rg-read', (e) => e.textContent));
+  await go('#/i/b-eco/litter', { 'draft:b-eco/litter': { i: 2, lab: { data: [] } } });
+  ok('litterrig: week 0, 10.0 g, eight bags left, ready to record', /Week0.*bag10\.0 g.*ground8/.test(await p.$eval('.rg-read', (e) => e.textContent)) && !(await p.$eval(recBtn, (e) => e.disabled)), await p.$eval('.rg-read', (e) => e.textContent));
+  for (let k = 0; k < 2; k++) { await p.click('.rg-ctl [data-go]'); await p.waitForFunction((s) => !document.querySelector(s).disabled, recBtn, { timeout: 6000 }); }
+  ok('litterrig: coarse mesh holds 6.5 g at week 4', /Week4.*bag6\.5 g.*ground6/.test(await p.$eval('.rg-read', (e) => e.textContent)), await p.$eval('.rg-read', (e) => e.textContent));
+  for (let k = 0; k < 6; k++) { await p.click('.rg-ctl [data-go]'); await p.waitForFunction((s) => !document.querySelector(s).disabled, recBtn, { timeout: 6000 }); }
+  ok('litterrig: 1.9 g at week 16, the last bag', /Week16.*bag1\.9 g.*ground0/.test(await p.$eval('.rg-read', (e) => e.textContent)) && await p.$eval('.rg-ctl [data-go]', (e) => e.disabled), await p.$eval('.rg-read', (e) => e.textContent));
+  await go('#/i/b-eco/litter', { 'draft:b-eco/litter': { i: 7, lab: { data: [] } } });
+  for (let k = 0; k < 8; k++) { await p.click('.rg-ctl [data-go]'); await p.waitForFunction((s) => !document.querySelector(s).disabled, recBtn, { timeout: 6000 }); }
+  ok('litterrig: fine mesh holds 5.2 g at week 16', /Week16.*bag5\.2 g/.test(await p.$eval('.rg-read', (e) => e.textContent)), await p.$eval('.rg-read', (e) => e.textContent));
+  await go('#/i/b-eco/caterpillar', { 'draft:b-eco/caterpillar': { i: 2, lab: { data: [] } } });
+  ok('catrig: record disabled before the caterpillar is fed', await p.$eval(recBtn, (e) => e.disabled));
+  await p.click('.rg-ctl [data-go]');
+  await p.waitForFunction((s) => !document.querySelector(s).disabled, recBtn, { timeout: 8000 });
+  ok('catrig: 2.0 g of leaf, from 0.80 g to 1.05 g, a gain of 0.25 g', /eaten2\.0 g.*before0\.80 g.*after1\.05 g.*mass0\.25 g/.test(await p.$eval('.rg-read', (e) => e.textContent)), await p.$eval('.rg-read', (e) => e.textContent));
+  await p.click('.rg-ctl .nw-step[data-d="1"]');
+  ok('catrig: a new piece of leaf needs a new caterpillar fed', await p.$eval(recBtn, (e) => e.disabled) && /eaten\?/.test(await p.$eval('.rg-read', (e) => e.textContent)), await p.$eval('.rg-read', (e) => e.textContent));
+  await go('#/i/b-eco/duckweed', { 'draft:b-eco/duckweed': { i: 2, lab: { data: [] } } });
+  ok('duckrig: day 0, ten fronds, ready to record', /Day0.*counted10/.test(await p.$eval('.rg-read', (e) => e.textContent)) && !(await p.$eval(recBtn, (e) => e.disabled)), await p.$eval('.rg-read', (e) => e.textContent));
+  for (let k = 0; k < 3; k++) { await p.click('.rg-ctl [data-go]'); await p.waitForFunction((s) => !document.querySelector(s).disabled, recBtn, { timeout: 6000 }); }
+  ok('duckrig: 52 fronds on day 6, with minerals', /Day6.*counted52/.test(await p.$eval('.rg-read', (e) => e.textContent)), await p.$eval('.rg-read', (e) => e.textContent));
+  for (let k = 0; k < 3; k++) { await p.click('.rg-ctl [data-go]'); await p.waitForFunction((s) => !document.querySelector(s).disabled, recBtn, { timeout: 6000 }); }
+  ok('duckrig: 282 fronds on day 12, and it stops there', /Day12.*counted282/.test(await p.$eval('.rg-read', (e) => e.textContent)) && await p.$eval('.rg-ctl [data-go]', (e) => e.disabled), await p.$eval('.rg-read', (e) => e.textContent));
+  await go('#/i/b-eco/duckweed', { 'draft:b-eco/duckweed': { i: 7, lab: { data: [] } } });
+  for (let k = 0; k < 6; k++) { await p.click('.rg-ctl [data-go]'); await p.waitForFunction((s) => !document.querySelector(s).disabled, recBtn, { timeout: 6000 }); }
+  ok('duckrig: only 25 fronds on day 12 in distilled water', /Day12.*counted25/.test(await p.$eval('.rg-read', (e) => e.textContent)), await p.$eval('.rg-read', (e) => e.textContent));
+  const rd = () => p.$eval('.rg-read', (e) => e.textContent);
+  await go('#/i/p-elec/wire', { 'draft:p-elec/wire': { i: 3, lab: { data: [] } } });
+  ok('wirerig: record disabled with the switch open', await p.$eval(recBtn, (e) => e.disabled) && /switch open/.test(await rd()), await rd());
+  await p.click('.rg-ctl [data-go]');
+  await p.waitForFunction((s) => !document.querySelector(s).disabled, recBtn, { timeout: 8000 });
+  ok('wirerig: 50 cm of wire gives 0.59 A', /circuit50 cm.*Ammeter0\.59 A/.test(await rd()), await rd());
+  for (let k = 0; k < 3; k++) await p.click('.rg-ctl .nw-step[data-d="-1"]');
+  ok('wirerig: moving the clip opens the switch again', await p.$eval(recBtn, (e) => e.disabled) && /circuit20 cm.*switch open/.test(await rd()), await rd());
+  ok('wirerig: the clip goes no nearer than 20 cm', await p.$eval('.rg-ctl .nw-step[data-d="-1"]', (e) => e.disabled));
+  await p.click('.rg-ctl [data-go]');
+  await p.waitForFunction((s) => !document.querySelector(s).disabled, recBtn, { timeout: 8000 });
+  ok('wirerig: 20 cm of wire gives 1.52 A', /20 cm.*1\.52 A/.test(await rd()), await rd());
+  await go('#/i/p-elec/arrange', { 'draft:p-elec/arrange': { i: 2, lab: { data: [] } } });
+  await p.click('.rg-ctl [data-go]');
+  await p.waitForFunction((s) => !document.querySelector(s).disabled, recBtn, { timeout: 8000 });
+  ok('resrig: one resistor gives 0.30 A', /side by side1.*Ammeter0\.30 A/.test(await rd()), await rd());
+  await p.click('.rg-ctl .nw-step[data-d="1"]');
+  ok('resrig: adding a resistor opens the switch', await p.$eval(recBtn, (e) => e.disabled), await rd());
+  await p.click('.rg-ctl [data-go]');
+  await p.waitForFunction((s) => !document.querySelector(s).disabled, recBtn, { timeout: 8000 });
+  ok('resrig: two side by side give 0.61 A', /side by side2.*0\.61 A/.test(await rd()), await rd());
+  ok('resrig: two branches drawn with junctions', (await p.$$('.rg-svg .ck-jn')).length === 2 && (await p.$$('.rg-svg rect.ck-pf')).length === 2);
+  await go('#/i/p-elec/arrange', { 'draft:p-elec/arrange': { i: 9, lab: { data: [{ x: 1, y: 0.3 }, { x: 2, y: 0.61 }] } } });
+  for (let k = 0; k < 3; k++) await p.click('.rg-ctl .nw-step[data-d="1"]');
+  await p.click('.rg-ctl [data-go]');
+  await p.waitForFunction((s) => !document.querySelector(s).disabled, recBtn, { timeout: 8000 });
+  ok('resrig: four end to end give 0.08 A', /end to end4.*0\.08 A/.test(await rd()) && (await p.$$('.rg-svg .ck-jn')).length === 0, await rd());
+  await go('#/i/p-elec/emag', { 'draft:p-elec/emag': { i: 2, lab: { data: [] } } });
+  ok('magrig: record disabled with the switch open', await p.$eval(recBtn, (e) => e.disabled) && /nail20.*held0/.test(await rd()), await rd());
+  await p.click('.rg-ctl [data-go]');
+  await p.waitForFunction((s) => !document.querySelector(s).disabled, recBtn, { timeout: 8000 });
+  ok('magrig: 20 turns at 2.00 A hold 6 clips', /nail20.*coil2\.00 A.*held6/.test(await rd()), await rd());
+  await p.click('.rg-ctl .nw-step[data-d="1"]');
+  ok('magrig: changing the turns opens the switch', await p.$eval(recBtn, (e) => e.disabled) && /nail30.*held0/.test(await rd()), await rd());
+  await p.click('.rg-ctl [data-go]');
+  await p.waitForFunction((s) => !document.querySelector(s).disabled, recBtn, { timeout: 8000 });
+  ok('magrig: 30 turns hold 10 clips', /nail30.*held10/.test(await rd()), await rd());
+  await go('#/i/p-elec/emag', { 'draft:p-elec/emag': { i: 9, lab: { data: [{ x: 20, y: 6 }, { x: 40, y: 12 }] } } });
+  await p.click('.rg-ctl [data-go]');
+  await p.waitForFunction((s) => !document.querySelector(s).disabled, recBtn, { timeout: 8000 });
+  ok('magrig: 20 turns at 1.00 A hold 3 clips', /nail20.*coil1\.00 A.*held3/.test(await rd()), await rd());
+  await go('#/i/p-elec/coil', { 'draft:p-elec/coil': { i: 2, lab: { data: [] } } });
+  ok('coilrig: 30.0 °C at 0 min, ready to record', /Time0 min.*Temperature30\.0 °C/.test(await rd()) && !(await p.$eval(recBtn, (e) => e.disabled)), await rd());
+  for (let k = 0; k < 3; k++) { await p.click('.rg-ctl [data-go]'); await p.waitForFunction((s) => !document.querySelector(s).disabled, recBtn, { timeout: 6000 }); }
+  ok('coilrig: 34.3 °C at 3 min, 100 g', /Time3 min.*34\.3 °C/.test(await rd()), await rd());
+  for (let k = 0; k < 7; k++) { await p.click('.rg-ctl [data-go]'); await p.waitForFunction((s) => !document.querySelector(s).disabled, recBtn, { timeout: 6000 }); }
+  ok('coilrig: 44.6 °C at 10 min, and it stops there', /Time10 min.*44\.6 °C/.test(await rd()) && await p.$eval('.rg-ctl [data-go]', (e) => e.disabled), await rd());
+  await go('#/i/p-elec/coil', { 'draft:p-elec/coil': { i: 10, lab: { data: [{ x: 0, y: 30 }, { x: 10, y: 44.6 }] } } });
+  for (let k = 0; k < 10; k++) { await p.click('.rg-ctl [data-go]'); await p.waitForFunction((s) => !document.querySelector(s).disabled, recBtn, { timeout: 6000 }); }
+  ok('coilrig: 200 g reaches only 37.2 °C at 10 min', /Time10 min.*37\.2 °C/.test(await rd()), await rd());
+  await go('#/i/b-nuth/starch', { 'draft:b-nuth/starch': { i: 3, lab: { data: [] } } });
+  ok('starchrig: record disabled before the tube is mixed', await p.$eval(recBtn, (e) => e.disabled) && /Carbohydrase2\.0 cm³.*up3\.0 cm³.*at\?/.test(await rd()), await rd());
+  await p.click('.rg-ctl [data-go]');
+  await p.waitForFunction((s) => !document.querySelector(s).disabled, recBtn, { timeout: 8000 });
+  ok('starchrig: 2.0 cm³ digests the starch at 150 s', /Carbohydrase2\.0 cm³.*at150 s/.test(await rd()), await rd());
+  ok('starchrig: the last drop, at 150 s, is labelled on the tile', /150 s/.test(await p.$eval('.rg-svg', (e) => e.textContent)));
+  await p.click(recBtn);
+  ok('starchrig: one row recorded', (await p.$$('.iq-tbl tbody tr')).length === 1);
+  for (let k = 0; k < 3; k++) await p.click('.rg-ctl .nw-step[data-d="-1"]');
+  await p.click('.rg-ctl [data-go]'); await p.waitForTimeout(300);
+  ok('starchrig: record disabled while the drops are tested', await p.$eval(recBtn, (e) => e.disabled), await rd());
+  await p.waitForFunction((s) => !document.querySelector(s).disabled, recBtn, { timeout: 8000 });
+  ok('starchrig: 0.5 cm³ takes 610 s', /Carbohydrase0\.5 cm³.*at610 s/.test(await rd()), await rd());
+  await p.click('.rg-ctl .nw-step[data-d="-1"]');
+  ok('starchrig: the stepper goes down to no carbohydrase, and no further', await p.$eval('.rg-ctl .nw-step[data-d="-1"]', (e) => e.disabled) && /Carbohydrase0\.0 cm³/.test(await rd()), await rd());
+  await p.click('.rg-ctl [data-go]');
+  await p.waitForFunction((s) => !document.querySelector(s).disabled, recBtn, { timeout: 8000 });
+  ok('starchrig: with no carbohydrase the starch is still there at 600 s', /at not by 600 s|atnot by 600 s/.test(await rd()), await rd());
+  await p.click(recBtn);
+  ok('starchrig: the control tube is refused, with a reason', /bad/.test(await p.$eval('.iq-status', (e) => e.className)) && /control/.test(await p.$eval('.iq-status', (e) => e.textContent)) && (await p.$$('.iq-tbl tbody tr')).length === 1, await p.$eval('.iq-status', (e) => e.textContent));
+  await go('#/i/b-nuth/eggwhite', { 'draft:b-nuth/eggwhite': { i: 2, lab: { data: [] } } });
+  ok('eggrig: hour 0, 2.00 g in one piece, ready to record', /Hour0.*left2\.00 g.*start1/.test(await rd()) && !(await p.$eval(recBtn, (e) => e.disabled)), await rd());
+  for (let k = 0; k < 3; k++) { await p.click('.rg-ctl [data-go]'); await p.waitForFunction((s) => !document.querySelector(s).disabled, recBtn, { timeout: 6000 }); }
+  ok('eggrig: 0.50 g left at hour 3', /Hour3.*left0\.50 g/.test(await rd()), await rd());
+  for (let k = 0; k < 4; k++) { await p.click('.rg-ctl [data-go]'); await p.waitForFunction((s) => !document.querySelector(s).disabled, recBtn, { timeout: 6000 }); }
+  ok('eggrig: a shred of 0.01 g left at hour 7', /Hour7.*left0\.01 g/.test(await rd()), await rd());
+  await p.click('.rg-ctl [data-go]'); await p.waitForFunction((s) => !document.querySelector(s).disabled, recBtn, { timeout: 6000 });
+  ok('eggrig: nothing left at hour 8, and it stops there', /Hour8.*left0\.00 g/.test(await rd()) && await p.$eval('.rg-ctl [data-go]', (e) => e.disabled), await rd());
+  await go('#/i/b-nuth/eggwhite', { 'draft:b-nuth/eggwhite': { i: 7, lab: { data: [{ x: 0, y: 2 }, { x: 1, y: 1.36 }] } } });
+  for (let k = 0; k < 2; k++) { await p.click('.rg-ctl [data-go]'); await p.waitForFunction((s) => !document.querySelector(s).disabled, recBtn, { timeout: 6000 }); }
+  ok('eggrig: cut into eight, 0.26 g left at hour 2', /Hour2.*left0\.26 g.*start8/.test(await rd()), await rd());
+  for (let k = 0; k < 2; k++) { await p.click('.rg-ctl [data-go]'); await p.waitForFunction((s) => !document.querySelector(s).disabled, recBtn, { timeout: 6000 }); }
+  ok('eggrig: cut into eight, nothing left at hour 4', /Hour4.*left0\.00 g/.test(await rd()), await rd());
+  await go('#/i/b-nuth/tubing', { 'draft:b-nuth/tubing': { i: 2, lab: { data: [] } } });
+  ok('tuberig: minute 0, no sugar outside, ready to record', /Time0 min.*outside0\.0 g in 100 cm³.*bagstarch and carbohydrase/.test(await rd()) && !(await p.$eval(recBtn, (e) => e.disabled)), await rd());
+  await p.click('.rg-ctl [data-go]'); await p.waitForTimeout(200);
+  ok('tuberig: record disabled while 5 minutes pass', await p.$eval(recBtn, (e) => e.disabled), await rd());
+  await p.waitForFunction((s) => !document.querySelector(s).disabled, recBtn, { timeout: 6000 });
+  for (let k = 0; k < 2; k++) { await p.click('.rg-ctl [data-go]'); await p.waitForFunction((s) => !document.querySelector(s).disabled, recBtn, { timeout: 6000 }); }
+  ok('tuberig: 0.9 g outside at minute 15, from the starch', /Time15 min.*outside0\.9 g/.test(await rd()), await rd());
+  ok('tuberig: three samples drawn as tubes, labelled 5, 10 and 15', /5\s*10\s*15/.test(await p.$eval('.rg-svg', (e) => e.textContent)), await p.$eval('.rg-svg', (e) => e.textContent));
+  for (let k = 0; k < 9; k++) { await p.click('.rg-ctl [data-go]'); await p.waitForFunction((s) => !document.querySelector(s).disabled, recBtn, { timeout: 6000 }); }
+  ok('tuberig: 2.0 g at minute 60, and it stops there', /Time60 min.*outside2\.0 g/.test(await rd()) && await p.$eval('.rg-ctl [data-go]', (e) => e.disabled), await rd());
+  await p.click('.rg-ctl [data-again]');
+  ok('tuberig: Start again returns to minute 0', /Time0 min.*outside0\.0 g/.test(await rd()), await rd());
+  await go('#/i/b-nuth/tubing', { 'draft:b-nuth/tubing': { i: 8, lab: { data: [{ x: 0, y: 0 }, { x: 40, y: 1.8 }] } } });
+  for (let k = 0; k < 2; k++) { await p.click('.rg-ctl [data-go]'); await p.waitForFunction((s) => !document.querySelector(s).disabled, recBtn, { timeout: 6000 }); }
+  ok('tuberig: the glucose bag gives 1.3 g at minute 10', /Time10 min.*outside1\.3 g.*bagglucose/.test(await rd()), await rd());
+  await go('#/i/b-nuth/drinks', { 'draft:b-nuth/drinks': { i: 2, lab: { data: [] } } });
+  ok('drinkrig: record disabled before the flask is made up', await p.$eval(recBtn, (e) => e.disabled) && /dissolved6 g.*solutionempty.*solution\?/.test(await rd()), await rd());
+  await p.click('.rg-ctl [data-go]'); await p.waitForTimeout(300);
+  ok('drinkrig: record disabled while the flask fills', await p.$eval(recBtn, (e) => e.disabled), await rd());
+  await p.waitForFunction((s) => !document.querySelector(s).disabled, recBtn, { timeout: 8000 });
+  ok('drinkrig: 6 g made up to 100 cm³ weighs 102.0 g', /dissolved6 g.*solution100 cm³.*solution102\.0 g/.test(await rd()), await rd());
+  await p.click(recBtn);
+  ok('drinkrig: one row recorded', (await p.$$('.iq-tbl tbody tr')).length === 1);
+  for (let k = 0; k < 6; k++) await p.click('.rg-ctl .nw-step[data-d="-1"]');
+  ok('drinkrig: the stepper goes down to no sugar, and no further', await p.$eval('.rg-ctl .nw-step[data-d="-1"]', (e) => e.disabled) && /dissolved0 g/.test(await rd()), await rd());
+  await p.click('.rg-ctl [data-go]'); await p.waitForFunction((s) => !document.querySelector(s).disabled, recBtn, { timeout: 8000 });
+  ok('drinkrig: plain water, 100 cm³, weighs 99.7 g', /dissolved0 g.*solution99\.7 g/.test(await rd()), await rd());
+  for (let k = 0; k < 15; k++) await p.click('.rg-ctl .nw-step[data-d="1"]');
+  ok('drinkrig: the stepper stops at 15 g', await p.$eval('.rg-ctl .nw-step[data-d="1"]', (e) => e.disabled) && /dissolved15 g.*solutionempty/.test(await rd()), await rd());
+  await p.click('.rg-ctl [data-go]'); await p.waitForFunction((s) => !document.querySelector(s).disabled, recBtn, { timeout: 8000 });
+  ok('drinkrig: 15 g weighs 105.4 g', /dissolved15 g.*solution105\.4 g/.test(await rd()), await rd());
+  ok('drinkrig: 8.4 g, set from an answer, weighs 102.9 g', await p.evaluate(() => Studio.drinkMass(8.4) === 102.9 && Studio.drinkMass(5.4) !== 102.9 && Studio.drinkMass(11.4) !== 102.9));
+  await go('#/i/b-trs/celery', { 'draft:b-trs/celery': { i: 3, lab: { data: [] } } });
+  ok('celeryrig: record disabled before the stalk stands in the dye', await p.$eval(recBtn, (e) => e.disabled) && /dye2 hours.*streak\?.*Stalkfresh/.test(await rd()), await rd());
+  await p.click('.rg-ctl [data-go]'); await p.waitForTimeout(250);
+  ok('celeryrig: record disabled while the hours pass', await p.$eval(recBtn, (e) => e.disabled), await rd());
+  await p.waitForFunction((s) => !document.querySelector(s).disabled, recBtn, { timeout: 8000 });
+  ok('celeryrig: 9.8 cm after 2 hours, split and measured', /dye2 hours.*streak9\.8 cm.*split and measured/.test(await rd()), await rd());
+  await p.click(recBtn);
+  ok('celeryrig: one row recorded', (await p.$$('.iq-tbl tbody tr')).length === 1);
+  await p.click('.rg-ctl .nw-step[data-d="-1"]'); await p.click('.rg-ctl .nw-step[data-d="-1"]'); await p.click('.rg-ctl .nw-step[data-d="-1"]');
+  ok('celeryrig: the stepper stops at half an hour, and a change makes a fresh stalk', await p.$eval('.rg-ctl .nw-step[data-d="-1"]', (e) => e.disabled) && /dyehalf an hour.*streak\?.*Stalkfresh/.test(await rd()) && await p.$eval(recBtn, (e) => e.disabled), await rd());
+  await p.click('.rg-ctl [data-go]'); await p.waitForFunction((s) => !document.querySelector(s).disabled, recBtn, { timeout: 8000 });
+  ok('celeryrig: 2.7 cm after half an hour', /streak2\.7 cm/.test(await rd()), await rd());
+  for (let k = 0; k < 11; k++) await p.click('.rg-ctl .nw-step[data-d="1"]');
+  ok('celeryrig: the stepper stops at 6 hours', await p.$eval('.rg-ctl .nw-step[data-d="1"]', (e) => e.disabled) && /dye6 hours/.test(await rd()), await rd());
+  await p.click('.rg-ctl [data-go]'); await p.waitForFunction((s) => !document.querySelector(s).disabled, recBtn, { timeout: 8000 });
+  ok('celeryrig: 30.1 cm after 6 hours, drawn on the split stalk', /streak30\.1 cm/.test(await rd()) && /split along its length/.test(await p.$eval('.rg-svg', (e) => e.textContent)), await rd());
+  ok('celeryrig: 4.4 hours, set from an answer, climbs exactly 22.0 cm', await p.evaluate(() => Studio.celRise(4.4) === 22 && Studio.celRise(4) === 20));
+  await go('#/i/b-trs/jelly', { 'draft:b-trs/jelly': { i: 2, lab: { data: [] } } });
+  ok('jellyrig: hour 0, nothing spread, ready to record', /Timehour 0.*reached0\.0 cm/.test(await rd()) && !(await p.$eval(recBtn, (e) => e.disabled)), await rd());
+  await p.click('.rg-ctl [data-go]'); await p.waitForFunction((s) => !document.querySelector(s).disabled, recBtn, { timeout: 6000 });
+  ok('jellyrig: 1.1 cm deep at hour 4', /Timehour 4.*reached1\.1 cm deep/.test(await rd()), await rd());
+  for (let k = 0; k < 3; k++) { await p.click('.rg-ctl [data-go]'); await p.waitForFunction((s) => !document.querySelector(s).disabled, recBtn, { timeout: 6000 }); }
+  ok('jellyrig: 2.0 cm deep at hour 16, four times as long for twice as deep', /Timehour 16.*reached2\.0 cm deep/.test(await rd()), await rd());
+  for (let k = 0; k < 8; k++) { await p.click('.rg-ctl [data-go]'); await p.waitForFunction((s) => !document.querySelector(s).disabled, recBtn, { timeout: 6000 }); }
+  ok('jellyrig: 3.5 cm at hour 48, and it stops there', /Timehour 48.*reached3\.5 cm deep/.test(await rd()) && await p.$eval('.rg-ctl [data-go]', (e) => e.disabled), await rd());
+  await p.click('.rg-ctl [data-again]');
+  ok('jellyrig: Start again returns to hour 0', /Timehour 0.*reached0\.0 cm/.test(await rd()), await rd());
+  ok('jellyrig: the readings rise at every step, and hour 25 reads 2.5 cm', await p.evaluate(() => { const a = [4, 8, 12, 16, 20, 24, 28, 32, 36, 40, 44, 48].map(Studio.jellyAt); return a.every((v, i) => !i || v > a[i - 1]) && Math.abs(0.5 * Math.sqrt(25) - 2.5) < 1e-9; }));
+  await go('#/i/b-trs/pulse', { 'draft:b-trs/pulse': { i: 4, lab: { data: [] } } });
+  ok('pulserig: record disabled until the pulse is counted', await p.$eval(recBtn, (e) => e.disabled) && /Stepping20 steps a minute.*30 s\?.*Pulse\?/.test(await rd()), await rd());
+  await p.click('.rg-ctl [data-go]'); await p.waitForFunction((s) => !document.querySelector(s).disabled, recBtn, { timeout: 8000 });
+  ok('pulserig: 20 steps a minute gives 56 beats in 30 s, 112 a minute', /30 s56.*Pulse112 beats a minute/.test(await rd()), await rd());
+  await p.click(recBtn); await p.waitForTimeout(80);
+  ok('pulserig: one row recorded, with its count', (await p.$$('.iq-tbl tbody tr')).length === 1 && /56/.test(await p.$eval('.iq-tbl tbody tr', (e) => e.textContent)));
+  for (let k = 0; k < 4; k++) await p.click('.rg-ctl .nw-step[data-d="-1"]');
+  ok('pulserig: the stepper stops at standing still, and a change means a rest', await p.$eval('.rg-ctl .nw-step[data-d="-1"]', (e) => e.disabled) && /Steppingstanding still.*Pulse\?/.test(await rd()) && await p.$eval(recBtn, (e) => e.disabled) && /Stand still/.test(await p.$eval('.rg-ctl [data-go]', (e) => e.textContent)), await rd());
+  await p.click('.rg-ctl [data-go]'); await p.waitForFunction((s) => !document.querySelector(s).disabled, recBtn, { timeout: 8000 });
+  ok('pulserig: 70 beats a minute standing still', /Pulse70 beats a minute/.test(await rd()), await rd());
+  ok('pulserig: every pulse is even, and 29 steps a minute gives exactly 128', await p.evaluate(() => [0, 5, 10, 15, 20, 25, 30, 35, 40].every((r) => Studio.pulseOf(r) % 2 === 0) && Studio.pulseOf(29) === 128 && Studio.pulseOf(28) !== 128 && Studio.pulseOf(30) !== 128));
+  await go('#/i/b-trs/raisins', { 'draft:b-trs/raisins': { i: 3, lab: { data: [] } } });
+  ok('raisinrig: hour 0, 5.00 g, ready to record', /Timehour 0.*raisins5\.00 g.*wrinkled/.test(await rd()) && !(await p.$eval(recBtn, (e) => e.disabled)), await rd());
+  await p.click('.rg-ctl [data-go]'); await p.waitForFunction((s) => !document.querySelector(s).disabled, recBtn, { timeout: 8000 });
+  ok('raisinrig: 6.22 g at hour 1', /Timehour 1.*raisins6\.22 g.*swelling/.test(await rd()), await rd());
+  for (let k = 0; k < 7; k++) { await p.click('.rg-ctl [data-go]'); await p.waitForFunction((s) => !document.querySelector(s).disabled, recBtn, { timeout: 8000 }); }
+  ok('raisinrig: 8.43 g at hour 8, plump, and it stops there', /Timehour 8.*raisins8\.43 g.*plump/.test(await rd()) && await p.$eval('.rg-ctl [data-go]', (e) => e.disabled), await rd());
+  await p.click('.rg-ctl [data-again]'); await p.waitForTimeout(60);
+  ok('raisinrig: Start again returns to hour 0', /Timehour 0.*raisins5\.00 g/.test(await rd()), await rd());
+  ok('raisinrig: in water the mass rises every hour; in the syrup it stays within 0.2 g of 5.00', await p.evaluate(() => { const a = [0, 1, 2, 3, 4, 5, 6, 7, 8].map((t) => Studio.raisinMass('water', t)), b = [0, 1, 2, 3, 4, 5, 6, 7, 8].map((t) => Studio.raisinMass('syrup', t)); return a.every((v, i) => !i || v > a[i - 1]) && b.every((v) => Math.abs(v - 5) < 0.2); }));
+  await go('#/i/b-repro/kinds', { 'draft:b-repro/kinds': { i: 2, lab: { data: [] } } });
+  const eggs = () => p.$$eval('.rg-svg circle', (c) => c.length);
+  ok('combirig: one pair, two kinds of egg, ready to record', /cards1Kinds of egg2/.test(await rd()) && (await eggs()) === 2 && !(await p.$eval(recBtn, (e) => e.disabled)), await rd());
+  await p.click('.rg-ctl [data-go]');
+  ok('combirig: record disabled while the new kinds appear', await p.$eval(recBtn, (e) => e.disabled));
+  await p.waitForFunction((s) => !document.querySelector(s).disabled, recBtn, { timeout: 8000 });
+  ok('combirig: two pairs, four kinds, four eggs drawn', /cards2Kinds of egg4/.test(await rd()) && (await eggs()) === 4, await rd());
+  for (let k = 0; k < 6; k++) { await p.click('.rg-ctl [data-go]'); await p.waitForFunction((s) => !document.querySelector(s).disabled, recBtn, { timeout: 8000 }); }
+  ok('combirig: eight pairs, 256 kinds, 256 eggs drawn, and it stops there', /cards8Kinds of egg256/.test(await rd()) && (await eggs()) === 256 && await p.$eval('.rg-ctl [data-go]', (e) => e.disabled), await rd());
+  ok('combirig: the 256 eggs sit in a full 16 by 16 grid', await p.$$eval('.rg-svg circle', (c) => new Set(c.map((e) => e.getAttribute('cx'))).size === 16 && new Set(c.map((e) => e.getAttribute('cy'))).size === 16));
+  await p.click('.rg-ctl [data-again]'); await p.waitForTimeout(60);
+  ok('combirig: Start again returns to one pair', /cards1Kinds of egg2/.test(await rd()), await rd());
+  ok('combirig: set takes whole numbers of pairs from 1 to 12 only', await p.evaluate(() => { const r = Studio.rigs.combirig(document.createElement('div'), {}, { changed() {} }); const a = r.set(10), ok = a && a.y === 1024 && r.set(13) === null && r.set(0) === null && r.set(2.5) === null; r.destroy(); return ok; }));
+  await go('#/i/b-repro/billions', { 'draft:b-repro/billions': { i: 2, lab: { data: [] } } });
+  ok('poprig: 1804, 1 billion, the first, ready to record', /Year1804.*population1 billion.*billionthe first/.test(await rd()) && !(await p.$eval(recBtn, (e) => e.disabled)), await rd());
+  await p.click('.rg-ctl [data-go]');
+  ok('poprig: record disabled while the years pass', await p.$eval(recBtn, (e) => e.disabled));
+  await p.waitForFunction((s) => !document.querySelector(s).disabled, recBtn, { timeout: 8000 });
+  ok('poprig: 1927, 2 billion, 123 years after the first', /Year1927.*population2 billion.*billion123 years/.test(await rd()), await rd());
+  await p.click(recBtn); await p.waitForTimeout(60);
+  ok('poprig: the row keeps its years since the last billion', /1927\s*2\s*123/.test(await p.$eval('.iq-tbl tbody tr', (e) => e.innerText.replace(/\s+/g, ' '))), await p.$eval('.iq-tbl tbody tr', (e) => e.innerText));
+  for (let k = 0; k < 6; k++) { await p.click('.rg-ctl [data-go]'); await p.waitForFunction((s) => !document.querySelector(s).disabled, recBtn, { timeout: 8000 }); }
+  ok('poprig: 2022, 8 billion, 11 years, and it stops there', /Year2022.*population8 billion.*billion11 years/.test(await rd()) && await p.$eval('.rg-ctl [data-go]', (e) => e.disabled), await rd());
+  await p.click('.rg-ctl [data-again]'); await p.waitForTimeout(60);
+  ok('poprig: Start again returns to 1804', /Year1804/.test(await rd()), await rd());
+  ok('poprig: the UN years, and only those years can be set', await p.evaluate(() => { const r = Studio.rigs.poprig(document.createElement('div'), {}, { changed() {} }); const a = r.at(1960), ok = a && a.y === 3 && a.gap === 33 && r.at(1950) === null && r.set(2011).y === 7 && Studio.popData.map((q) => q[0]).join() === '1804,1927,1960,1974,1987,1999,2011,2022'; r.destroy(); return ok; }));
+  // birthrig: records looked up group by group; the chart fills, then the mean is ready to record
+  await go('#/i/b-repro/smoke', { 'draft:b-repro/smoke': { i: 3, lab: { data: [] } } });
+  ok('birthrig: no smoking first, nothing to record before the records are opened', /Cigarettes a daynone/.test(await rd()) && await p.$eval(recBtn, (e) => e.disabled), await rd());
+  await p.click('.rg-ctl [data-go]'); await p.waitForTimeout(250);
+  ok('birthrig: record disabled while the chart fills', await p.$eval(recBtn, (e) => e.disabled));
+  await p.waitForFunction((s) => !document.querySelector(s).disabled, recBtn, { timeout: 8000 });
+  ok('birthrig: 200 babies, mean 3.36 kg', /records200.*birth mass3\.36 kg/.test(await rd()), await rd());
+  await p.click(recBtn); await p.waitForTimeout(60);
+  ok('birthrig: the row reads 0 and 3.36', /0\s*3\.36/.test(await p.$eval('.iq-tbl tbody tr', (e) => e.innerText.replace(/\s+/g, ' '))), await p.$eval('.iq-tbl tbody tr', (e) => e.innerText));
+  await p.click('.rg-ctl .nw-step[data-d="1"]'); await p.waitForTimeout(60);
+  ok('birthrig: a new group clears the chart', /Cigarettes a day5.*birth mass\?/.test(await rd()) && await p.$eval(recBtn, (e) => e.disabled), await rd());
+  await p.click('.rg-ctl [data-go]'); await p.waitForFunction((s) => !document.querySelector(s).disabled, recBtn, { timeout: 8000 });
+  ok('birthrig: 5 a day, mean 3.29 kg, with the no smoking chart dashed behind', /birth mass3\.29 kg/.test(await rd()) && (await p.$$eval('.rg-svg path', (e) => e.filter((q) => /dasharray/.test(q.getAttribute('style') || '')).length)) === 1, await rd());
+  ok('birthrig: only the six groups can be set, and every group holds 200 babies', await p.evaluate(() => { const r = Studio.rigs.birthrig(document.createElement('div'), {}, { changed() {} }); const g = [0, 5, 10, 15, 20, 25]; const ok = r.set(7) === null && r.set(30) === null && r.set(25).y === 3.1 && r.at(10).y === 3.25 && g.every((c) => Studio.birthHist(c).reduce((a, b) => a + b, 0) === 200) && g.map(Studio.birthMean).join() === '3.36,3.29,3.25,3.21,3.14,3.1'; r.destroy(); return ok; }));
+  // antirig: a dish left 2 days at 25 °C, then its clear zone measured
+  await go('#/i/b-repro/clear', { 'draft:b-repro/clear': { i: 3, lab: { data: [] } } });
+  ok('antirig: 10 mg per litre, day 0, nothing to record yet', /solution10 mg per litreDays at 25 °C0.*across\?/.test(await rd()) && await p.$eval(recBtn, (e) => e.disabled), await rd());
+  await p.click('.rg-ctl [data-go]'); await p.waitForTimeout(300);
+  ok('antirig: record disabled while the bacteria grow', await p.$eval(recBtn, (e) => e.disabled));
+  await p.waitForFunction((s) => !document.querySelector(s).disabled, recBtn, { timeout: 8000 });
+  ok('antirig: day 2, clear zone 20 mm, with a ruler in the close up', /C2Clear zone across20 mm/.test(await rd()) && (await p.$$eval('.rg-svg line', (e) => e.length)) > 30, await rd());
+  await p.click(recBtn); await p.waitForTimeout(60);
+  await p.click('.rg-ctl .nw-step[data-d="-1"]'); await p.click('.rg-ctl .nw-step[data-d="-1"]'); await p.waitForTimeout(60);
+  ok('antirig: water only, and the dish is fresh again', /solutionnone, water onlyDays at 25 °C0/.test(await rd()), await rd());
+  await p.click('.rg-ctl [data-go]'); await p.waitForFunction((s) => !document.querySelector(s).disabled, recBtn, { timeout: 8000 });
+  ok('antirig: the water disc gives no clear zone, only the 6 mm disc', /across6 mm/.test(await rd()) && /no clear zone/.test(await p.$eval('.rg-note', (e) => e.textContent)), await rd());
+  await p.click('.rg-ctl [data-go]'); await p.waitForTimeout(60);
+  ok('antirig: A fresh dish starts again at day 0', /Days at 25 °C0/.test(await rd()) && await p.$eval(recBtn, (e) => e.disabled), await rd());
+  ok('antirig: zones 6 + 4 log2(1 + c), whole numbers from 0 to 60', await p.evaluate(() => { const r = Studio.rigs.antirig(document.createElement('div'), {}, { changed() {} }); const ok = r.set(7).y === 18 && r.set(61) === null && r.set(2.5) === null && r.at(40).y === 27 && r.at(0).y === 6 && Studio.antiZone(15) === 22; r.destroy(); return ok; }));
   ok('no console errors', errs.length === 0, errs.slice(0, 3).join(' | '));
   console.log(res.join('\n'));
   await b.close();

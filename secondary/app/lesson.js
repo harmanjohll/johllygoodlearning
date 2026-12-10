@@ -33,6 +33,33 @@
   }
   S.shuffled = shuffled;
 
+  /**
+   * The order a marked question's options are shown in, as indices into sc.options.
+   * Written options tend to put the right answer first, so a marked choice or multi is
+   * shuffled, the same way every time for the same question. Options that are all numbers
+   * with one unit are put in order instead, single letters keep theirs, and an option that
+   * refers to the others (Both, Neither, It cannot be told) stays last. Predictions, verdicts,
+   * choices built from his own readings, and screens with keepOrder keep the written order.
+   * Buttons carry data-i, the written index, which is what answer, answers and wrong use.
+   */
+  const plainOpt = (o) => String(o).replace(/<[^>]+>/g, '').replace(/&nbsp;|\u00a0|\u202f|\u2009/g, ' ').trim();
+  const LAST = /^(both|neither|all of|none of|it cannot|cannot|they are (all )?the same|the same|no difference)\b/i;
+  /** An option that answers by referring to the others: short, or a word and a colon ("Neither: ..."). */
+  const refersBack = (t) => LAST.test(t) && (t.length <= 40 || /^\w+:/.test(t));
+  function optOrder(sc) {
+    const idx = (sc.options || []).map((_, i) => i);
+    const marked = sc.answer != null || sc.answers != null;
+    if (!marked || sc.keepOrder || ['predict', 'verdict', 'pick'].includes(sc.type) || idx.length < 2) return idx;
+    const txt = sc.options.map(plainOpt);
+    if (txt.every((t) => t.length <= 2)) return idx;
+    const num = (t) => { const m = t.replace(/−/g, '-').match(/^(-?\d[\d ]*(?:\.\d+)?)\s*([^\s\d]{0,6})$/); return m ? { v: parseFloat(m[1].replace(/ /g, '')), u: m[2] } : null; };
+    const ns = txt.map(num);
+    if (ns.every(Boolean) && new Set(ns.map((n) => n.u)).size === 1) return idx.sort((a, b) => ns[a].v - ns[b].v || a - b);
+    const last = idx.filter((i) => refersBack(txt[i])), rest = idx.filter((i) => !refersBack(txt[i]));
+    return [...shuffled(rest, plainOpt(sc.ask || '') + '|' + plainOpt(Array.isArray(sc.text) ? sc.text.join(' ') : sc.text || '')).map(([v]) => v), ...last];
+  }
+  S.optOrder = optOrder;
+
   /* ---------- progress ---------- */
   const P = {
     key: (t, l) => `${t}/${l}`,
@@ -76,18 +103,19 @@
       let sel = null;
       const box = el('div', `q-opts${sc.cols ? ' cols' : ''}`);
       box.setAttribute('role', 'radiogroup');
-      sc.options.forEach((o, i) => {
-        const b = el('button', 'q-opt', `<span class="mk"></span><span>${o}</span>`);
-        b.type = 'button'; b.setAttribute('aria-pressed', 'false');
-        b.addEventListener('click', () => { sel = i; [...box.children].forEach((x, k) => { x.setAttribute('aria-pressed', String(k === i)); x.classList.remove('wrong'); }); ctx.changed(); });
-        box.appendChild(b);
+      const btns = [];
+      optOrder(sc).forEach((i) => {
+        const b = el('button', 'q-opt', `<span class="mk"></span><span>${sc.options[i]}</span>`);
+        b.type = 'button'; b.dataset.i = i; b.setAttribute('aria-pressed', 'false');
+        b.addEventListener('click', () => { sel = i; btns.forEach((x, k) => { x.setAttribute('aria-pressed', String(k === i)); x.classList.remove('wrong'); }); ctx.changed(); });
+        btns[i] = b; box.appendChild(b);
       });
       host.appendChild(box);
       return {
         ready: () => sel != null,
-        check() { const ok = sel === sc.answer; box.children[sel].classList.add(ok ? 'right' : 'wrong'); return { ok, msg: !ok && sc.wrong ? sc.wrong[sel] : '' }; },
-        retry() { [...box.children].forEach((x) => { x.classList.remove('wrong'); x.setAttribute('aria-pressed', 'false'); }); sel = null; },
-        reveal() { [...box.children].forEach((x, k) => { x.classList.toggle('right', k === sc.answer); x.setAttribute('aria-pressed', 'false'); }); },
+        check() { const ok = sel === sc.answer; btns[sel].classList.add(ok ? 'right' : 'wrong'); return { ok, msg: !ok && sc.wrong ? sc.wrong[sel] : '' }; },
+        retry() { btns.forEach((x) => { x.classList.remove('wrong'); x.setAttribute('aria-pressed', 'false'); }); sel = null; },
+        reveal() { btns.forEach((x, k) => { x.classList.toggle('right', k === sc.answer); x.setAttribute('aria-pressed', 'false'); }); },
       };
     },
 
@@ -95,11 +123,12 @@
       const sel = new Set();
       host.appendChild(el('div', 'small', 'Choose every one that fits.'));
       const box = el('div', 'q-opts q-multi');
-      sc.options.forEach((o, i) => {
-        const b = el('button', 'q-opt', `<span class="mk"></span><span>${o}</span>`);
-        b.type = 'button'; b.setAttribute('aria-pressed', 'false');
+      const btns = [];
+      optOrder(sc).forEach((i) => {
+        const b = el('button', 'q-opt', `<span class="mk"></span><span>${sc.options[i]}</span>`);
+        b.type = 'button'; b.dataset.i = i; b.setAttribute('aria-pressed', 'false');
         b.addEventListener('click', () => { sel.has(i) ? sel.delete(i) : sel.add(i); b.setAttribute('aria-pressed', String(sel.has(i))); b.classList.remove('wrong'); ctx.changed(); });
-        box.appendChild(b);
+        btns[i] = b; box.appendChild(b);
       });
       host.appendChild(box);
       const want = new Set(sc.answers);
@@ -107,12 +136,12 @@
         ready: () => sel.size > 0,
         check() {
           const ok = sel.size === want.size && [...sel].every((i) => want.has(i));
-          if (ok) [...box.children].forEach((x, k) => x.classList.toggle('right', want.has(k)));
+          if (ok) btns.forEach((x, k) => x.classList.toggle('right', want.has(k)));
           const extra = [...sel].some((i) => !want.has(i));
           return { ok, msg: ok ? '' : extra ? 'At least one of your choices does not fit.' : 'Everything you chose fits, but there is more.' };
         },
         retry() {},
-        reveal() { [...box.children].forEach((x, k) => { x.classList.toggle('right', want.has(k)); x.setAttribute('aria-pressed', 'false'); }); },
+        reveal() { btns.forEach((x, k) => { x.classList.toggle('right', want.has(k)); x.setAttribute('aria-pressed', 'false'); }); },
       };
     },
 

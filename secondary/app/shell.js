@@ -15,9 +15,9 @@
   /* ---------- the catalogue: subjects, syllabus sections, topics, ideas ---------- */
   const SECTIONS = {
     maths: [['Number and algebra', ['m-num', 'm-rat', 'm-speed', 'm-alg', 'm-quad', 'm-func']], ['Geometry and measurement', ['m-geo', 'm-trg', 'm-mens', 'm-vec']], ['Statistics and probability', ['m-data']], ['Calculus', ['m-calc']]],
-    physics: [['Measurements', ['p-meas']], ['Newtonian mechanics', ['p-kin', 'p-dyn', 'p-mom', 'p-pres', 'p-en']], ['Thermal physics', ['p-kpm', 'p-tp', 'p-tpm']], ['Waves', ['p-wave', 'p-ems', 'p-light']], ['Electricity and magnetism', ['p-stat', 'p-cur', 'p-dc', 'p-prac', 'p-mag', 'p-em', 'p-emi']], ['Radioactivity', ['p-rad']]],
+    physics: [['Measurements', ['p-meas']], ['Newtonian mechanics', ['p-kin', 'p-dyn', 'p-mom', 'p-pres', 'p-en']], ['Thermal physics', ['p-kpm', 'p-tp', 'p-tpm']], ['Waves', ['p-wave', 'p-ems', 'p-light']], ['Electricity and magnetism', ['p-elec', 'p-stat', 'p-cur', 'p-dc', 'p-prac', 'p-mag', 'p-em', 'p-emi']], ['Radioactivity', ['p-rad']]],
     chemistry: [['Matter: structures and properties', ['c-exp', 'c-part', 'c-bond']], ['Chemical reactions', ['c-chg', 'c-calc', 'c-acid', 'c-qa', 'c-redox', 'c-pt', 'c-en', 'c-rate']], ['Chemistry in a sustainable world', ['c-org', 'c-air']]],
-    biology: [['Cells and the chemistry of life', ['b-cell', 'b-move', 'b-mol']], ['The human body: maintaining life', ['b-nuth', 'b-th', 'b-resp', 'b-exc', 'b-coord', 'b-inf']], ['Living together: plants, animals and ecosystems', ['b-plant', 'b-eco']], ['Continuity of life', ['b-mg', 'b-repro', 'b-inh']]],
+    biology: [['Cells and the chemistry of life', ['b-cell', 'b-move', 'b-mol']], ['The human body: maintaining life', ['b-nuth', 'b-trs', 'b-th', 'b-resp', 'b-exc', 'b-coord', 'b-inf']], ['Living together: plants, animals and ecosystems', ['b-plant', 'b-eco']], ['Continuity of life', ['b-mg', 'b-repro', 'b-inh']]],
   };
   S.SECTIONS = SECTIONS;
   const D = S.MAP || { subjects: [], topics: [], ideas: [], floors: {} };

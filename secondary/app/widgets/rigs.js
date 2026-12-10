@@ -39,6 +39,30 @@
    warmrig    a small can of water under a lamp, read every 10 minutes (Physics)
    tasterig   syrup and water mixed to taste the same as a recipe (Mathematics)
    salerig    a jacket on sale: a percentage, or a fixed sum, off every week (Mathematics)
+   fizzrig    marble chips tipped into acid in an open flask on a balance, weighed before and after (Chemistry)
+   neutrig    alkali run in from a burette until Universal Indicator turns green (Chemistry)
+   jarrig     a lit candle covered with a jar of air, timed until the flame goes out (Chemistry)
+   rustrig    damp iron wool in a tube of air standing in water, read each day (Chemistry)
+   woodrig    twenty woodlice in a choice chamber, dry on one side and damp on the other, counted each minute (Biology)
+   litterrig  bags of dead leaves in coarse or fine mesh on a forest floor, one dug up, dried and weighed every two weeks (Biology)
+   catrig     a caterpillar weighed, fed a weighed piece of cabbage leaf until it is all eaten, weighed again (Biology)
+   duckrig    duckweed fronds in a dish of water with or without minerals, counted every two days (Biology)
+   wirerig    a nichrome wire on a metre rule in a circuit, the current read with a crocodile clip at a chosen length (Physics)
+   resrig     10 Ω resistors added side by side or end to end across a 3.0 V battery, the current read on an ammeter (Physics)
+   magrig     an iron nail wound with a chosen number of turns, the current kept the same, the paper clips it holds counted (Physics)
+   coilrig    a heating coil in water in a covered polystyrene cup, the temperature read every minute (Physics)
+   starchrig  starch solution and a carbohydrase in a water bath, a drop tested on iodine every 10 s (Biology)
+   eggrig     boiled egg white in a protease, as one piece or cut into eight, weighed every hour (Biology)
+   tuberig    a model gut of Visking tubing in water, the water outside tested for sugar every 5 minutes (Biology)
+   drinkrig   sugar dissolved and made up to 100 cm³ in a flask, weighed on a zeroed balance (Biology)
+   celeryrig  a fresh stalk of celery stood in red dye for a time, then split along its length and the red measured (Biology)
+   jellyrig   a purple dye spreading down into clear jelly in a test tube, its depth read every 4 hours (Biology)
+   pulserig   steps up onto a bench in time with a metronome for 2 minutes, then the pulse counted at the wrist (Biology)
+   raisinrig  ten raisins soaked in water or a strong syrup, blotted dry and weighed every hour (Biology)
+   combirig   pairs of cards in the heredity model, and every kind of egg they can make, counted (Biology)
+   poprig     the world's population: the year each billion was reached, from the United Nations (Biology)
+   birthrig   hospital records of babies' birth masses, grouped by how many cigarettes a day the mother smoked (Biology)
+   antirig    a disc soaked in an antibiotic on agar spread with harmless bacteria, its clear zone measured (Biology)
    A rig shows the apparatus and its controls and gives a reading
    when asked: read() for the current setting (or null while a run
    is going), at(x) for a setting chosen by code. See inquiry.js.
@@ -2641,4 +2665,1832 @@
     };
   });
   S.saleAt = saleAt;
+
+  /* ---------- fizzrig: marble chips tipped into acid in an open flask on a balance, weighed before and after ---------- */
+  // Marble is taken as pure calcium carbonate: every 1 g gives off 0.44 g of carbon dioxide with plenty of acid. Real chips
+  // hold a little else, and a little of the gas stays dissolved, so a class's losses run a little smaller. The flask with its
+  // acid, the cotton wool and the paper boat weigh 165.30 g; a small fixed error (up to 0.02 g) is added to each loss.
+  const FIZZ_ERR = [0.01, -0.02, 0.02, 0, -0.01, 0.02, -0.02, 0.01, 0, -0.01];
+  const FLASK = 165.3;
+  const fizzLoss = (m) => r2(0.44 * m + (Number.isInteger(m) ? FIZZ_ERR[m - 1] || 0 : 0));
+  const fizzRow = (m) => { const before = r2(FLASK + m), y = fizzLoss(m); return { x: m, y, before, after: r2(before - y) }; };
+  let fizzSeq = 0;
+  S.rig('fizzrig', (host, cfg, api) => {
+    const W = 340, H = 232, BY = 222, PAN = 168, CX = 140, still = S.reducedMotion(), cid = `fizzclip${++fizzSeq}`;
+    let m = cfg.m || 4, state = 'ready', p = 0, raf = 0, t0 = 0, off = false;
+    const w = el('div', 'rg'); host.appendChild(w);
+    w.innerHTML = `<div class="rg-stage"><svg class="rg-svg ms-svg" viewBox="0 0 ${W} ${H}" role="img"></svg></div>`;
+    const svg = w.querySelector('svg');
+    const read = el('div', 'rg-read'); w.appendChild(read);
+    const st = stepper(w, { label: 'Marble chips weighed out', fmt: (v) => `${v} g`, min: 1, max: 10, step: 1, value: m, minus: 'Less marble', plus: 'More marble', onChange: (v) => { m = v; reset(); } });
+    const row = el('div', 'rg-ctl', '<button class="btn" type="button" data-go>Tip the chips in</button>'); w.appendChild(row);
+    const go = row.querySelector('[data-go]');
+    const note = el('div', 'rg-note'); w.appendChild(note);
+    w.appendChild(el('div', 'rg-small', 'Each time: fresh dilute hydrochloric acid in the flask, more than enough to react with all the chips, and a loose plug of cotton wool in its neck. The chips are weighed out, set on the pan in a paper boat, and tipped in; the reading is taken when the fizzing stops. Marble is taken as pure calcium carbonate, and a small error is added to each reading, as a class’s readings would have.'));
+    const ease = (q) => 1 - Math.pow(1 - q, 2.2);
+    function reset() { cancelAnimationFrame(raf); raf = 0; state = 'ready'; p = 0; draw(); api.changed(); }
+    function frame(now) {
+      if (!host.isConnected) { raf = 0; return; }
+      p = clamp((now - t0) / 2400, 0, 1); draw();
+      if (p < 1) raf = requestAnimationFrame(frame); else { raf = 0; state = 'done'; draw(); api.changed(); }
+    }
+    go.addEventListener('click', () => {
+      if (off || state === 'running') return;
+      if (state === 'done') { reset(); return; }
+      state = 'running'; api.changed();
+      if (still) { p = 1; state = 'done'; draw(); api.changed(); return; }
+      t0 = performance.now(); raf = requestAnimationFrame(frame);
+    });
+    // a chip of marble: a small rounded block, drawn the same way each time for the same mass
+    const chip = (x, y, s, R) => `<rect x="${f1(x - 3.4 * s)}" y="${f1(y - 3 * s)}" width="${f1(6.8 * s)}" height="${f1(5.6 * s)}" rx="${f1(1.6 * s)}" transform="rotate(${Math.round(R() * 60 - 30)} ${f1(x)} ${f1(y)})" style="fill:#ebe7dd;stroke:var(--ink2);stroke-width:.9"/>`;
+    const nChips = () => clamp(Math.round(m * 1.2), 1, 12);
+    function draw() {
+      const r = fizzRow(m), done = state === 'done', run = state === 'running';
+      const shown = state === 'ready' ? r.before : done ? r.after : r2(r.before - r.y * ease(p));
+      let g = `<line class="bench" x1="8" y1="${BY}" x2="332" y2="${BY}"/>`;
+      // the balance
+      g += `<rect class="body" x="56" y="${PAN + 10}" width="228" height="${BY - PAN - 12}" rx="10"/><rect class="pan" x="66" y="${PAN - 2}" width="208" height="12" rx="4"/>`;
+      g += `<rect class="lcd" x="178" y="${PAN + 18}" width="94" height="22" rx="5"/><text class="lcdt" x="264" y="${PAN + 34}" text-anchor="end">${shown.toFixed(2)} g</text>`;
+      // the conical flask, its acid, and the cotton wool in its neck
+      const top = 64, sh = 92, bw = 46, base = PAN - 2;
+      const out = `M${CX - 10} ${top}V${sh}L${CX - bw} ${base - 6}Q${CX - bw} ${base} ${CX - bw + 6} ${base}H${CX + bw - 6}Q${CX + bw} ${base} ${CX + bw} ${base - 6}L${CX + 10} ${sh}V${top}`;
+      g += `<clipPath id="${cid}"><path d="${out}Z"/></clipPath>`;
+      const lvl = base - 30;
+      g += `<rect class="water" clip-path="url(#${cid})" x="${CX - bw}" y="${lvl}" width="${2 * bw}" height="${base - lvl}"/><line clip-path="url(#${cid})" x1="${CX - bw}" y1="${lvl}" x2="${CX + bw}" y2="${lvl}" style="stroke:var(--ink3);stroke-width:1"/>`;
+      const R = rngR(m * 7 + 3), n = nChips();
+      if (run || done) {
+        const left = done ? 0 : 1 - ease(p);
+        for (let i = 0; i < n; i++) { const x = CX - 30 + R() * 60, s = 0.35 + 0.65 * left; if (left > 0.04) g += chip(x, base - 4 - R() * 4, s, R); else { R(); R(); } }
+        if (run) for (let i = 0; i < 14; i++) { const x = CX - 32 + ((i * 37) % 64), yy = base - 6 - ((p * 900 + i * 23) % (base - lvl - 6)); g += `<circle cx="${x}" cy="${f1(yy)}" r="${1.6 + (i % 3) * 0.5}" style="fill:var(--paper);stroke:var(--ink3);stroke-width:.8"/>`; }
+      }
+      g += `<path d="${out}" class="glass" style="stroke-width:2.2"/>`;
+      g += `<path d="M${CX - 11} ${top + 14}C${CX - 18} ${top + 8} ${CX - 14} ${top - 4} ${CX - 6} ${top - 3}C${CX - 3} ${top - 11} ${CX + 7} ${top - 10} ${CX + 8} ${top - 3}C${CX + 17} ${top - 3} ${CX + 18} ${top + 9} ${CX + 11} ${top + 14}Z" style="fill:var(--paper);stroke:var(--ink3);stroke-width:1.1"/>`;
+      if (run) for (let i = 0; i < 4; i++) { const yy = top - 14 - ((p * 400 + i * 12) % 40); g += `<circle cx="${CX - 6 + (i % 2) * 12}" cy="${f1(yy)}" r="2" style="fill:none;stroke:var(--ink3);stroke-width:.9"/>`; }
+      if (run || done) g += `<text class="halo" x="${CX + 24}" y="${top - 26}">${run ? 'carbon dioxide escapes' : 'the fizzing has stopped'}</text>`;
+      g += `<text x="${CX - bw - 8}" y="${lvl + 18}" text-anchor="end">acid</text><text x="${CX - 24}" y="${top + 4}" text-anchor="end">cotton wool</text>`;
+      // the paper boat: chips in it before, empty after
+      const bx = 232;
+      g += `<path d="M${bx - 22} ${PAN - 14}L${bx - 16} ${PAN - 2}H${bx + 16}L${bx + 22} ${PAN - 14}Z" style="fill:var(--paper);stroke:var(--ink2);stroke-width:1.2;stroke-linejoin:round"/>`;
+      if (state === 'ready') { const R2 = rngR(m * 7 + 3); for (let i = 0; i < n; i++) g += chip(bx - 14 + (i % 4) * 9.3, PAN - 15 - Math.floor(i / 4) * 5.5, 0.9, R2); }
+      g += `<text x="${bx}" y="${PAN - 44}" text-anchor="middle">${state === 'ready' ? `${m} g of marble` : 'empty boat'}</text>`;
+      svg.innerHTML = g;
+      svg.setAttribute('aria-label', done ? `The fizzing has stopped. The balance reads ${r.after.toFixed(2)} g, down from ${r.before.toFixed(2)} g: ${r.y.toFixed(2)} g of carbon dioxide escaped.` : run ? `Marble chips fizzing in acid in an open flask on a balance. The reading is falling: ${shown.toFixed(2)} g.` : `A flask of acid with cotton wool in its neck, and ${m} g of marble chips in a paper boat, on a balance reading ${r.before.toFixed(2)} g.`);
+      read.innerHTML = `<span>Marble chips</span><b>${m} g</b><span>Before</span><b>${r.before.toFixed(2)} g</b><span>After</span><b>${done ? `${r.after.toFixed(2)} g` : run ? 'falling' : '?'}</b><span>Mass lost</span><b>${done ? `${r.y.toFixed(2)} g` : '?'}</b>`;
+      go.textContent = run ? 'Fizzing' : done ? 'Start again' : 'Tip the chips in';
+      go.disabled = off || run;
+      note.textContent = done ? `The fizzing has stopped: all the marble has reacted. ${r.before.toFixed(2)} − ${r.after.toFixed(2)} = ${r.y.toFixed(2)} g was lost. Record it, or weigh out a different mass.`
+        : run ? 'Fizzing: carbon dioxide escapes through the cotton wool, and the reading falls.'
+          : `The balance weighs the flask, the acid, the cotton wool and the chips together: ${r.before.toFixed(2)} g. Tip the chips in.`;
+    }
+    draw();
+    return {
+      read: () => (state === 'done' ? fizzRow(m) : null),
+      at: (x) => fizzRow(x),
+      set(x) { if (!(x >= 0.5 && x <= 12)) return null; cancelAnimationFrame(raf); raf = 0; m = x; if (Number.isInteger(x) && x <= 10) st.set(x); state = 'done'; p = 1; draw(); return fizzRow(x); },
+      lock(on) { off = on; st.lock(on); draw(); },
+      destroy() { cancelAnimationFrame(raf); },
+    };
+  });
+  S.fizzLoss = fizzLoss;
+
+  /* ---------- neutrig: alkali run in from a burette until Universal Indicator turns green ---------- */
+  // The same bottles as the Acids and alkalis react lesson: 20.0 cm³ of the dilute acid needs 18.35 cm³ of the alkali, so
+  // each cm³ needs 0.9175 cm³, and the acid twice as concentrated needs twice as much. The burette is read to the nearest
+  // drop, 0.05 cm³, and the end is judged to within a drop: a small fixed error of one drop either way. It holds 50 cm³, so
+  // a reading that would need more is refused, as it could not have been taken in one filling.
+  const NEUT_K = 0.9175, NEUT_ERR = { 4: 1, 6: 0, 8: -1, 10: 0, 12: 1, 14: -1, 16: 0, 18: 1, 20: 0, 22: -1, 24: 1, 26: 0, 28: -1, 30: 1 };
+  const neutVol = (a, k) => Math.round((Math.round((NEUT_K * k * a) / 0.05) + (Number.isInteger(a) ? (NEUT_ERR[a] || 0) * (k === 2 ? -1 : 1) : 0)) * 5) / 100;
+  const neutRow = (a, k) => { const v = neutVol(a, k); return v > 50 ? { x: a, y: null, bad: `${a} cm³ of this acid needs more than the 50 cm³ the burette holds, so the reading cannot be taken in one filling. Use less acid.` } : { x: a, y: v }; };
+  S.rig('neutrig', (host, cfg, api) => {
+    const W = 340, H = 236, BY = 226, BX = 222, still = S.reducedMotion(), k = cfg.k === 2 ? 2 : 1;
+    const UI = S.INDICATORS.UI, strength = S.INDICATORS.strength;
+    let a = cfg.a || 20, state = 'ready', b = 0, raf = 0, t0 = 0, off = false;
+    const w = el('div', 'rg'); host.appendChild(w);
+    w.innerHTML = `<div class="rg-stage"><svg class="rg-svg" viewBox="0 0 ${W} ${H}" role="img"></svg></div>`;
+    const svg = w.querySelector('svg');
+    const read = el('div', 'rg-read'); w.appendChild(read);
+    const st = stepper(w, { label: 'Acid measured into the flask', fmt: (v) => `${v} cm³`, min: 4, max: 30, step: 2, value: a, minus: 'Less acid', plus: 'More acid', onChange: (v) => { a = v; reset(); } });
+    const row = el('div', 'rg-ctl', '<button class="btn" type="button" data-go>Run the alkali in</button>'); w.appendChild(row);
+    const go = row.querySelector('[data-go]');
+    const note = el('div', 'rg-note'); w.appendChild(note);
+    w.appendChild(el('div', 'rg-small', `Each time: ${k === 2 ? 'the stronger acid' : 'the dilute acid'} is measured into a clean flask with a measuring cylinder, with a few drops of Universal Indicator, on a white tile. The burette is filled to 0.00 cm³, and the flask is swirled as the alkali runs in: quickly at first, then a drop at a time, stopped at the first green. The bottles are the ones in the lesson; the burette is read to the nearest drop, 0.05 cm³, and the end judged to within a drop.`));
+    const target = () => neutRow(a, k);
+    const end = () => { const r = target(); return r.bad ? 50 : r.y; };
+    // the colour number Universal Indicator shows with b cm³ added, judged against the end this run reaches
+    function colourAt(bb) {
+      const r = target(), need = r.bad ? NEUT_K * k * a : r.y;
+      if (!r.bad && Math.abs(need - bb) < 0.025) return 7;
+      const c = (Math.abs(need - bb) * (0.1 / NEUT_K)) / (a + bb);
+      const ph = bb < need ? -Math.log10(c) : 14 + Math.log10(c);
+      return Math.max(1, Math.min(13, Math.round(ph)));
+    }
+    function reset() { cancelAnimationFrame(raf); raf = 0; state = 'ready'; b = 0; draw(); api.changed(); }
+    function frame(now) {
+      if (!host.isConnected) { raf = 0; return; }
+      const q = clamp((now - t0) / 2600, 0, 1), e = end();
+      b = q < 1 ? Math.floor((e * (1 - Math.pow(1 - q, 3))) / 0.05) * 0.05 : e; draw();
+      if (q < 1) raf = requestAnimationFrame(frame); else { raf = 0; state = 'done'; draw(); api.changed(); }
+    }
+    go.addEventListener('click', () => {
+      if (off || state === 'running') return;
+      if (state === 'done') { reset(); return; }
+      state = 'running'; api.changed();
+      if (still) { b = end(); state = 'done'; draw(); api.changed(); return; }
+      t0 = performance.now(); raf = requestAnimationFrame(frame);
+    });
+    function draw() {
+      const r = target(), done = state === 'done', run = state === 'running', pn = colourAt(b), col = UI[pn];
+      let g = `<line class="bench" x1="8" y1="${BY}" x2="332" y2="${BY}"/>`;
+      // the stand, its clamp, and the burette: 0 cm³ at the top, 50 cm³ at the bottom
+      const t0b = 10, t1b = 118, per = (t1b - t0b - 8) / 50;
+      g += `<rect x="298" y="10" width="6" height="${BY - 14}" rx="2" style="fill:var(--ink3)"/><rect x="282" y="${BY - 6}" width="44" height="6" rx="2" style="fill:var(--ink3)"/><rect x="${BX + 8}" y="58" width="${298 - BX - 8}" height="5" rx="2" style="fill:var(--ink3)"/>`;
+      g += `<rect x="${BX - 7}" y="${t0b}" width="14" height="${t1b - t0b}" rx="2" style="fill:var(--paper);stroke:var(--ink2);stroke-width:1.3"/>`;
+      const lvl = t0b + 4 + Math.min(50, b) * per;
+      if (b < 50) g += `<rect class="water" x="${BX - 5.5}" y="${f1(lvl)}" width="11" height="${f1(t1b - 1.5 - lvl)}"/><line x1="${BX - 5.5}" y1="${f1(lvl)}" x2="${BX + 5.5}" y2="${f1(lvl)}" style="stroke:var(--ink2);stroke-width:1"/>`;
+      for (let v = 0; v <= 50; v += 5) { const y = t0b + 4 + v * per; g += `<line class="tick" x1="${BX - 7}" y1="${f1(y)}" x2="${BX - (v % 10 ? 3 : 1)}" y2="${f1(y)}"/>`; if (v % 10 === 0) g += `<text class="num" x="${BX - 11}" y="${f1(y + 4)}" text-anchor="end" style="font-size:10.5px">${v}</text>`; }
+      g += `<path d="M${BX - 3} ${t1b}V${t1b + 9}H${BX + 3}V${t1b}" style="fill:var(--paper);stroke:var(--ink2);stroke-width:1.2"/><rect x="${BX - 9}" y="${t1b + 2}" width="18" height="5" rx="1.5" style="fill:var(--ink3)"/><path d="M${BX - 1.5} ${t1b + 9}V${t1b + 19}H${BX + 1.5}V${t1b + 9}" style="fill:var(--paper);stroke:var(--ink2);stroke-width:1"/>`;
+      if (run) g += `<circle cx="${BX}" cy="${t1b + 23 + ((b * 40) % 10)}" r="1.8" class="water" style="stroke:var(--ink3);stroke-width:.6"/>`;
+      g += `<text x="${BX - 30}" y="30" text-anchor="end">dilute sodium</text><text x="${BX - 30}" y="45" text-anchor="end">hydroxide</text>`;
+      // the flask on a white tile
+      const top = 146, pan = BY - 4, nw = 9, bw = 44, vol = a + b;
+      g += `<rect x="${BX - 56}" y="${pan}" width="112" height="4" rx="1" style="fill:var(--paper);stroke:var(--line2);stroke-width:1"/>`;
+      const lv = pan - 8 - Math.min(1, vol / 80) * 34, slope = (bw - nw) / (pan - 4 - top - 18), xl = BX - nw - Math.max(0, lv - top - 18) * slope;
+      g += `<path d="M${f1(xl)} ${f1(lv)}H${f1(2 * BX - xl)}L${BX + bw - 1.5} ${pan - 4}Q${BX + bw - 1.5} ${pan - 1.5} ${BX + bw - 5} ${pan - 1.5}H${BX - bw + 5}Q${BX - bw + 1.5} ${pan - 1.5} ${BX - bw + 1.5} ${pan - 4}Z" style="fill:${col[1]};stroke:none;opacity:.9"/>`;
+      g += `<path class="glass" style="stroke-width:1.8" d="M${BX - nw} ${top}V${top + 18}L${BX - bw} ${pan - 4}Q${BX - bw} ${pan} ${BX - bw + 4} ${pan}H${BX + bw - 4}Q${BX + bw} ${pan} ${BX + bw} ${pan - 4}L${BX + nw} ${top + 18}V${top}"/>`;
+      const al = k === 2 ? ['hydrochloric acid,', 'twice as concentrated,', 'and Universal Indicator'] : ['dilute', 'hydrochloric acid', 'and Universal Indicator'];
+      al.forEach((t, i) => { g += `<text x="${BX - 54}" y="${178 + i * 15}" text-anchor="end">${t}</text>`; });
+      svg.innerHTML = g;
+      const added = done ? end() : b;
+      svg.setAttribute('aria-label', `A burette of dilute sodium hydroxide over a flask of ${a} cubic centimetres of ${k === 2 ? 'hydrochloric acid twice as concentrated' : 'dilute hydrochloric acid'} with Universal Indicator. ${added.toFixed(2)} cubic centimetres added; the flask is ${col[0]}, ${strength(pn)}.`);
+      read.innerHTML = `<span>Acid in the flask</span><b>${a} cm³</b><span>Alkali added</span><b>${run ? 'running in' : `${added.toFixed(2)} cm³`}</b><span>Universal Indicator</span><b style="font-family:var(--text)">${col[0]}</b>`;
+      go.textContent = run ? 'Running in' : done ? 'Start again' : 'Run the alkali in';
+      go.disabled = off || run;
+      note.textContent = done ? (r.bad ? `The burette is empty at 50.00 cm³ and the flask is still ${col[0]}: this much acid needs more alkali than the burette holds. Use less acid.` : `Green at ${r.y.toFixed(2)} cm³: neutral. Record it, or measure out a different volume of acid.`)
+        : run ? (pn >= 3 ? `${col[0][0].toUpperCase()}${col[0].slice(1)}: close now, a drop at a time.` : `${col[0][0].toUpperCase()}${col[0].slice(1)}: ${strength(pn)}. The alkali reacts with the acid as it goes in.`)
+          : 'The burette is filled to 0.00 cm³. Run the alkali in, and it stops at the first green.';
+    }
+    draw();
+    return {
+      read: () => (state === 'done' ? target() : null),
+      at: (x) => neutRow(x, k),
+      set(x) { if (!(x >= 2 && x <= 40)) return null; cancelAnimationFrame(raf); raf = 0; a = x; if (Number.isInteger(x) && x % 2 === 0 && x >= 4 && x <= 30) st.set(x); state = 'done'; b = end(); draw(); return target(); },
+      lock(on) { off = on; st.lock(on); draw(); },
+      destroy() { cancelAnimationFrame(raf); },
+    };
+  });
+  S.neutVol = neutVol;
+
+  /* ---------- jarrig: a lit candle covered with a jar of air, timed until the flame goes out ---------- */
+  // The candle uses oxygen at a steady rate and goes out when the oxygen in the jar falls to the same level, about 16 parts
+  // in every 100 of the air, whatever the jar. So the time is in proportion to the volume: 0.024 s for every cm³ (a small
+  // candle; real candles and jars vary). Modelled, not measured, with a small fixed error on each timing (up to 0.3 s), as a
+  // hand on a stopwatch adds.
+  const JAR_ERR = [0.2, -0.3, 0.1, 0.3, -0.2, 0.2, -0.1, -0.3];
+  const jarTime = (V) => Math.round((0.024 * V + (V % 250 === 0 ? JAR_ERR[V / 250 - 1] || 0 : 0)) * 10) / 10;
+  S.rig('jarrig', (host, cfg, api) => {
+    const W = 340, H = 232, BY = 214, MAT = 208, CX = 128, still = S.reducedMotion();
+    let V = cfg.V || 1000, state = 'ready', p = 0, raf = 0, t0 = 0, D = 2000, off = false;
+    const w = el('div', 'rg'); host.appendChild(w);
+    w.innerHTML = `<div class="rg-stage"><svg class="rg-svg" viewBox="0 0 ${W} ${H}" role="img"></svg></div>`;
+    const svg = w.querySelector('svg');
+    const read = el('div', 'rg-read'); w.appendChild(read);
+    const st = stepper(w, { label: 'Volume of the jar', fmt: (v) => `${v} cm³`, min: 250, max: 2000, step: 250, value: V, minus: 'A smaller jar', plus: 'A bigger jar', onChange: (v) => { V = v; reset(); } });
+    const row = el('div', 'rg-ctl', '<button class="btn" type="button" data-go>Cover the candle</button>'); w.appendChild(row);
+    const go = row.querySelector('[data-go]');
+    const note = el('div', 'rg-note'); w.appendChild(note);
+    w.appendChild(el('div', 'rg-small', 'Each time: the same small candle, relit and burning steadily on a heatproof mat, is covered with a jar full of fresh air, and the stopwatch runs from the moment the jar touches the mat until the flame goes out. The jar is aired between runs. The clock is sped up. Modelled, not measured, with a small error on each timing, as a hand on a stopwatch adds.'));
+    function reset() { cancelAnimationFrame(raf); raf = 0; state = 'ready'; p = 0; draw(); api.changed(); }
+    function frame(now) {
+      if (!host.isConnected) { raf = 0; return; }
+      p = clamp((now - t0) / D, 0, 1); draw();
+      if (p < 1) raf = requestAnimationFrame(frame); else { raf = 0; state = 'done'; draw(); api.changed(); }
+    }
+    go.addEventListener('click', () => {
+      if (off || state === 'running') return;
+      if (state === 'done') { reset(); return; }
+      state = 'running'; api.changed();
+      if (still) { p = 1; state = 'done'; draw(); api.changed(); return; }
+      D = 1400 + 25 * jarTime(V); t0 = performance.now(); raf = requestAnimationFrame(frame);
+    });
+    function draw() {
+      const T = jarTime(V), done = state === 'done', run = state === 'running';
+      const down = run ? Math.min(1, p / 0.12) : done ? 1 : 0, q = run ? clamp((p - 0.12) / 0.88, 0, 1) : done ? 1 : 0;
+      const clock = run ? Math.floor(T * q * 10) / 10 : done ? T : 0;
+      let g = `<line class="bench" x1="8" y1="${BY}" x2="332" y2="${BY}"/><rect x="${CX - 80}" y="${MAT}" width="160" height="6" rx="1.5" style="fill:color-mix(in srgb,var(--ink) 18%,var(--paper));stroke:var(--ink3);stroke-width:1"/>`;
+      // the candle, its wick and its flame, which shrinks and flickers as the oxygen runs low
+      g += `<rect x="${CX - 8}" y="${MAT - 32}" width="16" height="32" rx="2" style="fill:var(--paper);stroke:var(--ink2);stroke-width:1.4"/><line x1="${CX}" y1="${MAT - 32}" x2="${CX}" y2="${MAT - 37}" style="stroke:var(--ink);stroke-width:1.6"/>`;
+      const fl = done ? 0 : 1 - 0.55 * Math.pow(q, 2.5);
+      if (fl > 0) { const fh = 15 * fl, fw = 5 * fl, fy = MAT - 37; g += `<path d="M${CX} ${f1(fy - fh)}C${f1(CX + fw)} ${f1(fy - fh * 0.45)} ${f1(CX + fw)} ${fy} ${CX} ${fy}C${f1(CX - fw)} ${fy} ${f1(CX - fw)} ${f1(fy - fh * 0.45)} ${CX} ${f1(fy - fh)}Z" style="fill:#e2602a"/><path d="M${CX} ${f1(fy - fh * 0.55)}C${f1(CX + fw * 0.45)} ${f1(fy - fh * 0.25)} ${f1(CX + fw * 0.4)} ${fy - 1} ${CX} ${fy - 1}C${f1(CX - fw * 0.4)} ${fy - 1} ${f1(CX - fw * 0.45)} ${f1(fy - fh * 0.25)} ${CX} ${f1(fy - fh * 0.55)}Z" style="fill:#f3c34a"/>`; }
+      if (done) g += `<path d="M${CX} ${MAT - 39}c-4 -6 4 -10 0 -16s4 -10 0 -16" style="fill:none;stroke:var(--ink3);stroke-width:1.2;stroke-dasharray:2 3"/>`;
+      // the jar: an upturned glass, its size from its volume, held above until it covers the candle
+      const s = Math.cbrt(V / 2000), jw = 150 * s, jh = 170 * s, lift = 26 * (1 - down), bot = MAT - lift, top = bot - jh;
+      g += `<path d="M${f1(CX - jw / 2)} ${f1(bot)}V${f1(top + 8)}Q${f1(CX - jw / 2)} ${f1(top)} ${f1(CX - jw / 2 + 8)} ${f1(top)}H${f1(CX + jw / 2 - 8)}Q${f1(CX + jw / 2)} ${f1(top)} ${f1(CX + jw / 2)} ${f1(top + 8)}V${f1(bot)}" style="fill:color-mix(in srgb,var(--physics) 6%,transparent)" class="glass"/>`;
+      g += `<text class="halo" x="${CX}" y="${f1(top - 8)}" text-anchor="middle">${V} cm³</text>`;
+      // the stopwatch
+      g += `<rect x="236" y="120" width="92" height="56" rx="12" style="fill:color-mix(in srgb,var(--ink) 8%,var(--paper));stroke:var(--ink2);stroke-width:1.4"/><rect x="${282 - 4}" y="112" width="8" height="8" rx="2" style="fill:var(--ink3)"/>`;
+      g += `<rect class="lcd" x="246" y="134" width="72" height="28" rx="5"/><text class="lcdt" x="310" y="154" text-anchor="end">${clock.toFixed(1)} s</text><text x="282" y="194" text-anchor="middle">stopwatch</text>`;
+      svg.innerHTML = g;
+      svg.setAttribute('aria-label', done ? `The flame went out ${T.toFixed(1)} seconds after the ${V} cubic centimetre jar covered it.` : run ? `A ${V} cubic centimetre jar covers a burning candle. The stopwatch reads ${clock.toFixed(1)} seconds.` : `A burning candle on a heatproof mat, with a ${V} cubic centimetre jar held above it, and a stopwatch at zero.`);
+      read.innerHTML = `<span>Jar</span><b>${V} cm³</b><span>Burned for</span><b>${done ? `${T.toFixed(1)} s` : run ? 'timing' : '?'}</b>`;
+      go.textContent = run ? 'Burning' : done ? 'Air the jar and relight' : 'Cover the candle';
+      go.disabled = off || run;
+      note.textContent = done ? `The flame went out after ${T.toFixed(1)} s. Record it, or try a different jar.` : run ? 'Timing: watch the flame.' : 'The candle is burning steadily. Cover it with the jar, and the stopwatch starts.';
+    }
+    draw();
+    return {
+      read: () => (state === 'done' ? { x: V, y: jarTime(V) } : null),
+      at: (x) => ({ x, y: jarTime(x) }),
+      set(x) { if (!(x >= 100 && x <= 3000)) return null; cancelAnimationFrame(raf); raf = 0; V = x; if (x % 250 === 0 && x <= 2000) st.set(x); state = 'done'; p = 1; draw(); return { x, y: jarTime(x) }; },
+      lock(on) { off = on; st.lock(on); draw(); },
+      destroy() { cancelAnimationFrame(raf); },
+    };
+  });
+  S.jarTime = jarTime;
+
+  /* ---------- rustrig: damp iron wool in a tube of air standing in water, read each day ---------- */
+  // 50.0 cm³ of air is trapped above the water. Rusting iron takes oxygen from it, and the water rises to take its place. Air
+  // is about 21 parts in every 100 oxygen, and damp iron wool uses almost all of it, 10.4 cm³, most in the first two days.
+  // The tube is read to the nearest 0.2 cm³. Modelled on typical class results, not measured, with a small fixed error.
+  const RUST_ERR = [0, 0.2, -0.2, 0.2, 0, 0, 0, 0, 0];
+  const rustUsed = (d) => Math.round((10.4 * (1 - Math.exp(-d / 1.6)) + (RUST_ERR[d] || 0)) * 5) / 5;
+  S.rig('rustrig', (host, cfg, api) => {
+    const W = 340, H = 240, END = 8, TOP = 30, ZERO = 166, still = S.reducedMotion(), PER = (ZERO - TOP) / 50;
+    let d = 0, shown = 0, moving = false, raf = 0, off = false;
+    const w = el('div', 'rg'); host.appendChild(w);
+    w.innerHTML = `<div class="rg-stage"><svg class="rg-svg" viewBox="0 0 ${W} ${H}" role="img"></svg></div>`;
+    const svg = w.querySelector('svg');
+    const note = el('div', 'rg-note'); w.appendChild(note);
+    const read = el('div', 'rg-read'); w.appendChild(read);
+    const row = el('div', 'rg-ctl', '<button class="btn" type="button" data-go>Wait a day</button><button class="btn quiet small" type="button" data-again>Start again</button>'); w.appendChild(row);
+    const go = row.querySelector('[data-go]'), again = row.querySelector('[data-again]');
+    w.appendChild(el('div', 'rg-small', 'Two tubes, each holding 50.0 cm³ of air above water in a trough. Tube A has damp iron wool pushed to its top; tube B, the control, has none. The level is read each day to the nearest 0.2 cm³. Modelled on typical class results, not measured, with a small error on each reading.'));
+    go.addEventListener('click', () => {
+      if (off || moving || d >= END) return;
+      d += 1;
+      if (still) { shown = d; draw(); api.changed(); return; }
+      moving = true; frame.from = shown; frame.t0 = performance.now(); draw(); api.changed(); raf = requestAnimationFrame(frame);
+    });
+    again.addEventListener('click', () => { if (off || moving) return; d = 0; shown = 0; draw(); api.changed(); });
+    function frame(now) {
+      if (!host.isConnected) return;
+      const q = clamp((now - frame.t0) / 900, 0, 1);
+      shown = frame.from + (d - frame.from) * q; draw();
+      if (q < 1) raf = requestAnimationFrame(frame); else { raf = 0; moving = false; shown = d; draw(); api.changed(); }
+    }
+    // the volume used, drawn smoothly between whole days while the day passes
+    const usedAt = (x) => { const a = Math.floor(x), b = Math.min(END, a + 1); return a === x ? rustUsed(a) : rustUsed(a) + (rustUsed(b) - rustUsed(a)) * (x - a); };
+    function tube(cx, used, wool, label) {
+      const lvl = ZERO - used * PER;
+      let g = `<rect class="water" x="${cx - 12}" y="${f1(lvl)}" width="24" height="${f1(204 - lvl)}"/><line x1="${cx - 12}" y1="${f1(lvl)}" x2="${cx + 12}" y2="${f1(lvl)}" style="stroke:var(--ink2);stroke-width:1.2"/>`;
+      if (wool != null) { const c = `color-mix(in srgb,#a0522d ${Math.round(wool * 85)}%,#8b8d92)`; g += `<path d="M${cx - 9} ${TOP + 4}c4 6 8 -4 12 3s-6 8 -2 12 8 -6 8 2-10 6-14 2 2 -8 -4 -9z" style="fill:none;stroke:${c};stroke-width:2.4;stroke-linejoin:round"/><path d="M${cx - 8} ${TOP + 14}c5 -4 9 4 14 -1" style="fill:none;stroke:${c};stroke-width:2"/>`; }
+      for (let v = 0; v <= 50; v += 5) { const y = TOP + v * PER; g += `<line class="tick" x1="${cx + 12}" y1="${f1(y)}" x2="${cx + (v % 10 ? 7 : 4)}" y2="${f1(y)}"/>`; if (v % 10 === 0) g += `<text class="num" x="${cx + 16}" y="${f1(y + 4)}" style="font-size:10.5px">${v}</text>`; }
+      g += `<path d="M${cx - 13} 206V${TOP + 6}Q${cx - 13} ${TOP - 2} ${cx - 5} ${TOP - 2}H${cx + 5}Q${cx + 13} ${TOP - 2} ${cx + 13} ${TOP + 6}V206" class="glass" style="stroke-width:2"/>`;
+      return g + `<text x="${cx}" y="${TOP - 12}" text-anchor="middle">${label}</text>`;
+    }
+    function draw() {
+      const u = usedAt(shown), wool = u / 10.4;
+      let g = `<line class="bench" x1="8" y1="226" x2="332" y2="226"/>`;
+      // the trough of water
+      g += `<rect class="water" x="34" y="184" width="272" height="38"/><path d="M30 178V222H310V178" class="glass" style="stroke-width:2.2"/><line x1="34" y1="184" x2="306" y2="184" style="stroke:var(--ink3);stroke-width:1"/>`;
+      g += tube(118, u, wool, 'A: damp iron wool') + tube(236, 0, null, 'B: no iron wool');
+      g += `<text x="300" y="216" text-anchor="end">water</text><text x="20" y="${ZERO + 4}" style="font-size:11px">start</text><line x1="50" y1="${ZERO}" x2="102" y2="${ZERO}" style="stroke:var(--ink3);stroke-width:1;stroke-dasharray:3 3"/>`;
+      svg.innerHTML = g;
+      const r = rustUsed(d);
+      svg.setAttribute('aria-label', `Day ${d}. In tube A, with damp iron wool, the water has risen ${r.toFixed(1)} cubic centimetres, so ${(50 - r).toFixed(1)} cubic centimetres of air are left. In tube B, with no iron wool, the water has not moved.`);
+      read.innerHTML = `<span>Day</span><b>${moving ? 'passing' : d}</b><span>Air left in A</span><b>${moving ? 'changing' : `${(50 - r).toFixed(1)} cm³`}</b><span>Air used up in A</span><b>${moving ? 'changing' : `${r.toFixed(1)} cm³`}</b><span>Air left in B</span><b>50.0 cm³</b>`;
+      note.textContent = moving ? 'A day passes.' : d === 0 ? 'Day 0: the tubes have just been set up. Record the reading, then wait a day.' : `Day ${d}: ${r.toFixed(1)} cm³ of air used up in tube A since the start; tube B has not changed.${d >= END ? ` That is ${END} days.` : ''}`;
+      go.disabled = off || moving || d >= END;
+      go.textContent = d >= END ? `That is ${END} days` : 'Wait a day';
+      again.disabled = off || moving || d === 0;
+    }
+    draw();
+    return {
+      read: () => (moving ? null : { x: d, y: rustUsed(d) }),
+      at: (x) => ({ x, y: rustUsed(x) }),
+      set(x) { if (!Number.isInteger(x) || x < 0 || x > END) return null; cancelAnimationFrame(raf); raf = 0; moving = false; d = x; shown = x; draw(); return { x, y: rustUsed(x) }; },
+      lock(on) { off = on; draw(); },
+      destroy() { cancelAnimationFrame(raf); raf = 0; },
+    };
+  });
+  S.rustUsed = rustUsed;
+
+  /* ---------- woodrig: twenty woodlice in a choice chamber, counted on each side once a minute ---------- */
+  // Ten woodlice start on each side. Over damp paper they slow down and stay; over the drying agent they keep moving, so
+  // they collect on the damp side, about 18 of the 20 after a few minutes. With both sides dry (the control) they stay
+  // about evenly spread. The counts are fixed, modelled on typical class results, not measured.
+  const WOOD = { damp: [10, 13, 15, 15, 17, 17, 18, 18, 17, 18, 18], control: [10, 9, 11, 10, 10, 9, 11, 10, 11, 10, 9] };
+  const woodCount = (mode, t) => (WOOD[mode] || WOOD.damp)[t];
+  const WRANK = [3, 11, 7, 16, 0, 9, 14, 5, 18, 2, 12, 6, 19, 1, 10, 15, 4, 13, 8, 17];
+  const hsh = (a, b) => { const v = Math.sin(a * 12.9898 + b * 78.233) * 43758.5453; return v - Math.floor(v); };
+  let woodSeq = 0;
+  S.rig('woodrig', (host, cfg, api) => {
+    const cid = `wdclip${++woodSeq}`;
+    const W = 340, H = 252, CX = 150, CY = 112, R = 92, END = 10, mode = cfg.mode === 'control' ? 'control' : 'damp', still = S.reducedMotion();
+    let t = 0, shown = 0, moving = false, raf = 0, off = false;
+    const w = el('div', 'rg'); host.appendChild(w);
+    w.innerHTML = `<div class="rg-stage"><svg class="rg-svg" viewBox="0 0 ${W} ${H}" role="img"></svg></div>`;
+    const svg = w.querySelector('svg');
+    const note = el('div', 'rg-note'); w.appendChild(note);
+    const read = el('div', 'rg-read'); w.appendChild(read);
+    const row = el('div', 'rg-ctl', '<button class="btn" type="button" data-go>Wait a minute</button><button class="btn quiet small" type="button" data-again>Start again</button>'); w.appendChild(row);
+    const go = row.querySelector('[data-go]'), again = row.querySelector('[data-again]');
+    w.appendChild(el('div', 'rg-small', mode === 'control'
+      ? 'The control: the same chamber with drying agent under both halves, so both sides are dry. Twenty woodlice on a gauze floor, ten put on each side, in an even, dim light. Counted once a minute. Modelled on typical class results, not measured.'
+      : 'A choice chamber: drying agent under the left half, wet paper under the right, and a gauze floor between the woodlice and both. Twenty woodlice, ten put on each side, in an even, dim light. Counted once a minute. Modelled on typical class results, not measured.'));
+    go.addEventListener('click', () => {
+      if (off || moving || t >= END) return;
+      t += 1;
+      if (still) { shown = t; draw(); api.changed(); return; }
+      moving = true; frame.t0 = performance.now(); draw(); api.changed(); raf = requestAnimationFrame(frame);
+    });
+    again.addEventListener('click', () => { if (off || moving) return; t = 0; shown = 0; draw(); api.changed(); });
+    function frame(now) {
+      if (!host.isConnected) return;
+      const q = clamp((now - frame.t0) / 1100, 0, 1);
+      shown = t - 1 + q; draw();
+      if (q < 1) raf = requestAnimationFrame(frame); else { raf = 0; moving = false; shown = t; draw(); api.changed(); }
+    }
+    // where woodlouse i is at minute m: its side from its rank, its place in that half from a fixed hash
+    function spot(i, m) {
+      const right = WRANK[i] < woodCount(mode, m);
+      const settle = mode === 'damp' && right && m > 0 ? Math.min(1, m / 4) : 0;
+      const a = (hsh(i, m * 3 + 1) - 0.5) * 2.6, r = 12 + (52 - 10 * settle) * Math.sqrt(hsh(i, m * 3 + 2)) + 12 * settle;
+      const ang = right ? a : Math.PI + a;
+      return [CX + Math.cos(ang) * r + (right ? 6 : -6), CY + Math.sin(ang) * r * 0.97];
+    }
+    function louse(x, y, hd) {
+      const d = hd * 180 / Math.PI;
+      return `<g transform="translate(${f1(x)} ${f1(y)}) rotate(${f1(d)})"><ellipse rx="7" ry="4.3" style="fill:color-mix(in srgb,var(--ink) 52%,var(--paper));stroke:var(--ink);stroke-width:.9"/><line x1="-2.6" y1="-4" x2="-2.6" y2="4" style="stroke:var(--paper);stroke-width:.8"/><line x1="0.6" y1="-4.2" x2="0.6" y2="4.2" style="stroke:var(--paper);stroke-width:.8"/><line x1="3.6" y1="-3.6" x2="3.6" y2="3.6" style="stroke:var(--paper);stroke-width:.8"/><line x1="7" y1="-1.5" x2="10" y2="-3.5" style="stroke:var(--ink);stroke-width:.9"/><line x1="7" y1="1.5" x2="10" y2="3.5" style="stroke:var(--ink);stroke-width:.9"/></g>`;
+    }
+    function draw() {
+      const a = Math.floor(shown), b = Math.min(END, a + 1), q = shown - a;
+      let g = `<defs><clipPath id="${cid}"><circle cx="${CX}" cy="${CY}" r="${R}"/></clipPath></defs>`;
+      const dry = 'color-mix(in srgb,#C9B27A 26%,var(--paper))', damp = 'color-mix(in srgb,var(--physics) 20%,var(--paper))';
+      g += `<g clip-path="url(#${cid})"><rect x="${CX - R}" y="${CY - R}" width="${R}" height="${2 * R}" style="fill:${dry}"/><rect x="${CX}" y="${CY - R}" width="${R}" height="${2 * R}" style="fill:${mode === 'control' ? dry : damp}"/>`;
+      for (let k = -R; k <= R; k += 9) g += `<line x1="${CX - R}" y1="${CY + k}" x2="${CX + R}" y2="${CY + k}" style="stroke:var(--ink3);stroke-width:.4;opacity:.5"/><line x1="${CX + k}" y1="${CY - R}" x2="${CX + k}" y2="${CY + R}" style="stroke:var(--ink3);stroke-width:.4;opacity:.5"/>`;
+      g += `</g><line x1="${CX}" y1="${CY - R}" x2="${CX}" y2="${CY + R}" style="stroke:var(--ink2);stroke-width:1.6;stroke-dasharray:6 4"/><circle cx="${CX}" cy="${CY}" r="${R}" class="glass" style="stroke-width:2.4"/>`;
+      for (let i = 0; i < 20; i++) {
+        const p0 = spot(i, a), p1 = spot(i, b), x = p0[0] + (p1[0] - p0[0]) * q, y = p0[1] + (p1[1] - p0[1]) * q;
+        const mv = Math.hypot(p1[0] - p0[0], p1[1] - p0[1]) > 1 && moving;
+        g += louse(x, y, mv ? Math.atan2(p1[1] - p0[1], p1[0] - p0[0]) : hsh(i, a * 7 + 5) * 6.283);
+      }
+      g += `<text x="${CX - 50}" y="${CY + R + 18}" text-anchor="middle">left: dry</text><text x="${CX + 50}" y="${CY + R + 18}" text-anchor="middle">right: ${mode === 'control' ? 'dry' : 'damp'}</text>`;
+      g += `<text x="${CX - 50}" y="${CY + R + 33}" text-anchor="middle" style="font-size:11px">drying agent below</text><text x="${CX + 50}" y="${CY + R + 33}" text-anchor="middle" style="font-size:11px">${mode === 'control' ? 'drying agent below' : 'wet paper below'}</text>`;
+      g += `<rect x="258" y="14" width="74" height="46" rx="10" style="fill:color-mix(in srgb,var(--ink) 8%,var(--paper));stroke:var(--ink2);stroke-width:1.4"/><rect class="lcd" x="266" y="22" width="58" height="26" rx="4"/><text class="lcdt" x="318" y="41" text-anchor="end">${moving ? '…' : `${t} min`}</text>`;
+      svg.innerHTML = g;
+      const n = woodCount(mode, t);
+      svg.setAttribute('aria-label', `Minute ${t}. ${n} of the 20 woodlice are on the right side, which is ${mode === 'control' ? 'dry' : 'damp'}, and ${20 - n} on the left side, which is dry.`);
+      read.innerHTML = `<span>Minute</span><b>${moving ? 'passing' : t}</b><span>On the right (${mode === 'control' ? 'dry' : 'damp'})</span><b>${moving ? 'moving' : n}</b><span>On the left (dry)</span><b>${moving ? 'moving' : 20 - n}</b>`;
+      note.textContent = moving ? 'A minute passes. Watch where they go.' : t === 0 ? 'Minute 0: ten on each side. Record the count, then wait a minute.' : `Minute ${t}: ${n} on the right, ${20 - n} on the left.${t >= END ? ` That is ${END} minutes.` : ''}`;
+      go.disabled = off || moving || t >= END;
+      go.textContent = t >= END ? `That is ${END} minutes` : 'Wait a minute';
+      again.disabled = off || moving || t === 0;
+    }
+    draw();
+    return {
+      read: () => (moving ? null : { x: t, y: woodCount(mode, t) }),
+      at: (x) => ({ x, y: woodCount(mode, x) }),
+      set(x) { if (!Number.isInteger(x) || x < 0 || x > END) return null; cancelAnimationFrame(raf); raf = 0; moving = false; t = x; shown = x; draw(); return { x, y: woodCount(mode, x) }; },
+      lock(on) { off = on; draw(); },
+      destroy() { cancelAnimationFrame(raf); raf = 0; },
+    };
+  });
+  S.woodCount = woodCount;
+
+  /* ---------- litterrig: bags of dead leaves on a forest floor, one dug up, dried and weighed every two weeks ---------- */
+  // Each bag starts with 10.0 g of dried leaves. The same fraction of what is left goes each week: 10% in coarse mesh, which
+  // lets in earthworms, woodlice and other small animals, and 4% in fine mesh, which keeps them out and leaves the leaves to
+  // bacteria and fungi alone. The rates are chosen to show the pattern, typical of a warm, wet forest floor, not measured.
+  // The balance reads to 0.1 g, with a small fixed error.
+  const LIT = { coarse: { r: 0.9, err: [0, 0.1, -0.1, 0.1, 0, -0.1, 0.1, 0, 0] }, fine: { r: 0.96, err: [0, -0.1, 0.1, 0, 0.1, -0.1, 0, 0.1, 0] } };
+  const litMass = (mesh, wk) => { const L = LIT[mesh] || LIT.coarse; return Math.round((10 * Math.pow(L.r, wk) + (wk % 2 === 0 ? L.err[wk / 2] || 0 : 0)) * 10) / 10; };
+  S.rig('litterrig', (host, cfg, api) => {
+    const W = 340, H = 236, END = 16, mesh = cfg.mesh === 'fine' ? 'fine' : 'coarse', still = S.reducedMotion();
+    let wk = 0, moving = false, tm = 0, off = false;
+    const w = el('div', 'rg'); host.appendChild(w);
+    w.innerHTML = `<div class="rg-stage"><svg class="rg-svg" viewBox="0 0 ${W} ${H}" role="img"></svg></div>`;
+    const svg = w.querySelector('svg');
+    const note = el('div', 'rg-note'); w.appendChild(note);
+    const read = el('div', 'rg-read'); w.appendChild(read);
+    const row = el('div', 'rg-ctl', '<button class="btn" type="button" data-go>Wait two weeks</button><button class="btn quiet small" type="button" data-again>Start again</button>'); w.appendChild(row);
+    const go = row.querySelector('[data-go]'), again = row.querySelector('[data-again]');
+    w.appendChild(el('div', 'rg-small', `Nine bags of ${mesh} mesh (holes ${mesh === 'fine' ? '0.5 mm' : '5 mm'} across), each holding 10.0 g of dried leaves, laid in the leaf litter on a forest floor. One bag is dug up at the start and one every two weeks; its leaves are rinsed of soil, dried in an oven and weighed. Modelled, with rates chosen to show the pattern, not measured.`));
+    go.addEventListener('click', () => {
+      if (off || moving || wk >= END) return;
+      wk += 2;
+      if (still) { draw(); api.changed(); return; }
+      moving = true; draw(); api.changed();
+      tm = setTimeout(() => { tm = 0; if (!host.isConnected) return; moving = false; draw(); api.changed(); }, 900);
+    });
+    again.addEventListener('click', () => { if (off || moving) return; wk = 0; draw(); api.changed(); });
+    function leaf(x, y, a, s, c) { return `<path transform="translate(${f1(x)} ${f1(y)}) rotate(${f1(a)}) scale(${s})" d="M-7 0Q0 -5 7 0Q0 5 -7 0Z" style="fill:${c};stroke:color-mix(in srgb,#6b4a22 70%,var(--ink));stroke-width:.7"/>`; }
+    function draw() {
+      const m = litMass(mesh, wk), dug = wk / 2 + 1, left = 9 - dug, GY = 72;
+      let g = `<rect x="8" y="${GY}" width="324" height="44" style="fill:color-mix(in srgb,#7a5a35 22%,var(--paper))"/><rect x="8" y="${GY + 44}" width="324" height="20" style="fill:color-mix(in srgb,#7a5a35 34%,var(--paper))"/>`;
+      g += `<text x="14" y="${GY + 59}" style="font-size:11px">soil</text><text x="14" y="${GY - 6}" style="font-size:11px">leaf litter on the forest floor</text>`;
+      for (let k = 0; k < 26; k++) g += leaf(20 + k * 12.3, GY + 4 + hsh(k, 2) * 12, hsh(k, 3) * 180, 0.9, `color-mix(in srgb,#b07a3a ${40 + Math.round(hsh(k, 4) * 30)}%,var(--paper))`);
+      // the bags still in the ground, nine at the start, one fewer each time one is dug up
+      const sp = mesh === 'fine' ? 2.2 : 5.5;
+      for (let k = 0; k < 9; k++) {
+        const x = 26 + k * 34, y = GY + 16, here = k >= dug;
+        if (!here) { g += `<rect x="${x}" y="${y}" width="26" height="16" rx="2" style="fill:none;stroke:var(--ink3);stroke-width:1;stroke-dasharray:3 3"/>`; continue; }
+        g += `<rect x="${x}" y="${y}" width="26" height="16" rx="2" style="fill:color-mix(in srgb,#b07a3a ${Math.round(18 + 40 * litMass(mesh, wk) / 10)}%,var(--paper));stroke:var(--ink2);stroke-width:1.2"/>`;
+        for (let u = sp; u < 26; u += sp) g += `<line x1="${f1(x + u)}" y1="${y}" x2="${f1(x + u)}" y2="${y + 16}" style="stroke:var(--ink3);stroke-width:.5"/>`;
+        for (let u = sp; u < 16; u += sp) g += `<line x1="${x}" y1="${f1(y + u)}" x2="${x + 26}" y2="${f1(y + u)}" style="stroke:var(--ink3);stroke-width:.5"/>`;
+      }
+      if (mesh === 'coarse') g += `<path d="M${Math.min(282, 26 + Math.min(8, dug) * 34 - 6)} ${GY + 46}c6 -8 12 4 18 -4s10 2 14 -6" style="fill:none;stroke:color-mix(in srgb,#b0606a 80%,var(--ink));stroke-width:3.2;stroke-linecap:round"/>`;
+      // the balance with the last bag's dried leaves
+      const BX = 214, BY = 224;
+      g += `<rect class="scale" x="${BX}" y="${BY - 22}" width="112" height="22" rx="4"/><rect class="lcd" x="${BX + 40}" y="${BY - 18}" width="66" height="15" rx="2"/><text class="lcdt" x="${BX + 102}" y="${BY - 6}" text-anchor="end" style="font-size:12.5px">${moving ? '…' : `${m.toFixed(1)} g`}</text>`;
+      g += `<line x1="${BX + 8}" y1="${BY - 24}" x2="${BX + 104}" y2="${BY - 24}" style="stroke:var(--ink2);stroke-width:2.2"/>`;
+      if (!moving) { const n = Math.max(1, Math.round(m * 1.6)); for (let k = 0; k < n; k++) g += leaf(BX + 56 + (hsh(k, 9) - 0.5) * (12 + m * 5), BY - 28 - hsh(k, 8) * (2 + m * 1.6), hsh(k, 7) * 180, 0.8, 'color-mix(in srgb,#8a5a2a 60%,var(--paper))'); }
+      g += `<text x="${BX + 56}" y="${BY - 58}" text-anchor="middle" style="font-size:11px">dried, then weighed</text>`;
+      g += `<text x="20" y="${BY - 34}">${mesh === 'fine' ? 'fine' : 'coarse'} mesh bags</text><text x="20" y="${BY - 16}" style="font-size:11px">${mesh === 'fine' ? 'holes 0.5 mm: animals kept out' : 'holes 5 mm: small animals get in'}</text>`;
+      g += `<rect x="20" y="14" width="96" height="40" rx="9" style="fill:color-mix(in srgb,var(--ink) 8%,var(--paper));stroke:var(--ink2);stroke-width:1.4"/><rect class="lcd" x="27" y="21" width="82" height="26" rx="4"/><text class="lcdt" x="103" y="40" text-anchor="end">${moving ? '…' : `week ${wk}`}</text>`;
+      svg.innerHTML = g;
+      svg.setAttribute('aria-label', `Week ${wk}. The ${mesh} mesh bag dug up this week holds ${m.toFixed(1)} grams of dried leaves, from 10.0 grams at the start. ${left} bags are still in the ground.`);
+      read.innerHTML = `<span>Week</span><b>${moving ? 'passing' : wk}</b><span>Leaves left in the bag</span><b>${moving ? 'drying' : `${m.toFixed(1)} g`}</b><span>Bags still in the ground</span><b>${left}</b>`;
+      note.textContent = moving ? 'Two weeks pass. A bag is dug up, dried and weighed.' : wk === 0 ? 'Week 0: the first bag, dug up at once, holds the 10.0 g it started with. Record it, then wait two weeks.' : `Week ${wk}: ${m.toFixed(1)} g of leaves left in the bag.${wk >= END ? ' That was the last bag.' : ''}`;
+      go.disabled = off || moving || wk >= END;
+      go.textContent = wk >= END ? 'No bags left' : 'Wait two weeks';
+      again.disabled = off || moving || wk === 0;
+    }
+    draw();
+    return {
+      read: () => (moving ? null : { x: wk, y: litMass(mesh, wk) }),
+      at: (x) => ({ x, y: litMass(mesh, x) }),
+      set(x) { if (!Number.isInteger(x) || x < 0 || x > 24) return null; clearTimeout(tm); tm = 0; moving = false; wk = x; draw(); return { x, y: litMass(mesh, x) }; },
+      lock(on) { off = on; draw(); },
+      destroy() { clearTimeout(tm); tm = 0; },
+    };
+  });
+  S.litMass = litMass;
+
+  /* ---------- catrig: a caterpillar weighed, fed a weighed piece of cabbage leaf until it is all eaten, weighed again ---------- */
+  // Each run is a fresh caterpillar of about 0.80 g. It gains about 0.12 g for each 1 g of leaf it eats: most of the food
+  // is released in respiration or passes out as droppings. Modelled on typical class results, not measured, with a small
+  // fixed error on each gain; the balance reads to 0.01 g.
+  const CAT_BEF = [0.02, -0.01, 0.03, 0, -0.02, 0.01, -0.03, 0.02, 0, -0.01];
+  const CAT_ERR = [0.01, -0.01, 0, 0.01, -0.01, 0, 0.01, -0.01, 0, 0.01];
+  const catIdx = (x) => { const k = Math.round(x * 2) - 1; return Math.abs(x * 2 - Math.round(x * 2)) < 1e-9 && k >= 0 && k < 10 ? k : -1; };
+  const catGain = (x) => { const k = catIdx(x); return r2(0.12 * x + (k >= 0 ? CAT_ERR[k] : 0)); };
+  const catRow = (x) => { const k = catIdx(x), before = r2(0.8 + (k >= 0 ? CAT_BEF[k] : 0)), y = catGain(x); return { x, y, before, after: r2(before + y) }; };
+  S.rig('catrig', (host, cfg, api) => {
+    const W = 340, H = 214, still = S.reducedMotion();
+    let L = cfg.L || 2, state = 'ready', p = 0, raf = 0, t0 = 0, off = false;
+    const w = el('div', 'rg'); host.appendChild(w);
+    w.innerHTML = `<div class="rg-stage"><svg class="rg-svg" viewBox="0 66 ${W} ${H - 66}" role="img"></svg></div>`;
+    const svg = w.querySelector('svg');
+    const read = el('div', 'rg-read'); w.appendChild(read);
+    const st = stepper(w, { label: 'Cabbage leaf given', fmt: (v) => `${v.toFixed(1)} g`, min: 0.5, max: 5, step: 0.5, value: L, minus: 'Less leaf', plus: 'More leaf', onChange: (v) => { L = v; reset(); } });
+    const row = el('div', 'rg-ctl', '<button class="btn" type="button" data-go>Feed it</button>'); w.appendChild(row);
+    const go = row.querySelector('[data-go]');
+    const note = el('div', 'rg-note'); w.appendChild(note);
+    w.appendChild(el('div', 'rg-small', 'Each time: a fresh cabbage white caterpillar of about 0.80 g, weighed, then kept in a pot at the same temperature with a weighed piece of cabbage leaf until the leaf is all eaten (a few days, with the droppings cleared away each day), and weighed again. The days are sped up. Modelled on typical class results, not measured, with a small error on each gain.'));
+    function reset() { cancelAnimationFrame(raf); raf = 0; state = 'ready'; p = 0; draw(); api.changed(); }
+    function frame(now) {
+      if (!host.isConnected) { raf = 0; return; }
+      p = clamp((now - t0) / 1800, 0, 1); draw();
+      if (p < 1) raf = requestAnimationFrame(frame); else { raf = 0; state = 'done'; draw(); api.changed(); }
+    }
+    go.addEventListener('click', () => {
+      if (off || state === 'running') return;
+      if (state === 'done') { reset(); return; }
+      state = 'running'; api.changed();
+      if (still) { p = 1; state = 'done'; draw(); api.changed(); return; }
+      t0 = performance.now(); raf = requestAnimationFrame(frame);
+    });
+    function cater(x, y, s) {
+      let g = '';
+      for (let k = 6; k >= 0; k--) g += `<circle cx="${f1(x - k * 7.4 * s)}" cy="${f1(y - Math.sin(k * 0.9) * 2.2 * s)}" r="${f1((k === 0 ? 5.6 : 5) * s)}" style="fill:color-mix(in srgb,#7fa83a 75%,var(--paper));stroke:color-mix(in srgb,#3f5a1a 80%,var(--ink));stroke-width:1"/>`;
+      for (let k = 1; k < 7; k++) g += `<circle cx="${f1(x - k * 7.4 * s)}" cy="${f1(y - Math.sin(k * 0.9) * 2.2 * s - 1.5 * s)}" r="${f1(1 * s)}" style="fill:#e3c64a"/>`;
+      return g + `<circle cx="${f1(x + 2.2 * s)}" cy="${f1(y - 1.4 * s)}" r="${f1(1.1 * s)}" style="fill:var(--ink)"/>`;
+    }
+    function draw() {
+      const R = catRow(L), done = state === 'done', run = state === 'running', q = done ? 1 : run ? p : 0;
+      let g = `<line class="bench" x1="8" y1="200" x2="332" y2="200"/>`;
+      // the pot, seen from the side, with what is left of the leaf
+      g += `<path d="M24 92V188Q24 196 32 196H176Q184 196 184 188V92" class="glass" style="stroke-width:2.2"/><line x1="20" y1="92" x2="188" y2="92" style="stroke:var(--ink2);stroke-width:2.4"/>`;
+      const left = L * (1 - q), lw = 30 + 26 * Math.sqrt(left / 5) * 2.2;
+      if (left > 0.01) g += `<path d="M${f1(104 - lw / 2)} 188Q${104} ${f1(188 - lw * 0.55)} ${f1(104 + lw / 2)} 188Z" style="fill:color-mix(in srgb,#8fbf5a 70%,var(--paper));stroke:color-mix(in srgb,#3f6a1a 80%,var(--ink));stroke-width:1.2"/><path d="M${f1(104 - lw / 2 + 4)} 187Q104 ${f1(188 - lw * 0.32)} ${f1(104 + lw / 2 - 4)} 187" style="fill:none;stroke:color-mix(in srgb,#3f6a1a 60%,var(--paper));stroke-width:.9"/>`;
+      const s = 1 + 0.5 * (R.y * q) / 0.6, cy = left > 0.01 ? Math.max(150, 186 - lw * 0.4) : 184;
+      if (run) g += cater(118 + 20 * s, cy, s);
+      g += `<text x="104" y="84" text-anchor="middle">pot</text>`;
+      // the balance and its reading
+      g += `<rect class="scale" x="212" y="166" width="112" height="26" rx="4"/><rect class="lcd" x="238" y="171" width="80" height="16" rx="2"/><text class="lcdt" x="314" y="184" text-anchor="end" style="font-size:13px">${done ? `${R.after.toFixed(2)} g` : run ? '…' : `${R.before.toFixed(2)} g`}</text><line x1="220" y1="164" x2="316" y2="164" style="stroke:var(--ink2);stroke-width:2.2"/>`;
+      if (!run) g += cater(282, 158, done ? 1 + 0.5 * R.y / 0.6 : 1);
+      g += `<text x="268" y="${done ? 124 : 132}" text-anchor="middle" style="font-size:11px">${done ? 'weighed after' : 'weighed before'}</text>`;
+      g += `<text class="halo" x="104" y="${f1(Math.min(170, 188 - lw * 0.55 - 8))}" text-anchor="middle">${left > 0.01 ? `${left.toFixed(1)} g of leaf` : 'all eaten'}</text>`;
+      svg.innerHTML = g;
+      svg.setAttribute('aria-label', done ? `The caterpillar ate all ${L.toFixed(1)} grams of leaf and went from ${R.before.toFixed(2)} grams to ${R.after.toFixed(2)} grams, a gain of ${R.y.toFixed(2)} grams.` : `A caterpillar of ${R.before.toFixed(2)} grams in a pot with ${L.toFixed(1)} grams of cabbage leaf.`);
+      read.innerHTML = `<span>Leaf eaten</span><b>${done ? `${L.toFixed(1)} g` : run ? 'eating' : '?'}</b><span>Caterpillar before</span><b>${R.before.toFixed(2)} g</b><span>Caterpillar after</span><b>${done ? `${R.after.toFixed(2)} g` : '?'}</b><span>Gain in mass</span><b>${done ? `${R.y.toFixed(2)} g` : '?'}</b>`;
+      go.textContent = run ? 'Eating' : done ? 'A new caterpillar' : 'Feed it';
+      go.disabled = off || run;
+      note.textContent = done ? `It ate all ${L.toFixed(1)} g of leaf and gained ${R.y.toFixed(2)} g. Record it, or try a different piece of leaf.` : run ? 'A few days pass while it eats.' : `Weighed: ${R.before.toFixed(2)} g. Give it the leaf, and wait until it is all eaten.`;
+    }
+    draw();
+    return {
+      read: () => (state === 'done' ? { x: L, y: catGain(L) } : null),
+      at: (x) => ({ x, y: catGain(x) }),
+      set(x) { if (!(x >= 0.25 && x <= 6)) return null; cancelAnimationFrame(raf); raf = 0; L = x; if (catIdx(x) >= 0) st.set(x); state = 'done'; p = 1; draw(); return { x, y: catGain(x) }; },
+      lock(on) { off = on; st.lock(on); draw(); },
+      destroy() { cancelAnimationFrame(raf); },
+    };
+  });
+  S.catGain = catGain;
+
+  /* ---------- duckrig: duckweed in a dish of water with or without minerals, the fronds counted every two days ---------- */
+  // Ten fronds to start. With minerals, the number is multiplied by about 1.74 every two days (it doubles in about two and a
+  // half days); in distilled water, with no minerals, by about 1.17. Modelled, with rates typical of duckweed in good light,
+  // not measured; the counts carry a small fixed error.
+  const DUCK = { minerals: [10, 17, 31, 52, 94, 158, 282], distilled: [10, 12, 14, 16, 19, 22, 25] };
+  const duckCount = (water, d) => (DUCK[water] || DUCK.minerals)[d / 2];
+  const DSLOTS = (() => { const a = []; for (let k = 0; k < 300; k++) { const r = 84 * Math.sqrt((k + 0.5) / 300), t = k * 2.39996; a.push([r * Math.cos(t), r * Math.sin(t), hsh(k, 31)]); } return a.sort((u, v) => u[2] - v[2]); })();
+  S.rig('duckrig', (host, cfg, api) => {
+    const W = 340, H = 232, CX = 132, CY = 116, END = 12, water = cfg.water === 'distilled' ? 'distilled' : 'minerals', still = S.reducedMotion();
+    let d = 0, shown = 0, moving = false, raf = 0, off = false;
+    const w = el('div', 'rg'); host.appendChild(w);
+    w.innerHTML = `<div class="rg-stage"><svg class="rg-svg" viewBox="0 0 ${W} ${H}" role="img"></svg></div>`;
+    const svg = w.querySelector('svg');
+    const note = el('div', 'rg-note'); w.appendChild(note);
+    const read = el('div', 'rg-read'); w.appendChild(read);
+    const row = el('div', 'rg-ctl', '<button class="btn" type="button" data-go>Wait two days</button><button class="btn quiet small" type="button" data-again>Start again</button>'); w.appendChild(row);
+    const go = row.querySelector('[data-go]'), again = row.querySelector('[data-again]');
+    w.appendChild(el('div', 'rg-small', `Ten duckweed fronds from one plant, floating on 200 cm³ of ${water === 'distilled' ? 'distilled water, with no minerals' : 'water with minerals added'}, in a dish under a lamp, at the same temperature. The fronds are counted every two days. Modelled, with rates typical of duckweed in good light, not measured.`));
+    go.addEventListener('click', () => {
+      if (off || moving || d >= END) return;
+      d += 2;
+      if (still) { shown = d; draw(); api.changed(); return; }
+      moving = true; frame.from = shown; frame.t0 = performance.now(); draw(); api.changed(); raf = requestAnimationFrame(frame);
+    });
+    again.addEventListener('click', () => { if (off || moving) return; d = 0; shown = 0; draw(); api.changed(); });
+    function frame(now) {
+      if (!host.isConnected) return;
+      const q = clamp((now - frame.t0) / 1000, 0, 1);
+      shown = frame.from + (d - frame.from) * q; draw();
+      if (q < 1) raf = requestAnimationFrame(frame); else { raf = 0; moving = false; shown = d; draw(); api.changed(); }
+    }
+    function draw() {
+      const a = Math.floor(shown / 2) * 2, b = Math.min(END, a + 2), q = (shown - a) / 2;
+      const n = Math.round(duckCount(water, a) + (duckCount(water, b) - duckCount(water, a)) * q);
+      const pale = water === 'distilled', col = pale ? 'color-mix(in srgb,#b7c75a 70%,var(--paper))' : 'color-mix(in srgb,#5f9a2e 82%,var(--paper))', sz = pale ? 0.82 : 1;
+      let g = `<circle cx="${CX}" cy="${CY}" r="96" style="fill:color-mix(in srgb,var(--physics) 12%,var(--paper))"/><circle cx="${CX}" cy="${CY}" r="96" class="glass" style="stroke-width:2.4"/>`;
+      for (let k = 0; k < n; k++) {
+        const [x, y, h] = DSLOTS[k];
+        g += `<ellipse cx="${f1(CX + x)}" cy="${f1(CY + y)}" rx="${f1(4.6 * sz)}" ry="${f1(3.3 * sz)}" transform="rotate(${Math.round(h * 180)} ${f1(CX + x)} ${f1(CY + y)})" style="fill:${col};stroke:color-mix(in srgb,#2f4a12 70%,var(--ink));stroke-width:.6"/>`;
+      }
+      g += `<rect x="248" y="18" width="84" height="46" rx="10" style="fill:color-mix(in srgb,var(--ink) 8%,var(--paper));stroke:var(--ink2);stroke-width:1.4"/><rect class="lcd" x="256" y="26" width="68" height="26" rx="4"/><text class="lcdt" x="318" y="45" text-anchor="end">${moving ? '…' : `day ${d}`}</text>`;
+      g += `<text x="290" y="96" text-anchor="middle" style="font-size:11px">${pale ? 'distilled' : 'with'}</text><text x="290" y="110" text-anchor="middle" style="font-size:11px">${pale ? 'water' : 'minerals'}</text>`;
+      g += `<text x="${CX}" y="226" text-anchor="middle" style="font-size:11px">seen from above</text>`;
+      svg.innerHTML = g;
+      const c = duckCount(water, d);
+      svg.setAttribute('aria-label', `Day ${d}. ${c} duckweed fronds float on ${pale ? 'distilled water' : 'water with minerals'}, from 10 at the start.`);
+      read.innerHTML = `<span>Day</span><b>${moving ? 'passing' : d}</b><span>Fronds counted</span><b>${moving ? 'growing' : c}</b>`;
+      note.textContent = moving ? 'Two days pass.' : d === 0 ? 'Day 0: ten fronds. Record the count, then wait two days.' : `Day ${d}: ${c} fronds, from ${duckCount(water, d - 2)} two days before.${d >= END ? ` That is ${END} days.` : ''}`;
+      go.disabled = off || moving || d >= END;
+      go.textContent = d >= END ? `That is ${END} days` : 'Wait two days';
+      again.disabled = off || moving || d === 0;
+    }
+    draw();
+    return {
+      read: () => (moving ? null : { x: d, y: duckCount(water, d) }),
+      at: (x) => ({ x, y: duckCount(water, x) }),
+      set(x) { if (!Number.isInteger(x) || x < 0 || x > END || x % 2) return null; cancelAnimationFrame(raf); raf = 0; moving = false; d = x; shown = x; draw(); return { x, y: duckCount(water, x) }; },
+      lock(on) { off = on; draw(); },
+      destroy() { cancelAnimationFrame(raf); raf = 0; },
+    };
+  });
+  S.duckCount = duckCount;
+
+  /* ---------- circuit parts shared by wirerig and resrig, in the standard symbols of widgets/circuits.js ---------- */
+  const ckSwitch = (x, y, on) => `<path class="ck-w" d="M${x - 22} ${y}H${x - 14}M${x + 14} ${y}H${x + 22}"/><circle class="ck-term" cx="${x - 14}" cy="${y}" r="2.6"/><circle class="ck-term" cx="${x + 14}" cy="${y}" r="2.6"/>` + (on ? `<path class="ck-p" d="M${x - 12} ${y}L${x + 12} ${y}"/>` : `<path class="ck-p" d="M${x - 12} ${y - 1}L${x + 11} ${y - 13}"/>`);
+  const ckAmm = (x, y) => `<circle class="ck-pf" cx="${x}" cy="${y}" r="13"/><text class="ck-m" x="${x}" y="${y + 5}" text-anchor="middle">A</text>`;
+  const ckRes = (x, y) => `<rect class="ck-pf" x="${x - 16}" y="${y - 6.5}" width="32" height="13"/>`;
+  const ckBattery = (x, y) => { const art = S.circuitArt; return art ? `<g transform="translate(${x} ${y})">${art.cellSVG(2)}</g><text class="ck-n" x="${x - 9}" y="${y - 19}" text-anchor="middle" style="font-size:11px">+</text>` : `<rect class="ck-pf" x="${x - 14}" y="${y - 9}" width="28" height="18"/>`; };
+  const ckHalf = () => (S.circuitArt ? S.circuitArt.cellHalf(2) : 14);
+  /** The ammeter's reading climbing to its value, as a digital meter settles; at once when motion is reduced. */
+  function settle(api, get, to, done) {
+    const still = S.reducedMotion(), t0 = performance.now();
+    let raf = 0;
+    const step = (now) => { const p = clamp((now - t0) / 700, 0, 1); get(to * (1 - Math.pow(1 - p, 3))); if (p < 1) raf = requestAnimationFrame(step); else { raf = 0; done(); } };
+    if (still) { get(to); done(); return () => {}; }
+    raf = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(raf);
+  }
+
+  /* ---------- wirerig: a nichrome wire on a metre rule, the current read with the clip at a chosen length ---------- */
+  // Two cells, 3.0 V with no resistance of their own (as in the circuit lessons), and a nichrome wire of 10 ohms for each
+  // metre, so the current is 30 / length in cm, in amperes, read to 0.01 A on a digital ammeter with a small fixed error,
+  // as a class's readings would carry. The clip is never put nearer than 20 cm: a shorter wire would take a large current
+  // and grow hot. Modelled, not measured; a real wire warms a little and its resistance rises, which is left out.
+  const WIRE_K = 30;
+  const WERR = { 20: 0.02, 30: -0.01, 40: 0.01, 50: -0.01, 60: 0.01, 70: 0, 80: -0.01, 90: 0.01, 100: 0 };
+  const wireI = (L) => Math.round((WIRE_K / L + (WERR[L] || 0)) * 100) / 100;
+  S.rig('wirerig', (host, cfg, api) => {
+    const W = 340, H = 214, X0 = 30, PX = 2.8, YW = 158, YT = 46;
+    let L = cfg.L || 50, state = 'open', shown = 0, stop = () => {}, off = false;
+    const w = el('div', 'rg'); host.appendChild(w);
+    w.innerHTML = `<div class="rg-stage"><svg class="rg-svg fc-svg" viewBox="0 0 ${W} ${H}" role="img"></svg></div>`;
+    const svg = w.querySelector('svg');
+    const read = el('div', 'rg-read'); w.appendChild(read);
+    const st = stepper(w, { label: 'Length of wire in the circuit: from the end of the wire to the clip', fmt: (v) => `${v} cm`, min: 20, max: 100, step: 10, value: L, minus: 'Clip nearer the end', plus: 'Clip further along', onChange: (v) => { L = v; reset(); } });
+    const row = el('div', 'rg-ctl', '<button class="btn" type="button" data-go>Close the switch</button>'); w.appendChild(row);
+    const go = row.querySelector('[data-go]');
+    const note = el('div', 'rg-note'); w.appendChild(note);
+    w.appendChild(el('div', 'rg-small', 'A thin nichrome wire, the wire of a heating element, stretched along a metre rule. The current passes only through the wire between its end, at 0 cm, and the crocodile clip. Two cells give 3.0 V. The switch is opened between readings so the wire stays cool, and the clip is never put nearer than 20 cm. Modelled, not measured: each reading carries a small error, as a real ammeter’s would.'));
+    function reset() { stop(); state = 'open'; shown = 0; draw(); api.changed(); }
+    go.addEventListener('click', () => {
+      if (off || state === 'closing') return;
+      if (state === 'on') { reset(); return; }
+      state = 'closing'; api.changed();
+      stop = settle(api, (v) => { shown = v; draw(); }, wireI(L), () => { state = 'on'; shown = wireI(L); draw(); api.changed(); });
+    });
+    function draw() {
+      const xc = X0 + L * PX, on = state !== 'open', I = on ? shown : 0;
+      let g = '';
+      // the metre rule, under the wire
+      g += `<rect x="${X0 - 8}" y="${YW + 8}" width="${100 * PX + 16}" height="24" rx="2" style="fill:color-mix(in srgb,#d8b46a 30%,var(--paper));stroke:var(--ink3);stroke-width:1"/>`;
+      for (let c = 0; c <= 100; c += 5) g += `<line class="tick" x1="${f1(X0 + c * PX)}" y1="${YW + 8}" x2="${f1(X0 + c * PX)}" y2="${YW + (c % 10 === 0 ? 17 : 13)}"/>` + (c % 20 === 0 ? `<text class="num" x="${f1(X0 + c * PX)}" y="${YW + 29}" text-anchor="middle" style="font-size:10.5px">${c}</text>` : '');
+      g += `<text x="${X0 + 100 * PX + 4}" y="${YW + 46}" text-anchor="end" style="font-size:11px">cm</text>`;
+      // the wire: the part in the circuit drawn darker
+      g += `<line x1="${X0}" y1="${YW}" x2="${X0 + 100 * PX}" y2="${YW}" style="stroke:var(--ink3);stroke-width:1.6"/>`;
+      g += `<line x1="${X0}" y1="${YW}" x2="${f1(xc)}" y2="${YW}" style="stroke:${on ? 'var(--subj)' : 'var(--ink)'};stroke-width:2.6"/>`;
+      g += `<circle class="ck-term" cx="${X0}" cy="${YW}" r="3.4"/><circle class="ck-term" cx="${X0 + 100 * PX}" cy="${YW}" r="3.4"/>`;
+      // the circuit above: end of the wire up to the battery, the switch, the ammeter, then a lead down to the clip
+      const xb = 92, xs = 166, xa = 236, xr = 306, ch = ckHalf();
+      g += `<path class="ck-w" d="M${X0} ${YW}V${YT}H${xb - ch}M${xb + ch} ${YT}H${xs - 22}M${xs + 22} ${YT}H${xa - 13}M${xa + 13} ${YT}H${xr}V${YT + 26}"/>`;
+      g += ckBattery(xb, YT) + ckSwitch(xs, YT, on) + ckAmm(xa, YT);
+      g += `<path class="ck-w" d="M${xr} ${YT + 26}C${xr} ${YT + 70} ${f1(xc + 26)} ${YW - 46} ${f1(xc)} ${YW - 14}"/>`;
+      // the crocodile clip, biting the wire
+      g += `<path d="M${f1(xc - 5)} ${YW - 15}L${f1(xc + 5)} ${YW - 15}L${f1(xc + 3)} ${YW + 1}L${f1(xc - 3)} ${YW + 1}Z" style="fill:var(--shu);stroke:var(--ink);stroke-width:1"/><path d="M${f1(xc - 3)} ${YW + 1}L${f1(xc)} ${YW + 5}L${f1(xc + 3)} ${YW + 1}" style="fill:none;stroke:var(--ink);stroke-width:1"/>`;
+      g += `<text class="halo" x="${f1(clamp(xc, 60, 290))}" y="${YW - 22}" text-anchor="middle">clip at ${L} cm</text>`;
+      g += `<text class="halo" x="${xb}" y="${YT + 30}" text-anchor="middle" style="font-size:11.5px">3.0 V</text>`;
+      g += `<text class="key" x="${xa}" y="${YT - 20}" text-anchor="middle">${on ? `${I.toFixed(2)} A` : '0.00 A'}</text>`;
+      svg.innerHTML = g;
+      svg.setAttribute('aria-label', `A circuit: two cells, a switch, an ammeter and ${L} cm of nichrome wire between the end of the wire and a crocodile clip.${state === 'on' ? ` The ammeter reads ${wireI(L).toFixed(2)} A.` : ' The switch is open.'}`);
+      read.innerHTML = `<span>Length of wire in the circuit</span><b>${L} cm</b><span>Ammeter</span><b>${state === 'on' ? `${wireI(L).toFixed(2)} A` : state === 'closing' ? '…' : 'switch open'}</b>`;
+      go.textContent = state === 'on' ? 'Open the switch' : state === 'closing' ? 'Reading' : 'Close the switch';
+      go.disabled = off || state === 'closing';
+      note.textContent = state === 'on' ? `With ${L} cm of wire in the circuit, the current is ${wireI(L).toFixed(2)} A. Record it, or move the clip.` : state === 'closing' ? 'The ammeter settles.' : 'Put the clip where you want it, then close the switch.';
+    }
+    draw();
+    return {
+      read: () => (state === 'on' ? { x: L, y: wireI(L) } : null),
+      at: (x) => ({ x, y: wireI(x) }),
+      set(x) { if (!(x >= 15 && x <= 100)) return null; stop(); L = Math.round(x * 2) / 2; st.set(clamp(Math.round(L / 10) * 10, 20, 100)); state = 'on'; shown = wireI(L); draw(); return { x: L, y: wireI(L) }; },
+      lock(on) { off = on; st.lock(on); draw(); },
+      destroy() { stop(); },
+    };
+  });
+  S.wireI = wireI;
+
+  /* ---------- resrig: identical 10 ohm resistors side by side or end to end, the current from the battery read on an ammeter ---------- */
+  // 3.0 V from two cells with no resistance of their own, and 10 ohm resistors, as in the Resistance lesson: side by side
+  // (in parallel) each adds a path carrying 0.30 A, so the current is 0.30 A for each resistor; end to end (in series) the
+  // current is 0.30 A divided by the number of resistors. Read to 0.01 A, with a small fixed error. Modelled, not measured.
+  const RERR = { parallel: { 1: 0, 2: 0.01, 3: -0.01, 4: 0.02, 5: -0.01, 6: 0.01 }, series: { 1: 0, 2: 0, 3: 0.01, 4: 0, 5: 0, 6: 0 } };
+  const resI = (arr, n) => Math.round(((arr === 'series' ? 0.3 / n : 0.3 * n) + ((RERR[arr] || {})[n] || 0)) * 100) / 100;
+  S.rig('resrig', (host, cfg, api) => {
+    const W = 340, H = 232, YT = 40, arr = cfg.arr === 'series' ? 'series' : 'parallel';
+    let n = cfg.n || 1, state = 'open', shown = 0, stop = () => {}, off = false;
+    const w = el('div', 'rg'); host.appendChild(w);
+    w.innerHTML = `<div class="rg-stage"><svg class="rg-svg fc-svg" viewBox="0 0 ${W} ${H}" role="img"></svg></div>`;
+    const svg = w.querySelector('svg');
+    const read = el('div', 'rg-read'); w.appendChild(read);
+    const side = arr === 'series' ? 'end to end, in series' : 'side by side, in parallel';
+    const st = stepper(w, { label: `Resistors, each 10 Ω, ${side}`, fmt: (v) => String(v), min: 1, max: 6, step: 1, value: n, minus: 'One resistor fewer', plus: 'One more resistor', onChange: (v) => { n = v; reset(); } });
+    const row = el('div', 'rg-ctl', '<button class="btn" type="button" data-go>Close the switch</button>'); w.appendChild(row);
+    const go = row.querySelector('[data-go]');
+    const note = el('div', 'rg-note'); w.appendChild(note);
+    w.appendChild(el('div', 'rg-small', `Identical 10 Ω resistors, the resistors of the Resistance lesson, joined ${side}. Two cells give 3.0 V, and the ammeter is in the main wire beside the battery, so it reads the whole current from the battery. Modelled, not measured: each reading carries a small error, as a real ammeter’s would.`));
+    function reset() { stop(); state = 'open'; shown = 0; draw(); api.changed(); }
+    go.addEventListener('click', () => {
+      if (off || state === 'closing') return;
+      if (state === 'on') { reset(); return; }
+      state = 'closing'; api.changed();
+      stop = settle(api, (v) => { shown = v; draw(); }, resI(arr, n), () => { state = 'on'; shown = resI(arr, n); draw(); api.changed(); });
+    });
+    function draw() {
+      const on = state !== 'open', xl = 30, xr = 310, xb = 92, xs = 170, xa = 248, ch = ckHalf();
+      let g = `<path class="ck-w" d="M${xl} ${YT}H${xb - ch}M${xb + ch} ${YT}H${xs - 22}M${xs + 22} ${YT}H${xa - 13}M${xa + 13} ${YT}H${xr}"/>`;
+      g += ckBattery(xb, YT) + ckSwitch(xs, YT, on) + ckAmm(xa, YT);
+      g += `<text class="halo" x="${xb}" y="${YT + 30}" text-anchor="middle" style="font-size:11.5px">3.0 V</text>`;
+      g += `<text class="key" x="${xa}" y="${YT - 19}" text-anchor="middle">${on ? `${shown.toFixed(2)} A` : '0.00 A'}</text>`;
+      if (arr === 'series') {
+        const y = 150, gap = 40, x0 = 170 - ((n - 1) * gap) / 2;
+        let d = `M${xl} ${YT}V${y}H${x0 - 16}`;
+        for (let k = 0; k < n; k++) { const x = x0 + k * gap; g += ckRes(x, y); d += k < n - 1 ? `M${x + 16} ${y}H${x + gap - 16}` : `M${x + 16} ${y}H${xr}V${YT}`; }
+        g = `<path class="ck-w" d="${d}"/>` + g;
+      } else {
+        const ya = 88, gap = 22, ra = 104, rb = 236, yb = ya + (n - 1) * gap;
+        let d = `M${xl} ${YT}V${ya}H${ra}V${yb}M${rb} ${ya}V${yb}M${rb} ${ya}H${xr}V${YT}`;
+        for (let k = 0; k < n; k++) { const y = ya + k * gap; d += `M${ra} ${y}H${170 - 16}M${170 + 16} ${y}H${rb}`; g += ckRes(170, y); if (k < n - 1) g += `<circle class="ck-jn" cx="${ra}" cy="${y}" r="3"/><circle class="ck-jn" cx="${rb}" cy="${y}" r="3"/>`; }
+        g = `<path class="ck-w" d="${d}"/>` + g;
+      }
+      g += `<text x="170" y="${H - 8}" text-anchor="middle" style="font-size:11.5px">each resistor 10 Ω</text>`;
+      svg.innerHTML = g;
+      svg.setAttribute('aria-label', `A circuit: two cells, a switch, an ammeter in the main wire and ${n === 1 ? 'one 10 ohm resistor' : `${n} resistors of 10 ohms ${side}`}.${state === 'on' ? ` The ammeter reads ${resI(arr, n).toFixed(2)} A.` : ' The switch is open.'}`);
+      read.innerHTML = `<span>Resistors ${arr === 'series' ? 'end to end' : 'side by side'}</span><b>${n}</b><span>Ammeter</span><b>${state === 'on' ? `${resI(arr, n).toFixed(2)} A` : state === 'closing' ? '…' : 'switch open'}</b>`;
+      go.textContent = state === 'on' ? 'Open the switch' : state === 'closing' ? 'Reading' : 'Close the switch';
+      go.disabled = off || state === 'closing';
+      note.textContent = state === 'on' ? `With ${n === 1 ? 'one resistor' : `${n} resistors ${arr === 'series' ? 'end to end' : 'side by side'}`}, the current is ${resI(arr, n).toFixed(2)} A. Record it, or change the resistors.` : state === 'closing' ? 'The ammeter settles.' : `Choose how many resistors, then close the switch.`;
+    }
+    draw();
+    return {
+      read: () => (state === 'on' ? { x: n, y: resI(arr, n) } : null),
+      at: (x) => ({ x, y: resI(arr, x) }),
+      set(x) { if (!(x >= 1 && x <= 6 && Number.isInteger(x))) return null; stop(); n = x; st.set(n); state = 'on'; shown = resI(arr, n); draw(); return { x: n, y: resI(arr, n) }; },
+      lock(on) { off = on; st.lock(on); draw(); },
+      destroy() { stop(); },
+    };
+  });
+  S.resI = resI;
+
+  /* ---------- magrig: an electromagnet's paper clips against its turns, with the current kept the same ---------- */
+  // An iron nail wound with 10 to 100 turns, the current set with a variable resistor and checked on the ammeter, at 2.0 A
+  // or 1.0 A. The clips held are modelled as 0.15 for each ampere for each turn (the electromagnet widget's 3 for each
+  // ampere for each 20 turns), with the scatter a real count would have. A real nail stops getting stronger once it is
+  // strongly magnetised, which is left out. Modelled, not measured.
+  const CLIPS = { 2: { 10: 3, 20: 6, 30: 10, 40: 12, 50: 15, 60: 17, 70: 22, 80: 24, 90: 27, 100: 31 }, 1: { 10: 1, 20: 3, 30: 5, 40: 6, 50: 8, 60: 9, 70: 10, 80: 12, 90: 13, 100: 15 } };
+  const clipsHeld = (I, t) => { const T = CLIPS[I] || CLIPS[2]; return t in T ? T[t] : Math.round(0.15 * (I || 2) * t); };
+  const clipPath = (x, y, a = 0) => `<path class="el-clip" transform="translate(${f1(x)} ${f1(y)}) rotate(${a})" d="M-5 -2H4A2 2 0 0 1 4 2H-4A1.4 1.4 0 0 1 -4 -0.8H3"/>`;
+  S.rig('magrig', (host, cfg, api) => {
+    const W = 340, H = 256, I = cfg.I === 1 ? 1 : 2, DISH = 40;
+    let t = cfg.t || 20, state = 'open', stop = () => {}, off = false;
+    const w = el('div', 'rg'); host.appendChild(w);
+    w.innerHTML = `<div class="rg-stage"><svg class="rg-svg fc-svg" viewBox="0 0 ${W} ${H}" role="img"></svg></div>`;
+    const svg = w.querySelector('svg');
+    const read = el('div', 'rg-read'); w.appendChild(read);
+    const st = stepper(w, { label: 'Turns of wire on the nail', fmt: (v) => String(v), min: 10, max: 100, step: 10, value: t, minus: 'Ten turns fewer', plus: 'Ten turns more', onChange: (v) => { t = v; reset(); } });
+    const row = el('div', 'rg-ctl', '<button class="btn" type="button" data-go>Close the switch</button>'); w.appendChild(row);
+    const go = row.querySelector('[data-go]');
+    const note = el('div', 'rg-note'); w.appendChild(note);
+    w.appendChild(el('div', 'rg-small', `An iron nail wound with insulated wire, held over a dish of steel paper clips. The current is kept at ${I.toFixed(1)} A for every coil: more turns means a longer wire, so the variable resistor is turned until the ammeter reads ${I.toFixed(1)} A again. Modelled, not measured: the counts scatter a little, as real ones do.`));
+    function reset() { stop(); state = 'open'; draw(); api.changed(); }
+    go.addEventListener('click', () => {
+      if (off || state === 'closing') return;
+      if (state === 'on') { reset(); return; }
+      state = 'closing'; draw(); api.changed();
+      stop = settle(api, () => {}, 1, () => { state = 'on'; draw(); api.changed(); });
+    });
+    function draw() {
+      const on = state === 'on', held = on ? clipsHeld(I, t) : 0, nx = 170, ch = ckHalf();
+      const xb = 70, xv = 136, xa = 204, xs = 262, y = 34;
+      let g = `<path class="ck-w" d="M40 ${y}H${xb - ch}M${xb + ch} ${y}H${xv - 16}M${xv + 16} ${y}H${xa - 13}M${xa + 13} ${y}H${xs - 22}M${xs + 22} ${y}H300V84H${nx + 9}M${nx - 9} 136H40V${y}"/>`;
+      g += ckBattery(xb, y) + ckRes(xv, y) + `<path class="ck-p" d="M${xv - 18} ${y + 11}L${xv + 13} ${y - 9}"/><path class="ck-p" d="M${xv + 7} ${y - 10.5}L${xv + 14} ${y - 9.6}L${xv + 11} ${y - 3.4}"/>` + ckAmm(xa, y) + ckSwitch(xs, y, state !== 'open');
+      g += `<text class="key" x="${xa}" y="${y - 19}" text-anchor="middle">${state !== 'open' ? `${I.toFixed(2)} A` : '0.00 A'}</text>`;
+      // the nail and its coil
+      g += `<rect class="el-nail" x="${nx - 9}" y="58" width="18" height="6" rx="1"/><path class="el-nail" d="M${nx - 4} 64H${nx + 4}V150L${nx} 159L${nx - 4} 150Z"/>`;
+      const shown = clamp(Math.round(t / 4), 3, 25);
+      for (let i = 0; i < shown; i++) { const yy = 84 + (52 * i) / (shown - 1); g += `<line class="el-turn" x1="${nx - 9}" y1="${f1(yy + 1.5)}" x2="${nx + 9}" y2="${f1(yy - 1.5)}"/>`; }
+      g += `<text class="halo" x="${nx - 18}" y="114" text-anchor="end">iron nail</text><text class="halo" x="${nx + 18}" y="114">${t} turns</text>`;
+      // the dish and the clips
+      g += `<ellipse class="el-dish" cx="${nx}" cy="242" rx="72" ry="8"/>`;
+      for (let i = 0; i < DISH - held; i++) { const x = nx - 56 + ((i * 37) % 112), yy = 240 + ((i * 5) % 5) - 2; g += clipPath(x, yy, (i * 47) % 60 - 30); }
+      for (let i = 0; i < held; i++) { const r = Math.floor(i / 5), c = i % 5; g += clipPath(nx - 24 + c * 12, 166 + r * 9, r % 2 ? 12 : -12); }
+      g += `<text x="${nx + 80}" y="246">paper clips</text>`;
+      svg.innerHTML = g;
+      svg.setAttribute('aria-label', `An iron nail with ${t} turns of wire, in a circuit with a battery, a variable resistor, an ammeter and a switch.${on ? ` With ${I.toFixed(1)} amperes in the coil it holds ${held} paper clips.` : ' The switch is open and it holds no clips.'}`);
+      read.innerHTML = `<span>Turns on the nail</span><b>${t}</b><span>Current in the coil</span><b>${state !== 'open' ? `${I.toFixed(2)} A` : '0 A'}</b><span>Clips held</span><b>${on ? held : state === 'closing' ? '…' : 0}</b>`;
+      go.textContent = on ? 'Open the switch' : state === 'closing' ? 'Lifting' : 'Close the switch';
+      go.disabled = off || state === 'closing';
+      note.textContent = on ? `With ${t} turns it holds ${held} paper clips. Record it, or change the turns.` : state === 'closing' ? 'The nail is lowered into the clips and lifted.' : 'Choose the number of turns, then close the switch.';
+    }
+    draw();
+    return {
+      read: () => (state === 'on' ? { x: t, y: clipsHeld(I, t) } : null),
+      at: (x) => ({ x, y: clipsHeld(I, x) }),
+      set(x) { if (!(x >= 5 && x <= 120 && Number.isInteger(x))) return null; stop(); t = x; st.set(clamp(Math.round(x / 10) * 10, 10, 100)); state = 'on'; draw(); return { x, y: clipsHeld(I, x) }; },
+      lock(on) { off = on; st.lock(on); draw(); },
+      destroy() { stop(); },
+    };
+  });
+  S.clipsHeld = clipsHeld;
+
+  /* ---------- coilrig: a heating coil in water in a covered polystyrene cup, read every minute ---------- */
+  // Three cells, 4.5 V, drive 2.25 A through a 2 ohm coil (the heater widget's coil), converting about 10 J each second, all
+  // of it taken to warm the water: 100 g rises 1.45 °C a minute, 200 g half as fast. Read to 0.1 °C with a small fixed
+  // error. The cup and lid keep the heat in, and the room is at 30 °C, so little heat is lost in 10 minutes; a real line
+  // would bend a little as the water grows warmer than the room, which is left out. Modelled, not measured.
+  const COILR = { 100: (S.heatRise ? S.heatRise(3) : 2.893) / 2 };
+  COILR[200] = COILR[100] / 2;
+  const COILE = { 100: [0, 0.1, -0.1, 0, 0.1, -0.1, 0, 0.1, 0, -0.1, 0.1], 200: [0, 0, 0.1, -0.1, 0, 0.1, 0, -0.1, 0.1, 0, 0] };
+  const coilT = (m, t, exact) => Math.round((30 + COILR[m] * t + (exact || !Number.isInteger(t) ? 0 : COILE[m][t] || 0)) * 10) / 10;
+  S.rig('coilrig', (host, cfg, api) => {
+    const W = 340, H = 236, m = cfg.mass === 200 ? 200 : 100, END = 10, still = S.reducedMotion();
+    let t = 0, shown = 0, moving = false, raf = 0, off = false, exact = false;
+    const w = el('div', 'rg'); host.appendChild(w);
+    w.innerHTML = `<div class="rg-stage"><svg class="rg-svg fc-svg" viewBox="0 0 ${W} ${H}" role="img"></svg></div>`;
+    const svg = w.querySelector('svg');
+    const note = el('div', 'rg-note'); w.appendChild(note);
+    const read = el('div', 'rg-read'); w.appendChild(read);
+    const row = el('div', 'rg-ctl', '<button class="btn" type="button" data-go>Wait 1 minute</button><button class="btn quiet small" type="button" data-again>Start again</button>'); w.appendChild(row);
+    const go = row.querySelector('[data-go]'), again = row.querySelector('[data-again]');
+    w.appendChild(el('div', 'rg-small', `${m} g of water at 30.0 °C, the temperature of the room, in a polystyrene cup with a lid. A heating coil in the water is joined to three cells and a switch, closed at 0 minutes, and the water is stirred before each reading. The thermometer reads to 0.1 °C. Modelled, not measured, with a small error on each reading.`));
+    go.addEventListener('click', () => {
+      if (off || moving || t >= END) return;
+      t += 1; exact = false;
+      if (still) { shown = t; draw(); api.changed(); return; }
+      moving = true; frame.t0 = performance.now(); draw(); api.changed(); raf = requestAnimationFrame(frame);
+    });
+    again.addEventListener('click', () => { if (off || moving) return; t = 0; shown = 0; exact = false; draw(); api.changed(); });
+    function frame(now) {
+      if (!host.isConnected) return;
+      const p = clamp((now - frame.t0) / 800, 0, 1);
+      shown = t - 1 + p; draw();
+      if (p < 1) raf = requestAnimationFrame(frame); else { shown = t; moving = false; draw(); api.changed(); }
+    }
+    function draw() {
+      const T = moving ? Math.round((30 + COILR[m] * shown) * 10) / 10 : coilT(m, t, exact);
+      const cx = 104, top = 112, bot = 206, wl = top + (m === 200 ? 14 : 42), ch = S.circuitArt ? S.circuitArt.cellHalf(3) : 22, y = 40;
+      let g = `<line class="bench" x1="16" y1="${bot + 8}" x2="324" y2="${bot + 8}"/>`;
+      // the circuit: three cells and a closed switch, leads down through the lid to the coil
+      g += `<path class="ck-w" d="M${cx - 14} ${top - 4}V${y}H${70 - ch}M${70 + ch} ${y}H${150 - 22}M${150 + 22} ${y}H${cx + 74}V${y + 30}H${cx + 14}V${top - 4}"/>`;
+      g += (S.circuitArt ? `<g transform="translate(70 ${y})">${S.circuitArt.cellSVG(3)}</g>` : '') + ckSwitch(150, y, true);
+      g += `<text class="halo" x="70" y="${y + 30}" text-anchor="middle" style="font-size:11.5px">4.5 V</text>`;
+      // the cup, the water, the coil and the lid
+      g += `<path d="M${cx - 46} ${top}L${cx - 38} ${bot}H${cx + 38}L${cx + 46} ${top}Z" style="fill:var(--paper);stroke:var(--ink2);stroke-width:1.4;stroke-linejoin:round"/>`;
+      g += `<path class="el-water" d="M${f1(cx - 46 + 8 * (wl - top) / (bot - top))} ${wl}L${cx - 38} ${bot - 1}H${cx + 38}L${f1(cx + 46 - 8 * (wl - top) / (bot - top))} ${wl}Z"/>`;
+      let coil = `M${cx - 14} ${top - 4}V${bot - 34}`;
+      for (let k = 0; k < 7; k++) coil += `L${cx - 14 + 4 * k + 2} ${k % 2 ? bot - 34 : bot - 20}`;
+      coil += `L${cx + 14} ${bot - 34}V${top - 4}`;
+      g += `<path class="el-coil hot" d="${coil}"/>`;
+      g += `<rect x="${cx - 52}" y="${top - 8}" width="104" height="8" rx="2" style="fill:var(--bg2);stroke:var(--ink2);stroke-width:1.2"/>`;
+      // the thermometer probe and its display
+      g += `<line x1="${cx + 30}" y1="${top - 26}" x2="${cx + 30}" y2="${bot - 14}" style="stroke:var(--ink3);stroke-width:3;stroke-linecap:round"/><path d="M${cx + 30} ${top - 26}H200" style="fill:none;stroke:var(--ink3);stroke-width:1.4"/>`;
+      g += `<rect x="200" y="${top - 60}" width="120" height="50" rx="8" style="fill:color-mix(in srgb,var(--ink) 8%,var(--paper));stroke:var(--ink2);stroke-width:1.4"/><rect x="208" y="${top - 52}" width="104" height="26" rx="4" class="lcd"/><text class="lcdt" x="304" y="${top - 33}" text-anchor="end" style="font-size:17px">${T.toFixed(1)} °C</text><text x="260" y="${top - 14}" text-anchor="middle" style="font-size:11px">thermometer</text>`;
+      g += `<rect x="200" y="${top + 14}" width="120" height="50" rx="8" style="fill:color-mix(in srgb,var(--ink) 8%,var(--paper));stroke:var(--ink2);stroke-width:1.4"/><rect x="208" y="${top + 22}" width="104" height="26" rx="4" class="lcd"/><text class="lcdt" x="304" y="${top + 41}" text-anchor="end" style="font-size:17px">${Math.floor(shown + 1e-9)}:${String(Math.round(((shown + 1e-9) % 1) * 60) % 60).padStart(2, '0')}</text><text x="260" y="${top + 60}" text-anchor="middle" style="font-size:11px">minutes</text>`;
+      g += `<text class="halo" x="${cx}" y="${bot + 24}" text-anchor="middle" style="font-size:11.5px">${m} g of water</text>`;
+      svg.innerHTML = g;
+      svg.setAttribute('aria-label', `A heating coil in ${m} grams of water in a covered polystyrene cup, ${t} minutes after the current was switched on. The thermometer reads ${T.toFixed(1)} °C.`);
+      read.innerHTML = `<span>Time</span><b>${moving ? 'running' : `${t} min`}</b><span>Temperature</span><b>${moving ? 'rising' : `${T.toFixed(1)} °C`}</b>`;
+      note.textContent = moving ? 'One minute, speeded up.' : t === 0 ? 'The switch has just been closed. Record the temperature, then wait.' : t >= END ? 'Ten minutes have passed. The switch is opened.' : 'Stir, record the temperature, then wait another minute.';
+      go.disabled = off || moving || t >= END;
+      go.textContent = t >= END ? 'Time is up' : 'Wait 1 minute';
+      again.disabled = off || moving || t === 0;
+    }
+    draw();
+    return {
+      read: () => (moving ? null : { x: t, y: coilT(m, t, exact) }),
+      at: (x) => ({ x, y: coilT(m, x, false) }),
+      set(x) { if (!(x >= 0 && x <= END)) return null; cancelAnimationFrame(raf); raf = 0; moving = false; t = Math.round(x * 10) / 10; shown = t; exact = true; draw(); return { x: t, y: coilT(m, t, true) }; },
+      lock(on) { off = on; draw(); },
+      destroy() { cancelAnimationFrame(raf); raf = 0; },
+    };
+  });
+  S.coilT = coilT;
+  /* ---------- starchrig: starch solution and a carbohydrase in a water bath, a drop tested on iodine every 10 s ---------- */
+  // Each tube: 5 cm³ of starch solution, the carbohydrase, and water to make 10 cm³, at 37 °C. Each unit of enzyme digests
+  // starch at the same rate and is not used up, so the starch is gone after 300 ÷ volume seconds, with a small fixed error
+  // on each volume, as a class's tubes would carry. A drop is tested every 10 s, so the time recorded is the first test
+  // that leaves the iodine brown: up to 10 s after the starch has really gone. With no carbohydrase the starch stays.
+  // Modelled, not measured.
+  const STA_K = 300;
+  const STA_ERR = { 1: 0.01, 2: -0.02, 3: 0.03, 4: -0.03, 5: 0, 6: -0.02, 7: 0.01, 8: -0.03, 9: 0.02, 10: -0.02 };
+  const staTrue = (v) => { const k = Math.round(v * 2); return STA_K / v * (1 + (Math.abs(v * 2 - k) < 1e-9 ? STA_ERR[k] || 0 : 0)); };
+  const staTime = (v) => (v > 0 ? 10 * Math.ceil(staTrue(v) / 10 - 1e-9) : null);
+  const staFmt = (v) => (Math.abs(v * 2 - Math.round(v * 2)) < 1e-9 ? v.toFixed(1) : v.toFixed(2));
+  S.rig('starchrig', (host, cfg, api) => {
+    const W = 340, H = 226, CAP = 600, still = S.reducedMotion();
+    let V = cfg.V != null ? cfg.V : 2, state = 'ready', tau = 0, raf = 0, t0 = 0, off = false;
+    const w = el('div', 'rg'); host.appendChild(w);
+    w.innerHTML = `<div class="rg-stage"><svg class="rg-svg" viewBox="0 0 ${W} ${H}" role="img"></svg></div>`;
+    const svg = w.querySelector('svg');
+    const read = el('div', 'rg-read'); w.appendChild(read);
+    const st = stepper(w, { label: 'Carbohydrase solution added', fmt: (v) => `${staFmt(v)} cm³`, min: 0, max: 5, step: 0.5, value: V, minus: 'Less carbohydrase', plus: 'More carbohydrase', onChange: (v) => { V = v; reset(); } });
+    const row = el('div', 'rg-ctl', '<button class="btn" type="button" data-go>Mix and start the clock</button>'); w.appendChild(row);
+    const go = row.querySelector('[data-go]');
+    const note = el('div', 'rg-note'); w.appendChild(note);
+    w.appendChild(el('div', 'rg-small', 'Each tube holds 5 cm³ of starch solution, the carbohydrase, and water to make 10 cm³, in a water bath at 37 °C. Every 10 seconds a drop of the mixture is added to a drop of iodine solution on a white spotting tile. Modelled, not measured: each tube carries a small error, as real ones would.'));
+    const end = () => (V > 0 ? staTime(V) : CAP);
+    function reset() { cancelAnimationFrame(raf); raf = 0; state = 'ready'; tau = 0; draw(); api.changed(); }
+    function frame(now) {
+      if (!host.isConnected) { raf = 0; return; }
+      const T = end(), D = 400 + 3 * T;
+      tau = clamp((now - t0) / D, 0, 1) * T; draw();
+      if (tau < T) raf = requestAnimationFrame(frame); else { raf = 0; state = 'done'; tau = T; draw(); api.changed(); }
+    }
+    go.addEventListener('click', () => {
+      if (off || state === 'running') return;
+      if (state === 'done') { reset(); return; }
+      state = 'running'; api.changed();
+      if (still) { tau = end(); state = 'done'; draw(); api.changed(); return; }
+      t0 = performance.now(); raf = requestAnimationFrame(frame);
+    });
+    // the colour a drop gives iodine: brown with no starch, purple with a little, blue black with plenty
+    function drop(s) {
+      if (s <= 0) return '#b8742a';
+      if (s >= 0.4) return '#1b1d3a';
+      return `color-mix(in srgb,#1b1d3a ${Math.round(s / 0.4 * 100)}%,#7a3f7e)`;
+    }
+    function draw() {
+      const tt = V > 0 ? staTrue(V) : Infinity, run = state === 'running', done = state === 'done';
+      const n = Math.floor((tau + 1e-9) / 10), s = V > 0 ? Math.max(0, 1 - tau / tt) : 1;
+      let g = '';
+      // the water bath and the tube
+      g += `<path d="M20 34V126Q20 134 28 134H122Q130 134 130 126V34" class="glass" style="stroke-width:2.2"/>`;
+      g += `<path d="M22 54H128V126Q128 132 122 132H28Q22 132 22 126Z" class="water"/>`;
+      g += `<path d="M62 14V112Q62 124 74 124Q86 124 86 112V14" style="fill:none;stroke:var(--ink2);stroke-width:2"/>`;
+      g += `<path d="M63.5 46H84.5V112Q84.5 122.5 74 122.5Q63.5 122.5 63.5 112Z" style="fill:color-mix(in srgb,#ebe4d2 ${Math.round(45 + 45 * s)}%,var(--paper));stroke:color-mix(in srgb,#b9ae90 60%,transparent);stroke-width:.8"/>`;
+      g += `<text x="92" y="28" style="font-size:11px">water bath</text><text x="92" y="122" style="font-size:11px">37 °C</text>`;
+      // the stopwatch
+      g += `<rect x="196" y="12" width="128" height="50" rx="9" style="fill:color-mix(in srgb,var(--ink) 8%,var(--paper));stroke:var(--ink2);stroke-width:1.4"/><rect class="lcd" x="204" y="20" width="112" height="28" rx="4"/>`;
+      g += `<text class="lcdt" x="310" y="40" text-anchor="end" style="font-size:17px">${Math.floor(tau + 1e-9)} s</text><text x="260" y="76" text-anchor="middle" style="font-size:11px">stopwatch</text>`;
+      g += `<text class="halo" x="198" y="104" style="font-size:11.5px">${staFmt(V)} cm³ carbohydrase</text><text class="halo" x="198" y="120" style="font-size:11.5px">${staFmt(5 - V)} cm³ water</text>`;
+      // the spotting tile: the last eight drops tested, each labelled with its time
+      g += `<rect x="12" y="160" width="316" height="58" rx="6" style="fill:#f3f1ea;stroke:var(--ink3);stroke-width:1.2"/>`;
+      g += `<text x="14" y="154" style="font-size:11px">spotting tile: the last eight drops tested</text>`;
+      const first = Math.max(1, n - 7);
+      for (let k = 0; k < 8; k++) {
+        const j = first + k, cx = 32 + k * 39.4, tj = j * 10, has = j <= n && j >= 1;
+        const fill = has ? drop(V > 0 ? Math.max(0, 1 - tj / tt) : 1) : '#c98a43';
+        g += `<circle cx="${f1(cx)}" cy="181" r="12.5" style="fill:#e6e2d8;stroke:#a9a395;stroke-width:1"/><circle cx="${f1(cx)}" cy="181" r="9.5" style="fill:${fill};opacity:${has ? 1 : 0.55}"/>`;
+        if (has) g += `<text x="${f1(cx)}" y="211" text-anchor="middle" style="font:500 10.5px var(--mono);fill:#4a4740">${tj} s</text>`;
+      }
+      svg.innerHTML = g;
+      const gone = done && V > 0;
+      svg.setAttribute('aria-label', `A tube of starch solution with ${staFmt(V)} cubic centimetres of carbohydrase in a water bath. ${n ? `${n} drops tested so far; the last ${gone ? 'left the iodine brown' : 'turned the iodine blue black'}.` : 'No drops tested yet.'}`);
+      read.innerHTML = `<span>Carbohydrase</span><b>${staFmt(V)} cm³</b><span>Water to make it up</span><b>${staFmt(5 - V)} cm³</b><span>Starch all digested at</span><b>${gone ? `${staTime(V)} s` : done ? 'not by 600 s' : run ? 'testing' : '?'}</b>`;
+      go.textContent = run ? 'Testing' : done ? 'A fresh tube' : 'Mix and start the clock';
+      go.disabled = off || run;
+      note.textContent = run ? 'A drop is tested every 10 seconds.' : gone ? `At ${staTime(V)} s a drop first left the iodine brown: no starch is left. Record it, or try a different amount.` : done ? 'After 10 minutes every drop still turns the iodine blue black: with no carbohydrase, the starch is not digested.' : 'Choose how much carbohydrase, then mix and start the clock.';
+    }
+    draw();
+    return {
+      read: () => (state !== 'done' ? null : V > 0 ? { x: V, y: staTime(V) } : { x: 0, y: 0, bad: 'With no carbohydrase the starch was still there after 10 minutes, so there is no time to record. This tube is the control: it shows that the carbohydrase digests the starch.' }),
+      at: (x) => ({ x, y: staTime(x) }),
+      set(x) { if (!(x >= 0.25 && x <= 5)) return null; cancelAnimationFrame(raf); raf = 0; V = Math.round(x * 100) / 100; if (Math.abs(V * 2 - Math.round(V * 2)) < 1e-9) st.set(V); state = 'done'; tau = staTime(V); draw(); return { x: V, y: staTime(V) }; },
+      lock(on) { off = on; st.lock(on); draw(); },
+      destroy() { cancelAnimationFrame(raf); },
+    };
+  });
+  S.staTime = staTime;
+
+  /* ---------- eggrig: boiled egg white in a protease at 37 °C, as one piece or cut into eight, weighed every hour ---------- */
+  // 2.00 g of boiled egg white, as one cube or the same cube cut into eight. The protease digests it inward from every face
+  // at the same rate, so each piece shrinks steadily along its edges and its mass falls as (1 − t ÷ T)³: one piece is gone
+  // in T = 8 hours, eight pieces, each half as thick, in 4. Each hour the egg white is lifted out, blotted dry, weighed to
+  // 0.01 g and put back. Modelled, not measured, with a small fixed error on some readings.
+  const EGG = { 1: { T: 8, err: [0, 0.02, -0.02, 0.01, -0.01, 0.01, 0, 0.01, 0] }, 8: { T: 4, err: [0, -0.02, 0.01, 0.01, 0, 0, 0, 0, 0] } };
+  const eggMass = (pieces, h) => { const E = EGG[pieces] || EGG[1], f = Math.max(0, 1 - h / E.T); return f <= 0 ? 0 : Math.max(0, r2(2 * f * f * f + (Number.isInteger(h) ? E.err[h] || 0 : 0))); };
+  S.rig('eggrig', (host, cfg, api) => {
+    const W = 340, H = 228, END = 8, pieces = cfg.pieces === 8 ? 8 : 1, still = S.reducedMotion();
+    let h = 0, moving = false, tm = 0, off = false;
+    const w = el('div', 'rg'); host.appendChild(w);
+    w.innerHTML = `<div class="rg-stage"><svg class="rg-svg" viewBox="0 0 ${W} ${H}" role="img"></svg></div>`;
+    const svg = w.querySelector('svg');
+    const note = el('div', 'rg-note'); w.appendChild(note);
+    const read = el('div', 'rg-read'); w.appendChild(read);
+    const row = el('div', 'rg-ctl', '<button class="btn" type="button" data-go>Wait 1 hour</button><button class="btn quiet small" type="button" data-again>Start again</button>'); w.appendChild(row);
+    const go = row.querySelector('[data-go]'), again = row.querySelector('[data-again]');
+    w.appendChild(el('div', 'rg-small', `2.00 g of boiled egg white${pieces === 8 ? ', cut into eight smaller cubes,' : ' in one cube'} in 20 cm³ of a protease solution, in a water bath at 37 °C. Every hour it is lifted out, blotted dry, weighed and put back. The hours are sped up. Modelled, not measured, with a small error on some readings.`));
+    go.addEventListener('click', () => {
+      if (off || moving || h >= END) return;
+      h += 1;
+      if (still) { draw(); api.changed(); return; }
+      moving = true; draw(); api.changed();
+      tm = setTimeout(() => { tm = 0; if (!host.isConnected) return; moving = false; draw(); api.changed(); }, 900);
+    });
+    again.addEventListener('click', () => { if (off || moving) return; h = 0; draw(); api.changed(); });
+    // a cube of egg white, its corners rounding as it is digested
+    function cube(x, y, side, fresh) {
+      if (side < 0.6) return '';
+      const rx = f1(Math.min(side / 2, side * (fresh ? 0.08 : 0.28)));
+      return `<rect x="${f1(x - side / 2)}" y="${f1(y - side)}" width="${f1(side)}" height="${f1(side)}" rx="${rx}" style="fill:color-mix(in srgb,#ffffff 88%,#e8dcc0);stroke:#9c9584;stroke-width:1"/>`;
+    }
+    function lump(cx, by, m, big) { // the egg white left: one cube, or eight smaller ones in a heap
+      const f = Math.cbrt(Math.max(0, m) / 2), fresh = m >= 1.99;
+      if (pieces === 1) return cube(cx, by, big * f, fresh);
+      const s = (big / 2) * f, gap = s + 2;
+      let g = '';
+      const spots = [[-1, 0], [0, 0], [1, 0], [-1, 1], [0, 1], [1, 1], [-0.5, 2], [0.5, 2]];
+      for (const [u, v] of spots) g += cube(cx + u * gap, by - v * (s + 1), s, fresh);
+      return g;
+    }
+    function draw() {
+      const m = eggMass(pieces, h);
+      let g = '';
+      // the water bath, a boiling tube of protease, and the egg white at its foot
+      g += `<path d="M14 44V176Q14 184 22 184H132Q140 184 140 176V44" class="glass" style="stroke-width:2.2"/>`;
+      g += `<path d="M16 64H138V176Q138 182 132 182H22Q16 182 16 176Z" class="water"/>`;
+      g += `<path d="M48 20V160Q48 174 62 174H92Q106 174 106 160V20" style="fill:none;stroke:var(--ink2);stroke-width:2"/>`;
+      g += `<path d="M49.5 52H104.5V160Q104.5 172.5 92 172.5H62Q49.5 172.5 49.5 160Z" style="fill:color-mix(in srgb,#e9d9a8 ${pieces === 8 ? 26 : 22}%,var(--paper))"/>`;
+      if (!moving) g += lump(77, 170, m, 30);
+      g += `<text x="77" y="202" text-anchor="middle" style="font-size:11px">protease, 37 °C</text>`;
+      // the clock
+      g += `<rect x="200" y="12" width="124" height="44" rx="9" style="fill:color-mix(in srgb,var(--ink) 8%,var(--paper));stroke:var(--ink2);stroke-width:1.4"/><rect class="lcd" x="207" y="19" width="110" height="28" rx="4"/><text class="lcdt" x="311" y="39" text-anchor="end">${moving ? '…' : `hour ${h}`}</text>`;
+      // the balance, with the blotted egg white on it
+      const BX = 204, BY = 212;
+      g += `<rect class="scale" x="${BX}" y="${BY - 22}" width="120" height="22" rx="4"/><rect class="lcd" x="${BX + 44}" y="${BY - 18}" width="70" height="15" rx="2"/><text class="lcdt" x="${BX + 110}" y="${BY - 6}" text-anchor="end" style="font-size:12.5px">${moving ? '…' : `${m.toFixed(2)} g`}</text>`;
+      g += `<line x1="${BX + 8}" y1="${BY - 24}" x2="${BX + 112}" y2="${BY - 24}" style="stroke:var(--ink2);stroke-width:2.2"/>`;
+      if (!moving) g += m > 0 ? lump(BX + 60, BY - 25, m, 24) : '';
+      g += `<text x="${BX + 60}" y="${BY - 78}" text-anchor="middle" style="font-size:11px">blotted, then weighed</text>`;
+      g += `<text class="halo" x="200" y="80" style="font-size:11.5px">${pieces === 8 ? 'cut into 8 pieces' : 'one piece'}</text>`;
+      svg.innerHTML = g;
+      svg.setAttribute('aria-label', `Hour ${h}. ${m > 0 ? `${m.toFixed(2)} grams of the egg white is left` : 'None of the egg white is left to weigh'}, from 2.00 grams at the start, ${pieces === 8 ? 'cut into eight pieces' : 'in one piece'}.`);
+      read.innerHTML = `<span>Hour</span><b>${moving ? 'passing' : h}</b><span>Egg white left</span><b>${moving ? 'weighing' : `${m.toFixed(2)} g`}</b><span>Pieces at the start</span><b>${pieces}</b>`;
+      note.textContent = moving ? 'An hour passes. The egg white is lifted out, blotted and weighed.' : h === 0 ? 'Hour 0: the egg white has just gone in, 2.00 g. Record it, then wait an hour.' : m > 0 ? `Hour ${h}: ${m.toFixed(2)} g of egg white left.${h >= END ? ' That is the last reading.' : ''}` : `Hour ${h}: nothing left to weigh.${h >= END ? ' That is the last reading.' : ''}`;
+      go.disabled = off || moving || h >= END;
+      go.textContent = h >= END ? 'Time is up' : 'Wait 1 hour';
+      again.disabled = off || moving || h === 0;
+    }
+    draw();
+    return {
+      read: () => (moving ? null : { x: h, y: eggMass(pieces, h) }),
+      at: (x) => ({ x, y: eggMass(pieces, x) }),
+      set(x) { if (!Number.isInteger(x) || x < 0 || x > END) return null; clearTimeout(tm); tm = 0; moving = false; h = x; draw(); return { x, y: eggMass(pieces, x) }; },
+      lock(on) { off = on; draw(); },
+      destroy() { clearTimeout(tm); tm = 0; },
+    };
+  });
+  S.eggMass = eggMass;
+  /* ---------- tuberig: a model gut of Visking tubing in water at 37 °C, the water outside tested for sugar every 5 minutes ---------- */
+  // A bag of Visking tubing holds 10 cm³ of starch solution and a carbohydrase, or a glucose solution holding the same mass of
+  // sugar the starch gives once digested. It hangs in 30 cm³ of water at 37 °C. Only small molecules pass the tubing, so the
+  // starch must first be broken into sugars; the sugars then spread out until they are as concentrated outside as inside,
+  // 2.0 g in each 100 cm³. Glucose: 2(1 − e^(−t/10)); starch and carbohydrase, digested and spreading at the same pace:
+  // 2(1 − (1 + t/10)e^(−t/10)). Each sample is tested for sugar and its colour matched to a chart, to the nearest 0.1 g.
+  // Modelled, not measured.
+  const tubeSugar = (what, t) => { const e = Math.exp(-t / 10), c = what === 'glucose' ? 2 * (1 - e) : 2 * (1 - (1 + t / 10) * e); return Math.round(Math.max(0, c) * 10 + 1e-9) / 10; };
+  // the colour of the sugar test: blue with no sugar, then green, yellow and orange, brick red with plenty
+  const SUG_STOPS = ['#3c6fb4', '#4f9a6a', '#c9b23a', '#d27a2c', '#a8442c'];
+  const sugarCol = (c) => { const u = clamp(c / 0.5, 0, 4), i = Math.min(3, Math.floor(u)), p = Math.round((u - i) * 100); return p <= 0 ? SUG_STOPS[i] : `color-mix(in srgb,${SUG_STOPS[i + 1]} ${p}%,${SUG_STOPS[i]})`; };
+  S.rig('tuberig', (host, cfg, api) => {
+    const W = 340, H = 256, END = 60, STEP = 5, what = cfg.what === 'glucose' ? 'glucose' : 'starch', still = S.reducedMotion();
+    let t = 0, moving = false, tm = 0, off = false;
+    const w = el('div', 'rg'); host.appendChild(w);
+    w.innerHTML = `<div class="rg-stage"><svg class="rg-svg" viewBox="0 0 ${W} ${H}" role="img"></svg></div>`;
+    const svg = w.querySelector('svg');
+    const note = el('div', 'rg-note'); w.appendChild(note);
+    const read = el('div', 'rg-read'); w.appendChild(read);
+    const row = el('div', 'rg-ctl', '<button class="btn" type="button" data-go>Wait 5 minutes</button><button class="btn quiet small" type="button" data-again>Start again</button>'); w.appendChild(row);
+    const go = row.querySelector('[data-go]'), again = row.querySelector('[data-again]');
+    w.appendChild(el('div', 'rg-small', `The bag of Visking tubing holds 10 cm³ of ${what === 'glucose' ? 'a glucose solution, with the same mass of sugar the starch gives once it is all digested' : 'starch solution with a carbohydrase'}. It hangs in 30 cm³ of water in a water bath at 37 °C. Every 5 minutes a sample of the water outside is tested for sugar, and its colour matched to a chart made from known sugar solutions, to the nearest 0.1 g. The minutes are sped up. Modelled, not measured.`));
+    go.addEventListener('click', () => {
+      if (off || moving || t >= END) return;
+      t += STEP;
+      if (still) { draw(); api.changed(); return; }
+      moving = true; draw(); api.changed();
+      tm = setTimeout(() => { tm = 0; if (!host.isConnected) return; moving = false; draw(); api.changed(); }, 900);
+    });
+    again.addEventListener('click', () => { if (off || moving) return; t = 0; draw(); api.changed(); });
+    function tube(x, top, c, label) { // a test tube of sugar test, coloured by the sugar in its sample
+      let g = `<path d="M${x} ${top}V${top + 40}Q${x} ${top + 48} ${x + 7} ${top + 48}Q${x + 14} ${top + 48} ${x + 14} ${top + 40}V${top}" style="fill:none;stroke:var(--ink2);stroke-width:1.4"/>`;
+      g += `<path d="M${x + 1.2} ${top + 18}H${x + 12.8}V${top + 40}Q${x + 12.8} ${top + 46.6} ${x + 7} ${top + 46.6}Q${x + 1.2} ${top + 46.6} ${x + 1.2} ${top + 40}Z" style="fill:${sugarCol(c)}"/>`;
+      return g + `<text x="${x + 7}" y="${top + 64}" text-anchor="middle" style="font:500 10.5px var(--mono)">${label}</text>`;
+    }
+    function draw() {
+      const c = tubeSugar(what, t), sh = moving ? tubeSugar(what, t - STEP) : c;
+      const left = what === 'glucose' ? 0 : Math.exp(-t / 10); // the share of the starch not yet digested
+      let g = '';
+      // the water bath, a boiling tube of water, and the bag hanging in it from a rod
+      g += `<path d="M12 40V178Q12 186 20 186H134Q142 186 142 178V40" class="glass" style="stroke-width:2.2"/>`;
+      g += `<path d="M14 60H140V178Q140 184 134 184H20Q14 184 14 178Z" class="water"/>`;
+      g += `<path d="M42 16V164Q42 176 54 176H100Q112 176 112 164V16" style="fill:none;stroke:var(--ink2);stroke-width:2"/>`;
+      g += `<path d="M43.5 48H110.5V164Q110.5 174.5 100 174.5H54Q43.5 174.5 43.5 164Z" style="fill:color-mix(in srgb,#ffffff 30%,color-mix(in srgb,var(--physics) 12%,var(--paper)))"/>`;
+      g += `<line x1="30" y1="24" x2="124" y2="24" style="stroke:var(--ink2);stroke-width:3;stroke-linecap:round"/>`;
+      const bag = 'M64 24Q60 26 61 34L62 136Q62 146 71 150L77 152L83 150Q92 146 92 136L93 34Q94 26 90 24Z';
+      const fill = what === 'glucose' ? 'color-mix(in srgb,#e9e2c8 34%,var(--paper))' : `color-mix(in srgb,#cfc6ab ${Math.round(70 - 30 * (1 - left))}%,var(--paper))`;
+      g += `<path d="${bag}" style="fill:${fill};stroke:#8f8a78;stroke-width:1.4;stroke-dasharray:1.5 2.5"/>`;
+      g += `<path d="M73 152L77 160L81 152" style="fill:none;stroke:var(--ink2);stroke-width:1.2"/>`;
+      g += `<text x="77" y="204" text-anchor="middle" style="font-size:11px">water bath, 37 °C</text>`;
+      // the clock and what is in the bag
+      g += `<rect x="196" y="10" width="128" height="44" rx="9" style="fill:color-mix(in srgb,var(--ink) 8%,var(--paper));stroke:var(--ink2);stroke-width:1.4"/><rect class="lcd" x="203" y="17" width="114" height="28" rx="4"/><text class="lcdt" x="311" y="37" text-anchor="end">${moving ? '…' : `${t} min`}</text>`;
+      g += `<text class="halo" x="164" y="76" style="font-size:11.5px">In the bag:</text><text class="halo" x="164" y="91" style="font-size:11.5px">${what === 'glucose' ? 'glucose solution' : 'starch and carbohydrase'}</text><text class="halo" x="164" y="108" style="font-size:11.5px">Outside: water</text>`;
+      // the test tubes: the last six samples of the water outside
+      const n = Math.floor((moving ? t - STEP : t) / STEP), first = Math.max(1, n - 5);
+      for (let k = 0; k < 6; k++) {
+        const j = first + k, x = 168 + k * 27;
+        if (j <= n) g += tube(x, 122, tubeSugar(what, j * STEP), j * STEP);
+        else g += `<path d="M${x} 122V162Q${x} 170 ${x + 7} 170Q${x + 14} 170 ${x + 14} 162V122" style="fill:none;stroke:var(--ink3);stroke-width:1.2;stroke-dasharray:3 3"/>`;
+      }
+      g += `<text x="164" y="204" style="font-size:11px">samples tested (minutes)</text>`;
+      // the colour chart
+      for (let k = 0; k < 20; k++) g += `<rect x="${f1(168 + k * 8)}" y="222" width="8.4" height="12" style="fill:${sugarCol((k + 0.5) / 10)}"/>`;
+      g += `<rect x="168" y="222" width="160" height="12" style="fill:none;stroke:var(--ink3);stroke-width:1"/>`;
+      g += `<text x="168" y="248" text-anchor="middle" style="font:500 10.5px var(--mono)">0</text><text x="248" y="248" text-anchor="middle" style="font:500 10.5px var(--mono)">1.0</text><text x="328" y="248" text-anchor="end" style="font:500 10.5px var(--mono)">2.0</text>`;
+      g += `<text x="12" y="232" style="font-size:11px">colour chart, g in</text><text x="12" y="246" style="font-size:11px">each 100 cm³</text>`;
+      if (!moving && t > 0) g += `<path d="M${f1(168 + Math.min(2, c) * 80)} 216l-4 -6h8z" style="fill:var(--ink)"/>`;
+      svg.innerHTML = g;
+      svg.setAttribute('aria-label', `A bag of Visking tubing holding ${what === 'glucose' ? 'a glucose solution' : 'starch solution and a carbohydrase'}, hanging in water in a water bath. ${t === 0 ? 'Minute 0: the bag has just gone in.' : `Minute ${t}: the water outside holds ${sh.toFixed(1)} grams of sugar in each 100 cubic centimetres.`}`);
+      read.innerHTML = `<span>Time</span><b>${moving ? 'passing' : `${t} min`}</b><span>Sugar in the water outside</span><b>${moving ? 'testing' : `${c.toFixed(1)} g in 100 cm³`}</b><span>In the bag</span><b>${what === 'glucose' ? 'glucose' : 'starch and carbohydrase'}</b>`;
+      note.textContent = moving ? 'Five minutes pass. A sample of the water outside is tested for sugar.' : t === 0 ? 'Minute 0: the bag has just gone in, and the water outside holds no sugar. Record it, then wait 5 minutes.' : `Minute ${t}: the sample matches ${c.toFixed(1)} g of sugar in each 100 cm³ on the chart.${t >= END ? ' That is the last sample.' : ''}`;
+      go.disabled = off || moving || t >= END;
+      go.textContent = t >= END ? 'Time is up' : 'Wait 5 minutes';
+      again.disabled = off || moving || t === 0;
+    }
+    draw();
+    return {
+      read: () => (moving ? null : { x: t, y: tubeSugar(what, t) }),
+      at: (x) => ({ x, y: tubeSugar(what, x) }),
+      set(x) { if (!Number.isInteger(x) || x % STEP || x < 0 || x > END) return null; clearTimeout(tm); tm = 0; moving = false; t = x; draw(); return { x, y: tubeSugar(what, x) }; },
+      lock(on) { off = on; draw(); },
+      destroy() { clearTimeout(tm); tm = 0; },
+    };
+  });
+  S.tubeSugar = tubeSugar;
+
+  /* ---------- drinkrig: sugar dissolved and made up to 100 cm³ in a flask, weighed on a zeroed balance ---------- */
+  // Each gram of table sugar, once dissolved, takes up about 0.62 cm³, so making it up to the 100 cm³ mark leaves room for
+  // about 0.62 g less water: the 100 cm³ gains about 0.38 g for each gram of sugar. Water alone, at about 25 °C, is 99.7 g.
+  // So the mass is 99.7 + 0.38 × sugar, from measured densities of sugar solutions, rounded, read to 0.1 g, with a small
+  // fixed error on some readings from filling to the mark.
+  const DRK_ERR = { 1: 0.1, 3: -0.1, 5: 0.1, 7: -0.1, 8: 0.1, 10: -0.1, 12: 0.1, 14: -0.1 };
+  const drinkMass = (s) => Math.round((99.7 + 0.38 * s + (Number.isInteger(s) ? DRK_ERR[s] || 0 : 0)) * 10 + 1e-6) / 10;
+  const drkFmt = (s) => (Number.isInteger(s) ? String(s) : s.toFixed(1));
+  let drkN = 0;
+  S.rig('drinkrig', (host, cfg, api) => {
+    const W = 340, H = 232, still = S.reducedMotion(), cid = `drk-clip${++drkN}`;
+    let s = cfg.s != null ? cfg.s : 6, state = 'ready', p = 0, raf = 0, t0 = 0, off = false;
+    const w = el('div', 'rg'); host.appendChild(w);
+    w.innerHTML = `<div class="rg-stage"><svg class="rg-svg" viewBox="0 0 ${W} ${H}" role="img"></svg></div>`;
+    const svg = w.querySelector('svg');
+    const read = el('div', 'rg-read'); w.appendChild(read);
+    const st = stepper(w, { label: 'Sugar dissolved, then made up to 100 cm³', fmt: (v) => `${drkFmt(v)} g`, min: 0, max: 15, step: 1, value: s, minus: 'Less sugar', plus: 'More sugar', onChange: (v) => { s = v; reset(); } });
+    const row = el('div', 'rg-ctl', '<button class="btn" type="button" data-go>Make it up and weigh</button>'); w.appendChild(row);
+    const go = row.querySelector('[data-go]');
+    const note = el('div', 'rg-note'); w.appendChild(note);
+    w.appendChild(el('div', 'rg-small', 'The sugar is dissolved in a little water in the flask, then water is added until the bottom of the meniscus sits on the mark, at exactly 100 cm³. The balance was zeroed with the empty, dry flask on it, so it weighs only the solution, to 0.1 g, at about 25 °C. Modelled on measured densities of sugar solutions, with a small error on some readings from filling to the mark.'));
+    function reset() { cancelAnimationFrame(raf); raf = 0; state = 'ready'; p = 0; draw(); api.changed(); }
+    function frame(now) {
+      if (!host.isConnected) { raf = 0; return; }
+      p = clamp((now - t0) / 1600, 0, 1); draw();
+      if (p < 1) raf = requestAnimationFrame(frame); else { raf = 0; state = 'done'; draw(); api.changed(); }
+    }
+    go.addEventListener('click', () => {
+      if (off || state === 'running') return;
+      if (state === 'done') { reset(); return; }
+      state = 'running'; api.changed();
+      if (still) { p = 1; state = 'done'; draw(); api.changed(); return; }
+      t0 = performance.now(); raf = requestAnimationFrame(frame);
+    });
+    function draw() {
+      const run = state === 'running', done = state === 'done', m = drinkMass(s);
+      const sugarIn = done ? 1 : run ? clamp(p / 0.35, 0, 1) : 0, lvl = done ? 1 : run ? clamp((p - 0.3) / 0.6, 0, 1) : 0;
+      let g = '';
+      // the balance, zeroed with the flask on it
+      const BX = 30, BY = 214;
+      g += `<rect class="scale" x="${BX}" y="${BY - 22}" width="168" height="22" rx="4"/><rect class="lcd" x="${BX + 82}" y="${BY - 18}" width="80" height="15" rx="2"/><text class="lcdt" x="${BX + 158}" y="${BY - 6}" text-anchor="end" style="font-size:12.5px">${run ? '…' : done ? `${m.toFixed(1)} g` : '0.0 g'}</text>`;
+      g += `<line x1="${BX + 10}" y1="${BY - 24}" x2="${BX + 158}" y2="${BY - 24}" style="stroke:var(--ink2);stroke-width:2.2"/>`;
+      // the flask: a round bulb and a long neck with a mark at 100 cm³
+      const cx = 114, cy = 156, r = 32, nTop = 30, mark = 64, jy = f1(cy - Math.sqrt(r * r - 49));
+      const outline = `M${cx - 7} ${nTop}V${jy}A${r} ${r} 0 1 0 ${cx + 7} ${jy}V${nTop}`;
+      // the liquid: the bulb fills first, then the neck up to the mark
+      const bulbTop = cy + r - 2 * r * clamp(lvl / 0.82, 0, 1), neckTop = lvl > 0.82 ? jy - (jy - mark) * (lvl - 0.82) / 0.18 : null;
+      if (lvl > 0.01) {
+        g += `<clipPath id="${cid}"><path d="${outline}Z"/></clipPath>`;
+        g += `<g clip-path="url(#${cid})"><rect x="${cx - r}" y="${f1(neckTop != null ? neckTop : bulbTop)}" width="${2 * r}" height="${f1(cy + r - (neckTop != null ? neckTop : bulbTop))}" style="fill:color-mix(in srgb,var(--physics) 24%,var(--paper))"/></g>`;
+      }
+      if (sugarIn > 0 && sugarIn < 1) g += `<path d="M${cx - 5} ${f1(cy + r - 6 - 6 * (1 - sugarIn))}h10l-5 6z" style="fill:#f4efe2;stroke:#a9a395;stroke-width:0.8"/>`;
+      g += `<path d="${outline}" style="fill:none;stroke:var(--ink2);stroke-width:2"/>`;
+      g += `<line x1="${cx - 11}" y1="${mark}" x2="${cx + 11}" y2="${mark}" style="stroke:var(--ink);stroke-width:1.6"/>`;
+      g += `<text class="halo" x="${cx + 16}" y="${mark + 4}" style="font-size:11px">mark: 100 cm³</text>`;
+      // the sugar, weighed out on a watch glass, until it is tipped in
+      const heap = (1 - sugarIn) * Math.sqrt(s / 15);
+      g += `<path d="M232 70Q270 82 308 70" style="fill:none;stroke:var(--ink2);stroke-width:1.6"/>`;
+      if (heap > 0.02) g += `<path d="M${f1(270 - 30 * heap)} ${f1(75 - 0)}Q270 ${f1(75 - 26 * heap)} ${f1(270 + 30 * heap)} 75Z" style="fill:#f4efe2;stroke:#a9a395;stroke-width:1"/>`;
+      g += `<text x="270" y="98" text-anchor="middle" style="font-size:11.5px">${drkFmt(s)} g of sugar</text>`;
+      g += `<text x="270" y="40" text-anchor="middle" style="font-size:11px">${sugarIn >= 1 ? 'tipped in and dissolved' : 'weighed out'}</text>`;
+      g += `<text class="halo" x="156" y="150" style="font-size:11.5px">${done ? 'made up to the mark' : run ? 'dissolving, then filling' : 'the empty flask'}</text>`;
+      svg.innerHTML = g;
+      svg.setAttribute('aria-label', `A flask with a mark at 100 cubic centimetres on a zeroed balance, and ${drkFmt(s)} grams of sugar. ${done ? `The solution, made up to the mark, weighs ${m.toFixed(1)} grams.` : 'The flask is empty.'}`);
+      read.innerHTML = `<span>Sugar dissolved</span><b>${drkFmt(s)} g</b><span>Volume of solution</span><b>${done ? '100 cm³' : run ? 'filling' : 'empty'}</b><span>Mass of the solution</span><b>${done ? `${m.toFixed(1)} g` : run ? 'weighing' : '?'}</b>`;
+      go.textContent = run ? 'Filling to the mark' : done ? 'A fresh flask' : 'Make it up and weigh';
+      go.disabled = off || run;
+      note.textContent = run ? 'The sugar dissolves, then water is added up to the mark.' : done ? `100 cm³ of solution with ${drkFmt(s)} g of sugar weighs ${m.toFixed(1)} g. Record it, or make a fresh flask.` : 'Choose how much sugar, then make it up to the mark and weigh it.';
+    }
+    draw();
+    return {
+      read: () => (state !== 'done' ? null : { x: s, y: drinkMass(s) }),
+      at: (x) => ({ x, y: drinkMass(x) }),
+      set(x) { if (!(x >= 0 && x <= 15)) return null; cancelAnimationFrame(raf); raf = 0; s = Math.round(x * 10) / 10; if (Number.isInteger(s)) st.set(s); state = 'done'; p = 1; draw(); return { x: s, y: drinkMass(s) }; },
+      lock(on) { off = on; st.lock(on); draw(); },
+      destroy() { cancelAnimationFrame(raf); },
+    };
+  });
+  S.drinkMass = drinkMass;
+  /* ---------- celeryrig: a fresh stalk of celery stood in red dye for a time, then split along its length and the red measured ---------- */
+  // The dye rises about 5 cm an hour, the celery widget's rate, in a room kept at the same temperature and light. Modelled, not
+  // measured, with a small fixed error at each half hour; the red streak is measured from the surface of the dye, to 0.1 cm.
+  const CEL_ERR = [0.2, -0.1, 0.3, -0.2, 0.1, -0.3, 0.2, 0, -0.2, 0.3, -0.1, 0.1];
+  const DYE = '#c2453a';
+  const celIdx = (t) => { const k = Math.round(t * 2) - 1; return Math.abs(t * 2 - Math.round(t * 2)) < 1e-9 && k >= 0 && k < CEL_ERR.length ? k : -1; };
+  const celRise = (t) => { const k = celIdx(t); return f1(5 * t + (k >= 0 ? CEL_ERR[k] : 0)); };
+  const hrs = (v) => (v === 0.5 ? 'half an hour' : v === 1 ? '1 hour' : `${v} hours`);
+  S.rig('celeryrig', (host, cfg, api) => {
+    const W = 340, H = 250, LEN = 35, SC = 3.4, SURF = 140, RX = 20, RS = 8.4, still = S.reducedMotion();
+    let t = cfg.t || 2, state = 'ready', p = 0, raf = 0, t0 = 0, off = false;
+    const w = el('div', 'rg'); host.appendChild(w);
+    w.innerHTML = `<div class="rg-stage"><svg class="rg-svg" viewBox="0 0 ${W} ${H}" role="img"></svg></div>`;
+    const svg = w.querySelector('svg');
+    const read = el('div', 'rg-read'); w.appendChild(read);
+    const st = stepper(w, { label: 'Time in the dye', fmt: hrs, min: 0.5, max: 6, step: 0.5, value: t, minus: 'Less time', plus: 'More time', onChange: (v) => { t = v; reset(); } });
+    const row = el('div', 'rg-ctl', '<button class="btn" type="button" data-go>Stand it in the dye</button>'); w.appendChild(row);
+    const go = row.querySelector('[data-go]');
+    const note = el('div', 'rg-note'); w.appendChild(note);
+    w.appendChild(el('div', 'rg-small', 'Each time: a fresh stalk from the same bunch, its base cut just before it goes in, stood in the same red dye in a room kept at the same temperature and light. After its time in the dye it is split along its length, and the red streak is measured from the surface of the dye, to 0.1 cm. The hours are sped up. Modelled, not measured: about 5 cm an hour, with a small error on each reading.'));
+    function reset() { cancelAnimationFrame(raf); raf = 0; state = 'ready'; p = 0; draw(); api.changed(); }
+    function frame(now) {
+      if (!host.isConnected) { raf = 0; return; }
+      p = clamp((now - t0) / 1600, 0, 1); draw();
+      if (p < 1) raf = requestAnimationFrame(frame); else { raf = 0; state = 'done'; draw(); api.changed(); }
+    }
+    go.addEventListener('click', () => {
+      if (off || state === 'running') return;
+      if (state === 'done') { reset(); return; }
+      state = 'running'; api.changed();
+      if (still) { p = 1; state = 'done'; draw(); api.changed(); return; }
+      t0 = performance.now(); raf = requestAnimationFrame(frame);
+    });
+    function draw() {
+      const y = celRise(t), done = state === 'done', run = state === 'running', q = done ? 1 : run ? p : 0, h = y * q;
+      const top = SURF - LEN * SC;
+      let g = '';
+      // the beaker of dye and the stalk standing in it
+      g += `<rect x="20" y="${SURF}" width="70" height="30" rx="3" style="fill:color-mix(in srgb,${DYE} 55%,var(--paper))"/><path class="glass" d="M18 106V166Q18 172 24 172H86Q92 172 92 166V106"/>`;
+      if (!done) {
+        g += `<rect x="48" y="${f1(top)}" width="14" height="${f1(168 - top)}" rx="5" style="fill:color-mix(in srgb,#8fbf5a 50%,var(--paper));stroke:color-mix(in srgb,#3f6a1a 70%,var(--ink));stroke-width:1.1"/>`;
+        g += `<ellipse cx="46" cy="${f1(top - 4)}" rx="9" ry="5" transform="rotate(-30 46 ${f1(top - 4)})" style="fill:color-mix(in srgb,#6f9f3a 60%,var(--paper));stroke:color-mix(in srgb,#3f6a1a 70%,var(--ink));stroke-width:1"/><ellipse cx="64" cy="${f1(top - 4)}" rx="9" ry="5" transform="rotate(30 64 ${f1(top - 4)})" style="fill:color-mix(in srgb,#6f9f3a 60%,var(--paper));stroke:color-mix(in srgb,#3f6a1a 70%,var(--ink));stroke-width:1"/>`;
+        if (h > 0) g += `<line x1="52" y1="166" x2="52" y2="${f1(SURF - h * SC)}" style="stroke:${DYE};stroke-width:2"/><line x1="58" y1="166" x2="58" y2="${f1(SURF - h * SC)}" style="stroke:${DYE};stroke-width:2"/>`;
+        g += `<text x="70" y="70">${run ? 'standing in the dye' : 'a fresh stalk'}</text>`;
+      } else g += `<text x="28" y="96">the stalk, taken out</text>`;
+      g += `<text x="98" y="160">red dye</text>`;
+      // the clock
+      g += `<rect x="190" y="18" width="130" height="40" rx="9" style="fill:color-mix(in srgb,var(--ink) 8%,var(--paper));stroke:var(--ink2);stroke-width:1.4"/><rect class="lcd" x="197" y="25" width="116" height="26" rx="4"/><text class="lcdt" x="307" y="44" text-anchor="end">${(t * q).toFixed(1)} h</text><text x="255" y="74" text-anchor="middle" style="font-size:11px">time in the dye</text>`;
+      // split along its length, beside a ruler
+      if (done) {
+        g += `<text x="${RX}" y="184">split along its length</text>`;
+        g += `<rect x="${RX}" y="190" width="${f1(LEN * RS)}" height="14" rx="6" style="fill:color-mix(in srgb,#8fbf5a 40%,var(--paper));stroke:color-mix(in srgb,#3f6a1a 70%,var(--ink));stroke-width:1"/>`;
+        g += `<line x1="${RX}" y1="194" x2="${f1(RX + y * RS)}" y2="194" style="stroke:${DYE};stroke-width:2.2"/><line x1="${RX}" y1="200" x2="${f1(RX + y * RS)}" y2="200" style="stroke:${DYE};stroke-width:2.2"/>`;
+        g += `<line x1="${f1(RX + y * RS)}" y1="186" x2="${f1(RX + y * RS)}" y2="214" style="stroke:var(--ink);stroke-width:1.2;stroke-dasharray:3 2"/>`;
+      } else g += `<text x="170" y="196" text-anchor="middle">${run ? 'The hours pass.' : 'After its time, it is split and measured.'}</text>`;
+      g += `<rect x="${RX - 4}" y="208" width="${f1(LEN * RS + 8)}" height="26" rx="3" style="fill:color-mix(in srgb,#d9b26a 30%,var(--paper));stroke:var(--ink2);stroke-width:1"/>`;
+      for (let c = 0; c <= LEN; c++) g += `<line x1="${f1(RX + c * RS)}" y1="208" x2="${f1(RX + c * RS)}" y2="${c % 5 ? 213 : 218}" style="stroke:var(--ink2);stroke-width:${c % 5 ? 0.7 : 1.1}"/>`;
+      for (let c = 0; c <= LEN; c += 5) g += `<text x="${f1(RX + c * RS)}" y="230" text-anchor="middle" style="font:500 11px var(--mono)">${c}</text>`;
+      g += `<text x="${RX + LEN * RS + 4}" y="246" text-anchor="end" style="font-size:11px">cm from the surface of the dye</text>`;
+      svg.innerHTML = g;
+      svg.setAttribute('aria-label', done ? `A stalk of celery that stood in red dye for ${hrs(t)}, split along its length beside a ruler. The red streak reaches ${y.toFixed(1)} cm from the surface of the dye.` : `A fresh stalk of celery ${run ? 'standing' : 'ready to stand'} in red dye for ${hrs(t)}.`);
+      read.innerHTML = `<span>In the dye</span><b>${hrs(t)}</b><span>Red streak</span><b>${done ? `${y.toFixed(1)} cm` : run ? 'rising' : '?'}</b><span>Stalk</span><b>${done ? 'split and measured' : run ? 'in the dye' : 'fresh'}</b>`;
+      go.textContent = run ? 'In the dye' : done ? 'A fresh stalk' : 'Stand it in the dye';
+      go.disabled = off || run;
+      note.textContent = done ? `After ${hrs(t)} the red has risen ${y.toFixed(1)} cm. Record it, or choose a different time for a fresh stalk.` : run ? 'The hours pass, sped up.' : `A fresh stalk, ready to stand in the dye for ${hrs(t)}.`;
+    }
+    draw();
+    return {
+      read: () => (state === 'done' ? { x: t, y: celRise(t) } : null),
+      at: (x) => ({ x, y: celRise(x) }),
+      set(x) { if (!(x >= 0.25 && x <= 6.5)) return null; cancelAnimationFrame(raf); raf = 0; t = Math.round(x * 10) / 10; if (celIdx(t) >= 0) st.set(t); state = 'done'; p = 1; draw(); return { x: t, y: celRise(t) }; },
+      lock(on) { off = on; st.lock(on); draw(); },
+      destroy() { cancelAnimationFrame(raf); },
+    };
+  });
+  S.celRise = celRise;
+
+  /* ---------- jellyrig: a purple dye spreading down into clear jelly in a test tube, its depth read every 4 hours ---------- */
+  // The depth to which the purple can be seen is 0.5 × √(hours) cm, so going twice as deep takes four times as long: the rule
+  // diffusion follows. The rate is illustrative, chosen for a dye in jelly at room temperature; read to 0.1 cm, with a small fixed
+  // error at each reading.
+  const JEL_ERR = { 4: 0.1, 8: 0, 12: -0.1, 16: 0, 20: 0, 24: 0, 28: 0.1, 32: 0, 36: 0, 40: 0, 44: 0.1, 48: 0 };
+  const PURPLE = '#7a3d8f';
+  const jellyAt = (hh) => f1(0.5 * Math.sqrt(hh) + (JEL_ERR[hh] || 0));
+  S.rig('jellyrig', (host, cfg, api) => {
+    const W = 340, H = 250, END = 48, SURF = 64, SC = 30, still = S.reducedMotion();
+    let hr = 0, moving = false, tm = 0, off = false;
+    const w = el('div', 'rg'); host.appendChild(w);
+    w.innerHTML = `<div class="rg-stage"><svg class="rg-svg" viewBox="0 0 ${W} ${H}" role="img"></svg></div>`;
+    const svg = w.querySelector('svg');
+    const note = el('div', 'rg-note'); w.appendChild(note);
+    const read = el('div', 'rg-read'); w.appendChild(read);
+    const row = el('div', 'rg-ctl', '<button class="btn" type="button" data-go>Wait 4 hours</button><button class="btn quiet small" type="button" data-again>Start again</button>'); w.appendChild(row);
+    const go = row.querySelector('[data-go]'), again = row.querySelector('[data-again]');
+    w.appendChild(el('div', 'rg-small', 'A test tube of clear jelly, with a purple dye poured on top at hour 0, kept in a room at the same temperature. Every 4 hours the depth to which the purple can be seen is measured from the surface of the jelly, to 0.1 cm. Modelled: the dye follows the rule diffusion follows, but its rate is illustrative, with a small error on each reading.'));
+    go.addEventListener('click', () => {
+      if (off || moving || hr >= END) return;
+      hr += 4;
+      if (still) { draw(); api.changed(); return; }
+      moving = true; draw(); api.changed();
+      tm = setTimeout(() => { tm = 0; if (!host.isConnected) return; moving = false; draw(); api.changed(); }, 900);
+    });
+    again.addEventListener('click', () => { if (off || moving) return; hr = 0; draw(); api.changed(); });
+    const dots = (() => { const a = []; for (let k = 0; k < 140; k++) a.push([hsh(k, 41), hsh(k, 42), hsh(k, 43)]); return a; })();
+    function draw() {
+      const d = hr === 0 ? 0 : (Number.isInteger(hr) && JEL_ERR[hr] !== undefined ? jellyAt(hr) : f1(0.5 * Math.sqrt(hr))), dd = moving ? Math.max(0, d - 0.15) : d;
+      let g = '';
+      // the tube: dye on top, jelly below, the purple shading down to its front
+      g += `<rect x="72" y="36" width="36" height="${SURF - 36}" style="fill:color-mix(in srgb,${PURPLE} 80%,var(--paper))"/>`;
+      g += `<path d="M72 ${SURF}V214Q72 232 90 232Q108 232 108 214V${SURF}Z" style="fill:color-mix(in srgb,#cfe3e8 35%,var(--paper))"/>`;
+      const bands = 12;
+      for (let b = 0; b < bands && dd > 0; b++) { const y0 = SURF + (dd * SC * b) / bands, hb = (dd * SC) / bands; g += `<rect x="72" y="${f1(y0)}" width="36" height="${f1(hb + 0.6)}" style="fill:${PURPLE};opacity:${(0.62 * (1 - b / bands) + 0.04).toFixed(2)}"/>`; }
+      g += `<path class="glass" d="M70 20V214Q70 234 90 234Q110 234 110 214V20"/>`;
+      if (dd > 0) g += `<line x1="64" y1="${f1(SURF + dd * SC)}" x2="116" y2="${f1(SURF + dd * SC)}" style="stroke:var(--ink);stroke-width:1.2;stroke-dasharray:3 2"/>`;
+      g += `<text x="62" y="54" text-anchor="end">purple dye</text><text x="62" y="208" text-anchor="end">clear jelly</text>`;
+      // the ruler, 0 at the surface of the jelly
+      g += `<rect x="118" y="${SURF - 6}" width="22" height="${5 * SC + 12}" rx="2" style="fill:color-mix(in srgb,#d9b26a 30%,var(--paper));stroke:var(--ink2);stroke-width:1"/>`;
+      for (let k = 0; k <= 50; k++) g += `<line x1="118" y1="${f1(SURF + k * SC / 10)}" x2="${k % 10 ? (k % 5 ? 122 : 125) : 129}" y2="${f1(SURF + k * SC / 10)}" style="stroke:var(--ink2);stroke-width:${k % 10 ? 0.6 : 1.1}"/>`;
+      for (let k = 0; k <= 5; k++) g += `<text x="132" y="${SURF + k * SC + 4}" style="font:500 10.5px var(--mono)">${k}</text>`;
+      g += `<text x="129" y="${SURF + 5 * SC + 22}" text-anchor="middle" style="font-size:11px">cm</text>`;
+      // the clock
+      g += `<rect x="190" y="18" width="130" height="40" rx="9" style="fill:color-mix(in srgb,var(--ink) 8%,var(--paper));stroke:var(--ink2);stroke-width:1.4"/><rect class="lcd" x="197" y="25" width="116" height="26" rx="4"/><text class="lcdt" x="307" y="44" text-anchor="end">${moving ? '…' : `hour ${hr}`}</text>`;
+      // a close up of the particles near the surface
+      const PX = 176, PY = 92, PW = 152, PH = 128;
+      g += `<rect x="${PX}" y="${PY}" width="${PW}" height="${PH}" rx="10" style="fill:color-mix(in srgb,#cfe3e8 30%,var(--paper));stroke:var(--ink3);stroke-width:1.2"/><rect x="${PX}" y="${PY}" width="${PW}" height="18" rx="9" style="fill:color-mix(in srgb,${PURPLE} 70%,var(--paper))"/>`;
+      const reach = dd / 3.5;
+      dots.forEach(([a, b, c]) => { const yy = PY + 22 + b * (PH - 28); const depth = (yy - PY - 18) / (PH - 18); if (dd > 0 && c > depth / Math.max(0.02, reach)) g += `<circle cx="${f1(PX + 8 + a * (PW - 16))}" cy="${f1(yy)}" r="2.4" style="fill:${PURPLE}"/>`; });
+      g += `<text x="${PX + PW / 2}" y="${PY + PH + 16}" text-anchor="middle" style="font-size:11px">close up: dye particles spreading</text>`;
+      svg.innerHTML = g;
+      svg.setAttribute('aria-label', hr === 0 ? 'A test tube of clear jelly with purple dye just poured on top.' : `Hour ${hr}. The purple has spread ${d.toFixed(1)} cm down into the clear jelly, fading towards its front.`);
+      read.innerHTML = `<span>Time</span><b>${moving ? 'passing' : `hour ${hr}`}</b><span>Purple has reached</span><b>${moving ? 'spreading' : hr === 0 ? '0.0 cm' : `${d.toFixed(1)} cm deep`}</b><span>Room</span><b>the same temperature</b>`;
+      note.textContent = moving ? 'Four hours pass.' : hr === 0 ? 'Hour 0: the dye has just been poured on, and none has spread into the jelly yet. Record it, then wait 4 hours.' : `Hour ${hr}: the purple can be seen ${d.toFixed(1)} cm below the surface of the jelly.${hr >= END ? ' That was the last reading.' : ''}`;
+      go.disabled = off || moving || hr >= END;
+      go.textContent = hr >= END ? 'Two days are up' : 'Wait 4 hours';
+      again.disabled = off || moving || hr === 0;
+    }
+    draw();
+    const rowAt = (x) => ({ x, y: x === 0 ? 0 : JEL_ERR[x] !== undefined ? jellyAt(x) : f1(0.5 * Math.sqrt(x)) });
+    return {
+      read: () => (moving ? null : rowAt(hr)),
+      at: (x) => rowAt(x),
+      set(x) { if (!Number.isInteger(x) || x < 0 || x > 60) return null; clearTimeout(tm); tm = 0; moving = false; hr = x; draw(); return rowAt(x); },
+      lock(on) { off = on; draw(); },
+      destroy() { clearTimeout(tm); tm = 0; },
+    };
+  });
+  S.jellyAt = jellyAt;
+
+  /* ---------- pulserig: steps up onto a bench and down in time with a metronome for 2 minutes, then the pulse counted at the wrist ---------- */
+  // The pulse is about 70 beats a minute standing still and rises about 2 beats a minute for each extra step a minute, a typical
+  // pattern for a teenager over this range. Modelled, not measured. The beats are counted for 30 s and doubled, so every pulse is
+  // an even number, with a fixed miscount of up to one beat at some rates.
+  const PUL_ERR = [0, 1, -1, 0, 1, -1, 1, 0, -1];
+  const BLOOD = '#a8323a';
+  const pulBeats = (r) => { const k = r % 5 === 0 && r >= 0 && r <= 40 ? r / 5 : -1; return 35 + r + (k >= 0 ? PUL_ERR[k] : 0); };
+  const pulseOf = (r) => 2 * pulBeats(r);
+  const spm = (v) => (v === 0 ? 'standing still' : `${v} steps a minute`);
+  S.rig('pulserig', (host, cfg, api) => {
+    const W = 340, H = 250, FLOOR = 224, still = S.reducedMotion(), STEP = 1400, COUNT = 1400;
+    let r = cfg.r != null ? cfg.r : 20, state = 'ready', q = 0, up = false, raf = 0, t0 = 0, off = false;
+    const w = el('div', 'rg'); host.appendChild(w);
+    w.innerHTML = `<div class="rg-stage"><svg class="rg-svg" viewBox="0 0 ${W} ${H}" role="img"></svg></div>`;
+    const svg = w.querySelector('svg');
+    const read = el('div', 'rg-read'); w.appendChild(read);
+    const st = stepper(w, { label: 'Stepping rate', fmt: spm, min: 0, max: 40, step: 5, value: r, minus: 'Slower', plus: 'Faster', onChange: (v) => { r = v; reset(); } });
+    const row = el('div', 'rg-ctl', '<button class="btn" type="button" data-go>Step for 2 minutes</button>'); w.appendChild(row);
+    const go = row.querySelector('[data-go]');
+    const note = el('div', 'rg-note'); w.appendChild(note);
+    w.appendChild(el('div', 'rg-small', 'One person, rested until the pulse is back to normal before each go, steps up onto a bench 30 cm high and down again in time with a metronome for 2 minutes. Straight away, two fingers on the artery at the wrist count the beats for 30 seconds, and the count is doubled to give beats a minute. The minutes are sped up. Modelled, not measured: a typical teenager, with a miscount of up to one beat on some readings.'));
+    function reset() { cancelAnimationFrame(raf); raf = 0; state = 'ready'; q = 0; up = false; draw(); api.changed(); }
+    function frame(now) {
+      if (!host.isConnected) { raf = 0; return; }
+      const e = now - t0;
+      if (e < STEP) { state = 'stepping'; up = r > 0 && Math.floor(e / (420 - 8 * r)) % 2 === 1; }
+      else if (e < STEP + COUNT) { if (state !== 'counting') { state = 'counting'; up = false; api.changed(); } q = (e - STEP) / COUNT; }
+      else { raf = 0; state = 'done'; q = 1; up = false; draw(); api.changed(); return; }
+      draw(); raf = requestAnimationFrame(frame);
+    }
+    go.addEventListener('click', () => {
+      if (off || state === 'stepping' || state === 'counting') return;
+      if (state === 'done') { reset(); return; }
+      if (still) { state = 'done'; q = 1; draw(); api.changed(); return; }
+      state = 'stepping'; api.changed(); t0 = performance.now(); raf = requestAnimationFrame(frame);
+    });
+    const person = (x, foot) => {
+      const k = 'style="stroke:var(--ink);stroke-width:3.2;stroke-linecap:round;fill:none"';
+      return `<circle cx="${x}" cy="${foot - 80}" r="9" style="fill:var(--paper);stroke:var(--ink);stroke-width:2.6"/><path d="M${x} ${foot - 70}V${foot - 34}M${x} ${foot - 34}L${x - 7} ${foot}M${x} ${foot - 34}L${x + 7} ${foot}M${x} ${foot - 62}L${x - 13} ${foot - 42}M${x} ${foot - 62}L${x + 13} ${foot - 42}" ${k}/>`;
+    };
+    function draw() {
+      const n = pulBeats(r), done = state === 'done', stepping = state === 'stepping', counting = state === 'counting';
+      let g = '';
+      // the bench and the person, on the floor or up on the bench
+      g += `<line x1="10" y1="${FLOOR}" x2="176" y2="${FLOOR}" style="stroke:var(--ink2);stroke-width:1.4"/>`;
+      g += `<rect x="86" y="196" width="80" height="${FLOOR - 196}" rx="2" style="fill:color-mix(in srgb,#d9b26a 40%,var(--paper));stroke:var(--ink2);stroke-width:1.2"/><text x="126" y="214" text-anchor="middle" style="font-size:11px">bench</text>`;
+      g += up ? person(126, 196) : person(50, FLOOR);
+      g += `<text x="14" y="24">${stepping ? (r === 0 ? 'standing still' : 'stepping up and down') : counting ? 'counting the pulse' : done ? 'pulse counted' : 'rested'}</text>`;
+      // the metronome and the stopwatch
+      g += `<rect x="190" y="14" width="130" height="40" rx="9" style="fill:color-mix(in srgb,var(--ink) 8%,var(--paper));stroke:var(--ink2);stroke-width:1.4"/><rect class="lcd" x="197" y="21" width="116" height="26" rx="4"/><text class="lcdt" x="307" y="40" text-anchor="end">${r === 0 ? 'off' : r}</text><text x="255" y="68" text-anchor="middle" style="font-size:11px">metronome: steps a minute</text>`;
+      const secs = done ? 30 : counting ? Math.floor(30 * q) : 0;
+      g += `<rect x="190" y="80" width="130" height="40" rx="9" style="fill:color-mix(in srgb,var(--ink) 8%,var(--paper));stroke:var(--ink2);stroke-width:1.4"/><rect class="lcd" x="197" y="87" width="116" height="26" rx="4"/><text class="lcdt" x="307" y="106" text-anchor="end">0:${String(secs).padStart(2, '0')}</text><text x="255" y="134" text-anchor="middle" style="font-size:11px">stopwatch</text>`;
+      // the wrist, two fingers on the artery
+      g += `<rect x="196" y="156" width="124" height="40" rx="18" style="fill:color-mix(in srgb,var(--ink) 7%,var(--paper));stroke:var(--ink2);stroke-width:1.2"/>`;
+      const pulseNow = counting && Math.floor(q * n * 2) % 2 === 0;
+      g += `<line x1="204" y1="170" x2="312" y2="170" style="stroke:${BLOOD};stroke-width:${pulseNow ? 4 : 2.4};stroke-linecap:round"/>`;
+      g += `<ellipse cx="248" cy="166" rx="13" ry="7" style="fill:var(--paper);stroke:var(--ink);stroke-width:1.4"/><ellipse cx="274" cy="166" rx="13" ry="7" style="fill:var(--paper);stroke:var(--ink);stroke-width:1.4"/>`;
+      g += `<text x="258" y="214" text-anchor="middle" style="font-size:11px">the artery at the wrist</text>`;
+      g += `<text x="258" y="236" text-anchor="middle" style="font:600 13px var(--mono)">${done ? `${n} beats` : counting ? `${Math.floor(q * n)} beats` : ''}</text>`;
+      svg.innerHTML = g;
+      svg.setAttribute('aria-label', done ? `After 2 minutes ${r === 0 ? 'standing still' : `stepping at ${r} steps a minute`}, the pulse at the wrist counted ${n} beats in 30 seconds: ${2 * n} beats a minute.` : `A bench, a metronome set to ${r === 0 ? 'off' : `${r} steps a minute`}, and a stopwatch. ${stepping ? 'Stepping.' : counting ? 'Counting the pulse.' : 'Rested.'}`);
+      read.innerHTML = `<span>Stepping</span><b>${spm(r)}</b><span>Beats in 30 s</span><b>${done ? n : counting ? 'counting' : '?'}</b><span>Pulse</span><b>${done ? `${2 * n} beats a minute` : '?'}</b>`;
+      go.textContent = stepping ? (r === 0 ? 'Standing still' : 'Stepping') : counting ? 'Counting' : done ? 'Rest, then go again' : r === 0 ? 'Stand still for 2 minutes' : 'Step for 2 minutes';
+      go.disabled = off || stepping || counting;
+      note.textContent = done ? `${n} beats in 30 seconds, so ${2 * n} beats a minute. Record it, or rest and choose another rate.` : stepping ? 'Two minutes, sped up.' : counting ? 'Counting the beats for 30 seconds.' : r === 0 ? 'Rested. Stand still beside the bench for 2 minutes, then count the pulse.' : `Rested, the pulse back to normal. Step up and down in time with the metronome, ${r} steps a minute, for 2 minutes.`;
+    }
+    draw();
+    const rowAt = (x) => ({ x, n: pulBeats(x), y: pulseOf(x) });
+    return {
+      read: () => (state === 'done' ? rowAt(r) : null),
+      at: (x) => rowAt(x),
+      set(x) { if (!Number.isInteger(x) || x < 0 || x > 45) return null; cancelAnimationFrame(raf); raf = 0; r = x; if (x % 5 === 0 && x <= 40) st.set(x); state = 'done'; q = 1; up = false; draw(); return rowAt(x); },
+      lock(on) { off = on; st.lock(on); draw(); },
+      destroy() { cancelAnimationFrame(raf); },
+    };
+  });
+  S.pulseOf = pulseOf;
+
+  /* ---------- raisinrig: ten raisins soaked in water or a strong syrup, lifted out, blotted dry and weighed every hour ---------- */
+  // In water the mass rises from 5.00 g towards 8.6 g, 5 + 3.6(1 − e^(−t/2.5)); in a syrup about as concentrated as their sap it
+  // hardly changes, 5 + 0.15(1 − e^(−t/2.5)). Modelled on typical class results, not measured; weighed to 0.01 g, with a small
+  // fixed error at each hour.
+  const RAI_ERR = { water: [0, 0.03, -0.04, 0.02, -0.02, 0.04, -0.03, 0.01, -0.02], syrup: [0, 0.01, -0.01, 0.01, 0, -0.01, 0.01, 0, -0.01] };
+  const RAISIN = '#4b2a3c';
+  const raiTrue = (liq, t) => 5 + (liq === 'syrup' ? 0.15 : 3.6) * (1 - Math.exp(-t / 2.5));
+  const raisinMass = (liq, t) => r2(raiTrue(liq, t) + (Number.isInteger(t) && t >= 0 && t <= 8 ? RAI_ERR[liq][t] : 0));
+  S.rig('raisinrig', (host, cfg, api) => {
+    const W = 340, H = 250, END = 8, liq = cfg.liquid === 'syrup' ? 'syrup' : 'water', still = S.reducedMotion();
+    let hr = 0, moving = false, tm = 0, off = false;
+    const w = el('div', 'rg'); host.appendChild(w);
+    w.innerHTML = `<div class="rg-stage"><svg class="rg-svg" viewBox="0 0 ${W} ${H}" role="img"></svg></div>`;
+    const svg = w.querySelector('svg');
+    const note = el('div', 'rg-note'); w.appendChild(note);
+    const read = el('div', 'rg-read'); w.appendChild(read);
+    const row = el('div', 'rg-ctl', '<button class="btn" type="button" data-go>Wait 1 hour</button><button class="btn quiet small" type="button" data-again>Start again</button>'); w.appendChild(row);
+    const go = row.querySelector('[data-go]'), again = row.querySelector('[data-again]');
+    w.appendChild(el('div', 'rg-small', `Ten raisins, 5.00 g in all, put into 100 cm³ of ${liq === 'syrup' ? 'a strong sugar syrup' : 'water'} at hour 0, in a room at the same temperature. Every hour they are lifted out, blotted dry on a paper towel, weighed together to 0.01 g and put back. Modelled on typical class results, not measured, with a small error on each reading.`));
+    go.addEventListener('click', () => {
+      if (off || moving || hr >= END) return;
+      hr += 1;
+      if (still) { draw(); api.changed(); return; }
+      moving = true; draw(); api.changed();
+      tm = setTimeout(() => { tm = 0; if (!host.isConnected) return; moving = false; draw(); api.changed(); }, 900);
+    });
+    again.addEventListener('click', () => { if (off || moving) return; hr = 0; draw(); api.changed(); });
+    const spots = [[34, 176], [52, 184], [70, 174], [88, 186], [106, 176], [42, 196], [62, 200], [80, 198], [98, 202], [116, 194]];
+    function draw() {
+      const m = raisinMass(liq, hr), s = Math.sqrt(m / 5), wr = Math.max(0, Math.round(3 * (1 - (m - 5) / 3.4))), rate = (liq === 'syrup' ? 0.15 : 3.6) * Math.exp(-hr / 2.5) / 2.5;
+      let g = '';
+      // the beaker and the raisins
+      const fill = liq === 'syrup' ? 'color-mix(in srgb,#d9a441 45%,var(--paper))' : 'color-mix(in srgb,#cfe3e8 55%,var(--paper))';
+      g += `<rect x="22" y="150" width="108" height="64" style="fill:${fill}"/><path class="glass" d="M20 120V210Q20 216 26 216H126Q132 216 132 210V120"/>`;
+      spots.forEach(([x, y], i) => {
+        const rx = 7.5 * s, ry = 5 * s, a = (i * 37) % 60 - 30;
+        g += `<ellipse cx="${x}" cy="${y}" rx="${f1(rx)}" ry="${f1(ry)}" transform="rotate(${a} ${x} ${y})" style="fill:${RAISIN};stroke:color-mix(in srgb,${RAISIN} 60%,var(--ink));stroke-width:0.8"/>`;
+        for (let k = 0; k < wr; k++) g += `<path d="M${f1(x - rx * 0.6)} ${f1(y - ry * 0.4 + k * ry * 0.4)}Q${x} ${f1(y - ry * 0.7 + k * ry * 0.4)} ${f1(x + rx * 0.6)} ${f1(y - ry * 0.3 + k * ry * 0.4)}" transform="rotate(${a} ${x} ${y})" style="fill:none;stroke:color-mix(in srgb,${RAISIN} 40%,var(--paper));stroke-width:0.8"/>`;
+      });
+      g += `<text x="76" y="140" text-anchor="middle">${liq === 'syrup' ? 'strong syrup' : 'water'}</text><text x="76" y="236" text-anchor="middle" style="font-size:11px">ten raisins</text>`;
+      // the clock and the balance
+      g += `<rect x="190" y="14" width="130" height="40" rx="9" style="fill:color-mix(in srgb,var(--ink) 8%,var(--paper));stroke:var(--ink2);stroke-width:1.4"/><rect class="lcd" x="197" y="21" width="116" height="26" rx="4"/><text class="lcdt" x="307" y="40" text-anchor="end">${moving ? '…' : `hour ${hr}`}</text>`;
+      g += `<rect x="190" y="68" width="130" height="40" rx="9" style="fill:color-mix(in srgb,var(--ink) 8%,var(--paper));stroke:var(--ink2);stroke-width:1.4"/><rect class="lcd" x="197" y="75" width="116" height="26" rx="4"/><text class="lcdt" x="307" y="94" text-anchor="end">${moving ? '…' : `${m.toFixed(2)} g`}</text><text x="255" y="122" text-anchor="middle" style="font-size:11px">blotted dry, weighed</text>`;
+      // a close up of one cell at the surface of a raisin
+      const CX = 196, CY = 140, CW = 124, CH = 74;
+      g += `<rect x="${CX}" y="${CY}" width="${CW}" height="${CH}" rx="10" style="fill:${fill};stroke:var(--ink3);stroke-width:1.2"/>`;
+      g += `<rect x="${CX + 40}" y="${CY + 14}" width="${CW - 54}" height="${CH - 28}" rx="10" style="fill:color-mix(in srgb,${RAISIN} 22%,var(--paper));stroke:var(--ink2);stroke-width:1.4"/>`;
+      g += `<text x="${CX + 75}" y="${CY + CH / 2 + 4}" text-anchor="middle" style="font-size:10.5px">sugary sap</text>`;
+      const arrow = (y, inward) => { const x1 = inward ? CX + 10 : CX + 50, x2 = inward ? CX + 34 : CX + 14; return `<line x1="${x1}" y1="${y}" x2="${x2}" y2="${y}" style="stroke:var(--ink);stroke-width:1.5"/><path d="M${x2} ${y}l${inward ? -6 : 6} -4v8z" style="fill:var(--ink)"/>`; };
+      if (!moving) {
+        if (liq === 'syrup') { g += arrow(CY + 26, true) + arrow(CY + 48, false); }
+        else { const k = rate > 0.6 ? 3 : rate > 0.2 ? 2 : 1; for (let i = 0; i < k; i++) g += arrow(CY + 22 + i * 15, true); }
+      }
+      g += `<text x="${CX + CW / 2}" y="${CY + CH + 16}" text-anchor="middle" style="font-size:11px">close up: water and a raisin cell</text>`;
+      svg.innerHTML = g;
+      svg.setAttribute('aria-label', `Hour ${hr}. Ten raisins in ${liq === 'syrup' ? 'a strong syrup' : 'water'} weigh ${m.toFixed(2)} g after blotting.`);
+      const look = hr === 0 ? 'wrinkled' : liq === 'syrup' ? 'hardly changed' : m > 8 ? 'plump' : 'swelling';
+      read.innerHTML = `<span>Time</span><b>${moving ? 'passing' : `hour ${hr}`}</b><span>Ten raisins</span><b>${moving ? 'soaking' : `${m.toFixed(2)} g`}</b><span>Raisins</span><b>${moving ? 'soaking' : look}</b>`;
+      note.textContent = moving ? 'An hour passes.' : hr === 0 ? `Hour 0: ten wrinkled raisins, 5.00 g, just put into the ${liq === 'syrup' ? 'syrup' : 'water'}. Record it, then wait 1 hour.` : `Hour ${hr}: blotted dry, the ten raisins weigh ${m.toFixed(2)} g.${hr >= END ? ' That was the last reading.' : ''}`;
+      go.disabled = off || moving || hr >= END;
+      go.textContent = hr >= END ? 'Eight hours are up' : 'Wait 1 hour';
+      again.disabled = off || moving || hr === 0;
+    }
+    draw();
+    const rowAt = (x) => ({ x, y: raisinMass(liq, x) });
+    return {
+      read: () => (moving ? null : rowAt(hr)),
+      at: (x) => rowAt(x),
+      set(x) { if (!Number.isInteger(x) || x < 0 || x > 12) return null; clearTimeout(tm); tm = 0; moving = false; hr = x; draw(); return rowAt(x); },
+      lock(on) { off = on; draw(); },
+      destroy() { clearTimeout(tm); tm = 0; },
+    };
+  });
+  S.raisinMass = raisinMass;
+
+  /* ---------- combirig: the heredity model's pairs of cards, and every kind of egg they can make ---------- */
+  // The model of the Puberty and heredity lesson: a parent has pairs of cards, and every egg takes one card from each
+  // pair. With n pairs there are 2 to the power n kinds of egg, counted exactly: a model, not a cell. Up to 8 pairs are
+  // drawn (256 eggs); an aim screen may set up to 12, which is shown as a count only.
+  const CB_MUM = '#b0506a', CB_DRAW = 8, CB_MAX = 12;
+  const grp = (v) => String(v).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+  S.rig('combirig', (host, cfg, api) => {
+    const W = 340, H = 236, AX = 136, AY = 30, AW = 194, AH = 180, still = S.reducedMotion();
+    let n = cfg.n || 1, off = false, moving = false, raf = 0, t0 = 0, pf = 1;
+    const w = el('div', 'rg'); host.appendChild(w);
+    w.innerHTML = `<div class="rg-stage"><svg class="rg-svg" viewBox="0 0 ${W} ${H}" role="img"></svg></div>`;
+    const svg = w.querySelector('svg');
+    const read = el('div', 'rg-read'); w.appendChild(read);
+    const row = el('div', 'rg-ctl', '<button class="btn" type="button" data-go>Add a pair</button><button class="btn quiet small" type="button" data-again>Start again</button>'); w.appendChild(row);
+    const go = row.querySelector('[data-go]'), again = row.querySelector('[data-again]');
+    const note = el('div', 'rg-note'); w.appendChild(note);
+    w.appendChild(el('div', 'rg-small', 'The heredity model from the lessons, counted. Each pair of cards stands for one pair of the instructions in the nucleus, and every egg takes one card from each pair. The mother’s pairs are shown; a father’s sperm are made in the same way. A model, not a real cell.'));
+    go.addEventListener('click', () => {
+      if (off || moving || n >= CB_DRAW) return;
+      n += 1;
+      if (still) { pf = 1; draw(); api.changed(); return; }
+      moving = true; pf = 0; t0 = performance.now(); draw(); api.changed(); raf = requestAnimationFrame(frame);
+    });
+    again.addEventListener('click', () => { if (off || moving) return; n = 1; pf = 1; draw(); api.changed(); });
+    function frame(now) {
+      if (!host.isConnected) return;
+      pf = clamp((now - t0) / 750, 0, 1); draw();
+      if (pf < 1) raf = requestAnimationFrame(frame); else { raf = 0; moving = false; draw(); api.changed(); }
+    }
+    const tile = (x, y, k, solid, a) => `<g style="opacity:${a}"><rect x="${x}" y="${y}" width="32" height="16" rx="4" style="fill:${solid ? CB_MUM : 'var(--paper)'};stroke:${CB_MUM};stroke-width:1.6"/><text class="num" x="${x + 16}" y="${y + 12}" text-anchor="middle" style="font-size:11px;fill:${solid ? '#fff' : CB_MUM}">${k + 1}</text></g>`;
+    function draw() {
+      const N = 2 ** n;
+      let g = `<text x="14" y="18">the mother’s pairs</text><text x="${AX + AW / 2}" y="18" text-anchor="middle">every kind of egg</text>`;
+      const shown = Math.min(n, CB_DRAW);
+      for (let k = 0; k < shown; k++) {
+        const y = AY + 4 + k * 21, a = moving && k === n - 1 ? pf : 1;
+        g += tile(18, y, k, true, a) + `<text x="65" y="${y + 12}" text-anchor="middle" style="font-size:11px;opacity:${a}">or</text>` + tile(78, y, k, false, a);
+      }
+      if (n > CB_DRAW) g += `<text x="64" y="${AY + 4 + CB_DRAW * 21 + 10}" text-anchor="middle" style="font-size:11px">and ${n - CB_DRAW} more pair${n - CB_DRAW > 1 ? 's' : ''}</text>`;
+      g += `<line x1="${AX - 8}" y1="${AY}" x2="${AX - 8}" y2="${AY + AH}" style="stroke:var(--line);stroke-width:1"/>`;
+      if (n <= CB_DRAW) {
+        const cols = 2 ** Math.ceil(n / 2), rows = 2 ** Math.floor(n / 2), cell = Math.min(AW / cols, AH / rows); // each pair doubles the columns or the rows, in turn
+        const r = Math.min(24, cell * 0.42), x0 = AX + (AW - cols * cell) / 2 + cell / 2, y0 = AY + (AH - rows * cell) / 2 + cell / 2;
+        const marks = n <= 5 && r >= 8.5, s = Math.min(6, (1.45 * r) / (n * 1.35)), gap = 0.35 * s, mw = n * s + (n - 1) * gap;
+        for (let i = 0; i < N; i++) {
+          const cx = f1(x0 + (i % cols) * cell), cy = f1(y0 + Math.floor(i / cols) * cell), grow = moving && i >= N / 2 ? pf : 1;
+          const rr = f1(r * grow);
+          if (rr <= 0.2) continue;
+          g += `<circle cx="${cx}" cy="${cy}" r="${rr}" style="fill:color-mix(in srgb,${CB_MUM} 12%,var(--paper));stroke:color-mix(in srgb,${CB_MUM} 75%,var(--ink));stroke-width:${r > 8 ? 1.2 : 0.7}"/>`;
+          if (marks && grow === 1) for (let k = 0; k < n; k++) {
+            const hollow = (i >> k) & 1, mx = f1(cx - mw / 2 + k * (s + gap)), my = f1(cy - s / 2);
+            g += `<rect x="${mx}" y="${my}" width="${f1(s)}" height="${f1(s)}" rx="${f1(s * 0.2)}" style="fill:${hollow ? 'var(--paper)' : CB_MUM};stroke:${CB_MUM};stroke-width:${hollow ? 0.8 : 0}"/>`;
+          }
+        }
+      } else {
+        g += `<rect x="${AX + 12}" y="${AY + 40}" width="${AW - 24}" height="96" rx="12" style="fill:color-mix(in srgb,${CB_MUM} 10%,var(--paper));stroke:color-mix(in srgb,${CB_MUM} 60%,var(--ink));stroke-width:1.2"/>`;
+        g += `<text class="key" x="${AX + AW / 2}" y="${AY + 80}" text-anchor="middle" style="font-size:20px">${grp(N)}</text><text x="${AX + AW / 2}" y="${AY + 102}" text-anchor="middle">kinds of egg,</text><text x="${AX + AW / 2}" y="${AY + 118}" text-anchor="middle">too many to draw</text>`;
+      }
+      g += `<text x="14" y="${H - 6}" style="font-size:11px">solid or hollow: which card of each pair the egg took</text>`;
+      svg.innerHTML = g;
+      svg.setAttribute('aria-label', `${n} pair${n > 1 ? 's' : ''} of cards. Every egg takes one card from each pair, so there are ${N} kinds of egg, each one different.`);
+      read.innerHTML = `<span>Pairs of cards</span><b>${n}</b><span>Kinds of egg</span><b>${moving ? 'counting' : grp(N)}</b><span>Cards in each egg</span><b>${n}</b>`;
+      note.textContent = moving ? 'Every kind of egg there was can now take either card of the new pair…'
+        : n === 1 ? 'One pair: an egg takes the solid card 1 or the hollow card 1. Record it, then add a pair.'
+          : n > CB_DRAW ? `${n} pairs: ${grp(N)} kinds of egg.`
+            : n === CB_DRAW ? `Eight pairs: ${N} kinds of egg. Any more would be too many to draw.`
+              : `${n} pairs: ${N} kinds of egg, each one different. Record it, then add a pair.`;
+      go.disabled = off || moving || n >= CB_DRAW;
+      go.textContent = n >= CB_DRAW ? 'Too many to draw' : 'Add a pair';
+      again.disabled = off || moving || n === 1;
+    }
+    draw();
+    const rowAt = (x) => ({ x, y: 2 ** x });
+    return {
+      read: () => (moving ? null : rowAt(n)),
+      at: (x) => rowAt(x),
+      set(x) { if (!Number.isInteger(x) || x < 1 || x > CB_MAX) return null; cancelAnimationFrame(raf); raf = 0; moving = false; pf = 1; n = x; draw(); return rowAt(x); },
+      lock(on) { off = on; draw(); },
+      destroy() { cancelAnimationFrame(raf); raf = 0; },
+    };
+  });
+
+  /* ---------- poprig: the world's population, the year each billion was reached ---------- */
+  // The United Nations' figures: 1 billion in about 1804, then 2 in 1927, 3 in 1960, 4 in 1974, 5 in 1987, 6 in 1999,
+  // 7 in 2011 and 8 in 2022. Real data, not a model. The early years are estimates made from old records; the later
+  // ones rest on censuses.
+  const POP = [[1804, 1], [1927, 2], [1960, 3], [1974, 4], [1987, 5], [1999, 6], [2011, 7], [2022, 8]];
+  const popRow = (k) => ({ x: POP[k][0], y: POP[k][1], gap: k ? POP[k][0] - POP[k - 1][0] : null });
+  S.rig('poprig', (host, cfg, api) => {
+    const W = 340, H = 226, TY = 180, still = S.reducedMotion();
+    const TX = (yr) => 24 + (yr - 1800) / 230 * 292;
+    let k = 0, off = false, moving = false, raf = 0, t0 = 0, pf = 1;
+    const w = el('div', 'rg'); host.appendChild(w);
+    w.innerHTML = `<div class="rg-stage"><svg class="rg-svg" viewBox="0 0 ${W} ${H}" role="img"></svg></div>`;
+    const svg = w.querySelector('svg');
+    const read = el('div', 'rg-read'); w.appendChild(read);
+    const row = el('div', 'rg-ctl', '<button class="btn" type="button" data-go>Next billion</button><button class="btn quiet small" type="button" data-again>Start again</button>'); w.appendChild(row);
+    const go = row.querySelector('[data-go]'), again = row.querySelector('[data-again]');
+    const note = el('div', 'rg-note'); w.appendChild(note);
+    w.appendChild(el('div', 'rg-small', 'The year the world’s population reached each billion, from the United Nations. Nobody counted the whole world before about 1950, so the early years are estimates made from old records; the later ones rest on censuses, counts of everyone in each country.'));
+    go.addEventListener('click', () => {
+      if (off || moving || k >= POP.length - 1) return;
+      k += 1;
+      if (still) { pf = 1; draw(); api.changed(); return; }
+      moving = true; pf = 0; t0 = performance.now(); draw(); api.changed(); raf = requestAnimationFrame(frame);
+    });
+    again.addEventListener('click', () => { if (off || moving) return; k = 0; pf = 1; draw(); api.changed(); });
+    function frame(now) {
+      if (!host.isConnected) return;
+      pf = clamp((now - t0) / 1000, 0, 1); draw();
+      if (pf < 1) raf = requestAnimationFrame(frame); else { raf = 0; moving = false; draw(); api.changed(); }
+    }
+    const person = (cx, on, a = 1) => {
+      const st = on ? 'fill:color-mix(in srgb,var(--subj) 70%,var(--paper));stroke:var(--ink2);stroke-width:1' : 'fill:none;stroke:var(--ink3);stroke-width:1;stroke-dasharray:3 2';
+      return `<g style="opacity:${a}"><circle cx="${cx}" cy="70" r="6" style="${st}"/><path d="M${cx - 10} 108V90q0 -11 10 -11q10 0 10 11V108z" style="${st}"/></g>`;
+    };
+    function draw() {
+      const [yr, b] = POP[k], prev = k ? POP[k - 1][0] : yr;
+      const shownYr = moving ? Math.round(prev + (yr - prev) * pf) : yr;
+      let g = `<rect class="lcd" x="16" y="12" width="76" height="28" rx="4"/><text class="lcdt" x="84" y="31" text-anchor="end">${shownYr}</text><text x="100" y="31">${moving ? 'years passing' : `${b} billion people`}</text>`;
+      for (let j = 0; j < POP.length; j++) {
+        const cx = 34 + j * 39, on = j <= k;
+        g += person(cx, on, moving && j === k ? pf : 1);
+        if (on && !(moving && j === k)) g += `<text class="num" x="${cx}" y="124" text-anchor="middle" style="font-size:10.5px">${POP[j][0]}</text>`;
+      }
+      g += `<text x="${W / 2}" y="144" text-anchor="middle" style="font-size:11px">one figure for each billion people</text>`;
+      g += `<line x1="${TX(1800)}" y1="${TY}" x2="${TX(2030)}" y2="${TY}" style="stroke:var(--ink2);stroke-width:1.4"/>`;
+      for (let t = 1800; t <= 2000; t += 50) g += `<line x1="${f1(TX(t))}" y1="${TY}" x2="${f1(TX(t))}" y2="${TY + 6}" style="stroke:var(--ink2);stroke-width:1.2"/><text class="num" x="${f1(TX(t))}" y="${TY + 19}" text-anchor="middle" style="font-size:10.5px">${t}</text>`;
+      for (let j = 0; j <= k; j++) {
+        if (moving && j === k) continue;
+        g += `<circle cx="${f1(TX(POP[j][0]))}" cy="${TY}" r="4" style="fill:var(--subj);stroke:var(--paper);stroke-width:1.2"/>`;
+      }
+      if (moving) g += `<circle cx="${f1(TX(shownYr))}" cy="${TY}" r="4.5" style="fill:none;stroke:var(--subj);stroke-width:2"/>`;
+      if (k > 0 && !moving) {
+        const xa = TX(prev), xb = TX(yr), mid = (xa + xb) / 2;
+        g += `<path d="M${f1(xa)} ${TY - 8}V${TY - 14}H${f1(xb)}V${TY - 8}" style="fill:none;stroke:var(--ink2);stroke-width:1.1"/>`;
+        g += `<text class="halo" x="${f1(Math.min(W - 40, Math.max(40, mid)))}" y="${TY - 19}" text-anchor="middle" style="font-size:11px">${yr - prev} years</text>`;
+      }
+      svg.innerHTML = g;
+      svg.setAttribute('aria-label', `${yr}: the world's population reaches ${b} billion${k ? `, ${yr - prev} years after it reached ${b - 1} billion` : ''}.`);
+      const r = popRow(k);
+      read.innerHTML = `<span>Year</span><b>${moving ? shownYr : yr}</b><span>World population</span><b>${moving ? 'growing' : `${b} billion`}</b><span>Since the last billion</span><b>${moving ? 'counting' : r.gap ? `${r.gap} years` : 'the first'}</b>`;
+      note.textContent = moving ? 'The years pass…'
+        : k === 0 ? 'About 1804: 1 billion people, after all of human history. Record it, then go on to the next billion.'
+          : k >= POP.length - 1 ? `2022: 8 billion people, ${r.gap} years after 7 billion. That is the latest billion.`
+            : `${yr}: ${b} billion people, ${r.gap} years after ${b - 1} billion. Record it, then go on.`;
+      go.disabled = off || moving || k >= POP.length - 1;
+      go.textContent = k >= POP.length - 1 ? 'The latest billion' : 'Next billion';
+      again.disabled = off || moving || k === 0;
+    }
+    draw();
+    const idx = (x) => POP.findIndex((p) => p[0] === x);
+    return {
+      read: () => (moving ? null : popRow(k)),
+      at: (x) => { const j = idx(x); return j < 0 ? null : popRow(j); },
+      set(x) { const j = idx(x); if (j < 0) return null; cancelAnimationFrame(raf); raf = 0; moving = false; pf = 1; k = j; draw(); return popRow(j); },
+      lock(on) { off = on; draw(); },
+      destroy() { cancelAnimationFrame(raf); raf = 0; },
+    };
+  });
+  S.popData = POP;
+
+  /* ---------- birthrig: hospital records of 200 babies born at full term, grouped by how many cigarettes a day the mother smoked ---------- */
+  // The mean birth mass falls about 10 g for each cigarette a day, 3.35 − 0.010c kg, with a fixed error of up to 0.01 kg on each
+  // group's mean; each group's 200 masses spread about its mean with a standard deviation of 0.45 kg (a seeded, fixed sample).
+  // Modelled on the pattern found in large studies, not real records.
+  const BIRTH_ERR = [0.01, -0.01, 0, 0.01, -0.01, 0];
+  const birthMean = (c) => { const k = c / 5; return r2(3.35 - 0.01 * c + (Number.isInteger(k) && k >= 0 && k < BIRTH_ERR.length ? BIRTH_ERR[k] : 0)); };
+  const BIRTH_BINS = 14, BIRTH_LO = 1.5, BIRTH_W = 0.25;
+  const birthHist = (() => {
+    const memo = {};
+    const mb32 = (a) => () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+    return (c) => {
+      if (memo[c]) return memo[c];
+      const rnd = mb32(7919 * (c + 3)), z = [];
+      while (z.length < 200) { const u = Math.max(rnd(), 1e-9), v = rnd(), q = Math.sqrt(-2 * Math.log(u)); z.push(q * Math.cos(2 * Math.PI * v), q * Math.sin(2 * Math.PI * v)); }
+      z.length = 200;
+      const mu = z.reduce((a, b) => a + b, 0) / 200, sd = Math.sqrt(z.reduce((a, b) => a + (b - mu) ** 2, 0) / 200);
+      const n = new Array(BIRTH_BINS).fill(0), mean = birthMean(c);
+      z.forEach((v) => { const m = clamp(mean + 0.45 * (v - mu) / sd, BIRTH_LO + 0.01, BIRTH_LO + BIRTH_BINS * BIRTH_W - 0.01); n[Math.floor((m - BIRTH_LO) / BIRTH_W)] += 1; });
+      memo[c] = n; return n;
+    };
+  })();
+  S.rig('birthrig', (host, cfg, api) => {
+    const W = 340, H = 236, X0 = 36, X1 = 326, BASE = 190, TOP = 58, PER = (BASE - TOP) / 60, still = S.reducedMotion();
+    const KX = (kg) => X0 + (kg - BIRTH_LO) / (BIRTH_BINS * BIRTH_W) * (X1 - X0);
+    let c = cfg.c != null ? cfg.c : 0, state = 'ready', p = 0, raf = 0, t0 = 0, off = false;
+    const w = el('div', 'rg'); host.appendChild(w);
+    w.innerHTML = `<div class="rg-stage"><svg class="rg-svg" viewBox="0 0 ${W} ${H}" role="img"></svg></div>`;
+    const svg = w.querySelector('svg');
+    const read = el('div', 'rg-read'); w.appendChild(read);
+    const cigs = (v) => (v === 0 ? 'none' : `${v} a day`);
+    const st = stepper(w, { label: 'Cigarettes the mother smoked each day while pregnant', fmt: cigs, min: 0, max: 25, step: 5, value: c, minus: 'Fewer cigarettes', plus: 'More cigarettes', onChange: (v) => { c = v; reset(); } });
+    const row = el('div', 'rg-ctl', '<button class="btn" type="button" data-go>Look up the records</button>'); w.appendChild(row);
+    const go = row.querySelector('[data-go]');
+    const note = el('div', 'rg-note'); w.appendChild(note);
+    w.appendChild(el('div', 'rg-small', 'Hospital records of babies born at full term, after about 40 weeks, grouped by how many cigarettes a day the mother said she smoked while pregnant. Each group has 200 babies, weighed at birth to 0.01 kg. Modelled on the pattern found in large studies of many thousands of babies, not real records.'));
+    function reset() { cancelAnimationFrame(raf); raf = 0; state = 'ready'; p = 0; draw(); api.changed(); }
+    function frame(now) {
+      if (!host.isConnected) { raf = 0; return; }
+      p = clamp((now - t0) / 900, 0, 1); draw();
+      if (p < 1) raf = requestAnimationFrame(frame); else { raf = 0; state = 'done'; draw(); api.changed(); }
+    }
+    go.addEventListener('click', () => {
+      if (off || state === 'running') return;
+      if (state === 'done') { reset(); return; }
+      state = 'running'; api.changed();
+      if (still) { p = 1; state = 'done'; draw(); api.changed(); return; }
+      t0 = performance.now(); raf = requestAnimationFrame(frame);
+    });
+    const steps = (n) => { let d = `M${f1(KX(BIRTH_LO))} ${BASE}`; n.forEach((v, i) => { const y = f1(BASE - v * PER); d += `V${y}H${f1(KX(BIRTH_LO + (i + 1) * BIRTH_W))}`; }); return d + `V${BASE}`; };
+    function draw() {
+      const run = state === 'running', done = state === 'done', mean = birthMean(c), n = birthHist(c), k = done ? 1 : run ? p : 0;
+      let g = `<text x="14" y="22" style="font-weight:600">${c === 0 ? 'Mothers who did not smoke' : `Mothers who smoked ${c} a day`}</text><text x="${W - 14}" y="22" text-anchor="end" style="font-size:11.5px">${done ? '200 babies' : run ? 'sorting the records' : 'records not yet opened'}</text>`;
+      // the count axis
+      for (const v of [0, 20, 40, 60]) g += `<line x1="${X0 - 4}" y1="${f1(BASE - v * PER)}" x2="${X1}" y2="${f1(BASE - v * PER)}" style="stroke:var(--ink3);stroke-width:${v ? 0.5 : 1.2};${v ? 'stroke-dasharray:2 3' : ''}"/><text class="num" x="${X0 - 7}" y="${f1(BASE - v * PER + 4)}" text-anchor="end" style="font-size:10.5px">${v}</text>`;
+      g += `<text x="${X0 - 26}" y="${TOP - 10}" style="font-size:11px">babies</text>`;
+      // the bars: how many babies in each 0.25 kg of birth mass
+      if (k > 0) n.forEach((v, i) => { if (!v) return; const h = v * PER * k; g += `<rect x="${f1(KX(BIRTH_LO + i * BIRTH_W) + 1)}" y="${f1(BASE - h)}" width="${f1(KX(BIRTH_W + BIRTH_LO) - KX(BIRTH_LO) - 2)}" height="${f1(h)}" style="fill:color-mix(in srgb,var(--subj) 58%,var(--paper))"/>`; });
+      if (c > 0 && done) g += `<path d="${steps(birthHist(0))}" style="fill:none;stroke:var(--ink2);stroke-width:1.3;stroke-dasharray:4 3"/>`;
+      // the mass axis
+      for (let kg = 2; kg <= 5; kg++) g += `<line x1="${f1(KX(kg))}" y1="${BASE}" x2="${f1(KX(kg))}" y2="${BASE + 5}" style="stroke:var(--ink2);stroke-width:1.2"/><text class="num" x="${f1(KX(kg))}" y="${BASE + 18}" text-anchor="middle" style="font-size:10.5px">${kg}</text>`;
+      g += `<text x="${X1}" y="${BASE + 33}" text-anchor="end" style="font-size:11px">birth mass / kg</text>`;
+      if (done) {
+        const mx = f1(KX(mean));
+        g += `<line x1="${mx}" y1="${BASE}" x2="${mx}" y2="${TOP - 4}" style="stroke:var(--ink);stroke-width:1.8;stroke-dasharray:5 3"/>`;
+        g += `<text class="halo" x="${mx + 6}" y="${TOP + 4}" style="font-size:11.5px;font-weight:600">mean ${mean.toFixed(2)} kg</text>`;
+        if (c > 0) g += `<text x="${X0}" y="${BASE + 33}" style="font-size:11px">dashed: no smoking</text>`;
+      }
+      svg.innerHTML = g;
+      svg.setAttribute('aria-label', done ? `A bar chart of the birth masses of 200 babies whose mothers ${c === 0 ? 'did not smoke' : `smoked ${c} cigarettes a day`} while pregnant, spread from about 2 to about 4.5 kilograms. The mean is ${mean.toFixed(2)} kilograms.${c > 0 ? ' The chart for mothers who did not smoke is drawn dashed behind it.' : ''}` : `An empty chart for the babies of mothers who ${c === 0 ? 'did not smoke' : `smoked ${c} cigarettes a day`}.`);
+      read.innerHTML = `<span>Cigarettes a day</span><b>${c === 0 ? 'none' : c}</b><span>Babies in the records</span><b>${done ? 200 : '?'}</b><span>Mean birth mass</span><b>${done ? `${mean.toFixed(2)} kg` : run ? 'working out' : '?'}</b>`;
+      go.textContent = run ? 'Looking up' : done ? 'A fresh chart' : 'Look up the records';
+      go.disabled = off || run;
+      note.textContent = run ? 'Each baby goes into the bar for its birth mass.' : done ? `200 babies; their mean birth mass is ${mean.toFixed(2)} kg. Record it, or choose another group.` : `Choose a group of mothers, then look up the birth masses of their babies.`;
+    }
+    draw();
+    return {
+      read: () => (state !== 'done' ? null : { x: c, y: birthMean(c) }),
+      at: (x) => ({ x, y: birthMean(x) }),
+      set(x) { if (!(Number.isInteger(x) && x % 5 === 0 && x >= 0 && x <= 25)) return null; cancelAnimationFrame(raf); raf = 0; c = x; st.set(x); state = 'done'; p = 1; draw(); return { x, y: birthMean(x) }; },
+      lock(on) { off = on; st.lock(on); draw(); },
+      destroy() { cancelAnimationFrame(raf); },
+    };
+  });
+  S.birthMean = birthMean; S.birthHist = birthHist;
+
+  /* ---------- antirig: a paper disc soaked in an antibiotic, on agar spread with harmless bacteria, left 2 days at 25 °C ---------- */
+  // The clear zone, disc included, is 6 + 4 log2(1 + c) mm across for c mg of antibiotic in each litre of the soaking solution, so each
+  // doubling of a large dose adds about 4 mm; with water only it is the 6 mm disc. Modelled, not measured; read to the nearest millimetre.
+  const antiZone = (c) => Math.round(6 + 4 * Math.log2(1 + c));
+  let antiN = 0;
+  S.rig('antirig', (host, cfg, api) => {
+    const W = 340, H = 236, still = S.reducedMotion(), uid = `anti${++antiN}`;
+    const DX = 84, DY = 124, DR = 66, DS = DR / 45; // the dish, 90 mm across
+    const BX = 176, BY = 40, BW = 158, BH = 150, ZX = BX + BW / 2, ZY = BY + 62, ZS = 3; // the close up: 3 units to 1 mm
+    let c = cfg.c != null ? cfg.c : 10, state = 'ready', p = 0, raf = 0, t0 = 0, off = false;
+    const w = el('div', 'rg'); host.appendChild(w);
+    w.innerHTML = `<div class="rg-stage"><svg class="rg-svg" viewBox="0 0 ${W} ${H}" role="img"></svg></div>`;
+    const svg = w.querySelector('svg');
+    const read = el('div', 'rg-read'); w.appendChild(read);
+    const dose = (v) => (v === 0 ? 'none, water only' : `${v} mg per litre`);
+    const st = stepper(w, { label: 'Antibiotic in the solution the disc is soaked in', fmt: dose, min: 0, max: 40, step: 5, value: c, minus: 'Less antibiotic', plus: 'More antibiotic', onChange: (v) => { c = v; reset(); } });
+    const row = el('div', 'rg-ctl', '<button class="btn" type="button" data-go>Leave it 2 days at 25 °C</button>'); w.appendChild(row);
+    const go = row.querySelector('[data-go]');
+    const note = el('div', 'rg-note'); w.appendChild(note);
+    w.appendChild(el('div', 'rg-small', 'Each dish holds agar jelly spread evenly with a harmless kind of bacteria. A paper disc 6 mm across, soaked in the solution, is laid in the middle; the lid is taped shut and never opened again, and the dish is kept at 25 °C for 2 days. The clear zone is measured across, disc included, to the nearest millimetre. Modelled, not measured.'));
+    function reset() { cancelAnimationFrame(raf); raf = 0; state = 'ready'; p = 0; draw(); api.changed(); }
+    function frame(now) {
+      if (!host.isConnected) { raf = 0; return; }
+      p = clamp((now - t0) / 1400, 0, 1); draw();
+      if (p < 1) raf = requestAnimationFrame(frame); else { raf = 0; state = 'done'; draw(); api.changed(); }
+    }
+    go.addEventListener('click', () => {
+      if (off || state === 'running') return;
+      if (state === 'done') { reset(); return; }
+      state = 'running'; api.changed();
+      if (still) { p = 1; state = 'done'; draw(); api.changed(); return; }
+      t0 = performance.now(); raf = requestAnimationFrame(frame);
+    });
+    const AGAR = 'color-mix(in srgb,#e3c35e 30%,var(--paper))';
+    function draw() {
+      const run = state === 'running', done = state === 'done', d = antiZone(c), grow = done ? 1 : run ? p : 0;
+      const day = done ? 2 : run ? Math.min(1, Math.floor(p * 2)) : 0;
+      let g = `<defs><pattern id="${uid}" width="7" height="7" patternUnits="userSpaceOnUse"><rect width="7" height="7" style="fill:#d8c99c"/><circle cx="2" cy="2" r="1.4" style="fill:#ad9a68"/><circle cx="5.5" cy="5" r="1.1" style="fill:#bfae7f"/></pattern>`;
+      g += `<clipPath id="${uid}c"><rect x="${BX}" y="${BY}" width="${BW}" height="${BH}"/></clipPath></defs>`;
+      g += `<rect class="lcd" x="14" y="12" width="64" height="26" rx="4"/><text class="lcdt" x="70" y="30" text-anchor="end">day ${day}</text><text x="86" y="30" style="font-size:11.5px">at 25 °C</text>`;
+      // the dish, from above
+      g += `<circle cx="${DX}" cy="${DY}" r="${DR}" style="fill:${AGAR};stroke:var(--ink2);stroke-width:2"/>`;
+      if (grow > 0) g += `<circle cx="${DX}" cy="${DY}" r="${DR - 3}" style="fill:url(#${uid});opacity:${f1(0.15 + 0.85 * grow)}"/><circle cx="${DX}" cy="${DY}" r="${f1(d / 2 * DS)}" style="fill:${AGAR};stroke:#9c8a58;stroke-width:0.6"/>`;
+      g += `<circle cx="${DX}" cy="${DY}" r="${f1(3 * DS)}" style="fill:#fbfaf5;stroke:var(--ink2);stroke-width:0.8"/>`;
+      g += `<rect x="${DX - 7}" y="${DY - DR - 5}" width="14" height="12" rx="1" style="fill:color-mix(in srgb,var(--ink) 18%,transparent)"/><rect x="${DX - 7}" y="${DY + DR - 7}" width="14" height="12" rx="1" style="fill:color-mix(in srgb,var(--ink) 18%,transparent)"/>`;
+      g += `<text x="${DX}" y="${DY + DR + 22}" text-anchor="middle" style="font-size:11px">taped shut</text>`;
+      // the close up, with a ruler laid with its zero at one edge of the clear zone
+      g += `<text x="${BX}" y="${BY - 8}" style="font-size:11px">close up, with a ruler</text>`;
+      g += `<g clip-path="url(#${uid}c)"><rect x="${BX}" y="${BY}" width="${BW}" height="${BH}" style="fill:${AGAR}"/>`;
+      if (grow > 0) g += `<rect x="${BX}" y="${BY}" width="${BW}" height="${BH}" style="fill:url(#${uid});opacity:${f1(0.15 + 0.85 * grow)}"/><circle cx="${ZX}" cy="${ZY}" r="${f1(d / 2 * ZS)}" style="fill:${AGAR};stroke:#9c8a58;stroke-width:0.8"/>`;
+      g += `<circle cx="${ZX}" cy="${ZY}" r="${3 * ZS}" style="fill:#fbfaf5;stroke:var(--ink2);stroke-width:1"/>`;
+      if (done) {
+        const xl = ZX - d / 2 * ZS, xr = ZX + d / 2 * ZS, ry = BY + BH - 34;
+        g += `<line x1="${f1(xl)}" y1="${ZY}" x2="${f1(xl)}" y2="${ry}" style="stroke:var(--ink);stroke-width:1;stroke-dasharray:3 2"/><line x1="${f1(xr)}" y1="${ZY}" x2="${f1(xr)}" y2="${ry}" style="stroke:var(--ink);stroke-width:1;stroke-dasharray:3 2"/>`;
+        g += `<rect x="${f1(xl - 4)}" y="${ry}" width="${33 * ZS}" height="26" style="fill:color-mix(in srgb,#f3e4b0 80%,var(--paper));stroke:var(--ink2);stroke-width:1"/>`;
+        for (let mm = 0; mm <= 32; mm++) { const x = f1(xl + mm * ZS), L = mm % 10 === 0 ? 10 : mm % 5 === 0 ? 7 : 4; g += `<line x1="${x}" y1="${ry}" x2="${x}" y2="${ry + L}" style="stroke:#3a3328;stroke-width:${mm % 10 ? 0.6 : 1}"/>`; if (mm % 10 === 0) g += `<text x="${x}" y="${ry + 22}" text-anchor="middle" style="font:500 9.5px var(--mono);fill:#3a3328">${mm}</text>`; }
+      }
+      g += `</g><rect x="${BX}" y="${BY}" width="${BW}" height="${BH}" style="fill:none;stroke:var(--ink2);stroke-width:1.2"/>`;
+      g += `<text x="${ZX}" y="${BY + BH + 18}" text-anchor="middle" style="font-size:11.5px;font-weight:600">${done ? (c === 0 ? 'no clear zone' : `clear zone ${d} mm across`) : run ? 'the bacteria growing' : 'too few to see yet'}</text>`;
+      svg.innerHTML = g;
+      svg.setAttribute('aria-label', done ? `A dish of agar after 2 days at 25 degrees. The bacteria have grown all over it${c === 0 ? ', right up to the disc soaked in water: no clear zone.' : ` except in a clear zone ${d} millimetres across round the disc soaked in ${c} milligrams of antibiotic per litre.`}` : `A dish of agar spread with bacteria, too few to see yet, with a disc soaked in ${c === 0 ? 'water' : `${c} milligrams of antibiotic per litre`} in the middle.`);
+      read.innerHTML = `<span>Antibiotic in the solution</span><b>${dose(c)}</b><span>Days at 25 °C</span><b>${day}</b><span>Clear zone across</span><b>${done ? `${d} mm` : '?'}</b>`;
+      go.textContent = run ? 'Growing' : done ? 'A fresh dish' : 'Leave it 2 days at 25 °C';
+      go.disabled = off || run;
+      note.textContent = run ? 'Two days, sped up. The bacteria multiply wherever they can.' : done ? (c === 0 ? 'The bacteria grew right up to the disc: no clear zone. The 6 mm is the disc itself. Record it, or set up a fresh dish.' : `The bacteria grew everywhere except a clear zone ${d} mm across, disc included. Record it, or set up a fresh dish.`) : `A fresh dish, spread with bacteria too few to see, and a disc soaked in ${c === 0 ? 'water only' : `${c} mg of antibiotic per litre`}. Tape it shut and leave it.`;
+    }
+    draw();
+    return {
+      read: () => (state !== 'done' ? null : { x: c, y: antiZone(c) }),
+      at: (x) => ({ x, y: antiZone(x) }),
+      set(x) { if (!(Number.isInteger(x) && x >= 0 && x <= 60)) return null; cancelAnimationFrame(raf); raf = 0; c = x; if (x % 5 === 0 && x <= 40) st.set(x); state = 'done'; p = 1; draw(); return { x, y: antiZone(x) }; },
+      lock(on) { off = on; st.lock(on); draw(); },
+      destroy() { cancelAnimationFrame(raf); },
+    };
+  });
+  S.antiZone = antiZone;
 })();

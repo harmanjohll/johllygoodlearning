@@ -45,6 +45,27 @@
    the cell's terminals, the anode and the cathode are not shown or
    named, as the syllabus says. How much each nail rusts in a week
    is illustrative.
+   Investigations: Where does the mass go? (fizzrig) weighs marble
+   chips reacting with acid in an open flask; Every 1 g of marble
+   is taken as pure calcium carbonate and gives off 0.44 g of
+   carbon dioxide. How much alkali? (neutrig) uses the bottles of
+   the Acids and alkalis react lesson (20.0 cm³ of acid needs
+   18.35 cm³ of alkali). That the mass lost, and the alkali
+   needed, are in proportion to the amount of reactant goes beyond
+   the syllabus wording: the mole and volumetric analysis are
+   Sec 3 and 4, and neither is named. Both rigs are modelled, with
+   a small fixed error on each reading. The lime on a field
+   question uses supposed numbers, and says so.
+   How long does the candle burn? (jarrig) times a candle under
+   jars of 250 to 2000 cm³; the time in proportion to the volume
+   (0.024 s for each cm³) is modelled, not measured, with a small
+   error on each timing. How much of the air does rust use?
+   (rustrig) reads damp iron wool in 50.0 cm³ of air over water for
+   eight days, beside a control tube; the readings are modelled on
+   typical class results. That air is about 21% oxygen is Sec 3 and
+   4 Chemistry (Air quality), and the screens say so. That a flame
+   goes out at about 16 parts in 100 of oxygen is a typical figure,
+   and the screen says typically.
    Interactives are in widgets/change.js, widgets/acids.js and
    widgets/kinds.js; iron and sulfur come from
    widgets/mixtures.js.
@@ -53,6 +74,8 @@
 (function () {
   'use strict';
   const term = (s) => `<span class="term">${s}</span>`;
+  const sn = (v, dp = 1) => { const r = +v.toFixed(dp); return (r < 0 ? '−' : '') + Math.abs(r).toFixed(dp); };
+  const fitOf = (lab, m) => (lab && lab.fit ? lab.fit : { m, c: 0 });
 
   window.Studio.topic({
     id: 'c-chg', subject: 'chemistry', floor: 1,
@@ -390,10 +413,10 @@
           { type: 'choice', title: 'Burning',
             text: `Burning is a fast reaction with oxygen that gives out heat and light: ${term('combustion')}. A burning candle is covered with a glass jar, and after a few seconds its flame goes out.`,
             ask: 'Why does the flame go out?',
-            options: ['Most of the oxygen in the jar has been used up', 'The jar traps the heat, and the candle melts', 'The wax has all burned away', 'The glass stops light reaching the flame'], answer: 0,
+            options: ['The oxygen in the jar has run too low', 'The jar traps the heat, and the candle melts', 'The wax has all burned away', 'The glass stops light reaching the flame'], answer: 0,
             hint: 'What does combustion need from the air?',
             wrong: { 1: 'A candle in the open stays hot too, and keeps burning.', 2: 'The candle is still there, with plenty of wax.', 3: 'A flame makes its own light.' },
-            why: 'Combustion needs oxygen. Once most of the oxygen in the jar has reacted, the candle cannot keep burning.' },
+            why: 'Combustion needs oxygen. Once the oxygen in the jar runs too low, the candle cannot keep burning, even though some oxygen is still left.' },
           { type: 'choice', title: 'Heat it',
             text: 'Copper carbonate is a green powder.',
             fig: { type: 'heatcarb' },
@@ -552,6 +575,474 @@
         ask: 'Which reaction is eating the stone away?',
         options: ['An acid reacting with a carbonate, giving off carbon dioxide', 'Thermal decomposition of the marble', 'The marble rusting', 'The marble dissolving like sugar, a physical change'], answer: 0,
         why: 'Acid rain reacts with the calcium carbonate, forming a salt, water and carbon dioxide, so the stone is slowly eaten away: a harm caused by a chemical change.' },
+    ],
+
+    explain: [
+      { q: 'A candle is left in a warm room until its wax melts. Another candle is lit and burns. Explain which is a chemical change.', marks: 2,
+        points: ['Burning forms new substances, carbon dioxide and water, so it is a chemical change',
+          'Melting forms no new substance: liquid wax is still wax, and turns solid again when it cools, so it is a physical change'],
+        model: 'Burning is the chemical change. The wax reacts with oxygen to form new substances, carbon dioxide and water, which cannot easily be turned back into wax. Melting is a physical change: solid wax becomes liquid wax, the same substance, and it turns solid again when it cools.' },
+      { q: 'A strip of magnesium is weighed in a crucible, then burnt in air. The white solid left, magnesium oxide, has a greater mass than the magnesium had. Explain why, even though mass is conserved.', marks: 3,
+        points: ['Magnesium combines with oxygen from the air to form magnesium oxide',
+          'The oxygen that joins has mass, and it is now part of the solid, so the solid is heavier',
+          'No atoms are created or destroyed: the mass of the magnesium oxide equals the mass of the magnesium plus the mass of the oxygen that reacted'],
+        model: 'When magnesium burns, it combines with oxygen from the air: magnesium + oxygen → magnesium oxide. The oxygen was not weighed at the start, but its atoms are now part of the solid, so the solid has a greater mass. Mass is still conserved: atoms are only rearranged, so the mass of the magnesium oxide equals the mass of the magnesium plus the mass of the oxygen that reacted.' },
+      { q: 'A piece of zinc is dropped into dilute hydrochloric acid, and bubbles of gas are given off. Name the gas, describe a test for it, and write a word equation for the reaction.', marks: 3,
+        points: ['The gas is hydrogen',
+          'A lighted splint held at the mouth of the test tube goes out with a squeaky pop',
+          'zinc + hydrochloric acid → zinc chloride + hydrogen'],
+        model: 'An acid and a metal give a salt and hydrogen, so the gas is hydrogen. To test for it, hold a lighted splint at the mouth of the test tube: the gas burns with a squeaky pop. The word equation is zinc + hydrochloric acid → zinc chloride + hydrogen.' },
+      { q: 'A farmer finds that the soil in a field is too acidic for the crops. Explain how adding lime, an alkali, helps, and how the farmer could check that it has worked.', marks: 3,
+        points: ['The lime neutralises the acid in the soil',
+          'Neutralisation forms a salt and water, so the soil becomes less acidic, closer to neutral',
+          'Shake some soil with water and test the water with Universal Indicator: green shows neutral, while red, orange or yellow shows it is still acidic'],
+        model: 'Lime is an alkali, so it neutralises the acid in the soil: acid + alkali → salt + water. The soil becomes less acidic, closer to neutral. To check, the farmer can shake a little soil with water and add Universal Indicator to the water: green shows it is neutral, while red, orange or yellow shows it is still acidic and needs more lime.' },
+      { q: 'Explain why the chain of a bicycle is kept oiled, and why a bicycle kept near the sea rusts faster than one kept inland.', marks: 3,
+        points: ['Rusting needs both oxygen and water',
+          'The oil keeps air and water away from the steel chain, which is mostly iron, so it does not rust',
+          'Salt in the sea air speeds up rusting'],
+        model: 'Iron rusts only when it has both oxygen and water. The chain is steel, which is mostly iron, and a layer of oil keeps air and water from reaching it, so it does not rust. Near the sea, the air carries salty spray, and salt speeds up rusting, so that bicycle rusts faster.' },
+    ],
+
+    mindmap: {
+      root: 'Chemical changes',
+      nodes: ['New substance', 'Physical change', 'Word equation', 'Reactants', 'Products', 'Atoms', 'Mass', 'Acid', 'Alkali', 'Indicator', 'Neutralisation', 'Oxygen', 'Combustion', 'Rusting'],
+      links: [['Chemical changes', 'New substance', 'always form a'], ['Chemical changes', 'Word equation', 'are written as a']],
+      required: ['New substance', 'Physical change', 'Word equation', 'Reactants', 'Products', 'Atoms', 'Mass', 'Acid', 'Alkali', 'Indicator', 'Neutralisation', 'Oxygen', 'Combustion', 'Rusting'],
+      model: [
+        ['Physical change', 'New substance', 'forms no'], ['Word equation', 'Reactants', 'names on the left the'], ['Word equation', 'Products', 'names on the right the'],
+        ['Reactants', 'Atoms', 'are made of'], ['Atoms', 'Products', 'are rearranged into'], ['Atoms', 'Mass', 'are conserved, and so is'],
+        ['Acid', 'Indicator', 'changes the colour of an'], ['Alkali', 'Indicator', 'changes the colour of an'], ['Acid', 'Neutralisation', 'is cancelled by an alkali in'],
+        ['Alkali', 'Neutralisation', 'takes part in'], ['Neutralisation', 'Products', 'gives a salt and water as'], ['Combustion', 'Oxygen', 'is burning in'],
+        ['Rusting', 'Oxygen', 'needs water and'], ['Combustion', 'New substance', 'of wax forms carbon dioxide and water, each a'], ['Mass', 'Oxygen', 'rises when a solid gains'],
+      ],
+    },
+
+    investigations: [
+      /* marble chips in acid in an open flask: the mass lost is the carbon dioxide, in proportion to the marble */
+      { id: 'fizzmass', shape: 'direct', title: 'Where does the mass go?', mins: 15,
+        question: 'How does the mass lost when marble chips react with acid in an open flask depend on the mass of marble?',
+        finding: 'The mass lost is directly proportional to the mass of marble: a straight line through the origin, with a gradient of about 0.44. The mass lost is the carbon dioxide that escapes from the open flask: every 1 g of marble gives off about 0.44 g of it. No atoms are destroyed; they leave in the gas, and with a stopper in, the reading would not change.',
+        vars: {
+          x: { label: 'mass of marble chips', unit: 'g', min: 0, max: 10, major: 2, minor: 0.5, dp: 0 },
+          y: { label: 'mass lost', unit: 'g', min: 0, max: 5, major: 1, minor: 0.2, dp: 2 },
+        },
+        model: (m) => 0.44 * m,
+        links: [
+          { to: 'lc-conserve', text: 'Mass is conserved: the mass lost is the carbon dioxide that escaped, and its atoms came from the marble and the acid.' },
+          { to: 'lc-acids', text: 'Acid + carbonate → salt + water + carbon dioxide: the gas that leaves the flask.' },
+          { to: 'm-prop', text: 'The mass lost is directly proportional to the mass of marble: twice the marble, twice the gas, y = kx.' },
+        ],
+        screens: [
+          { type: 'predict', title: 'Wonder',
+            text: 'In the lesson, marble chips fizzed in acid in an open flask, and the balance reading fell. Now you will react different masses of marble and find how far the reading falls each time.',
+            ask: 'If you use twice the mass of marble chips, what do you think happens to the mass lost?',
+            options: ['It doubles', 'It goes up, but less than double', 'It stays the same', 'Nothing is lost: mass is always conserved'],
+            after: 'Your prediction is saved. First, plan a fair test.' },
+
+          { type: 'sort', title: 'Plan a fair test',
+            ask: 'Sort each variable.',
+            bins: ['I change it', 'I measure it', 'I keep it the same'],
+            items: [['The mass of marble chips', 0], ['The mass lost', 1], ['The acid: how much, and how concentrated', 2], ['The size of the chips', 2], ['Waiting until the fizzing stops', 2]],
+            hint: 'One thing you set, one thing you read from the balance. Everything else stays as it is.',
+            why: 'Change the mass of marble, measure the mass lost, and keep the same acid, the same size of chips and the same wait, until the fizzing stops, so only the marble can explain a difference.' },
+
+          { type: 'run', title: 'Tip in the chips',
+            ask: 'Weigh out some marble chips, tip them into the acid, and record the mass lost once the fizzing stops. Take at least five readings, from small masses to large.',
+            rig: { type: 'fizzrig', m: 4 }, need: 5, max: 10, spread: 6,
+            start: 'Tip the chips in, then record the mass lost.', more: 'Weigh out a different mass, tip it in, and record again.',
+            auto: [2, 4, 6, 8, 10],
+            hint: 'Try 2, 4, 6, 8 and 10 g.',
+            why: 'Readings from small masses to large: wide enough to show the pattern.' },
+
+          { type: 'plot', title: 'Plot your readings',
+            ask: 'Plot each reading as a cross: across to the mass of marble, then up to the mass lost.' },
+
+          { type: 'fitline', title: 'Draw the line of best fit',
+            ask: 'Drag the two ends of the line until it runs through the middle of your crosses.',
+            why: 'Each loss was found by difference from two readings, so the crosses sit a little either side of the line. The line shows the trend.' },
+
+          { type: 'trend', title: 'The pattern',
+            ask: 'Which description fits your graph?',
+            options: ['A straight line through the origin', 'A straight line that misses the origin', 'A curve that levels off', 'No clear pattern'],
+            answer: 0,
+            wrong: { 1: 'Follow your line back to 0 g of marble. How much mass would be lost?', 2: 'Lay a ruler along your crosses. Do they bend away from it?', 3: 'Cover any one cross. Do the rest lie close to one straight line?' },
+            why: 'Each extra 2 g of marble loses about the same extra mass, about 0.9 g, and no marble loses nothing, so the line passes through the origin. The mass lost is directly proportional to the mass of marble.' },
+
+          { type: 'verdict', ask: 'Does your evidence support your prediction?', truth: [0],
+            yes: 'Your evidence supports it: twice the marble, twice the mass lost.',
+            no: 'Your evidence overturned it. Mass was lost from the open flask every time, and it doubled when the marble doubled: about 0.9 g from 2 g, and about 1.8 g from 4 g.' },
+
+          { type: 'choice', title: 'Where did it go?',
+            ask: 'Mass is conserved in every chemical change. So why does the balance reading fall?',
+            options: ['Carbon dioxide forms and escapes from the open flask into the air', 'Some of the atoms in the marble are destroyed', 'The acid evaporates as it warms up', 'The marble dissolves into nothing'],
+            answer: 0,
+            wrong: { 1: 'Atoms are never created or destroyed in a chemical change. Where could they have gone?', 2: 'A little water may evaporate, but far too little to explain the loss. What do the bubbles hold?', 3: 'The marble does not just dissolve: it reacts. What new substance do the bubbles show?' },
+            why: 'calcium carbonate + hydrochloric acid → calcium chloride + water + carbon dioxide. The carbon dioxide is a gas, and it escapes through the cotton wool. Its atoms came from the marble and the acid, and none were destroyed. With a stopper in, as in the lesson, the gas stays in and the reading does not change.' },
+
+          { type: 'number', title: 'The gradient',
+            fig: { type: 'iqgraph', fit: true },
+            ask: 'Find the gradient of your line.',
+            answer: (lab) => +fitOf(lab, 0.44).m.toFixed(2), tol: 0.03, unit: '',
+            hint: 'Read the mass lost on your line at 10 g of marble, and at 0 g. Divide the change by 10.',
+            why: (lab) => `Your line rises by about ${sn(fitOf(lab, 0.44).m, 2)} g for each gram of marble. Every 1 g of marble gives off about 0.44 g of carbon dioxide, so the gradient is the mass of gas from each gram.` },
+
+          { type: 'choice', title: 'Why the cotton wool?',
+            ask: 'A loose plug of cotton wool sits in the neck of the flask. Why?',
+            options: ['To let the gas out but stop drops of acid spraying out, so only the gas is lost', 'To keep the carbon dioxide in', 'To soak up the acid', 'To keep the chips from jumping out'],
+            answer: 0,
+            wrong: { 1: 'Cotton wool is loose: gas passes through it. What could it catch instead?', 2: 'The acid stays in the flask to react. What does the fizzing throw up?', 3: 'The chips sit at the bottom. What does the fizzing throw up into the neck?' },
+            why: 'The fizzing throws up a fine spray. If drops of acid escaped as well, the loss would be too large, and not all of it carbon dioxide. The cotton wool lets the gas through but catches the spray, so the mass lost is the carbon dioxide alone.' },
+
+          { type: 'aim', title: 'Use it, then test it',
+            text: 'Every 1 g of marble gives off about 0.44 g of carbon dioxide.',
+            ask: 'What mass of marble chips must react for the flask to lose 3.30 g? Work it out; then that mass is weighed out and tipped in.',
+            rig: { type: 'fizzrig' }, range: [1, 10], unit: 'g',
+            outside: (v) => `The boat takes from 1 g to 10 g of chips, and ${v} g is outside that.`,
+            answer: 7.5,
+            goal: (r) => (Math.abs(r.y - 3.3) <= 0.04 ? '' : r.y < 3.3 ? `${r.x} g of marble lost only ${r.y.toFixed(2)} g: not enough.` : `${r.x} g of marble lost ${r.y.toFixed(2)} g: more than 3.30 g.`),
+            hint: '0.44 × the mass of marble = 3.30 g.',
+            hint2: 'Divide 3.30 by 0.44.',
+            why: '0.44 × mass = 3.30, so the mass is 3.30 ÷ 0.44 = 7.5 g. Your line read backwards: from a mass lost to a mass of marble.' },
+
+          { type: 'choice', title: 'Use it: chips or powder?',
+            text: 'Powdered marble fizzes much faster than chips: more of its surface touches the acid, as smaller pieces of sugar dissolve faster.',
+            ask: '5 g of marble chips and 5 g of powdered marble each react with plenty of acid. Which loses more mass in the end?',
+            options: ['Both lose the same, about 2.2 g: the powder only gets there sooner', 'The powder, because it fizzes harder', 'The chips, because they fizz for longer', 'Neither loses any: mass is conserved'],
+            answer: 0,
+            wrong: { 1: 'Harder fizzing means the gas comes off sooner. Does more marble react?', 2: 'Longer fizzing means the gas comes off more slowly. Does more marble react?', 3: 'In an open flask the gas escapes. What did your balance show?' },
+            why: 'The mass lost depends on how much marble reacts, not on how fast: 5 g of marble gives off about 0.44 × 5 = 2.2 g of carbon dioxide, as chips or as powder. How fast a reaction goes is studied in Sec 3 and 4.' },
+
+          { type: 'write', title: 'Write your conclusion',
+            ask: 'Say how the mass lost depends on the mass of marble, with evidence from your readings, and explain where the mass went.',
+            starters: ['As the mass of marble increased, the mass lost', 'For example,', 'The mass lost is', 'No mass is destroyed because'],
+            points: ['The mass lost is directly proportional to the mass of marble: a straight line through the origin.', 'Evidence: two readings with units, or a gradient of about 0.44 from your line.', 'The mass lost is carbon dioxide, a gas made in the reaction, which escapes from the open flask.', 'No atoms are destroyed, so mass is conserved: with a stopper in, the reading would not change.'],
+            model: (lab) => { const d = Studio.inq.sorted(lab); const a = d[0], b = d[d.length - 1]; return `As the mass of marble increased, the mass lost increased in direct proportion: the graph is a straight line through the origin.${a && b ? ` ${a.x} g of marble lost ${a.y.toFixed(2)} g, and ${b.x} g lost ${b.y.toFixed(2)} g.` : ''} The gradient of my line is about ${sn(fitOf(lab, 0.44).m, 2)}, so each gram of marble lost about 0.44 g. The mass lost is carbon dioxide, a gas made when the marble reacts with the acid, which escapes from the open flask. No atoms are destroyed, so mass is conserved: with a stopper in, the reading would not have changed.`; } },
+
+          { type: 'next', title: 'Your next question',
+            ask: 'What would you investigate next?',
+            ideas: ['Would the reading stay the same with a balloon over the neck to catch the gas?', 'What happens to the line if the acid runs out before all the marble has reacted?', 'Does baking soda lose a larger or a smaller share of its mass than marble?', 'Do eggshells give the same gradient as marble?'] },
+        ] },
+
+      /* alkali from a burette into different volumes of acid: the alkali needed is in proportion, and twice for an acid twice as concentrated */
+      { id: 'neutvol', shape: 'direct', title: 'How much alkali?', mins: 16,
+        question: 'How does the volume of alkali needed to neutralise an acid depend on the volume of acid?',
+        finding: 'The volume of alkali needed is directly proportional to the volume of acid: a straight line through the origin. Each cm³ of the dilute acid needed about 0.92 cm³ of the alkali, because every cm³ from the same bottle holds the same amount of acid. The acid twice as concentrated needed twice as much alkali: a line twice as steep.',
+        sets: { data: 'dilute acid', data2: 'acid twice as concentrated' },
+        vars: {
+          x: { label: 'volume of acid', unit: 'cm³', min: 0, max: 30, major: 5, minor: 1, dp: 0 },
+          y: { label: 'alkali to neutralise', unit: 'cm³', min: 0, max: 60, major: 10, minor: 2, dp: 2 },
+          key: 'tl',
+        },
+        model: (a) => 0.9175 * a, model2: (a) => 1.835 * a,
+        links: [
+          { to: 'lc-acids', text: 'Acid + alkali → salt + water: neutral when every bit of the acid has reacted.' },
+          { to: 'lc-ind', text: 'Universal Indicator turns green at neutral, so it shows when to stop.' },
+          { to: 'm-prop', text: 'The alkali needed is directly proportional to the volume of acid: twice the acid, twice the alkali.' },
+          { to: 'm-grad', text: 'The gradient is the alkali needed for each cm³ of acid; a more concentrated acid gives a steeper line.' },
+        ],
+        screens: [
+          { type: 'predict', title: 'Wonder',
+            text: 'In the lesson, 20.0 cm³ of dilute hydrochloric acid needed 18.35 cm³ of dilute sodium hydroxide to turn Universal Indicator green. Now you will change how much acid is in the flask.',
+            ask: 'How do you think a graph of the alkali needed against the volume of acid will look?',
+            options: ['A straight line through the origin: twice the acid, twice the alkali', 'A flat line: always about 18 cm³', 'A curve that levels off', 'A straight line that starts above the origin'],
+            after: 'Your prediction is saved. First, plan a fair test.' },
+
+          { type: 'sort', title: 'Plan a fair test',
+            ask: 'Sort each variable.',
+            bins: ['I change it', 'I measure it', 'I keep it the same'],
+            items: [['The volume of acid', 0], ['The volume of alkali needed', 1], ['The bottle of acid', 2], ['The bottle of alkali', 2], ['Stopping at the first green', 2]],
+            hint: 'One thing you measure out, one thing you read from the burette. Everything else stays as it is.',
+            why: 'Change the volume of acid, read the volume of alkali from the burette, and keep the same two bottles and the same end point, the first green, so only the volume of acid can explain a difference.' },
+
+          { type: 'run', title: 'Neutralise it',
+            ask: 'Measure some acid into the flask, run the alkali in, and record the volume added when it turns green. Take at least five readings, from small volumes of acid to large.',
+            rig: { type: 'neutrig', k: 1, a: 20 }, need: 5, max: 10, spread: 18,
+            start: 'Run the alkali in, then record the volume added.', more: 'Measure out a different volume of acid, then run the alkali in again.',
+            auto: [6, 12, 18, 24, 30],
+            hint: 'Include volumes near 4 cm³ and near 30 cm³.',
+            why: 'Volumes of acid from small to large: wide enough to show the pattern.' },
+
+          { type: 'plot', title: 'Plot your readings',
+            ask: 'Plot each reading as a cross: across to the volume of acid, then up to the alkali needed.' },
+
+          { type: 'fitline', title: 'Draw the line of best fit',
+            ask: 'Drag the two ends of the line until it runs through the middle of your crosses.',
+            why: 'Each end point was judged to within a drop, so the crosses sit a hair either side of the line.' },
+
+          { type: 'trend', title: 'The pattern',
+            ask: 'Describe the pattern.',
+            options: ['A straight line through the origin: twice the acid, twice the alkali', 'A straight line that misses the origin', 'A curve that levels off', 'No clear pattern'],
+            answer: 0,
+            wrong: { 1: 'With no acid in the flask, how much alkali would turn it neutral?', 2: 'Lay a ruler along your crosses. Do they bend away from it?', 3: 'Cover any one cross. Do the rest lie close to one straight line?' },
+            why: 'The crosses lie along a straight line, and no acid needs no alkali, so the line passes through the origin. Double the acid and the alkali needed doubles.' },
+
+          { type: 'verdict', ask: 'Does your evidence support your prediction?', truth: [0],
+            yes: 'Your evidence supports it: the alkali needed is directly proportional to the volume of acid.',
+            no: 'Your evidence overturned it. The crosses lie on a straight line through the origin: about 9.2 cm³ of alkali for 10 cm³ of acid, and about 18.4 cm³ for 20 cm³.' },
+
+          { type: 'number', title: 'The gradient',
+            fig: { type: 'iqgraph', fit: true },
+            ask: 'Find the gradient of your line.',
+            answer: (lab) => +fitOf(lab, 0.92).m.toFixed(2), tol: 0.04, unit: '',
+            hint: 'Read the alkali needed on your line at 30 cm³ of acid, and at 0 cm³. Divide the change by 30.',
+            why: (lab) => `Your line rises by about ${sn(fitOf(lab, 0.92).m, 2)} cm³ of alkali for each cm³ of acid. That is the alkali that each cm³ of this acid needs, whatever the volume.` },
+
+          { type: 'choice', title: 'Why in step?',
+            ask: 'Why does twice the acid need twice the alkali?',
+            options: ['Every cm³ of the same acid holds the same amount of acid, and each bit of acid needs the same amount of alkali to react with it', 'A bigger volume of acid is more concentrated', 'The indicator needs more alkali to change colour in a bigger flask', 'The alkali is used up faster in a larger volume'],
+            answer: 0,
+            wrong: { 1: 'The acid comes from the same bottle each time. What does a bigger volume hold more of?', 2: 'A few drops of indicator only show the colour. What is the alkali reacting with?', 3: 'Each bit of alkali reacts with a bit of acid. What does twice the volume of acid hold?' },
+            why: 'acid + alkali → salt + water. Every cm³ from the same bottle holds the same amount of acid, so twice the volume holds twice the acid, and needs twice the alkali to react with all of it. The indicator only shows when that point is reached.' },
+
+          { type: 'run', set: 'data2', title: 'Now a stronger acid',
+            text: 'A second bottle: hydrochloric acid twice as concentrated, with twice as much acid dissolved in every cm³.',
+            ask: 'Take at least five readings again, from small volumes of acid to large.',
+            rig: { type: 'neutrig', k: 2, a: 10 }, need: 5, max: 10, spread: 16,
+            start: 'Run the alkali in, then record the volume added.', more: 'Measure out a different volume of acid, then run the alkali in again.',
+            auto: [4, 10, 16, 22, 26],
+            hint: 'The burette holds 50 cm³, so keep to the volumes it can neutralise in one filling.',
+            why: 'Readings across the range the burette allows, so the two acids can be compared.' },
+
+          { type: 'plot', set: 'data2', title: 'Plot them on the same graph',
+            ask: 'Your dilute acid readings are already there, as crosses. Plot each reading for the stronger acid as a ring.' },
+
+          { type: 'multi', title: 'Compare the two acids',
+            fig: { type: 'iqgraph', fit: true },
+            ask: 'Which of these are true? Choose every one that is.',
+            options: ['Both sets lie close to straight lines through the origin', 'The stronger acid’s line is about twice as steep', '10 cm³ of the stronger acid needs about as much alkali as 20 cm³ of the dilute acid', 'The stronger acid needs less alkali, because it reacts faster', 'The two lines meet at 18.35 cm³'],
+            answers: [0, 1, 2],
+            hint: 'Compare the alkali needed by 10 cm³ of each acid.',
+            why: '20 cm³ of the dilute acid needed about 18.4 cm³ of alkali, and 10 cm³ of the stronger acid about the same: half the volume, but twice the acid in every cm³. Both lines pass through the origin, so they meet only there, and the stronger acid’s gradient is about 1.84, twice 0.92.' },
+
+          { type: 'aim', title: 'Use it, then test it',
+            text: 'Each cm³ of the stronger acid needs about 1.84 cm³ of the alkali.',
+            ask: 'What volume of the stronger acid needs 33.0 cm³ of alkali? Work it out; then that volume is measured into the flask and the alkali run in.',
+            rig: { type: 'neutrig', k: 2 }, range: [2, 40], unit: 'cm³',
+            outside: (v) => `The flask takes from 2 cm³ to 40 cm³ of acid, and ${v} cm³ is outside that.`,
+            answer: 18,
+            goal: (r) => (r.bad ? r.bad : Math.abs(r.y - 33) <= 0.35 ? '' : r.y < 33 ? `${r.x} cm³ of acid needed only ${r.y.toFixed(2)} cm³ of alkali: too little acid.` : `${r.x} cm³ of acid needed ${r.y.toFixed(2)} cm³ of alkali: too much acid.`),
+            hint: '1.84 × the volume of acid = 33.0 cm³.',
+            hint2: 'Divide 33.0 by 1.84.',
+            why: '1.84 × volume = 33.0, so the volume is 33.0 ÷ 1.84, about 18 cm³, which needed 33.00 cm³. The dilute acid would need about 36 cm³ for the same alkali: twice the volume, because it holds half the acid in each cm³. Your line read backwards, from the alkali to the acid.' },
+
+          { type: 'number', title: 'Use it: lime on a field',
+            text: 'Farmers spread lime, an alkali, on soil that is too acidic. Suppose a test shows that 2 kg of lime neutralises the acid in 10 m² of a field.',
+            ask: 'How much lime is needed for 35 m² of the same field?', answer: 7, tol: 0.01, unit: 'kg',
+            hint: '35 m² is 3.5 lots of 10 m².',
+            why: 'The acid in the soil is in proportion to the area, as the acid in the flask was in proportion to its volume, so 3.5 × 2 kg = 7 kg. Too little leaves the soil acidic; too much makes it alkaline.' },
+
+          { type: 'write', title: 'Write your conclusion',
+            ask: 'Say how the alkali needed depends on the volume of acid, with evidence from both acids, and explain why.',
+            starters: ['The volume of alkali needed is', 'For the dilute acid,', 'For the acid twice as concentrated,', 'This is because'],
+            points: ['The alkali needed is directly proportional to the volume of acid: a straight line through the origin.', 'Evidence: a gradient of about 0.92 for the dilute acid, and about 1.84 for the acid twice as concentrated.', 'Every cm³ of the same acid holds the same amount of acid, so twice the volume needs twice the alkali to react with all of it.', 'The acid twice as concentrated holds twice the acid in each cm³, so it needs twice the alkali: a line twice as steep.'],
+            model: (lab) => `The volume of alkali needed is directly proportional to the volume of acid: the graph is a straight line through the origin. For the dilute acid my line had a gradient of about ${sn(fitOf(lab, 0.92).m, 2)}, so each cm³ of acid needed about 0.92 cm³ of alkali; for the acid twice as concentrated the gradient was about 1.84, twice as steep. This is because every cm³ of the same acid holds the same amount of acid, and each bit of acid needs the same amount of alkali to react with it, so twice the volume needs twice the alkali. The stronger acid holds twice the acid in each cm³, so it needs twice the alkali.` },
+
+          { type: 'next', title: 'Your next question',
+            ask: 'What would you investigate next?',
+            ideas: ['Would an alkali twice as concentrated give a line half as steep?', 'How much alkali does vinegar need, compared with hydrochloric acid?', 'Does warm acid need any more alkali than cold acid?', 'How many antacid tablets does it take to neutralise a spoonful of vinegar?'] },
+        ] },
+      /* a candle covered by jars of different sizes: the time it burns is in proportion to the air in the jar */
+      { id: 'candlejar', shape: 'direct', title: 'How long does the candle burn?', mins: 15,
+        question: 'How does the time a candle burns under a jar depend on the volume of the jar?',
+        finding: 'The time the candle burns is directly proportional to the volume of the jar: a straight line through the origin, about 24 s for each 1000 cm³. The candle uses oxygen at about the same rate under any jar, and goes out once the oxygen runs too low. A jar twice as big holds twice the oxygen, so the candle burns for twice as long.',
+        vars: {
+          x: { label: 'volume of the jar', unit: 'cm³', min: 0, max: 2000, major: 500, minor: 100, dp: 0 },
+          y: { label: 'time until the flame goes out', unit: 's', min: 0, max: 50, major: 10, minor: 2, dp: 1 },
+        },
+        model: (v) => 0.024 * v,
+        links: [
+          { to: 'lc-comb', text: 'Combustion needs oxygen: the candle burns until the oxygen in the jar runs too low.' },
+          { to: 'm-prop', text: 'The time is directly proportional to the volume of the jar: twice the air, twice the time, y = kx.' },
+          { to: 'm-grad', text: 'The gradient is the time the candle burns for each cm³ of air in the jar.' },
+        ],
+        screens: [
+          { type: 'predict', title: 'Wonder',
+            text: 'In the lesson, a burning candle covered with a glass jar went out after a few seconds. Now you will cover the same candle with jars of different sizes and time it.',
+            ask: 'If the jar holds twice as much air, what do you think happens to the time the candle burns?',
+            options: ['It burns for twice as long', 'It burns a little longer, but less than twice as long', 'It burns for the same time: a candle goes out after a few seconds under any jar', 'It burns for more than twice as long'],
+            after: 'Your prediction is saved. First, plan a fair test.' },
+
+          { type: 'sort', title: 'Plan a fair test',
+            ask: 'Sort each variable.',
+            bins: ['I change it', 'I measure it', 'I keep it the same'],
+            items: [['The volume of the jar', 0], ['The time until the flame goes out', 1], ['The candle', 2], ['Fresh air in the jar each time', 2], ['Starting the stopwatch as the jar touches the mat', 2]],
+            hint: 'One thing you choose, one thing you time. Everything else stays as it is.',
+            why: 'Change the jar, time the flame, and keep the same candle, a jar of fresh air and the same moment to start the stopwatch, so only the size of the jar can explain a difference.' },
+
+          { type: 'run', title: 'Cover the candle',
+            ask: 'Choose a jar, cover the candle, and record how long it burns. Take at least five readings, from small jars to large.',
+            rig: { type: 'jarrig', V: 1000 }, need: 5, max: 8, spread: 1000,
+            start: 'Cover the candle, then record the time.', more: 'Air the jar and relight, or choose a different jar, then cover the candle again.',
+            auto: [250, 750, 1000, 1500, 2000],
+            hint: 'Try 250, 750, 1000, 1500 and 2000 cm³.',
+            why: 'Jars from small to large: wide enough to show the pattern.' },
+
+          { type: 'plot', title: 'Plot your readings',
+            ask: 'Plot each reading as a cross: across to the volume of the jar, then up to the time.' },
+
+          { type: 'fitline', title: 'Draw the line of best fit',
+            ask: 'Drag the two ends of the line until it runs through the middle of your crosses.',
+            why: 'Each time was taken by hand on a stopwatch, so the crosses sit a little either side of the line. The line shows the trend.' },
+
+          { type: 'trend', title: 'The pattern',
+            ask: 'Which description fits your graph?',
+            options: ['A straight line through the origin', 'A straight line that misses the origin', 'A curve that levels off', 'No clear pattern'],
+            answer: 0,
+            wrong: { 1: 'Follow your line back to a jar with no air in it. How long could the candle burn?', 2: 'Lay a ruler along your crosses. Do they bend away from it?', 3: 'Cover any one cross. Do the rest lie close to one straight line?' },
+            why: 'Each extra 500 cm³ of jar adds about the same time, about 12 s, and a jar with no air would give no time at all, so the line passes through the origin. The time is directly proportional to the volume of the jar.' },
+
+          { type: 'verdict', ask: 'Does your evidence support your prediction?', truth: [0],
+            yes: 'Your evidence supports it: twice the air, twice the time.',
+            no: 'Your evidence overturned it. The candle burned about 12 s under a 500 cm³ jar and about 24 s under a 1000 cm³ jar: twice the air, twice the time.' },
+
+          { type: 'number', title: 'Read your line',
+            fig: { type: 'iqgraph', fit: true },
+            ask: 'Read your line at 1000 cm³. How long does the candle burn under a 1000 cm³ jar?',
+            answer: (lab) => +(fitOf(lab, 0.024).m * 1000 + fitOf(lab, 0.024).c).toFixed(1), tol: 1, unit: 's',
+            hint: 'Go up from 1000 cm³ to your line, then across to the time axis.',
+            why: (lab) => `Your line gives about ${sn(fitOf(lab, 0.024).m * 1000 + fitOf(lab, 0.024).c, 1)} s at 1000 cm³: about 0.024 s for each cm³ of air, which is the gradient of your line.` },
+
+          { type: 'choice', title: 'Why in proportion?',
+            ask: 'Why does a jar twice as big keep the candle burning for twice as long?',
+            options: ['It holds twice the oxygen, and the candle uses oxygen at about the same rate under any jar', 'A bigger jar keeps the flame cooler', 'A bigger jar lets more light reach the flame', 'The candle burns more slowly under a bigger jar'],
+            answer: 0,
+            wrong: { 1: 'A flame does not go out from being too hot. What does burning need from the air?', 2: 'A flame makes its own light. What does burning use up?', 3: 'The same candle burns in the same way. What does the bigger jar hold more of?' },
+            why: 'Combustion needs oxygen. The same candle uses oxygen at about the same rate whatever the jar, and goes out once the oxygen in the jar runs too low. A jar twice as big holds twice the air, so twice the oxygen, and it takes twice as long to run low.' },
+
+          { type: 'choice', title: 'Why air the jar?',
+            ask: 'Between runs, the jar is lifted off and aired before it covers the relit candle again. Why?',
+            options: ['After a run it holds air low in oxygen, so the next run would be shorter and the test unfair', 'To cool the glass so it does not crack', 'To let the smoke out so the stopwatch can be seen', 'To dry the water off the glass'],
+            answer: 0,
+            wrong: { 1: 'The glass only gets warm. What has the flame done to the air inside?', 2: 'Smoke would not change the time. What has the flame used up?', 3: 'A little water forms, but it would not change the time much. What has the flame used up?' },
+            why: 'A run leaves the jar holding air low in oxygen, with carbon dioxide and water vapour from the burning. Used again straight away, it would put the candle out sooner. Each run must start with a jar of fresh air, or the jar would not be the only thing changed.' },
+
+          { type: 'aim', title: 'Use it, then test it',
+            text: 'The candle burns for about 0.024 s for each cm³ of air in the jar.',
+            ask: 'What volume of jar keeps the candle burning for 33 s? Work it out; then a jar of that volume covers the candle.',
+            rig: { type: 'jarrig' }, range: [100, 3000], unit: 'cm³', whole: true, notWhole: 'Give the volume to the nearest cm³.',
+            outside: (v) => `The jars go from 100 cm³ to 3000 cm³, and ${v} cm³ is outside that.`,
+            answer: 1375,
+            goal: (r) => (Math.abs(r.y - 33) <= 0.7 ? '' : r.y < 33 ? `Under ${r.x} cm³ it burned for only ${r.y.toFixed(1)} s: the jar is too small.` : `Under ${r.x} cm³ it burned for ${r.y.toFixed(1)} s: the jar is too big.`),
+            hint: '0.024 × the volume of the jar = 33 s.',
+            hint2: 'Divide 33 by 0.024.',
+            why: '0.024 × volume = 33, so the volume is 33 ÷ 0.024 = 1375 cm³. Your line read backwards: from a time to a jar.' },
+
+          { type: 'choice', title: 'Use it: two candles',
+            ask: 'Two candles, side by side, are covered with a 1000 cm³ jar. About how long do they burn?',
+            options: ['About 12 s: half as long, because two flames use the oxygen twice as fast', 'About 24 s: the same jar gives the same time', 'About 48 s: two candles burn twice as long', 'They go out at once'],
+            answer: 0,
+            wrong: { 1: 'The jar holds the same oxygen. How fast do two flames use it?', 2: 'Two flames share the same oxygen. Does that make it last longer?', 3: 'The jar holds plenty of oxygen to start with. How fast do two flames use it?' },
+            why: 'The jar holds the same oxygen as before, but two flames use it about twice as fast, so it runs low in about half the time: about 12 s instead of about 24 s.' },
+
+          { type: 'write', title: 'Write your conclusion',
+            ask: 'Say how the time the candle burns depends on the volume of the jar, with evidence from your readings, and explain why.',
+            starters: ['As the volume of the jar increased, the time', 'For example,', 'This is because', 'A bigger jar'],
+            points: ['The time is directly proportional to the volume of the jar: a straight line through the origin.', 'Evidence: two readings with units, or about 24 s for each 1000 cm³ from your line.', 'Combustion needs oxygen, and the candle goes out when the oxygen in the jar runs too low.', 'A jar twice as big holds twice the oxygen, and the candle uses it at about the same rate, so it burns for twice as long.'],
+            model: (lab) => { const d = Studio.inq.sorted(lab); const a = d[0], b = d[d.length - 1]; return `As the volume of the jar increased, the time the candle burned increased in direct proportion: the graph is a straight line through the origin.${a && b ? ` Under ${a.x} cm³ it burned for ${a.y.toFixed(1)} s, and under ${b.x} cm³ for ${b.y.toFixed(1)} s.` : ''} My line gives about ${sn(fitOf(lab, 0.024).m * 1000 + fitOf(lab, 0.024).c, 1)} s for each 1000 cm³. This is because combustion needs oxygen, and the candle goes out when the oxygen in the jar runs too low. A jar twice as big holds twice the oxygen, and the candle uses it at about the same rate, so it burns for twice as long.`; } },
+
+          { type: 'next', title: 'Your next question',
+            ask: 'What would you investigate next?',
+            ideas: ['Does a thicker candle go out sooner under the same jar?', 'Would a jar filled with breathed out air put the candle out sooner?', 'Does the candle burn longer if the jar stands in a dish of water?', 'How much of the oxygen is left in the jar when the flame goes out?'] },
+        ] },
+
+      /* damp iron wool in a tube of air over water: it uses up about a fifth of the air, the oxygen, and then stops */
+      { id: 'rustair', shape: 'curve', title: 'How much of the air does rust use?', mins: 15,
+        question: 'How much of the air in a tube does damp iron wool use up as it rusts, and how quickly?',
+        finding: 'The air used up rose quickly at first, then more and more slowly, and levelled off at about 10.4 cm³ of the 50.0 cm³: about a fifth of the air, about 21%. Rusting takes oxygen from the air, and the water rises to take its place; once the oxygen is used up, the rusting stops, though plenty of iron is left. The tube with no iron wool did not change, so the iron wool caused it.',
+        vars: {
+          x: { label: 'time', unit: 'days', min: 0, max: 8, major: 1, minor: 0.5, dp: 0 },
+          y: { label: 'air used up', unit: 'cm³', min: 0, max: 12, major: 2, minor: 0.5, dp: 1 },
+        },
+        model: (d) => 10.4 * (1 - Math.exp(-d / 1.6)),
+        links: [
+          { to: 'lc-oxid', text: 'Rusting is oxidation: the iron combines with oxygen from the air, and takes it out of the tube.' },
+          { to: 'lm-pctof', text: '10.4 cm³ out of 50.0 cm³ is about 21%: a percentage puts the oxygen on a scale of a hundred.' },
+          { to: 'lp-press', text: 'The air outside presses on the water in the trough and pushes it up into the space the oxygen left, as it pushes a drink up a straw.' },
+          { to: 'c-air', text: 'In Sec 3 and 4 Chemistry, dry air is described as about 78% nitrogen and 21% oxygen: the oxygen is what this tube measures.' },
+        ],
+        screens: [
+          { type: 'predict', title: 'Wonder',
+            text: 'In the lesson, iron rusted only where it had both air and water. Rusting takes something from the air. Now you will push damp iron wool to the top of a tube of air, stand it in water, and watch the level each day.',
+            ask: 'How much of the 50 cm³ of air in the tube do you think the rusting will use up?',
+            options: ['About a fifth of it, and then no more', 'All of it, given long enough', 'Hardly any: rust forms only on the surface', 'About half of it'],
+            after: 'Your prediction is saved. First, look at how the test is set up.' },
+
+          { type: 'choice', title: 'Why the second tube?',
+            text: 'Tube A holds damp iron wool. Tube B is set up in exactly the same way, with no iron wool.',
+            ask: 'Why set up tube B?',
+            options: ['It is a control: if its level stays put, any change in A is caused by the iron wool, not by the room warming or cooling', 'To have twice as many results', 'To show that water rises up a tube by itself', 'To catch any rust that falls from A'],
+            answer: 0,
+            wrong: { 1: 'Tube B has no iron wool, so it cannot repeat A. What could it rule out?', 2: 'If water rose by itself, what would that do to the readings in A?', 3: 'Tube B stands on its own. What is different about it?' },
+            why: 'Air in a tube swells a little when the room warms and shrinks when it cools, and that alone moves the level. Tube B goes through everything A does except the iron wool. If its level stays at 50.0 cm³, the rise in A is caused by the rusting.' },
+
+          { type: 'run', title: 'Read it each day',
+            ask: 'Record the reading now, on day 0. Then wait a day and record it again, each day, for at least a week.',
+            rig: { type: 'rustrig' }, need: 8, max: 10,
+            start: 'Record the first reading now, on day 0. Then wait a day.', more: 'Wait a day, then record the next reading.',
+            auto: [0, 1, 2, 3, 4, 5, 6, 7, 8],
+            enough: (lab, set) => { const xs = (lab[set || 'data'] || []).map((r) => r.x); return Math.min(...xs) > 0 ? 'Your readings miss the start. Press Start again, and record the first reading on day 0.' : Math.max(...xs) < 7 ? `Your readings stop at day ${Math.max(...xs)}. Keep going to at least day 7, to see what happens in the end.` : ''; },
+            why: 'A reading each day, from the day the tubes were set up until the level had stopped moving: enough to see the whole shape.' },
+
+          { type: 'plot', title: 'Plot your readings',
+            ask: 'Plot each reading as a cross: across to the day, then up to the air used up.' },
+
+          { type: 'trend', title: 'The pattern',
+            ask: 'Describe the shape of your graph.',
+            options: ['It rises quickly at first, then more and more slowly, and levels off', 'It rises by the same amount each day', 'It rises more and more quickly', 'It rises, then falls'],
+            answer: 0,
+            wrong: { 1: 'Compare the air used up on the first day with the air used up between day 7 and day 8.', 2: 'Where is your graph steepest, at the start or at the end?', 3: 'Is any reading lower than the one before it, allowing for a fifth of a cm³ of wobble?' },
+            why: 'About 5 cm³ was used up on the first day, but almost nothing in the last two. The crosses climb steeply, then level off at about 10.4 cm³.' },
+
+          { type: 'verdict', ask: 'Does your evidence support your prediction?', truth: [0],
+            yes: 'Your evidence supports it: the rusting used up about a fifth of the air, and then no more.',
+            no: 'Your evidence overturned it. The rusting used up about 10.4 cm³ of the 50.0 cm³, about a fifth of the air, and then stopped.' },
+
+          { type: 'number', title: 'Where it levels off',
+            fig: { type: 'iqgraph', fit: true },
+            ask: 'Follow the curve to the right. About how much air is used up by the time it levels off?',
+            answer: 10.4, tol: 0.6, unit: 'cm³',
+            hint: 'Look at your last two or three readings. Where are they settling?',
+            why: 'The last readings settle at about 10.4 cm³: after that, waiting longer uses up no more air.' },
+
+          { type: 'number', title: 'What share of the air?',
+            ask: 'The tube held 50.0 cm³ of air. What percentage of it did the rusting use up?',
+            answer: 21, tol: 2, unit: '%',
+            hint: 'The air used up ÷ 50.0 × 100%.',
+            why: '10.4 ÷ 50.0 × 100% is about 21%: about a fifth of the air.' },
+
+          { type: 'choice', title: 'Why does it stop?',
+            ask: 'There is plenty of iron wool left, still grey under the rust. So why does the level stop rising?',
+            options: ['The oxygen in the tube is used up, and the rest of the air does not react with the iron', 'The iron wool is all used up', 'The water in the trough is all used up', 'The tube is full of water'],
+            answer: 0,
+            wrong: { 1: 'Plenty of grey iron is left. What else does rusting need from the tube?', 2: 'The trough is still full. What does rusting take from the air?', 3: 'Most of the tube still holds gas. What is that gas, if not oxygen?' },
+            why: 'Rusting takes oxygen from the air. Once the oxygen is used up, the rusting stops, though iron and water are left. So about 21 parts in every 100 of the air are oxygen; the rest is mostly nitrogen, which does not react with the iron. The make up of air is studied in Sec 3 and 4.' },
+
+          { type: 'choice', title: 'Why does the water rise?',
+            ask: 'Nothing pulls on the water. Why does it rise up tube A?',
+            options: ['With the oxygen gone, the gas left in the tube presses less on the water, and the air outside pushes water up the tube', 'The rust sucks the water up', 'The iron wool soaks it up like a sponge', 'Water is attracted to iron'],
+            answer: 0,
+            wrong: { 1: 'Rust does not suck. What has changed in the gas above the water?', 2: 'The iron wool is at the top of the tube, out of the water. What has changed in the gas?', 3: 'Tube B has no iron wool. Would that explain A rising while B stays put?' },
+            why: 'With its oxygen gone, the gas left in the tube presses less on the water. The air outside still presses on the water in the trough, so it pushes water up the tube until the pressures balance: the same push that sends a drink up a straw.' },
+
+          { type: 'choice', title: 'Use it: the candle',
+            text: 'A candle covered by a jar goes out when the oxygen runs too low. A sensor in the jar shows that the flame typically goes out while about 16 parts in every 100 of the air are still oxygen. Fresh air has about 21.',
+            ask: 'About what share of the oxygen in the jar did the candle use before it went out?',
+            options: ['About a quarter: 5 of the 21 parts', 'All of it', 'About half of it', 'About three quarters: 16 of the 21 parts'],
+            answer: 0,
+            wrong: { 1: 'The sensor still shows oxygen when the flame goes out. How much is left?', 2: 'Work out how many of the 21 parts were used: 21 − 16.', 3: '16 parts are what is left, not what was used.' },
+            why: '21 − 16 = 5 parts in every 100 used, out of 21: about a quarter of the oxygen. A flame stops long before the oxygen runs out, but rusting iron goes on until almost none is left. That is why rusting, not a candle, is used to measure the oxygen in air.' },
+
+          { type: 'write', title: 'Write your conclusion',
+            ask: 'Say how much of the air the rusting used up, and how quickly, with evidence from your readings, and explain what happened.',
+            starters: ['The air used up rose', 'By day', 'The rusting stopped because', 'Tube B'],
+            points: ['The air used up rose quickly at first, then more slowly, and levelled off: a curve.', 'Evidence: about 5 cm³ by day 1, levelling off at about 10.4 cm³ of the 50.0 cm³.', 'Rusting used up the oxygen in the air, about a fifth of it (about 21%), then stopped though iron was left.', 'Tube B, the control, did not change, so the rise in A was caused by the rusting iron.'],
+            model: (lab) => { const d = Studio.inq.sorted(lab); const one = d.find((r) => r.x === 1), last = d[d.length - 1]; return `The air used up rose quickly at first, then more and more slowly, and levelled off: the graph is a curve.${one ? ` By day 1, ${one.y.toFixed(1)} cm³ had been used up;` : ''}${last ? ` by day ${last.x} it was ${last.y.toFixed(1)} cm³ of the 50.0 cm³, about ${Math.round(last.y / 50 * 100)}%.` : ''} Rusting takes oxygen from the air, and the water rose to take its place. The rusting stopped once the oxygen was used up, though iron wool was left, so about a fifth of the air is oxygen. Tube B, with no iron wool, did not change, so the rise in tube A was caused by the rusting.`; } },
+
+          { type: 'next', title: 'Your next question',
+            ask: 'What would you investigate next?',
+            ideas: ['Would dry iron wool use up any of the air at all?', 'Does iron wool wetted with salty water use up the oxygen sooner?', 'Would twice as much iron wool use up more than a fifth of the air?', 'Does iron wool coated in oil use up any air?'] },
+        ] },
     ],
 
     simulate: [

@@ -114,6 +114,7 @@
   I('p-refr', 'Refraction', 'Light changes speed and bends at a boundary; refractive index n = sin i / sin r.');
   I('p-tir', 'Total internal reflection', 'Beyond the critical angle, light is wholly reflected inside the denser medium, as in optical fibres.');
   I('p-lens', 'Thin converging lenses', 'Rays parallel to the principal axis converge at the focal point, forming real or virtual images.');
+  T('p-elec', 'physics', 'Electrical systems', 'Electrical systems', 'Lower Secondary Science topic 13. Its ideas open the Sec 3 and 4 electricity topics.');
   T('p-stat', 'physics', 'Static electricity');
   I('p-charge', 'Electric charge', 'Rubbing transfers electrons; like charges repel and unlike charges attract.');
   I('p-field', 'Electric fields', 'A region in which a charge feels a force, drawn with field lines.');
@@ -219,9 +220,10 @@
   I('b-ftest', 'Food tests', "Iodine for starch, Benedict's for reducing sugar, biuret for protein, the ethanol emulsion test for fats.");
   I('b-lk', 'How enzymes work', 'Biological catalysts; the substrate fits the active site, as in the lock and key model.');
   I('b-etemp', 'Enzymes, temperature and pH', 'Activity rises to an optimum, then falls as the active site changes shape and the enzyme is denatured.');
-  T('b-nuth', 'biology', 'Human nutrition', 'Nutrition in humans');
+  T('b-nuth', 'biology', 'Human digestive system', 'Nutrition in humans', 'Lower Secondary Science topic 14. Its ideas open the Sec 3 and 4 nutrition and enzyme topics.');
   I('b-dig', 'Digestion', 'Enzymes break large insoluble molecules into small soluble ones that can be absorbed.');
   I('b-abs', 'Absorption', 'Villi give the small intestine a huge surface area for nutrients to pass into the blood.');
+  T('b-trs', 'biology', 'Transport systems', 'Transport systems in living things', 'Lower Secondary Science topic 15. Its ideas open the Sec 3 and 4 transport topics.');
   T('b-th', 'biology', 'Transport in humans');
   I('b-heart', 'The heart and circulation', 'A double circulation: the heart pumps blood to the lungs and, separately, to the rest of the body.');
   I('b-vess', 'Blood vessels', 'Arteries carry blood at high pressure; veins at low pressure, with valves; capillaries exchange substances.');
@@ -254,7 +256,7 @@
   T('b-mg', 'biology', 'Molecular genetics');
   I('b-dna', 'DNA and genes', 'A double helix whose sequence of bases codes for the polypeptides a cell makes.');
   I('b-ge', 'Genetic engineering', 'Moving a gene into another organism, as when bacteria are made to produce human insulin.');
-  T('b-repro', 'biology', 'Reproduction');
+  T('b-repro', 'biology', 'Reproduction', 'Reproduction', 'Lower Secondary Science topic 16, the human sexual reproductive system. Its ideas open the Sec 3 and 4 topics on coordination, infectious diseases and inheritance.');
   I('b-div', 'Mitosis and meiosis', 'Mitosis makes identical cells for growth and repair; meiosis halves the chromosome number to make gametes.');
   I('b-prep', 'Reproduction in plants', 'Pollination, then fertilisation, then the seed and the fruit.');
   I('b-hrep', 'Human reproduction', 'Gametes, fertilisation, the menstrual cycle, and the placenta that supports the fetus.');
