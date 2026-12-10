@@ -387,6 +387,24 @@
         why: 'A flat part means time passes but the distance from home stays the same: at rest. A constant speed is a straight line that slopes.' },
     ],
 
+    explain: [
+      { q: 'Shop A sells a 2 kg bag of rice for $5.20. Shop B sells a 5 kg bag for $12.50. Which is the better buy? Explain.', marks: 2,
+        points: ['Shop A: $5.20 ÷ 2 = $2.60 for each kilogram', 'Shop B: $12.50 ÷ 5 = $2.50 for each kilogram, so Shop B is the better buy, because it costs less for the same mass'],
+        model: 'Compare the cost of the same mass. Shop A: $5.20 ÷ 2 = $2.60 for each kilogram. Shop B: $12.50 ÷ 5 = $2.50 for each kilogram. Shop B is the better buy, because each kilogram costs less.' },
+      { q: 'A bus travels 36 km in 45 minutes. Find its speed in km/h, and explain why 36 ÷ 45 does not give the speed in km/h.', marks: 3,
+        points: ['45 minutes is 0.75 hours', 'Speed = distance ÷ time = 36 ÷ 0.75 = 48 km/h', '36 ÷ 45 = 0.8 is the distance in kilometres for each minute; for km/h the time must be in hours'],
+        model: 'For a speed in km/h the time must be in hours: 45 minutes is 0.75 hours. Speed = distance ÷ time = 36 ÷ 0.75 = 48 km/h. Dividing 36 by 45 gives 0.8 km for each minute, a speed in km per minute, not km per hour.' },
+      { q: 'A cyclist rides 20 km at 20 km/h, then another 20 km at 10 km/h. A classmate says the average speed is 15 km/h. Explain why this is wrong, and find the average speed.', marks: 3,
+        points: ['The first 20 km takes 1 hour and the second 20 km takes 2 hours', 'Average speed = total distance ÷ total time = 40 ÷ 3, about 13.3 km/h', '15 km/h is the mean of the two speeds, but more time is spent at the slower speed, so it counts for more'],
+        model: 'Average speed is total distance ÷ total time. The first 20 km takes 20 ÷ 20 = 1 hour and the second takes 20 ÷ 10 = 2 hours, so 40 km take 3 hours: 40 ÷ 3 = 13.3 km/h to 1 decimal place. 15 km/h is the mean of the speeds, but the cyclist spends twice as long at 10 km/h, so the slower speed counts for more.' },
+      { q: 'A cheetah sprints at 30 m/s. A car travels at 100 km/h. Which is faster? Show your working.', marks: 2,
+        points: ['Change to the same unit: 30 m/s = 30 × 3.6 = 108 km/h (or 100 km/h = 100 ÷ 3.6, about 27.8 m/s)', 'The cheetah is faster, because 108 km/h is more than 100 km/h'],
+        model: 'Speeds can only be compared in the same unit. 30 m/s = 30 × 3.6 = 108 km/h. The cheetah is faster, because 108 km/h is more than the car’s 100 km/h.' },
+      { q: 'On a graph of distance from home against time, Ali’s line rises for 30 minutes, is flat for 15 minutes, then falls back to zero over 45 minutes. Describe his journey, and say whether he went faster on the way out or on the way back.', marks: 3,
+        points: ['He moves away from home for 30 minutes', 'He is at rest for 15 minutes, since his distance from home does not change', 'He comes back home in 45 minutes; he was faster on the way out, because he covered the same distance in less time, so that line is steeper'],
+        model: 'For 30 minutes Ali moves away from home, at a constant speed since the line is straight. For 15 minutes he is at rest: his distance from home does not change. Then he comes back home in 45 minutes. He went faster on the way out, because he covered the same distance in less time, so that line is steeper.' },
+    ],
+
     simulate: [
       { title: 'Race', intro: 'Set a runner’s speed and race. A dot marks each runner every second.', widget: { type: 'race', length: 100, runners: [{ name: 'Aisha', speed: 8 }, { name: 'Ben', speed: 6, ctl: { min: 1, max: 12, step: 0.5 } }] },
         prompts: ['At what speed does Ben finish at the same moment as Aisha? Why?', 'Halve Ben’s speed. What happens to the time?'] },
@@ -395,5 +413,20 @@
       { title: 'Two scales', intro: 'One speed, in km/h above and in m/s below.', widget: { type: 'dnl', a: { unit: 'km/h' }, b: { unit: 'm/s', max: 40, major: 10 }, k: 3.6, v: 10, step: 1 },
         prompts: ['Which is faster, 20 m/s or 60 km/h?', 'Why is a speed in km/h always 3.6 times the same speed in m/s?'] },
     ],
+
+    mindmap: {
+      root: 'Rate and speed',
+      nodes: ['Rate', 'Average rate', 'Speed', 'Distance', 'Time', 'Constant speed', 'Average speed', 'Total distance', 'Total time', 'At rest', 'Units', 'Travel graph', 'Gradient'],
+      links: [['Rate and speed', 'Rate', 'compares two quantities of different kinds as a'], ['Rate and speed', 'Speed', 'measures how fast an object moves as its']],
+      required: ['Rate', 'Average rate', 'Speed', 'Distance', 'Time', 'Constant speed', 'Average speed', 'Total distance', 'Total time', 'At rest', 'Units', 'Travel graph', 'Gradient'],
+      model: [
+        ['Speed', 'Rate', 'is a kind of'], ['Distance', 'Speed', 'divided by time gives'], ['Time', 'Speed', 'divides distance to give'],
+        ['Constant speed', 'Speed', 'is an unchanging'], ['Average rate', 'Rate', 'is the steady value of a changing'],
+        ['Average speed', 'Average rate', 'is one kind of'], ['Total distance', 'Average speed', 'divided by total time gives'], ['Total time', 'Average speed', 'divides total distance to give'],
+        ['Total time', 'At rest', 'includes time spent'], ['Units', 'Speed', 'change 1 m/s into 3.6 km/h for the same'],
+        ['Travel graph', 'Distance', 'plots against time the'], ['Gradient', 'Speed', 'of a travel graph is the'], ['Travel graph', 'Gradient', 'shows speed as its'],
+        ['At rest', 'Travel graph', 'is a flat part of a'], ['Constant speed', 'Travel graph', 'is a straight sloping line on a'],
+      ],
+    },
   });
 })();
