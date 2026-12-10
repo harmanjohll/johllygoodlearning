@@ -7,8 +7,9 @@
 (function () {
   'use strict';
   window.Studio.VERSION = {
-    n: 58, date: '6 Dec 2026',
+    n: 59, date: '7 Dec 2026',
     log: [
+      [59, '7 Dec 2026', 'The version number now sits under the greeting on the home page, so it is seen without scrolling; tap it to open what changed.'],
       [58, '6 Dec 2026', 'Kinds of chemical change, the fifth and last Chemical changes lesson: leave iron nails in four tubes for a week to find what rusting needs, heat green copper carbonate until it breaks down, coat an iron key with copper by electroplating, then sort combustion, oxidation, thermal decomposition and neutralisation, and weigh benefits against harms.'],
       [57, '6 Dec 2026', 'Acids and alkalis react, the fourth Chemical changes lesson: neutralise an acid from a burette a drop at a time, find the salt it leaves, and name the gas an acid makes with magnesium and with marble chips by testing it with a lighted splint or limewater.'],
       [56, '6 Dec 2026', 'Chemical changes opens in Chemistry with three lessons: something new (physical or chemical, and word equations), same atoms, new partners (atoms rearranged, and mass on a balance, open and sealed), and acid, alkali or neutral (litmus, Universal Indicator, butterfly pea and red cabbage).'],
