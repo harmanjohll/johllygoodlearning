@@ -55,6 +55,12 @@
    eggrig     boiled egg white in a protease, as one piece or cut into eight, weighed every hour (Biology)
    tuberig    a model gut of Visking tubing in water, the water outside tested for sugar every 5 minutes (Biology)
    drinkrig   sugar dissolved and made up to 100 cm³ in a flask, weighed on a zeroed balance (Biology)
+   celeryrig  a fresh stalk of celery stood in red dye for a time, then split along its length and the red measured (Biology)
+   jellyrig   a purple dye spreading down into clear jelly in a test tube, its depth read every 4 hours (Biology)
+   pulserig   steps up onto a bench in time with a metronome for 2 minutes, then the pulse counted at the wrist (Biology)
+   raisinrig  ten raisins soaked in water or a strong syrup, blotted dry and weighed every hour (Biology)
+   combirig   pairs of cards in the heredity model, and every kind of egg they can make, counted (Biology)
+   poprig     the world's population: the year each billion was reached, from the United Nations (Biology)
    A rig shows the apparatus and its controls and gives a reading
    when asked: read() for the current setting (or null while a run
    is going), at(x) for a setting chosen by code. See inquiry.js.
@@ -4161,4 +4167,166 @@
     };
   });
   S.raisinMass = raisinMass;
+
+  /* ---------- combirig: the heredity model's pairs of cards, and every kind of egg they can make ---------- */
+  // The model of the Puberty and heredity lesson: a parent has pairs of cards, and every egg takes one card from each
+  // pair. With n pairs there are 2 to the power n kinds of egg, counted exactly: a model, not a cell. Up to 8 pairs are
+  // drawn (256 eggs); an aim screen may set up to 12, which is shown as a count only.
+  const CB_MUM = '#b0506a', CB_DRAW = 8, CB_MAX = 12;
+  const grp = (v) => String(v).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+  S.rig('combirig', (host, cfg, api) => {
+    const W = 340, H = 236, AX = 136, AY = 30, AW = 194, AH = 180, still = S.reducedMotion();
+    let n = cfg.n || 1, off = false, moving = false, raf = 0, t0 = 0, pf = 1;
+    const w = el('div', 'rg'); host.appendChild(w);
+    w.innerHTML = `<div class="rg-stage"><svg class="rg-svg" viewBox="0 0 ${W} ${H}" role="img"></svg></div>`;
+    const svg = w.querySelector('svg');
+    const read = el('div', 'rg-read'); w.appendChild(read);
+    const row = el('div', 'rg-ctl', '<button class="btn" type="button" data-go>Add a pair</button><button class="btn quiet small" type="button" data-again>Start again</button>'); w.appendChild(row);
+    const go = row.querySelector('[data-go]'), again = row.querySelector('[data-again]');
+    const note = el('div', 'rg-note'); w.appendChild(note);
+    w.appendChild(el('div', 'rg-small', 'The heredity model from the lessons, counted. Each pair of cards stands for one pair of the instructions in the nucleus, and every egg takes one card from each pair. The mother’s pairs are shown; a father’s sperm are made in the same way. A model, not a real cell.'));
+    go.addEventListener('click', () => {
+      if (off || moving || n >= CB_DRAW) return;
+      n += 1;
+      if (still) { pf = 1; draw(); api.changed(); return; }
+      moving = true; pf = 0; t0 = performance.now(); draw(); api.changed(); raf = requestAnimationFrame(frame);
+    });
+    again.addEventListener('click', () => { if (off || moving) return; n = 1; pf = 1; draw(); api.changed(); });
+    function frame(now) {
+      if (!host.isConnected) return;
+      pf = clamp((now - t0) / 750, 0, 1); draw();
+      if (pf < 1) raf = requestAnimationFrame(frame); else { raf = 0; moving = false; draw(); api.changed(); }
+    }
+    const tile = (x, y, k, solid, a) => `<g style="opacity:${a}"><rect x="${x}" y="${y}" width="32" height="16" rx="4" style="fill:${solid ? CB_MUM : 'var(--paper)'};stroke:${CB_MUM};stroke-width:1.6"/><text class="num" x="${x + 16}" y="${y + 12}" text-anchor="middle" style="font-size:11px;fill:${solid ? '#fff' : CB_MUM}">${k + 1}</text></g>`;
+    function draw() {
+      const N = 2 ** n;
+      let g = `<text x="14" y="18">the mother’s pairs</text><text x="${AX + AW / 2}" y="18" text-anchor="middle">every kind of egg</text>`;
+      const shown = Math.min(n, CB_DRAW);
+      for (let k = 0; k < shown; k++) {
+        const y = AY + 4 + k * 21, a = moving && k === n - 1 ? pf : 1;
+        g += tile(18, y, k, true, a) + `<text x="65" y="${y + 12}" text-anchor="middle" style="font-size:11px;opacity:${a}">or</text>` + tile(78, y, k, false, a);
+      }
+      if (n > CB_DRAW) g += `<text x="64" y="${AY + 4 + CB_DRAW * 21 + 10}" text-anchor="middle" style="font-size:11px">and ${n - CB_DRAW} more pair${n - CB_DRAW > 1 ? 's' : ''}</text>`;
+      g += `<line x1="${AX - 8}" y1="${AY}" x2="${AX - 8}" y2="${AY + AH}" style="stroke:var(--line);stroke-width:1"/>`;
+      if (n <= CB_DRAW) {
+        const cols = 2 ** Math.ceil(n / 2), rows = 2 ** Math.floor(n / 2), cell = Math.min(AW / cols, AH / rows); // each pair doubles the columns or the rows, in turn
+        const r = Math.min(24, cell * 0.42), x0 = AX + (AW - cols * cell) / 2 + cell / 2, y0 = AY + (AH - rows * cell) / 2 + cell / 2;
+        const marks = n <= 5 && r >= 8.5, s = Math.min(6, (1.45 * r) / (n * 1.35)), gap = 0.35 * s, mw = n * s + (n - 1) * gap;
+        for (let i = 0; i < N; i++) {
+          const cx = f1(x0 + (i % cols) * cell), cy = f1(y0 + Math.floor(i / cols) * cell), grow = moving && i >= N / 2 ? pf : 1;
+          const rr = f1(r * grow);
+          if (rr <= 0.2) continue;
+          g += `<circle cx="${cx}" cy="${cy}" r="${rr}" style="fill:color-mix(in srgb,${CB_MUM} 12%,var(--paper));stroke:color-mix(in srgb,${CB_MUM} 75%,var(--ink));stroke-width:${r > 8 ? 1.2 : 0.7}"/>`;
+          if (marks && grow === 1) for (let k = 0; k < n; k++) {
+            const hollow = (i >> k) & 1, mx = f1(cx - mw / 2 + k * (s + gap)), my = f1(cy - s / 2);
+            g += `<rect x="${mx}" y="${my}" width="${f1(s)}" height="${f1(s)}" rx="${f1(s * 0.2)}" style="fill:${hollow ? 'var(--paper)' : CB_MUM};stroke:${CB_MUM};stroke-width:${hollow ? 0.8 : 0}"/>`;
+          }
+        }
+      } else {
+        g += `<rect x="${AX + 12}" y="${AY + 40}" width="${AW - 24}" height="96" rx="12" style="fill:color-mix(in srgb,${CB_MUM} 10%,var(--paper));stroke:color-mix(in srgb,${CB_MUM} 60%,var(--ink));stroke-width:1.2"/>`;
+        g += `<text class="key" x="${AX + AW / 2}" y="${AY + 80}" text-anchor="middle" style="font-size:20px">${grp(N)}</text><text x="${AX + AW / 2}" y="${AY + 102}" text-anchor="middle">kinds of egg,</text><text x="${AX + AW / 2}" y="${AY + 118}" text-anchor="middle">too many to draw</text>`;
+      }
+      g += `<text x="14" y="${H - 6}" style="font-size:11px">solid or hollow: which card of each pair the egg took</text>`;
+      svg.innerHTML = g;
+      svg.setAttribute('aria-label', `${n} pair${n > 1 ? 's' : ''} of cards. Every egg takes one card from each pair, so there are ${N} kinds of egg, each one different.`);
+      read.innerHTML = `<span>Pairs of cards</span><b>${n}</b><span>Kinds of egg</span><b>${moving ? 'counting' : grp(N)}</b><span>Cards in each egg</span><b>${n}</b>`;
+      note.textContent = moving ? 'Every kind of egg there was can now take either card of the new pair…'
+        : n === 1 ? 'One pair: an egg takes the solid card 1 or the hollow card 1. Record it, then add a pair.'
+          : n > CB_DRAW ? `${n} pairs: ${grp(N)} kinds of egg.`
+            : n === CB_DRAW ? `Eight pairs: ${N} kinds of egg. Any more would be too many to draw.`
+              : `${n} pairs: ${N} kinds of egg, each one different. Record it, then add a pair.`;
+      go.disabled = off || moving || n >= CB_DRAW;
+      go.textContent = n >= CB_DRAW ? 'Too many to draw' : 'Add a pair';
+      again.disabled = off || moving || n === 1;
+    }
+    draw();
+    const rowAt = (x) => ({ x, y: 2 ** x });
+    return {
+      read: () => (moving ? null : rowAt(n)),
+      at: (x) => rowAt(x),
+      set(x) { if (!Number.isInteger(x) || x < 1 || x > CB_MAX) return null; cancelAnimationFrame(raf); raf = 0; moving = false; pf = 1; n = x; draw(); return rowAt(x); },
+      lock(on) { off = on; draw(); },
+      destroy() { cancelAnimationFrame(raf); raf = 0; },
+    };
+  });
+
+  /* ---------- poprig: the world's population, the year each billion was reached ---------- */
+  // The United Nations' figures: 1 billion in about 1804, then 2 in 1927, 3 in 1960, 4 in 1974, 5 in 1987, 6 in 1999,
+  // 7 in 2011 and 8 in 2022. Real data, not a model. The early years are estimates made from old records; the later
+  // ones rest on censuses.
+  const POP = [[1804, 1], [1927, 2], [1960, 3], [1974, 4], [1987, 5], [1999, 6], [2011, 7], [2022, 8]];
+  const popRow = (k) => ({ x: POP[k][0], y: POP[k][1], gap: k ? POP[k][0] - POP[k - 1][0] : null });
+  S.rig('poprig', (host, cfg, api) => {
+    const W = 340, H = 226, TY = 180, still = S.reducedMotion();
+    const TX = (yr) => 24 + (yr - 1800) / 230 * 292;
+    let k = 0, off = false, moving = false, raf = 0, t0 = 0, pf = 1;
+    const w = el('div', 'rg'); host.appendChild(w);
+    w.innerHTML = `<div class="rg-stage"><svg class="rg-svg" viewBox="0 0 ${W} ${H}" role="img"></svg></div>`;
+    const svg = w.querySelector('svg');
+    const read = el('div', 'rg-read'); w.appendChild(read);
+    const row = el('div', 'rg-ctl', '<button class="btn" type="button" data-go>Next billion</button><button class="btn quiet small" type="button" data-again>Start again</button>'); w.appendChild(row);
+    const go = row.querySelector('[data-go]'), again = row.querySelector('[data-again]');
+    const note = el('div', 'rg-note'); w.appendChild(note);
+    w.appendChild(el('div', 'rg-small', 'The year the world’s population reached each billion, from the United Nations. Nobody counted the whole world before about 1950, so the early years are estimates made from old records; the later ones rest on censuses, counts of everyone in each country.'));
+    go.addEventListener('click', () => {
+      if (off || moving || k >= POP.length - 1) return;
+      k += 1;
+      if (still) { pf = 1; draw(); api.changed(); return; }
+      moving = true; pf = 0; t0 = performance.now(); draw(); api.changed(); raf = requestAnimationFrame(frame);
+    });
+    again.addEventListener('click', () => { if (off || moving) return; k = 0; pf = 1; draw(); api.changed(); });
+    function frame(now) {
+      if (!host.isConnected) return;
+      pf = clamp((now - t0) / 1000, 0, 1); draw();
+      if (pf < 1) raf = requestAnimationFrame(frame); else { raf = 0; moving = false; draw(); api.changed(); }
+    }
+    const person = (cx, on, a = 1) => {
+      const st = on ? 'fill:color-mix(in srgb,var(--subj) 70%,var(--paper));stroke:var(--ink2);stroke-width:1' : 'fill:none;stroke:var(--ink3);stroke-width:1;stroke-dasharray:3 2';
+      return `<g style="opacity:${a}"><circle cx="${cx}" cy="70" r="6" style="${st}"/><path d="M${cx - 10} 108V90q0 -11 10 -11q10 0 10 11V108z" style="${st}"/></g>`;
+    };
+    function draw() {
+      const [yr, b] = POP[k], prev = k ? POP[k - 1][0] : yr;
+      const shownYr = moving ? Math.round(prev + (yr - prev) * pf) : yr;
+      let g = `<rect class="lcd" x="16" y="12" width="76" height="28" rx="4"/><text class="lcdt" x="84" y="31" text-anchor="end">${shownYr}</text><text x="100" y="31">${moving ? 'years passing' : `${b} billion people`}</text>`;
+      for (let j = 0; j < POP.length; j++) {
+        const cx = 34 + j * 39, on = j <= k;
+        g += person(cx, on, moving && j === k ? pf : 1);
+        if (on && !(moving && j === k)) g += `<text class="num" x="${cx}" y="124" text-anchor="middle" style="font-size:10.5px">${POP[j][0]}</text>`;
+      }
+      g += `<text x="${W / 2}" y="144" text-anchor="middle" style="font-size:11px">one figure for each billion people</text>`;
+      g += `<line x1="${TX(1800)}" y1="${TY}" x2="${TX(2030)}" y2="${TY}" style="stroke:var(--ink2);stroke-width:1.4"/>`;
+      for (let t = 1800; t <= 2000; t += 50) g += `<line x1="${f1(TX(t))}" y1="${TY}" x2="${f1(TX(t))}" y2="${TY + 6}" style="stroke:var(--ink2);stroke-width:1.2"/><text class="num" x="${f1(TX(t))}" y="${TY + 19}" text-anchor="middle" style="font-size:10.5px">${t}</text>`;
+      for (let j = 0; j <= k; j++) {
+        if (moving && j === k) continue;
+        g += `<circle cx="${f1(TX(POP[j][0]))}" cy="${TY}" r="4" style="fill:var(--subj);stroke:var(--paper);stroke-width:1.2"/>`;
+      }
+      if (moving) g += `<circle cx="${f1(TX(shownYr))}" cy="${TY}" r="4.5" style="fill:none;stroke:var(--subj);stroke-width:2"/>`;
+      if (k > 0 && !moving) {
+        const xa = TX(prev), xb = TX(yr), mid = (xa + xb) / 2;
+        g += `<path d="M${f1(xa)} ${TY - 8}V${TY - 14}H${f1(xb)}V${TY - 8}" style="fill:none;stroke:var(--ink2);stroke-width:1.1"/>`;
+        g += `<text class="halo" x="${f1(Math.min(W - 40, Math.max(40, mid)))}" y="${TY - 19}" text-anchor="middle" style="font-size:11px">${yr - prev} years</text>`;
+      }
+      svg.innerHTML = g;
+      svg.setAttribute('aria-label', `${yr}: the world's population reaches ${b} billion${k ? `, ${yr - prev} years after it reached ${b - 1} billion` : ''}.`);
+      const r = popRow(k);
+      read.innerHTML = `<span>Year</span><b>${moving ? shownYr : yr}</b><span>World population</span><b>${moving ? 'growing' : `${b} billion`}</b><span>Since the last billion</span><b>${moving ? 'counting' : r.gap ? `${r.gap} years` : 'the first'}</b>`;
+      note.textContent = moving ? 'The years pass…'
+        : k === 0 ? 'About 1804: 1 billion people, after all of human history. Record it, then go on to the next billion.'
+          : k >= POP.length - 1 ? `2022: 8 billion people, ${r.gap} years after 7 billion. That is the latest billion.`
+            : `${yr}: ${b} billion people, ${r.gap} years after ${b - 1} billion. Record it, then go on.`;
+      go.disabled = off || moving || k >= POP.length - 1;
+      go.textContent = k >= POP.length - 1 ? 'The latest billion' : 'Next billion';
+      again.disabled = off || moving || k === 0;
+    }
+    draw();
+    const idx = (x) => POP.findIndex((p) => p[0] === x);
+    return {
+      read: () => (moving ? null : popRow(k)),
+      at: (x) => { const j = idx(x); return j < 0 ? null : popRow(j); },
+      set(x) { const j = idx(x); if (j < 0) return null; cancelAnimationFrame(raf); raf = 0; moving = false; pf = 1; k = j; draw(); return popRow(j); },
+      lock(on) { off = on; draw(); },
+      destroy() { cancelAnimationFrame(raf); raf = 0; },
+    };
+  });
+  S.popData = POP;
 })();

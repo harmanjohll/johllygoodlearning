@@ -414,6 +414,32 @@ const ok = (name, cond, extra) => res.push(`${cond ? 'PASS' : 'FAIL'} ${name}${e
   await p.click('.rg-ctl [data-again]'); await p.waitForTimeout(60);
   ok('raisinrig: Start again returns to hour 0', /Timehour 0.*raisins5\.00 g/.test(await rd()), await rd());
   ok('raisinrig: in water the mass rises every hour; in the syrup it stays within 0.2 g of 5.00', await p.evaluate(() => { const a = [0, 1, 2, 3, 4, 5, 6, 7, 8].map((t) => Studio.raisinMass('water', t)), b = [0, 1, 2, 3, 4, 5, 6, 7, 8].map((t) => Studio.raisinMass('syrup', t)); return a.every((v, i) => !i || v > a[i - 1]) && b.every((v) => Math.abs(v - 5) < 0.2); }));
+  await go('#/i/b-repro/kinds', { 'draft:b-repro/kinds': { i: 2, lab: { data: [] } } });
+  const eggs = () => p.$$eval('.rg-svg circle', (c) => c.length);
+  ok('combirig: one pair, two kinds of egg, ready to record', /cards1Kinds of egg2/.test(await rd()) && (await eggs()) === 2 && !(await p.$eval(recBtn, (e) => e.disabled)), await rd());
+  await p.click('.rg-ctl [data-go]');
+  ok('combirig: record disabled while the new kinds appear', await p.$eval(recBtn, (e) => e.disabled));
+  await p.waitForFunction((s) => !document.querySelector(s).disabled, recBtn, { timeout: 8000 });
+  ok('combirig: two pairs, four kinds, four eggs drawn', /cards2Kinds of egg4/.test(await rd()) && (await eggs()) === 4, await rd());
+  for (let k = 0; k < 6; k++) { await p.click('.rg-ctl [data-go]'); await p.waitForFunction((s) => !document.querySelector(s).disabled, recBtn, { timeout: 8000 }); }
+  ok('combirig: eight pairs, 256 kinds, 256 eggs drawn, and it stops there', /cards8Kinds of egg256/.test(await rd()) && (await eggs()) === 256 && await p.$eval('.rg-ctl [data-go]', (e) => e.disabled), await rd());
+  ok('combirig: the 256 eggs sit in a full 16 by 16 grid', await p.$$eval('.rg-svg circle', (c) => new Set(c.map((e) => e.getAttribute('cx'))).size === 16 && new Set(c.map((e) => e.getAttribute('cy'))).size === 16));
+  await p.click('.rg-ctl [data-again]'); await p.waitForTimeout(60);
+  ok('combirig: Start again returns to one pair', /cards1Kinds of egg2/.test(await rd()), await rd());
+  ok('combirig: set takes whole numbers of pairs from 1 to 12 only', await p.evaluate(() => { const r = Studio.rigs.combirig(document.createElement('div'), {}, { changed() {} }); const a = r.set(10), ok = a && a.y === 1024 && r.set(13) === null && r.set(0) === null && r.set(2.5) === null; r.destroy(); return ok; }));
+  await go('#/i/b-repro/billions', { 'draft:b-repro/billions': { i: 2, lab: { data: [] } } });
+  ok('poprig: 1804, 1 billion, the first, ready to record', /Year1804.*population1 billion.*billionthe first/.test(await rd()) && !(await p.$eval(recBtn, (e) => e.disabled)), await rd());
+  await p.click('.rg-ctl [data-go]');
+  ok('poprig: record disabled while the years pass', await p.$eval(recBtn, (e) => e.disabled));
+  await p.waitForFunction((s) => !document.querySelector(s).disabled, recBtn, { timeout: 8000 });
+  ok('poprig: 1927, 2 billion, 123 years after the first', /Year1927.*population2 billion.*billion123 years/.test(await rd()), await rd());
+  await p.click(recBtn); await p.waitForTimeout(60);
+  ok('poprig: the row keeps its years since the last billion', /1927\s*2\s*123/.test(await p.$eval('.iq-tbl tbody tr', (e) => e.innerText.replace(/\s+/g, ' '))), await p.$eval('.iq-tbl tbody tr', (e) => e.innerText));
+  for (let k = 0; k < 6; k++) { await p.click('.rg-ctl [data-go]'); await p.waitForFunction((s) => !document.querySelector(s).disabled, recBtn, { timeout: 8000 }); }
+  ok('poprig: 2022, 8 billion, 11 years, and it stops there', /Year2022.*population8 billion.*billion11 years/.test(await rd()) && await p.$eval('.rg-ctl [data-go]', (e) => e.disabled), await rd());
+  await p.click('.rg-ctl [data-again]'); await p.waitForTimeout(60);
+  ok('poprig: Start again returns to 1804', /Year1804/.test(await rd()), await rd());
+  ok('poprig: the UN years, and only those years can be set', await p.evaluate(() => { const r = Studio.rigs.poprig(document.createElement('div'), {}, { changed() {} }); const a = r.at(1960), ok = a && a.y === 3 && a.gap === 33 && r.at(1950) === null && r.set(2011).y === 7 && Studio.popData.map((q) => q[0]).join() === '1804,1927,1960,1974,1987,1999,2011,2022'; r.destroy(); return ok; }));
   ok('no console errors', errs.length === 0, errs.slice(0, 3).join(' | '));
   console.log(res.join('\n'));
   await b.close();

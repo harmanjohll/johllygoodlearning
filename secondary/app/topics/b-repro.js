@@ -76,11 +76,46 @@
    and faiths hold different views, with an invitation to talk
    them over with a parent. Harman was told this framing on 9 Dec
    2026 and asked to change it if he wished.
+   Investigations: How many kinds of egg? counts the heredity
+   model exactly (2 to the power n kinds for n pairs); it is a
+   model, flagged on the rig. The 23 pairs of a human nucleus are
+   named once, as chromosomes to come in Sec 3 and 4, and 2 to the
+   power 23 counts the model's combinations only: real cells mix
+   their genetic information further (crossing over, Sec 3 and 4),
+   which the screen says. About 70 million million kinds of child
+   is 2 to the power 46, rounded; far more than all the people who
+   have ever lived (about 117 billion, a common estimate) is safe.
+   Eight billion people uses the United Nations years for each
+   billion, as above; the early ones are estimates, said on the rig.
+   The yearly growth peaking at about 2% in the 1960s and falling
+   below 1% in 2020, and 2.5 billion in 1950, are United Nations
+   figures. Roughly 80 million people a year is 1 billion in about
+   12 years, the average from 1974 to 2022 (13, 12, 12 and 11
+   years). Singapore at about 6 million is rounded. The lab book's
+   curve joins the UN points smoothly (monotone cubic), reading
+   about 2.6 billion at 1950, so the reading screen allows 2.2 to
+   2.8.
    Copy rule: no hyphens or dashes in any visible text.
    ========================================================= */
 (function () {
   'use strict';
   const term = (s) => `<span class="term">${s}</span>`;
+  const m = (s) => `<span class="m">${s}</span>`;
+  const grp = (v) => String(v).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+  const kindsAt = (rows, x) => { const r = (rows || []).find((q) => q.x === x); return r ? r.y : null; };
+  // The UN's years for each billion, joined by a smooth curve that never overshoots (monotone cubic), for the lab book graph.
+  const POPY = [[1804, 1], [1927, 2], [1960, 3], [1974, 4], [1987, 5], [1999, 6], [2011, 7], [2022, 8]];
+  const popCurve = (() => {
+    const xs = POPY.map((p) => p[0]), ys = POPY.map((p) => p[1]), n = xs.length;
+    const d = xs.slice(1).map((x, i) => (ys[i + 1] - ys[i]) / (x - xs[i]));
+    const t = xs.map((x, i) => (i === 0 ? d[0] : i === n - 1 ? d[n - 2] : d[i - 1] * d[i] <= 0 ? 0 : 2 / (1 / d[i - 1] + 1 / d[i])));
+    return (x) => {
+      if (x < xs[0] || x > xs[n - 1]) return NaN;
+      let i = 0; while (i < n - 2 && x > xs[i + 1]) i++;
+      const h = xs[i + 1] - xs[i], u = (x - xs[i]) / h;
+      return (2 * u ** 3 - 3 * u ** 2 + 1) * ys[i] + (u ** 3 - 2 * u ** 2 + u) * h * t[i] + (-2 * u ** 3 + 3 * u ** 2) * ys[i + 1] + (u ** 3 - u ** 2) * h * t[i + 1];
+    };
+  })();
   const late = (d) => (d < 14 ? `On day ${d} the egg is still ripening in the ovary. Go later.` : `By day ${d} the egg has already been released. Go earlier.`);
   const fertileWrong = (d) => (d < 11 ? `Sperm released on day ${d} would die before the egg is released, on about day 14.` : `By day ${d}, the egg released on about day 14 has died.`);
 
@@ -600,6 +635,208 @@
         ['Sperm', 'Genetic information', 'carries'], ['Egg', 'Genetic information', 'carries'], ['Genetic information', 'Heredity', 'passed from parents to young is'],
       ],
     },
+
+    investigations: [
+      /* the heredity model counted: n pairs of cards give 2 to the power n kinds of egg (the starred outcome on a unique combination, LSS 16); a model */
+      { id: 'kinds', shape: 'exponential', title: 'How many kinds of egg?', mins: 14,
+        question: 'In the heredity model, how does the number of different kinds of egg depend on the number of pairs of cards?',
+        finding: `Each pair of cards added doubled the kinds of egg: 2, 4, 8, 16, 32, 64. With n pairs there are ${m('2<sup>n</sup>')} kinds, because every kind there was can take either card of the new pair. The graph climbs faster and faster: exponential growth, the rule of paper folded again and again. The genetic information in a human nucleus comes in 23 pairs, so one person can make about 8 million kinds of egg or sperm, and every child is a new combination of its parents.`,
+        vars: {
+          x: { label: 'pairs of cards', unit: '', min: 0, max: 8, major: 1, minor: 1, dp: 0 },
+          y: { label: 'kinds of egg', unit: '', min: 0, max: 280, major: 40, minor: 20, dp: 0 },
+        },
+        model: (x) => 2 ** x,
+        links: [
+          { to: 'lb-hered', text: `Every egg takes one card from each pair, so n pairs give ${m('2<sup>n</sup>')} kinds: why every child is a new combination of its parents.` },
+          { to: 'm-ind', text: `16 kinds of egg meeting 16 kinds of sperm give 256 kinds of child: ${m('2<sup>4</sup> × 2<sup>4</sup> = 2<sup>8</sup>')}, a law of indices.` },
+          { to: 'm-exp', text: 'Doubling with every pair added is exponential growth, the shape of paper folded again and again.' },
+          { to: 'm-prob', text: 'Each egg is a combined event, one of two cards from each pair: 2 × 2 × … × 2 outcomes, all equally likely in the model.' },
+        ],
+        screens: [
+          { type: 'predict', title: 'Wonder',
+            text: 'In Puberty and heredity, each parent in the model had four pairs of cards, and every egg took one card from each pair. That gave 16 kinds of egg. Now count what happens as pairs are added.',
+            ask: 'If the mother had 8 pairs of cards, twice as many, how many kinds of egg could she make?',
+            options: ['32: twice the pairs, twice the kinds', '24: eight more kinds', '64', '256'],
+            after: 'Your prediction is saved. First, plan the count.' },
+
+          { type: 'sort', title: 'Plan the count',
+            ask: 'Sort each one.',
+            bins: ['I change it', 'I count it', 'I keep it the same'],
+            items: [['The number of pairs of cards', 0], ['The number of different kinds of egg', 1], ['One card from each pair goes into every egg', 2], ['Each pair has two different cards, solid and hollow', 2]],
+            hint: 'One thing you choose, one thing you count. The rule for making an egg stays as it is.',
+            why: 'Change the number of pairs, count the kinds of egg, and keep the rule the same: one card from each pair, and two different cards in every pair. Then only the number of pairs can explain a difference.' },
+
+          { type: 'run', title: 'Add pairs and count',
+            ask: 'Record the count for one pair. Then add a pair and record, every time, up to at least six pairs.',
+            rig: { type: 'combirig' }, need: 6, max: 8, auto: [1, 2, 3, 4, 5, 6],
+            start: 'Record the count for one pair now. Then add a pair.', more: 'Add a pair, then record the next count.',
+            enough: (lab, set) => { const xs = new Set((lab[set] || []).map((r) => r.x)); const gap = [1, 2, 3, 4, 5, 6].filter((x) => !xs.has(x)); return gap.length ? `Your table has no count for ${gap.join(', ')} pair${gap.length > 1 || gap[0] !== 1 ? 's' : ''}. Record a count after every pair you add, from one pair to six, so the pattern has no gaps.` : ''; },
+            why: 'A count for every number of pairs from one to six: no gaps for the pattern to hide in.' },
+
+          { type: 'plot', title: 'Plot your counts',
+            ask: 'Plot each count as a cross: across to the pairs of cards, then up to the kinds of egg.' },
+
+          { type: 'trend', title: 'The pattern',
+            ask: 'Describe the shape of your graph.',
+            options: ['A curve that climbs faster and faster', 'A straight line through the origin', 'A curve that climbs quickly, then levels off', 'No clear pattern'],
+            answer: 0,
+            wrong: { 1: 'Compare the rise from 1 pair to 2 with the rise from 5 pairs to 6.', 2: 'Where is your graph steepest, at the start or at the end?', 3: 'Cover any one cross. Do the rest follow a smooth curve?' },
+            why: 'From 1 pair to 2 the kinds rose by 2; from 5 pairs to 6, by 32. Each rise is bigger than the one before, so the curve climbs faster and faster.' },
+
+          { type: 'verdict', ask: 'Does your evidence support your prediction?', truth: [3],
+            yes: 'Your evidence supports it: each pair doubles the kinds, so 8 pairs give 2 × 2 × 2 × 2 × 2 × 2 × 2 × 2 = 256.',
+            no: 'Your evidence overturned it. Each pair added doubled the kinds, so 8 pairs give 256, not twice 16. Most people guess by adding, or by doubling only once.' },
+
+          { type: 'choice', title: 'Find the rule',
+            fig: { type: 'iqtable' },
+            ask: 'Which rule gives the number of kinds of egg with n pairs of cards?',
+            options: [m('2<sup>n</sup>'), m('2n'), m('n<sup>2</sup>'), m('n + 1')],
+            answer: 0,
+            wrong: { 1: `Try it for 5 pairs: ${m('2 × 5 = 10')}. Does your table say 10?`, 2: `Try it for 3 pairs: ${m('3<sup>2</sup> = 9')}. Does your table say 9?`, 3: `Try it for 4 pairs: ${m('4 + 1 = 5')}. Does your table say 5?` },
+            why: `Each pair multiplies the kinds by 2, so with n pairs there are ${m('2 × 2 × … × 2')}, n of them: ${m('2<sup>n</sup>')}. Index notation counts the repeated factor, as it counts the layers of paper folded n times.` },
+
+          { type: 'choice', title: 'Why it doubles',
+            ask: 'Adding one more pair always doubles the kinds of egg. Why?',
+            options: ['Every kind of egg there was can now take either card of the new pair, so each kind becomes two', 'The new pair adds two more kinds of egg', 'Each egg now holds two more cards', 'The eggs divide in two'],
+            answer: 0,
+            wrong: { 1: 'With 5 pairs there were 32 kinds, and 6 pairs gave 64, not 34. What happens to each of the 32?', 2: 'Each egg takes only one card from the new pair. How many choices does that give each kind there was?', 3: 'An egg is never split in the model. Think of the choices: each kind there was, with the solid card or the hollow one.' },
+            why: 'Take the 32 kinds made with 5 pairs. Each can take the solid card or the hollow card of the sixth pair, so each becomes two kinds: 64. Doubling at every step, whatever the number, is exponential growth.' },
+
+          { type: 'aim', title: 'Use it, then test it',
+            text: 'Each pair doubles the kinds of egg.',
+            ask: 'What is the fewest pairs of cards that gives more than 1000 kinds of egg? Work it out; then the model is set to that many pairs.',
+            rig: { type: 'combirig' }, range: [1, 12], unit: 'pairs', whole: true,
+            outside: (v) => `The model takes from 1 to 12 pairs, and ${v} is outside that.`,
+            notWhole: 'Pairs come whole. Type a whole number.',
+            answer: 10,
+            goal: (r) => (r.y <= 1000 ? `${r.x} pairs give ${grp(r.y)} kinds: not yet more than 1000.` : r.y / 2 > 1000 ? `${r.x} pairs give ${grp(r.y)} kinds, more than 1000, but so would ${r.x - 1} pairs. Try fewer.` : ''),
+            hint: 'Keep doubling from your last count: 64, 128, 256, and on.',
+            hint2: `${m('2<sup>9</sup> = 512')}. Double it once more.`,
+            why: `${m('2<sup>9</sup> = 512')} and ${m('2<sup>10</sup> = 1024')}, so 10 pairs. Doubling climbs so fast that ten pairs already pass a thousand.` },
+
+          { type: 'choice', title: 'Your own pairs',
+            text: 'The genetic information in a human nucleus comes in 23 pairs, which you will meet as chromosomes in Sec 3 and 4. Each egg or sperm carries one of each pair, like one card from each pair in the model.',
+            ask: 'By the rule you found, about how many kinds of egg can one woman make?',
+            options: [`${m('2<sup>23</sup>')}: about 8 million`, '46: two for each pair', `${m('23<sup>2</sup>')}: 529`, '23: one for each pair'],
+            answer: 0,
+            wrong: { 1: 'That adds two for each pair. What did each pair do to the kinds in your table?', 2: `Check ${m('n<sup>2</sup>')} against your table: 3 pairs would give 9. Did they?`, 3: 'One pair alone gave 2 kinds. How do the kinds grow as pairs are added?' },
+            why: `${m('2<sup>23</sup> = 8 388 608')}: about 8 million kinds of egg, and a man can make as many kinds of sperm. Real cells also mix their genetic information in further ways, met in Sec 3 and 4, so the true number is larger still. This is why brothers and sisters differ.` },
+
+          { type: 'number', title: 'Use it: kinds of child',
+            text: 'In the model with 4 pairs each, the mother can make 16 kinds of egg and the father 16 kinds of sperm.',
+            ask: 'Any kind of egg can be fertilised by any kind of sperm. How many kinds of child can the two parents have, in the model?',
+            answer: 256, tol: 0, unit: 'kinds',
+            hint: 'Each of the 16 kinds of egg can meet each of the 16 kinds of sperm.',
+            why: `16 × 16 = 256 kinds of child, which is ${m('2<sup>4</sup> × 2<sup>4</sup> = 2<sup>8</sup>')}: the same as one parent with 8 pairs. With 23 pairs each, it is about 8 million × 8 million, about 70 million million kinds: far more than all the people who have ever lived. So, apart from identical twins, no two children are alike.` },
+
+          { type: 'write', title: 'Write your conclusion',
+            ask: 'State the rule, with evidence from your table, explain why each pair doubles the kinds, and say what it means for brothers and sisters.',
+            starters: ['With n pairs of cards there are', 'For example,', 'Each new pair', 'So every child'],
+            points: ['Rule: with n pairs there are 2 to the power n kinds of egg; the graph climbs faster and faster.', 'Evidence: counts from your table, such as 4 kinds for 2 pairs and 64 for 6.', 'Each new pair doubles the kinds, because every kind there was can take either card of the new pair.', 'So with many pairs, as in a human nucleus, there are millions of kinds of egg and sperm, and every child is a new combination.'],
+            model: (lab) => { const a = kindsAt(lab.data, 2), b = kindsAt(lab.data, 6); return `With n pairs of cards there are 2 to the power n kinds of egg, so the graph climbs faster and faster. For example, 2 pairs gave ${a != null ? a : 4} kinds and 6 pairs gave ${b != null ? b : 64}. Each new pair doubles the kinds, because every kind of egg there was can take either card of the new pair. A human nucleus holds 23 pairs, so one person can make about 8 million kinds of egg or sperm, and every child is a new combination of the genetic information of its mother and its father.`; } },
+
+          { type: 'next', title: 'Your next question',
+            ask: 'What would you investigate next?',
+            ideas: ['How many kinds of egg would there be if each pair had three different cards?', 'How many kinds of child can two parents with 5 pairs each have?', 'How many eggs must I deal at random before two are the same?', 'Why do identical twins share every card?'] },
+        ] },
+
+      /* the world's population: the UN's year for each billion, a curve from secondary data (the starred values outcome, LSS 16); real figures */
+      { id: 'billions', shape: 'curve', title: 'Eight billion people', mins: 14,
+        question: 'How has the world’s population grown since it first reached 1 billion, and is it still speeding up?',
+        finding: 'The second billion took 123 years, the third 33 and the fourth 14; since 1974 each billion has taken about 12 years. So the graph climbs faster and faster until about the 1970s, then runs nearly straight: roughly 80 million people are added each year. The same number added to a bigger population is a smaller percentage, so the yearly growth has fallen from about 2% in the 1960s to below 1% since 2020. The early figures are estimates; the later ones rest on censuses.',
+        vars: {
+          x: { label: 'year', unit: '', min: 1800, max: 2050, major: 50, minor: 10, dp: 0 },
+          y: { label: 'world population', unit: 'billions', min: 0, max: 9, major: 1, minor: 0.5, dp: 0 },
+          cols: [{ k: 'x', label: 'year', dp: 0 }, { k: 'y', label: 'world population', unit: 'billions', dp: 0 }, { k: 'gap', label: 'years since the last billion', dp: 0 }],
+        },
+        model: popCurve,
+        links: [
+          { to: 'lb-pop', text: 'Each billion since 1974 has taken about 12 years: about 80 million more people every year, who need food, water, energy and land.' },
+          { to: 'm-pct', text: 'The same number added each year is a smaller percentage of a bigger population: about 2% a year at 4 billion, about 1% at 8 billion.' },
+          { to: 'm-grad', text: 'Where the curve runs nearly straight, its gradient is a rate: about 80 million people a year.' },
+          { to: 'lb-rel', text: 'On the island, the mice levelled off at the number their food could support. A population cannot grow without limit.' },
+        ],
+        screens: [
+          { type: 'predict', title: 'Wonder',
+            text: 'About 1804, the world’s population reached 1 billion people, after all of human history. The second billion came in 1927, 123 years later.',
+            ask: 'How long do you think each billion after that took?',
+            options: ['About 123 years each, the same as the second', 'Longer and longer: it got harder to add people', 'Less and less time, every billion sooner than the last', 'Sooner and sooner at first, then about the same time each'],
+            after: 'Your prediction is saved. First, look at where the numbers come from.' },
+
+          { type: 'choice', title: 'Where the numbers come from',
+            ask: 'Nobody counted the whole world in 1804. Where do the figures come from?',
+            options: ['The early ones are estimates made from old records; the later ones rest on censuses, counts of everyone in each country', 'Someone counted every person in the world each year', 'They are guesses, with no evidence behind them', 'From photographs of the Earth taken from space'],
+            answer: 0,
+            wrong: { 1: 'No one has ever counted the whole world at once. How does a country count its people?', 2: 'Scientists base the early estimates on old records of countries and cities. Is that no evidence?', 3: 'There were no photographs from space in 1804. What records did exist?' },
+            why: 'Before about 1950 the figures are estimates, made from records such as tax rolls and church registers. Since then most countries have taken a census every ten years or so, and the United Nations gathers them. So the first points on your graph are the least certain, and the last the most trustworthy.' },
+
+          { type: 'run', title: 'Collect the figures',
+            ask: 'Record the first billion. Then go on to the next billion and record it, every time, up to 8 billion.',
+            rig: { type: 'poprig' }, need: 8, max: 8, auto: [1804, 1927, 1960, 1974, 1987, 1999, 2011, 2022],
+            start: 'Record the first billion now. Then go on to the next.', more: 'Go on to the next billion, then record it.',
+            enough: (lab, set) => { const n = (lab[set] || []).length; return n < 8 ? `Your table has ${n} of the 8 billions. Record every one, so the pattern has no gaps.` : ''; },
+            why: 'Every billion from the first to the eighth: the whole record, with no gaps.' },
+
+          { type: 'plot', title: 'Plot the figures',
+            ask: 'Plot each figure as a cross: across to the year, then up to the world population.' },
+
+          { type: 'trend', title: 'The pattern',
+            ask: 'Which description fits your graph?',
+            options: ['A curve that climbs faster and faster, then runs nearly straight', 'A straight line all the way', 'A curve that climbs faster and faster all the way', 'A curve that climbs quickly, then levels off'],
+            answer: 0,
+            wrong: { 1: 'Compare the gap from 1804 to 1927 with the gap from 1974 to 1987. Are the steps the same?', 2: 'Lay a ruler along the last five crosses. Do they bend away from it?', 3: 'Where is your graph steepest, at the start or towards the end?' },
+            why: 'From 1804 to the 1970s each billion came sooner than the last, so the curve steepens. From 1974 each took 11 to 13 years, so the last five crosses lie close to a straight line.' },
+
+          { type: 'verdict', ask: 'Does your evidence support your prediction?', truth: [3],
+            yes: 'Your evidence supports it: each billion came sooner until the 1970s, and since then each has taken about 12 years.',
+            no: 'Your evidence overturned it. The billions came sooner and sooner, 123, 33, then 14 years, and since 1974 each has taken 11 to 13 years: about the same.' },
+
+          { type: 'number', title: 'About 12 years each',
+            fig: { type: 'iqtable' },
+            ask: 'The 4th billion came in 1974 and the 8th in 2022. On average, how many years did each of those last four billions take?',
+            answer: 12, tol: 0.5, unit: 'years',
+            hint: 'Four billions in 2022 − 1974 years. Divide.',
+            why: '2022 − 1974 = 48 years for four billions, so 48 ÷ 4 = 12 years each, on average. Your table shows 13, 12, 12 and 11: close to steady.' },
+
+          { type: 'number', title: 'People each year',
+            ask: 'About 1 billion people were added every 12 years. About how many million people is that each year?',
+            answer: 83, tol: 3, unit: 'million',
+            hint: '1 billion is 1000 million. Divide by 12.',
+            why: '1000 million ÷ 12 is about 83 million people a year, about 14 times the population of Singapore, which is about 6 million. That is the gradient of the straight part of your graph: a rate, in people each year.' },
+
+          { type: 'choice', title: 'The same number, a smaller share',
+            text: 'In 1974 the world had 4 billion people, and in 2022 it had 8 billion. Roughly 80 million people were added each year in both.',
+            ask: 'What happened to the percentage growth each year?',
+            options: ['It halved, from about 2% to about 1%: the same number added is a smaller share of a bigger population', 'It stayed the same, since the same number was added', 'It doubled, since there were twice as many people', 'It fell to zero'],
+            answer: 0,
+            wrong: { 1: 'Work out 80 million as a percentage of 4 billion, then of 8 billion.', 2: 'Twice as many people, but the same number added each year. Is the share bigger or smaller?', 3: 'The population still grew by about 80 million a year. Is that zero?' },
+            why: '80 million out of 4000 million is 2%; out of 8000 million it is 1%. The United Nations reports that the yearly growth peaked at about 2% in the 1960s and fell below 1% in 2020. The number added each year is steady, but the percentage is falling.' },
+
+          { type: 'number', title: 'Read between the figures',
+            fig: { type: 'iqgraph', fit: true },
+            ask: 'Use the curve to estimate the world’s population in 1950.',
+            answer: 2.5, tol: 0.3, unit: 'billion',
+            hint: 'Find 1950 on the bottom scale, go up to the curve, then across to the side scale.',
+            why: 'About 2.5 billion, which is the United Nations figure for 1950. A straight line from 1927 to 1960 would give about 2.7, a little too much, because the curve bends upwards between them.' },
+
+          { type: 'choice', title: 'Use it: a growing town',
+            ask: 'A town’s population grows by the same number of people every year. What happens to its percentage growth?',
+            options: ['It falls each year, since the same number is a smaller share of a bigger town', 'It stays the same each year', 'It rises each year', 'It falls to zero after one year'],
+            answer: 0,
+            wrong: { 1: 'Try it: a town of 1000 that adds 100 a year. Work out the percentage in the first year and in the second.', 2: 'The number added stays the same while the town grows. Does the share grow or shrink?', 3: 'The town still grows each year. Can its growth be zero?' },
+            why: 'A town of 1000 that adds 100 people a year grows by 10% in the first year, but by 100 out of 1100, about 9%, in the second. The same number each year is a straight line on a graph and a falling percentage: the world since 1974.' },
+
+          { type: 'write', title: 'Write your conclusion',
+            ask: 'Describe how the world’s population has grown, with evidence from your table, and explain why the percentage growth has fallen.',
+            starters: ['From 1804 to the 1970s, the world’s population', 'For example,', 'Since 1974,', 'So the percentage growth'],
+            points: ['Shape: the population grew faster and faster until about the 1970s, then nearly steadily: a curve, then close to a straight line.', 'Evidence: 123 years for the second billion, 33 for the third, then about 12 years for each billion since 1974.', 'About 80 million people are added each year, but the same number is a smaller share of a bigger population, so the percentage growth fell from about 2% to about 1%.', 'The early figures are estimates; the later ones rest on censuses.'],
+            model: () => 'From 1804 to the 1970s, the world’s population grew faster and faster: the second billion took 123 years, the third 33 and the fourth only 14. Since 1974, each billion has taken about 12 years, from 13 down to 11, so the graph runs nearly straight, with about 80 million people added each year. The same number added to a bigger population is a smaller share, so the percentage growth fell from about 2% a year at 4 billion to about 1% at 8 billion. The early figures are estimates made from old records, so they are less certain than the later ones, which rest on censuses.' },
+
+          { type: 'next', title: 'Your next question',
+            ask: 'What would you investigate next?',
+            ideas: ['Has Singapore’s population grown in the same way?', 'Will the tenth billion take longer than the eighth?', 'Which countries’ populations are still growing fastest?', 'How has the number of children in a family changed since 1960?'] },
+        ] },
+    ],
 
     simulate: [
       { title: 'The female system', intro: 'Tap any part of the female reproductive system to read what it does.',

@@ -82,7 +82,7 @@
 .iq-todo span.cur{border-color:var(--subj);color:var(--ink);background:var(--soft)}
 .iq-todo span.done{border-color:transparent;color:var(--ink3);background:none}
 .iq-you{border-left:3px solid var(--subj);background:var(--paper);border-radius:0 8px 8px 0;padding:10px 14px;font-size:16.5px}
-.iq-you span{display:block;font-size:13.5px;color:var(--ink3);margin-bottom:2px}
+.iq-you>span:first-child{display:block;font-size:13.5px;color:var(--ink3);margin-bottom:2px}
 .iq-write{display:grid;gap:10px;width:100%}
 .iq-write textarea{min-height:150px;resize:vertical}
 .iq-chips{display:flex;flex-wrap:wrap;gap:8px}
