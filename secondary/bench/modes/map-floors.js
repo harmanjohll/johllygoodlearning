@@ -52,7 +52,7 @@
   /* Mathematics: Sec 1 and 2 */
   add('m-num', [
     ['lm-prime', 'Prime factorisation', 'Every whole number greater than 1 is a product of primes, such as 60 = 2² × 3 × 5. The prime factors give the HCF and the LCM, and square and cube roots.', 'Maths N1, Sec 1'],
-    ['lm-int', 'Negative numbers and integers', 'On the number line numbers increase to the right, so −8 < −3. A +1 and a −1 make a zero pair, worth 0: adding a negative is taking away, and taking away a negative is adding, so 2 − (−3) = 5.', 'Maths N1, Sec 1'],
+    ['lm-int', 'Negative numbers and integers', 'On the number line numbers increase to the right, so −8 < −3. A +1 and a −1 make a zero pair, worth 0: adding a negative is taking away, and taking away a negative is adding, so 2 − (−3) = 5. Multiplying or dividing two negatives gives a positive: (−3) × (−2) = 6.', 'Maths N1, Sec 1'],
     ['lm-real', 'The real numbers', 'Integers, other rational numbers such as ¾, and irrational numbers such as √2 and π each have a place on the number line; together they make up the real numbers. Compare them with <, >, ≤ and ≥.', 'Maths N1, Sec 1'],
     ['lm-sf', 'Rounding and estimation', 'Round to a stated number of decimal places or significant figures, and estimate an answer first to check that a calculator result is sensible.', 'Maths N1, Sec 1'],
   ]);

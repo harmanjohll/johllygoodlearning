@@ -1,5 +1,5 @@
 /* =========================================================
-   Secondary Studio: interactives for integers (Sec 1, N1.3 to 1.7)
+   Secondary Studio: interactives for integers (Sec 1, N1.3 and N1.5)
    numline   a number line: marked points, tap to place numbers,
              or hop along it from a start to reach a target
    counters  +1 and −1 counters, with zero pairs, to add and take away
@@ -56,7 +56,8 @@
   // cfg: min (−10), max (10), every (label spacing), snap (1), points [{ v, label }] to mark,
   // mode: 'show' | 'pick' | 'hop'.
   // pick: targets [v, ...] (or [{ v, label }]), placed one by one by tapping the line or with the steppers.
-  // hop: start, target, unit ('' or '°C'), words ([right, left], default ['Add', 'Take away']), maxStep (10), one (one move only).
+  // hop: start, target, unit ('' or '°C'), words ([right, left], default ['Add', 'Take away']), maxStep (10), one (one move only),
+  // moves { n, size }: exactly n moves, each of size (signed), as repeated addition for multiplying (the target follows from them).
   S.widget('numline', (host, cfg, ctx) => {
     const lo = cfg.min ?? -10, hi = cfg.max ?? 10, snap = cfg.snap || 1;
     const span = hi - lo, every = cfg.every || (span <= 12 ? 1 : span <= 24 ? 2 : 5);
@@ -170,6 +171,12 @@
       ready: () => (mode === 'pick' ? placed.length === targets.length : mode === 'hop' ? moves.length > 0 : true),
       check() {
         if (mode === 'pick') return { ok: placed.length === targets.length };
+        if (mode === 'hop' && cfg.moves) {
+          const { n: want, size: each } = cfg.moves, word = `${each > 0 ? '+' : MINUS}${sn(Math.abs(each))}`;
+          if (!moves.every((d) => near(d, each))) return { ok: false, msg: `Every move should be ${word}. Start again and make ${want} moves of ${word}.` };
+          if (moves.length !== want) return { ok: false, msg: `You made ${moves.length} move${moves.length === 1 ? '' : 's'} of ${word}. The question asks for ${want}.` };
+          return { ok: true };
+        }
         if (mode === 'hop') {
           const ok = near(pos, cfg.target) && (!cfg.one || moves.length === 1);
           return { ok, msg: ok ? '' : near(pos, cfg.target) ? 'You reached it, but in more than one move. Find the single move.' : `You ended at ${sn(pos)}${unit}. Read the question again: which way, and how far?` };
@@ -179,7 +186,8 @@
       retry() { wrong = null; if (mode === 'hop') { moves = []; pos = cfg.start ?? 0; } paint(); },
       reveal() {
         if (mode === 'pick') { placed = targets.map((t) => t.v); wrong = null; paint('Every number is in its place.'); }
-        if (mode === 'hop') { moves = [cfg.target - (cfg.start ?? 0)]; pos = cfg.target; size = Math.abs(moves[0]); paint(); }
+        if (mode === 'hop' && cfg.moves) { moves = new Array(cfg.moves.n).fill(cfg.moves.size); pos = (cfg.start ?? 0) + cfg.moves.n * cfg.moves.size; size = Math.abs(cfg.moves.size); paint(); }
+        else if (mode === 'hop') { moves = [cfg.target - (cfg.start ?? 0)]; pos = cfg.target; size = Math.abs(moves[0]); paint(); }
       },
     };
   });

@@ -161,6 +161,39 @@ const URL = 'http://localhost:8780/secondary/index.html';
   await times('[data-d="1"]', 4); await click('[data-go="-1"]');
   expect('hop: take away 5 from 2', (await head()) === '2 − 5 = −3' && /crossing 0 after 2/.test(await note()), (await head()) + ' | ' + (await note()));
 
+  /* numline, hop with repeated moves: 3 × (−2) as three moves of −2 */
+  const REP = { min: -10, max: 10, mode: 'hop', start: 0, moves: { n: 3, size: -2 }, maxStep: 5 };
+  await mount('numline', REP);
+  await times('[data-d="1"]', 1); await click('[data-go="-1"]'); await click('[data-go="-1"]');
+  c = await call('check'); expect('moves: two of −2 is too few', c && !c.ok && /You made 2 moves of −2\. The question asks for 3\./.test(c.msg), JSON.stringify(c));
+  await click('[data-go="-1"]');
+  expect('moves: three moves of −2 reach −6', (await head()) === '0 − 2 − 2 − 2 = −6' && (await svgText()).split('−2').length - 1 >= 3, (await head()) + ' | ' + (await svgText()));
+  c = await call('check'); expect('moves: check passes', c && c.ok, JSON.stringify(c));
+  await shot('moves'); await fits('moves'); await dash('moves');
+  await call('retry'); await times('[data-d="1"]', 3); await click('[data-go="-1"]'); await times('[data-d="-1"]', 4); await click('[data-go="-1"]');
+  c = await call('check'); expect('moves: −6 by −5 then −1 is refused', c && !c.ok && /Every move should be −2\. Start again and make 3 moves of −2\./.test(c.msg), JSON.stringify(c));
+  await call('retry'); await click('[data-d="1"]'); await click('[data-go="1"]'); await click('[data-go="1"]'); await click('[data-go="1"]');
+  c = await call('check'); expect('moves: +2 three times is the wrong way', c && !c.ok && /Every move should be −2/.test(c.msg), JSON.stringify(c));
+  await call('reveal');
+  c = await call('check'); expect('moves: reveal makes the three moves', c && c.ok && (await head()) === '0 − 2 − 2 − 2 = −6', JSON.stringify(c) + (await head()));
+
+  /* numline, pick in quarters: fractions and decimals */
+  await mount('numline', { min: -3, max: 3, snap: 0.25, mode: 'pick', targets: [{ v: -1.5, label: '−1.5' }, { v: 0.75, label: '¾' }, { v: -2.25, label: '−2¼' }] });
+  expect('quarters: asks for −1.5', (await head()) === 'Place −1.5', await head());
+  await tapAt(1.5, -3, 3);
+  expect('quarters: 1.5 for −1.5 is the other side of 0', /That is 1\.5, on the other side of 0/.test(await note()), await note());
+  await tapAt(-1.5, -3, 3);
+  expect('quarters: −1.5 placed', (await head()) === 'Place ¾', await head());
+  await times('[data-d="1"]', 9);
+  expect('quarters: the stepper moves in quarters', (await text('.iw-val')) === '0.75', await text('.iw-val'));
+  await click('[data-put]');
+  await tapAt(-2.25, -3, 3);
+  c = await call('check'); expect('quarters: all three placed', c && c.ok, JSON.stringify(c) + (await note()));
+  await shot('quarters'); await fits('quarters'); await dash('quarters');
+  await mount('numline', { min: -2, max: 4, points: [{ v: -1.5, label: '−1.5' }, { v: Math.SQRT2, label: '√2' }, { v: Math.PI, label: 'π' }], static: true });
+  expect('real: √2 and π marked', /√2/.test(await svgText()) && /π/.test(await svgText()), await svgText());
+  await shot('real'); await fits('real'); await dash('real');
+
   /* numline, show: the figures of the lesson */
   await mount('numline', { min: -4, max: 4, points: [{ v: 2, label: 'you' }], static: true });
   expect('show: no controls and no heading', !(await p.$('#mt-host button')) && !(await p.$('#mt-host .iw-head')) && !(await p.$('#mt-host .nw-note')));

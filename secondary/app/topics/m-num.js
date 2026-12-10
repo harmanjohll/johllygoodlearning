@@ -2,11 +2,13 @@
    Mathematics · Number and indices · Sec 1
    Unit: primes, prime factorisation, HCF, LCM, squares, cubes
    and their roots; negative numbers, integers and their operations.
-   Source: MOE G3 Mathematics syllabus, Sec 1, N1.1 to N1.3, N1.5
-   and N1.6. Interactives are in widgets/number.js and
+   Source: MOE G3 Mathematics syllabus, Sec 1, N1.1 to N1.6. Interactives are in widgets/number.js and
    widgets/integers.js (the number line and the counters).
    Scope notes: −18 °C is the usual recommended freezer temperature.
    Counters are the usual zero pair model; the hollow counter is −1.
+   A negative times a negative is shown by a pattern and by taking
+   groups of counters away, both usual school models, not a proof.
+   That √2 and π are irrational is stated, not proved (beyond Sec 1).
    Copy rule: no hyphens or dashes in any visible text.
    ========================================================= */
 (function () {
@@ -107,9 +109,9 @@
 
   window.Studio.topic({
     id: 'm-num', subject: 'maths', floor: 1,
-    unit: 'Sec 1: primes, roots and integers',
-    blurb: 'Primes are the building blocks of every whole number. This first unit takes you from primes to prime factorisation, then uses it to find the HCF, the LCM, and square and cube roots. Then below zero: negative numbers on the number line, and how to add and take them away.',
-    coming: ['Multiplying and dividing integers', 'Rational and real numbers', 'Rounding and estimation'],
+    unit: 'Sec 1: primes, roots and the real numbers',
+    blurb: 'Primes are the building blocks of every whole number. This first unit takes you from primes to prime factorisation, then uses it to find the HCF, the LCM, and square and cube roots. Then below zero: negative numbers on the number line and their four operations, and on to fractions, decimals and the real numbers.',
+    coming: ['Rounding and estimation'],
 
     lessons: [
       /* ---------------- 1 ---------------- */
@@ -480,6 +482,119 @@
         takeaways: ['A +1 and a −1 make a zero pair, worth 0. Adding zero pairs never changes a value.', 'Adding a negative is taking away: 3 + (−5) = 3 − 5 = −2.', 'Taking away a negative is adding: 2 − (−3) = 2 + 3 = 5, because the +1 partners are left behind.'],
         say: { prompt: 'Explain, with counters, why 2 − (−3) = 5.', ref: 'Start with two +1 counters. There is no −1 to take, so add three zero pairs, which leaves the value at 2. Taking away the three −1 counters leaves five +1 counters, so 2 − (−3) = 5.' },
       },
+
+      /* ---------------- 8 ---------------- */
+      {
+        id: 'muldiv', title: 'Multiplying and dividing integers', mins: 8, ideas: ['lm-int'],
+        goal: 'Multiply and divide negative numbers, and see why a negative times a negative is positive.',
+        screens: [
+          { type: 'widget', text: `${m('3 × 4')} means three lots of 4. In the same way, ${m('3 × (−2)')} means three lots of −2.`,
+            ask: 'Start at 0 and make three moves of −2. Where do you end?',
+            widget: { type: 'numline', min: -10, max: 10, mode: 'hop', start: 0, moves: { n: 3, size: -2 }, maxStep: 5 },
+            hint: 'Set the move to 2 and take it away three times.',
+            why: `Three moves of −2 from 0 end at −6: ${m('3 × (−2) = (−2) + (−2) + (−2) = −6')}. A positive number times a negative number is negative.` },
+          { type: 'choice', text: [`Read down this pattern.`, `${m('3 × 2 = 6')}<br>${m('3 × 1 = 3')}<br>${m('3 × 0 = 0')}<br>${m('3 × (−1) = ?')}`],
+            ask: `What is ${m('3 × (−1)')}?`,
+            options: [m('−3'), m('3'), m('0'), m('−1')], answer: 0, cols: true,
+            wrong: { 1: 'Look at how each answer changes as you go down: 6, 3, 0. What comes next?', 2: 'The answers go down by 3 each time. What is 3 less than 0?', 3: 'Three lots of −1 is (−1) + (−1) + (−1).' },
+            hint: 'Each answer is 3 less than the one above.',
+            why: `Each answer falls by 3, so after 0 comes −3: ${m('3 × (−1) = −3')}, the same as three moves of −1 on the number line.` },
+          { type: 'choice', text: [`Now the first number is negative. Read down again.`, `${m('(−3) × 2 = −6')}<br>${m('(−3) × 1 = −3')}<br>${m('(−3) × 0 = 0')}<br>${m('(−3) × (−1) = ?')}`],
+            ask: `What is ${m('(−3) × (−1)')}?`,
+            options: [m('3'), m('−3'), m('0'), m('−4')], answer: 0, cols: true,
+            wrong: { 1: 'The answers go −6, −3, 0. Are they going up or down?', 2: 'The answers rise by 3 each time. What is 3 more than 0?', 3: 'The answers change by 3 at each step, not by 1.' },
+            hint: 'Each answer is 3 more than the one above.',
+            why: `The answers rise by 3, so after 0 come 3 and then 6: ${m('(−3) × (−1) = 3')} and ${m('(−3) × (−2) = 6')}. A negative number times a negative number is positive.` },
+          { type: 'widget', text: `Counters show why. Multiplying by a positive number puts groups in; multiplying by a negative number takes groups away. So ${m('(−3) × (−2)')} means: take away three groups of −2.`,
+            ask: `Work out ${m('(−3) × (−2)')}: start with no counters and take away six −1 counters, three groups of two. Add zero pairs first.`,
+            widget: { type: 'counters', start: 0, task: { op: 'take', sign: -1, count: 6 } },
+            hint: 'Add six zero pairs, worth 0, then take away the six −1 counters.',
+            why: `Six zero pairs are worth 0. Taking away their six −1 counters leaves six +1: ${m('(−3) × (−2) = 6')}. Taking away negatives raises the value, so a negative times a negative is positive.` },
+          { type: 'fill', text: 'The patterns and the counters give one set of rules.',
+            ask: 'Fill in positive or negative.',
+            template: 'positive × positive is {0}<br>positive × negative is {1}<br>negative × positive is {2}<br>negative × negative is {3}',
+            bank: ['positive', 'negative'], answers: ['positive', 'negative', 'negative', 'positive'], keepOrder: true, reuse: true,
+            hint: 'Two signs that are the same give a positive answer.',
+            why: `When the two signs are the same, the product is positive; when they differ, it is negative: ${m('4 × (−5) = −20')} and ${m('(−4) × (−5) = 20')}.` },
+          { type: 'multi', ask: 'Which of these are positive?',
+            options: [m('(−4) × 5'), m('(−4) × (−5)'), m('(−2) × (−3) × (−1)'), m('(−1) × (−1) × (−1) × (−1)')], answers: [1, 3],
+            hint: 'Work two numbers at a time, or count the negative numbers.',
+            why: `${m('(−4) × (−5) = 20')}. In ${m('(−2) × (−3) × (−1)')} the first two give 6, and ${m('6 × (−1) = −6')}. Four negatives pair off into two positives, so ${m('(−1) × (−1) × (−1) × (−1) = 1')}. An even number of negative factors gives a positive product; an odd number gives a negative one.` },
+          { type: 'number', text: `Division undoes multiplication. Since ${m('4 × (−3) = −12')}, it follows that ${m('(−12) ÷ 4 = −3')} and ${m('(−12) ÷ (−3) = 4')}. The sign rules are the same as for multiplying.`,
+            ask: `Work out ${m('(−20) ÷ (−5)')}.`, answer: 4, negative: true,
+            hint: 'What must −5 be multiplied by to give −20?',
+            why: `${m('(−5) × 4 = −20')}, so ${m('(−20) ÷ (−5) = 4')}. Two negatives give a positive, for division as for multiplication.` },
+          { type: 'choice', text: 'A square multiplies a number by itself. Brackets decide what is squared.',
+            ask: 'Which is right?',
+            options: [`${m('(−3)<sup>2</sup> = 9')} and ${m('−3<sup>2</sup> = −9')}`, 'Both are 9', 'Both are −9', `${m('(−3)<sup>2</sup> = −9')} and ${m('−3<sup>2</sup> = 9')}`], answer: 0,
+            wrong: { 1: `In ${m('−3<sup>2</sup>')}, is the minus sign squared too, or only the 3?`, 2: `${m('(−3) × (−3)')}: two negatives multiplied give a positive.`, 3: 'Swap them round: which one has the −3 inside the brackets?' },
+            hint: `Write each as a multiplication: ${m('(−3)<sup>2</sup>')} is ${m('(−3) × (−3)')}. In ${m('−3<sup>2</sup>')}, only the 3 is squared.`,
+            why: `${m('(−3)<sup>2</sup> = (−3) × (−3) = 9')}. In ${m('−3<sup>2</sup>')} the square is done first and the minus sign after: ${m('−(3 × 3) = −9')}. A cube keeps the sign: ${m('(−2)<sup>3</sup> = (−2) × (−2) × (−2) = −8')}, which is why ${m('∛(−8) = −2')}.` },
+          { type: 'number', text: 'Brackets first, then × and ÷, then + and −, as with whole numbers.',
+            ask: `Work out ${m('(−2) × (5 − 8) + 12 ÷ (−4)')}.`, answer: 3, negative: true,
+            hint: 'Do the bracket first: 5 − 8 = −3. Then the × and the ÷, then add.',
+            why: `${m('(−2) × (−3) + 12 ÷ (−4) = 6 + (−3) = 3')}.` },
+          { type: 'number', text: 'Over five nights, the lowest temperatures in a city were −4 °C, −7 °C, 2 °C, −1 °C and −5 °C.',
+            ask: 'What was the mean of these temperatures?', answer: -3, unit: '°C', negative: true,
+            hint: 'Add the five temperatures, then divide by 5.',
+            why: `The total is ${m('(−4) + (−7) + 2 + (−1) + (−5) = −15')}, and ${m('(−15) ÷ 5 = −3')}, so the mean was −3 °C.` },
+        ],
+        takeaways: ['A positive times a negative is negative: 3 × (−2) = −6, three lots of −2.', 'A negative times a negative is positive: (−3) × (−2) = 6, three groups of −2 taken away.', 'Division follows the same sign rules. Brackets decide what is squared: (−3)² = 9, but −3² = −9.'],
+        say: { prompt: 'Explain why (−3) × (−2) is positive.', ref: 'In the pattern (−3) × 2 = −6, (−3) × 1 = −3, (−3) × 0 = 0, each answer rises by 3, so (−3) × (−1) = 3 and (−3) × (−2) = 6. With counters, (−3) × (−2) means taking away three groups of −2: six −1 counters are taken out of zero pairs, which leaves six +1, so the answer is 6.' },
+      },
+
+      /* ---------------- 9 ---------------- */
+      {
+        id: 'rational', title: 'Rational and real numbers', mins: 8, ideas: ['lm-real'],
+        goal: 'Place fractions and decimals on the number line, and tell rational numbers from irrational ones.',
+        screens: [
+          { type: 'widget', text: 'Fractions and decimals have places on the number line too, between the integers.',
+            ask: 'Place each number on the number line. Each small step is a quarter.',
+            widget: { type: 'numline', min: -3, max: 3, snap: 0.25, mode: 'pick', targets: [{ v: -1.5, label: '−1.5' }, { v: 0.75, label: '¾' }, { v: -2.25, label: '−2¼' }] },
+            hint: '−1.5 is halfway between −1 and −2. Count quarters from 0.',
+            why: '−1.5 is halfway between −1 and −2, ¾ is three quarters of the way from 0 to 1, and −2¼ is a quarter of the way on from −2 towards −3.' },
+          { type: 'say', title: 'Rational numbers',
+            text: [`A ${term('rational number')} is any number that can be written as a fraction ${m(fr('<i>a</i>', '<i>b</i>'))}, where <i>a</i> and <i>b</i> are integers and <i>b</i> is not 0.`, `So ${m(`0.75 = ${fr(3, 4)}`)}, ${m(`−1.5 = ${fr('−3', 2)}`)} and ${m(`5 = ${fr(5, 1)}`)} are all rational. Every integer is a rational number.`] },
+          { type: 'choice', text: [`As a decimal, every rational number either stops, like ${m(`${fr(3, 8)} = 0.375`)}, or repeats for ever, like ${m(`${fr(2, 11)} = 0.181818…`)}. A repeating decimal is written with a dot over the first and last digits that repeat: ${m('0.<span class="rdot">1</span><span class="rdot">8</span>')}.`, 'The investigation ‘Which fractions stop?’ shows why: in long division, a remainder must come back.'],
+            ask: `How is ${m(fr(1, 6))} written as a decimal?`,
+            options: [m('0.1<span class="rdot">6</span>'), m('0.<span class="rdot">1</span><span class="rdot">6</span>'), m('0.16'), m('0.6')], answer: 0, cols: true,
+            wrong: { 1: 'Divide 1 by 6. Does the 1 repeat, or only the 6?', 2: '1 ÷ 6 does not stop at 0.16. Keep dividing.', 3: 'That is 6 ÷ 10. Work out 1 ÷ 6.' },
+            hint: 'Work out 1 ÷ 6 to a few places: 0.1666….',
+            why: `${m('1 ÷ 6 = 0.1666…')}. The 1 is not repeated, only the 6, so the dot goes over the 6 alone. ${m('0.<span class="rdot">1</span><span class="rdot">6</span>')} would be 0.161616….` },
+          { type: 'say', title: 'Numbers that are not fractions',
+            text: [`Some numbers cannot be written as a fraction of two integers. ${m('√2 = 1.41421356…')} never stops and never settles into a repeat, and nor does ${m('π = 3.14159265…')}. These are ${term('irrational numbers')}.`, `The rational and the irrational numbers together are the ${term('real numbers')}. Every real number has its own place on the number line.`],
+            fig: { type: 'numline', min: -2, max: 4, points: [{ v: -1.5, label: '−1.5' }, { v: Math.SQRT2, label: '√2' }, { v: Math.PI, label: 'π' }], static: true } },
+          { type: 'choice', text: `${m(fr(22, 7))} is often used in place of π.`,
+            ask: 'Is it equal to π?',
+            options: ['No. It is rational, a repeating decimal, while π never repeats, so the two differ slightly', 'Yes, it is the exact value of π', 'Yes, because both start 3.14', 'No. It is irrational, and π is rational'], answer: 0,
+            wrong: { 1: 'Divide 22 by 7 and compare with π = 3.14159….', 2: 'Starting the same is not being the same. Compare the third decimal place.', 3: 'A fraction of two integers is rational by definition.' },
+            hint: 'Work out 22 ÷ 7 and compare it with 3.14159….',
+            why: `${m(`${fr(22, 7)} = 3.<span class="rdot">1</span>4285<span class="rdot">7</span>`)}, a fraction of integers, so rational. π = 3.14159… is irrational. They agree to two decimal places, which makes ${m(fr(22, 7))} a handy approximation, not the value.` },
+          { type: 'multi', ask: 'Which of these are irrational?',
+            options: [m('√2'), m('π'), m('√9'), m(fr(22, 7)), m('0.<span class="rdot">3</span>')], answers: [0, 1],
+            hint: 'Can each be written as a fraction of two integers? Work out √9 first.',
+            why: `${m('√9 = 3')}, an integer. ${m(fr(22, 7))} is a fraction, and ${m(`0.<span class="rdot">3</span> = ${fr(1, 3)}`)}. Only √2 and π cannot be written as fractions.` },
+          { type: 'order', text: 'Use a calculator to write each as a decimal first.',
+            ask: 'Put these in order, from the smallest to the largest.',
+            items: [m('−1.5'), m('−√2'), m('−1.4'), m(`−${fr(4, 3)}`)],
+            hint: '−√2 = −1.414… and −4 ÷ 3 = −1.333…. The smallest is furthest to the left.',
+            why: 'As decimals they are −1.5, −1.414…, −1.4 and −1.333…. Further to the left is smaller, so −1.5 is the smallest and −4/3 the largest.' },
+          { type: 'number', ask: `Use a calculator to work out ${m('(−3.6)<sup>2</sup> ÷ (−0.8)')}.`, answer: -16.2, negative: true,
+            hint: 'Type −3.6 in brackets before squaring it. A positive divided by a negative is negative.',
+            why: `${m('(−3.6)<sup>2</sup> = 12.96')}, and ${m('12.96 ÷ (−0.8) = −16.2')}. Without the brackets a calculator works out ${m('−3.6<sup>2</sup>')} as −12.96, and the answer comes out as 16.2, with the wrong sign.` },
+          { type: 'number', ask: `Work out ${m(`${fr('−2', 5)} + ${fr(3, 4)}`)} and give the answer as a decimal.`, answer: 0.35, negative: true,
+            hint: 'Use a common denominator of 20, or a calculator.',
+            why: `${m(`${fr('−8', 20)} + ${fr(15, 20)} = ${fr(7, 20)} = 0.35`)}. The rules for integers hold for every rational number.` },
+          { type: 'choice', text: 'A square tile has an area of 2 m², so each side is √2 m long. A ruler gives the side as 1.41 m.',
+            ask: 'Is 1.41 m the exact length of the side?',
+            options: ['No. 1.41² = 1.9881, just under 2. No decimal that stops can equal √2, so any measurement is an approximation', 'Yes, because 1.41 is √2', 'Yes, because the calculator shows 1.41 first', 'No, because each side should be 1 m'], answer: 0,
+            wrong: { 1: 'Use a calculator to work out 1.41 × 1.41. Is it exactly 2?', 2: 'The calculator shows 1.41421356…, and it does not stop there.', 3: 'A side of 1 m gives an area of 1 m², not 2 m².' },
+            hint: 'Square 1.41 on a calculator.',
+            why: '1.41 × 1.41 = 1.9881 and 1.42 × 1.42 = 2.0164, so √2 lies between them. Because √2 is irrational, no decimal that stops or repeats equals it: the ruler gives an approximation, and the next lesson is about how close it is.' },
+        ],
+        takeaways: ['A rational number can be written as a fraction of two integers. As a decimal it stops or repeats.', 'An irrational number, such as √2 or π, cannot: its decimal never stops and never repeats. 22/7 is only close to π.', 'The rational and irrational numbers together are the real numbers, and each has a place on the number line.'],
+        say: { prompt: 'Explain the difference between a rational and an irrational number, with an example of each.', ref: 'A rational number can be written as a fraction of two integers, such as 3/4 = 0.75 or 1/3 = 0.333…, and its decimal either stops or repeats. An irrational number cannot be written as such a fraction, and its decimal goes on for ever without repeating, such as √2 = 1.41421… or π.' },
+      },
     ],
 
     keyIdeas: [
@@ -493,6 +608,8 @@
       { id: 'cube', text: 'A number is a <b>perfect cube</b> when every index in its prime factorisation is a multiple of 3. Dividing each index by 3 gives its cube root.', say: 'How do prime factors show that a number is a perfect cube?' },
       { id: 'int', text: `The <b>integers</b> are the whole numbers, their negatives and 0. On the number line numbers increase to the right, so ${m('−8 &lt; −3')}, though 8 is bigger than 3.`, say: 'What are the integers, and why is −8 less than −3?' },
       { id: 'zeropair', text: `A +1 and a −1 make a <b>zero pair</b>, worth 0. Adding a negative is taking away, ${m('3 + (−5) = 3 − 5')}; taking away a negative is adding, ${m('2 − (−3) = 2 + 3')}.`, say: 'Why is taking away a negative the same as adding?' },
+      { id: 'intmul', text: `Multiplying or dividing two numbers with the <b>same sign</b> gives a positive answer, and with different signs a negative one: ${m('(−3) × (−2) = 6')} and ${m('(−12) ÷ 4 = −3')}.`, say: 'What do the signs tell you when you multiply or divide two numbers?' },
+      { id: 'real', text: 'A <b>rational number</b> can be written as a fraction of two integers, and its decimal stops or repeats. An <b>irrational number</b>, such as √2 or π, cannot. Together they make up the <b>real numbers</b>.', say: 'What is the difference between a rational and an irrational number?' },
     ],
 
     glossary: [
@@ -511,6 +628,10 @@
       { term: 'Negative number', def: `A number less than 0, written with a minus sign, such as ${m('−3')}, read negative three. It lies to the left of 0 on the number line.` },
       { term: 'Integer', def: 'Any of the whole numbers, their negatives and 0: …, −2, −1, 0, 1, 2, ….' },
       { term: 'Zero pair', def: 'A +1 counter and a −1 counter together. They cancel, so the pair is worth 0.' },
+      { term: 'Rational number', def: `A number that can be written as a fraction of two integers, the bottom one not 0, such as ${m(fr(3, 4))}, −1.5 or 5.` },
+      { term: 'Recurring decimal', def: `A decimal whose digits repeat for ever, written with a dot over the first and last digits that repeat: ${m(`${fr(2, 11)} = 0.<span class="rdot">1</span><span class="rdot">8</span>`)}.` },
+      { term: 'Irrational number', def: 'A number that cannot be written as a fraction of two integers. Its decimal never stops and never repeats, as with √2 and π.' },
+      { term: 'Real number', def: 'Any rational or irrational number. Every real number has a place on the number line.' },
     ],
 
     quiz: [
@@ -548,6 +669,18 @@
         why: `Taking away a negative is adding: ${m('5 − (−4) = 5 + 4 = 9')}. Each −1 taken out of a zero pair leaves a +1 behind.` },
       { type: 'number', lesson: 'addsub', text: 'A lift goes from basement B2, which is −2, up to floor 9.', ask: 'How many floors does it rise?', answer: 11, unit: 'floors',
         why: `The rise is the top minus the bottom: ${m('9 − (−2) = 9 + 2 = 11')}. That is 2 floors up to the ground floor, then 9 more.` },
+      { type: 'number', lesson: 'muldiv', ask: `Work out ${m('(−6) × (−7)')}.`, answer: 42, negative: true,
+        why: 'Two negatives multiplied give a positive: 6 × 7 = 42, so (−6) × (−7) = 42.' },
+      { type: 'choice', lesson: 'muldiv', ask: `What is ${m('(−36) ÷ 4')}?`, options: [m('−9'), m('9'), m('−32'), m('−40')], answer: 0, cols: true,
+        why: `Different signs give a negative answer: ${m('(−36) ÷ 4 = −9')}, since ${m('4 × (−9) = −36')}.` },
+      { type: 'number', lesson: 'muldiv', ask: `Work out ${m('(−2)<sup>4</sup>')}.`, answer: 16, negative: true,
+        why: `${m('(−2) × (−2) × (−2) × (−2) = 4 × 4 = 16')}. Four negative factors pair off, so the answer is positive.` },
+      { type: 'choice', lesson: 'rational', ask: 'Which of these is irrational?', options: [m('√5'), m('√16'), m('0.25'), m(fr(1, 7))], answer: 0, cols: true,
+        why: `${m('√16 = 4')}, ${m(`0.25 = ${fr(1, 4)}`)} and ${m(fr(1, 7))} are all fractions of integers. 5 is not a perfect square, so ${m('√5 = 2.2360679…')} never stops or repeats.` },
+      { type: 'choice', lesson: 'rational', ask: `Which is greater, ${m('−0.6')} or ${m(`−${fr(2, 3)}`)}?`, options: [m('−0.6'), m(`−${fr(2, 3)}`), 'They are equal'], answer: 0,
+        why: `${m(`−${fr(2, 3)} = −0.666…`)}, which is further to the left than −0.6, so −0.6 is the greater.` },
+      { type: 'number', lesson: 'rational', ask: `Use a calculator to work out ${m('(−1.2) × (−2.5) − 4')}.`, answer: -1, negative: true,
+        why: `${m('(−1.2) × (−2.5) = 3')}, and ${m('3 − 4 = −1')}.` },
     ],
 
     explain: [
@@ -563,6 +696,9 @@
       { q: `A classmate says that ${m('5 − (−2) = 3')}, because taking away always makes a number smaller. Is the classmate right? Explain, using counters or the number line.`, marks: 3,
         points: ['The classmate is not right: 5 − (−2) = 7', 'Start with five +1 counters and add two zero pairs, worth 0, so there are −1 counters to take away', 'Taking away the two −1 counters leaves their +1 partners, so the value rises by 2: taking away a negative is adding'],
         model: 'The classmate is not right: 5 − (−2) = 7. With counters, start with five +1 counters. There is no −1 to take away, so add two zero pairs, which are worth 0 and leave the value at 5. Taking away the two −1 counters leaves their two +1 partners behind, so seven +1 counters are left. Taking away a negative is the same as adding: 5 − (−2) = 5 + 2 = 7.' },
+      { q: `${m(fr(22, 7))} is often used for π. Is it equal to π? Explain.`, marks: 2,
+        points: ['No: 22/7 is a fraction of two integers, so it is rational, and its decimal 3.142857… repeats', 'π is irrational, so its decimal never stops or repeats: 22/7 is only an approximation of π'],
+        model: 'No. 22/7 is a fraction of two integers, so it is a rational number, and as a decimal it repeats: 3.142857142857…. π is irrational: its decimal, 3.14159…, never stops and never repeats. The two agree only to two decimal places, so 22/7 is an approximation of π, not its value.' },
     ],
 
     investigations: [
