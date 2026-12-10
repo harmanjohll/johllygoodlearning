@@ -2,6 +2,16 @@
 
 Every build is numbered and the number is shown in the product (Grown ups, and the foot of the home page).
 
+## v1.6 (10 Dec 2026)
+
+Three new topics, 78 in all, and a second reader for the three topics added in v1.5.
+
+- English, Filling in the gaps: Read it all first; Clues around the gap; Grammar gaps; Gaps with no box. Cloze passages as in P2 papers: a passage card with numbered gaps and a word box, where Check marks each gap and lights up the clue to look at (the word after the gap, the time word) without giving the word. A gap with no box accepts every word that fits.
+- Malay, Cuaca: Cuaca hari ini; Hujan dan ribut; Apa yang kita bawa; Bercerita tentang cuaca. A window where she picks the weather and the sky, the tree and the child outside change, with the Malay sentence; getting Ali ready to go out (payung, baju hujan, topi, botol air); kilat is seen and guruh is heard; staying safe when there is lightning; Singapore weather told truly.
+- Malay, Pekerjaan: Siapakah mereka?; Di manakah mereka bekerja?; Apakah yang mereka lakukan?; Apabila saya besar. Twelve workers, women and men across the jobs; seorang for a person; where each works and the doing word for what each does; a Siapakah saya? riddle card where clues open one at a time, with no score for how many she needed.
+- Answer key review of the v1.5 topics: Listening carefully said when asks for a time where the answer was a day, had a wrong message about the word before a time that the passage did not have, and listed the next answer as an example; Sound alike words had a build where leaving out a different tile also made good English; Pengangkutan called the seat belt and the helmet both keledar, and started one reason with a small letter. Its road crossing, which has lights and a button, is now drawn as a Singapore crossing with lights (two dashed lines, not zebra stripes) and called a pedestrian crossing in English.
+- Tests: every lesson and quiz in all seventy eight topics walked at 390 px and at 1280 px in the dark theme; the Drill test; Look back run end to end.
+
 ## v1.5 (10 Dec 2026)
 
 Three new topics, 75 in all, and a second reader for the three topics added in v1.4.

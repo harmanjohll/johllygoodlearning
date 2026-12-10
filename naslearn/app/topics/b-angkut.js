@@ -40,14 +40,14 @@
                      vehicle can take her there, and why not. Modes: explore
                      n (make n sentences that fit), task { who, place }
                      (marked on Check), free in Play, static (a picture).
-     bpk-lintas      a zebra crossing with a pedestrian light. Tap Tekan
+     bpk-lintas      a pedestrian crossing with a pedestrian light. Tap Tekan
                      butang, wait for the green man, then tap Lintas; the
                      line says in Malay what Siti did. Tapping Lintas on red
                      keeps Siti on the kerb, and the line says why. Marked in
                      a lesson (crossed on green); free in Play with Mula
                      semula.
    Topic scenes (bpk-*): a busy road, an MRT station, the sea with a ship,
-   a ferry and a boat, an airport, a zebra crossing with a red light, two
+   a ferry and a boat, an airport, a pedestrian crossing with a red light, two
    pedestrian lights, a jejantas over the road, a family belted in a car,
    and Ali riding with a helmet. */
 (function () {
@@ -365,7 +365,7 @@ button.bpk-cell:disabled{cursor:default}
     return s + labels;
   }
 
-  /* ---------- the zebra crossing (viewBox 0 0 340 172) ---------- */
+  /* ---------- the pedestrian crossing (viewBox 0 0 340 172) ---------- */
   const STAND = '<circle class="bpk-orang" cx="0" cy="-5" r="2.1"/><path class="bpk-orangl" d="M0 -2.4v5.2M0 -1.2l-2.8 3.4M0 -1.2l2.8 3.4M0 2.8l-1.8 4.6M0 2.8l1.8 4.6"/>';
   const WALK = '<circle class="bpk-orang" cx="1" cy="-5.2" r="2.1"/><path class="bpk-orangl" d="M0.6 -2.6l-1 5.4M0.3 -1.2l-3.4 2.6M0.3 -1.2l3.2 2M-0.4 2.8l-3.2 4.4M-0.4 2.8l2.8 4.6"/>';
   const lamp = (cx, cy, r, lit, red) => `<circle class="${lit ? (red ? 'bpk-nyalam' : 'bpk-nyalah') : 'bpk-padam'}" cx="${cx}" cy="${cy}" r="${r}"/><g class="${lit ? '' : 'bpk-malap'}" transform="translate(${cx} ${cy}) scale(${(r / 9).toFixed(2)})">${red ? STAND : WALK}</g>`;
@@ -381,7 +381,7 @@ button.bpk-cell:disabled{cursor:default}
     let dash = '';
     for (let x = 4; x < 340; x += 26) { if (x + 14 < LJ.zx1 - 6 || x > LJ.zx2 + 6) dash += `M${x} ${LJ.mid}h14`; }
     s += `<path class="bpk-tanda" d="${dash}"/>`;
-    for (let i = 0; i < 8; i++) s += `<rect class="bpk-zebra" x="${LJ.zx1}" y="${48 + i * 10}" width="${LJ.zx2 - LJ.zx1}" height="6" rx="1"/>`;
+    for (let y = 48; y < 124; y += 9) s += `<rect class="bpk-zebra" x="${LJ.zx1}" y="${y}" width="4" height="5"/><rect class="bpk-zebra" x="${LJ.zx2 - 4}" y="${y}" width="4" height="5"/>`;
     s += '<path class="bpk-henti" d="M126 89V125M214 47V83"/>';
     s += `<rect class="bpk-kaki" x="0" y="${LJ.bot}" width="340" height="${172 - LJ.bot}"/>`;
     s += `<path class="bpk-garis" d="M0 ${LJ.top}H340M0 ${LJ.bot}H340"/>`;
@@ -646,7 +646,7 @@ button.bpk-cell:disabled{cursor:default}
   });
 
   /* =========================================================
-     bpk-lintas: cross at the zebra crossing on the green man
+     bpk-lintas: cross at the pedestrian crossing on the green man
      cfg: who (Siti by default), free (Play). Tekan butang starts the wait; the light turns
      green a moment later. Lintas on green walks her across; on red she stays on the kerb.
      In a lesson it is marked on Check: right if she crossed on green.
@@ -709,7 +709,7 @@ button.bpk-cell:disabled{cursor:default}
         S.sfx('tap');
       } else if (light === 'hijau') {
         crossed = true; tried = 'hijau';
-        said = [`${who} melintas jalan di lintasan pejalan kaki. ${who} selamat sampai.`, `${who} crosses at the zebra crossing and gets across safely.`];
+        said = [`${who} melintas jalan di lintasan pejalan kaki. ${who} selamat sampai.`, `${who} crosses at the pedestrian crossing and gets across safely.`];
         S.sfx('ok');
       } else {
         tried = 'merah'; mark = 'no';
@@ -850,7 +850,7 @@ button.bpk-cell:disabled{cursor:default}
             wrong: { 1: g('Kapal bergerak di laut. Kenderaan dalam gambar ada sayap.', 'A ship moves at sea. The vehicle in the picture has wings.'),
               2: g('Bot kecil dan bergerak di air. Kenderaan dalam gambar ada sayap.', 'A boat is small and moves on water. The vehicle in the picture has wings.') },
             hint: g('Lihat sayap kenderaan itu.', 'Look at the vehicle’s wings.'),
-            why: g(`${cap(term('kapal terbang'))} ada sayap. Ia terbang ${term('di udara')}.`, 'A plane has wings. It flies in the air.') },
+            why: g(`${term('Kapal terbang')} ada sayap. Ia terbang ${term('di udara')}.`, 'A plane has wings. It flies in the air.') },
           { type: 'choice', fig: pic('bpk-mrt', 'Stesen MRT. Siti berdiri di platform dan menunggu. Ada papan tanda MRT dan landasan yang kosong.'),
             text: g('Siti menunggu di stesen.', 'Siti is waiting at the station.'),
             ask: g('Kenderaan apakah yang Siti tunggu?', 'Which vehicle is Siti waiting for?'),
@@ -974,9 +974,9 @@ button.bpk-cell:disabled{cursor:default}
             ask: g('Bawa Siti melintas jalan dengan selamat.', 'Take Siti across the road safely.'),
             widget: { type: 'bpk-lintas', who: 'Siti' },
             hint: g('Lihat lampu isyarat. Apakah warnanya?', 'Look at the traffic light. What colour is it?'),
-            why: g('Siti menekan butang dan menunggu lampu hijau. Kemudian Siti melintas di lintasan pejalan kaki.', 'Siti presses the button and waits for the green light. Then she crosses at the zebra crossing.') },
+            why: g('Siti menekan butang dan menunggu lampu hijau. Kemudian Siti melintas di lintasan pejalan kaki.', 'Siti presses the button and waits for the green light. Then she crosses at the pedestrian crossing.') },
           { type: 'say', title: 'Lampu isyarat',
-            text: [g(`Kita melintas jalan di ${term('lintasan pejalan kaki')}.`, 'We cross the road at a zebra crossing.'),
+            text: [g(`Kita melintas jalan di ${term('lintasan pejalan kaki')}.`, 'We cross the road at a pedestrian crossing.'),
               g(`${term('Lampu isyarat')} memberitahu kita. Merah: berhenti. Hijau: jalan.`, 'The traffic light tells us. Red: stop. Green: go.')],
             fig: pic('bpk-lampu', 'Dua lampu isyarat. Lampu merah bermaksud berhenti. Lampu hijau bermaksud jalan.') },
           { type: 'choice', fig: pic('bpk-lintasan', 'Lampu isyarat merah. Ali berdiri di tepi jalan. Sebuah kereta dan sebuah bas sedang bergerak.'),
@@ -992,7 +992,7 @@ button.bpk-cell:disabled{cursor:default}
             ask: g('Di manakah kita melintas jalan dengan selamat? Pilih dua.', 'Where do we cross the road safely? Choose two.'),
             options: ['di lintasan pejalan kaki', 'di atas jejantas', 'di belakang bas yang berhenti'], answers: [0, 1],
             hint: g('Fikirkan tempat yang dibuat untuk pejalan kaki.', 'Think of the places made for people on foot.'),
-            why: g('Kita melintas di lintasan pejalan kaki atau di atas jejantas. Di belakang bas, orang di dalam kereta tidak dapat melihat kita.', 'We cross at a zebra crossing or on an overhead bridge. Behind a bus, people in cars cannot see us.') },
+            why: g('Kita melintas di lintasan pejalan kaki atau di atas jejantas. Di belakang bas, orang di dalam kereta tidak dapat melihat kita.', 'We cross at a pedestrian crossing or on an overhead bridge. Behind a bus, people in cars cannot see us.') },
           { type: 'choice', fig: pic('bpk-dalamkereta', 'Ayah memandu kereta. Siti duduk di belakang. Ayah dan Siti memakai tali pinggang keledar.'),
             text: g('Siti duduk di dalam kereta ayah.', 'Siti sits in Dad’s car.'),
             ask: g('Apakah yang mesti Siti pakai di dalam kereta?', 'What must Siti wear in the car?'),
@@ -1014,23 +1014,23 @@ button.bpk-cell:disabled{cursor:default}
           { type: 'sort', ask: g('Selamat atau tidak selamat?', 'Safe or not safe?'), bins: ['selamat', 'tidak selamat'],
             items: [['menunggu lampu hijau', 0], ['melintas semasa lampu merah', 1], ['memakai tali pinggang keledar', 0], ['bermain bola di jalan raya', 1], ['memakai topi keledar', 0], ['berlari melintas jalan', 1]],
             hint: g('Adakah perkara ini menjaga kita supaya selamat?', 'Does this keep us safe?'),
-            why: g('Menunggu lampu hijau dan memakai keledar menjaga kita. Melintas semasa lampu merah, bermain di jalan raya dan berlari melintas jalan tidak selamat.', 'Waiting for green and wearing a belt or helmet keep us safe. Crossing on red, playing on the road and running across are not safe.') },
+            why: g('Menunggu lampu hijau dan memakai tali pinggang keledar atau topi keledar menjaga kita. Melintas semasa lampu merah, bermain di jalan raya dan berlari melintas jalan tidak selamat.', 'Waiting for green and wearing a seat belt or a helmet keep us safe. Crossing on red, playing on the road and running across are not safe.') },
           { type: 'write',
             ask: g('Tulis satu peraturan jalan raya. Mulakan dengan sila atau jangan.', 'Write one road rule. Start with sila or jangan.'),
             min: 3, need: [['sila', 'jangan']], example: 'Jangan bermain di jalan raya.',
             needMsg: g('Mulakan peraturan dengan sila atau jangan.', 'Start the rule with sila or jangan.'),
             short: g('Tambah perkataan supaya peraturan itu lengkap.', 'Add words so the rule is whole.'),
             endMsg: END,
-            hint: g('Fikirkan lampu isyarat, lintasan pejalan kaki atau keledar.', 'Think of the traffic light, the zebra crossing or a belt or helmet.'),
+            hint: g('Fikirkan lampu isyarat, lintasan pejalan kaki, tali pinggang keledar atau topi keledar.', 'Think of the traffic light, the pedestrian crossing, a seat belt or a helmet.'),
             why: g('Peraturan yang baik bermula dengan sila atau jangan dan berakhir dengan noktah, seperti Sila pakai tali pinggang keledar.', 'A good rule starts with sila or jangan and ends with a full stop.') },
         ],
         takeaways: [
-          g('Kita melintas di lintasan pejalan kaki atau di atas jejantas.', 'We cross at a zebra crossing or on an overhead bridge.'),
+          g('Kita melintas di lintasan pejalan kaki atau di atas jejantas.', 'We cross at a pedestrian crossing or on an overhead bridge.'),
           g('Lampu merah: berhenti dan tunggu. Lampu hijau: jalan.', 'Red light: stop and wait. Green light: go.'),
           g('Pakai tali pinggang keledar di dalam kereta, dan topi keledar apabila menunggang basikal.', 'Wear a seat belt in a car, and a helmet on a bicycle.'),
         ],
         say: { prompt: g('Dengan perkataan kamu sendiri: bagaimanakah kita melintas jalan dengan selamat?', 'In your own words: how do we cross the road safely?'),
-          ref: g('Kita melintas di lintasan pejalan kaki atau di atas jejantas. Kita tunggu lampu hijau, kemudian melintas.', 'We cross at a zebra crossing or on an overhead bridge. We wait for green, then cross.') },
+          ref: g('Kita melintas di lintasan pejalan kaki atau di atas jejantas. Kita tunggu lampu hijau, kemudian melintas.', 'We cross at a pedestrian crossing or on an overhead bridge. We wait for green, then cross.') },
       },
     ],
     keyIdeas: [
@@ -1044,7 +1044,7 @@ button.bpk-cell:disabled{cursor:default}
         say: g('Bagaimanakah kamu pergi ke sekolah?', 'How do you go to school?'), fig: jalan('Saya', 'bas', 'sekolah', 'Saya naik bas ke sekolah.') },
       { id: 'tanya', text: g('Bagaimanakah bertanya tentang cara kita pergi. Ke manakah bertanya tentang tempat yang kita tuju.', 'Bagaimanakah asks how we go. Ke manakah asks where we are going.'),
         say: g('Apakah perbezaan antara Bagaimanakah dengan Ke manakah?', 'What is the difference between Bagaimanakah and Ke manakah?') },
-      { id: 'lintas', text: g('Kita melintas di lintasan pejalan kaki atau di atas jejantas. Lampu merah: berhenti. Lampu hijau: jalan.', 'We cross at a zebra crossing or on an overhead bridge. Red: stop. Green: go.'),
+      { id: 'lintas', text: g('Kita melintas di lintasan pejalan kaki atau di atas jejantas. Lampu merah: berhenti. Lampu hijau: jalan.', 'We cross at a pedestrian crossing or on an overhead bridge. Red: stop. Green: go.'),
         say: g('Apakah yang kita buat apabila lampu isyarat merah?', 'What do we do when the light is red?'), fig: pic('bpk-lampu', 'Dua lampu isyarat. Merah bermaksud berhenti. Hijau bermaksud jalan.') },
       { id: 'keledar', text: g('Kita memakai tali pinggang keledar di dalam kereta, dan topi keledar apabila menunggang basikal atau motosikal.', 'We wear a seat belt in a car, and a helmet on a bicycle or motorcycle.'),
         say: g('Apakah yang kita pakai di dalam kereta?', 'What do we wear in a car?') },
@@ -1052,7 +1052,7 @@ button.bpk-cell:disabled{cursor:default}
     glossary: [
       { term: 'kenderaan', def: g('Benda yang membawa orang atau barang, seperti bas, kapal dan kapal terbang.', 'Vehicle: something that carries people or things.') },
       { term: 'landasan', def: g('Jalan besi untuk kereta api dan MRT.', 'Track: the metal road that trains and the MRT run on.') },
-      { term: 'lintasan pejalan kaki', def: g('Tempat yang bergaris hitam dan putih untuk kita melintas jalan.', 'Zebra crossing: the striped place where we cross the road.') },
+      { term: 'lintasan pejalan kaki', def: g('Tempat bergaris di jalan raya untuk kita melintas dengan selamat.', 'Pedestrian crossing: the marked place where we cross the road.') },
       { term: 'lampu isyarat', def: g('Lampu merah dan hijau yang memberitahu kita bila boleh melintas.', 'Traffic light: red and green lights that tell us when we may cross.') },
       { term: 'jejantas', def: g('Jambatan di atas jalan raya untuk pejalan kaki.', 'Overhead bridge: a bridge over the road for people on foot.') },
       { term: 'tali pinggang keledar', def: g('Tali yang kita pakai di dalam kereta supaya kita selamat.', 'Seat belt: the belt we wear in a car to keep us safe.') },
@@ -1116,7 +1116,7 @@ button.bpk-cell:disabled{cursor:default}
           g('Lampu merah bermaksud berhenti dan tunggu.', 'A red light means stop and wait.'),
           g('Kereta boleh datang dengan laju. Kita tunggu lampu hijau, kemudian melintas.', 'A car can come fast. We wait for the green light, then cross.')],
         model: g('Ali tidak betul. Lampu merah bermaksud kita mesti berhenti dan tunggu. Kereta boleh datang dengan laju, dan orang di dalam kereta mungkin tidak dapat melihat kita. Kita tunggu lampu hijau, kemudian melintas di lintasan pejalan kaki.',
-          'Ali is not right. A red light means we must stop and wait. A car can come fast, and the people in it may not see us. We wait for the green light, then cross at the zebra crossing.') },
+          'Ali is not right. A red light means we must stop and wait. A car can come fast, and the people in it may not see us. We wait for the green light, then cross at the pedestrian crossing.') },
     ],
     simulate: [
       { title: 'Lintas jalan',
