@@ -95,6 +95,29 @@
    curve joins the UN points smoothly (monotone cubic), reading
    about 2.6 billion at 1950, so the reading screen allows 2.2 to
    2.8.
+   Smoking and the baby: the records are modelled on the pattern of
+   large studies, not real records: a mean of 3.35 kg falling 0.010
+   kg for each cigarette a day (about 200 g at 20 a day, in line
+   with the usual textbook figure for smokers' babies), with a fixed
+   error of up to 0.01 kg on each mean, and 200 babies in each group
+   spread about it with a standard deviation of 0.45 kg (a fixed,
+   seeded sample). Babies born small being more likely to have
+   health problems, smoking making an early birth more likely,
+   mothers who stop early in pregnancy having babies about as heavy
+   as non smokers', and other people's smoke reaching a pregnant
+   woman are standard health facts. Carbon monoxide lowering the
+   oxygen the blood carries is named, and how it does so is Sec 3
+   and 4, said on screen. The false origin is Maths S1 (misleading
+   diagrams); the mean against single values is Maths S1.
+   The clear zone: growing bacteria goes beyond Lower Secondary
+   practical work, said on screen; the dishes are taped, never
+   opened and kept at 25 °C, as school rules require. The zone,
+   disc included, is 6 + 4 log2(1 + c) mm, rounded to the nearest
+   millimetre: modelled, not measured, on the usual pattern that a
+   zone widens with the logarithm of the dose. Resistance goes
+   beyond the syllabus and is said to; it is there because it is
+   why antibiotics must be used with care. Medicines keeping HIV
+   under control without a cure is as in Health and choices.
    Copy rule: no hyphens or dashes in any visible text.
    ========================================================= */
 (function () {
@@ -103,6 +126,11 @@
   const m = (s) => `<span class="m">${s}</span>`;
   const grp = (v) => String(v).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
   const kindsAt = (rows, x) => { const r = (rows || []).find((q) => q.x === x); return r ? r.y : null; };
+  const sn = (v, dp = 1) => { const r = +v.toFixed(dp); return (r < 0 ? '−' : '') + Math.abs(r).toFixed(dp); };
+  const fitOf = (lab, m, c = 0) => (lab && lab.fit ? lab.fit : { m, c });
+  const SM = -0.0102, SC = 3.353; // the least squares line through the smoking records
+  const perCig = (lab) => Math.round(-fitOf(lab, SM, SC).m * 1000);
+  const cigs = (x) => (x === 0 ? 'no smoking' : `${x} a day`);
   // The UN's years for each billion, joined by a smooth curve that never overshoots (monotone cubic), for the lab book graph.
   const POPY = [[1804, 1], [1927, 2], [1960, 3], [1974, 4], [1987, 5], [1999, 6], [2011, 7], [2022, 8]];
   const popCurve = (() => {
@@ -835,6 +863,234 @@
           { type: 'next', title: 'Your next question',
             ask: 'What would you investigate next?',
             ideas: ['Has Singapore’s population grown in the same way?', 'Will the tenth billion take longer than the eighth?', 'Which countries’ populations are still growing fastest?', 'How has the number of children in a family changed since 1960?'] },
+        ] },
+
+      { id: 'smoke', shape: 'linear', title: 'Smoking and the baby', mins: 18,
+        question: 'Does the number of cigarettes a mother smokes each day while she is pregnant change how heavy her baby is at birth?',
+        finding: 'The more cigarettes a day the mother smoked, the lighter her baby at birth, on average: a straight line that falls about 10 g for each cigarette a day, so about 200 g at 20 a day. The babies in every group vary a great deal, so the means of many babies show the pattern where two babies cannot. The question is answered from records, since an experiment would harm babies; the cause is known from fair comparisons and from how smoke harms the foetus: substances in it, such as carbon monoxide, pass into the mother’s blood, and less oxygen reaches the foetus. The records here are modelled on the pattern of large studies.',
+        vars: {
+          x: { label: 'cigarettes smoked each day', unit: '', min: 0, max: 25, major: 5, minor: 1, dp: 0 },
+          y: { label: 'mean birth mass', unit: 'kg', min: 3.0, max: 3.5, major: 0.1, minor: 0.05, dp: 2 },
+        },
+        model: (c) => SC + SM * c,
+        links: [
+          { to: 'lb-foetus', text: 'Substances in cigarette smoke reach the foetus in its mother’s blood: on average, the more she smokes, the lighter her baby at birth.' },
+          { to: 'lm-mislead', text: 'The mass axis starts at 3.0 kg, so a fall of under a tenth of a baby’s mass looks steep. Read the numbers on the axis, not only the slope.' },
+          { to: 'lm-centre', text: 'Each cross is the mean of 200 babies who vary a great deal. A mean shows a pattern that single babies hide.' },
+          { to: 'lm-linf', text: 'mass = 3.35 − 0.01 × cigarettes a day: a linear function whose gradient is negative, so its line falls.' },
+        ],
+        screens: [
+          { type: 'predict', title: 'Wonder',
+            text: 'Hospitals record every baby’s mass at birth. Some mothers smoke while they are pregnant: some a few cigarettes a day, some many.',
+            ask: 'How do you think the number of cigarettes a mother smokes each day affects her baby’s birth mass, on average?',
+            options: ['The more she smokes, the lighter the baby', 'The more she smokes, the heavier the baby', 'Smoking makes no difference to the baby’s mass', 'Smokers’ babies are lighter, by the same amount however many she smokes'],
+            after: 'Your prediction is saved. First, think about how a question like this can be answered at all.' },
+
+          { type: 'choice', title: 'Why not an experiment?',
+            ask: 'Scientists usually answer a question by changing one thing themselves. Why is this question answered from records instead?',
+            options: ['It would be wrong to ask pregnant women to smoke, since the smoke may harm their babies; so scientists compare the babies of mothers who already smoke with those of mothers who do not', 'An experiment cannot measure a baby’s mass', 'Records are always more accurate than experiments', 'Nobody has ever asked the question before'],
+            answer: 0,
+            wrong: { 1: 'Every hospital weighs its babies on a balance. Is measuring the problem?', 2: 'Records have problems of their own: the mothers differ in other ways too. Why use them here?', 3: 'Scientists have asked it for decades. What would make an experiment wrong here?' },
+            why: 'Asking some pregnant women to smoke would put their babies at risk, so it would be wrong. Instead scientists use records: they compare the babies of mothers who already smoke, by how much, with those of mothers who do not. The question changes from what happens when we change something to what goes with what.' },
+
+          { type: 'choice', title: 'A fair comparison',
+            text: 'The records here hold only babies born at full term, after about 40 weeks in the uterus.',
+            ask: 'Why leave out the babies who were born early?',
+            options: ['A baby born early has had less time to grow, so it is lighter for that reason alone; leaving them out compares babies at the same stage', 'Babies born early cannot be weighed', 'There are too many of them to count', 'So that the smokers’ babies come out lighter'],
+            answer: 0,
+            wrong: { 1: 'A baby born early is weighed like any other. What else is different about it?', 2: 'The records are large. What would mixing in early babies do to the masses?', 3: 'A fair comparison never chooses its answer first. What would make it fair?' },
+            why: 'A baby grows until it is born, so one born at 34 weeks is lighter than one born at 40, whatever its mother did. Comparing only babies born at full term keeps the stage of growth the same, as a fair test keeps its other variables the same. Smoking also makes a baby more likely to be born early, which is a harm of its own.' },
+
+          { type: 'run', title: 'Look up the records',
+            ask: 'Choose a group of mothers, look up their babies’ birth masses and record the mean. Record every group, from none to 25 a day.',
+            rig: { type: 'birthrig' }, need: 6, max: 6, auto: [0, 5, 10, 15, 20, 25],
+            start: 'Look up the babies of the mothers who did not smoke, then record the mean.', more: 'Choose another group, look up its records, then record the mean.',
+            enough: (lab, set) => { const xs = new Set((lab[set] || []).map((r) => r.x)); const gap = [0, 5, 10, 15, 20, 25].filter((x) => !xs.has(x)); return gap.length ? `Your table has no mean for ${gap.map((x) => (x === 0 ? 'none' : `${x} a day`)).join(', ')}. Record every group, so the pattern has no gaps.` : ''; },
+            why: 'Every group, from mothers who did not smoke to those who smoked 25 a day: the whole range, with no gaps.' },
+
+          { type: 'plot', title: 'Plot the means',
+            text: 'The mass axis starts at 3.0 kg, not at 0, so that small differences show. Keep that in mind when you look at the slope.',
+            ask: 'Plot each mean as a cross: across to the cigarettes a day, then up to the mean birth mass.' },
+
+          { type: 'fitline', title: 'Draw the line of best fit',
+            ask: 'Drag the two ends of the line until it runs through the middle of your crosses.',
+            why: 'Each mean comes from a different 200 babies, so the crosses sit a little either side of the line. The line shows the trend.' },
+
+          { type: 'trend', title: 'The pattern',
+            ask: 'Which description fits your graph?',
+            options: ['A straight line that falls: the more cigarettes, the lighter the mean baby', 'A straight line that rises', 'A curve that falls quickly, then levels off', 'No clear pattern'],
+            answer: 0,
+            wrong: { 1: 'Compare the mean for none with the mean for 25 a day. Which is heavier?', 2: 'Lay a ruler along your crosses. Do they bend away from it?', 3: 'Cover any one cross. Do the rest lie close to one line?' },
+            why: 'Each extra 5 cigarettes a day lowers the mean by about the same amount, about 0.05 kg, so the crosses lie close to a straight line that falls.' },
+
+          { type: 'verdict', ask: 'Does your evidence support your prediction?', truth: [0],
+            yes: 'Your evidence supports it: the more cigarettes a day, the lighter the babies were, on average.',
+            no: 'Your evidence overturned it. The mean fell steadily, from about 3.36 kg with no smoking to about 3.10 kg at 25 a day: the more she smoked, the lighter the baby, on average.' },
+
+          { type: 'choice', title: 'How big is the fall?',
+            fig: { type: 'iqgraph', fit: true },
+            ask: 'Your line looks steep. From no smoking to 25 a day, how big is the fall in the mean birth mass, compared with the mass of a baby?',
+            options: ['About 0.26 kg, less than a tenth of a baby’s mass: the axis starts at 3.0 kg, which makes the fall look steeper', 'About 3 kg, nearly all of a baby’s mass', 'About half of a baby’s mass', 'None: the line only looks as though it falls'],
+            answer: 0,
+            wrong: { 1: 'Read the numbers on the mass axis. Where does it start?', 2: 'From about 3.36 kg to about 3.10 kg. Is that half?', 3: 'The means really do fall. By how much?' },
+            why: 'From about 3.36 kg to about 3.10 kg is about 0.26 kg, under a tenth of a baby’s mass. On an axis from 0 the same line would look nearly flat. Both pictures are honest if the axis is read; the false origin only makes the change easy to see. And 0.26 kg matters: babies born small are more likely to have health problems in their first weeks.' },
+
+          { type: 'number', title: 'The gradient',
+            fig: { type: 'iqgraph', fit: true },
+            ask: 'From your line, how many grams lighter is the mean baby for each extra cigarette a day?',
+            answer: (lab) => perCig(lab), tol: 3, unit: 'g',
+            hint: 'Read your line at 0 and at 25 cigarettes a day. Divide the fall by 25, then change kilograms to grams.',
+            why: (lab) => `Your line falls about ${perCig(lab)} g, which is ${(perCig(lab) / 1000).toFixed(3)} kg, for each extra cigarette a day. Its gradient is negative, about ${sn(fitOf(lab, SM, SC).m, 3)} kg for each cigarette, because the line falls.` },
+
+          { type: 'number', title: 'Twenty a day',
+            fig: { type: 'iqgraph', fit: true },
+            ask: 'A mother smokes 20 cigarettes a day while she is pregnant. From your line, about how many grams lighter is her baby likely to be than a non smoker’s, on average?',
+            answer: (lab) => 20 * perCig(lab), tol: 15, unit: 'g',
+            hint: 'Read your line at 0 and at 20 a day, and take one from the other. Or multiply the grams for each cigarette by 20.',
+            why: (lab) => `About ${20 * perCig(lab)} g lighter, on average. That is a statement about the mean of many babies, not a promise about one: some babies of smokers are heavier than many babies of non smokers.` },
+
+          { type: 'choice', title: 'Babies vary',
+            text: 'In the records, one baby whose mother smoked 20 a day weighed 3.6 kg. Another, whose mother never smoked, weighed 3.0 kg.',
+            ask: 'Does this show that smoking does no harm to a baby’s growth?',
+            options: ['No: birth masses vary a great deal within every group, so two babies cannot show a pattern; the means of 200 babies can', 'Yes: one example that goes against a pattern disproves it', 'Yes: the records must be wrong', 'No: the heavier baby must have been weighed wrongly'],
+            answer: 0,
+            wrong: { 1: 'Look back at the bar charts. How widely do the babies in one group spread?', 2: 'Nothing is wrong with a heavy baby whose mother smoked. Why can two babies not settle it?', 3: 'Babies of 3.6 kg are common in every group. Why does one not overturn the means?' },
+            why: 'In each group the babies spread from about 2 kg to about 4.5 kg, so the bar charts overlap almost completely. A heavy baby with a smoking mother, or a light one with a non smoking mother, is no surprise. The pattern lives in the means: each is the average of 200 babies, so the many differences between babies cancel out, and what is left is the shift that goes with smoking.' },
+
+          { type: 'choice', title: 'A link, or the cause?',
+            ask: 'The records show that smoking and lighter babies go together. What else is needed to say that smoking causes it?',
+            options: ['That the link stays when the mothers are alike in other ways, and a reason; scientists found both: carbon monoxide from the smoke passes into the mother’s blood and lowers the oxygen it carries, so less oxygen reaches the foetus', 'Nothing: two things that go together always cause one another', 'It can never be shown without an experiment on pregnant women', 'That the lighter babies cause their mothers to smoke'],
+            answer: 0,
+            wrong: { 1: 'Ice cream sales and drownings both rise in hot weather. Does ice cream cause drowning?', 2: 'Fair comparisons of records, and a known way the harm happens, can show a cause without harming anyone. What would those be?', 3: 'The mother smokes before the baby is born. Can the baby cause it?' },
+            why: 'Mothers who smoke might differ in other ways too, such as their diet. So scientists compared mothers who were alike in those ways, and the babies of smokers were still lighter. They also know how: a foetus gets its food and oxygen from its mother’s blood, and carbon monoxide from the smoke lowers the oxygen her blood carries. A link, fair comparisons and a reason, together, show the cause. How carbon monoxide takes the place of oxygen in the blood is Sec 3 and 4.' },
+
+          { type: 'choice', title: 'Not too late',
+            ask: 'A woman who smokes finds out she is pregnant. What do large studies find about stopping early in the pregnancy?',
+            options: ['Her baby is likely to be about as heavy as a non smoker’s: the sooner she stops, the better', 'It makes no difference once she is pregnant', 'Stopping suddenly harms the baby', 'It helps only if she has smoked for less than a year'],
+            answer: 0,
+            wrong: { 1: 'The harm comes from substances reaching the foetus while it grows. What happens when they stop reaching it?', 2: 'Health services advise stopping at any stage. Why would stopping help?', 3: 'What matters is what reaches the foetus from now on. What does stopping change?' },
+            why: 'The harm comes while the foetus grows, so stopping helps at any stage. Mothers who stop early in pregnancy have babies, on average, about as heavy as those of mothers who never smoked, and stopping later still helps. Smoke from other people’s cigarettes reaches her blood too, so her family can help by not smoking near her.' },
+
+          { type: 'write', title: 'Write your conclusion',
+            ask: 'Claim, evidence from your own table, then why records and means were needed.',
+            starters: ['The more cigarettes a day the mother smoked,', 'For example, with no smoking', 'My line falls about', 'Two single babies cannot'],
+            points: ['Claim: the more cigarettes a day, the lighter the baby at birth, on average: a straight line that falls.', 'Evidence: two of your means, with units.', 'Size: about 10 g lighter for each cigarette a day, about 200 g at 20 a day; the axis starts at 3.0 kg, so the fall looks steeper than it is.', 'Babies vary a great deal, so means of many babies are needed; records, not an experiment, because smoking would harm babies; substances in the smoke reach the foetus in the mother’s blood.'],
+            model: (lab) => { const d = Studio.inq.sorted(lab); const a = d[0], b = d[d.length - 1], g = perCig(lab); return `The more cigarettes a day the mother smoked, the lighter her baby at birth, on average, in a straight line that falls.${a && b && a !== b ? ` For example, with ${cigs(a.x)} the mean was ${a.y.toFixed(2)} kg; with ${cigs(b.x)} it was ${b.y.toFixed(2)} kg.` : ''} My line falls about ${g} g for each cigarette a day, so about ${20 * g} g at 20 a day. The mass axis starts at 3.0 kg, which makes the fall look steeper than it is: it is under a tenth of a baby’s mass, but enough to matter for a baby’s health. Birth masses vary a great deal within every group, so only the means of many babies show the pattern. The question was answered from records, because asking pregnant women to smoke would harm their babies; the cause is known because substances in the smoke reach the foetus in the mother’s blood, so less oxygen reaches it.`; } },
+
+          { type: 'next', title: 'Your next question',
+            ask: 'What would you investigate next?',
+            ideas: ['Are the babies of mothers who breathe other people’s smoke lighter too?', 'Does a mother’s age go with her baby’s birth mass?', 'Are first babies lighter than their younger brothers and sisters?', 'How does a baby’s mass change in its first year?'] },
+        ] },
+
+      { id: 'clear', shape: 'curve', title: 'The clear zone', mins: 16,
+        question: 'How does the amount of antibiotic in a paper disc change the clear zone it makes in a dish of bacteria?',
+        finding: 'With water alone, the bacteria grew right up to the disc. With more antibiotic the clear zone was wider, but not in proportion: a curve that rises steeply, then less and less steeply, each doubling of a large dose adding only about 4 mm. The antibiotic diffuses out of the disc into the agar, its concentration falling with distance, and the bacteria are stopped wherever enough of it reaches; twice as much spreads into far more agar, so it reaches only a little further. Antibiotics kill bacteria or stop them growing, so they cure infections such as syphilis and gonorrhoea, but not AIDS, which a virus causes.',
+        vars: {
+          x: { label: 'antibiotic in the solution', unit: 'mg per litre', min: 0, max: 40, major: 10, minor: 2, dp: 0 },
+          y: { label: 'clear zone across', unit: 'mm', min: 0, max: 30, major: 5, minor: 1, dp: 0 },
+        },
+        model: (c) => 6 + 4 * Math.log2(1 + c),
+        links: [
+          { to: 'lb-sti', text: 'Antibiotics kill bacteria or stop them growing, so they cure syphilis and gonorrhoea. They do nothing to HIV, a virus.' },
+          { to: 'lc-diffu', text: 'The antibiotic spreads out of the disc into the agar by diffusion, from where it is more concentrated to where it is less.' },
+          { to: 'lb-gutbac', text: 'An antibiotic cannot tell harmful bacteria from helpful ones: it can kill the bacteria in the large intestine too, which is why it can cause diarrhoea.' },
+          { to: 'm-exp', text: 'Each doubling of the dose adds about the same 4 mm. Undoing a doubling like this is a logarithm, in Additional Mathematics.' },
+        ],
+        screens: [
+          { type: 'predict', title: 'Wonder',
+            text: 'An antibiotic is a medicine that kills bacteria or stops them growing. A paper disc soaked in an antibiotic is laid on agar jelly spread with bacteria. Two days later the bacteria have grown all over the jelly, except in a clear zone round the disc.',
+            ask: 'If the disc is soaked in a solution with twice as much antibiotic, the clear zone will be:',
+            options: ['Twice as wide', 'Wider, but not twice as wide', 'The same width', 'Narrower'],
+            after: 'Your prediction is saved. First, keep the dishes safe.' },
+
+          { type: 'choice', title: 'Safe dishes',
+            ask: 'The dishes are taped shut, never opened again, and kept at 25 °C rather than at body temperature, 37 °C. Why?',
+            options: ['Bacteria that could make people ill grow best at about body temperature, so 25 °C makes it less likely that any grow; the tape keeps every bacterium inside', 'Bacteria cannot grow at all at 37 °C', 'The antibiotic works only at 25 °C', 'Agar melts at 37 °C'],
+            answer: 0,
+            wrong: { 1: 'Bacteria grow well in the human body. What is its temperature?', 2: 'This is about safety, not about the antibiotic. Which bacteria do we least want to grow?', 3: 'Agar stays solid far above 37 °C. Why else keep the dish cooler?' },
+            why: 'Even with a harmless kind of bacteria, a stray one from the air or a hand could get in. Those that cause disease in people usually grow best at about 37 °C, so a school keeps its dishes at 25 °C or below, taped shut and never opened, and destroys them unopened at the end. Growing bacteria goes beyond Lower Secondary practical work: here the rig does it for you.' },
+
+          { type: 'choice', title: 'The control',
+            ask: 'One disc is soaked in water only. Why?',
+            options: ['To show that the paper disc and the water alone do not stop the bacteria, so any clear zone comes from the antibiotic', 'To give the bacteria something to drink', 'To make the bacteria grow faster', 'Because the antibiotic would dissolve the disc'],
+            answer: 0,
+            wrong: { 1: 'The agar already holds plenty of water. What would a clear zone round a water disc mean?', 2: 'Nothing in water speeds the bacteria. What does the water disc share with the others, and what does it lack?', 3: 'Paper soaks up a solution without dissolving. What is the water disc there to compare with?' },
+            why: 'The water disc is the control: the same paper, the same soaking, the same dish, with no antibiotic. If a clear zone formed round it, something other than the antibiotic would be stopping the bacteria. None does, so every zone round the other discs comes from the antibiotic.' },
+
+          { type: 'run', title: 'Grow the dishes',
+            ask: 'Choose how much antibiotic, leave the dish 2 days at 25 °C, then record its clear zone. Include water only, and take at least six readings up to 40 mg per litre.',
+            rig: { type: 'antirig', c: 10 }, need: 6, max: 9, spread: 30,
+            start: 'Leave the dish with 10 mg per litre for 2 days, then record the clear zone.', more: 'Choose a different amount, set up a fresh dish and leave it, then record.',
+            auto: [0, 5, 10, 20, 30, 40],
+            enough: (lab, set) => ((lab[set] || []).some((r) => r.x === 0) ? '' : 'Your table has no dish with water only. Record the control too, so you can see what the disc does alone.'),
+            hint: 'Include water only, 0 mg per litre, and 40.',
+            why: 'From no antibiotic to plenty: wide enough to see the shape, and the water disc shows what the paper does alone.' },
+
+          { type: 'plot', title: 'Plot your graph',
+            text: 'With water only, the 6 mm is the disc itself: no clear zone beyond it.',
+            ask: 'Plot each reading as a cross: across to the antibiotic, then up to the clear zone.' },
+
+          { type: 'trend', title: 'The pattern',
+            ask: 'Which description fits your graph?',
+            options: ['A curve that rises steeply, then less and less steeply', 'A straight line through the origin', 'A straight line that misses the origin', 'A curve that rises more and more steeply'],
+            answer: 0,
+            wrong: { 1: 'Look at your reading for water only. Is it 0 mm?', 2: 'Lay a ruler along your crosses from 10 to 40. Where does the cross for 5 sit?', 3: 'Compare the rise from 0 to 10 with the rise from 30 to 40. Which is bigger?' },
+            why: 'From water only to 10 mg per litre the zone jumps from 6 mm to about 20 mm; from 30 to 40 it grows by only about 1 mm. More antibiotic always gives a wider zone, but each extra milligram adds less.' },
+
+          { type: 'verdict', ask: 'Does your evidence support your prediction?', truth: [1],
+            yes: 'Your evidence supports it: more antibiotic gave a wider zone, but twice as much never gave twice the width.',
+            no: 'Your evidence overturned it. From 10 to 20 mg per litre the zone grew only from about 20 mm to about 24 mm: wider, but nowhere near twice as wide.' },
+
+          { type: 'choice', title: 'Twice the dose',
+            fig: { type: 'iqtable' },
+            ask: 'Look at 5, 10, 20 and 40 mg per litre: each is twice the last. What happens to the clear zone each time the dose doubles?',
+            options: ['It grows by about the same few millimetres each time, about 4 mm', 'It doubles each time', 'It grows by more each time', 'It stops growing after the first doubling'],
+            answer: 0,
+            wrong: { 1: 'From 10 to 20, did the zone go from about 20 mm to about 40 mm?', 2: 'Compare the growth from 5 to 10 with the growth from 20 to 40.', 3: 'Did the zone at 40 come out wider than at 20, even a little?' },
+            why: 'About 16 mm, 20 mm, 24 mm, then 27 mm: each doubling adds roughly 4 mm. To widen the zone by the same amount again, the dose must double again, so each extra millimetre costs more and more antibiotic. Undoing a doubling like this is a logarithm, which comes in Additional Mathematics.' },
+
+          { type: 'choice', title: 'Why not twice as far?',
+            ask: 'The antibiotic soaks out of the disc into the agar. Why does twice as much reach only a little further?',
+            options: ['It diffuses outward into rings of agar that are bigger the further out they are, so it is shared through more and more agar, and its concentration falls with distance', 'It is all used up at the edge of the disc', 'Antibiotic cannot move through agar', 'The bacteria push it back towards the disc'],
+            answer: 0,
+            wrong: { 1: 'Then a stronger disc would not reach further at all. What does it do?', 2: 'Something reaches beyond the disc, or there would be no clear zone. How does it move?', 3: 'Bacteria cannot push a dissolved substance. How do dissolved particles spread?' },
+            why: 'Particles of antibiotic diffuse from the disc, where they are most concentrated, outwards to where there are fewer, as dye spreads through water. Each ring of agar further out is bigger, so the antibiotic is spread thinner and thinner, and the bacteria are stopped only where it is concentrated enough. Doubling the dose doubles the concentration everywhere, but that moves the edge where it is just enough only a little further out.' },
+
+          { type: 'aim', title: 'Use it, then test it',
+            text: 'Your curve: about 16 mm at 5 mg per litre and about 20 mm at 10.',
+            ask: 'Which amount of antibiotic, a whole number of mg per litre, gives a clear zone exactly 18 mm across? Read it from your curve; then a dish is grown and measured.',
+            rig: { type: 'antirig' }, range: [0, 60], unit: 'mg per litre', whole: true,
+            outside: (v) => `The solutions go from 0 to 60 mg per litre, so ${v} will not do. Check your reading.`,
+            answer: 7,
+            goal: (r) => (r.y === 18 ? '' : `With ${r.x} mg per litre the clear zone is ${r.y} mm: ${r.y < 18 ? 'too narrow. More antibiotic is needed.' : 'too wide. Less antibiotic is needed.'}`),
+            hint: 'Find 18 mm on the side scale, go across to the curve through your crosses, then down to the antibiotic.',
+            hint2: 'It lies between 5 and 10 mg per litre, a little nearer 5, since the curve is steeper there.',
+            why: 'About 7 mg per litre. A straight line from 5 to 10 would suggest 7.5, but the curve is steeper at first, so 18 mm is reached a little sooner. Reading the curve, not a ruler between two points, gives the better estimate.' },
+
+          { type: 'choice', title: 'A few spots inside',
+            text: 'In one dish, a few small spots of bacteria have grown inside the clear zone, close to the disc.',
+            ask: 'What is the most likely explanation?',
+            options: ['Those bacteria are not stopped by this antibiotic: they are resistant to it, and the bacteria they produce will be too', 'The antibiotic has stopped working everywhere', 'The disc was soaked in water by mistake', 'The bacteria grew from the antibiotic'],
+            answer: 0,
+            wrong: { 1: 'The rest of the zone is still clear. What is different about those few spots?', 2: 'With water there would be no clear zone at all. Is there one here?', 3: 'An antibiotic is a medicine, not a living thing. Where did the spots come from?' },
+            why: 'Most of the bacteria were stopped, but a few were not: they are resistant to this antibiotic, and when they multiply, the bacteria they produce are resistant too. That is why doctors give antibiotics only for infections caused by bacteria, and ask for the whole course to be taken. Resistance goes beyond Lower Secondary; it is here because it is why antibiotics must be used with care.' },
+
+          { type: 'choice', title: 'Bacteria, not viruses',
+            ask: 'A classmate suggests testing medicines for AIDS on a dish like this. Why would it tell us nothing?',
+            options: ['AIDS is caused by a virus, HIV, and antibiotics act only on bacteria; a dish of bacteria says nothing about a virus', 'HIV grows too fast to measure', 'The dish is too small', 'Antibiotics cure AIDS too quickly to see'],
+            answer: 0,
+            wrong: { 1: 'Is HIV a bacterium that would grow on agar?', 2: 'Size is not the problem. What kind of thing causes AIDS?', 3: 'Antibiotics cannot cure AIDS at all. Why not?' },
+            why: 'Syphilis and gonorrhoea are caused by bacteria, which antibiotics kill or stop growing, so antibiotics cure them. AIDS is caused by HIV, a virus, which antibiotics cannot touch. Medicines can keep HIV under control, but there is no cure, which is why preventing infection matters most.' },
+
+          { type: 'write', title: 'Write your conclusion',
+            ask: 'Claim, evidence from your own readings, then explain the shape with diffusion.',
+            starters: ['The more antibiotic in the disc,', 'For example, with', 'Each time the dose doubled,', 'The antibiotic diffuses'],
+            points: ['Claim: more antibiotic gives a wider clear zone, but not in proportion: a curve that rises less and less steeply.', 'Evidence: two of your readings, with units, and the water disc, which gave no clear zone.', 'Each doubling of the dose added only about 4 mm.', 'Reason: the antibiotic diffuses out of the disc through more and more agar, so its concentration falls with distance; the bacteria are stopped only where enough of it reaches.'],
+            model: (lab) => { const a = kindsAt(lab.data, 10), b = kindsAt(lab.data, 20), z = kindsAt(lab.data, 0); return `The more antibiotic in the disc, the wider the clear zone, but not in proportion: the curve rises steeply, then less and less steeply. For example, with 10 mg per litre the zone was ${a != null ? a : 20} mm across, and with twice as much, 20 mg per litre, only ${b != null ? b : 24} mm. With water only, the bacteria grew right up to the disc${z != null ? `: the ${z} mm is the disc itself` : ''}. Each time the dose doubled, the zone grew by only about 4 mm. The antibiotic diffuses out of the disc into the agar, from where it is more concentrated to where it is less, spreading through larger and larger rings of agar, so its concentration falls with distance. The bacteria are stopped only where enough of it reaches, so doubling the dose moves that edge only a little further out.`; } },
+
+          { type: 'next', title: 'Your next question',
+            ask: 'What would you investigate next?',
+            ideas: ['Do two different antibiotics make zones of the same size?', 'Does the clear zone change if the dish is kept at 20 °C instead of 25 °C?', 'Does a thicker layer of agar give a smaller zone?', 'Do garlic or a mouthwash make a clear zone too?'] },
         ] },
     ],
 

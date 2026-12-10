@@ -61,6 +61,8 @@
    raisinrig  ten raisins soaked in water or a strong syrup, blotted dry and weighed every hour (Biology)
    combirig   pairs of cards in the heredity model, and every kind of egg they can make, counted (Biology)
    poprig     the world's population: the year each billion was reached, from the United Nations (Biology)
+   birthrig   hospital records of babies' birth masses, grouped by how many cigarettes a day the mother smoked (Biology)
+   antirig    a disc soaked in an antibiotic on agar spread with harmless bacteria, its clear zone measured (Biology)
    A rig shows the apparatus and its controls and gives a reading
    when asked: read() for the current setting (or null while a run
    is going), at(x) for a setting chosen by code. See inquiry.js.
@@ -4329,4 +4331,166 @@
     };
   });
   S.popData = POP;
+
+  /* ---------- birthrig: hospital records of 200 babies born at full term, grouped by how many cigarettes a day the mother smoked ---------- */
+  // The mean birth mass falls about 10 g for each cigarette a day, 3.35 − 0.010c kg, with a fixed error of up to 0.01 kg on each
+  // group's mean; each group's 200 masses spread about its mean with a standard deviation of 0.45 kg (a seeded, fixed sample).
+  // Modelled on the pattern found in large studies, not real records.
+  const BIRTH_ERR = [0.01, -0.01, 0, 0.01, -0.01, 0];
+  const birthMean = (c) => { const k = c / 5; return r2(3.35 - 0.01 * c + (Number.isInteger(k) && k >= 0 && k < BIRTH_ERR.length ? BIRTH_ERR[k] : 0)); };
+  const BIRTH_BINS = 14, BIRTH_LO = 1.5, BIRTH_W = 0.25;
+  const birthHist = (() => {
+    const memo = {};
+    const mb32 = (a) => () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+    return (c) => {
+      if (memo[c]) return memo[c];
+      const rnd = mb32(7919 * (c + 3)), z = [];
+      while (z.length < 200) { const u = Math.max(rnd(), 1e-9), v = rnd(), q = Math.sqrt(-2 * Math.log(u)); z.push(q * Math.cos(2 * Math.PI * v), q * Math.sin(2 * Math.PI * v)); }
+      z.length = 200;
+      const mu = z.reduce((a, b) => a + b, 0) / 200, sd = Math.sqrt(z.reduce((a, b) => a + (b - mu) ** 2, 0) / 200);
+      const n = new Array(BIRTH_BINS).fill(0), mean = birthMean(c);
+      z.forEach((v) => { const m = clamp(mean + 0.45 * (v - mu) / sd, BIRTH_LO + 0.01, BIRTH_LO + BIRTH_BINS * BIRTH_W - 0.01); n[Math.floor((m - BIRTH_LO) / BIRTH_W)] += 1; });
+      memo[c] = n; return n;
+    };
+  })();
+  S.rig('birthrig', (host, cfg, api) => {
+    const W = 340, H = 236, X0 = 36, X1 = 326, BASE = 190, TOP = 58, PER = (BASE - TOP) / 60, still = S.reducedMotion();
+    const KX = (kg) => X0 + (kg - BIRTH_LO) / (BIRTH_BINS * BIRTH_W) * (X1 - X0);
+    let c = cfg.c != null ? cfg.c : 0, state = 'ready', p = 0, raf = 0, t0 = 0, off = false;
+    const w = el('div', 'rg'); host.appendChild(w);
+    w.innerHTML = `<div class="rg-stage"><svg class="rg-svg" viewBox="0 0 ${W} ${H}" role="img"></svg></div>`;
+    const svg = w.querySelector('svg');
+    const read = el('div', 'rg-read'); w.appendChild(read);
+    const cigs = (v) => (v === 0 ? 'none' : `${v} a day`);
+    const st = stepper(w, { label: 'Cigarettes the mother smoked each day while pregnant', fmt: cigs, min: 0, max: 25, step: 5, value: c, minus: 'Fewer cigarettes', plus: 'More cigarettes', onChange: (v) => { c = v; reset(); } });
+    const row = el('div', 'rg-ctl', '<button class="btn" type="button" data-go>Look up the records</button>'); w.appendChild(row);
+    const go = row.querySelector('[data-go]');
+    const note = el('div', 'rg-note'); w.appendChild(note);
+    w.appendChild(el('div', 'rg-small', 'Hospital records of babies born at full term, after about 40 weeks, grouped by how many cigarettes a day the mother said she smoked while pregnant. Each group has 200 babies, weighed at birth to 0.01 kg. Modelled on the pattern found in large studies of many thousands of babies, not real records.'));
+    function reset() { cancelAnimationFrame(raf); raf = 0; state = 'ready'; p = 0; draw(); api.changed(); }
+    function frame(now) {
+      if (!host.isConnected) { raf = 0; return; }
+      p = clamp((now - t0) / 900, 0, 1); draw();
+      if (p < 1) raf = requestAnimationFrame(frame); else { raf = 0; state = 'done'; draw(); api.changed(); }
+    }
+    go.addEventListener('click', () => {
+      if (off || state === 'running') return;
+      if (state === 'done') { reset(); return; }
+      state = 'running'; api.changed();
+      if (still) { p = 1; state = 'done'; draw(); api.changed(); return; }
+      t0 = performance.now(); raf = requestAnimationFrame(frame);
+    });
+    const steps = (n) => { let d = `M${f1(KX(BIRTH_LO))} ${BASE}`; n.forEach((v, i) => { const y = f1(BASE - v * PER); d += `V${y}H${f1(KX(BIRTH_LO + (i + 1) * BIRTH_W))}`; }); return d + `V${BASE}`; };
+    function draw() {
+      const run = state === 'running', done = state === 'done', mean = birthMean(c), n = birthHist(c), k = done ? 1 : run ? p : 0;
+      let g = `<text x="14" y="22" style="font-weight:600">${c === 0 ? 'Mothers who did not smoke' : `Mothers who smoked ${c} a day`}</text><text x="${W - 14}" y="22" text-anchor="end" style="font-size:11.5px">${done ? '200 babies' : run ? 'sorting the records' : 'records not yet opened'}</text>`;
+      // the count axis
+      for (const v of [0, 20, 40, 60]) g += `<line x1="${X0 - 4}" y1="${f1(BASE - v * PER)}" x2="${X1}" y2="${f1(BASE - v * PER)}" style="stroke:var(--ink3);stroke-width:${v ? 0.5 : 1.2};${v ? 'stroke-dasharray:2 3' : ''}"/><text class="num" x="${X0 - 7}" y="${f1(BASE - v * PER + 4)}" text-anchor="end" style="font-size:10.5px">${v}</text>`;
+      g += `<text x="${X0 - 26}" y="${TOP - 10}" style="font-size:11px">babies</text>`;
+      // the bars: how many babies in each 0.25 kg of birth mass
+      if (k > 0) n.forEach((v, i) => { if (!v) return; const h = v * PER * k; g += `<rect x="${f1(KX(BIRTH_LO + i * BIRTH_W) + 1)}" y="${f1(BASE - h)}" width="${f1(KX(BIRTH_W + BIRTH_LO) - KX(BIRTH_LO) - 2)}" height="${f1(h)}" style="fill:color-mix(in srgb,var(--subj) 58%,var(--paper))"/>`; });
+      if (c > 0 && done) g += `<path d="${steps(birthHist(0))}" style="fill:none;stroke:var(--ink2);stroke-width:1.3;stroke-dasharray:4 3"/>`;
+      // the mass axis
+      for (let kg = 2; kg <= 5; kg++) g += `<line x1="${f1(KX(kg))}" y1="${BASE}" x2="${f1(KX(kg))}" y2="${BASE + 5}" style="stroke:var(--ink2);stroke-width:1.2"/><text class="num" x="${f1(KX(kg))}" y="${BASE + 18}" text-anchor="middle" style="font-size:10.5px">${kg}</text>`;
+      g += `<text x="${X1}" y="${BASE + 33}" text-anchor="end" style="font-size:11px">birth mass / kg</text>`;
+      if (done) {
+        const mx = f1(KX(mean));
+        g += `<line x1="${mx}" y1="${BASE}" x2="${mx}" y2="${TOP - 4}" style="stroke:var(--ink);stroke-width:1.8;stroke-dasharray:5 3"/>`;
+        g += `<text class="halo" x="${mx + 6}" y="${TOP + 4}" style="font-size:11.5px;font-weight:600">mean ${mean.toFixed(2)} kg</text>`;
+        if (c > 0) g += `<text x="${X0}" y="${BASE + 33}" style="font-size:11px">dashed: no smoking</text>`;
+      }
+      svg.innerHTML = g;
+      svg.setAttribute('aria-label', done ? `A bar chart of the birth masses of 200 babies whose mothers ${c === 0 ? 'did not smoke' : `smoked ${c} cigarettes a day`} while pregnant, spread from about 2 to about 4.5 kilograms. The mean is ${mean.toFixed(2)} kilograms.${c > 0 ? ' The chart for mothers who did not smoke is drawn dashed behind it.' : ''}` : `An empty chart for the babies of mothers who ${c === 0 ? 'did not smoke' : `smoked ${c} cigarettes a day`}.`);
+      read.innerHTML = `<span>Cigarettes a day</span><b>${c === 0 ? 'none' : c}</b><span>Babies in the records</span><b>${done ? 200 : '?'}</b><span>Mean birth mass</span><b>${done ? `${mean.toFixed(2)} kg` : run ? 'working out' : '?'}</b>`;
+      go.textContent = run ? 'Looking up' : done ? 'A fresh chart' : 'Look up the records';
+      go.disabled = off || run;
+      note.textContent = run ? 'Each baby goes into the bar for its birth mass.' : done ? `200 babies; their mean birth mass is ${mean.toFixed(2)} kg. Record it, or choose another group.` : `Choose a group of mothers, then look up the birth masses of their babies.`;
+    }
+    draw();
+    return {
+      read: () => (state !== 'done' ? null : { x: c, y: birthMean(c) }),
+      at: (x) => ({ x, y: birthMean(x) }),
+      set(x) { if (!(Number.isInteger(x) && x % 5 === 0 && x >= 0 && x <= 25)) return null; cancelAnimationFrame(raf); raf = 0; c = x; st.set(x); state = 'done'; p = 1; draw(); return { x, y: birthMean(x) }; },
+      lock(on) { off = on; st.lock(on); draw(); },
+      destroy() { cancelAnimationFrame(raf); },
+    };
+  });
+  S.birthMean = birthMean; S.birthHist = birthHist;
+
+  /* ---------- antirig: a paper disc soaked in an antibiotic, on agar spread with harmless bacteria, left 2 days at 25 °C ---------- */
+  // The clear zone, disc included, is 6 + 4 log2(1 + c) mm across for c mg of antibiotic in each litre of the soaking solution, so each
+  // doubling of a large dose adds about 4 mm; with water only it is the 6 mm disc. Modelled, not measured; read to the nearest millimetre.
+  const antiZone = (c) => Math.round(6 + 4 * Math.log2(1 + c));
+  let antiN = 0;
+  S.rig('antirig', (host, cfg, api) => {
+    const W = 340, H = 236, still = S.reducedMotion(), uid = `anti${++antiN}`;
+    const DX = 84, DY = 124, DR = 66, DS = DR / 45; // the dish, 90 mm across
+    const BX = 176, BY = 40, BW = 158, BH = 150, ZX = BX + BW / 2, ZY = BY + 62, ZS = 3; // the close up: 3 units to 1 mm
+    let c = cfg.c != null ? cfg.c : 10, state = 'ready', p = 0, raf = 0, t0 = 0, off = false;
+    const w = el('div', 'rg'); host.appendChild(w);
+    w.innerHTML = `<div class="rg-stage"><svg class="rg-svg" viewBox="0 0 ${W} ${H}" role="img"></svg></div>`;
+    const svg = w.querySelector('svg');
+    const read = el('div', 'rg-read'); w.appendChild(read);
+    const dose = (v) => (v === 0 ? 'none, water only' : `${v} mg per litre`);
+    const st = stepper(w, { label: 'Antibiotic in the solution the disc is soaked in', fmt: dose, min: 0, max: 40, step: 5, value: c, minus: 'Less antibiotic', plus: 'More antibiotic', onChange: (v) => { c = v; reset(); } });
+    const row = el('div', 'rg-ctl', '<button class="btn" type="button" data-go>Leave it 2 days at 25 °C</button>'); w.appendChild(row);
+    const go = row.querySelector('[data-go]');
+    const note = el('div', 'rg-note'); w.appendChild(note);
+    w.appendChild(el('div', 'rg-small', 'Each dish holds agar jelly spread evenly with a harmless kind of bacteria. A paper disc 6 mm across, soaked in the solution, is laid in the middle; the lid is taped shut and never opened again, and the dish is kept at 25 °C for 2 days. The clear zone is measured across, disc included, to the nearest millimetre. Modelled, not measured.'));
+    function reset() { cancelAnimationFrame(raf); raf = 0; state = 'ready'; p = 0; draw(); api.changed(); }
+    function frame(now) {
+      if (!host.isConnected) { raf = 0; return; }
+      p = clamp((now - t0) / 1400, 0, 1); draw();
+      if (p < 1) raf = requestAnimationFrame(frame); else { raf = 0; state = 'done'; draw(); api.changed(); }
+    }
+    go.addEventListener('click', () => {
+      if (off || state === 'running') return;
+      if (state === 'done') { reset(); return; }
+      state = 'running'; api.changed();
+      if (still) { p = 1; state = 'done'; draw(); api.changed(); return; }
+      t0 = performance.now(); raf = requestAnimationFrame(frame);
+    });
+    const AGAR = 'color-mix(in srgb,#e3c35e 30%,var(--paper))';
+    function draw() {
+      const run = state === 'running', done = state === 'done', d = antiZone(c), grow = done ? 1 : run ? p : 0;
+      const day = done ? 2 : run ? Math.min(1, Math.floor(p * 2)) : 0;
+      let g = `<defs><pattern id="${uid}" width="7" height="7" patternUnits="userSpaceOnUse"><rect width="7" height="7" style="fill:#d8c99c"/><circle cx="2" cy="2" r="1.4" style="fill:#ad9a68"/><circle cx="5.5" cy="5" r="1.1" style="fill:#bfae7f"/></pattern>`;
+      g += `<clipPath id="${uid}c"><rect x="${BX}" y="${BY}" width="${BW}" height="${BH}"/></clipPath></defs>`;
+      g += `<rect class="lcd" x="14" y="12" width="64" height="26" rx="4"/><text class="lcdt" x="70" y="30" text-anchor="end">day ${day}</text><text x="86" y="30" style="font-size:11.5px">at 25 °C</text>`;
+      // the dish, from above
+      g += `<circle cx="${DX}" cy="${DY}" r="${DR}" style="fill:${AGAR};stroke:var(--ink2);stroke-width:2"/>`;
+      if (grow > 0) g += `<circle cx="${DX}" cy="${DY}" r="${DR - 3}" style="fill:url(#${uid});opacity:${f1(0.15 + 0.85 * grow)}"/><circle cx="${DX}" cy="${DY}" r="${f1(d / 2 * DS)}" style="fill:${AGAR};stroke:#9c8a58;stroke-width:0.6"/>`;
+      g += `<circle cx="${DX}" cy="${DY}" r="${f1(3 * DS)}" style="fill:#fbfaf5;stroke:var(--ink2);stroke-width:0.8"/>`;
+      g += `<rect x="${DX - 7}" y="${DY - DR - 5}" width="14" height="12" rx="1" style="fill:color-mix(in srgb,var(--ink) 18%,transparent)"/><rect x="${DX - 7}" y="${DY + DR - 7}" width="14" height="12" rx="1" style="fill:color-mix(in srgb,var(--ink) 18%,transparent)"/>`;
+      g += `<text x="${DX}" y="${DY + DR + 22}" text-anchor="middle" style="font-size:11px">taped shut</text>`;
+      // the close up, with a ruler laid with its zero at one edge of the clear zone
+      g += `<text x="${BX}" y="${BY - 8}" style="font-size:11px">close up, with a ruler</text>`;
+      g += `<g clip-path="url(#${uid}c)"><rect x="${BX}" y="${BY}" width="${BW}" height="${BH}" style="fill:${AGAR}"/>`;
+      if (grow > 0) g += `<rect x="${BX}" y="${BY}" width="${BW}" height="${BH}" style="fill:url(#${uid});opacity:${f1(0.15 + 0.85 * grow)}"/><circle cx="${ZX}" cy="${ZY}" r="${f1(d / 2 * ZS)}" style="fill:${AGAR};stroke:#9c8a58;stroke-width:0.8"/>`;
+      g += `<circle cx="${ZX}" cy="${ZY}" r="${3 * ZS}" style="fill:#fbfaf5;stroke:var(--ink2);stroke-width:1"/>`;
+      if (done) {
+        const xl = ZX - d / 2 * ZS, xr = ZX + d / 2 * ZS, ry = BY + BH - 34;
+        g += `<line x1="${f1(xl)}" y1="${ZY}" x2="${f1(xl)}" y2="${ry}" style="stroke:var(--ink);stroke-width:1;stroke-dasharray:3 2"/><line x1="${f1(xr)}" y1="${ZY}" x2="${f1(xr)}" y2="${ry}" style="stroke:var(--ink);stroke-width:1;stroke-dasharray:3 2"/>`;
+        g += `<rect x="${f1(xl - 4)}" y="${ry}" width="${33 * ZS}" height="26" style="fill:color-mix(in srgb,#f3e4b0 80%,var(--paper));stroke:var(--ink2);stroke-width:1"/>`;
+        for (let mm = 0; mm <= 32; mm++) { const x = f1(xl + mm * ZS), L = mm % 10 === 0 ? 10 : mm % 5 === 0 ? 7 : 4; g += `<line x1="${x}" y1="${ry}" x2="${x}" y2="${ry + L}" style="stroke:#3a3328;stroke-width:${mm % 10 ? 0.6 : 1}"/>`; if (mm % 10 === 0) g += `<text x="${x}" y="${ry + 22}" text-anchor="middle" style="font:500 9.5px var(--mono);fill:#3a3328">${mm}</text>`; }
+      }
+      g += `</g><rect x="${BX}" y="${BY}" width="${BW}" height="${BH}" style="fill:none;stroke:var(--ink2);stroke-width:1.2"/>`;
+      g += `<text x="${ZX}" y="${BY + BH + 18}" text-anchor="middle" style="font-size:11.5px;font-weight:600">${done ? (c === 0 ? 'no clear zone' : `clear zone ${d} mm across`) : run ? 'the bacteria growing' : 'too few to see yet'}</text>`;
+      svg.innerHTML = g;
+      svg.setAttribute('aria-label', done ? `A dish of agar after 2 days at 25 degrees. The bacteria have grown all over it${c === 0 ? ', right up to the disc soaked in water: no clear zone.' : ` except in a clear zone ${d} millimetres across round the disc soaked in ${c} milligrams of antibiotic per litre.`}` : `A dish of agar spread with bacteria, too few to see yet, with a disc soaked in ${c === 0 ? 'water' : `${c} milligrams of antibiotic per litre`} in the middle.`);
+      read.innerHTML = `<span>Antibiotic in the solution</span><b>${dose(c)}</b><span>Days at 25 °C</span><b>${day}</b><span>Clear zone across</span><b>${done ? `${d} mm` : '?'}</b>`;
+      go.textContent = run ? 'Growing' : done ? 'A fresh dish' : 'Leave it 2 days at 25 °C';
+      go.disabled = off || run;
+      note.textContent = run ? 'Two days, sped up. The bacteria multiply wherever they can.' : done ? (c === 0 ? 'The bacteria grew right up to the disc: no clear zone. The 6 mm is the disc itself. Record it, or set up a fresh dish.' : `The bacteria grew everywhere except a clear zone ${d} mm across, disc included. Record it, or set up a fresh dish.`) : `A fresh dish, spread with bacteria too few to see, and a disc soaked in ${c === 0 ? 'water only' : `${c} mg of antibiotic per litre`}. Tape it shut and leave it.`;
+    }
+    draw();
+    return {
+      read: () => (state !== 'done' ? null : { x: c, y: antiZone(c) }),
+      at: (x) => ({ x, y: antiZone(x) }),
+      set(x) { if (!(Number.isInteger(x) && x >= 0 && x <= 60)) return null; cancelAnimationFrame(raf); raf = 0; c = x; if (x % 5 === 0 && x <= 40) st.set(x); state = 'done'; p = 1; draw(); return { x, y: antiZone(x) }; },
+      lock(on) { off = on; st.lock(on); draw(); },
+      destroy() { cancelAnimationFrame(raf); },
+    };
+  });
+  S.antiZone = antiZone;
 })();

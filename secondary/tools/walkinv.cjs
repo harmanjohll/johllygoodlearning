@@ -121,8 +121,9 @@ fs.mkdirSync(out, { recursive: true });
       for (const pr of [[12, 18], [12, 20], [12, 22], [12, 24], [14, 18], [16, 18]].slice(0, info.need)) { await setStep(0, pr[0]); await setStep(1, pr[1]); await p.click(rec); await p.waitForTimeout(30); }
       return;
     }
-    if (wrong) { // record the same small region only: press record, step once, record ... (too narrow a spread)
-      for (let z = 0; z < info.need; z++) {
+    if (wrong) { // record the same small region only: press record, step once, record ... (too narrow a spread); where the run needs every value, one short
+      const nw = info.auto && info.need >= info.auto.length ? info.need - 1 : info.need;
+      for (let z = 0; z < nw; z++) {
         const go = await p.$('.rg-ctl [data-go]'); if (go) { await go.click(); await p.waitForTimeout(60); }
         const rb = await p.$(rec); if (rb) await rb.click({ timeout: 5000 }).catch(() => {});
         const plus = await p.$('.rg-ctl .nw-step[data-d="1"]'); if (plus && !(await plus.isDisabled())) await plus.click();

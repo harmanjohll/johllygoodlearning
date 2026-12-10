@@ -440,6 +440,35 @@ const ok = (name, cond, extra) => res.push(`${cond ? 'PASS' : 'FAIL'} ${name}${e
   await p.click('.rg-ctl [data-again]'); await p.waitForTimeout(60);
   ok('poprig: Start again returns to 1804', /Year1804/.test(await rd()), await rd());
   ok('poprig: the UN years, and only those years can be set', await p.evaluate(() => { const r = Studio.rigs.poprig(document.createElement('div'), {}, { changed() {} }); const a = r.at(1960), ok = a && a.y === 3 && a.gap === 33 && r.at(1950) === null && r.set(2011).y === 7 && Studio.popData.map((q) => q[0]).join() === '1804,1927,1960,1974,1987,1999,2011,2022'; r.destroy(); return ok; }));
+  // birthrig: records looked up group by group; the chart fills, then the mean is ready to record
+  await go('#/i/b-repro/smoke', { 'draft:b-repro/smoke': { i: 3, lab: { data: [] } } });
+  ok('birthrig: no smoking first, nothing to record before the records are opened', /Cigarettes a daynone/.test(await rd()) && await p.$eval(recBtn, (e) => e.disabled), await rd());
+  await p.click('.rg-ctl [data-go]'); await p.waitForTimeout(250);
+  ok('birthrig: record disabled while the chart fills', await p.$eval(recBtn, (e) => e.disabled));
+  await p.waitForFunction((s) => !document.querySelector(s).disabled, recBtn, { timeout: 8000 });
+  ok('birthrig: 200 babies, mean 3.36 kg', /records200.*birth mass3\.36 kg/.test(await rd()), await rd());
+  await p.click(recBtn); await p.waitForTimeout(60);
+  ok('birthrig: the row reads 0 and 3.36', /0\s*3\.36/.test(await p.$eval('.iq-tbl tbody tr', (e) => e.innerText.replace(/\s+/g, ' '))), await p.$eval('.iq-tbl tbody tr', (e) => e.innerText));
+  await p.click('.rg-ctl .nw-step[data-d="1"]'); await p.waitForTimeout(60);
+  ok('birthrig: a new group clears the chart', /Cigarettes a day5.*birth mass\?/.test(await rd()) && await p.$eval(recBtn, (e) => e.disabled), await rd());
+  await p.click('.rg-ctl [data-go]'); await p.waitForFunction((s) => !document.querySelector(s).disabled, recBtn, { timeout: 8000 });
+  ok('birthrig: 5 a day, mean 3.29 kg, with the no smoking chart dashed behind', /birth mass3\.29 kg/.test(await rd()) && (await p.$$eval('.rg-svg path', (e) => e.filter((q) => /dasharray/.test(q.getAttribute('style') || '')).length)) === 1, await rd());
+  ok('birthrig: only the six groups can be set, and every group holds 200 babies', await p.evaluate(() => { const r = Studio.rigs.birthrig(document.createElement('div'), {}, { changed() {} }); const g = [0, 5, 10, 15, 20, 25]; const ok = r.set(7) === null && r.set(30) === null && r.set(25).y === 3.1 && r.at(10).y === 3.25 && g.every((c) => Studio.birthHist(c).reduce((a, b) => a + b, 0) === 200) && g.map(Studio.birthMean).join() === '3.36,3.29,3.25,3.21,3.14,3.1'; r.destroy(); return ok; }));
+  // antirig: a dish left 2 days at 25 °C, then its clear zone measured
+  await go('#/i/b-repro/clear', { 'draft:b-repro/clear': { i: 3, lab: { data: [] } } });
+  ok('antirig: 10 mg per litre, day 0, nothing to record yet', /solution10 mg per litreDays at 25 °C0.*across\?/.test(await rd()) && await p.$eval(recBtn, (e) => e.disabled), await rd());
+  await p.click('.rg-ctl [data-go]'); await p.waitForTimeout(300);
+  ok('antirig: record disabled while the bacteria grow', await p.$eval(recBtn, (e) => e.disabled));
+  await p.waitForFunction((s) => !document.querySelector(s).disabled, recBtn, { timeout: 8000 });
+  ok('antirig: day 2, clear zone 20 mm, with a ruler in the close up', /C2Clear zone across20 mm/.test(await rd()) && (await p.$$eval('.rg-svg line', (e) => e.length)) > 30, await rd());
+  await p.click(recBtn); await p.waitForTimeout(60);
+  await p.click('.rg-ctl .nw-step[data-d="-1"]'); await p.click('.rg-ctl .nw-step[data-d="-1"]'); await p.waitForTimeout(60);
+  ok('antirig: water only, and the dish is fresh again', /solutionnone, water onlyDays at 25 °C0/.test(await rd()), await rd());
+  await p.click('.rg-ctl [data-go]'); await p.waitForFunction((s) => !document.querySelector(s).disabled, recBtn, { timeout: 8000 });
+  ok('antirig: the water disc gives no clear zone, only the 6 mm disc', /across6 mm/.test(await rd()) && /no clear zone/.test(await p.$eval('.rg-note', (e) => e.textContent)), await rd());
+  await p.click('.rg-ctl [data-go]'); await p.waitForTimeout(60);
+  ok('antirig: A fresh dish starts again at day 0', /Days at 25 °C0/.test(await rd()) && await p.$eval(recBtn, (e) => e.disabled), await rd());
+  ok('antirig: zones 6 + 4 log2(1 + c), whole numbers from 0 to 60', await p.evaluate(() => { const r = Studio.rigs.antirig(document.createElement('div'), {}, { changed() {} }); const ok = r.set(7).y === 18 && r.set(61) === null && r.set(2.5) === null && r.at(40).y === 27 && r.at(0).y === 6 && Studio.antiZone(15) === 22; r.destroy(); return ok; }));
   ok('no console errors', errs.length === 0, errs.slice(0, 3).join(' | '));
   console.log(res.join('\n'));
   await b.close();
