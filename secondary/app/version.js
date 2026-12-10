@@ -7,8 +7,9 @@
 (function () {
   'use strict';
   window.Studio.VERSION = {
-    n: 92, date: '10 Dec 2026',
+    n: 93, date: '10 Dec 2026',
     log: [
+      [93, '10 Dec 2026', 'Reproduction gains five written questions, one for each lesson (the path of sperm, blocked oviducts, why the lining thickens, why sisters differ and twins do not, and what smoking and alcohol do to a foetus), and a mind map of 14 ideas from the testes to heredity.'],
       [92, '10 Dec 2026', 'Health and choices, the fifth and last Reproduction lesson: birth control, temporary and permanent (the tubes to cut found on the drawings), sexually transmitted infections and why antibiotics cure those caused by bacteria but not AIDS, the only certain way to avoid them, what reaches a foetus from its mother’s blood, the world passing 8 billion people, and a page on choices that matter, to talk over at home.'],
       [91, '10 Dec 2026', 'Puberty and heredity, the fourth Reproduction lesson: what changes at puberty and why (hormones carried by the blood), the changes in boys, girls and both, why the start differs between people, and heredity with a new model to play with: each parent gives one card from each of four pairs, so every child is a new combination; then 2 to the power 4 kinds of egg, and identical twins.'],
       [90, '9 Dec 2026', 'Reproduction (Lower Secondary Science topic 16) opens in Biology with three lessons: the reproductive systems (both drawn to tap, name and follow a sperm through), fertilisation (an egg and a sperm followed step by step into the lining of the uterus) and the menstrual cycle (28 days on a dial, with the egg, the lining and the fertile days). Puberty, heredity, and health and choices come next.'],
