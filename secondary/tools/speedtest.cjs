@@ -175,6 +175,28 @@ const URL = process.env.STUDIO_URL || 'http://localhost:8780/secondary/index.htm
   expect('trip free: the slowest at 8 ÷ 4 = 2 km/h', (await table()).endsWith('8 km 4 h 2 km/h') && (await disabled('[data-d="1"]')), await table());
   await fits('trip free'); await clearOfLines('trip free');
 
+  /* trip, there and back: Mei's ride on clock times, no table */
+  const MEI = { stages: [{ d: 12, t: 1 }, { d: 0, t: 1.5 }, { d: -12, t: 1.5 }], clock: 9, ylabel: 'distance from home (km)', table: false, static: true, dmax: 15, dmajor: 3, tmax: 4, tmajor: 1, tminor: 0.5 };
+  await mount('trip', MEI);
+  expect('trip home: clock times on the axis', /9 am.*10 am.*11 am.*noon.*1 pm/.test(await text('svg')) && /time of day/.test(await text('svg')) && /distance from home \(km\)/.test(await text('svg')), await text('svg'));
+  expect('trip home: no table, no dashed line, half hour lines', (await count('.sp-tb')) === 0 && (await count('.avg')) === 0 && (await count('.gr.mi')) === 9, String(await count('.gr.mi')));
+  const yEnd = await p.evaluate(() => { const d = document.querySelector('#mt-host .seg').getAttribute('d').trim().split(/[ML]/).filter(Boolean).map((q) => q.trim().split(/\s+/).map(Number)); return [d[0][1], d[3][1], d[1][1], d[2][1]]; });
+  expect('trip home: the line ends at home, level at the park', Math.abs(yEnd[0] - yEnd[1]) < 0.2 && Math.abs(yEnd[2] - yEnd[3]) < 0.2, JSON.stringify(yEnd));
+  expect('trip home: the way back described as back', /stage C, 12 km back towards the start in 1\.5 h/.test(await p.$eval('#mt-host svg', (e) => e.getAttribute('aria-label'))));
+  await shot('trip-home'); await fits('trip home'); await dash('trip home'); await clearOfLines('trip home');
+  await mount('trip', Object.assign({}, MEI, { table: true }));
+  expect('trip home table: the way back is a positive distance and speed, and the trip 24 km', (await table()).includes('C back 12 km 1.5 h 8 km/h') && (await table()).includes('Whole trip 24 km 4 h ?'), await table());
+
+  /* trip, there and back as a task: Jun's walk home set for an average of 2.4 km/h */
+  const JUN = { stages: [{ d: 3, t: 0.75 }, { d: 0, t: 1.25 }, { d: -3, t: 1.5 }], edit: { stage: 2, field: 't', min: 0.25, max: 2, step: 0.25 }, goal: { avg: 2.4 }, ylabel: 'distance from home (km)', dmax: 4, dmajor: 1, tmax: 4, tmajor: 0.5 };
+  await mount('trip', JUN);
+  c = await call('check'); expect('trip Jun: 6 km in 3.5 h is too slow', c && !c.ok && /now 1\.71 km\/h: 6 km in 3\.5 h\. That is too slow/.test(c.msg), JSON.stringify(c));
+  await less(4);
+  c = await call('check'); expect('trip Jun: 0.5 h home gives 2.4 km/h, with the working', c && c.ok && /= 6 ÷ 2\.5 = 2\.4 km\/h\.$/.test(await note()), JSON.stringify(c) + ' ' + (await note()));
+  await shot('trip-jun'); await fits('trip jun'); await clearOfLines('trip jun');
+  await mount('trip', JUN); await call('reveal');
+  c = await call('check'); expect('trip Jun: Show me sets 0.5 h', c && c.ok && (await val()) === '0.5 h', JSON.stringify(c) + ' ' + (await val()));
+
   /* dnl, free: km/h over m/s */
   const tapAt = async (bv, bmax) => {
     const pt = await p.evaluate(([bv, bmax]) => { const svg = document.querySelector('#mt-host svg'), r = svg.getBoundingClientRect(); return { x: r.left + ((40 + (bv / bmax) * 256) / 340) * r.width, y: r.top + r.height * 0.55 }; }, [bv, bmax]);

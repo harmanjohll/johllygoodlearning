@@ -9,19 +9,21 @@
    at about 340 m/s is the usual rounded value. The runner who speeds
    up is drawn from a model (distance = ut + ½at²) that is Upper
    Secondary Physics; only the spacing of the dots is used, never the
-   formula.
+   formula. Speed against time graphs, also named in the syllabus's
+   contexts, are left out: nothing in Sec 1 N4 or N6 needs them.
    Copy rule: no hyphens or dashes in any visible text.
    ========================================================= */
 (function () {
   'use strict';
   const term = (s) => `<span class="term">${s}</span>`;
   const M = (s) => `<span class="m">${s}</span>`;
+  // Mei's trip: 12 km to a park in 1 hour from 9 am, a rest of 1.5 hours, 12 km home in 1.5 hours.
+  const MEI = { type: 'trip', stages: [{ d: 12, t: 1 }, { d: 0, t: 1.5 }, { d: -12, t: 1.5 }], clock: 9, ylabel: 'distance from home (km)', table: false, static: true, dmax: 15, dmajor: 3, tmax: 4, tmajor: 1, tminor: 0.5 };
 
   window.Studio.topic({
     id: 'm-speed', subject: 'maths', floor: 1,
     unit: 'Sec 1: rate and speed',
     blurb: 'How fast things happen: litres per minute, dollars per kilogram, metres per second. You will compare rates fairly, work with speed, distance and time, find average speeds that are not the mean of the speeds, change units, and read travel graphs.',
-    coming: ['Travel graphs'],
 
     lessons: [
       /* ---------------- 1 ---------------- */
@@ -274,6 +276,68 @@
         say: { prompt: 'Explain why a speed of 1 m/s is the same as 3.6 km/h, and how you would change 54 km/h into m/s.',
           ref: '1 m/s is 1 metre each second. An hour has 3600 seconds, so that is 3600 m, or 3.6 km, each hour: 3.6 km/h. To change 54 km/h into m/s, divide by 3.6: 54 ÷ 3.6 = 15 m/s.' },
       },
+      /* ---------------- 5 ---------------- */
+      {
+        id: 'graphs', title: 'Travel graphs', mins: 8, ideas: ['lm-travel', 'm-avgspd'],
+        goal: 'Read a travel graph of a journey there and back: where, when, how fast, and the average speed for the whole trip.',
+        screens: [
+          { type: 'choice', title: 'There and back',
+            text: 'Mei cycles from home to a park, rests there, then cycles home. The graph shows her distance from home.',
+            fig: MEI,
+            ask: 'What is her average speed for the whole trip?',
+            options: [M('6 km/h'), '0 km/h, because she ends where she started', M('3 km/h'), M('12 km/h')], answer: 0,
+            wrong: { 1: 'She ends at home, but she has cycled 12 km there and 12 km back. Average speed uses the total distance travelled.', 2: 'Check the distance: 12 km there and 12 km back is 24 km.', 3: '12 km/h is her speed on the way there. Use the total distance and the total time, from 9 am to 1 pm.' },
+            hint: 'Read the total distance travelled and the total time from the graph.',
+            why: '24 km in 4 hours, from 9 am to 1 pm, is 6 km/h. At the end she is 0 km from home, but the distance she travelled is 24 km.' },
+          { type: 'say', title: 'Reading a travel graph',
+            text: ['This graph shows distance from home against the time of day. A line going up means moving away from home. A flat line means at rest: the distance from home does not change. A line going down means coming back.',
+              'The steepness still gives the speed, whichever way she goes: 12 km in 1 hour going, 12 km/h; 12 km in 1.5 hours coming back, 8 km/h. A speed is never negative. The line sloping down shows only the direction.'],
+            fig: Object.assign({}, MEI, { table: true }) },
+          { type: 'number', text: 'Look at Mei’s graph again.', fig: MEI,
+            ask: 'How far from home is Mei at 9.30 am?', answer: 6, unit: 'km',
+            hint: 'Go up from 9.30 am to the line, then across to the distance axis.',
+            why: 'At 9.30 am the line is halfway up its first stage: 6 km from home. At a constant speed, half the time covers half the distance.' },
+          { type: 'number', text: 'Look at the flat part of Mei’s graph.', fig: MEI,
+            ask: 'How long does Mei rest at the park, in minutes?', answer: 90, unit: 'minutes',
+            why: 'The flat part runs from 10 am to 11.30 am: 1.5 hours, which is 90 minutes.' },
+          { type: 'widget', title: 'Home faster',
+            text: 'Jun walks 3 km to the library in 0.75 hours, stays for 1.25 hours, then walks home.',
+            ask: 'Set the time of the walk home so that Jun’s average speed for the whole trip is 2.4 km/h.',
+            widget: { type: 'trip', stages: [{ d: 3, t: 0.75 }, { d: 0, t: 1.25 }, { d: -3, t: 1.5 }], edit: { stage: 2, field: 't', min: 0.25, max: 2, step: 0.25 }, goal: { avg: 2.4 }, ylabel: 'distance from home (km)', dmax: 4, dmajor: 1, tmax: 4, tmajor: 0.5 },
+            hint: 'He walks 6 km in all. At 2.4 km/h, how long does the whole trip take?',
+            why: '6 km ÷ 2.4 km/h = 2.5 hours in all. The first two stages take 2 hours, so the walk home takes 0.5 hours: he walks home at 6 km/h, much faster than on the way there.' },
+          { type: 'choice', fig: MEI,
+            text: 'Mei cycles to the park and back on the same road.',
+            ask: 'Was she faster going to the park or coming home?',
+            options: ['Going: that line is steeper', 'Coming home: that line goes down', 'Coming home: it takes longer', 'The same: both are 12 km'], answer: 0,
+            wrong: { 1: 'Going down shows the direction, towards home, not the speed. Compare how steep the two lines are.', 2: 'Taking longer for the same distance means a lower speed, not a higher one.', 3: 'The distances match, but the times do not: 1 hour against 1.5 hours.' },
+            why: '12 km in 1 hour is 12 km/h; 12 km in 1.5 hours is 8 km/h. The steeper line, either way up, is the faster stage.' },
+          { type: 'number', fig: MEI, text: 'Mei cycles home from 11.30 am to 1 pm.',
+            ask: 'What is her speed on the way home?', answer: 8, unit: 'km/h',
+            why: `${M('speed = 12 ÷ 1.5 = 8 km/h')}. The line falls, but the speed is the size of its steepness, never negative.` },
+          { type: 'choice', title: 'Story to graph',
+            text: 'A van leaves a depot and drives at a steady speed, stops for a delivery, then drives further from the depot at a greater speed.',
+            ask: 'What does its graph of distance from the depot against time look like?',
+            options: ['A line up, a flat part, then a steeper line up', 'A line up, a flat part, then a line down', 'A line up, a flat part, then a less steep line up', 'A flat part, a line up, then a flat part'], answer: 0,
+            wrong: { 1: 'A line down would mean driving back towards the depot. The van drives further away.', 2: 'A less steep line would mean a lower speed. The van goes faster after the stop.', 3: 'The van starts by driving, so the graph starts with a line going up.' },
+            why: 'Driving away is a line going up, the stop is flat, and a greater speed away from the depot is a steeper line going up.' },
+          { type: 'multi', ask: 'Which of these are true of a graph of distance from home against time?',
+            options: ['A flat part means at rest', 'A steeper line means a greater speed', 'A line going down means coming back towards home', 'A line going down means slowing down', 'The highest point is where the speed is greatest'], answers: [0, 1, 2],
+            why: 'Flat is at rest, steeper is faster, and a line going down is coming back. A line going down at a steady slope is a constant speed, not slowing down, and the highest point is only where the journey is furthest from home.' },
+          { type: 'number', text: 'A van drives from a depot to a shop, unloads, and drives back.',
+            fig: { type: 'trip', stages: [{ d: 20, t: 0.5 }, { d: 0, t: 0.5 }, { d: -20, t: 1 }], ylabel: 'distance from the depot (km)', table: false, static: true, dmax: 25, dmajor: 5, tmax: 2, tmajor: 0.5 },
+            ask: 'What is the van’s average speed for the whole trip?', answer: 20, unit: 'km/h',
+            hint: 'Total distance travelled ÷ total time, the stop included.',
+            why: '20 km out and 20 km back is 40 km, in 2 hours: 40 ÷ 2 = 20 km/h.' },
+        ],
+        takeaways: [
+          'On a travel graph, a line going up means moving away, a flat line means at rest, and a line going down means coming back.',
+          'The steeper the line, either way up, the greater the speed. A speed is never negative.',
+          'For a trip there and back, average speed uses the total distance travelled, not the distance from the start at the end.',
+        ],
+        say: { prompt: 'Explain how to find Mei’s speed coming home from the graph, and why her average speed for the trip is not 0.',
+          ref: 'Coming home the line falls 12 km in 1.5 hours, so her speed is 12 ÷ 1.5 = 8 km/h; the line going down shows the direction, not a negative speed. Her average speed is the total distance travelled, 24 km, divided by the total time, 4 hours: 6 km/h. She ends 0 km from home, but she did travel 24 km.' },
+      },
     ],
 
     keyIdeas: [
@@ -282,6 +346,7 @@
       { id: 'average', text: '<b>Average speed</b> = total distance ÷ total time, with any time at rest included. It is not the mean of the speeds, because slower stages last longer. The same goes for any average rate.', say: 'How do you find an average speed, and why is it not the mean of the speeds?' },
       { id: 'units', text: 'Match the units: m/s with metres and seconds, km/h with kilometres and hours. 1 hour 30 minutes is 1.5 hours, not 1.3.', say: 'Why must the units match when you use speed, distance and time?' },
       { id: 'convert', text: '<b>1 m/s = 3.6 km/h</b>, because 1 metre each second is 3600 m, or 3.6 km, each hour. To change m/s to km/h, multiply by 3.6; to change km/h to m/s, divide by 3.6. Speeds can only be compared in the same unit.', say: 'Why is 1 m/s the same as 3.6 km/h, and how do you change a speed from km/h to m/s?' },
+      { id: 'graph', text: '<b>On a travel graph</b>, a line going up means moving away, a flat line means at rest and a line going down means coming back. The steeper the line, either way up, the greater the speed; a speed is never negative.', say: 'What do a line going up, a flat line and a line going down mean on a travel graph?' },
     ],
 
     glossary: [
@@ -290,6 +355,7 @@
       { term: 'speed', def: 'The distance travelled per unit of time: distance ÷ time, in units such as m/s or km/h.' },
       { term: 'constant speed', def: 'A speed that does not change, so equal distances are covered in equal times.' },
       { term: 'average speed', def: 'Total distance ÷ total time for a whole journey, including any time at rest.' },
+      { term: 'travel graph', def: 'A graph of distance against time for a journey. The steepness of each part gives the speed; a flat part means at rest.' },
       { term: 'km/h and m/s', def: 'Kilometres per hour and metres per second, two units of speed: 1 m/s = 3.6 km/h.' },
     ],
 
@@ -314,6 +380,11 @@
       { lesson: 'units', type: 'choice', ask: 'Which is faster: a scooter at 20 m/s or a car at 70 km/h?',
         options: ['The scooter: 20 m/s is 72 km/h', 'The car, because 70 is more than 20', 'The car: 70 km/h is 252 m/s', 'They go at the same speed'], answer: 0,
         why: '20 × 3.6 = 72 km/h, a little faster than the car’s 70 km/h. Speeds can only be compared in the same unit.' },
+      { lesson: 'graphs', type: 'number', ask: 'On a travel graph, a cyclist’s line rises 15 km in 45 minutes. What is the cyclist’s speed in km/h?', answer: 20, unit: 'km/h',
+        why: '45 minutes is 0.75 hours, and 15 ÷ 0.75 = 20 km/h.' },
+      { lesson: 'graphs', type: 'choice', ask: 'On a graph of distance from home against time, what does a flat part mean?',
+        options: ['At rest: the distance from home does not change', 'Moving at a constant speed', 'Moving fast', 'Going home'], answer: 0,
+        why: 'A flat part means time passes but the distance from home stays the same: at rest. A constant speed is a straight line that slopes.' },
     ],
 
     simulate: [
