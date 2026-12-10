@@ -5,7 +5,7 @@
    need. Pairs: sun and son, be and bee, blue and blew; see and sea, hear and
    here, right and write; eight and ate, four and for, no and know; two, to and
    too, taught last (two is the number, to as in go to school, too means also
-   or very). Links back to Sounds and spelling: the long e sound spelt ee or ea
+   or more than you want). Links back to Sounds and spelling: the long e sound spelt ee or ea
    (see, sea), the magic e (ate), and quiet letters (write, know).
    Left out on purpose: there, their and they’re; your and you’re; its and
    it’s; pairs beyond P2 (one and won, by and buy, road and rode, meet and
@@ -149,8 +149,8 @@
       + '<rect class="kin" x="39" y="32" width="8" height="14"/><path class="kin" d="M43 32c-10 -14 -24 -6 -14 0zM43 32c10 -14 24 -6 14 0z"/>'
       + '<path class="ink" d="M76 40l12 14"/><path class="paper" d="M84 52h30v20H84l-6 -10z"/><text class="hom-tag" x="98" y="66">Mum</text>' },
     cats2: { name: 'two cats', svg: `<rect class="soft" x="8" y="88" width="104" height="8" rx="3"/>${at(36, 90, 1.12, CAT)}${at(84, 90, 1.12, CAT)}` },
-    school: { name: 'a child walking to school', svg: '<path class="ink" d="M82 20v18"/><path class="kin" d="M82 20l14 5-14 5z"/><path class="dye" d="M60 52l24 -16 24 16z"/><path class="fill" d="M64 52h40v40H64z"/>'
-      + '<rect class="paper" x="78" y="68" width="12" height="24"/>' + `${P(22, 92, 0.62, { run: true })}<path class="hom-path" d="M36 72h16"/><path class="ink" d="M48 66l6 6-6 6"/>` },
+    school: { name: 'a child walking to school', svg: '<path class="ink" d="M90 28v-20"/><path class="kin" d="M90 8l14 5-14 5z"/><path class="dye" d="M60 48l30 -20 30 20z"/><path class="fill" d="M65 48h50v46H65z"/>'
+      + '<rect class="paper" x="83" y="68" width="14" height="26"/>' + `${P(20, 94, 0.76, { run: true })}<path class="hom-path" d="M38 68h14"/><path class="ink" d="M50 62l6 6-6 6"/>` },
     soup: { name: 'a hot bowl of soup', svg: '<path class="ink" d="M40 36q-6 -8 0 -16t0 -16M60 36q-6 -8 0 -16t0 -16M80 36q-6 -8 0 -16t0 -16"/><path class="ink" d="M90 46l22 -24"/>'
       + '<path class="dye" d="M12 52h96q0 38 -48 38t-48 -38z"/><ellipse class="fill" cx="60" cy="52" rx="48" ry="8"/>' },
     bee: { name: 'a bee', svg: '<ellipse class="paper" cx="50" cy="34" rx="12" ry="19" transform="rotate(-20 50 34)"/><ellipse class="paper" cx="70" cy="32" rx="12" ry="19" transform="rotate(20 70 32)"/>'
@@ -175,7 +175,7 @@
     + '<rect class="soft" x="152" y="146" width="176" height="14" rx="3"/><path class="fill" d="M172 146v-40h130v40z"/>'
     + '<path class="dye" d="M172 106c16 12 32 -8 43 4s22 -8 32 2 21 -8 32 0 12 6 23 -4v-6H172z"/>'
     + [208, 237, 266].map((x) => `<rect class="paper" x="${x - 4}" y="82" width="8" height="24" rx="2"/><path class="hom-air" d="M${x} 78q-5 -7 0 -14t0 -14" opacity=".7"/>`).join(''));
-  S.scene('hom-wind', ground(160) + '<path class="hom-air" d="M14 74q40 -14 80 0t70 -4M24 104q30 -10 60 0M200 98q40 -12 80 4M220 128q30 -8 60 2"/>'
+  S.scene('hom-wind', ground(160) + '<path class="hom-air" d="M14 66q22 -10 44 0t36 -2M24 104q24 -10 50 0M176 96q40 -12 80 4M200 128q30 -8 60 2M180 62q20 -8 34 -2"/>'
     + kid(120, 160, 1.1, { arms: 'M-12 -42l-12 -22M12 -42l16 -20', look: 2 })
     + '<g transform="rotate(-22 244 52)"><ellipse class="dye" cx="244" cy="60" rx="30" ry="7"/><path class="dye" d="M224 58q2 -24 20 -24t20 24z"/></g>'
     + '<ellipse class="dye" cx="300" cy="40" rx="7" ry="4" transform="rotate(30 300 40)"/><ellipse class="dye" cx="186" cy="30" rx="7" ry="4" transform="rotate(-20 186 30)"/>');
@@ -187,9 +187,10 @@
     + at(80, 69, 1.9, BIRD) + note(150, 44) + note(184, 64) + note(206, 34)
     + kid(262, 160, 1.1, { hair: 'long', look: -2, arms: 'M-12 -42l-12 18M12 -42l7 -22' }));
   S.scene('hom-write', ground(160)
-    + kid(96, 160, 1.05, { hair: 'long', look: 2, arms: 'M-12 -42l-12 18M12 -42l26 0', front: '<path class="kin" d="M36 -40l8 -15 4 2 -8 15z"/>' })
-    + '<rect class="paper" x="58" y="118" width="254" height="9" rx="2"/><path class="ink" d="M74 127V160M296 127V160"/>'
-    + '<path class="paper" d="M128 118l6 -16h50l-6 16z"/><path class="paper" d="M178 118l6 -16h50l-6 16z"/><path class="ink" d="M142 108h34M139 113h32M192 108h34M189 113h32" opacity=".4"/>');
+    + kid(112, 160, 1.15, { hair: 'long', look: 2, arms: 'M-12 -42l-12 18' })
+    + '<rect class="paper" x="56" y="126" width="258" height="9" rx="2"/><path class="ink" d="M72 135V160M298 135V160"/>'
+    + '<path class="paper" d="M140 126l6 -16h48l-6 16z"/><path class="paper" d="M188 126l6 -16h48l-6 16z"/><path class="ink" d="M152 116h34M150 121h32M200 116h34M198 121h32" opacity=".4"/>'
+    + '<path class="ink" d="M126 112L156 120"/><path class="kin" d="M154 121l9 -17 4 2 -9 17z"/><path class="ink" d="M154 121l9 -17 4 2 -9 17z"/>');
   S.scene('hom-eggs', '<line class="ground" x1="20" y1="156" x2="320" y2="156"/><rect class="fill" x="66" y="62" width="208" height="88" rx="10"/>'
     + [98, 146, 194, 242].map((x) => `<ellipse class="paper" cx="${x}" cy="86" rx="17" ry="20"/><ellipse class="paper" cx="${x}" cy="126" rx="17" ry="20"/>`).join(''));
   S.scene('hom-hand', ground(160) + '<rect class="paper" x="172" y="18" width="150" height="88" rx="4"/><text class="hom-board" x="232" y="72">3 + 4 =</text><text class="hom-board hom-q" x="296" y="72">?</text>'
@@ -224,7 +225,7 @@
     four: '“four” is the number 4.',
     two: '“two” is the number 2.',
     to: '“to” is the small word in “go to school”.',
-    too: '“too” means also, or very.',
+    too: '“too” means also, or more than you want.',
   };
 
   /* ---------- hom-pair: a pair card ----------
@@ -501,7 +502,7 @@
             hint: TOP,
             why: '“I see the sea.” See is what your eyes do. The sea is the big salty water where fish swim.' },
           { type: 'say', title: 'One sound, two spellings',
-            text: 'In Sounds and spelling, you met two ways to spell the long e sound: ee and ea. So see and sea sound the same. The sentence tells you which one you need.',
+            text: 'The long e sound can be spelt ee or ea. So see and sea sound the same. The sentence tells you which one you need.',
             fig: grid([['ee', 'see, tree, bee'], ['ea', 'sea, eat, tea']]) },
           { type: 'fill', fig: pic('hom-beach', 'Ali stands on the sand. He points at a ship out on the water.'), template: 'Ali can {0} a ship on the {1}.', bank: ['see', 'sea'], answers: ['see', 'sea'],
             ask: 'Fill in both gaps.',
@@ -594,19 +595,19 @@
           { type: 'widget', text: 'Three words sound the same: two, to and too. Say them.', ask: TAPASK,
             widget: pair('two'),
             hint: 'Start with the picture you can count. Then look at the arrow.',
-            why: 'Two is the number 2: two cats. To is the small word in “walk to school”. Too can mean very: too hot.' },
+            why: 'Two is the number 2: two cats. To is the small word in “walk to school”. Too can mean more than you want: too hot.' },
           { type: 'say', title: 'Two, to and too',
-            text: 'Two is the number 2. To is a small word, as in go to school. Too means also, or very.',
-            fig: box(`<div class="hom-tab">${[['two', 'the number 2', 'I have two cats.'], ['to', 'a small word', 'We walk to school.'], ['too', 'also, or very', 'Me too. It is too hot.']]
+            text: 'Two is the number 2. To is a small word, as in go to school. Too means also, or more than you want.',
+            fig: box(`<div class="hom-tab">${[['two', 'the number 2', 'I have two cats.'], ['to', 'a small word', 'We walk to school.'], ['too', 'also, or more than you want', 'Me too. It is too hot.']]
               .map(([a, b, c]) => `<div><b>${a}</b><span>${b}</span><i>${c}</i></div>`).join('')}</div>`) },
           { type: 'choice', fig: pic('hom-cats', 'Two cats sit side by side on a mat.'), text: 'Nas tells the class about her pets.', ask: 'Which sentence is spelt right?',
             options: ['I have two cats.', 'I have to cats.', 'I have too cats.'], answer: 0,
-            wrong: { 1: '“to” is the small word in “go to school”. The gap needs a number. Which spelling is the number?', 2: '“too” means also, or very. The gap needs a number. Which spelling is the number?' },
+            wrong: { 1: '“to” is the small word in “go to school”. The gap needs a number. Which spelling is the number?', 2: '“too” means also, or more than you want. The gap needs a number. Which spelling is the number?' },
             hint: 'Count the cats.',
             why: '“I have two cats.” Two is the number 2. To and too sound the same, but they are not numbers.' },
           { type: 'fill', text: 'Ben tells Mum how he gets to school.', template: 'We go {0} school by bus.', bank: ['to', 'two', 'too'], answers: ['to'],
             ask: 'Which spelling fits?',
-            wrong: { two: '“two” is the number 2. Is the gap a number?', too: '“too” means also, or very. Read the sentence with it. Does that fit?' },
+            wrong: { two: '“two” is the number 2. Is the gap a number?', too: '“too” means also, or more than you want. Read the sentence with it. Does that fit?' },
             hint: 'The gap tells where the bus goes.',
             why: '“We go to school by bus.” To is the small word that tells where we go.' },
           { type: 'fill', text: 'Mei has a red kite.', template: 'Ben has a kite {0}.', bank: ['too', 'to', 'two'], answers: ['too'],
@@ -617,15 +618,15 @@
           { type: 'widget', fig: pic('hom-soup', 'A bowl of soup with steam rising from it.'), text: 'Siti wrote about her lunch.', ask: 'Tap the wrong spelling.',
             widget: Object.assign({ type: 'mark', text: 'This soup is to hot for me.', answers: [3],
               notes: { soup: '“soup” is spelt right. Which word sounds right, but means something else?', hot: '“hot” is spelt right. Which word sounds right, but means something else?' } }, W),
-            hint: 'One word should mean very. Check its spelling.',
-            why: '“to” is the small word in “go to school”. Siti means very: “This soup is too hot for me.”' },
+            hint: 'One word should mean more than she wants. Check its spelling.',
+            why: '“to” is the small word in “go to school”. Siti means more than she wants: “This soup is too hot for me.”' },
           { type: 'widget', ask: 'Fix the wrong spellings. Tap a word with a line under it to change it.',
             widget: { type: 'hom-fix', text: 'Ali has [to|*two|too] fish. I want a fish [two|*too|to].' },
             hint: 'Which word is a number? Which word means also?',
             why: '“Ali has two fish. I want a fish too.” Two is the number 2. Too means also.' },
           { type: 'widget', ask: 'Make the sentence. One tile does not belong.',
             widget: { type: 'build', words: ['My', 'two', 'friends', 'came', 'to', 'my', 'party', '.'], extra: ['too'],
-              wrong: { too: '“too” means also, or very. Does the sentence need that word? Look for the number and the small word.' } },
+              wrong: { too: '“too” means also, or more than you want. Does the sentence need that word? Look for the number and the small word.' } },
             why: '“My two friends came to my party.” Two is the number 2. To is the small word that tells where they came.' },
           { type: 'write', fig: pic('hom-balloons', 'Mei holds two balloons. Ben holds two balloons as well.'),
             ask: 'Write a sentence about Mei and Ben. Use the number 2 as a word, and the word that means also.',
@@ -635,8 +636,8 @@
             hint: 'Count Mei’s balloons. Then say that Ben has them as well.',
             why: 'Two is the number 2. Too means also: Ben has them as well.' },
         ],
-        takeaways: ['Two is the number 2: two cats.', 'To is a small word: we walk to school.', 'Too means also, or very: me too, too hot.'],
-        say: { prompt: 'In your own words: how are two, to and too different?', ref: 'Two is the number 2. To is the small word in “go to school”. Too means also, or very.' },
+        takeaways: ['Two is the number 2: two cats.', 'To is a small word: we walk to school.', 'Too means also, or more than you want: me too, too hot.'],
+        say: { prompt: 'In your own words: how are two, to and too different?', ref: 'Two is the number 2. To is the small word in “go to school”. Too means also, or more than you want.' },
       },
     ],
     keyIdeas: [
@@ -644,15 +645,15 @@
       { id: 'sentence', text: 'Read the <b>whole sentence</b> to choose the spelling. “I see the sea.” See is what your eyes do. The sea is the water.', say: 'How do you know whether to write see or sea?' },
       { id: 'hear', text: '<b>Hear</b> has ear in it: you hear with your ears. <b>Here</b> means this place: come here.', say: 'How can you remember how to spell hear?' },
       { id: 'numbers', text: '<b>Eight</b> is the number 8, and <b>ate</b> is the past of eat. <b>Four</b> is the number 4, and <b>for</b> is in “a gift for you”.', say: 'Which spelling is the number: eight or ate?' },
-      { id: 'two', text: '<b>Two</b> is the number 2. <b>To</b> is in “go to school”. <b>Too</b> means also, or very: me too, too hot.', say: 'What does too mean?' },
-      { id: 'quiet', text: 'Some have a <b>quiet letter</b>: write has a quiet w, and know has a quiet k.', say: 'Which letter is quiet in write?' },
+      { id: 'two', text: '<b>Two</b> is the number 2. <b>To</b> is in “go to school”. <b>Too</b> means also, or more than you want: me too, too hot.', say: 'What does too mean?' },
+      { id: 'quiet', text: 'Some sound alike words have a <b>quiet letter</b>: write has a quiet w, and know has a quiet k.', say: 'Which letter is quiet in write?' },
     ],
     glossary: [
       { term: 'sound alike words', def: 'Words that sound the same, but are spelt differently and mean different things, like sea and see. They are also called homophones.' },
       { term: 'spelling', def: 'The letters of a word, in the right order. Sea is spelt s, e, a.' },
       { term: 'meaning', def: 'What a word tells us. The meaning of sea is the big salty water.' },
       { term: 'quiet letter', def: 'A letter you write but do not say, like the w in write and the k in know.' },
-      { term: 'two, to and too', def: 'Two is the number 2. To is the small word in “go to school”. Too means also, or very.' },
+      { term: 'two, to and too', def: 'Two is the number 2. To is the small word in “go to school”. Too means also, or more than you want.' },
     ],
     quiz: [
       { type: 'choice', lesson: 'same', ask: '“The … is very hot today.” Which spelling fits?', options: ['sun', 'son'], answer: 0, cols: true,
@@ -660,8 +661,8 @@
       { type: 'fill', lesson: 'same', ask: 'Which spelling fits?', template: 'Please {0} kind to the new girl.', bank: ['be', 'bee'], answers: ['be'],
         why: 'Be is the word in “be kind”. A bee is a buzzing insect.' },
       { type: 'widget', lesson: 'seesea', ask: FIX,
-        widget: { type: 'hom-fix', text: 'We can [*see|sea] the [see|*sea] from our window.' },
-        why: '“We can see the sea from our window.” See is what your eyes do. The sea is the water with waves.' },
+        widget: { type: 'hom-fix', text: 'The [see|*sea] is blue today. I can [*see|sea] a boat on it.' },
+        why: '“The sea is blue today. I can see a boat on it.” The sea is the water with waves. See is what your eyes do.' },
       { type: 'widget', lesson: 'seesea', ask: 'One word is spelt wrongly. Tap it.',
         widget: Object.assign({ type: 'mark', text: 'I can here the rain on the roof.', answers: [2] }, W),
         why: '“here” means this place. You hear with your ears: “I can hear the rain on the roof.”' },
@@ -698,8 +699,8 @@
             why: '“I ate eight dumplings.” Ate is the past of eat. Eight is the number 8.' },
           { type: 'widget', ask: 'Fix the wrong spellings.', widget: { type: 'hom-fix', text: 'Aunty May has a [sun|*son]. He plays in the [son|*sun].' },
             why: '“Aunty May has a son. He plays in the sun.” A son is a boy in a family. The sun is in the sky.' },
-          { type: 'widget', ask: 'Fix the wrong spellings.', widget: { type: 'hom-fix', text: 'We went [two|*to|too] the zoo, and Ben came [to|*too|two].' },
-            why: '“We went to the zoo, and Ben came too.” To tells where we went. Too means also.' },
+          { type: 'widget', ask: 'Fix the wrong spellings.', widget: { type: 'hom-fix', text: 'I went [too|*to|two] the park, and Ben came [to|*too|two].' },
+            why: '“I went to the park, and Ben came too.” To tells where I went. Too means also.' },
         ] },
       { title: 'Which spelling?', intro: 'Read the whole sentence, then choose.',
         screens: [
@@ -708,7 +709,7 @@
           { type: 'choice', ask: '“A dog has … legs.” Which spelling fits?', options: ['four', 'for'], answer: 0, cols: true, why: 'Four is the number 4.' },
           { type: 'choice', ask: '“A … is buzzing near the flowers.” Which spelling fits?', options: ['bee', 'be'], answer: 0, cols: true, why: 'A bee is a buzzing insect.' },
           { type: 'choice', ask: '“Do you … the way home?” asks Mum. Which spelling fits?', options: ['know', 'no'], answer: 0, cols: true, why: 'Know means you have it in your head.' },
-          { type: 'choice', ask: '“This drink is … sweet for me.” Which spelling fits?', options: ['too', 'to', 'two'], answer: 0, cols: true, why: 'Too means very here: the drink is very sweet.' },
+          { type: 'choice', ask: '“This drink is … sweet for me.” Which spelling fits?', options: ['too', 'to', 'two'], answer: 0, cols: true, why: 'Too means more than you want here: the drink is sweeter than I like.' },
           { type: 'choice', ask: '“Please … the date at the top.” Which spelling fits?', options: ['write', 'right'], answer: 0, cols: true, why: 'Write means to put words on paper.' },
         ] },
     ],

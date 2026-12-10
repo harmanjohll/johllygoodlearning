@@ -224,7 +224,7 @@
     const tbtn = [...w.querySelectorAll('.lis-t')];
     const nameOf = (id) => (P.things.find((t) => t.id === id) || { name: id }).name;
     const list = (ids) => ids.map(nameOf).join(', then ');
-    const START = 'Tap the things in the order you hear.';
+    const START = 'Tap a thing to number it. Tap it again to take it away.';
     const now = () => (seq.length ? `You tapped ${list(seq)}.` : START);
     lineTxt = START;
 
@@ -232,8 +232,8 @@
       go.innerHTML = `${S.SPEAK_SVG}<span>${playing ? 'Stop' : heard ? 'Listen again' : 'Listen'}</span>`;
       go.setAttribute('aria-pressed', String(playing));
       go.setAttribute('aria-label', playing ? 'Stop' : heard ? 'Listen again' : 'Listen');
-      go.hidden = !voice;
-      showBtn.hidden = !(voice && heard && !shown && !playing);
+      go.hidden = noVoice;
+      showBtn.hidden = !(!noVoice && heard && !shown && !playing);
       words.hidden = !shown;
       words.querySelector('small').textContent = done ? 'The words you heard' : 'The words';
       note.textContent = noVoice ? 'Ask a grown up to read it to you, or read it yourself.'
@@ -257,15 +257,18 @@
       lineEl.textContent = lineTxt;
     }
     const clear = () => { timers.forEach(clearTimeout); timers = []; };
-    function ended(r) {
+    function ended(r, e) {
       if (r !== run || !playing) return;
-      playing = false; heard = true; clear(); paint();
+      playing = false; heard = true; clear();
+      // the voice failed (no voice on this device): show the words, as when the device cannot speak at all
+      if (e && e.error && !/interrupted|canceled/.test(e.error)) { noVoice = true; shown = true; }
+      paint();
     }
     function stop() { run++; playing = false; heard = true; clear(); S.hush(); paint(); }
     function listen() {
       if (playing) { stop(); return; }
       const r = ++run;
-      if (!S.speak(said, { onEnd: () => ended(r) })) { noVoice = true; shown = true; paint(); return; }
+      if (!S.speak(said, { onEnd: (e) => ended(r, e) })) { noVoice = true; shown = true; paint(); return; }
       playing = true; clear();
       const n = said.split(/\s+/).length;
       // A device can say it speaks and have no voice: if nothing is being said soon after, or when the
@@ -334,7 +337,7 @@
         const k = marks ? marks.indexOf('wrong') : -1;
         if (k >= 0) seq = seq.slice(0, k);
         marks = null; fresh = null;
-        lineTxt = seq.length ? `${now()} Tap the rest in the order you hear.` : `Start again. ${START}`;
+        lineTxt = seq.length ? `${now()} Tap the rest in the order you hear.` : 'Start again. Tap the things in the order you hear.';
         paint();
       },
       reveal() {
@@ -360,7 +363,7 @@
         id: 'details', title: 'Listen for details', mins: 5,
         goal: 'Listen for names, numbers, colours, days and places, and answer with what you heard.',
         screens: [
-          { type: 'choice', text: 'Tap Listen, and listen carefully.',
+          { type: 'choice', text: 'Listen carefully to the story.',
             fig: L('story', ['Mei has a new kite.', 'It is red and yellow, with a long tail.', 'On Saturday, she flies it at the beach with her brother Jun.']),
             ask: 'What colours is Mei’s kite?', options: ['red and yellow', 'red and blue', 'green and yellow'], answer: 0,
             wrong: { 1: 'One of those colours was in the story, and one was not. Listen again for both colours.', 2: 'One of those colours was in the story, and one was not. Listen again for both colours.' },
@@ -372,10 +375,10 @@
           { type: 'multi',
             fig: L('story', ['Ravi and Dad went to the night market.', 'Ravi bought a toy car and a bag of peanuts.', 'Dad bought two bowls of noodles.']),
             ask: 'What did Ravi buy?', options: ['a toy car', 'a bag of peanuts', 'two bowls of noodles', 'a balloon'], answers: [0, 1],
-            hint: 'Listen for Ravi’s name. What did he buy? Then listen for what Dad bought.',
+            hint: 'Two people bought things. Listen for what goes with Ravi’s name.',
             why: 'Ravi bought a toy car and a bag of peanuts. The noodles were what Dad bought.' },
           { type: 'say', title: 'Listening tips',
-            text: `Three things help you listen well. The third is to listen for ${term('key words')}.`,
+            text: `Three tips help you listen well. ${term('Key words')} are the words that answer the question, like names and numbers.`,
             fig: tips([['Before you listen', 'Read the question.'], ['As you listen', 'Picture it in your head.'], ['Listen for key words', 'names, numbers, days']]) },
           { type: 'number',
             fig: L('phone', ['Hello, Jun. This is Grandma.', 'Please come to my flat for dinner on Sunday.', 'I live in Block 25.', 'Come at 6 o’clock.']),
@@ -418,7 +421,7 @@
         id: 'who', title: 'Who, where and when', mins: 5,
         goal: 'Listen for who, what, where and when, and tell who is speaking when two people talk.',
         screens: [
-          { type: 'choice', text: 'Read the question first. Then tap Listen.',
+          { type: 'choice', text: 'Read the question first. Then listen.',
             fig: L('story', ['On Sunday morning, Priya and her grandpa went to the beach.', 'They built a big sandcastle.', 'Then they ate ice cream under a tree.']),
             ask: 'Where did Priya and Grandpa go?', options: ['to the beach', 'to the park', 'to the zoo'], answer: 0,
             wrong: { 1: 'There was a tree in the story, but that is not the place they went to. Listen again.', 2: 'The zoo was not in the story. Listen again for a place.' },
@@ -476,7 +479,7 @@
         id: 'why', title: 'Why and the big idea', mins: 5,
         goal: 'Listen for the reason, listen for small words like not, and say what a story is mostly about.',
         screens: [
-          { type: 'choice', text: 'Read the question first. Then tap Listen.',
+          { type: 'choice', text: 'Read the question first. Then listen.',
             fig: L('story', ['Hana did not go to school on Monday.', 'She had a fever, so Mum took her to the doctor.', 'Hana stayed in bed all day.']),
             ask: 'Why did Hana not go to school?', options: ['She had a fever.', 'It was a holiday.', 'She missed the bus.'], answer: 0,
             wrong: { 1: 'Children stay at home on a holiday, but did the story say that? Listen again.', 2: 'That can happen, but it was not in the story. Listen again for the reason.' },
@@ -501,8 +504,8 @@
             fig: lns('Mei likes bananas.', `Mei does ${hl('not')} like bananas.`) },
           { type: 'choice',
             fig: L('story', ['Ravi’s class went to the zoo.', 'They saw elephants, monkeys and a white tiger.', 'At lunch, they ate sandwiches by the lake.', 'Ravi said it was the best day of the year.']),
-            ask: 'What is this story mostly about?', options: ['a class trip to the zoo', 'a white tiger', 'lunch by the lake'], answer: 0,
-            wrong: { 1: 'The tiger was in the story, but it was one small part. What is the whole story about?', 2: 'Lunch was one small part of the story. What is the whole story about?' },
+            ask: 'What is this story mostly about?', options: ['a class trip to the zoo', 'the white tiger they saw', 'sandwiches by the lake'], answer: 0,
+            wrong: { 1: 'The tiger was in the story, but it was one small part. What is the whole story about?', 2: 'The sandwiches were one small part of the story. What is the whole story about?' },
             hint: 'Which one fits the whole story, not just one part?',
             why: 'Every sentence is about the class trip to the zoo. That is the big idea.' },
           { type: 'fill',
@@ -534,7 +537,7 @@
         id: 'follow', title: 'Follow what you hear', mins: 5,
         goal: 'Follow spoken instructions in the order you hear them, and listen for before, after and not.',
         screens: [
-          { type: 'widget', text: 'Tap Listen. Then do what the voice says.', ask: 'Tap the things in the order you hear.',
+          { type: 'widget', text: 'This time, the voice tells you what to do.', ask: 'Tap the things in the order you hear.',
             widget: tap('room', ['Tap the lamp.', 'Then tap the ball.'], ['lamp', 'ball']),
             hint: 'Listen again. Which thing did the voice say first?',
             why: 'The voice said the lamp first, then the ball. You did them in the order you heard.' },
@@ -546,18 +549,18 @@
             hint: 'Listen for first, then and last.',
             why: 'First the pencil, then the book, and last the cup. The order words told you.' },
           { type: 'order',
-            fig: L('steps', ['Before you eat your lunch, wash your hands.', 'After you eat, put your plate in the sink.'], { label: 'Mum’s instructions' }),
-            ask: 'Put the steps in the order you will do them.', items: ['Wash your hands.', 'Eat your lunch.', 'Put your plate in the sink.'],
-            hint: 'Listen for before and after. They tell you what happens first.',
-            why: 'Before you eat means you wash your hands first. After you eat means the plate goes in the sink last.' },
+            fig: L('steps', ['Before you draw a cat, draw a house.', 'Last, colour the sky blue.'], { label: 'Mrs Lim’s instructions' }),
+            ask: 'Put the steps in the order you will do them.', items: ['Draw a house.', 'Draw a cat.', 'Colour the sky blue.'],
+            hint: 'Listen for the word before. Which drawing comes first?',
+            why: '“Before you draw a cat, draw a house” means the house comes first. Then the cat, and last the blue sky.' },
           { type: 'say', title: 'Before and after',
             text: 'Before and after tell you the order. You may hear a step first, but do it second.',
-            fig: box(`<div class="lis-two"><div><small>You hear</small><b>${hl('Before')} you eat, wash your hands.</b></div><div><small>You do</small><b>1. Wash your hands.<br>2. Eat.</b></div></div>`) },
+            fig: box(`<div class="lis-two"><div><small>You hear</small><b>${hl('Before')} you draw a cat, draw a house.</b></div><div><small>You do</small><b>1. Draw a house.<br>2. Draw a cat.</b></div></div>`) },
           { type: 'widget', ask: 'Listen, then tap the things in order.',
-            widget: tap('park', ['Tap the bench after you tap the tree.', 'Then tap the bird.'], ['tree', 'bench', 'bird'],
+            widget: tap('park', ['Tap the bench after you tap the tree.', 'Last, tap the bird.'], ['tree', 'bench', 'bird'],
               { msg: 'You tapped the things the voice said, but not in the right order. Listen again for the word after.' }),
             hint: 'Listen for the word after. Which thing do you tap first?',
-            why: '“Tap the bench after you tap the tree” means the tree comes first. Then the bench, then the bird.' },
+            why: '“Tap the bench after you tap the tree” means the tree comes first. Then the bench, and last the bird.' },
           { type: 'widget', ask: 'Listen, then do what the voice says.',
             widget: tap('room', ['Tap the teddy bear.', 'Then tap the clock.', 'Do not tap the bed.'], ['teddy', 'clock'],
               { wrong: { bed: 'You tapped the bed. Listen again: what did the voice say about the bed?' } }),
@@ -614,14 +617,14 @@
         ask: 'Why was Wei Ming late for school?', options: ['His alarm clock did not ring.', 'He missed the school bus.', 'He was feeling sick.'], answer: 0,
         why: 'His alarm clock did not ring, so he woke up late. The reason came before so.' },
       { type: 'choice', lesson: 'why', fig: L('news', ['Good morning, Primary 2.', 'On Friday, our class will visit the Science Centre.', 'The bus will leave school at 8 o’clock.', 'Please bring a snack and a water bottle.']),
-        ask: 'What is the announcement mostly about?', options: ['a class trip to the Science Centre', 'a snack for the bus ride', 'a new water bottle'], answer: 0,
+        ask: 'What is the announcement mostly about?', options: ['a class trip to the Science Centre', 'a snack to eat on the bus', 'a water bottle for each pupil'], answer: 0,
         why: 'Every part is about the trip: when it is, when the bus leaves and what to bring.' },
       { type: 'widget', lesson: 'follow', ask: 'Listen, then tap the things in order.',
         widget: tap('park', ['First, tap the dog.', 'Then tap the slide.', 'Do not tap the tree.'], ['dog', 'slide']),
         why: 'The dog first, then the slide. The voice said do not tap the tree.' },
-      { type: 'order', lesson: 'follow', fig: L('steps', ['Put on your shoes after you pack your bag.', 'Then wait for Dad at the door.'], { label: 'Mum’s instructions' }),
+      { type: 'order', lesson: 'follow', fig: L('steps', ['Put on your shoes after you pack your bag.', 'Last, wait for Dad at the door.'], { label: 'Mum’s instructions' }),
         ask: 'Put the steps in the order you will do them.', items: ['Pack your bag.', 'Put on your shoes.', 'Wait for Dad at the door.'],
-        why: '“Put on your shoes after you pack your bag” means the bag comes first. Then the shoes, then wait for Dad.' },
+        why: '“Put on your shoes after you pack your bag” means the bag comes first. Then the shoes, and last wait for Dad.' },
     ],
     explain: [
       { q: 'Ben heard, “Tap the cat. Do not tap the dog.” He tapped the cat and the dog. Why was Ben wrong? Tell me why.',
@@ -635,7 +638,7 @@
       { title: 'Phone messages', intro: 'Listen to each message, then answer the question.',
         screens: [
           { type: 'choice', fig: L('phone', ['Hello, Mei. This is Aunty Lin.', 'This week, your ballet class is on Wednesday, not Tuesday.', 'See you at 5 o’clock.']),
-            ask: 'On which day is Mei’s ballet class this week?', options: ['on Wednesday', 'on Tuesday', 'on Thursday'], answer: 0, cols: true,
+            ask: 'On which day is Mei’s ballet class this week?', options: ['on Wednesday', 'on Tuesday', 'on Thursday'], answer: 0,
             hint: 'Listen for the small word not.', why: 'Aunty Lin said Wednesday, not Tuesday.' },
           { type: 'number', fig: L('phone', ['Hi, Sam. This is Mum.', 'I am at the supermarket.', 'I will buy 6 eggs and 2 loaves of bread.', 'See you soon.']),
             ask: 'How many eggs will Mum buy?', answer: 6,
@@ -660,7 +663,7 @@
         screens: [
           { type: 'widget', ask: 'Tap the things in order.', widget: tap('room', ['Tap the window.', 'Then tap the teddy bear.'], ['window', 'teddy']),
             hint: 'Which thing did the voice say first?', why: 'The window first, then the teddy bear.' },
-          { type: 'widget', ask: 'Tap the things in order.', widget: tap('desk', ['Tap the cup after you tap the bag.', 'Then tap the book.'], ['bag', 'cup', 'book']),
+          { type: 'widget', ask: 'Tap the things in order.', widget: tap('desk', ['Tap the cup after you tap the bag.', 'Last, tap the book.'], ['bag', 'cup', 'book']),
             hint: 'Listen for the word after.', why: 'The bag first, because the cup comes after it. Then the book.' },
           { type: 'widget', ask: 'Tap the things in order.', widget: tap('park', ['First, tap the bird.', 'Do not tap the dog.', 'Then tap the bench.'], ['bird', 'bench'], { wrong: { dog: 'You tapped the dog. Listen again: what did the voice say about the dog?' } }),
             hint: 'Listen for the word not.', why: 'The bird, then the bench. The voice said do not tap the dog.' },
