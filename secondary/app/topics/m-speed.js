@@ -9,8 +9,11 @@
    at about 340 m/s is the usual rounded value. The runner who speeds
    up is drawn from a model (distance = ut + ½at²) that is Upper
    Secondary Physics; only the spacing of the dots is used, never the
-   formula. Speed against time graphs, also named in the syllabus's
-   contexts, are left out: nothing in Sec 1 N4 or N6 needs them.
+   formula. Investigations: the journey time against speed is
+   inverse proportion, which is Sec 2 (N2.5), and the screen says so;
+   the car's times are modelled with a small fixed error, the ride's
+   are worked out from exactly steady speeds. Speed against time
+   graphs, also named in the syllabus's contexts, are left out: nothing in Sec 1 N4 or N6 needs them.
    Copy rule: no hyphens or dashes in any visible text.
    ========================================================= */
 (function () {
@@ -403,6 +406,219 @@
       { q: 'On a graph of distance from home against time, Ali’s line rises for 30 minutes, is flat for 15 minutes, then falls back to zero over 45 minutes. Describe his journey, and say whether he went faster on the way out or on the way back.', marks: 3,
         points: ['He moves away from home for 30 minutes', 'He is at rest for 15 minutes, since his distance from home does not change', 'He comes back home in 45 minutes; he was faster on the way out, because he covered the same distance in less time, so that line is steeper'],
         model: 'For 30 minutes Ali moves away from home, at a constant speed since the line is straight. For 15 minutes he is at rest: his distance from home does not change. Then he comes back home in 45 minutes. He went faster on the way out, because he covered the same distance in less time, so that line is steeper.' },
+    ],
+
+    investigations: [
+      /* time against speed for a fixed 60 km road: inverse proportion (Sec 2, N2.5, flagged); modelled */
+      { id: 'journey', shape: 'inverse', title: 'How long does the journey take?', mins: 14,
+        question: 'How does the time for the same 60 km depend on the speed?',
+        finding: 'The faster the car, the shorter the time: double the speed and the time halves. Speed × time stayed at about 3600 for every reading, with the time in minutes, which is 60 km/h × 60 minutes: the 60 km of road. So the time is inversely proportional to the speed, because time = distance ÷ speed and the distance never changed.',
+        vars: {
+          x: { label: 'speed', unit: 'km/h', min: 0, max: 120, major: 20, minor: 10, dp: 0 },
+          y: { label: 'time for 60 km', unit: 'min', min: 0, max: 200, major: 40, minor: 10, dp: 1, tdp: 0 },
+        },
+        model: (v) => 3600 / v,
+        links: [
+          { to: 'm-avgspd', text: 'Speed × time = distance: every reading drove the same 60 km, so speed × time stayed the same.' },
+          { to: 'm-prop', text: 'Speed × time stays the same: inverse proportion, the shape of the shadow, the door pulled open and the squashed air.' },
+          { to: 'lm-conv', text: 'Speed × time came to 3600, not 60, because the times were in minutes: one hour is 60 minutes.' },
+          { to: 'lm-travel', text: 'On a travel graph, each drive is a straight line from 0 to 60 km: the faster the car, the steeper the line and the sooner it ends.' },
+        ],
+        screens: [
+          { type: 'choice', title: 'Wonder',
+            text: 'A made up road runs straight for exactly 60 km between two posts. A car drives it with its cruise control set, so its speed stays the same all the way, and a stopwatch times it from post to post.',
+            ask: 'At what speed would the car take exactly one hour?',
+            options: ['60 km/h', '1 km/h', '30 km/h', '120 km/h'],
+            answer: 0,
+            wrong: { 1: 'At 1 km/h, how far does the car go in one hour?', 2: 'At 30 km/h, how far does the car go in one hour? Is that the whole road?', 3: 'At 120 km/h, how far would the car go in one hour? Is that more than the road?' },
+            why: '60 km in 1 hour is 60 km/h. Every other speed takes a different time. This investigation finds the rule that links them.' },
+
+          { type: 'sort', title: 'Plan a fair test',
+            ask: 'Sort each variable.',
+            bins: ['I change it', 'I measure it', 'I keep it the same'],
+            items: [['The speed set on the cruise control', 0], ['The time from post to post', 1], ['The length of road: 60 km', 2], ['The same two posts to time between', 2], ['Passing the first post already at full speed', 2]],
+            hint: 'One thing you choose, one thing you read. Everything else stays as it is.',
+            why: 'Change the speed, read the time, and keep the same 60 km between the same posts. The car passes the first post already at full speed, so the time is not spent speeding up.' },
+
+          { type: 'predict', title: 'Predict',
+            ask: 'If the car goes twice as fast, the time for the 60 km will:',
+            options: ['Halve', 'Double', 'Fall by a few minutes', 'Stay the same'] },
+
+          { type: 'run', title: 'Drive the road',
+            ask: 'Set a speed, drive the 60 km, and record the time. Take at least six readings, from 20 km/h to 120 km/h.',
+            rig: { type: 'roadrig', v: 60 }, need: 6, max: 11, spread: 60,
+            start: 'Drive at 60 km/h, then record.', more: 'Set another speed, drive again, and record.',
+            auto: [20, 30, 40, 60, 80, 100, 120],
+            hint: 'Include 20 km/h and 120 km/h.',
+            why: 'Six or more speeds, from slow to fast: enough to see the shape of the pattern.' },
+
+          { type: 'plot', title: 'Plot your graph',
+            ask: 'Plot each reading as a cross: across to the speed, then up to the time.' },
+
+          { type: 'trend', title: 'Find the pattern',
+            ask: 'Which description fits your graph?',
+            options: ['A straight line sloping down', 'A curve: steep at slow speeds, flattening out at fast ones', 'A straight line through the origin', 'No clear pattern'],
+            answer: 1,
+            wrong: { 0: 'Check the steps: from 20 km/h to 40 km/h the time falls by about 90 minutes, but from 100 km/h to 120 km/h by only about 6. Equal steps in speed, unequal changes in time: is that a straight line?', 2: 'A line through the origin would need more time at higher speeds. Which way do your crosses go?', 3: 'Cover any one cross. Could you guess where it was from the others?' },
+            why: 'Going from 20 km/h to 40 km/h saves about 90 minutes; going from 100 km/h to 120 km/h saves only about 6. Equal steps in speed, shrinking savings: a curve, steep at slow speeds.' },
+
+          { type: 'verdict', ask: 'Do your readings support your prediction?', truth: [0],
+            no: 'Find two of your readings where one speed is twice the other, such as 30 km/h and 60 km/h, or 60 km/h and 120 km/h. What happened to the time?' },
+
+          { type: 'number', title: 'Look for a hidden rule',
+            fig: { type: 'iqtable' },
+            ask: (lab) => { const r = Studio.inq.mid(lab); return `Take your reading at ${r.x} km/h. Multiply the speed by the time.`; },
+            answer: (lab) => { const r = Studio.inq.mid(lab); return +(r.x * r.y).toFixed(1); }, tol: 1,
+            hint: 'Speed × time, using the two numbers in that row of your table.',
+            why: (lab) => { const r = Studio.inq.mid(lab); return `${r.x} × ${r.y.toFixed(1)} = ${+(r.x * r.y).toFixed(1)}.`; } },
+
+          { type: 'choice',
+            fig: { type: 'iqtable', extra: { label: 'speed × time', dp: 0, fn: (r) => r.x * r.y } },
+            ask: 'The last column is speed × time for every reading. What do you notice?',
+            options: ['It is about 3600 every time: the time is inversely proportional to the speed', 'It grows as the speed grows', 'It falls as the speed grows', 'It changes with no pattern'],
+            answer: 0,
+            wrong: { 1: 'Read down the last column. Do the numbers grow, or do they stay close to one value?', 2: 'Read down the last column. Do the numbers fall, or do they stay close to one value?', 3: 'Read down the last column. Which number do they all stay close to?' },
+            why: `The product stays close to 3600; the small differences come from the car’s speed wandering a little. So doubling the speed halves the time: inverse proportion, ${M('xy = k')}, the same shape as the shadow, the door pulled open and the squashed air. Inverse proportion is named in Sec 2.` },
+
+          { type: 'number', title: 'What is 3600?',
+            ask: (lab) => { const r = Studio.inq.mid(lab); return `Change your time at ${r.x} km/h into hours, then multiply by the speed. What do you get, in kilometres?`; },
+            answer: (lab) => { const r = Studio.inq.mid(lab); return +(r.x * r.y / 60).toFixed(1); }, tol: 0.3, unit: 'km',
+            hint: 'To change minutes into hours, divide by 60.',
+            why: (lab) => { const r = Studio.inq.mid(lab); return `${r.y.toFixed(1)} minutes is ${(r.y / 60).toFixed(3)} hours, and ${r.x} × ${(r.y / 60).toFixed(3)} = ${(r.x * r.y / 60).toFixed(1)} km: the length of the road. Speed × time = distance, so speed × time is the same for every reading because every reading drove the same 60 km. In minutes it is 60 times as big: 60 × 60 = 3600.`; } },
+
+          { type: 'choice', title: 'Explain it',
+            ask: 'Why does doubling the speed halve the time?',
+            options: ['The distance stays 60 km, and time = distance ÷ speed: the same 60 km divided by twice the speed gives half the time', 'Each 10 km/h faster saves the same number of minutes', 'A faster car spends less time speeding up', 'The faster car drives a shorter road'],
+            answer: 0,
+            wrong: { 1: 'From 20 to 30 km/h saved about 60 minutes; from 110 to 120 km/h saved about 3. Is that the same each time?', 2: 'The car passes the first post already at full speed. What stays the same in every drive?', 3: 'Every drive is between the same two posts. What does that keep the same?' },
+            why: 'Time = distance ÷ speed. The distance is fixed at 60 km, so 60 ÷ 30 = 2 hours and 60 ÷ 60 = 1 hour: twice the speed, half the time. Speed × time is the distance, which is why it never changed.' },
+
+          { type: 'aim', title: 'Use it, then test it',
+            text: 'Your rule: speed × time stays at about 3600, with the time in minutes.',
+            ask: 'What speed takes the car 48 minutes over the 60 km? Work it out, then the cruise control is set to it.',
+            rig: { type: 'roadrig', v: 60 }, range: [10, 150], unit: 'km/h',
+            outside: (v) => `The cruise control sets speeds from 10 km/h to 150 km/h, so ${v} km/h will not do. Check your working.`,
+            answer: 75,
+            goal: (r) => (Math.abs(r.y - 48) <= 0.3 ? '' : `At ${r.x} km/h the 60 km takes ${r.y.toFixed(1)} minutes: ${r.y > 48 ? 'too long. A faster speed is needed.' : 'too short. A slower speed is needed.'}`),
+            hint: 'Speed × 48 = 3600. What speed makes that true?',
+            hint2: 'Divide 3600 by 48.',
+            why: '3600 ÷ 48 = 75, so 75 km/h. Or: 48 minutes is 0.8 hours, and 60 ÷ 0.8 = 75 km/h.' },
+
+          { type: 'number', title: 'Use it on another road',
+            text: 'On a different road, a bus at a steady 40 km/h takes 45 minutes.',
+            ask: 'How long would the same road take at 60 km/h?', answer: 30, tol: 0, unit: 'min',
+            hint: 'On this road, speed × time = 40 × 45. That stays the same at any speed.',
+            why: '40 × 45 = 1800, the same for any speed on that road (it is 30 km, in minutes). 1800 ÷ 60 = 30 minutes. Or: 60 km/h is 1.5 times as fast, so the time is 45 ÷ 1.5 = 30 minutes.' },
+
+          { type: 'write', title: 'Write your conclusion',
+            ask: 'Claim, evidence from your own readings, then the reason.',
+            starters: ['The faster the car, the', 'For example, at', 'Speed × time stayed', 'This is because time = distance ÷ speed'],
+            points: ['Claim: the faster the car, the shorter the time for the 60 km.', 'Evidence: two readings where one speed is about twice the other, with units.', 'Pattern: speed × time stays at about 3600 (in km/h and minutes), so the time is inversely proportional to the speed.', 'Reason: time = distance ÷ speed, and the distance stays 60 km.'],
+            model: (lab) => { const d = Studio.inq.sorted(lab); const a = d[0], b = d[d.length - 1]; return `The faster the car, the shorter the time for the 60 km. ${a && b ? `At ${a.x} km/h it took ${a.y.toFixed(1)} minutes; at ${b.x} km/h only ${b.y.toFixed(1)} minutes. ` : ''}Speed × time stayed at about 3600, with the time in minutes, so the time is inversely proportional to the speed: double the speed and the time halves. This is because time = distance ÷ speed and the distance stayed 60 km; 3600 is 60 km/h × 60 minutes.`; } },
+
+          { type: 'next', title: 'Your next question',
+            ask: 'What would you investigate next?',
+            ideas: ['If the car had to start from rest at the first post, would speed × time still stay the same?', 'On a road twice as long, what number would speed × time stay at?', 'How does the time for a 100 m race depend on a runner’s average speed?', 'If a bus stops for 10 minutes on the way, is the time still inversely proportional to its speed?'] },
+        ] },
+
+      /* 10 km out at 20 km/h, back at a chosen speed: the average speed is not the mean of the speeds; worked out, not measured */
+      { id: 'roundtrip', shape: 'curve', title: 'There and back', mins: 14,
+        question: 'A cyclist rides 10 km to a park at 20 km/h and back at another speed. How does the average speed for the whole trip depend on the speed back?',
+        finding: 'The faster the ride back, the higher the average speed, but by less and less: a curve that flattens out. The average was always below the number halfway between the two speeds, and equal to it only when both speeds were 20 km/h, because the cyclist spends longer at the slower speed. An average of 40 km/h is impossible: it would need the whole 20 km in 30 minutes, and the ride there takes all 30.',
+        vars: {
+          x: { label: 'speed back', unit: 'km/h', min: 0, max: 40, major: 10, minor: 5, dp: 0 },
+          y: { label: 'average speed for the whole trip', unit: 'km/h', min: 0, max: 40, major: 10, minor: 2, dp: 1, tdp: 0 },
+        },
+        model: (v) => 40 * v / (v + 20),
+        links: [
+          { to: 'm-avgspd', text: 'Average speed is total distance ÷ total time, not the mean of the speeds: the slower part takes longer, so it counts for more.' },
+          { to: 'm-avg', text: 'The mean of two speeds treats them equally. Average speed weights each speed by the time spent at it.' },
+          { to: 'lm-travel', text: 'On a travel graph of the trip, the average speed is the gradient of the line from the start to the end.' },
+          { to: 'lm-lineq', text: 'The speed back for an average of 15 km/h came from working backwards: the time allowed, less the time already used.' },
+        ],
+        screens: [
+          { type: 'predict', title: 'Wonder',
+            text: 'A cyclist rides 10 km from home to a park at a steady 20 km/h, then straight back along the same path at a different steady speed, with no stop at the park.',
+            ask: 'If the ride back is at 40 km/h, the average speed for the whole 20 km will be:',
+            options: ['30 km/h: halfway between 20 and 40', 'Less than 30 km/h', 'More than 30 km/h', '60 km/h: 20 + 40'],
+            after: 'Your prediction is saved. First, plan a fair test.' },
+
+          { type: 'sort', title: 'Plan a fair test',
+            ask: 'Sort each variable.',
+            bins: ['I change it', 'I measure it', 'I keep it the same'],
+            items: [['The speed on the way back', 0], ['The average speed for the whole trip', 1], ['The speed on the way there: 20 km/h', 2], ['The distance each way: 10 km', 2], ['No stop at the park', 2]],
+            hint: 'One thing you choose, one thing you work out from the stopwatch. Everything else stays as it is.',
+            why: 'Change only the speed back. Keep the ride there at 20 km/h, the same 10 km each way, and no stop, so only the speed back can change the average.' },
+
+          { type: 'run', title: 'Ride there and back',
+            ask: 'Choose the speed back, ride, and record the average speed for the whole trip. Take at least six readings, from 5 km/h to 40 km/h.',
+            rig: { type: 'returnrig', v: 10 }, need: 6, max: 8, spread: 25,
+            start: 'Ride back at 10 km/h, then record.', more: 'Choose another speed back, ride again, and record.',
+            auto: [5, 10, 15, 20, 25, 30, 40],
+            hint: 'Include 5 km/h and 40 km/h.',
+            why: 'Six or more speeds back, from slow to fast: enough to see the shape of the pattern.' },
+
+          { type: 'plot', title: 'Plot your graph',
+            ask: 'Plot each reading as a cross: across to the speed back, then up to the average speed.' },
+
+          { type: 'trend', title: 'Find the pattern',
+            ask: 'Which description fits your graph?',
+            options: ['A straight line through the origin', 'A straight line that misses the origin', 'A curve: rising steeply for slow rides back, then flattening out', 'No clear pattern'],
+            answer: 2,
+            wrong: { 0: 'Check the steps: from 5 km/h to 10 km/h back the average rises by about 5 km/h, but from 30 km/h to 40 km/h by under 3. Equal steps, unequal rises: is that a straight line?', 1: 'Check the steps: from 5 km/h to 10 km/h back the average rises by about 5 km/h, but from 30 km/h to 40 km/h by under 3. Is that a straight line?', 3: 'Cover any one cross. Could you guess where it was from the others?' },
+            why: 'Riding back at 10 km/h instead of 5 lifts the average by about 5 km/h; riding back at 40 instead of 30 lifts it by under 3. A faster ride back helps less and less: a curve that flattens out.' },
+
+          { type: 'verdict', ask: 'Do your readings support your prediction?', truth: [1],
+            no: 'Look at your reading at 40 km/h back. Is the average speed 30 km/h, halfway between 20 and 40, or less?' },
+
+          { type: 'choice', title: 'Average or halfway?',
+            fig: { type: 'iqtable', extra: { label: 'halfway between 20 and the speed back', dp: 1, fn: (r) => (20 + r.x) / 2 } },
+            ask: 'The last column is the number halfway between the two speeds, the mean of the speeds. Compare it with your average speeds.',
+            options: ['The average speed is below halfway whenever the speeds differ, and equal only when both are 20 km/h', 'They are always equal', 'The average speed is always above halfway', 'There is no pattern'],
+            answer: 0,
+            wrong: { 1: 'Compare the last two columns row by row. Is any row different?', 2: 'Find a row where the speed back is 30 km/h or more. Which is larger, the average or halfway?', 3: 'Find the row at 20 km/h, then the rows either side. What happens to the average compared with halfway?' },
+            why: 'Whenever the two speeds differ, the average speed falls below halfway, even when the ride back is slower than 20 km/h. Only at 20 km/h, the same speed both ways, are they equal. So the average speed is not the mean of the speeds.' },
+
+          { type: 'number', title: 'Where the time goes',
+            ask: 'With the ride back at 40 km/h, how many minutes does the 10 km back take?', answer: 15, tol: 0, unit: 'min',
+            hint: 'Time = distance ÷ speed: 10 ÷ 40 hours. How many minutes is that?',
+            why: '10 ÷ 40 = 0.25 hours, which is 15 minutes. So the cyclist rides for 30 minutes at 20 km/h and only 15 minutes at 40 km/h: twice as long at the slower speed.' },
+
+          { type: 'choice', title: 'Explain it',
+            ask: 'Why is the average speed for the whole trip less than 30 km/h, when the ride back is at 40 km/h?',
+            options: ['More time is spent at the slower speed, so it counts for more: 30 minutes at 20 km/h against 15 minutes at 40 km/h', 'The cyclist gets tired on the way back', 'Average speed is always less than both speeds', 'The faster ride back covers a shorter distance'],
+            answer: 0,
+            wrong: { 1: 'The ride back is at a steady 40 km/h all the way. Where does the time go?', 2: 'Is 26.7 km/h less than 20 km/h? Where does the average lie?', 3: 'The path back is the same 10 km. What is different about the two halves?' },
+            why: 'Average speed is total distance ÷ total time: 20 km in 45 minutes, which is 0.75 hours, gives 20 ÷ 0.75 = 26.7 km/h. The mean of the speeds would count the two halves equally, but the cyclist spends twice as long at 20 km/h, so the slower speed pulls the average down.' },
+
+          { type: 'aim', title: 'Use it, then test it',
+            text: 'Average speed = total distance ÷ total time.',
+            ask: 'What speed on the way back gives an average speed of 15 km/h for the whole trip? Work it out, then the ride is set to it.',
+            rig: { type: 'returnrig', v: 10 }, range: [1, 120], unit: 'km/h',
+            outside: (v) => `The ride back can be set from 1 km/h to 120 km/h, so ${v} km/h will not do. Check your working.`,
+            answer: 12,
+            goal: (r) => (Math.abs(r.y - 15) <= 0.1 ? '' : `Back at ${r.x} km/h, the average speed is ${r.y.toFixed(1)} km/h: ${r.y > 15 ? 'too high. The ride back must be slower.' : 'too low. The ride back must be faster.'}`),
+            hint: '20 km at an average of 15 km/h takes 20 ÷ 15 hours, which is 80 minutes. The ride there used 30 of them.',
+            hint2: 'So the ride back takes 50 minutes. 10 km in 50 minutes is how many km/h?',
+            why: '20 km at 15 km/h takes 80 minutes. The ride there took 30, so the ride back takes 50 minutes, which is 5/6 of an hour: 10 ÷ 5/6 = 12 km/h. Check: 30 + 50 = 80 minutes for 20 km.' },
+
+          { type: 'choice', title: 'The impossible average',
+            ask: 'Could the cyclist ride back fast enough to average 40 km/h for the whole trip?',
+            options: ['No: 20 km at 40 km/h takes 30 minutes, and the ride there has already used all 30', 'Yes, by riding back at 60 km/h', 'Yes, by riding back at 80 km/h', 'Yes, but only by riding back very fast'],
+            answer: 0,
+            wrong: { 1: 'Try it: 10 km at 60 km/h takes 10 minutes, so 20 km in 40 minutes. What average is that?', 2: '10 km at 80 km/h takes 7.5 minutes: 20 km in 37.5 minutes. Is that 40 km/h?', 3: 'How long may the whole 20 km take at 40 km/h? How much of that time is left after the ride there?' },
+            why: 'An average of 40 km/h over 20 km means the whole trip takes 30 minutes. The ride there took exactly 30, so the ride back would need no time at all. That is why your curve flattens: the slow half fixes a time that no ride back can undo.' },
+
+          { type: 'write', title: 'Write your conclusion',
+            ask: 'Claim, evidence from your own readings, then the reason.',
+            starters: ['The faster the ride back, the', 'For example, at', 'The average was always', 'This is because'],
+            points: ['Claim: the faster the ride back, the higher the average speed, but by less and less.', 'Evidence: two readings, with units, showing the average rising more slowly at higher speeds.', 'Pattern: the average speed was below halfway between the two speeds whenever they differed.', 'Reason: average speed is total distance ÷ total time, and more time is spent at the slower speed.'],
+            model: (lab) => { const d = Studio.inq.sorted(lab); const a = d[0], b = d[d.length - 1]; return `The faster the ride back, the higher the average speed for the whole trip, but by less and less. ${a && b ? `Back at ${a.x} km/h the average was ${a.y.toFixed(1)} km/h; back at ${b.x} km/h it was ${b.y.toFixed(1)} km/h, below the ${((20 + b.x) / 2).toFixed(1)} km/h halfway between the speeds. ` : ''}The average was below halfway whenever the two speeds differed, because average speed is total distance ÷ total time and the cyclist spends more time at the slower speed, so it counts for more.`; } },
+
+          { type: 'next', title: 'Your next question',
+            ask: 'What would you investigate next?',
+            ideas: ['If the cyclist rests for 15 minutes at the park, how does the curve change?', 'If the ride there is 5 km and the ride back 15 km, is the average still below halfway?', 'For a trip of three equal parts at three speeds, how does the average speed compare with the mean of the speeds?', 'If the cyclist rides for 30 minutes at each speed, instead of 10 km at each, is the average speed then the mean?'] },
+        ] },
     ],
 
     simulate: [

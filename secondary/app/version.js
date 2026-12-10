@@ -7,8 +7,9 @@
 (function () {
   'use strict';
   window.Studio.VERSION = {
-    n: 103, date: '10 Dec 2026',
+    n: 104, date: '10 Dec 2026',
     log: [
+      [104, '10 Dec 2026', 'Rate and speed gains its first two investigations. How long does the journey take?: a car timed over the same 60 km at speeds from 20 to 120 km/h, where speed × time stays at about 3600 (60 km/h × 60 minutes, the road itself), so the time is inversely proportional to the speed. There and back: 10 km out at 20 km/h and back at a speed he chooses, where the average speed is always below halfway between the two speeds, and an average of 40 km/h turns out to be impossible.'],
       [103, '10 Dec 2026', 'Rate and speed gains its five written questions, one for each lesson (the better buy of rice, a bus’s speed from minutes, why 15 km/h is not the average speed, a cheetah against a car, a journey read from a travel graph), each with marking points and a model answer, and its mind map of 13 ideas, from rate and speed to the gradient of a travel graph.'],
       [102, '10 Dec 2026', 'Rate and speed gains its fifth lesson, Travel graphs: Mei cycles to a park, rests and cycles home on a graph of distance from home against the time of day, and her average speed is 6 km/h, not 0, because she travelled 24 km; then reading where she was at 9.30 am and how long she rested, setting Jun’s walk home so his whole trip averages 2.4 km/h, a line going down as coming back and never a negative speed, a story turned into a graph, and a van’s trip to a shop and back.'],
       [101, '10 Dec 2026', 'Rate and speed gains its fourth lesson, Changing units: a cheetah at 30 m/s against a car at 90 km/h, settled by moving a pointer along two scales until 90 km/h reads 25 m/s; why 1 m/s is 3.6 km/h; changing km/h to m/s and back, with a sense check that catches a classmate’s 129.6 m/s; m/min and km/min, one part of the unit at a time; a sprinter’s 36 km/h; and the fastest of a train, a car and a motorcycle given in three different units.'],
