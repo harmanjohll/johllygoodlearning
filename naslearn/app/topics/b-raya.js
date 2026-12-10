@@ -353,6 +353,7 @@
   const PNAME = { ketupat: 'ketupat', limau: 'limau', kolam: 'kolam', pokok: 'pokok Krismas' };
   const PEN = { ketupat: 'ketupat', limau: 'mandarin oranges', kolam: 'a kolam', pokok: 'a Christmas tree' };
   const PFEST = { ketupat: 'raya', limau: 'cina', kolam: 'deepavali', pokok: 'krismas' };
+  const PIS = (p) => (p === 'limau' ? 'are' : 'is');
   const KAWAN_F = { Siti: 'raya', 'Mei Ling': 'cina', Ravi: 'deepavali', Daniel: 'krismas' };
   const FRIENDS = Object.keys(KAWAN_F);
 
@@ -384,7 +385,7 @@
     function verdict() {
       const f = KAWAN_F[to], pOk = PFEST[pc] === f, uOk = uc === f;
       if (pOk && uOk) return [`Betul. Kad ini sesuai untuk ${to}, kerana ${to} menyambut ${FEST[f].nama}.`, `Yes. This card suits ${to}, who celebrates ${FEST[f].en}.`, true];
-      if (uOk) return [`Ucapan ini betul. Tetapi ${PNAME[pc]} untuk ${FEST[PFEST[pc]].nama}, dan ${to} menyambut ${FEST[f].nama}.`, `The greeting is right. But ${PEN[pc]} is for ${FEST[PFEST[pc]].en}, and ${to} celebrates ${FEST[f].en}.`, false];
+      if (uOk) return [`Ucapan ini betul. Tetapi ${PNAME[pc]} untuk ${FEST[PFEST[pc]].nama}, dan ${to} menyambut ${FEST[f].nama}.`, `The greeting is right. But ${PEN[pc]} ${PIS(pc)} for ${FEST[PFEST[pc]].en}, and ${to} celebrates ${FEST[f].en}.`, false];
       if (pOk) return [`Gambar ini betul. Tetapi ucapan ini untuk ${FEST[uc].nama}, dan ${to} menyambut ${FEST[f].nama}.`, `The picture is right. But this greeting is for ${FEST[uc].en}, and ${to} celebrates ${FEST[f].en}.`, false];
       return [`Kad ini untuk perayaan lain. ${to} menyambut ${FEST[f].nama}.`, `This card is for another festival. ${to} celebrates ${FEST[f].en}.`, false];
     }
@@ -466,7 +467,7 @@
         paint();
         if (!pOk) {
           const also = uOk ? ['', ''] : [' Semak ucapan juga.', ' Check the greeting too.'];
-          return { ok: false, msg: g(`${cap(PNAME[pc])} untuk ${FEST[PFEST[pc]].nama}. ${to} menyambut ${FEST[want].nama}.${also[0]}`, `${cap(PEN[pc])} is for ${FEST[PFEST[pc]].en}. ${to} celebrates ${FEST[want].en}.${also[1]}`) };
+          return { ok: false, msg: g(`${cap(PNAME[pc])} untuk ${FEST[PFEST[pc]].nama}. ${to} menyambut ${FEST[want].nama}.${also[0]}`, `${cap(PEN[pc])} ${PIS(pc)} for ${FEST[PFEST[pc]].en}. ${to} celebrates ${FEST[want].en}.${also[1]}`) };
         }
         return { ok: false, msg: g(`Ucapan ini untuk ${FEST[uc].nama}. Ucapan untuk ${to} mesti ada nama perayaannya.`, `This greeting is for ${FEST[uc].en}. The greeting for ${to} must have the name of their festival.`) };
       },
@@ -527,7 +528,7 @@
             options: [opt('pokok'), opt('ketupat'), opt('limau')], answer: 0,
             wrong: { 1: g('Ini ketupat. Ketupat untuk Hari Raya.', 'This is ketupat. Ketupat is for Hari Raya.'),
               2: g('Ini limau. Limau untuk Tahun Baru Cina.', 'These are mandarin oranges. They are for Chinese New Year.') },
-            hint: g('Namakan setiap gambar dahulu. Dua gambar ini untuk perayaan lain.', 'Name each picture first. Two of them are for other festivals.'),
+            hint: g('Namakan setiap gambar dahulu. Dua daripada gambar ini untuk perayaan lain.', 'Name each picture first. Two of them are for other festivals.'),
             why: g('Pokok Krismas untuk Krismas. Ada bintang di atasnya.', 'The Christmas tree is for Christmas. It has a star on top.') },
           { type: 'say', title: 'Benda untuk setiap perayaan',
             text: g('Setiap perayaan ada benda yang istimewa. Pelita ada pada Hari Raya dan Deepavali.', 'Each festival has special things. Oil lamps are lit at both Hari Raya and Deepavali.'),
@@ -549,7 +550,7 @@
             ask: g('Apakah nama hari istimewa ini?', 'What is this special day called?'),
             options: ['Hari Kebangsaan', 'Hari Guru', 'Hari Raya Aidilfitri'], answer: 0,
             wrong: { 1: g('Hari Guru disambut pada bulan September, untuk guru kita.', 'Teachers’ Day is in September, for our teachers.'),
-              2: g('Hari Raya Aidilfitri disambut oleh orang Islam. Hari ini untuk semua orang Singapura.', 'Hari Raya is celebrated by Muslims. This day is for everyone in Singapore.') },
+              2: g('Hari Raya Aidilfitri disambut oleh orang Islam. Hari istimewa ini untuk semua orang Singapura.', 'Hari Raya is celebrated by Muslims. This day is for everyone in Singapore.') },
             hint: g('Lihat bendera dalam gambar. Ingat bulan Ogos dalam topik Hari, bulan dan waktu.', 'Look at the flag in the picture. Remember August from the topic on days and months.'),
             why: g(`${term('Hari Kebangsaan')} ialah hari jadi Singapura. Kita menyambutnya pada bulan Ogos.`, 'National Day is Singapore’s birthday. We celebrate it in August.') },
           { type: 'multi', ask: g('Benda manakah untuk Hari Kebangsaan? Pilih dua.', 'Which things are for National Day? Choose two.'),
@@ -813,7 +814,7 @@
         why: g('Kolam untuk Deepavali. Ucapannya ialah Selamat Hari Deepavali.', 'A kolam is for Deepavali. The greeting is Selamat Hari Deepavali.') },
       { type: 'fill', lesson: 'lakukan', fig: row(['pelita'], 'Sebuah pelita yang bernyala'),
         template: 'Ravi {0} pelita di depan rumah.', bank: ['memasang', 'memakai', 'makan'], answers: ['memasang'],
-        ask: g('Isi tempat kosong.', 'Fill in the gap. Ravi … oil lamps in front of his house.'),
+        ask: g('Isi tempat kosong.', 'Fill in the gap. Ravi … an oil lamp in front of his house.'),
         wrong: { memakai: g('Kita memakai baju atau kasut, bukan pelita.', 'We wear clothes or shoes, not a lamp.'),
           makan: g('Pelita bukan makanan.', 'A lamp is not food.') },
         why: g('Ravi memasang pelita di depan rumah. Kita memasang pelita.', 'We light (memasang) a pelita.') },
@@ -844,7 +845,7 @@
           g('Ayat yang betul ialah “Saya mendapat duit raya pada Hari Raya.”', 'The right sentence is “Saya mendapat duit raya pada Hari Raya.”')],
         model: g('Ada dua kesalahan. Pertama, angpau untuk Tahun Baru Cina; pada Hari Raya, budak mendapat duit raya. Kedua, Hari Raya ialah masa, jadi kita menggunakan pada, bukan di. Ayat yang betul ialah “Saya mendapat duit raya pada Hari Raya.”',
           'There are two mistakes. First, angpau is for Chinese New Year; at Hari Raya children get duit raya. Second, Hari Raya is a time, so we use pada, not di. The right sentence is “Saya mendapat duit raya pada Hari Raya.”') },
-      { q: g('Siti menyambut Hari Raya. Pada hari Krismas, dia berkata kepada Daniel, “Selamat Hari Raya.” Adakah itu betul? Mengapa?',
+      { q: g('Siti menyambut Hari Raya. Pada Hari Krismas, dia berkata kepada Daniel, “Selamat Hari Raya.” Adakah itu betul? Mengapa?',
         'Siti celebrates Hari Raya. On Christmas Day she says to Daniel, “Selamat Hari Raya.” Is that right? Why? You may answer in Malay or English.'),
         points: [g('Itu tidak betul.', 'It is not right.'),
           g('Kita memberi ucapan untuk perayaan orang yang menyambutnya. Daniel menyambut Krismas.', 'We greet people for the festival they are celebrating. Daniel celebrates Christmas.'),

@@ -2,6 +2,16 @@
 
 Every build is numbered and the number is shown in the product (Grown ups, and the foot of the home page).
 
+## v1.5 (10 Dec 2026)
+
+Three new topics, 75 in all, and a second reader for the three topics added in v1.4.
+
+- English, Listening carefully: Listen for details; Who, where and when; Why and the big idea; Follow what you hear. A listening card reads a short story, a phone message, a talk or an announcement aloud, and she answers from what she heard; she taps pictures in the order she is told, with before, after and do not. Where a device cannot speak, the card shows the words for a grown up to read. The section Speaking is now Speaking and listening.
+- English, Sound alike words: Same sound, different word; See and sea, hear and here; Numbers that sound alike; Two, to and too. She matches each spelling to its picture (sun and son, eight and ate) and taps a word to change its spelling until the sentence is right. Too is taught as also, or more than you want (too hot), never as very.
+- Malay, Pengangkutan: Kenderaan; Darat, laut dan udara; Saya naik bas; Selamat di jalan raya. Vehicles with their names and sebuah; where each one moves; a journey builder (naik, ke, dari) that says why a vehicle cannot get to a place; a road crossing where she presses the button and waits for the green light.
+- Answer key review of the v1.4 topics: Tomorrow and later marked two good sentences wrong (Every day he will kick the ball; Tomorrow he kicks the ball), now accepted, and its time line wrote a capital We in the middle of a sentence; one quiz fill is now built so only one word fits each gap. Posters and notices called ordinary lines “big words”, sent a misread bookmark to the storybook, and offered “Do walk.”, which is good English, as a wrong answer. Hari perayaan said “Mandarin oranges is”, used hari ini for “this day”, and had a hint that said “these two pictures” for “two of them”.
+- Tests: every lesson and quiz in all seventy five topics walked at 390 px and at 1280 px in the dark theme; the Drill test; Look back run end to end.
+
 ## v1.4 (7 Dec 2026)
 
 Three new topics, 72 in all, a second reader for the three topics added in v1.3, and Harman’s answers to three content questions.

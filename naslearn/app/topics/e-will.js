@@ -177,7 +177,7 @@
       sayEl.innerHTML = sayHTML(spot);
       sayEl.className = 'wil-say' + (mark ? ' ' + mark : '');
       if (fresh && !S.reducedMotion()) { void sayEl.offsetWidth; sayEl.classList.add('new'); }
-      const name = /^(I|We)$/.test(cur().who) ? 'A child' : cur().who;
+      const name = /^(I|we)$/.test(cur().who) ? 'A child' : cur().who;
       svg.setAttribute('aria-label', `A time line with three spots: ${times.join(', ')}. ${name} stands on ${times[spot]}.`);
     }
     function move(k) {
@@ -487,7 +487,8 @@
                 ['Mum always cooks rice.', 1, 'Look at “Mum always cooks rice.” Does always mean once, or again and again?'], ['Tonight we will eat noodles.', 2, 'Look at “Tonight we will eat noodles.” Have they eaten yet?']] },
             hint: 'Look at the time word and the doing word in each one.',
             why: 'Last night and yesterday are over: watched, played. Every morning and always mean again and again: brush, cooks. Soon and tonight have not come yet: will ring, will eat.' },
-          { type: 'fill', template: 'Yesterday Ali {0} the ball.<br>Every day he {1} the ball.<br>Tomorrow he {2} the ball.', bank: ['kicked', 'kicks', 'will kick', 'will kicks'], answers: ['kicked', 'kicks', 'will kick'],
+          // Will for a habit (Every day he will kick) and the present for a plan (Tomorrow he kicks) are good English, so the swapped pair passes too.
+          { type: 'fill', template: 'Yesterday Ali {0} the ball.<br>Every day he {1} the ball.<br>Tomorrow he {2} the ball.', bank: ['kicked', 'kicks', 'will kick', 'will kicks'], answers: ['kicked', ['kicks', 'will kick'], ['will kick', 'kicks']],
             ask: 'Fill in all three gaps.',
             wrong: { kicked: '“kicked” is for something already over. Look at the time word before the marked gap.', kicks: '“kicks” is for every day. Look at the time word before the marked gap.', 'will kick': '“will kick” is for later. Look at the time word before the marked gap.', 'will kicks': 'Read “will kicks” out loud. After will, does the doing word change?' },
             hint: 'Look at the time word at the start of each line.',
@@ -601,8 +602,8 @@
         widget: { type: 'build', words: ['Dad', 'will', 'cook', 'dinner', 'tonight', '.'], extra: ['to'],
           wrong: { to: '“to” does not belong after will. Will goes straight to the doing word.' } },
         why: '“Dad will cook dinner tonight.” Will goes straight to the doing word, with nothing in between.' },
-      { type: 'fill', lesson: 'times', ask: 'Fill in both gaps.', template: 'Every day Nas {0} to school.<br>Tomorrow she {1} to the park.', bank: ['walks', 'will walk', 'walked'], answers: ['walks', 'will walk'],
-        why: 'Every day means again and again: walks. Tomorrow has not come yet: will walk.' },
+      { type: 'fill', lesson: 'times', ask: 'Fill in both gaps.', template: 'Every day Nas {0} to school.<br>Tomorrow she will {1} to the park.', bank: ['walks', 'walk', 'walking'], answers: ['walks', 'walk'],
+        why: 'Every day Nas walks: one girl, again and again, so walks. After will the doing word stays plain: will walk.' },
       { type: 'widget', lesson: 'times', ask: 'Move Mei to the spot that fits “last night”.',
         widget: { type: 'wil-line', who: 'Mei', hair: 'long', forms: ['painted', 'paints', 'will paint'], end: 'a picture.', when: 'Last night', want: 0, start: 2 },
         why: '“Last night Mei painted a picture.” Last night is already over, so painted.' },
@@ -627,7 +628,7 @@
           { base: 'eat', who: 'I', hair: 'long', forms: ['ate', 'eat', 'will eat'], end: 'noodles.' },
           { base: 'go', who: 'Mei', hair: 'long', forms: ['went', 'goes', 'will go'], end: 'to the library.' },
           { base: 'visit', who: 'Sam', forms: ['visited', 'visits', 'will visit'], end: 'his grandmother.' },
-          { base: 'play', who: 'We', hair: 'long', forms: ['played', 'play', 'will play'], end: 'chess.' },
+          { base: 'play', who: 'we', hair: 'long', forms: ['played', 'play', 'will play'], end: 'chess.' },
         ] },
         prompts: ['Try go. At which spot does it change into a new word?', 'Move to Tomorrow with every sentence. Does the doing word ever change after will?', 'On Every day, which sentences have an s on the doing word? Who are they about?'] },
       { title: 'Fix the slip', intro: 'Each sentence has one word that needs fixing. Find it.',

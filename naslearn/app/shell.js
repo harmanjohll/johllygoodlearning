@@ -31,13 +31,13 @@
     english: [
       ['Grammar', [['e-sent', 'Sentences'], ['e-words', 'Naming and doing words'], ['e-plural', 'One and many'], ['e-desc', 'Describing words'], ['e-pron', 'He, she, it and they'], ['e-prep', 'Where words: in, on, under'], ['e-ask', 'Asking questions']]],
       ['Using words well', [['e-article', 'A, an and the'], ['e-agree', 'Is or are?'], ['e-join', 'Joining words'], ['e-ing', 'Happening now'], ['e-past', 'Yesterday and today'], ['e-will', 'Tomorrow and later'], ['e-punct', 'Commas and marks'], ['e-short', 'Short forms']]],
-      ['Words and sounds', [['e-phon', 'Sounds and spelling'], ['e-vocab', 'Word meanings'], ['e-abc', 'ABC order'], ['e-poem', 'Rhymes and poems']]],
+      ['Words and sounds', [['e-phon', 'Sounds and spelling'], ['e-vocab', 'Word meanings'], ['e-abc', 'ABC order'], ['e-poem', 'Rhymes and poems'], ['e-homo', 'Sound alike words']]],
       ['Reading and writing', [['e-read', 'Reading for meaning'], ['e-write', 'Writing a story'], ['e-card', 'Cards and messages'], ['e-steps', 'Giving instructions'], ['e-poster', 'Posters and notices']]],
-      ['Speaking', [['e-talk', 'Talking about a picture']]],
+      ['Speaking and listening', [['e-talk', 'Talking about a picture'], ['e-listen', 'Listening carefully']]],
     ],
     malay: [
       ['Tatabahasa', [['b-nama', 'Kata nama'], ['b-kerja', 'Kata kerja'], ['b-sifat', 'Kata adjektif'], ['b-bilangan', 'Penjodoh bilangan'], ['b-ganti', 'Kata ganti nama diri'], ['b-tanya', 'Kata tanya'], ['b-sendi', 'Kata sendi nama'], ['b-hubung', 'Kata hubung'], ['b-perintah', 'Tolong, sila dan jangan']]],
-      ['Kosa kata', [['b-keluarga', 'Keluarga dan rumah'], ['b-badan', 'Anggota badan dan pancaindera'], ['b-masa', 'Hari, bulan dan waktu'], ['b-lawan', 'Kata berlawan'], ['b-haiwan', 'Haiwan'], ['b-kantin', 'Di kantin sekolah'], ['b-sekolah', 'Di sekolah'], ['b-raya', 'Hari perayaan']]],
+      ['Kosa kata', [['b-keluarga', 'Keluarga dan rumah'], ['b-badan', 'Anggota badan dan pancaindera'], ['b-masa', 'Hari, bulan dan waktu'], ['b-lawan', 'Kata berlawan'], ['b-haiwan', 'Haiwan'], ['b-kantin', 'Di kantin sekolah'], ['b-sekolah', 'Di sekolah'], ['b-raya', 'Hari perayaan'], ['b-angkut', 'Pengangkutan']]],
       ['Membaca dan menulis', [['b-ayat', 'Membina ayat'], ['b-faham', 'Membaca dan memahami']]],
       ['Lisan', [['b-cerita', 'Bercerita tentang gambar']]],
     ],
