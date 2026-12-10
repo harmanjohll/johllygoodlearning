@@ -5,7 +5,9 @@
 // lettered figure, which ignores taps), journey (every step forward and back, the buttons at each
 // end, the goal at the last step, reveal, lock, the static figure) and cycle (every day of 28 with
 // its readout, the reach goal, the day goal and the fertile goal with wrong days told why, reveal,
-// lock, the static figure with the fertile days).
+// lock, the static figure with the fertile days) and deal (cards tapped from every pair, a card
+// changed within a pair, the keyboard, Fertilise only when both sex cells are full, two children the
+// same and then different, Choose for me, Start again, reveal, lock, the static figure).
 // Each widget is mounted on its own over the studio page, as the lesson player would mount it.
 // Every scene is checked for dashes in visible text, anything running past the widget, and labels
 // in the drawing that overlap one another or leave it.
@@ -268,6 +270,59 @@ const URL = 'http://localhost:8780/secondary/index.html';
   await all('cycle static');
   await mount('cycle', { reach: 0 }, { free: true });
   expect('cycle: free has no goal', (await call('ready')) === true && (await call('check')).ok);
+
+  // 7. deal: one card from each pair
+  const card = (who, k, i) => `svg [data-who="${who}"][data-k="${k}"][data-i="${i}"]`;
+  await mount('deal', { goal: { differ: true }, seed: 3 });
+  expect('deal: starts empty', /Egg \| 0 of 4 cards/.test(await readout()) && /none yet/.test(await readout()) && /No child yet/.test(await drawn()), await readout());
+  expect('deal: Fertilise and Start again off at first', (await btnOff('[data-a="fert"]')) === true && (await btnOff('[data-a="clear"]')) === true && (await btnOff('[data-a="deal"]')) === false);
+  expect('deal: sixteen cards to tap', (await count('svg [data-who][tabindex]')) === 16);
+  expect('deal: not ready, needs two children', (await call('ready')) === false && /at least two children/.test((await call('check')).msg));
+  await all('deal empty');
+  await click(card('m', 0, 0));
+  expect('deal: a card chosen', /Egg \| 1 of 4 cards/.test(await readout()) && (await count('svg .rpcard.on')) === 1 && (await count('svg .rpcard.off')) === 1 && /7 still to choose/.test(await note()), await note());
+  await click(card('m', 0, 1));
+  expect('deal: the other card of a pair replaces it', /Egg \| 1 of 4 cards/.test(await readout()) && (await p.$eval(`#mt-host ${card('m', 0, 1)}`, (e) => e.classList.contains('on'))), await readout());
+  for (let k = 1; k < 4; k++) await click(card('m', k, k % 2));
+  await p.locator(`#mt-host ${card('d', 0, 0)}`).focus(); await p.keyboard.press('Enter'); await p.waitForTimeout(30);
+  expect('deal: Enter on a card chooses it', /Sperm \| 1 of 4 cards/.test(await readout()), await readout());
+  await p.locator(`#mt-host ${card('d', 1, 1)}`).focus(); await p.keyboard.press(' '); await p.waitForTimeout(30);
+  expect('deal: Space too', /Sperm \| 2 of 4 cards/.test(await readout()), await readout());
+  expect('deal: Fertilise still off', (await btnOff('[data-a="fert"]')) === true);
+  await click(card('d', 2, 0)); await click(card('d', 3, 1));
+  expect('deal: both full', /Fertilise them/.test(await note()) && (await btnOff('[data-a="fert"]')) === false && (await btnOff('[data-a="deal"]')) === true, await note());
+  await all('deal full');
+  await click('[data-a="fert"]');
+  expect('deal: child 1', /Children \| 1/.test(await readout()) && /child 1/.test(await drawn()) && /Egg \| 0 of 4 cards/.test(await readout()) && /Make another/.test(await note()), await readout());
+  expect('deal: one child is not enough', (await call('ready')) === false);
+  // the same cards again
+  await click(card('m', 0, 1)); for (let k = 1; k < 4; k++) await click(card('m', k, k % 2));
+  for (const [k, i] of [[0, 0], [1, 1], [2, 0], [3, 1]]) await click(card('d', k, i));
+  await click('[data-a="fert"]');
+  expect('deal: two the same', /2, all alike/.test(await readout()) && /exactly the cards of child 1/.test(await note()), `${await readout()} / ${await note()}`);
+  c = await call('check');
+  expect('deal: alike children fail', !c.ok && /exactly the same cards/.test(c.msg), JSON.stringify(c));
+  await all('deal alike');
+  await click(card('m', 2, 1));
+  await click('[data-a="deal"]');
+  expect('deal: Choose for me fills the rest', /Egg \| 4 of 4/.test(await readout()) && /Sperm \| 4 of 4/.test(await readout()) && (await p.$eval(`#mt-host ${card('m', 2, 1)}`, (e) => e.classList.contains('on'))), await readout());
+  await click('[data-a="fert"]');
+  expect('deal: a different third child passes', /Children \| 3/.test(await readout()) && (await call('check')).ok && /child 2/.test(await drawn()) && /child 3/.test(await drawn()) && !/child 1/.test(await drawn()), `${await readout()} / ${await drawn()}`);
+  await all('deal three');
+  await click('[data-a="clear"]');
+  expect('deal: start again', /none yet/.test(await readout()) && (await call('ready')) === false && (await btnOff('[data-a="clear"]')) === true);
+  await call('reveal');
+  expect('deal: reveal', (await call('check')).ok && /2, every one different/.test(await readout()), await readout());
+  await p.evaluate(() => window.__w.lock(true));
+  await click(card('m', 0, 0)).catch(() => {});
+  expect('deal: lock', (await btnOff('[data-a="deal"]')) === true && (await btnOff('[data-a="fert"]')) === true && (await count('svg [data-who][tabindex]')) === 0 && /Egg \| 0 of 4/.test(await readout()), await readout());
+  await mount('deal', { at: 'end', static: true }, { figure: true });
+  expect('deal: static', (await count('button')) === 0 && /^Children \| 2, every one different$/.test(await readout()) && /child 1/.test(await drawn()), await readout());
+  await all('deal static');
+  await mount('deal', {}, { free: true });
+  await click('[data-a="deal"]'); await click('[data-a="fert"]');
+  expect('deal: free play', (await call('ready')) === true && /Children \| 1/.test(await readout()));
+  await all('deal free');
 
   console.log(JSON.stringify({ widths: W, dark: DARK, ok: ok.length, issues, errs }, null, 1));
   await b.close();

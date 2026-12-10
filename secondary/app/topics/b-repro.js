@@ -2,8 +2,8 @@
    Biology · Reproduction · Lower Secondary
    Unit: the human sexual reproductive system. The parts of the
    male and female systems and what each does; fertilisation; the
-   menstrual cycle. Puberty and heredity, and health and choices,
-   come in the later lessons.
+   menstrual cycle; puberty and heredity. Health and choices come
+   in the last lesson.
    Source: MOE G2/G3 Lower Secondary Science syllabus (2021),
    topic 16, "Human Sexual Reproductive System": the union of the
    nuclei of an egg and a sperm (inputs of a system) forms a
@@ -44,6 +44,18 @@
    which a few hundred reach the oviducts, are typical textbook
    figures. The testes are said to be a few degrees cooler than
    the body.
+   Puberty: the ages, about 10 to 14 for girls and 12 to 16 for
+   boys, and the changes sorted into boys, girls and both, are the
+   usual textbook ones; hormones are named and said to be carried
+   by the blood, and are not named one by one, since the syllabus
+   says details of the hormonal system are not required.
+   Heredity: genetic information in the nucleus is LSS 6; each sex
+   cell carrying a different combination (the starred outcome) is
+   shown with a model of four pairs of cards, flagged on screen as
+   a model; chromosomes, genes and how genetic information is
+   passed on are Sec 3 and 4. The 2 × 2 × 2 × 2 kinds of egg count
+   the model's combinations only. Identical twins from one
+   fertilised egg are a common textbook point.
    Copy rule: no hyphens or dashes in any visible text.
    ========================================================= */
 (function () {
@@ -55,7 +67,7 @@
   window.Studio.topic({
     id: 'b-repro', subject: 'biology', floor: 1,
     unit: 'Lower Sec: the human reproductive system',
-    blurb: 'Every living thing dies in the end, so every kind survives only by making new individuals. This unit names the parts of the male and female reproductive systems and what each does, follows an egg and a sperm to fertilisation, and steps through the monthly cycle that prepares the uterus.',
+    blurb: 'Every living thing dies in the end, so every kind survives only by making new individuals. This unit names the parts of the male and female reproductive systems and what each does, follows an egg and a sperm to fertilisation, steps through the monthly cycle that prepares the uterus, and finds why every child is a new combination of its parents.',
 
     lessons: [
       /* ---------------- 1 ---------------- */
@@ -261,6 +273,79 @@
         say: { prompt: 'In your own words: what happens to the lining of the uterus during one cycle, and why?',
           ref: 'After menstruation the lining builds up again and thickens, so that it is ready to receive a fertilised egg. An egg is released on about day 14. If it is not fertilised, the lining breaks down and leaves the body through the vagina with a little blood, which is menstruation, and the cycle starts again.' },
       },
+      /* ---------------- 4 ---------------- */
+      {
+        id: 'grow', title: 'Puberty and heredity', mins: 7, ideas: ['lb-puberty', 'lb-hered'],
+        goal: 'Describe the changes of puberty and what causes them, and explain why every child is a new combination of its parents.',
+        screens: [
+          { type: 'choice', title: 'A body that changes',
+            text: `Between about 10 and 16, the body of a child changes into the body of a young adult. This stage is called ${term('puberty')}.`,
+            ask: 'Which change at puberty matters most for reproduction?',
+            options: ['The reproductive system starts to work: the testes begin to make sperm, and the ovaries begin to release eggs', 'The body grows taller', 'Hair grows in the armpits', 'The skin becomes oilier'], answer: 0,
+            hint: 'Which change lets a person make sex cells?',
+            wrong: { 1: 'Growing taller happens, but it does not let anyone reproduce. Which change does?', 2: 'Hair grows, but hair plays no part in reproduction. Which change lets a person make sex cells?', 3: 'Oilier skin is common, but it plays no part in reproduction. Which change does?' },
+            why: 'At puberty the reproductive system matures: the testes start to make sperm, and the ovaries start to release eggs as the menstrual cycle begins. The other changes come with it.' },
+          { type: 'choice', title: 'Carried by the blood',
+            text: `The changes are started by ${term('hormones')}: chemicals made in the body that cause changes in other parts of it.`,
+            ask: 'A hormone made in one part of the body makes hair grow in another part. How does it get there?',
+            options: ['It is carried by the blood', 'It travels along the oviducts or the sperm ducts', 'It diffuses from cell to cell across the body', 'It passes along the gut'], answer: 0,
+            hint: 'Which system carries substances to every part of the body?',
+            wrong: { 1: 'Those tubes carry sex cells, and only within the reproductive system. What reaches every part of the body?', 2: 'Diffusion is far too slow over long distances, as Transport systems showed. What carries substances round the body?', 3: 'The gut digests food and absorbs it. What carries substances to every part of the body?' },
+            why: 'Hormones are carried by the blood, which reaches every part of the body. So puberty is the reproductive system working with other systems: the blood carries the hormones, and the skin, muscles and bones change. How hormones work is Sec 3 and 4.' },
+          { type: 'sort', title: 'Boys, girls or both?',
+            ask: 'Sort each change of puberty.',
+            bins: ['Boys', 'Girls', 'Both'],
+            items: [['the voice deepens', 0], ['hair grows on the face', 0], ['the shoulders broaden', 0], ['the breasts develop', 1], ['the hips widen', 1], ['menstruation begins', 1], ['a growth spurt', 2], ['hair grows in the armpits', 2]],
+            hint: 'Which changes prepare a body to make sperm, which to carry a baby, and which happen to everyone?',
+            why: 'In boys the voice deepens, hair grows on the face and the shoulders broaden. In girls the breasts develop, the hips widen and menstruation begins. Both have a growth spurt and grow hair in the armpits and around the reproductive organs.' },
+          { type: 'choice', title: 'Not at the same time',
+            text: 'Two boys in the same class are both 13. One is already taller than his father and has begun to shave; the other has hardly changed.',
+            ask: 'What does this show?',
+            options: ['Puberty starts at different ages in different people, and both are normal', 'Something is wrong with the boy who has hardly changed', 'The taller boy will stop growing sooner than everyone else', 'The boy who has hardly changed will not go through puberty'], answer: 0,
+            hint: 'Does puberty begin at the same age for everyone?',
+            wrong: { 1: 'Puberty can start several years later in one person than another. Is a late start a problem?', 2: 'Nothing here tells you when he will stop. What does it show about when puberty starts?', 3: 'Everyone goes through puberty. What does this show about when it starts?' },
+            why: 'Puberty can start several years earlier in one person than in another. An early start and a late start are both normal, and a doctor can help anyone who is worried.' },
+          { type: 'widget', title: 'One card from each pair',
+            text: `The nucleus of every cell holds ${term('genetic information')}: the instructions for how a living thing grows and works. In this model, each parent’s information is four pairs of cards.`,
+            ask: 'Make an egg and a sperm and fertilise them. Then make a second child that is different from the first.',
+            widget: { type: 'deal', goal: { differ: true } },
+            hint: 'For the second child, choose a different card from at least one pair, or let the studio choose by chance.',
+            why: 'Each egg takes one card from each of the mother’s pairs, and each sperm one from each of the father’s. So every child has half its cards from each parent, and which half changes from child to child.' },
+          { type: 'say', title: 'Heredity',
+            text: [`The passing of characteristics from parents to their young is ${term('heredity')}. The sex cells carry the genetic information, so the fertilised egg gets information from both parents.`, `Characteristics passed on in this way are ${term('inherited')}, such as natural eye colour and blood group. The pairs of cards are only a model: how genetic information is passed on is Sec 3 and 4.`] },
+          { type: 'choice', title: 'Same parents, different children',
+            ask: 'Two brothers have the same mother and father, but they look quite different. Why?',
+            options: ['Each egg and each sperm carries a different combination of the parents’ genetic information, so each fertilised egg is a new combination', 'The younger brother got more genetic information from the mother', 'Only one of them inherited anything from the father', 'Genetic information is not passed from parents to children'], answer: 0,
+            hint: 'Think of the cards: did both children get the same half of each parent’s cards?',
+            wrong: { 1: 'Every child gets half its information from each parent. What differs between the brothers?', 2: 'Every child inherits from both parents. What differs between the two fertilised eggs?', 3: 'It is, through the sex cells. Then why do the brothers differ?' },
+            why: 'Every child gets half its genetic information from each parent, but which half differs from egg to egg and from sperm to sperm. So each fertilised egg holds a unique combination from the mother and the father.' },
+          { type: 'sort', title: 'Inherited or not?',
+            ask: 'Sort each characteristic.',
+            bins: ['Inherited', 'Not inherited'],
+            items: [['natural eye colour', 0], ['blood group', 0], ['natural hair colour', 0], ['the shape of the earlobes', 0], ['a scar from a fall', 1], ['dyed hair', 1], ['the language a person speaks', 1], ['being able to swim', 1]],
+            hint: 'Was it there in the fertilised egg, or did it come during the person’s life?',
+            why: 'Inherited characteristics come from the genetic information in the fertilised egg. A scar, dyed hair, a language and swimming are gained during life, and they are not passed on through the sex cells.' },
+          { type: 'number', title: 'How many kinds of egg?',
+            text: 'In the model, the mother has 4 pairs of cards. An egg takes one card from each pair: 2 ways for the first pair, 2 for the second, and so on.',
+            ask: 'How many different eggs can she make?',
+            answer: 16, tol: 0, unit: 'kinds of egg',
+            hint: 'For each way of choosing from the first pair there are 2 ways for the second, so multiply: 2 × 2 × …',
+            why: '2 × 2 × 2 × 2 = 2⁴ = 16 kinds of egg, and 16 kinds of sperm, so 16 × 16 = 256 kinds of child from just four pairs. Real sex cells carry far more information than four pairs of cards, so the number of combinations is enormous, and two brothers or sisters with exactly the same combination are almost impossible.' },
+          { type: 'choice', title: 'Identical twins',
+            ask: 'Identical twins have exactly the same genetic information, though other brothers and sisters do not. How can that be?',
+            options: ['They grew from one fertilised egg that split into two', 'They were born on the same day', 'One sperm fertilised two eggs', 'They were fed the same food as babies'], answer: 0,
+            hint: 'Where does a child’s combination come from, and how could two children share one?',
+            wrong: { 1: 'Twins who are not identical are born on the same day too. Where did each identical twin begin?', 2: 'One sperm can fertilise only one egg. How else could two babies share one combination?', 3: 'Food does not change the genetic information a child inherits. Where did each twin begin?' },
+            why: 'Identical twins form when one fertilised egg divides and the two parts separate, so both grow from the same combination. Twins who are not identical come from two eggs, each fertilised by a different sperm, so they are no more alike than other brothers and sisters.' },
+        ],
+        takeaways: [
+          'At puberty the reproductive system starts to work: the testes make sperm, the ovaries release eggs. It starts at different ages in different people.',
+          'The changes are caused by hormones carried in the blood: the reproductive system working with other systems.',
+          'Heredity passes characteristics from parents to young. Each egg and sperm carries a different combination of a parent’s genetic information, so each fertilised egg is unique.',
+        ],
+        say: { prompt: 'In your own words: why do children look like both their parents, but brothers and sisters are not the same?',
+          ref: 'The sex cells carry genetic information. At fertilisation the fertilised egg gets half its information from the mother, through the egg, and half from the father, through the sperm, so the child has characteristics from both. Each egg and each sperm carries a different combination of the parent’s information, so every fertilised egg is a new combination, and brothers and sisters differ, unless they are identical twins from one fertilised egg.' },
+      },
     ],
 
     keyIdeas: [
@@ -270,6 +355,8 @@
       { id: 'fert', text: '<b>Fertilisation</b> is the fusing of the nucleus of a sperm with the nucleus of an egg. It usually happens in an oviduct, and forms a fertilised egg.', say: 'What is fertilisation, and where does it happen?' },
       { id: 'grow', text: 'The <b>fertilised egg</b> divides as it moves to the uterus, sinks into the thick lining, and develops into a baby over about nine months.', say: 'What happens to a fertilised egg?' },
       { id: 'cycle', text: 'In the <b>menstrual cycle</b> of about 28 days, an egg is released on about day 14 while the lining of the uterus thickens. If no egg is fertilised, the lining breaks down: menstruation.', say: 'What happens in the menstrual cycle?' },
+      { id: 'puberty', text: 'At <b>puberty</b> the reproductive system starts to work: the testes make sperm and the ovaries release eggs. Hormones carried in the blood cause the changes in other parts of the body.', say: 'What happens at puberty, and what causes the changes?' },
+      { id: 'hered', text: '<b>Heredity</b> is the passing of characteristics from parents to young. Each sex cell carries a different combination of a parent’s genetic information, so every fertilised egg is a unique combination from the mother and the father.', say: 'Why are brothers and sisters alike, but not the same?' },
     ],
 
     glossary: [
@@ -298,6 +385,13 @@
       { term: 'ovulation', def: 'The release of an egg from an ovary, about halfway through the menstrual cycle.' },
       { term: 'menstruation', def: 'The breaking down of the lining of the uterus, which leaves the body with a little blood.' },
       { term: 'fertile period', def: 'The days of the cycle on which fertilisation is most likely, around ovulation.' },
+      { term: 'puberty', def: 'The stage, usually between about 10 and 16, when the body matures and the reproductive system starts to work.' },
+      { term: 'hormone', def: 'A chemical made in the body and carried by the blood to other parts, where it causes changes.' },
+      { term: 'growth spurt', def: 'A time of fast growth in height during puberty.' },
+      { term: 'heredity', def: 'The passing of characteristics from parents to their young.' },
+      { term: 'genetic information', def: 'The instructions in the nucleus of a cell for how a living thing grows and works, passed on by the sex cells.' },
+      { term: 'inherited characteristic', def: 'A characteristic that comes from the genetic information in the fertilised egg, such as blood group.' },
+      { term: 'identical twins', def: 'Twins that grow from one fertilised egg that split into two, so they have the same genetic information.' },
     ],
 
     quiz: [
@@ -341,6 +435,18 @@
         ask: 'What is it getting ready for?',
         options: ['To receive a fertilised egg', 'To release an egg', 'To make sperm', 'To carry an egg to the ovary'], answer: 0,
         why: 'A fertilised egg divides into a ball of cells that sinks into the lining. The lining thickens each cycle so that it is ready if an egg is fertilised.' },
+      { type: 'choice', lesson: 'grow',
+        ask: 'What causes the changes of puberty?',
+        options: ['Hormones carried by the blood', 'Eating more food', 'Doing more exercise', 'The lining of the uterus thickening'], answer: 0,
+        why: 'Hormones, chemicals made in the body, are carried by the blood to other parts, where they cause the changes. Food and exercise help a body grow, but they do not start puberty.' },
+      { type: 'choice', lesson: 'grow',
+        ask: 'Which change of puberty happens in both boys and girls?',
+        options: ['A growth spurt', 'The shoulders broaden', 'The breasts develop', 'Hair grows on the face'], answer: 0,
+        why: 'Both boys and girls have a growth spurt, and both grow hair in the armpits. Broader shoulders and hair on the face are changes in boys; the breasts developing is a change in girls.' },
+      { type: 'choice', lesson: 'grow',
+        ask: 'Why are a brother and a sister with the same parents not exactly alike?',
+        options: ['Each egg and each sperm carries a different combination of the parents’ genetic information', 'One of them inherited only from the mother', 'Genetic information is not passed on to children', 'The older child inherited more genetic information'], answer: 0,
+        why: 'Each child gets half its genetic information from each parent, but a different combination each time, because every egg and every sperm is different. So each fertilised egg is unique.' },
     ],
 
     simulate: [

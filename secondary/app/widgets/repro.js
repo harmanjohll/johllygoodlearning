@@ -11,6 +11,11 @@
    cycle:   a menstrual cycle of 28 days: a dial of the days, the
             ovary and the lining of the uterus on the day chosen,
             and the lining's thickness across the whole cycle.
+   deal:    heredity as a model: each parent has four pairs of
+            cards; an egg or a sperm takes one card from each pair,
+            and fertilisation puts them together, so each child is a
+            new combination. Pairs of cards are a model only; how
+            genetic information is passed on is Sec 3 and 4.
    Loads after forces.js (Studio.fc). The drawings are plans, not
    anatomy: shapes, sizes and the lining's thickness are not to
    scale. A cycle of 28 days with the egg released on day 14 is
@@ -67,6 +72,15 @@
 .fc-svg .rpnow{stroke:var(--subj);stroke-width:2}
 .fc-svg .rpnowd{fill:var(--subj);stroke:var(--paper);stroke-width:1.5}
 .fc-svg .rpfol{fill:color-mix(in srgb,#f4e7c6 70%,var(--paper));stroke:#9a7426;stroke-width:1}
+.fc-svg .rpcard{cursor:pointer}
+.fc-svg .rpcard:focus{outline:none}
+.fc-svg .rpcardr{fill:var(--paper);stroke:var(--line2);stroke-width:1.4}
+.fc-svg .rpcard.on .rpcardr{stroke:var(--subj);stroke-width:3}
+.fc-svg .rpcard.off{opacity:.36}
+.fc-svg .rpcard:focus-visible .rpcardr{stroke:var(--ink);stroke-dasharray:3 2}
+.fc-svg .rppair{fill:color-mix(in srgb,var(--ink) 4%,var(--paper));stroke:var(--line);stroke-width:1}
+.fc-svg .rpsph2{fill:color-mix(in srgb,#6d5a8a 16%,var(--paper));stroke:#6d5a8a;stroke-width:1.3}
+.fc-svg .rprule{stroke:var(--line);stroke-width:1}
 `);
 
   /* ---------- the two systems: parts, jobs and drawings ---------- */
@@ -356,6 +370,120 @@
       retry() { frozen = false; if (sd) sd.lock(false); paint(); },
       reveal() { if (goal && goal.days) d = goal.days[0] === goal.days[1] ? goal.days[0] : Math.round((goal.days[0] + goal.days[1]) / 2); if (goal && goal.reach) { d = goal.reach; seen = goal.reach; } if (sd) sd.set(d); paint(); },
       lock(on) { frozen = on || fixed; if (sd) sd.lock(frozen); paint(); },
+      destroy() {},
+    };
+  });
+
+  /* ---------- deal: one card from each pair, a new combination each time ---------- */
+  // A model of heredity: each parent has four pairs of cards (a shape for each pair; solid or hollow), in the
+  // mother's colour or the father's. An egg takes one card from each of the mother's pairs, a sperm one from each
+  // of the father's, and the child has four pairs again, half from each parent.
+  const SHAPE = ['circle', 'square', 'triangle', 'diamond'];
+  const MUM = '#b0506a', DAD = '#3d6f8e';
+  const shapeSVG = (k, x, y, s, col, solid) => {
+    const st = `fill="${solid ? col : 'none'}" stroke="${col}" stroke-width="${s > 6 ? 2.2 : 1.6}" stroke-linejoin="round"`;
+    if (k === 0) return `<circle cx="${x}" cy="${y}" r="${s}" ${st}/>`;
+    if (k === 1) return `<rect x="${r1(x - s * 0.88)}" y="${r1(y - s * 0.88)}" width="${r1(s * 1.76)}" height="${r1(s * 1.76)}" rx="1.5" ${st}/>`;
+    if (k === 2) return `<path d="M${x} ${r1(y - s)}L${r1(x + s * 1.05)} ${r1(y + s * 0.8)}H${r1(x - s * 1.05)}Z" ${st}/>`;
+    return `<path d="M${x} ${r1(y - s * 1.1)}L${r1(x + s)} ${y}L${x} ${r1(y + s * 1.1)}L${r1(x - s)} ${y}Z" ${st}/>`;
+  };
+  const cardName = (k, i) => `${SHAPE[k]}, ${i ? 'hollow' : 'solid'}`;
+  const sameKid = (a, b) => a.e.every((v, k) => v === b.e[k]) && a.s.every((v, k) => v === b.s[k]);
+  const PRESET = [{ e: [0, 1, 1, 0], s: [1, 0, 0, 1] }, { e: [1, 1, 0, 0], s: [0, 1, 1, 0] }];
+  S.widget('deal', (host, cfg, ctx) => {
+    const W = 340, H = 300, fixed = !!cfg.static;
+    const goal = !ctx.figure && !ctx.free && cfg.goal ? cfg.goal : null;
+    let egg = [null, null, null, null], sperm = [null, null, null, null], kids = cfg.at === 'end' ? PRESET.map((x) => ({ e: x.e.slice(), s: x.s.slice() })) : [], frozen = fixed, msg = '', bad = false;
+    let seed = (cfg.seed || 7) >>> 0;
+    const rnd = () => { seed = (seed + 0x6d2b79f5) >>> 0; let t = seed; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+    const w = el('div', 'nw fc'); host.appendChild(w);
+    const { svg } = stageOf(w, W, H, 'A mother and a father each give one card from each pair');
+    const read = el('div', 'fc-read'); w.appendChild(read);
+    let btns = null;
+    if (!fixed) {
+      btns = el('div', 'fc-btns', '<button class="btn quiet small" type="button" data-a="deal">Choose for me</button><button class="btn small" type="button" data-a="fert">Fertilise</button><button class="btn quiet small" type="button" data-a="clear">Start again</button>');
+      w.appendChild(btns);
+      btns.addEventListener('click', (e) => {
+        const b = e.target.closest('[data-a]'); if (!b || frozen) return;
+        msg = ''; bad = false;
+        if (b.dataset.a === 'deal') { for (let k = 0; k < 4; k++) { if (egg[k] === null) egg[k] = rnd() < 0.5 ? 0 : 1; if (sperm[k] === null) sperm[k] = rnd() < 0.5 ? 0 : 1; } }
+        else if (b.dataset.a === 'fert') { if (!full()) return; kids.push({ e: egg.slice(), s: sperm.slice() }); egg = [null, null, null, null]; sperm = [null, null, null, null]; }
+        else { kids = []; egg = [null, null, null, null]; sperm = [null, null, null, null]; }
+        paint(); ctx.changed();
+      });
+    }
+    const note = el('div', 'nw-note'); w.appendChild(note);
+    const full = () => egg.every((v) => v !== null) && sperm.every((v) => v !== null);
+    const chosen = () => egg.filter((v) => v !== null).length + sperm.filter((v) => v !== null).length;
+    const differ = () => kids.some((a, i) => kids.some((b, j) => j > i && !sameKid(a, b)));
+    function pick(who, k, i) {
+      if (frozen) return;
+      msg = ''; bad = false;
+      (who === 'm' ? egg : sperm)[k] = i;
+      paint(); ctx.changed();
+    }
+    svg.addEventListener('click', (e) => { const g = e.target.closest('[data-who]'); if (g) pick(g.dataset.who, +g.dataset.k, +g.dataset.i); });
+    svg.addEventListener('keydown', (e) => { const g = e.target.closest('[data-who]'); if (g && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); pick(g.dataset.who, +g.dataset.k, +g.dataset.i); } });
+    function card(who, k, i, x, y) {
+      const ch = (who === 'm' ? egg : sperm)[k];
+      const on = ch === i, off = ch !== null && ch !== i;
+      const tab = !frozen ? ` tabindex="0" role="button" aria-label="The ${who === 'm' ? 'mother' : 'father'}’s ${cardName(k, i)} card" aria-pressed="${on ? 'true' : 'false'}"` : '';
+      return `<g class="rpcard${on ? ' on' : ''}${off ? ' off' : ''}" data-who="${who}" data-k="${k}" data-i="${i}"${tab}><rect class="rpcardr" x="${x}" y="${y}" width="38" height="30" rx="5"/>${shapeSVG(k, x + 19, y + 15, 8, who === 'm' ? MUM : DAD, i === 0)}</g>`;
+    }
+    function paint() {
+      let h = `<text class="rpname" x="64" y="20" text-anchor="middle">mother</text><text class="rpname" x="276" y="20" text-anchor="middle">father</text>`;
+      for (let k = 0; k < 4; k++) {
+        const y = 30 + k * 38;
+        h += card('m', k, 0, 24, y) + card('m', k, 1, 66, y) + card('d', k, 0, 236, y) + card('d', k, 1, 278, y);
+      }
+      // the egg and the sperm in the middle, holding the cards chosen so far
+      h += '<circle class="rpegg" cx="170" cy="66" r="34"/>';
+      const mini = [[-12, -11], [12, -11], [-12, 11], [12, 11]];
+      egg.forEach((v, k) => { if (v !== null) h += shapeSVG(k, 170 + mini[k][0], 66 + mini[k][1], 6, MUM, v === 0); });
+      h += '<text class="rpsmall" x="170" y="114" text-anchor="middle">egg</text>';
+      h += '<path class="rpspt" d="M190 146Q196 140 202 146Q208 152 214 146Q220 140 226 146"/><ellipse class="rpsph2" cx="160" cy="146" rx="30" ry="22"/>';
+      sperm.forEach((v, k) => { if (v !== null) h += shapeSVG(k, 160 + mini[k][0], 146 + mini[k][1] * 0.8, 5.5, DAD, v === 0); });
+      h += '<text class="rpsmall" x="160" y="182" text-anchor="middle">sperm</text>';
+      h += '<line class="rprule" x1="10" y1="192" x2="330" y2="192"/>';
+      const show = kids.slice(-2), base = kids.length - show.length;
+      if (!show.length) h += '<text class="rpsmall" x="170" y="232" text-anchor="middle">No child yet: fertilise an egg with a sperm.</text>';
+      show.forEach((kid, r) => {
+        const cy = 220 + r * 46;
+        h += `<text class="rpname" x="14" y="${cy + 4}">child ${base + r + 1}</text>`;
+        for (let k = 0; k < 4; k++) {
+          const cx = 104 + k * 62;
+          h += `<rect class="rppair" x="${cx - 26}" y="${cy - 17}" width="52" height="34" rx="6"/>` + shapeSVG(k, cx - 12, cy, 7.5, MUM, kid.e[k] === 0) + shapeSVG(k, cx + 12, cy, 7.5, DAD, kid.s[k] === 0);
+        }
+      });
+      svg.innerHTML = h;
+      const desc = (arr) => arr.map((v, k) => (v === null ? null : cardName(k, v))).filter(Boolean).join('; ') || 'nothing yet';
+      svg.setAttribute('aria-label', `A model of heredity. The mother and the father each have four pairs of cards: a circle, a square, a triangle and a diamond, each solid or hollow. The egg holds ${desc(egg)}. The sperm holds ${desc(sperm)}. ${kids.length ? kids.map((x, i) => `Child ${i + 1} has from the mother ${desc(x.e)}, and from the father ${desc(x.s)}.`).join(' ') : 'No child yet.'}`);
+      const cnt = (a) => a.filter((v) => v !== null).length;
+      read.innerHTML = rows([...(fixed ? [] : [['Egg', `${cnt(egg)} of 4 cards`], ['Sperm', `${cnt(sperm)} of 4 cards`]]), ['Children', kids.length ? `${kids.length}${kids.length > 1 ? (differ() ? (kids.every((a, i) => kids.every((b, j) => j <= i || !sameKid(a, b))) ? ', every one different' : ', some alike') : ', all alike') : ''}` : 'none yet', true]]);
+      if (btns) {
+        btns.querySelector('[data-a="deal"]').disabled = frozen || full();
+        btns.querySelector('[data-a="fert"]').disabled = frozen || !full();
+        btns.querySelector('[data-a="clear"]').disabled = frozen || (!kids.length && !chosen());
+      }
+      note.classList.toggle('bad', bad);
+      const last = kids[kids.length - 1];
+      note.textContent = msg || (fixed ? '' : full() ? 'An egg and a sperm, each with one card from every pair. Fertilise them.'
+        : chosen() ? `Choose one card from every pair: ${8 - chosen()} still to choose.`
+          : !kids.length ? 'Tap one card from each of the mother’s pairs to make an egg, and one from each of the father’s pairs to make a sperm.'
+            : kids.length > 1 && sameKid(last, kids[kids.length - 2]) ? `Child ${kids.length} has exactly the cards of child ${kids.length - 1}. Choose differently for the next.`
+              : `Child ${kids.length} has four pairs again: one card of each pair from the mother, one from the father. Make another.`);
+    }
+    paint();
+    return {
+      ready: () => (!goal ? true : kids.length >= 2),
+      check() {
+        if (!goal) return { ok: true };
+        if (kids.length < 2) return { ok: false, msg: 'Make at least two children.' };
+        return differ() ? { ok: true } : { ok: false, msg: 'Every child so far has exactly the same cards. Choose a different card from at least one pair, and make another.' };
+      },
+      retry() { frozen = false; paint(); },
+      reveal() { kids = PRESET.map((x) => ({ e: x.e.slice(), s: x.s.slice() })); egg = [null, null, null, null]; sperm = [null, null, null, null]; msg = ''; bad = false; paint(); },
+      lock(on) { frozen = on || fixed; paint(); },
       destroy() {},
     };
   });
