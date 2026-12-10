@@ -121,7 +121,7 @@ No framework. A static server runs from the repo root (`python3 -m http.server 8
 - 7 Dec 2026. Harman: “PR and merge to main.” v1.4 merged as PR #145 and is live; later builds stay on the branch until Harman asks again.
 - 10 Dec 2026. Harman: “Keep going. After a version, PR and merge, then buzz me with an alert.” From v1.5, each build is tested, merged to main through a pull request, and Harman gets a phone alert once it is live.
 - 10 Dec 2026. v1.5: Listening carefully, Sound alike words, Pengangkutan (75 topics); the answer key review of the v1.4 topics. The English section Speaking is now Speaking and listening. Merged as PR #147.
-- 10 Dec 2026. v1.6: Filling in the gaps, Cuaca, Pekerjaan (78 topics); the answer key review of the v1.5 topics.
+- 10 Dec 2026. v1.6: Filling in the gaps, Cuaca, Pekerjaan (78 topics); the answer key review of the v1.5 topics. Merged as PR #149.
 
 ## 11. Open items
 
