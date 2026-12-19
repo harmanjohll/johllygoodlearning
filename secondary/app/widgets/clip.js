@@ -263,7 +263,7 @@
       <div class="cl-cap" aria-live="polite"></div>
       ${still ? `<div class="cl-bar"><button class="cl-b" type="button" data-a="back" aria-label="Back a scene">${ICON.back}</button><span class="cl-n"></span><button class="cl-b main" type="button" data-a="next" aria-label="Next scene">${ICON.next}</button></div>`
         : `<div class="cl-bar"><button class="cl-b main" type="button" data-a="play" aria-label="Play">${ICON.play}</button><input type="range" min="0" max="1000" value="0" aria-label="Position in the clip"><span class="cl-t"></span><button class="cl-b" type="button" data-a="again" aria-label="Start again">${ICON.again}</button></div>`}
-      <div class="cl-tag">A reconstruction, drawn in the studio${def.after ? `: ${def.after}` : ''}.</div>`;
+      <div class="cl-tag">${def.tag || `A reconstruction, drawn in the studio${def.after ? `: ${def.after}` : ''}.`}</div>`;
     host.appendChild(box);
     const svg = box.querySelector('svg'), cap = box.querySelector('.cl-cap'), range = box.querySelector('input'), tEl = box.querySelector('.cl-t'), nEl = box.querySelector('.cl-n');
     const playB = box.querySelector('[data-a=play]');
@@ -341,24 +341,26 @@
   });
 
   /* ---------- tellers ---------- */
-  // cfg: tellers: [{ name, who, when, for, clip }], start (index shown first), watch (true: each telling must be watched to the
-  // end before Check), static (stills).
+  // cfg: tellers: [{ name, who, when, for, clip }] (or facts: [[label, text], ...] in place of who, when and for), start (index
+  // shown first), watch (true: each telling must be watched to the end before Check), static (stills), label (in place of
+  // Told by, such as Seen by), noun (in place of telling, such as view).
   S.widget('tellers', (host, cfg, ctx) => {
     const list = cfg.tellers || [];
     let cur = cfg.start || 0, pl = null;
     const seen = new Set();
     const w = el('div', 'cl-tel'); host.appendChild(w);
-    w.innerHTML = `<div class="cl-told"><span class="lb">Told by</span><div class="cl-pick"></div></div><dl class="cl-who"></dl><div class="cl-slot"></div>${cfg.watch && !cfg.static ? '<div class="cl-need" aria-live="polite"></div>' : ''}`;
+    const noun = cfg.noun || 'telling';
+    w.innerHTML = `<div class="cl-told"><span class="lb">${cfg.label || 'Told by'}</span><div class="cl-pick"></div></div><dl class="cl-who"></dl><div class="cl-slot"></div>${cfg.watch && !cfg.static ? '<div class="cl-need" aria-live="polite"></div>' : ''}`;
     const pick = w.querySelector('.cl-pick'), who = w.querySelector('.cl-who'), slot = w.querySelector('.cl-slot'), need = w.querySelector('.cl-need');
     function head() {
       pick.innerHTML = list.map((x, i) => `<button type="button" data-i="${i}" aria-pressed="${i === cur}">${esc(x.name)}${cfg.watch && seen.has(i) ? '<span class="sn">watched</span>' : ''}</button>`).join('');
-      if (need) need.textContent = seen.size === list.length ? 'You have watched every telling.' : `Watch each telling to the end: ${seen.size} of ${list.length} watched.`;
+      if (need) need.textContent = seen.size === list.length ? `You have watched every ${noun}.` : `Watch each ${noun} to the end: ${seen.size} of ${list.length} watched.`;
     }
     function mount() {
       if (pl) pl.destroy();
       slot.innerHTML = '';
       const x = list[cur];
-      who.innerHTML = `<dt>Who</dt><dd>${x.who}</dd><dt>When</dt><dd>${x.when}</dd><dt>For</dt><dd>${x.for}</dd>`;
+      who.innerHTML = (x.facts || [['Who', x.who], ['When', x.when], ['For', x.for]]).map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('');
       const def = S.clips[x.clip];
       pl = def ? player(slot, def, { still: cfg.static, onEnd: () => { seen.add(cur); head(); if (ctx.changed) ctx.changed(); } }) : null;
       if (!def) slot.textContent = 'This clip could not be found.';
@@ -379,23 +381,25 @@
   /* ---------- voice: a telling in someone else's voice (a screen type) ---------- */
   // sc: voices: [{ name, note, model }] (whose voice; note: what they did; model: one possible telling), points: [what a strong
   // telling does], event (what is being told), topic, subjectName. Set open: true on the screen so it is never marked.
+  // For other subjects the words can change: as (Tell it as), placeholder, aria, cmp (the button that opens the points), tick,
+  // modelBtn, modelAs, noun (telling), eventLabel (The event), and coach (the Coach's instructions, in place of History's).
   S.screenTypes.voice = (host, sc, ctx) => {
     const vs = sc.voices || [];
     let v = 0, opened = false, off = false;
     const box = el('div', 'mw', `
-      ${vs.length > 1 ? `<div class="cl-as"><span class="lb">Tell it as</span><div class="cl-pick">${vs.map((x, i) => `<button type="button" data-v="${i}" aria-pressed="${i === 0}">${esc(x.name)}</button>`).join('')}</div></div>` : ''}
+      ${vs.length > 1 ? `<div class="cl-as"><span class="lb">${sc.as || 'Tell it as'}</span><div class="cl-pick">${vs.map((x, i) => `<button type="button" data-v="${i}" aria-pressed="${i === 0}">${esc(x.name)}</button>`).join('')}</div></div>` : ''}
       <div class="small cl-vn"></div>
-      <div class="row mw-in"><textarea class="field" maxlength="1200" aria-label="Your telling" placeholder="I saw … (three or four sentences, as this person)"></textarea><button class="btn mic" type="button" hidden></button></div>
-      <div class="row"><button class="btn small cl-44" type="button" data-cmp disabled>What a strong telling does</button><button class="btn quiet small cl-44" type="button" data-coach disabled>Ask the Coach</button></div>
+      <div class="row mw-in"><textarea class="field" maxlength="1200" aria-label="${sc.aria || 'Your telling'}" placeholder="${sc.placeholder || 'I saw … (three or four sentences, as this person)'}"></textarea><button class="btn mic" type="button" hidden></button></div>
+      <div class="row"><button class="btn small cl-44" type="button" data-cmp disabled>${sc.cmp || 'What a strong telling does'}</button><button class="btn quiet small cl-44" type="button" data-coach disabled>Ask the Coach</button></div>
       <div class="mw-coach"></div>
-      <div class="mw-pts" hidden><div class="lab">Tick each one your telling does</div><div class="mw-list">${(sc.points || []).map((pt, k) => `<button class="mw-pt" type="button" aria-pressed="false" data-k="${k}"><span class="bx" aria-hidden="true"></span><span>${pt}</span></button>`).join('')}</div>
-        <div class="row"><button class="btn quiet small cl-44" type="button" data-model>Read one telling</button></div><div class="mw-model"></div></div>`);
+      <div class="mw-pts" hidden><div class="lab">${sc.tick || 'Tick each one your telling does'}</div><div class="mw-list">${(sc.points || []).map((pt, k) => `<button class="mw-pt" type="button" aria-pressed="false" data-k="${k}"><span class="bx" aria-hidden="true"></span><span>${pt}</span></button>`).join('')}</div>
+        <div class="row"><button class="btn quiet small cl-44" type="button" data-model>${sc.modelBtn || 'Read one telling'}</button></div><div class="mw-model"></div></div>`);
     host.appendChild(box);
     const ta = box.querySelector('textarea'), cmp = box.querySelector('[data-cmp]'), coach = box.querySelector('[data-coach]'), pts = box.querySelector('.mw-pts'), vn = box.querySelector('.cl-vn');
     const setV = () => {
       vn.innerHTML = vs[v] ? vs[v].note : '';
       box.querySelectorAll('[data-v]').forEach((b) => b.setAttribute('aria-pressed', String(+b.dataset.v === v)));
-      const m = box.querySelector('.mw-model'); if (m.innerHTML) m.innerHTML = `<div class="ref"><span>One telling, as ${esc(vs[v].name.charAt(0).toLowerCase() + vs[v].name.slice(1))}</span>${vs[v].model}</div>`;
+      const m = box.querySelector('.mw-model'); if (m.innerHTML) m.innerHTML = `<div class="ref"><span>${sc.modelAs || 'One telling, as'} ${esc(vs[v].name.charAt(0).toLowerCase() + vs[v].name.slice(1))}</span>${vs[v].model}</div>`;
     };
     const upd = () => { const long = ta.value.trim().length >= 40; cmp.disabled = off || opened || !long; coach.disabled = off || !long; };
     box.querySelectorAll('[data-v]').forEach((b) => b.addEventListener('click', () => { if (off) return; v = +b.dataset.v; setV(); }));
@@ -408,11 +412,11 @@
       coach.disabled = true;
       const out = box.querySelector('.mw-coach'); out.innerHTML = '<div class="cb"></div>';
       const r = await S.probe(out.querySelector('.cb'), {
-        system: S.VOICE + `\n\nThe student is writing a short telling of a past event in the voice of someone who was there (historical empathy, Lower Secondary History, ${sc.topic || 'Singapore before 1819'}). You have the points a strong telling makes. Never write a telling for them. In one sentence, name one detail that fits this person: their time, place, work or concerns. Then ask one question about the most important thing to improve: something this person could not have known or seen, something the sources do not allow, a later idea or object, or a missing concern of theirs.`,
-        prompt: `The event: ${strip(sc.event || '')}\nThe voice: ${strip(vs[v] ? `${vs[v].name}, ${vs[v].note}` : '')}\nWhat a strong telling does: ${(sc.points || []).map(strip).join(' | ')}\n\nThe student's telling: "${ta.value.trim().slice(0, 1200)}"`,
+        system: S.VOICE + (sc.coach ? `\n\n${sc.coach}` : `\n\nThe student is writing a short telling of a past event in the voice of someone who was there (historical empathy, Lower Secondary History, ${sc.topic || 'Singapore before 1819'}). You have the points a strong telling makes. Never write a telling for them. In one sentence, name one detail that fits this person: their time, place, work or concerns. Then ask one question about the most important thing to improve: something this person could not have known or seen, something the sources do not allow, a later idea or object, or a missing concern of theirs.`),
+        prompt: `${sc.eventLabel || 'The event'}: ${strip(sc.event || '')}\nThe voice: ${strip(vs[v] ? `${vs[v].name}, ${vs[v].note}` : '')}\nWhat a strong answer does: ${(sc.points || []).map(strip).join(' | ')}\n\nThe student's words: "${ta.value.trim().slice(0, 1200)}"`,
         fallback: () => '', label: 'Coach',
       });
-      if (!r) out.innerHTML = '<p class="small">The live Coach is off. Compare your telling with the points instead.</p>';
+      if (!r) out.innerHTML = `<p class="small">The live Coach is off. Compare your ${sc.noun || 'telling'} with the points instead.</p>`;
       upd();
     });
     setV();
