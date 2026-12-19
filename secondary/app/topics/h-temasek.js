@@ -7,10 +7,38 @@
    the external circumstance of the fall of Srivijaya); its decline from
    the 1400s (Melaka, the Portuguese and Dutch, Johor); and Singapore's
    establishment as a British trading post. Historical concepts:
-   chronology, evidence, causation. Sources are questioned, as the
-   syllabus says, for their origins, nature, purpose and content.
-   This file holds lessons 1 to 3. Decline and the British trading post
-   are still to come. Interactives are in widgets/history.js.
+   chronology, evidence, causation, accounts and historical empathy.
+   Sources are questioned, as the syllabus says, for their origins,
+   nature, purpose and content.
+   This file holds lessons 1 to 4. Melaka's rise and the British trading
+   post are still to come. Interactives are in widgets/history.js; the
+   clips, the tellers figure and the voice screen are in widgets/clip.js.
+   Lesson 4, One fall, two tellers, sets two accounts of Singapura's fall
+   side by side, as the syllabus's concept of accounts asks ("no single
+   or complete account"; accounts reflect "the focuses and points of
+   view of their authors"), and ends with a telling in another voice
+   (historical empathy: "contexts, constraints, values, ideas, attitudes
+   and beliefs"). Neither account is quoted; both are retold from the
+   summaries in the Wikipedia articles below.
+   - The Malay Annals' fall: Iskandar Shah, fifth king, shames a
+     concubine; her father Sang Rajuna Tapa, an official, offers help
+     to Majapahit; the fort holds about a month; he says the royal store
+     is empty, the people starve, and he opens the gates; the king flees
+     north and, by the Bertam River, sees a mouse deer kick a hunting
+     dog under a Melaka tree, and founds Melaka there.
+   - Tome Pires, the Suma Oriental (written c. 1512 to 1515; Armando
+     Cortesao's translation, Hakluyt Society, 1944): Parameswara, a
+     Palembang prince driven out by Java, is welcomed by Temagi, who
+     rules Singapura for Siam, kills him after eight days, rules five
+     years with the Orang Laut, is driven out by Siam and founds Melaka
+     at a fishing village by the Bertam River; Malaqa, Pires says, means
+     fugitive. Historians note that the Portuguese accounts may rest on
+     a Javanese source.
+   - The clips are reconstructions drawn in code from those summaries,
+     not pictures of the time, and say so on screen. Faces, ships and
+     the fort are generic. The two voices on the last screen (an Orang
+     Laut sailor, a trader from Quanzhou) are imagined tellings, shown
+     as models of what such a person could have seen, never as sources.
    Sources rule: every quotation is real and cited, never invented.
    - Wang Dayuan's words are Paul Wheatley's translation in The Golden
      Khersonese (Kuala Lumpur: University of Malaya Press, 1961), as
@@ -34,7 +62,9 @@
    These were checked against the Wikipedia articles on Temasek, the
    Singapore Stone, the Malay Annals, Sang Nila Utama, Parameswara,
    Srivijaya, Wang Dayuan, the Daoyi Zhilüe, Long Ya Men, Fort Canning
-   Hill, John Crawfurd and the Nagarakretagama, read on 19 Dec 2026.
+   Hill, John Crawfurd, the Nagarakretagama, Parameswara, the Kingdom of
+   Singapura, the Malacca Sultanate and Portuguese Malacca, read on
+   19 Dec 2026.
    The drawings of objects are labelled as drawings, not the real finds.
    The monsoon map is a simplified sketch; the monsoon months are the
    usual round figures for the seas around Singapore.
@@ -162,10 +192,157 @@
     },
   };
 
+  const PIRES = {
+    type: 'source', short: 'Tomé Pires', kind: 'Account of the East', when: 'about 1512 to 1515',
+    title: 'The Suma Oriental',
+    origin: 'Written by Tomé Pires, an apothecary from Portugal, soon after the Portuguese captured Melaka in 1511.',
+    text: 'It describes the lands and the trade of the East. It tells of Singapura only briefly, in telling how Melaka was founded: a prince of Palembang, Parameswara, takes Singapura, rules it for five years, is driven out, and founds Melaka.',
+    cite: 'Translated into English by Armando Cortesão as The Suma Oriental of Tomé Pires.',
+    lens: {
+      origin: 'Written by a Portuguese visitor, about 1512 to 1515: more than a century after the fall of Singapura.',
+      nature: 'An account of the lands and trade of the East, from what Pires saw and was told.',
+      purpose: 'To describe the East and its trade for the Portuguese, who had just taken Melaka from its sultan.',
+      content: 'Parameswara, a prince of Palembang, kills Singapura’s ruler, rules five years, is driven out by Siam, and founds Melaka.',
+    },
+  };
+
+  /* ---------- the fall of Singapura, as two tellers tell it (drawn clips, widgets/clip.js) ---------- */
+  // The scenes follow historians' summaries of each telling (the Wikipedia articles on Parameswara, the Kingdom of Singapura
+  // and the Malacca Sultanate, read on 19 Dec 2026). Nothing is quoted. The Annals give no years, so their clip shows none.
+  const CK = window.Studio.clipKit, H0 = 200;
+  /** Register a clip, if the clip engine (widgets/clip.js) is loaded. */
+  const clip = (name, def) => { if (window.Studio.clip) window.Studio.clip(name, def); };
+  const bob = (t, k = 0) => Math.sin(t * 1.7 + k) * 1.3;
+  /** A town seen from the side: the sea on the left, a palace behind a palisade with a gate. */
+  function town(t, o = {}) {
+    let g = CK.bg(H0, 104) + CK.waves(t, 104, H0, 0, 136) + CK.shore(H0, 140, 150);
+    if (o.place) g += CK.text(250, 26, o.place, 'lab2');
+    g += CK.palace(280, 150, 1);
+    if (o.fire) g += CK.fire(280, 98, o.fire, t) + CK.fire(258, 116, o.fire * 0.7, t + 1.3);
+    return g + CK.wall(152, 336, 150, 22, 206, o.open || 0);
+  }
+  /** A river bank seen from the side: land above, the river below. */
+  const bank = (t) => CK.bg(H0, null) + '<path class="land" d="M-2 150H342V172H-2Z"/><rect class="sea" y="172" width="340" height="28"/>' + CK.waves(t, 170, H0);
+  /** The flight by sea from Singapura up the west coast. */
+  function flight(p, K) {
+    const u = K.ease(p), [x, y, d] = K.along(K.TO_MELAKA, u);
+    return K.strait(H0, { dest: 'Bertam River', destOp: K.seg(p, 0.55, 0.9) }) + K.route(K.TO_MELAKA, u) + K.boat(x, y + 2, 0.75, d, { crew: 2, crown: true });
+  }
+  clip('fall-annals', {
+    title: 'The fall of Singapura, as the Malay Annals tell it',
+    after: 'the story as the Malay Annals tell it, retold from historians’ summaries of the text, which gives no years',
+    scenes: [
+      { d: 5, cap: 'In the Malay Annals, Singapura’s fifth king is Iskandar Shah, of the royal line of Sang Nila Utama, who founded the city.',
+        draw: (p, K, t) => town(t, { place: 'Singapura' }) + K.junk(62, 150 + bob(t), 0.9) + K.junk(110, 158 + bob(t, 2), 0.55, -1)
+          + K.person(234, 188, 1, { robe: true }) + K.person(264 - 6 * K.ease(p), 186, 1.05, { crown: true, face: -1 }) + K.person(294, 188, 1, { robe: true, face: -1 }) },
+      { d: 5.5, cap: 'He accuses a woman of his court of being unfaithful to him, and has her shamed in front of everyone.',
+        draw: (p, K, t) => town(t, { place: 'Singapura' }) + K.junk(62, 150 + bob(t), 0.9)
+          + K.crowd(150, 188, 4, 0.95, { fade: K.seg(p, 0.1, 0.6) })
+          + K.person(214, 188, 1, { robe: true, bow: true })
+          + K.person(262, 186, 1.05, { crown: true, face: -1, arms: p > 0.15 ? 'point' : 'down' }) },
+      { d: 5.5, cap: 'Her father, Sang Rajuna Tapa, an official of the court, secretly sends word to Majapahit in Java: if Java attacks, he will help.',
+        draw: (p, K, t) => {
+          const u = K.seg(p, 0, 0.35), v = K.ease(K.seg(p, 0.4, 1)), bx = K.lerp(116, -30, v);
+          return town(t, { place: 'Singapura' }) + K.person(178, 186, 1, { robe: true, face: -1, arms: 'give' })
+            + K.boat(bx, 160 + bob(t), 1, -1, { crew: 1 })
+            + (u < 1 ? K.letter(K.lerp(168, 120, u), K.lerp(171, 150, u), 1) : '')
+            + (v > 0.05 ? K.text(Math.max(34, bx), 126, 'to Java', 'lab2', 'middle', K.seg(p, 0.45, 0.6)) : '');
+        } },
+      { d: 6, cap: 'A great fleet from Majapahit arrives. Its soldiers drive the defenders back behind the walls, but the fort holds out for a month.',
+        draw: (p, K, t) => {
+          const u = K.ease(K.seg(p, 0, 0.35));
+          let g = town(t, { place: 'Singapura' });
+          [[30, 0.85], [76, 0.7], [112, 0.55]].forEach(([x, s], i) => { g += K.junk(K.lerp(-60 - i * 40, x, u), 150 + i * 5 + bob(t, i), s); });
+          for (let x = 166; x < 330; x += 24) if (Math.abs(x - 206) > 16) g += `<circle class="pap" cx="${x}" cy="122" r="3.6"/>`;
+          g += K.crowd(150, 188, 3, 0.95, { spear: true, robe: false, fade: K.seg(p, 0.25, 0.45) }, 14);
+          const m = K.seg(p, 0.4, 1);
+          if (m > 0) g += K.moon(30, 24, 10, 0.03 + 0.97 * m) + K.text(46, 28, 'a month', 'lab2', 'start');
+          return g;
+        } },
+      { d: 6, cap: 'Food runs low. Asked to give out the grain in the royal store, Sang Rajuna Tapa says the store is empty. The people go hungry.',
+        draw: (p, K, t) => town(t, { place: 'Singapura' }) + K.store(302, 190, 0.95)
+          + K.person(264, 186, 1, { robe: true, face: -1, arms: p > 0.3 ? 'out' : 'down' })
+          + K.crowd(158, 188, 5, 0.9, { bow: p > 0.5, fade: K.seg(p, 0, 0.3) }, 12) },
+      { d: 5.5, cap: 'Then he opens the gates. The soldiers of Majapahit pour in, and the city falls.',
+        draw: (p, K, t) => {
+          let g = town(t, { place: 'Singapura', open: K.seg(p, 0, 0.3), fire: K.ease(K.seg(p, 0.45, 0.9)) * 0.9 });
+          for (let i = 0; i < 5; i++) {
+            const x = K.lerp(146 - i * 16, 206, K.seg(p, 0.2 + i * 0.07, 0.62 + i * 0.07));
+            g += K.person(x, 152, 0.75, { spear: true, step: x / 5, fade: 1 - K.seg(x, 194, 206) });
+          }
+          return g;
+        } },
+      { d: 5, cap: 'The king and his followers flee north, up the west coast of the peninsula.', draw: (p, K) => flight(p, K) },
+      { d: 7.5, cap: 'By the Bertam River he rests under a tree, and sees a mouse deer kick his hunting dog into the water. A place where even the mouse deer is so bold, he decides, is the place for a kingdom. He names it after the tree: Melaka.',
+        draw: (p, K, t) => {
+          const run = K.ease(K.seg(p, 0, 0.3)), kick = K.seg(p, 0.3, 0.44), fly = K.seg(p, 0.36, 0.6);
+          let g = bank(t) + K.tree(254, 152, 1.5) + K.person(230, 148, 1, { crown: true, sit: true, face: -1 }) + K.person(294, 152, 1, { robe: true, face: -1 }) + K.person(312, 153, 0.95, { face: -1 });
+          g += K.deer(170, 152, 1.1, Math.sin(Math.PI * kick), -1);
+          g += fly > 0 ? K.dog(146, 152, 1, fly, -40, 36) : K.dog(K.lerp(56, 146, run), 152, 1, 0);
+          if (p > 0.72) g += K.text(254, 40, 'Melaka', 'big', 'middle', K.seg(p, 0.72, 0.9));
+          return g;
+        } },
+    ],
+  });
+  clip('fall-pires', {
+    title: 'The fall of Singapura, as Tomé Pires tells it',
+    after: 'the story as Tomé Pires and the other Portuguese writers tell it, retold from historians’ summaries',
+    scenes: [
+      { d: 6, cap: 'In Tomé Pires’s telling, Parameswara is a prince of Palembang who rises against the rule of Java. Java’s forces drive him out.',
+        draw: (p, K, t) => {
+          const u = K.ease(K.seg(p, 0, 0.45)), w = K.ease(K.seg(p, 0.35, 1)), x = K.lerp(250, 380, w);
+          let g = town(t, { place: 'Palembang' });
+          [[38, 0.8], [96, 0.62]].forEach(([jx, s], i) => { g += K.junk(K.lerp(-70 - i * 40, jx, u), 150 + i * 6 + bob(t, i), s); });
+          return g + K.person(x, 186, 1.05, { crown: true, step: w * 16 }) + K.person(x - 22, 188, 0.95, { robe: true, step: w * 16 + 1 }) + K.person(x - 40, 188, 0.95, { step: w * 16 + 2 });
+        } },
+      { d: 6, cap: 'He sails to Singapura. Its ruler, Temagi, who governs it for Siam, welcomes him.',
+        draw: (p, K, t) => {
+          const a = K.ease(K.seg(p, 0, 0.4)), w = K.ease(K.seg(p, 0.4, 0.85));
+          let g = town(t, { place: 'Singapura' }) + K.boat(K.lerp(-30, 112, a), 160 + bob(t), 1, 1, { crew: p < 0.4 ? 3 : 0, crown: true });
+          if (p >= 0.4) g += K.person(K.lerp(150, 206, w), 186, 1.05, { crown: true, step: w * 12 }) + K.person(K.lerp(130, 182, w), 188, 0.95, { robe: true, step: w * 12 + 1 });
+          return g + K.person(262, 186, 1.05, { crown: true, face: -1, arms: w > 0.6 ? 'out' : 'down' });
+        } },
+      { d: 6, cap: 'Eight days later, Parameswara kills the ruler who welcomed him, and takes the throne.',
+        draw: (p, K, t) => {
+          const gone = K.seg(p, 0.5, 0.75), st = K.ease(K.seg(p, 0.75, 1));
+          return town(t, { place: 'Singapura' }) + K.boat(112, 160 + bob(t), 1, 1) + K.tally(16, 36, 8, K.seg(p, 0, 0.45), 'eight days')
+            + K.person(262, 186, 1.05, { crown: true, face: -1, fade: 1 - gone })
+            + K.person(K.lerp(206, 262, st), 186, 1.05, { crown: true, face: st > 0.5 ? -1 : 1, step: st * 10 }) + K.person(182, 188, 0.95, { robe: true });
+        } },
+      { d: 6, cap: 'He rules Singapura for five years, helped by the Orang Laut, the sea people.',
+        draw: (p, K, t) => {
+          let g = town(t, { place: 'Singapura' }) + K.tally(16, 36, 5, p, 'five years') + K.person(262, 186, 1.05, { crown: true, face: -1 });
+          for (let i = 0; i < 3; i++) { const a = t * 0.7 + i * 2.1; g += K.boat(66 + 44 * Math.cos(a), 160 + 14 * Math.sin(a), 0.7, Math.sin(a) > 0 ? -1 : 1, { crew: 1 }); }
+          return g;
+        } },
+      { d: 6, cap: 'Then Siam attacks, perhaps to avenge its ruler, and drives him out.',
+        draw: (p, K, t) => {
+          const u = K.ease(K.seg(p, 0, 0.4)), w = K.ease(K.seg(p, 0.4, 1)), x = K.lerp(262, 380, w);
+          let g = town(t, { place: 'Singapura' });
+          [[34, 0.85], [88, 0.65]].forEach(([jx, s], i) => { g += K.junk(K.lerp(-70 - i * 40, jx, u), 150 + i * 6 + bob(t, i), s); });
+          return g + K.person(x, 186, 1.05, { crown: true, step: w * 16 }) + K.person(x - 22, 188, 0.95, { robe: true, step: w * 16 + 1 }) + K.person(x - 40, 188, 0.95, { step: w * 16 + 2 });
+        } },
+      { d: 5, cap: 'He flees north up the coast, to a fishing village at the mouth of the Bertam River.', draw: (p, K) => flight(p, K) },
+      { d: 6.5, cap: 'There he founds Melaka. Pires writes that the name means fugitive.',
+        draw: (p, K, t) => {
+          const w = K.ease(K.seg(p, 0, 0.4));
+          let g = bank(t) + K.hut(200, 152, 1.2) + K.hut(244, 150, 1) + K.hut(290, 152, 1.2) + K.boat(110 + Math.sin(t * 0.6) * 10, 186 + bob(t), 0.9, 1, { crew: 1 }) + K.boat(250, 188 + bob(t, 1), 0.8, -1);
+          g += K.person(K.lerp(60, 140, w), 152, 1.05, { crown: true, step: w * 12 }) + K.person(K.lerp(38, 118, w), 153, 0.95, { robe: true, step: w * 12 + 1 });
+          if (p > 0.45) g += K.text(244, 66, 'Melaka', 'big', 'middle', K.seg(p, 0.45, 0.65));
+          if (p > 0.65) g += K.text(244, 88, 'Pires: the name means fugitive', 'lab2', 'middle', K.seg(p, 0.65, 0.85));
+          return g;
+        } },
+    ],
+  });
+  const TELLERS = [
+    { name: 'Malay Annals', clip: 'fall-annals', who: 'Court historians; the oldest version rewritten by Tun Sri Lanang', when: 'From 1612, about two centuries after the fall', for: 'The court of Johor, whose sultans were descended from the kings of Melaka' },
+    { name: 'Tomé Pires', clip: 'fall-pires', who: 'An apothecary from Portugal, in the Suma Oriental', when: 'About 1512 to 1515, more than a century after the fall', for: 'Portuguese readers, just after Portugal took Melaka from its sultan in 1511' },
+  ];
+
   window.Studio.topic({
     id: 'h-temasek', subject: 'history', floor: 1,
     unit: 'Sec 1: Unit 1, 1299 to the early 1800s',
-    blurb: 'Seven hundred years ago the island was a busy port called Temasek. How do we know, and why did it grow? You will put events in order, question real sources as a historian does, and sail the monsoons to find out.',
+    blurb: 'Seven hundred years ago the island was a busy port called Temasek. How do we know, why did it grow, and how did it fall? You will put events in order, question real sources as a historian does, sail the monsoons, and weigh two tellings of its fall.',
     coming: ['Melaka rises, Temasek declines', 'A British trading post'],
 
     lessons: [
@@ -395,6 +572,85 @@
         say: { prompt: 'Explain how the monsoons helped Temasek grow as a port.',
           ref: 'Sailing ships depended on the monsoons. Junks from China came south on the northeast monsoon, from about December to March, and waited for the southwest monsoon, from about June to September, to sail home; ships from India did the reverse. Temasek lay where these routes met, so traders from both sides waited there and exchanged goods, and it grew as an entrepôt.' },
       },
+
+      /* ---------------- 4 ---------------- */
+      {
+        id: 'tellers', title: 'One fall, two tellers', mins: 9, ideas: ['lh-decline', 'lh-evid'],
+        goal: 'Compare two accounts of how Singapura fell, explain why they differ, and tell it through the eyes of someone who was there.',
+        screens: [
+          { type: 'choice', title: 'Told by the court',
+            text: 'About 1400 the last king of Singapura left the island and founded Melaka. The Malay Annals, the court history you met in the first lesson, tell how it happened. Play the clip.',
+            fig: { type: 'clip', clip: 'fall-annals' },
+            ask: 'In the Annals, how did the attackers get into the fort?',
+            options: ['An official of the king opened the gates', 'They broke down the walls on the first day', 'The king surrendered', 'They came in disguised as traders'], answer: 0,
+            wrong: { 1: 'The fort held out for a month. What happened at the end of it?', 2: 'The king fled. Who let the enemy in?', 3: 'Nothing in the Annals says so. Watch the end of the siege again.' },
+            hint: 'Watch what Sang Rajuna Tapa does after the store.',
+            why: 'In the Annals the fort held for a month. Sang Rajuna Tapa, angry that the king had shamed his daughter, kept the grain from the people, then opened the gates to Majapahit.' },
+          { type: 'choice', title: 'Told by a visitor',
+            text: 'Tomé Pires, an apothecary from Portugal, wrote the Suma Oriental, an account of the lands and trade of the East, between about 1512 and 1515: soon after the Portuguese captured Melaka in 1511. He tells it differently.',
+            fig: { type: 'clip', clip: 'fall-pires' },
+            ask: 'In Pires’s telling, who drove the last king out of Singapura?',
+            options: ['Siam', 'Majapahit', 'The Portuguese', 'His own official'], answer: 0,
+            wrong: { 1: 'That is the Annals’ telling. Watch Pires’s again.', 2: 'The Portuguese arrived more than a century later. Check the order.', 3: 'That is nearer the Annals. In Pires’s telling, who came for revenge?' },
+            hint: 'Whose ruler did Parameswara kill?',
+            why: 'In Pires’s telling, Parameswara killed Temagi, who ruled Singapura for Siam, and Siam drove him out, perhaps in revenge. In the Annals the attacker is Majapahit.' },
+          { type: 'sort', title: 'Agree or differ?',
+            fig: { type: 'tellers', tellers: TELLERS },
+            ask: 'Sort each detail. Switch between the tellings to check.', bins: ['Both tell it', 'Only the Annals', 'Only Pires'],
+            items: [['A prince from Palembang came to Singapura', 0], ['The last king fled and founded Melaka', 0], ['Majapahit attacked', 1], ['An official opened the gates', 1], ['Melaka was named after a tree', 1], ['Siam attacked', 2], ['The prince killed the ruler who welcomed him', 2], ['Melaka’s name means fugitive', 2]],
+            hint: 'A detail both tellings give goes in the first box, even if they tell it a little differently.',
+            why: 'Both tell of a prince from Palembang and of a last king who fled to found Melaka. They differ on who attacked, why, and how Melaka got its name. In the Annals the prince from Palembang, Sang Nila Utama, lived five generations before the last king; in Pires they are the same man, Parameswara.' },
+          { type: 'say', title: 'Accounts',
+            text: [`An ${term('account')} is a telling of the past by someone, for someone. There is no single, complete account of the past, and different accounts of the same event are natural.`,
+              'Where accounts made in different ways agree, a historian is more confident: a last king did leave Singapura after an attack, and found Melaka. Where they differ, the question becomes why each teller told it that way. Start with the four questions you already ask of a source.'],
+            fig: { type: 'source', sources: [ANNALS, PIRES], static: true } },
+          { type: 'choice', title: 'In the court’s shoes',
+            text: 'The Annals’ oldest version was rewritten from 1612 for the court of Johor. Its sultans were descended from the kings of Melaka, and so, the Annals say, from the kings of Singapura.',
+            ask: 'Step into the court historian’s shoes. How would you want the last king of Singapura shown?',
+            options: ['As a king of an ancient royal line, brought down by a traitor', 'As a stranger who seized the throne by murder', 'As a friend of the Portuguese', 'It would not matter to the court'], answer: 0,
+            wrong: { 1: 'That would make the founder of the sultans’ line a murderer. Would their own court historian choose that?', 2: 'The Portuguese had taken Melaka from the sultans in 1511, and Johor fought them for years. How would the court see them?', 3: 'A court history traces the rulers’ ancestors. Would their founder’s story not matter?' },
+            hint: 'Who would read the Annals, and whose ancestor was the last king?',
+            why: 'A court history honours its rulers’ line, so the last king is a descendant of the city’s founder and the city falls through a traitor. Notice that the Annals still do not make the king blameless: his cruel punishment sets it all off. A court history could also hold a lesson for its own rulers.' },
+          { type: 'choice', title: 'In Pires’s shoes',
+            text: 'Pires wrote as a newcomer, just after the Portuguese had driven Melaka’s sultan, Parameswara’s descendant, out of the city. Historians think the Portuguese accounts may have drawn on a Javanese source.',
+            ask: 'What is the most careful conclusion about his telling?',
+            options: ['It did not flatter the sultan Portugal had driven out, so check it; that alone does not make it false', 'He was Portuguese, so everything he wrote about Singapura is false', 'He wrote nearer the time than the 1612 Annals, so he must be right', 'He was an outsider to the Malay courts, so he had no point of view'], answer: 0,
+            wrong: { 1: 'Being Portuguese gives him a point of view, not a reason to throw everything out. Which parts agree with the Annals?', 2: 'Nearer in time helps, but he still wrote more than a century after the events, from what others told him.', 3: 'Everyone tells from somewhere. What did Pires bring to his telling?' },
+            hint: 'A point of view is a reason to check a source. Is it a reason to throw it away?',
+            why: 'Every teller has a point of view. Pires’s telling suited the newcomers who had just taken Melaka, so a historian checks it. But he may simply have written down what his informants told him, perhaps from Java, a rival of the Malay kings. A point of view is a reason to check a source, not to throw it away.' },
+          { type: 'multi', title: 'Whose voice is missing?',
+            text: 'Both tellings follow kings, princes and officials.',
+            ask: 'Whose side of the story does neither give? Choose all that fit.',
+            options: ['The Orang Laut, the sea people who served the kings', 'Traders waiting in the port for the wind', 'The townspeople who went hungry in the siege', 'The last king of Singapura', 'An official of the court'], answers: [0, 1, 2],
+            hint: 'Who appears in the story only as a crowd, or not at all?',
+            why: 'No account of the fall survives in the words of the Orang Laut, the traders or the townspeople. The Annals mention the people starving, but only as a crowd; Pires mentions the Orang Laut only as the king’s helpers. A historian notices such silences: every account is told from somewhere, and some voices were never written down.' },
+          { type: 'voice', title: 'Tell it as someone who was there', open: true, btn: 'Done',
+            text: 'Neither teller asked the people below. Choose one, and tell what they might have seen of the fall, in three or four sentences.',
+            event: 'The fall of Singapura at the end of the 14th century: attacked from overseas (by Majapahit in the Malay Annals, by Siam in the Portuguese accounts), its last king fled north up the coast and founded Melaka.',
+            topic: 'the fall of Singapura',
+            voices: [
+              { name: 'An Orang Laut sailor', note: 'You sail and fish around the island, and your people have served its kings for generations.',
+                model: 'My people have served the kings of this island since our grandfathers’ time. When the great ships came, we could not hold the strait, and we pulled our boats into the mangroves to wait. From the water I saw smoke over the hill, but what happened inside the walls I cannot say; the stories in the town do not agree. When the king left for the north, some of our boats went with him, for a king needs men who know the sea.' },
+              { name: 'A trader from Quanzhou', note: 'You came south on the northeast monsoon with porcelain to trade, and you are waiting for the wind to turn.',
+                model: 'I came south from Quanzhou on the northeast monsoon with porcelain to trade, and now I must wait months for the wind to turn. Since the warships came, no one buys and no one sells; I keep my cargo aboard. In the harbour they say the king has fled north, some say because of a traitor, some because of the king of Siam. I cannot tell which is true. I only know that if this port is ruined, I must find another place to trade next year.' },
+            ],
+            points: ['Stays inside what the sources allow: an attack from overseas, and the king fleeing north along the coast', 'Shows what this person cared about, such as a boat, a cargo, a living or family', 'Admits what this person could not know, such as what was said inside the palace, or which story is true'],
+            after: 'A telling in someone else’s voice is never marked. The test is whether that person could have said it: what they saw, what they cared about, and what they could not know.' },
+          { type: 'choice', title: 'What can we say for sure?',
+            ask: 'Which question can the two accounts together answer with the most confidence?',
+            options: ['Did the last king of Singapura flee and found Melaka?', 'Who attacked Singapura?', 'Why was Singapura attacked?', 'What was the last king’s name?'], answer: 0,
+            wrong: { 1: 'Here the two accounts disagree: Majapahit or Siam.', 2: 'They give different reasons: a traitor’s revenge, or revenge for a murdered ruler.', 3: 'Iskandar Shah or Parameswara: they disagree, and historians still debate whether the two names mean one man.' },
+            hint: 'Where do the two tellings agree?',
+            why: 'Two accounts made separately, a century apart and for different readers, agree on it, and Chinese records show Parameswara ruling Melaka in the early 1400s. On who attacked and why, they disagree, so a historian says so and weighs them.' },
+        ],
+        takeaways: [
+          'An account is a telling of the past by someone, for someone. Different accounts of the same event are natural.',
+          'Where accounts agree, as the Annals and Pires do on a last king fleeing to found Melaka, a historian is more confident. Where they differ, ask why each teller told it that way.',
+          'Historical empathy is seeing through the eyes of people then, including those whose voices were never written down.',
+        ],
+        say: { prompt: 'Explain why the Malay Annals and Tomé Pires tell the fall of Singapura differently.',
+          ref: 'The Annals were a court history rewritten from 1612 for the sultans of Johor, descendants of the kings of Melaka, so they show the last king as of an ancient royal line, brought down by Majapahit with a traitor’s help. Pires wrote about 1512 to 1515 for Portuguese readers, soon after Portugal took Melaka, perhaps from Javanese informants, and his Parameswara is a prince who killed his host and was driven out by Siam. Each telling reflects who told it, when, for whom and from what sources. Both agree that a last king fled and founded Melaka.' },
+      },
     ],
 
     keyIdeas: [
@@ -405,6 +661,8 @@
       { id: 'corrob', text: '<b>Corroboration</b>: when independent sources agree, each makes the other more believable, as Wang Dayuan’s account and the finds on Fort Canning Hill do.', say: 'What is corroboration? Give an example from Temasek.' },
       { id: 'monsoon', text: 'The <b>monsoons</b> carried ships south from China from about December to March, and east from India from about June to September. Temasek lay where the routes met, so traders waited and traded there: an <b>entrepôt</b>.', say: 'How did the monsoons help Temasek grow?' },
       { id: 'rise', text: 'Temasek rose when its <b>geographical advantages</b> (a sheltered strait, fresh water, its position) met <b>external circumstances</b>, such as the decline of Srivijaya. Causes work together.', say: 'Why did Temasek rise as a port in the 14th century?' },
+      { id: 'accounts', text: 'There is no single or complete <b>account</b> of the past. Different accounts of the same event are natural: they reflect the focuses and points of view of their authors. Where they agree, a historian is more confident; where they differ, ask why.', say: 'Why do accounts of the same event differ, and what does a historian do with them?' },
+      { id: 'empathy', text: '<b>Historical empathy</b> is taking on the perspectives of people who lived in the past: their contexts, constraints, values, ideas, attitudes and beliefs. It stays inside what the sources allow.', say: 'What is historical empathy, and what keeps it honest?' },
     ],
 
     glossary: [
@@ -420,6 +678,11 @@
       { term: 'entrepôt', def: 'A port where goods from many places are traded and sent on again.' },
       { term: 'Temasek', def: 'The island’s name in the 14th century: Danmaxi to Wang Dayuan, Tumasik in Javanese.' },
       { term: 'Malay Annals', def: 'Sejarah Melayu: a court history of the Malay rulers, its oldest version rewritten from 1612.' },
+      { term: 'account', def: 'A telling of the past by someone, for someone. Different accounts of the same event are natural.' },
+      { term: 'historical empathy', def: 'Taking on the perspectives of people who lived in the past: their contexts, constraints, values and beliefs.' },
+      { term: 'Suma Oriental', def: 'An account of the lands and trade of the East by Tomé Pires, a Portuguese apothecary, written about 1512 to 1515.' },
+      { term: 'Orang Laut', def: 'The sea people of the straits, who sailed, fished and served the Malay kings.' },
+      { term: 'Parameswara', def: 'A prince from Palembang who ruled Singapura, then founded Melaka about 1400; Chinese records show him ruling there in the early 1400s.' },
     ],
 
     quiz: [
@@ -449,6 +712,15 @@
       { lesson: 'routes', type: 'choice', ask: 'Which was an external circumstance that helped Temasek rise?',
         options: ['The decline of Srivijaya', 'Its sheltered strait', 'Its spring of fresh water', 'Its position on the sea routes'], answer: 0,
         why: 'Srivijaya’s decline happened beyond the island and left room for new ports. The others are geographical advantages of the island itself.' },
+      { lesson: 'tellers', type: 'choice', ask: 'In the Malay Annals, which kingdom attacked Singapura and brought about its fall?',
+        options: ['Majapahit', 'Siam', 'Portugal', 'Srivijaya'], answer: 0,
+        why: 'In the Annals a great fleet came from Majapahit, in Java, and an official opened the gates. In the Portuguese accounts it was Siam.' },
+      { lesson: 'tellers', type: 'choice', ask: 'The Malay Annals and Tomé Pires disagree on who attacked Singapura. What should a historian do?',
+        options: ['Ask why each teller told it that way, and say that the attacker is uncertain', 'Believe whichever was written first', 'Throw both accounts away', 'Believe the one written by a Malay'], answer: 0,
+        why: 'Different accounts of the same event are natural. A historian weighs who told each, when, for whom and from what sources, and says plainly where the accounts disagree.' },
+      { lesson: 'tellers', type: 'multi', ask: 'Which details do both the Malay Annals and Tomé Pires tell? Choose all that fit.',
+        options: ['A prince from Palembang came to Singapura', 'The last king of Singapura fled and founded Melaka', 'Siam drove the last king out', 'An official opened the gates'], answers: [0, 1],
+        why: 'Both tell of a prince from Palembang and of a last king who fled to found Melaka. Siam is Pires’s attacker; the official who opened the gates is in the Annals only.' },
     ],
 
     explain: [
@@ -461,6 +733,9 @@
       { q: 'Explain why Temasek grew as a port in the 14th century.', marks: 4,
         points: ['Geographical advantages: a sheltered strait and fresh water from a spring', 'Its position where the routes from China and India met, with the monsoons making traders wait there', 'An external circumstance: Srivijaya had declined, leaving room for new ports', 'The causes linked: the winds brought traders to a good harbour, and no stronger port held the trade, so it became an entrepôt'],
         model: 'Temasek had geographical advantages: a strait sheltered between hills and fresh water from a spring. It lay where the sea routes from China and India met, and because ships depended on the monsoons, traders from both sides waited there and exchanged goods. An external circumstance helped too: Srivijaya, which had controlled the straits, had declined by the 14th century, so no stronger port held the trade. Together these made Temasek an entrepôt.' },
+      { q: 'The Malay Annals say Singapura fell to Majapahit when an official opened the gates; Tomé Pires says Siam drove out Parameswara, who had killed the ruler who welcomed him. Why do the two accounts differ? Explain.', marks: 4,
+        points: ['Who told each: the Annals were a court history for the sultans of Johor; Pires was a Portuguese apothecary writing for Portuguese readers', 'When: Pires wrote about 1512 to 1515, the Annals’ oldest version from 1612, both long after the fall, from what others told or remembered', 'Purpose or point of view: the court honours the sultans’ line, so its king falls through a traitor; Pires wrote just after Portugal took Melaka from the sultan, and his founder killed his host', 'Sources: Pires may have drawn on Javanese informants, from a rival of the Malay kings, so each passed on a different story'],
+        model: 'They were told by different people, for different readers. The Annals were a court history, rewritten from 1612 for the sultans of Johor, who were descended from the kings of Melaka, so they show the last king as of an ancient royal line, brought down by Majapahit with a traitor’s help. Pires was a Portuguese apothecary who wrote about 1512 to 1515, just after Portugal took Melaka from the sultan, and in his telling the founder killed the ruler who welcomed him. Both wrote more than a century after the fall, from what others told them, and Pires may have relied on Javanese informants, whose kingdom was a rival of the Malay kings. So each account reflects its teller’s point of view and sources, though both agree that a last king fled to found Melaka.' },
     ],
 
     simulate: [
@@ -470,13 +745,15 @@
         prompts: ['In which months could a junk sail south from China?', 'Why would a trader from India and a trader from China seldom sail on the same wind?'] },
       { title: 'Sources', intro: 'Seven sources on early Singapore. Choose one, then ask it four questions.', widget: { type: 'source', sources: [WANG, TRADE, GOLD, COINS, STONE, ANNALS, NAGARA] },
         prompts: ['Which source was made with no wish to persuade anyone? Why does that matter?', 'Which two sources corroborate each other?'] },
+      { title: 'Two tellers', intro: 'The fall of Singapura, told by the court of Johor and by a Portuguese visitor. Switch between them.', widget: { type: 'tellers', tellers: TELLERS },
+        prompts: ['Pause each telling at the attack. Who comes, and why?', 'Which details would you trust most, and why?', 'Whose story is told by neither? What might they have seen?'] },
     ],
 
     mindmap: {
       root: 'Temasek',
-      nodes: ['Chronology', 'c. 1299', 'Malay Annals', 'Sources', 'Evidence', 'Wang Dayuan', 'Fort Canning Hill', 'Corroboration', 'Monsoons', 'Trade', 'Entrepôt', 'Geography', 'Srivijaya'],
+      nodes: ['Chronology', 'c. 1299', 'Malay Annals', 'Sources', 'Evidence', 'Wang Dayuan', 'Fort Canning Hill', 'Corroboration', 'Monsoons', 'Trade', 'Entrepôt', 'Geography', 'Srivijaya', 'Accounts'],
       links: [['Temasek', 'Chronology', 'is placed in time by'], ['Temasek', 'Sources', 'is known to us through']],
-      required: ['Chronology', 'c. 1299', 'Malay Annals', 'Sources', 'Evidence', 'Wang Dayuan', 'Fort Canning Hill', 'Corroboration', 'Monsoons', 'Trade', 'Entrepôt', 'Geography', 'Srivijaya'],
+      required: ['Chronology', 'c. 1299', 'Malay Annals', 'Sources', 'Evidence', 'Wang Dayuan', 'Fort Canning Hill', 'Corroboration', 'Monsoons', 'Trade', 'Entrepôt', 'Geography', 'Srivijaya', 'Accounts'],
       model: [
         ['c. 1299', 'Malay Annals', 'was worked out from reigns in the'], ['Chronology', 'c. 1299', 'treats as an estimate'],
         ['Malay Annals', 'Sources', 'is a court history among the'], ['Wang Dayuan', 'Sources', 'wrote one of the earliest'],
@@ -486,6 +763,7 @@
         ['Monsoons', 'Entrepôt', 'made traders wait at Temasek, an'], ['Geography', 'Entrepôt', 'gave a sheltered strait and fresh water to the'],
         ['Geography', 'Monsoons', 'put the island where the routes of the'], ['Trade', 'Entrepôt', 'passing through made the wealth of an'],
         ['Srivijaya', 'Temasek', 'declined, leaving room for'],
+        ['Malay Annals', 'Accounts', 'is one of two differing'], ['Accounts', 'Corroboration', 'are more believable where they agree, by'],
       ],
     },
   });
