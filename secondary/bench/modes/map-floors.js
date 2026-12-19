@@ -19,6 +19,9 @@
     physics: [{ n: 1, name: 'Lower Sec Science' }, { n: 2, name: 'Sec 3 and 4 Physics' }],
     chemistry: [{ n: 1, name: 'Lower Sec Science' }, { n: 2, name: 'Sec 3 and 4 Chemistry' }],
     biology: [{ n: 1, name: 'Lower Sec Science' }, { n: 2, name: 'Sec 3 and 4 Biology' }],
+    // History and Geography: only the Lower Secondary floor. Upper Secondary Humanities is an elective course whose syllabus has not been read, so no floor above is drawn.
+    history: [{ n: 1, name: 'Lower Sec History' }],
+    geography: [{ n: 1, name: 'Lower Sec Geography' }],
   };
 
   /* ---------- 1. Retag existing maths ideas by level (default 2) ---------- */
@@ -220,6 +223,59 @@
     ['lb-sti', 'Bacteria, viruses, antibiotics', 'Some sexually transmitted infections, such as syphilis and gonorrhoea, are caused by bacteria and can be cured with antibiotics. Infections caused by viruses, such as HIV, which leads to AIDS, cannot be cured by antibiotics.', 'LSS 16'],
   ]);
 
+  /* History: 2021 Lower Secondary History (G2/G3). One idea for each part of each unit's key knowledge. */
+  add('h-temasek', [
+    ['lh-chron', 'Chronology', 'Chronology is the listing of dates and events in the order that they occurred. The 1300s are the fourteenth century, and a cause must come before its effect.', 'History, Unit 1'],
+    ['lh-evid', 'Sources and evidence', 'A source becomes evidence when it is used to support a claim about the past. Question each source for its origin, its nature, its purpose and its content, and check it against other sources.', 'History, Unit 1'],
+    ['lh-trade', 'Trading networks', 'Before 1819, ships from China, India and the Southeast Asian region traded through the Strait of Melaka, sailing with the monsoon winds. Temasek was a port of call in this network.', 'History, Unit 1'],
+    ['lh-rise', 'Why Temasek rose', 'Temasek rose in the 1300s for two kinds of reason: its geographical advantages (a sheltered harbour where the monsoon routes met, fresh water, a hill to see from) and an external circumstance, the fall of Srivijaya.', 'History, Unit 1'],
+    ['lh-decline', 'Decline and Melaka', 'From the 1400s trade moved to Melaka, which stayed important under the Portuguese (from 1511) and the Dutch (from 1641), while Singapore came under the Johor Sultanate.', 'History, Unit 1'],
+    ['lh-1819', 'A British trading post', 'Rivalry with the Dutch led the British to set up a trading post in Singapore in 1819, by a treaty with Hussein, whom the British recognised as Sultan of Johor, and the Temenggong; Raffles, Farquhar and Crawfurd each shaped its first years.', 'History, Unit 1'],
+  ]);
+  add('h-port', [
+    ['lh-colony', 'From settlement to Crown Colony', 'Singapore began as a settlement of the East India Company and became a Crown Colony, ruled from London, in 1867. British rule brought law and order and a free port.', 'History, Unit 2'],
+    ['lh-migrant', 'Migrants and communities', 'Migrants came to Singapore for work and trade, pushed by hardship at home; each community shaped its economy and society.', 'History, Unit 2'],
+    ['lh-tradegrow', 'Trade and industry grow', 'The opening of the Suez Canal in 1869, the rubber and tin industries and the Great Depression each changed Singapore’s trade.', 'History, Unit 2'],
+    ['lh-fall', 'The Fall of Singapore', 'Singapore’s strategic importance made it a target in the Second World War; it fell to Japan on 15 February 1942, and the military strategies of both sides explain why.', 'History, Unit 2'],
+  ]);
+  add('h-indep', [
+    ['lh-occup', 'The Japanese Occupation', 'People’s experiences of the Occupation, 1942 to 1945: repression and resistance, economic hardship and resilience.', 'History, Unit 3'],
+    ['lh-selfgov', 'Towards self government', 'After the war, the decline of colonial powers, the rivalry of the USA and the USSR, strikes and riots, and the elections of 1955 and 1959 moved Singapore towards self government.', 'History, Unit 3'],
+    ['lh-merger', 'Merger and separation', 'Singapore joined Malaysia in 1963 and separated from it in 1965; each step had reasons for it and opposition to it.', 'History, Unit 3'],
+  ]);
+  add('h-nation', [
+    ['lh-defence', 'Safeguarding sovereignty', 'Konfrontasi and the British military withdrawal threatened Singapore’s security; National Service began in 1967, and Singapore joined the UN and ASEAN.', 'History, Unit 4'],
+    ['lh-lives', 'Transforming people’s lives', 'Unemployment and poor housing made Singapore’s survival uncertain; export oriented industrialisation, public housing and education met people’s needs and built a sense of belonging.', 'History, Unit 4'],
+  ]);
+
+  /* Geography: 2021 Lower Secondary Geography (G2/G3). */
+  add('g-intro', [
+    ['lg-what', 'What geography studies', 'Geography studies the world and the relationships between people and environments: the physical environment (atmosphere, biosphere, hydrosphere and lithosphere) and the built environment (such as housing and transport).', 'Geography, Introduction'],
+    ['lg-concepts', 'Space, place, environment and scale', 'Four concepts are a geographer’s way of thinking: space (where things are, and their pattern), place (what makes a location distinct), environment, and scale (map, time and geographic scale).', 'Geography, Introduction'],
+    ['lg-inquiry', 'Geographical inquiry', 'Pose a geographical question about a phenomenon, gather data in the field and from sources, analyse it, and reach a conclusion that is checked against the evidence.', 'Geography, Introduction'],
+    ['lg-map', 'Reading maps', 'Find places on a map by grid reference (eastings first, then northings), by latitude and longitude, and by compass direction; measure straight line distance with the scale.', 'Geography, data skills'],
+  ]);
+  add('g-water', [
+    ['lg-resource', 'Natural resources', 'A natural resource is any physical material people value for meeting their needs. It may be renewable or nonrenewable, and how people view it, nature centred or human centred, shapes how it is used.', 'Geography, Thematic Question 1'],
+    ['lg-cycle', 'The hydrological cycle', 'Water moves between its stores (oceans, ice, rivers, lakes, groundwater and soil) by evaporation, transpiration, condensation, precipitation, infiltration, percolation, surface runoff and groundwater flow.', 'Geography, Topic 1.1'],
+    ['lg-budget', 'The water budget', 'A catchment’s water budget compares what comes in as precipitation with what leaves; a long surplus can bring floods, a long deficit droughts.', 'Geography, Topic 1.1'],
+    ['lg-wman', 'Managing water', 'Water is used at home, in farming and in industry, and can be polluted. It is managed by laws against pollution, conservation, desalination and imports.', 'Geography, Topic 1.1'],
+  ]);
+  add('g-forest', [
+    ['lg-tropic', 'Where rainforests and mangroves grow', 'Tropical rainforests grow between the Tropics of Cancer and Capricorn, where the rainfall and mean temperature are high all year, as a climograph shows; mangroves grow on sheltered tropical coasts and river mouths.', 'Geography, Topic 1.2'],
+    ['lg-adapt', 'How their plants are adapted', 'Rainforest trees have drip tip leaves and buttress roots; mangroves have roots that take in air above the mud and leaves that secrete salt.', 'Geography, Topic 1.2'],
+    ['lg-forfn', 'What forests do', 'Rainforests and mangroves are habitats, store carbon, give out oxygen and protect the soil and coast from erosion.', 'Geography, Topic 1.2'],
+    ['lg-defor', 'Deforestation and its management', 'Clearing forests for timber, farms and towns harms habitats and adds to the enhanced greenhouse effect; national parks, controlled logging, reforestation and public education manage them.', 'Geography, Topic 1.2'],
+  ]);
+  add('g-housing', [
+    ['lg-city', 'Cities', 'Cities draw people from the countryside by pull factors (jobs, services) and push factors at home; they bring opportunities and challenges.', 'Geography, Thematic Question 2'],
+    ['lg-house', 'Housing', 'Housing may be formal or informal; land use planning, land prices and finance decide where and how homes are built, and plans can make housing inclusive and sustainable.', 'Geography, Topic 2.1'],
+  ]);
+  add('g-transport', [
+    ['lg-net', 'Transport networks', 'A transport network is made of nodes, routes and modes; good intermodal connections make places more accessible.', 'Geography, Topic 2.2'],
+    ['lg-tissue', 'Transport and its problems', 'More vehicles bring congestion and a larger carbon footprint; integrated land use and transport planning and more mobility options reduce them.', 'Geography, Topic 2.2'],
+  ]);
+
   /* ---------- 3. Topics with no idea of their own on a floor: which topics' floor below opens them ---------- */
   const needs = {
     'm-vec': ['m-trg', 'm-func'], // Pythagoras gives the magnitude; coordinates give the components
@@ -272,6 +328,15 @@
   X('lb-need', 'm-vol', 'A bigger body has less surface for each cm³ inside it, as a bigger cube has less surface area for each cm³ of volume, so most of its cells are far from the surface and need a transport system.', 'Why can a single cell get all its oxygen by diffusion, while an elephant cannot?');
   X('lb-osmroot', 'lc-diffu', 'Osmosis at the roots is a net movement of water particles into the root hair cells from the dilute water in the soil, through the cell membrane, as diffusion is a net movement from where particles are more concentrated.', 'Why does a pot plant wilt if it is watered with very salty water?');
   X('lp-expand', 'lc-conserve', 'Mass is conserved when a substance expands and when it reacts, because no particles or atoms are created or destroyed.', 'A sealed flask is heated until its contents expand, then until they react. Does the mass change at either stage?');
+
+  // History and Geography meet the sciences and Mathematics
+  X('lh-chron', 'lm-int', 'A timeline is a number line for years: the years between two dates is the later minus the earlier, as the distance between two points on a number line.', 'Temasek is dated to 1299 and the British trading post to 1819. How many years apart are they, and how does a number line show it?');
+  X('lg-cycle', 'lp-melt', 'Evaporation and condensation in the hydrological cycle are the changes of state of Lower Secondary Science: liquid water to water vapour, and back.', 'Why does the Sun, and not the Moon, drive the hydrological cycle?');
+  X('lg-wman', 'lc-dist', 'Desalination makes fresh water from seawater, by distillation or reverse osmosis, the separation techniques of Lower Secondary Science.', 'Why does distillation leave the salt behind when seawater is turned into fresh water?');
+  X('lg-adapt', 'lb-adapt', 'A mangrove’s roots and salt secreting leaves are structural adaptations, the same idea as a cactus’s spines.', 'Why would a rainforest tree with no special roots struggle to survive on a mangrove shore?');
+  X('lg-forfn', 'lb-ps0', 'A forest stores carbon because its plants take in carbon dioxide to make food by photosynthesis.', 'Where does the carbon stored in a rainforest tree come from?');
+  X('lg-map', 'lm-coord', 'A grid reference gives the easting before the northing, as a coordinate gives x before y.', 'Why must a grid reference give the easting before the northing?');
+  X('lh-rise', 'lg-concepts', 'Why Temasek rose is a question about place: what made that location distinct (its harbour, its water, its position where the monsoon routes met).', 'What made the site of Temasek a good place for a port, and which of those reasons is still true of Singapore today?');
 
   M.floorSource = 'Ground floors follow the MOE G2/G3 Lower Secondary Science syllabuses (2021) and the Sec 1 and 2 content of the MOE G3 Mathematics syllabus; floor 3 follows the MOE G3 Additional Mathematics syllabus.';
 })();

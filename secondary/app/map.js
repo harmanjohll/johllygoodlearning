@@ -68,7 +68,7 @@
     let came = null;
 
     view.innerHTML = `<div class="s-all">
-      <div class="band fm-band"><div class="wrap"><a class="back" href="#/"><span aria-hidden="true">←</span> Home</a><h1>The map</h1><p>${D.topics.length} topics and ${D.ideas.length} ideas across four subjects. Tap anything to bring it to the centre; its neighbours gather round it.</p></div></div>
+      <div class="band fm-band"><div class="wrap"><a class="back" href="#/"><span aria-hidden="true">←</span> Home</a><h1>The map</h1><p>${D.topics.length} topics and ${D.ideas.length} ideas across six subjects. Tap anything to bring it to the centre; its neighbours gather round it.</p></div></div>
       <div class="wrap page"><div class="fm-grid">
         <div class="fm-main">
           <div class="fm-tools"><div class="fm-search"><label class="lab" for="fmFind">Find anything</label><input class="field" id="fmFind" type="search" autocomplete="off" placeholder="Try primes, reflection, cells"><div class="fm-results" role="listbox" hidden></div></div></div>
@@ -101,7 +101,7 @@
       return '';
     }
     function centreSub(n) {
-      if (n.kind === 'root') return 'Four subjects and the everyday world';
+      if (n.kind === 'root') return 'Six subjects and the everyday world';
       if (n.kind === 'idea') return floorName(n.subject, n.floor);
       return meta(n, null);
     }

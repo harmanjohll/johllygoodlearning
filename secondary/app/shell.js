@@ -18,6 +18,8 @@
     physics: [['Measurements', ['p-meas']], ['Newtonian mechanics', ['p-kin', 'p-dyn', 'p-mom', 'p-pres', 'p-en']], ['Thermal physics', ['p-kpm', 'p-tp', 'p-tpm']], ['Waves', ['p-wave', 'p-ems', 'p-light']], ['Electricity and magnetism', ['p-elec', 'p-stat', 'p-cur', 'p-dc', 'p-prac', 'p-mag', 'p-em', 'p-emi']], ['Radioactivity', ['p-rad']]],
     chemistry: [['Matter: structures and properties', ['c-exp', 'c-part', 'c-bond']], ['Chemical reactions', ['c-chg', 'c-calc', 'c-acid', 'c-qa', 'c-redox', 'c-pt', 'c-en', 'c-rate']], ['Chemistry in a sustainable world', ['c-org', 'c-air']]],
     biology: [['Cells and the chemistry of life', ['b-cell', 'b-move', 'b-mol']], ['The human body: maintaining life', ['b-nuth', 'b-trs', 'b-th', 'b-resp', 'b-exc', 'b-coord', 'b-inf']], ['Living together: plants, animals and ecosystems', ['b-plant', 'b-eco']], ['Continuity of life', ['b-mg', 'b-repro', 'b-inh']]],
+    history: [['Secondary One', ['h-temasek', 'h-port']], ['Secondary Two', ['h-indep', 'h-nation']]],
+    geography: [['Introduction', ['g-intro']], ['How can we sustainably manage natural resources?', ['g-water', 'g-forest']], ['How can we sustainably build cities?', ['g-housing', 'g-transport']]],
   };
   S.SECTIONS = SECTIONS;
   const D = S.MAP || { subjects: [], topics: [], ideas: [], floors: {} };
@@ -112,7 +114,7 @@
       ${bookLink}
       <div class="hm-week"><div class="hm-days" role="img" aria-label="${plural(shown, 'day')} studied in the last seven">${week.map((d) => `<span class="${d.on ? 'on' : ''}${d.today ? ' today' : ''}">${d.l}</span>`).join('')}</div><span class="small">${shown ? `${plural(shown, 'day')} this week. Showing up is the habit.` : 'Your week starts with the first lesson.'}</span></div>
       <div><h2 style="margin-bottom:12px">Subjects</h2><div class="hm-subjects">${subjects}</div></div>
-      <a class="sheet hm-map s-all" href="#/map"><div><h3>The map</h3><p class="small">${D.topics.length} topics, ${D.ideas.length} ideas and the threads that tie the four subjects together. Start from a subject, or from something you have noticed.</p></div><svg viewBox="0 0 120 84" fill="none" aria-hidden="true"><path d="M60 42C40 42 44 16 26 16M60 42C40 42 42 42 22 42M60 42C40 42 44 68 26 68M60 42c20 0 16-18 34-18M60 42c20 0 16 18 34 18" stroke="var(--line2)" stroke-width="1.4"/><circle cx="26" cy="16" r="5" fill="var(--maths)"/><circle cx="22" cy="42" r="5" fill="var(--physics)"/><circle cx="26" cy="68" r="5" fill="var(--chemistry)"/><circle cx="94" cy="24" r="5" fill="var(--biology)"/><circle cx="94" cy="60" r="5" fill="var(--ink)"/><rect x="44" y="30" width="32" height="24" rx="6" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.5"/></svg></a>
+      <a class="sheet hm-map s-all" href="#/map"><div><h3>The map</h3><p class="small">${D.topics.length} topics, ${D.ideas.length} ideas and the threads that tie the subjects together. Start from a subject, or from something you have noticed.</p></div><svg viewBox="0 0 120 84" fill="none" aria-hidden="true"><path d="M60 42C40 42 44 16 26 16M60 42C40 42 42 42 22 42M60 42C40 42 44 68 26 68M60 42c20 0 16-18 34-18M60 42c20 0 16 18 34 18" stroke="var(--line2)" stroke-width="1.4"/><circle cx="26" cy="16" r="5" fill="var(--maths)"/><circle cx="22" cy="42" r="5" fill="var(--physics)"/><circle cx="26" cy="68" r="5" fill="var(--chemistry)"/><circle cx="94" cy="24" r="5" fill="var(--biology)"/><circle cx="94" cy="60" r="5" fill="var(--ink)"/><rect x="44" y="30" width="32" height="24" rx="6" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.5"/></svg></a>
       <div class="hm-foot"><button type="button" data-settings>Coach and settings</button>${window.claude && typeof window.claude.use === 'function' ? '' : '<a href="bench/index.html">Earlier prototypes</a>'}</div>
       ${S.VERSION ? `<details class="hm-ver"><summary>Version ${S.VERSION.n} · ${esc(S.VERSION.date)} · what changed</summary><ul>${S.VERSION.log.slice(0, 6).map(([n, d, t]) => `<li><b>${n}</b><span>${esc(t)} <span class="small">${esc(d)}</span></span></li>`).join('')}</ul></details>` : ''}
     </div>`;
@@ -144,6 +146,10 @@
 
   /* ---------- a topic ---------- */
   const TABS = [['learn', 'Learn'], ['simulate', 'Simulate'], ['quiz', 'Quiz'], ['mindmap', 'Mind Map'], ['ideas', 'Key Ideas']];
+  /** History and Geography have no simulations: their second tab holds maps, timelines and sources to explore, and their inquiries. */
+  const HUM = ['history', 'geography'];
+  S.isHum = (subj) => HUM.includes(subj);
+  const tabName = (k, l, subj) => (k === 'simulate' && S.isHum(subj) ? 'Explore' : l);
   function topic(view, tid, tab) {
     const t = cat.topic(tid);
     if (!t) return home(view);
@@ -155,7 +161,7 @@
     view.innerHTML = `<div class="s-${t.subject}">
       <div class="band"><div class="wrap"><a class="back" href="#/s/${t.subject}">${ARROW} ${esc(cat.subject(t.subject).name)}</a><h1>${esc(t.name)}</h1>${T && T.blurb && tab === 'learn' ? `<p>${T.blurb}</p>` : ''}
         <div class="tp-chips">${floors.map((f) => `<span class="${f === cur ? '' : 'off'}">${esc(cat.floorName(t.subject, f))}${f === cur ? '' : ', later'}</span>`).join('')}</div></div></div>
-      <div class="tabs"><div class="wrap tabs-in" role="tablist">${TABS.map(([k, l]) => `<a role="tab" href="#/t/${tid}/${k}" ${k === tab ? 'aria-current="page"' : ''}>${l}</a>`).join('')}</div></div>
+      <div class="tabs"><div class="wrap tabs-in" role="tablist">${TABS.map(([k, l]) => `<a role="tab" href="#/t/${tid}/${k}" ${k === tab ? 'aria-current="page"' : ''}>${tabName(k, l, t.subject)}</a>`).join('')}</div></div>
       <div class="wrap"><div class="tp-body"></div></div></div>`;
     const body = view.querySelector('.tp-body');
     return ({ learn: tabLearn, simulate: tabSim, quiz: tabQuiz, mindmap: tabMap, ideas: tabIdeas })[tab](body, t, T, cur) || null;
@@ -186,7 +192,7 @@
     const sims = (T && T.simulate) || [];
     const inv = S.investigations ? S.investigations(body, t, T) : false;
     if (!sims.length) { if (!inv) body.innerHTML = '<div class="empty">The interactive for this topic is being built.</div>'; return; }
-    body.appendChild(el('div', 'iq-sec', `${inv ? '<h2>Free play</h2>' : ''}<p class="lede">Play with it freely. Nothing here is marked. Change one thing at a time and watch what follows.</p>`));
+    body.appendChild(el('div', 'iq-sec', `${inv ? '<h2>Free play</h2>' : ''}<p class="lede">${S.isHum(t.subject) ? 'Explore it freely. Nothing here is marked. Ask what each map, timeline or source can tell you, and what it cannot.' : 'Play with it freely. Nothing here is marked. Change one thing at a time and watch what follows.'}</p>`));
     const ctls = [];
     sims.forEach((sim) => {
       const p = el('div', 'panel', `<h3>${esc(sim.title)}</h3>${sim.intro ? `<p class="meta">${sim.intro}</p>` : ''}<div class="ls-fig"></div>${sim.prompts && sim.prompts.length ? `<div><div class="lab">Observe and infer</div><ul class="prompts">${sim.prompts.map((q) => `<li>${q}</li>`).join('')}</ul></div>` : ''}`);

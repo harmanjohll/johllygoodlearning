@@ -1,6 +1,6 @@
 /* =========================================================
    Secondary Studio: the daily mix
-   Spaced, interleaved retrieval across the four subjects, drawn
+   Spaced, interleaved retrieval across the subjects, drawn
    from the quiz questions of lessons he has finished.
    - A question joins the mix the day after its lesson is done, so
      the first retrieval comes after a gap, not straight after study.
@@ -27,7 +27,7 @@
   const GAPS = [1, 2, 4, 8, 16, 30]; // days until the question comes back, by step
   const WGAPS = [2, 7, 14, 30, 60]; // the same for a written question
   const ROUND = 6;
-  const ORDER = ['maths', 'physics', 'chemistry', 'biology'];
+  const ORDER = ['maths', 'physics', 'chemistry', 'biology', 'history', 'geography'];
   const HELD = 3; // a question at step 3 or above was recalled after a gap of four days or more
 
   const hash = (s) => { let h = 5381; for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0; return (h >>> 0).toString(36); };

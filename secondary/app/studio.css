@@ -4,7 +4,8 @@
    IDEA Japandi with weight: washi ground, sumi ink, natural dye
         colour used in full blocks, one strong action per screen
    COLOUR washi #F2EEE6, sumi #26231E; dyes: nasu (maths), ai
-        (physics), kaki (chemistry), matcha (biology); shu seal for
+        (physics), kaki (chemistry), matcha (biology), kuchiba
+        (history), aotake (geography); shu seal for
         the moment a lesson is finished
    TYPE Shippori Mincho display, Inter Tight text, IBM Plex Mono
         figures, STIX Two for mathematics
@@ -23,6 +24,8 @@
   --physics:light-dark(#3D5A73,#9FBBD2);
   --chemistry:light-dark(#A65733,#E39E7B);
   --biology:light-dark(#62723C,#B7C68C);
+  --history:light-dark(#7E5F22,#D9B77A);
+  --geography:light-dark(#2E6763,#8CC4BE);
   --shu:light-dark(#B5412D,#EA8873);
   --ok:light-dark(#3F6B47,#9DC59F);
   --on:light-dark(#FBF9F4,#1B1A18);
@@ -46,7 +49,7 @@ a{color:inherit}
 p{margin:0}
 ::selection{background:color-mix(in srgb,var(--subj) 25%,transparent)}
 :focus-visible{outline:2px solid var(--subj);outline-offset:3px;border-radius:3px}
-.s-maths{--subj:var(--maths);--fill:light-dark(#6B4F66,#56404F)}.s-physics{--subj:var(--physics);--fill:light-dark(#3D5A73,#2F4759)}.s-chemistry{--subj:var(--chemistry);--fill:light-dark(#A65733,#86482B)}.s-biology{--subj:var(--biology);--fill:light-dark(#62723C,#4D5A30)}.s-all{--subj:var(--ink);--fill:light-dark(#211F1B,#33302B)}
+.s-maths{--subj:var(--maths);--fill:light-dark(#6B4F66,#56404F)}.s-physics{--subj:var(--physics);--fill:light-dark(#3D5A73,#2F4759)}.s-chemistry{--subj:var(--chemistry);--fill:light-dark(#A65733,#86482B)}.s-biology{--subj:var(--biology);--fill:light-dark(#62723C,#4D5A30)}.s-history{--subj:var(--history);--fill:light-dark(#7E5F22,#66501F)}.s-geography{--subj:var(--geography);--fill:light-dark(#2E6763,#255451)}.s-all{--subj:var(--ink);--fill:light-dark(#211F1B,#33302B)}
 /* large blocks of dye: the same deep colour in both themes, with light text on it */
 .band,.hm-next,.hm-subj{--on:#FBF9F4;background:var(--fill,var(--subj));color:var(--on)}
 
@@ -169,7 +172,7 @@ dialog::backdrop{background:rgba(20,18,15,.45)}
 .hm-ver li b{font:500 14px var(--mono);color:var(--ink3);padding-top:1px}
 .hm-foot{display:flex;gap:6px 18px;flex-wrap:wrap;font-size:14.5px;color:var(--ink2)}
 .hm-foot a,.hm-foot button{color:inherit;background:none;border:0;padding:6px 0;font:inherit;cursor:pointer;text-decoration:underline;text-decoration-color:var(--line2);text-underline-offset:3px}
-@media(min-width:760px){.hm-subjects{grid-template-columns:repeat(4,minmax(0,1fr))}.hm-subj{min-height:160px}}
+@media(min-width:760px){.hm-subjects{grid-template-columns:repeat(3,minmax(0,1fr))}.hm-subj{min-height:160px}}
 
 /* ---------- subject page ---------- */
 .band{padding-block:clamp(22px,4vw,40px)}
