@@ -14,6 +14,10 @@
    the car's times are modelled with a small fixed error, the ride's
    are worked out from exactly steady speeds. Speed against time
    graphs, also named in the syllabus's contexts, are left out: nothing in Sec 1 N4 or N6 needs them.
+   The tank's gauge readings carry a small fixed error. Sound and its echo are Upper
+   Secondary Physics; Clap and listen uses the echo only as a journey there and back at
+   a steady speed, and its first screen says so. Its times are modelled at 340 m/s with
+   a small fixed error, not measured.
    Copy rule: no hyphens or dashes in any visible text.
    ========================================================= */
 (function () {
@@ -618,6 +622,214 @@
           { type: 'next', title: 'Your next question',
             ask: 'What would you investigate next?',
             ideas: ['If the cyclist rests for 15 minutes at the park, how does the curve change?', 'If the ride there is 5 km and the ride back 15 km, is the average still below halfway?', 'For a trip of three equal parts at three speeds, how does the average speed compare with the mean of the speeds?', 'If the cyclist rides for 30 minutes at each speed, instead of 10 km at each, is the average speed then the mean?'] },
+        ] },
+
+      /* a tank that already held water, filled at a steady rate: a straight line that misses the origin; modelled */
+      { id: 'tank', shape: 'linear', title: 'Filling the tank', mins: 13,
+        question: 'A tank already holds some water when its tap is opened. How does the water in the tank change with the time the tap has run?',
+        finding: 'The water rose by about 12 litres every minute, so the graph is a straight line; followed back to 0 minutes, it meets the volume axis at about 40 litres, the water already there. So the water is not proportional to the time: twice as long does not give twice the water. The rate of flow, 12 litres per minute, is the gradient of the line, and the rule is V = 40 + 12t.',
+        vars: {
+          x: { label: 'time the tap has run', unit: 'min', min: 0, max: 10, major: 2, minor: 1, dp: 1, tdp: 0 },
+          y: { label: 'water in the tank', unit: 'L', min: 0, max: 200, major: 40, minor: 10, dp: 0 },
+        },
+        model: (t) => 40 + 12 * t,
+        links: [
+          { to: 'm-avgspd', text: 'A rate compares two quantities of different kinds: here, litres for each minute, read as the gradient of the line.' },
+          { to: 'm-line', text: 'A straight line that misses the origin: the gradient is the rate, and where it meets the volume axis is the water at the start.' },
+          { to: 'm-prop', text: 'Not proportional: the line misses the origin, so twice the time does not give twice the water. The marbles in a cylinder and the taxi meter behave the same way.' },
+          { to: 'lm-lineq', text: 'When will it hold 130 litres? 40 + 12t = 130 is a linear equation, solved by doing the same to both sides.' },
+        ],
+        screens: [
+          { type: 'predict', title: 'Wonder',
+            text: 'A tank already held some water when its tap was opened. The tap pours at a steady rate, and a stopwatch started the moment it was opened.',
+            ask: 'When the tap has run for twice as long, the water in the tank will be:',
+            options: ['Twice as much', 'More, but less than twice as much', 'The same', 'Less'],
+            after: 'Your prediction is saved. First, plan a fair test.' },
+
+          { type: 'sort', title: 'Plan a fair test',
+            ask: 'Sort each variable.',
+            bins: ['I change it', 'I measure it', 'I keep it the same'],
+            items: [['How long the tap has run', 0], ['The water in the tank, read on the gauge', 1], ['The same tap, opened the same amount', 2], ['The same tank', 2], ['Reading the gauge with the eye level with the water', 2]],
+            hint: 'One thing you choose, one thing you read. Everything else stays as it is.',
+            why: 'Change only the time. Keep the same tap opened the same amount, so the rate stays steady, and read the gauge level with the water, as you read a measuring cylinder.' },
+
+          { type: 'run', title: 'Read the gauge',
+            ask: 'Choose how long the tap has run, read the gauge, and record. Take at least six readings, from 1 minute to 10 minutes.',
+            rig: { type: 'tankrig', t: 1 }, need: 6, max: 10, spread: 8,
+            start: 'The tap has run for 1 minute. Record the gauge reading.', more: 'Choose another time and record.',
+            auto: [1, 2, 4, 5, 6, 8, 10],
+            hint: 'Include 1 minute and 10 minutes.',
+            why: 'Six or more times, spread from 1 to 10 minutes: enough to draw a line and follow it back.' },
+
+          { type: 'plot', title: 'Plot your graph',
+            ask: 'Plot each reading as a cross: across to the time, then up to the water in the tank.' },
+
+          { type: 'fitline', title: 'Draw the line of best fit',
+            ask: 'Drag the two ends so the line runs through the middle of your crosses, and as far back as 0 minutes.' },
+
+          { type: 'trend', title: 'Find the pattern',
+            ask: 'Which description fits your graph?',
+            options: ['A straight line that misses the origin', 'A straight line through the origin', 'A curve', 'No clear pattern'],
+            answer: 0,
+            wrong: { 1: 'Follow your line back to 0 minutes. Does it reach 0 litres?', 2: 'Lay a ruler along your crosses. Do they bend away from it?', 3: 'Cover any one cross. Could you guess where it was from the others?' },
+            why: 'Each minute adds about 12 litres, so the crosses lie on a straight line. Followed back to 0 minutes, it meets the volume axis well above 0.' },
+
+          { type: 'verdict', ask: 'Do your readings support your prediction?', truth: [1],
+            no: 'Find two readings where one time is twice the other, such as 2 and 4 minutes. Is the water twice as much?' },
+
+          { type: 'number', title: 'Where it starts',
+            fig: { type: 'iqgraph', fit: true },
+            ask: 'Read where your line meets the volume axis, at 0 minutes.',
+            answer: (lab) => +((lab.fit || { c: 40 }).c).toFixed(0), tol: 3, unit: 'L',
+            hint: 'Follow your line to the left until it reaches the axis at 0 minutes.',
+            why: (lab) => `About ${Math.round((lab.fit || { c: 40 }).c)} litres: the water already in the tank before the tap was opened. That is why twice the time does not give twice the water: the water at the start does not double.` },
+
+          { type: 'number', title: 'The rate of flow',
+            fig: { type: 'iqgraph', fit: true },
+            ask: 'How many litres does your line rise for each minute?',
+            answer: (lab) => +((lab.fit || { m: 12 }).m).toFixed(1), tol: 0.8, unit: 'L/min',
+            hint: 'Read your line at two times far apart. Divide the rise in litres by the minutes between them.',
+            why: (lab) => { const L = lab.fit || { m: 12, c: 40 }; return `Your line rises from ${Math.round(L.c)} litres at 0 minutes to ${Math.round(L.m * 10 + L.c)} litres at 10 minutes: about ${(+L.m).toFixed(1)} litres for each minute. That is the rate of flow, and it is the gradient of the line.`; } },
+
+          { type: 'choice', title: 'The rule',
+            ask: 'Which rule gives the water in the tank, V litres, after the tap has run for t minutes?',
+            options: ['V = 40 + 12t', 'V = 12t', 'V = 40t + 12', 'V = 52t'],
+            answer: 0,
+            wrong: { 1: 'At 0 minutes, V = 12t gives 0 litres. Where does your line start?', 2: 'V = 40t + 12 adds 40 litres every minute. How much does your line rise each minute?', 3: 'V = 52t is right at 1 minute, but at 5 minutes it gives 260 litres. What does your graph give?' },
+            why: 'The water at the start, 40 litres, plus 12 litres for each minute: V = 40 + 12t. The 12 is the gradient, the rate of flow; the 40 is where the line meets the axis.' },
+
+          { type: 'aim', title: 'Use it, then test it',
+            text: 'Your rule: V = 40 + 12t.',
+            ask: 'After how many minutes does the tank hold exactly 130 litres? Work it out, then the stopwatch is set to it.',
+            rig: { type: 'tankrig', t: 1 }, range: [0, 13], unit: 'min',
+            outside: (v) => `The tank is full after about 13 minutes, so ${v} minutes will not do. Check your working.`,
+            answer: 7.5,
+            goal: (r) => (Math.abs(r.y - 130) <= 1 ? '' : `After ${r.x} minutes the tank holds ${r.y} litres: ${r.y > 130 ? 'too much. Less time is needed.' : 'too little. More time is needed.'}`),
+            hint: '40 + 12t = 130. Take away the 40 first.',
+            hint2: '12t = 90. Divide by 12.',
+            why: '40 + 12t = 130, so 12t = 90 and t = 7.5 minutes: 7 minutes and 30 seconds.' },
+
+          { type: 'number', title: 'Use it: when is it full?',
+            text: 'The tank holds 200 litres when it is full.',
+            ask: 'How long after the tap was opened is the tank full? Give your answer to 1 decimal place.', answer: 13.3, tol: 0.05, unit: 'min',
+            hint: '40 + 12t = 200. Take away the 40, then divide by 12.',
+            why: '12t = 160, so t = 160 ÷ 12 = 13.3 minutes to 1 decimal place, about 13 minutes and 20 seconds.' },
+
+          { type: 'write', title: 'Write your conclusion',
+            ask: 'Claim, evidence from your own readings, then the reason.',
+            starters: ['The longer the tap runs, the', 'For example, at', 'My line met the volume axis at', 'The gradient of my line'],
+            points: ['Claim: the water rises steadily with time, but is not proportional to it.', 'Evidence: two readings with units, one time about twice the other, and the water less than twice as much.', 'Pattern: a straight line that meets the volume axis at about 40 litres, with a gradient of about 12 litres per minute.', 'Reason: the tank held 40 litres at the start, and the tap adds the same 12 litres each minute: V = 40 + 12t.'],
+            model: (lab) => { const d = Studio.inq.sorted(lab); const a = d[0], b = d[d.length - 1]; return `The longer the tap runs, the more water is in the tank, but the water is not proportional to the time. ${a && b ? `After ${a.x} minutes the tank held ${a.y} litres; after ${b.x} minutes, ${b.y} litres. ` : ''}My graph is a straight line that meets the volume axis at about 40 litres, the water already in the tank, with a gradient of about 12 litres per minute, the rate of flow. So V = 40 + 12t, and twice the time does not give twice the water, because the 40 litres at the start do not double.`; } },
+
+          { type: 'next', title: 'Your next question',
+            ask: 'What would you investigate next?',
+            ideas: ['If the tap is opened only half as far, which part of the rule changes, the 40 or the 12?', 'If the tank also leaks 2 litres every minute, what does the graph look like?', 'How could you find the rate of flow of the tap at home with a bucket and a stopwatch?', 'If two taps fill the tank together, is the rate the sum of their rates?'] },
+        ] },
+
+      /* the time to an echo against the distance from a wall: direct proportion, the speed of sound from 2d ÷ t; modelled */
+      { id: 'echo', shape: 'direct', title: 'Clap and listen', mins: 13,
+        question: 'How does the time for an echo to return depend on how far you stand from the wall, and how fast does sound travel?',
+        finding: 'Twice as far from the wall, twice the time for the echo: the time is directly proportional to the distance, a straight line through the origin. The sound travels to the wall and back, so its speed is 2 × distance ÷ time, which came to about 340 m/s for every reading: sound travels at a constant speed in air.',
+        vars: {
+          x: { label: 'distance from the wall', unit: 'm', min: 0, max: 200, major: 40, minor: 10, dp: 0 },
+          y: { label: 'time to the echo', unit: 's', min: 0, max: 1.4, major: 0.2, minor: 0.05, dp: 3, tdp: 1 },
+        },
+        model: (d) => 2 * d / 340,
+        links: [
+          { to: 'm-avgspd', text: 'Speed = distance ÷ time, with the distance the sound really travelled: to the wall and back.' },
+          { to: 'm-prop', text: 'At a constant speed, the time is directly proportional to the distance: twice as far, twice the time.' },
+          { to: 'p-sound', text: 'An echo is sound reflected from a hard surface; timing it measures a distance, the idea behind sonar and ultrasound.' },
+          { to: 'lm-travel', text: 'On a travel graph of the sound, its distance rises in a straight line to the wall and falls in a straight line back.' },
+        ],
+        screens: [
+          { type: 'choice', title: 'Wonder',
+            text: 'Clap in front of a tall wall and the sound comes back as an echo. A microphone beside your hands sends the clap and its echo to a data logger, which times the gap between them.',
+            ask: 'Standing 100 m from the wall, how far does the sound travel before you hear the echo?',
+            options: ['200 m: to the wall and back', '100 m', '50 m', '340 m'],
+            answer: 0,
+            wrong: { 1: '100 m takes the sound to the wall. Does the echo stay there?', 2: 'The sound starts at your hands. Where does it go, and where does it come back to?', 3: 'Sound travels at about 340 m/s, but the question asks how far it goes. Where does it go?' },
+            why: 'The clap travels 100 m to the wall, reflects, and travels 100 m back to you: 200 m in all. Every echo is a there and back journey. How sound travels and reflects is Upper Secondary Physics; here it is used only as a journey at a steady speed.' },
+
+          { type: 'sort', title: 'Plan a fair test',
+            ask: 'Sort each variable.',
+            bins: ['I change it', 'I measure it', 'I keep it the same'],
+            items: [['The distance from the wall', 0], ['The time from the clap to its echo', 1], ['The same tall wall', 2], ['The same open field, on the same day', 2], ['The same microphone and data logger', 2]],
+            hint: 'One thing you choose, one thing you read. Everything else stays as it is.',
+            why: 'Change only the distance. The same wall and field on the same day keep the air the same, since sound travels a little faster in warmer air, and the same logger times every echo the same way.' },
+
+          { type: 'predict', title: 'Predict',
+            ask: 'If you stand twice as far from the wall, the time to the echo will:',
+            options: ['Double', 'Halve', 'Stay the same', 'Rise a little'] },
+
+          { type: 'run', title: 'Clap and listen',
+            ask: 'Stand where you choose, clap, and record the time to the echo. Take at least six readings, from 20 m to 200 m.',
+            rig: { type: 'echorig', d: 100 }, need: 6, max: 10, spread: 120,
+            start: 'Clap 100 m from the wall, then record.', more: 'Move, clap again, and record.',
+            auto: [20, 40, 80, 100, 140, 180, 200],
+            hint: 'Include 20 m and 200 m.',
+            why: 'Six or more distances, from near to far: enough to see the shape of the pattern.' },
+
+          { type: 'plot', title: 'Plot your graph',
+            ask: 'Plot each reading as a cross: across to the distance, then up to the time.' },
+
+          { type: 'trend', title: 'Find the pattern',
+            ask: 'Which description fits your graph?',
+            options: ['A straight line through the origin', 'A straight line that misses the origin', 'A curve', 'No clear pattern'],
+            answer: 0,
+            wrong: { 1: 'Follow your crosses back towards 0 m. Where would an echo from a wall 0 m away be heard?', 2: 'Lay a ruler along your crosses. Do they bend away from it?', 3: 'Cover any one cross. Could you guess where it was from the others?' },
+            why: 'Each 20 m further adds about the same time, about 0.12 s, and a wall 0 m away would echo at once: a straight line through the origin.' },
+
+          { type: 'verdict', ask: 'Do your readings support your prediction?', truth: [0],
+            no: 'Find two readings where one distance is twice the other, such as 40 m and 80 m, or 100 m and 200 m. What happened to the time?' },
+
+          { type: 'number', title: 'The speed of sound',
+            fig: { type: 'iqtable' },
+            ask: (lab) => { const r = Studio.inq.mid(lab); return `Take your reading at ${r.x} m. The sound went to the wall and back. At what speed did it travel?`; },
+            answer: (lab) => { const r = Studio.inq.mid(lab); return Math.round(2 * r.x / r.y); }, tol: 3, unit: 'm/s',
+            hint: (lab) => { const r = Studio.inq.mid(lab); return `The sound travelled 2 × ${r.x} m. Speed = distance ÷ time.`; },
+            why: (lab) => { const r = Studio.inq.mid(lab); return `2 × ${r.x} = ${2 * r.x} m in ${r.y.toFixed(3)} s: ${2 * r.x} ÷ ${r.y.toFixed(3)} = ${Math.round(2 * r.x / r.y)} m/s. Sound in air travels at about 340 m/s.`; } },
+
+          { type: 'choice',
+            fig: { type: 'iqtable', extra: { label: 'speed: 2 × distance ÷ time', dp: 0, fn: (r) => 2 * r.x / r.y } },
+            ask: 'The last column is the speed of the sound for every reading. What do you notice?',
+            options: ['It is about 340 m/s every time: sound travels at a constant speed, so the time is directly proportional to the distance', 'It grows as the distance grows', 'It falls as the distance grows', 'It changes with no pattern'],
+            answer: 0,
+            wrong: { 1: 'Read down the last column. Do the numbers grow, or do they stay close to one value?', 2: 'Read down the last column. Do the numbers fall, or do they stay close to one value?', 3: 'Read down the last column. Which number do they all stay close to?' },
+            why: 'The speed stays close to 340 m/s; the small differences come from where the logger marks each sound. At a constant speed, twice the distance takes twice the time, which is why your line goes straight through the origin.' },
+
+          { type: 'choice', title: 'Spot the slip',
+            ask: 'A classmate 85 m from the wall heard the echo after 0.5 s, divided 85 by 0.5, and got 170 m/s. What went wrong?',
+            options: ['The sound travelled to the wall and back, 170 m, so the speed is 170 ÷ 0.5 = 340 m/s', 'The data logger was slow', 'Sound slows down on the way back', 'The classmate should have multiplied 85 by 0.5'],
+            answer: 0,
+            wrong: { 1: 'Your own logger gave about 340 m/s at every distance. Which distance did the classmate use?', 2: 'Your readings gave the same speed near and far. Does the sound slow down?', 3: '85 × 0.5 is 42.5. Is that a speed? Speed = distance ÷ time; which distance?' },
+            why: 'The echo’s distance is there and back: 2 × 85 = 170 m. 170 ÷ 0.5 = 340 m/s. Halving the distance halves the speed, the commonest slip with echoes.' },
+
+          { type: 'aim', title: 'Use it, then test it',
+            text: 'Sound travels at about 340 m/s, and an echo goes there and back.',
+            ask: 'How far from the wall should you stand to hear the echo exactly 0.5 s after the clap? Work it out, then you are moved there.',
+            rig: { type: 'echorig', d: 100 }, range: [10, 300], unit: 'm',
+            outside: (v) => `The field runs from 10 m to 300 m from the wall, so ${v} m will not do. Check your working.`,
+            answer: 85,
+            goal: (r) => (Math.abs(r.y - 0.5) <= 0.004 ? '' : `At ${r.x} m the echo comes after ${r.y.toFixed(3)} s: ${r.y > 0.5 ? 'too late. Move nearer.' : 'too soon. Move further away.'}`),
+            hint: 'In 0.5 s sound travels 340 × 0.5 metres, there and back.',
+            hint2: 'That is 170 m there and back. How far is it to the wall?',
+            why: '340 × 0.5 = 170 m there and back, so the wall is 85 m away.' },
+
+          { type: 'number', title: 'Use it: thunder',
+            text: 'Lightning and its thunder happen at the same moment. The light reaches you almost at once; the sound comes at about 340 m/s.',
+            ask: 'You hear thunder 3 seconds after the flash. About how far away is the lightning?', answer: 1020, tol: 0, unit: 'm',
+            hint: 'This time the sound travels one way only, from the lightning to you.',
+            why: '340 × 3 = 1020 m, about 1 km. No doubling this time: thunder travels from the lightning to you, not there and back.' },
+
+          { type: 'write', title: 'Write your conclusion',
+            ask: 'Claim, evidence from your own readings, then the reason.',
+            starters: ['The further from the wall, the', 'For example, at', 'The speed, 2 × distance ÷ time, stayed', 'This is because sound'],
+            points: ['Claim: the time to the echo is directly proportional to the distance from the wall.', 'Evidence: two readings where one distance is about twice the other, with units.', 'Pattern: 2 × distance ÷ time stays at about 340 m/s, a straight line through the origin.', 'Reason: sound travels at a constant speed, and the echo travels to the wall and back.'],
+            model: (lab) => { const d = Studio.inq.sorted(lab); const a = d[0], b = d[d.length - 1]; return `The further from the wall, the longer the echo takes, in direct proportion. ${a && b ? `At ${a.x} m the echo came after ${a.y.toFixed(3)} s; at ${b.x} m, after ${b.y.toFixed(3)} s. ` : ''}The speed of the sound, 2 × distance ÷ time, stayed at about 340 m/s, so the graph is a straight line through the origin. This is because sound travels at a constant speed in air, and the echo travels to the wall and back, twice the distance to the wall.`; } },
+
+          { type: 'next', title: 'Your next question',
+            ask: 'What would you investigate next?',
+            ideas: ['Does sound travel faster on a hot afternoon than on a cool morning?', 'How could a ship use an echo to find how deep the sea is?', 'Without a data logger, could twenty claps in time with their echoes give the speed of sound?', 'Does a soft wall, such as a hedge, give an echo at all?'] },
         ] },
     ],
 
