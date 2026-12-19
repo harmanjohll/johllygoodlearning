@@ -469,6 +469,35 @@ const ok = (name, cond, extra) => res.push(`${cond ? 'PASS' : 'FAIL'} ${name}${e
   await p.click('.rg-ctl [data-go]'); await p.waitForTimeout(60);
   ok('antirig: A fresh dish starts again at day 0', /Days at 25 °C0/.test(await rd()) && await p.$eval(recBtn, (e) => e.disabled), await rd());
   ok('antirig: zones 6 + 4 log2(1 + c), whole numbers from 0 to 60', await p.evaluate(() => { const r = Studio.rigs.antirig(document.createElement('div'), {}, { changed() {} }); const ok = r.set(7).y === 18 && r.set(61) === null && r.set(2.5) === null && r.at(40).y === 27 && r.at(0).y === 6 && Studio.antiZone(15) === 22; r.destroy(); return ok; }));
+  // roadrig: a car timed along 60 km, with motion on
+  await go('#/i/m-speed/journey', { 'draft:m-speed/journey': { i: 3, lab: { data: [] } } });
+  ok('roadrig: record disabled before the drive', await p.$eval(recBtn, (e) => e.disabled) && /Speed60 km\/hTime for 60 km\?/.test(await rd()), await rd());
+  await p.click('.rg-ctl [data-go]');
+  await p.waitForTimeout(250);
+  ok('roadrig: record disabled while the car drives', await p.$eval(recBtn, (e) => e.disabled));
+  await p.waitForFunction((s) => !document.querySelector(s).disabled, recBtn, { timeout: 8000 });
+  ok('roadrig: at 60 km/h the 60 km takes 60.0 min', /Speed60 km\/hTime for 60 km60\.0 min/.test(await rd()), await rd());
+  await p.click(recBtn);
+  await p.click('.rg-ctl .nw-step[data-d="-1"]');
+  ok('roadrig: a new speed must be driven again', await p.$eval(recBtn, (e) => e.disabled) && /Speed50 km\/h/.test(await rd()), await rd());
+  await p.click('.rg-ctl [data-go]');
+  await p.waitForFunction((s) => !document.querySelector(s).disabled, recBtn, { timeout: 8000 });
+  ok('roadrig: at 50 km/h it takes 71.9 min, and two rows are recorded', /71\.9 min/.test(await rd()) && (await p.click(recBtn), (await p.$$('.iq-tbl tbody tr')).length === 2), await rd());
+  ok('roadrig: times 3600 ÷ v with a small fixed error, speeds from 10 to 150', await p.evaluate(() => { const r = Studio.rigs.roadrig(document.createElement('div'), {}, { changed() {} }); return r.set(75).y === 48 && r.set(120).y === 30 && r.set(20).y === 180.3 && r.set(5) === null && r.set(75.5).y === 47.7 && r.set(151) === null; }));
+  // returnrig: 10 km out at 20 km/h and back at the chosen speed
+  await go('#/i/m-speed/roundtrip', { 'draft:m-speed/roundtrip': { i: 2, lab: { data: [] } } });
+  ok('returnrig: record disabled before the ride', await p.$eval(recBtn, (e) => e.disabled) && /whole trip\?/.test(await rd()), await rd());
+  await p.click('.rg-ctl [data-go]');
+  await p.waitForTimeout(250);
+  ok('returnrig: record disabled while riding', await p.$eval(recBtn, (e) => e.disabled));
+  await p.waitForFunction((s) => !document.querySelector(s).disabled, recBtn, { timeout: 8000 });
+  ok('returnrig: back at 10 km/h, 90.0 min in all, average 13.3 km/h', /Time back, at 10 km\/h60\.0 minTotal: 20 km in90\.0 minAverage speed for the whole trip13\.3 km\/h/.test(await rd()), await rd());
+  await p.click('.rg-ctl .nw-step[data-d="1"]');
+  ok('returnrig: a new speed back must be ridden again', await p.$eval(recBtn, (e) => e.disabled) && /at 15 km\/h/.test(await rd()), await rd());
+  await p.click('.rg-ctl [data-go]');
+  await p.waitForFunction((s) => !document.querySelector(s).disabled, recBtn, { timeout: 8000 });
+  ok('returnrig: back at 15 km/h the average is 17.1 km/h', /whole trip17\.1 km\/h/.test(await rd()), await rd());
+  ok('returnrig: averages 40v ÷ (v + 20), speeds from 1 to 120', await p.evaluate(() => { const r = Studio.rigs.returnrig(document.createElement('div'), {}, { changed() {} }); return r.set(12).y === 15 && r.set(20).y === 20 && r.set(40).y === 26.7 && r.set(0) === null && r.set(12.5).y === 15.4 && r.set(121) === null; }));
   ok('no console errors', errs.length === 0, errs.slice(0, 3).join(' | '));
   console.log(res.join('\n'));
   await b.close();

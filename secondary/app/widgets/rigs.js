@@ -63,6 +63,8 @@
    poprig     the world's population: the year each billion was reached, from the United Nations (Biology)
    birthrig   hospital records of babies' birth masses, grouped by how many cigarettes a day the mother smoked (Biology)
    antirig    a disc soaked in an antibiotic on agar spread with harmless bacteria, its clear zone measured (Biology)
+   roadrig    a car with its cruise control set, timed along a straight road 60 km long (Mathematics)
+   returnrig  a ride of 10 km out at 20 km/h and back at a chosen speed, with the average speed for the whole trip (Mathematics)
    A rig shows the apparatus and its controls and gives a reading
    when asked: read() for the current setting (or null while a run
    is going), at(x) for a setting chosen by code. See inquiry.js.
@@ -4493,4 +4495,140 @@
     };
   });
   S.antiZone = antiZone;
+  /* ---------- road rigs: a car on a straight road, drawn the same way in both ---------- */
+  function roadCar(xc, y, back) { // a plain car: a body, a cabin and two wheels, facing the way it goes
+    return `<path d="M${f1(xc - 18)} ${y}v-9q0 -3 3 -3h5l5 -6h12l7 6h1q3 0 3 3v9z"${back ? ` transform="translate(${f1(2 * xc)} 0) scale(-1 1)"` : ''} style="fill:var(--subj);stroke:var(--ink);stroke-width:1.1;stroke-linejoin:round"/>`
+      + `<circle cx="${f1(xc - 10)}" cy="${y + 1}" r="4" style="fill:var(--ink)"/><circle cx="${f1(xc + 10)}" cy="${y + 1}" r="4" style="fill:var(--ink)"/>`;
+  }
+  function roadBand(L, R, y) {
+    return `<rect x="${L - 10}" y="${y}" width="${R - L + 20}" height="16" rx="2" style="fill:color-mix(in srgb,var(--ink) 14%,var(--paper))"/><line x1="${L - 6}" y1="${y + 8}" x2="${R + 6}" y2="${y + 8}" style="stroke:var(--paper);stroke-width:1.6;stroke-dasharray:8 7"/>`;
+  }
+  function roadPost(x, y, label) {
+    return `<line x1="${x}" y1="${y}" x2="${x}" y2="${y - 42}" style="stroke:var(--ink2);stroke-width:1.6"/><rect x="${x - 22}" y="${y - 58}" width="44" height="17" rx="3" style="fill:var(--paper);stroke:var(--ink2);stroke-width:1.2"/><text x="${x}" y="${y - 45.5}" text-anchor="middle" style="font-size:11px">${label}</text>`;
+  }
+  function roadDim(L, R, y, label) {
+    return `<line class="dim" x1="${L}" y1="${y}" x2="${R}" y2="${y}"/><path d="M${L} ${y}l7 -4v8zM${R} ${y}l-7 -4v8z" style="fill:var(--ink2)"/><line class="tick" x1="${L}" y1="${y - 7}" x2="${L}" y2="${y + 7}"/><line class="tick" x1="${R}" y1="${y - 7}" x2="${R}" y2="${y + 7}"/><text class="halo" x="${(L + R) / 2}" y="${y + 4}" text-anchor="middle">${label}</text>`;
+  }
+  function roadLCD(x, val, cap) {
+    return `<rect class="lcd" x="${x}" y="10" width="128" height="32" rx="6"/><text class="lcdt" x="${x + 64}" y="32" text-anchor="middle" style="font-size:17px">${val}</text><text x="${x + 64}" y="58" text-anchor="middle" style="font-size:11.5px">${cap}</text>`;
+  }
+
+  /* ---------- roadrig: a car with its cruise control set, timed along a straight road 60 km long ---------- */
+  // Time = distance ÷ speed: 60 km at v km/h takes 60 ÷ v hours, or 3600 ÷ v minutes, read to a tenth of a minute (set(v)
+  // takes any speed from 10 to 150 km/h, to a tenth). The
+  // car's speed wanders a little either side of the set speed, as a real cruise control's does, so each reading carries a
+  // small fixed error. A made up road and a made up car: modelled, not measured; the car passes the start at full speed.
+  const ROAD_ERR = { 20: 0.3, 30: -0.2, 40: 0.2, 50: -0.1, 60: 0, 70: 0.2, 80: -0.2, 90: 0.1, 100: -0.1, 110: 0.1, 120: 0 };
+  const roadTime = (v) => Math.round((3600 / v + (ROAD_ERR[v] || 0)) * 10) / 10;
+  S.rig('roadrig', (host, cfg, api) => {
+    const W = 340, H = 184, L = 34, R = 306, Y = 128, still = S.reducedMotion();
+    let v = cfg.v || 60, state = 'ready', p = 0, raf = 0, t0 = 0, D = 1500, off = false;
+    const w = el('div', 'rg'); host.appendChild(w);
+    w.innerHTML = `<div class="rg-stage"><svg class="rg-svg" viewBox="0 0 ${W} ${H}" role="img"></svg></div>`;
+    const svg = w.querySelector('svg');
+    const read = el('div', 'rg-read'); w.appendChild(read);
+    const st = stepper(w, { label: 'Set the cruise control', fmt: (x) => `${x} km/h`, min: 20, max: 120, step: 10, value: v, minus: 'Slower by 10 km/h', plus: 'Faster by 10 km/h', onChange: (x) => { v = x; reset(); } });
+    const row = el('div', 'rg-ctl', '<button class="btn" type="button" data-go>Drive</button>'); w.appendChild(row);
+    const go = row.querySelector('[data-go]');
+    const note = el('div', 'rg-note'); w.appendChild(note);
+    w.appendChild(el('div', 'rg-small', 'A made up car on a straight, empty road, 60 km from the start post to the finish post. The car passes the start already at the set speed, and the stopwatch runs from the start post to the finish post. A real car’s speed wanders a little either side of the set speed, so each time carries a small error. Modelled, not measured.'));
+    function reset() { cancelAnimationFrame(raf); raf = 0; state = 'ready'; p = 0; draw(); api.changed(); }
+    function frame(now) {
+      if (!host.isConnected) { raf = 0; return; }
+      p = clamp((now - t0) / D, 0, 1); draw();
+      if (p < 1) raf = requestAnimationFrame(frame); else { raf = 0; state = 'done'; draw(); api.changed(); }
+    }
+    go.addEventListener('click', () => {
+      if (off || state === 'running') return;
+      if (state === 'done') { reset(); return; }
+      state = 'running'; api.changed();
+      if (still) { p = 1; state = 'done'; draw(); api.changed(); return; }
+      D = 700 + 9 * roadTime(v); t0 = performance.now(); raf = requestAnimationFrame(frame);
+    });
+    function draw() {
+      const T = roadTime(v), done = state === 'done', run = state === 'running', q = done ? 1 : run ? p : 0;
+      const clock = done ? T : run ? Math.floor(T * q * 10) / 10 : 0;
+      let g = roadLCD(12, `${v} km/h`, 'cruise control') + roadLCD(200, `${clock.toFixed(1)} min`, 'stopwatch');
+      g += roadBand(L, R, Y) + roadPost(L, Y, 'start') + roadPost(R, Y, 'finish') + roadDim(L, R, Y + 34, '60 km');
+      g += roadCar(f1(L + (R - L) * q), Y + 7, false);
+      svg.innerHTML = g;
+      svg.setAttribute('aria-label', done ? `The car, at ${v} km/h, took ${T.toFixed(1)} minutes to drive the 60 km from the start post to the finish post.` : run ? `The car drives at ${v} km/h. The stopwatch reads ${clock.toFixed(1)} minutes.` : `A car with its cruise control set at ${v} km/h waits before a straight road 60 km long.`);
+      read.innerHTML = `<span>Speed</span><b>${v} km/h</b><span>Time for 60 km</span><b>${done ? `${T.toFixed(1)} min` : run ? 'timing' : '?'}</b>`;
+      go.textContent = run ? 'Driving' : done ? 'Back to the start' : 'Drive';
+      go.disabled = off || run;
+      note.textContent = done ? `At ${v} km/h the 60 km took ${T.toFixed(1)} minutes. Record it, or set another speed.` : run ? 'Timing: watch the car.' : 'Set a speed, then drive the 60 km.';
+    }
+    draw();
+    return {
+      read: () => (state === 'done' ? { x: v, y: roadTime(v) } : null),
+      at: (x) => ({ x, y: roadTime(x) }),
+      set(x) { if (!(x >= 10 && x <= 150)) return null; cancelAnimationFrame(raf); raf = 0; v = Math.round(x * 10) / 10; if (v % 10 === 0 && v >= 20 && v <= 120) st.set(v); state = 'done'; p = 1; draw(); return { x: v, y: roadTime(v) }; },
+      lock(on) { off = on; st.lock(on); draw(); },
+      destroy() { cancelAnimationFrame(raf); },
+    };
+  });
+  S.roadTime = roadTime;
+
+  /* ---------- returnrig: 10 km out at 20 km/h, back at a chosen speed, and the average speed for the whole trip ---------- */
+  // Out: 10 km at 20 km/h takes 30 minutes. Back: 10 km at v km/h takes 600 ÷ v minutes. Average speed for the whole trip
+  // = 20 km ÷ total time = 40v ÷ (v + 20) km/h, to a tenth. The speeds are taken as exactly steady, which a real ride never
+  // is: a made up trip worked out from the speeds, so it carries no error.
+  const retBack = (v) => 600 / v;
+  const retAvg = (v) => Math.round(40 * v / (v + 20) * 10) / 10;
+  function roadBike(xc, y, back) { // a plain cyclist: two wheels, a frame, a rider, facing the way they go
+    let g = `<circle cx="${f1(xc - 11)}" cy="${y - 7}" r="7" style="fill:none;stroke:var(--ink);stroke-width:1.6"/><circle cx="${f1(xc + 11)}" cy="${y - 7}" r="7" style="fill:none;stroke:var(--ink);stroke-width:1.6"/>`;
+    g += `<path d="M${f1(xc - 11)} ${y - 7}L${f1(xc - 3)} ${y - 18}L${f1(xc + 8)} ${y - 18}L${f1(xc + 11)} ${y - 7}M${f1(xc - 3)} ${y - 18}L${f1(xc)} ${y - 7}L${f1(xc + 8)} ${y - 18}M${f1(xc + 8)} ${y - 18}L${f1(xc + 7)} ${y - 22}" style="fill:none;stroke:var(--subj);stroke-width:1.8;stroke-linejoin:round"/>`;
+    g += `<path d="M${f1(xc - 3)} ${y - 20}L${f1(xc + 2)} ${y - 32}L${f1(xc + 7)} ${y - 22}M${f1(xc - 3)} ${y - 20}L${f1(xc)} ${y - 7}" style="fill:none;stroke:var(--ink);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"/><circle cx="${f1(xc + 4)}" cy="${y - 37}" r="4" style="fill:var(--ink)"/>`;
+    return back ? `<g transform="translate(${f1(2 * xc)} 0) scale(-1 1)">${g}</g>` : g;
+  }
+  S.rig('returnrig', (host, cfg, api) => {
+    const W = 340, H = 184, L = 46, R = 294, Y = 128, still = S.reducedMotion();
+    let v = cfg.v || 10, state = 'ready', p = 0, raf = 0, t0 = 0, D = 2000, off = false;
+    const w = el('div', 'rg'); host.appendChild(w);
+    w.innerHTML = `<div class="rg-stage"><svg class="rg-svg" viewBox="0 0 ${W} ${H}" role="img"></svg></div>`;
+    const svg = w.querySelector('svg');
+    const read = el('div', 'rg-read'); w.appendChild(read);
+    const st = stepper(w, { label: 'Speed on the way back (on the way there, always 20 km/h)', fmt: (x) => `${x} km/h`, min: 5, max: 40, step: 5, value: v, minus: 'Slower back by 5 km/h', plus: 'Faster back by 5 km/h', onChange: (x) => { v = x; reset(); } });
+    const row = el('div', 'rg-ctl', '<button class="btn" type="button" data-go>Ride there and back</button>'); w.appendChild(row);
+    const go = row.querySelector('[data-go]');
+    const note = el('div', 'rg-note'); w.appendChild(note);
+    w.appendChild(el('div', 'rg-small', 'A made up ride: 10 km from home to a park at a steady 20 km/h, then straight back by the same path at the speed you choose, with no stop at the park. The stopwatch runs for the whole trip. A real ride speeds up and slows down; here each speed is exactly steady, so the times are worked out, not measured.'));
+    function reset() { cancelAnimationFrame(raf); raf = 0; state = 'ready'; p = 0; draw(); api.changed(); }
+    function frame(now) {
+      if (!host.isConnected) { raf = 0; return; }
+      p = clamp((now - t0) / D, 0, 1); draw();
+      if (p < 1) raf = requestAnimationFrame(frame); else { raf = 0; state = 'done'; draw(); api.changed(); }
+    }
+    go.addEventListener('click', () => {
+      if (off || state === 'running') return;
+      if (state === 'done') { reset(); return; }
+      state = 'running'; api.changed();
+      if (still) { p = 1; state = 'done'; draw(); api.changed(); return; }
+      D = 20 * (30 + retBack(v)); t0 = performance.now(); raf = requestAnimationFrame(frame);
+    });
+    function draw() {
+      const tb = retBack(v), tt = 30 + tb, done = state === 'done', run = state === 'running';
+      const tm = done ? tt : run ? tt * p : 0; // minutes into the trip
+      const out = tm < 30 && !done, xc = out ? L + (R - L) * tm / 30 : R - (R - L) * Math.min(1, (tm - 30) / tb);
+      let g = roadLCD(12, out ? '20 km/h' : `${v} km/h`, out ? 'speed there' : 'speed back') + roadLCD(200, `${(Math.floor(tm * 10) / 10).toFixed(1)} min`, 'stopwatch');
+      g += roadBand(L, R, Y) + roadPost(L, Y, 'home') + roadPost(R, Y, 'park') + roadDim(L, R, Y + 34, '10 km');
+      g += roadBike(f1(xc), Y + 9, !out && (run || done));
+      svg.innerHTML = g;
+      svg.setAttribute('aria-label', done ? `The cyclist rode 10 km to the park at 20 km/h and back at ${v} km/h: ${tt.toFixed(1)} minutes in all, an average speed of ${retAvg(v).toFixed(1)} km/h for the whole trip.` : run ? `The cyclist is ${out ? 'on the way to the park at 20 km/h' : `on the way home at ${v} km/h`}. The stopwatch reads ${tm.toFixed(1)} minutes.` : `A cyclist waits at home. The park is 10 km away. The ride there is at 20 km/h and the ride back at ${v} km/h.`);
+      const fin = (s) => (done ? s : run ? '…' : '?');
+      read.innerHTML = `<span>Time there, at 20 km/h</span><b>${fin('30.0 min')}</b><span>Time back, at ${v} km/h</span><b>${fin(`${tb.toFixed(1)} min`)}</b><span>Total: 20 km in</span><b>${fin(`${tt.toFixed(1)} min`)}</b><span>Average speed for the whole trip</span><b>${fin(`${retAvg(v).toFixed(1)} km/h`)}</b>`;
+      go.textContent = run ? 'Riding' : done ? 'Home again: start again' : 'Ride there and back';
+      go.disabled = off || run;
+      note.textContent = done ? `Back at ${v} km/h, the whole 20 km took ${tt.toFixed(1)} minutes: an average speed of ${retAvg(v).toFixed(1)} km/h. Record it, or choose another speed back.` : run ? 'Riding: watch the stopwatch.' : 'Choose the speed back, then ride.';
+    }
+    draw();
+    return {
+      read: () => (state === 'done' ? { x: v, y: retAvg(v) } : null),
+      at: (x) => ({ x, y: retAvg(x) }),
+      set(x) { if (!(x >= 1 && x <= 120)) return null; cancelAnimationFrame(raf); raf = 0; v = Math.round(x * 10) / 10; if (v % 5 === 0 && v >= 5 && v <= 40) st.set(v); state = 'done'; p = 1; draw(); return { x: v, y: retAvg(v) }; },
+      lock(on) { off = on; st.lock(on); draw(); },
+      destroy() { cancelAnimationFrame(raf); },
+    };
+  });
+  S.retAvg = retAvg;
 })();
