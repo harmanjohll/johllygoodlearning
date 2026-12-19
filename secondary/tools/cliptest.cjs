@@ -76,7 +76,8 @@ const URL = process.env.STUDIO_URL || 'http://localhost:8780/secondary/index.htm
     const info = await p.evaluate((n) => { const d = Studio.clips[n]; return { n: d.scenes.length, d: d.scenes.map((s) => s.d), caps: d.scenes.map((s) => s.cap), title: d.title, after: d.after }; }, name);
     await mount('clip', { clip: name });
     expect(`${name}: a player with a range and Play`, (await count('input[type=range]')) === 1 && (await count('[data-a=play]')) === 1, '');
-    expect(`${name}: labelled a reconstruction`, /^A reconstruction, drawn in the studio/.test(await text('.cl-tag')), await text('.cl-tag'));
+    // Every clip says it was drawn in the studio: a reconstruction by default, or its own tag (an imagined place, a schematic diagram).
+    expect(`${name}: labelled as drawn in the studio`, /^A reconstruction, drawn in the studio|drawn in the studio\./.test(await text('.cl-tag')), await text('.cl-tag'));
     const total = info.d.reduce((a, x) => a + x, 0);
     expect(`${name}: the clock shows the length`, (await text('.cl-t')).endsWith(`${Math.floor(total / 60)}:${String(Math.floor(total % 60)).padStart(2, '0')}`), await text('.cl-t'));
     let t0 = 0;

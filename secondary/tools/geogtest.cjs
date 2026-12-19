@@ -1,0 +1,176 @@
+// The Geography widgets of geog.js, with real clicks and keys.
+// land, look: a real tap on every store's mark is read as that store (so the tap areas and the marks agree), and a tap on a
+//   number reads its process; no two number badges overlap; every key row is 44 px.
+// land, find: a wrong tap names what was tapped and finds nothing; the right taps, in order, find every store; the
+//   magnified pores count as groundwater; Enter on a store's mark works too.
+// land, name: names chosen for each number, two of them wrong; Check names the wrong arrows; retry clears only those;
+//   the right names pass; the chips and rows are 44 px.
+// stores: zoom in twice and out, every label inside the drawing and none on another, a tap on a part reads it, and a goal
+//   of zoom level 2 holds Check until it is reached.
+// Everywhere: no error, no NaN in a drawing, nothing past its box, no hyphen or dash in visible text.
+// usage: node geogtest.cjs [width] [--dark] [--shots]
+const { chromium } = require('playwright');
+const path = require('path');
+const fs = require('fs');
+const W = +(process.argv[2] || 390), DARK = process.argv.includes('--dark'), SHOTS = process.argv.includes('--shots');
+const out = path.join(__dirname, 'shots', 'studio');
+fs.mkdirSync(out, { recursive: true });
+const URL = process.env.STUDIO_URL || 'http://localhost:8780/secondary/index.html';
+
+(async () => {
+  const b = await chromium.launch();
+  const ctx = await b.newContext({ viewport: { width: W, height: 1000 }, deviceScaleFactor: 1, colorScheme: DARK ? 'dark' : 'light' });
+  const p = await ctx.newPage();
+  const errs = [], issues = [], ok = [];
+  p.on('console', (m) => { if (m.type() === 'error' && !/404|Failed to load resource/.test(m.text())) errs.push(m.text()); });
+  p.on('pageerror', (e) => errs.push('PAGEERROR ' + e.message));
+  await p.goto(URL + '#/'); await p.waitForSelector('.hm-hello');
+  const expect = (tag, cond, info) => { if (cond) ok.push(tag); else issues.push(`${tag}: ${info || ''}`); };
+  const sfx = `${W}${DARK ? '-dark' : ''}`;
+  const mount = (name, cfg, figure) => p.evaluate(([name, cfg, figure]) => {
+    document.querySelectorAll('#mt-host').forEach((x) => { if (window.__w && window.__w.destroy) window.__w.destroy(); x.remove(); });
+    const host = document.createElement('div'); host.id = 'mt-host'; host.className = 's-geography';
+    host.style.cssText = `position:absolute;left:10px;top:10px;width:${Math.min(560, window.innerWidth - 40)}px;z-index:9999;padding:8px;background:var(--paper)`;
+    document.body.appendChild(host);
+    window.__changed = 0;
+    window.__w = Studio.widgets[name](host, cfg, { subject: 'geography', figure, changed() { window.__changed++; } });
+    window.scrollTo(0, 0);
+  }, [name, cfg, figure]);
+  const text = (sel) => p.$eval(`#mt-host ${sel}`, (e) => e.textContent.replace(/ /g, ' ').replace(/\s+/g, ' ').trim()).catch(() => '');
+  const call = (fn, arg) => p.evaluate(([fn, arg]) => { const r = window.__w[fn](arg); return r === undefined ? null : r; }, [fn, arg]);
+  const shot = async (n) => { if (SHOTS) await (await p.$('#mt-host')).screenshot({ path: path.join(out, `geog-${n}-${sfx}.png`) }); };
+  const dash = async (tag) => { const d = await p.evaluate(() => [...document.querySelector('#mt-host').innerText.matchAll(/.{0,16}[‐-―-].{0,16}/g)].map((m) => m[0])); expect(`${tag}: no dash in visible text`, !d.length, JSON.stringify(d)); };
+  /** Anything past the box, NaN in the drawing, labels outside the drawing or on each other, buttons under 44 px. */
+  const fits = async (tag) => {
+    const r = await p.evaluate(() => {
+      const host = document.querySelector('#mt-host'), hb = host.getBoundingClientRect();
+      const wide = [...host.querySelectorAll('*')].filter((e) => !e.ownerSVGElement).filter((e) => { const q = e.getBoundingClientRect(); return q.width && (q.right > hb.right + 1 || q.left < hb.left - 1); }).map((e) => `${e.tagName}.${e.className}`).slice(0, 4);
+      const outside = [], over = [];
+      let nan = false;
+      host.querySelectorAll('svg').forEach((svg) => {
+        if (/NaN|undefined|Infinity/.test(svg.innerHTML)) nan = true;
+        const sb = svg.getBoundingClientRect();
+        const labs = [...svg.querySelectorAll('text')].map((e) => ({ t: e.textContent, q: e.getBoundingClientRect() })).filter((l) => l.q.width);
+        labs.filter((l) => l.q.right > sb.right + 1 || l.q.left < sb.left - 1 || l.q.top < sb.top - 1 || l.q.bottom > sb.bottom + 1).forEach((l) => outside.push(l.t));
+        for (let i = 0; i < labs.length; i++) for (let j = i + 1; j < labs.length; j++) {
+          const a = labs[i].q, c = labs[j].q;
+          if (a.left < c.right - 1 && c.left < a.right - 1 && a.top < c.bottom - 1 && c.top < a.bottom - 1) over.push(`${labs[i].t}/${labs[j].t}`);
+        }
+      });
+      const small = [...host.querySelectorAll('button')].filter((e) => { const q = e.getBoundingClientRect(); return q.width && (q.width < 43.5 || q.height < 43.5); }).map((e) => `${e.textContent.trim()} ${Math.round(e.getBoundingClientRect().width)}x${Math.round(e.getBoundingClientRect().height)}`).slice(0, 4);
+      return { wide, outside: outside.slice(0, 4), over: over.slice(0, 4), small, nan };
+    });
+    expect(`${tag}: nothing past its box`, !r.wide.length, JSON.stringify(r.wide));
+    expect(`${tag}: no NaN in the drawing`, !r.nan);
+    expect(`${tag}: every label inside the drawing`, !r.outside.length, JSON.stringify(r.outside));
+    expect(`${tag}: no label on another`, !r.over.length, JSON.stringify(r.over));
+    expect(`${tag}: buttons 44 px`, !r.small.length, JSON.stringify(r.small));
+    await dash(tag);
+  };
+  /** The centre of an SVG element on screen. */
+  const centre = (sel) => p.$eval(`#mt-host ${sel}`, (e) => { const q = e.getBoundingClientRect(); return [q.left + q.width / 2, q.top + q.height / 2]; });
+  const geo = await p.evaluate(() => ({ stores: Object.keys(Studio.geo.STORE), names: Object.fromEntries(Object.entries(Studio.geo.STORE).map(([k, v]) => [k, v.name])), procs: Studio.geo.PORDER.slice(), pnames: Object.fromEntries(Object.entries(Studio.geo.PROC).map(([k, v]) => [k, v.name])) }));
+  const cap = (s) => s[0].toUpperCase() + s.slice(1);
+
+  /* ---------- land, look ---------- */
+  await mount('land', { show: 'both' }, true);
+  await fits('look');
+  await shot('look');
+  for (const id of geo.stores) {
+    const sel = `[data-store="${id}"] circle`;
+    if (!(await p.$(`#mt-host ${sel}`))) { issues.push(`look: no mark for ${id}`); continue; }
+    const [x, y] = await centre(sel);
+    await p.mouse.click(x, y);
+    const r = await text('.fc-read');
+    expect(`look: a tap on the ${id} mark reads ${id}`, r.toLowerCase().startsWith(geo.names[id].toLowerCase()), r);
+  }
+  const badges = await p.$$eval('#mt-host .gg-badge', (es) => es.map((e) => { const q = e.getBoundingClientRect(); return [q.left + q.width / 2, q.top + q.height / 2, q.width / 2]; }));
+  let close = [];
+  for (let i = 0; i < badges.length; i++) for (let j = i + 1; j < badges.length; j++) { const d = Math.hypot(badges[i][0] - badges[j][0], badges[i][1] - badges[j][1]); if (d < badges[i][2] * 2 + 4) close.push(`${i + 1}/${j + 1} ${Math.round(d)}`); }
+  expect('look: eight badges, none overlapping', badges.length === 8 && !close.length, `${badges.length} ${JSON.stringify(close)}`);
+  for (const pr of geo.procs) {
+    await p.click(`#mt-host [data-proc="${pr}"] .gg-badge`, { force: true });
+    const r = await text('.fc-read');
+    expect(`look: number for ${pr} reads it`, r.startsWith(cap(geo.pnames[pr])), r);
+  }
+  const rows = await p.$$eval('#mt-host .gg-row', (es) => es.map((e) => Math.round(e.getBoundingClientRect().height)));
+  expect('look: key rows 44 px', rows.length === 8 && rows.every((h) => h >= 44), JSON.stringify(rows));
+  await p.click('#mt-host [data-row="percolation"]');
+  expect('look: a key row reads its process', (await text('.fc-read')).startsWith('Percolation'), await text('.fc-read'));
+
+  /* ---------- land, find ---------- */
+  const finds = ['ocean', 'glacier', 'lake', 'river', 'soil', 'groundwater'];
+  await mount('land', { goal: { finds } });
+  expect('find: asks for the first store', (await text('.gg-ask')) === `Tap ${geo.names.ocean}.`, await text('.gg-ask'));
+  let [x0, y0] = await centre('[data-store="lake"] circle');
+  await p.mouse.click(x0, y0);
+  expect('find: a wrong tap says what it was', (await text('.nw-note')).startsWith(`That is ${geo.names.lake}`), await text('.nw-note'));
+  expect('find: a wrong tap finds nothing', (await text('.fc-read')).includes('0 of 6'), await text('.fc-read'));
+  for (const id of finds) {
+    const target = id === 'groundwater' ? 'pore' : id;
+    const [x, y] = await centre(`[data-store="${target}"] circle`);
+    await p.mouse.click(x, y);
+  }
+  expect('find: every store found', (await text('.fc-read')).includes('6 of 6') && (await text('.gg-ask')) === 'All found.', await text('.fc-read'));
+  expect('find: the pores count as groundwater', (await text('.fc-read')).includes(geo.names.groundwater), await text('.fc-read'));
+  expect('find: ready and right', (await p.evaluate(() => window.__w.ready())) && (await call('check')).ok);
+  await fits('find');
+  await shot('find');
+  await mount('land', { goal: { finds: ['source', 'mouth'] } });
+  await p.focus('#mt-host [data-store="source"]'); await p.keyboard.press('Enter');
+  await p.focus('#mt-host [data-store="mouth"]'); await p.keyboard.press('Enter');
+  expect('find: Enter on a mark finds it', (await text('.fc-read')).includes('2 of 2'), await text('.fc-read'));
+
+  /* ---------- land, name ---------- */
+  await mount('land', { goal: { name: geo.procs, hints: { condensation: 'Which number is on the cloud?' } } });
+  await fits('name');
+  expect('name: not ready before all are named', !(await p.evaluate(() => window.__w.ready())));
+  // Name them all in order, with condensation and percolation given each other's names.
+  const swap = { condensation: 'percolation', percolation: 'condensation' };
+  for (const pr of geo.procs) {
+    await p.click(`#mt-host [data-row="${pr}"]`);
+    await p.click(`#mt-host .fc-chip[data-name="${swap[pr] || pr}"]`);
+  }
+  const named = await text('.fc-read');
+  expect('name: eight named', named.includes('8 of 8'), named);
+  const c1 = await call('check');
+  expect('name: Check names the two wrong arrows', !c1.ok && /Arrows 2 and 7 are not right/.test(c1.msg) && /cloud/.test(c1.msg), c1.msg);
+  expect('name: wrong rows marked', (await p.$$eval('#mt-host .gg-row.bad', (es) => es.map((e) => e.dataset.row))).join() === 'condensation,percolation');
+  await shot('name-wrong');
+  await call('retry');
+  expect('name: retry clears only the wrong ones', (await text('.fc-read')).includes('6 of 8'), await text('.fc-read'));
+  await p.click('#mt-host .fc-chip[data-name="condensation"]');
+  await p.click('#mt-host .fc-chip[data-name="percolation"]');
+  const c2 = await call('check');
+  expect('name: right names pass', c2.ok, JSON.stringify(c2));
+  const chips = await p.$$eval('#mt-host .fc-chip', (es) => es.map((e) => Math.round(e.getBoundingClientRect().height)));
+  expect('name: chips 44 px', chips.every((h) => h >= 44), JSON.stringify(chips));
+  await fits('name, done');
+  // Four only: the other badges are not drawn.
+  await mount('land', { goal: { name: ['evaporation', 'condensation', 'precipitation', 'runoff'] } });
+  expect('name: four badges for four processes', (await p.$$eval('#mt-host .gg-badge', (es) => es.length)) === 4);
+  await call('reveal');
+  expect('name: reveal names them all', (await call('check')).ok);
+
+  /* ---------- stores ---------- */
+  await mount('stores', { goal: { level: 2 } });
+  for (let lv = 0; lv < 3; lv++) {
+    await fits(`stores ${lv}`);
+    await shot(`stores-${lv}`);
+    const part = await p.$eval('#mt-host [data-part]', (e) => e.dataset.part);
+    await p.click(`#mt-host [data-part="${part}"] rect`, { force: true });
+    const r = await text('.fc-read');
+    expect(`stores ${lv}: a tap reads the part`, r.length > 8 && !/Tap a part/.test(r), r);
+    if (lv < 2) {
+      expect(`stores ${lv}: Check waits for the zoom`, !(await call('check')).ok);
+      await p.click('#mt-host [data-z="1"]');
+    }
+  }
+  expect('stores: zoomed to the end', (await call('check')).ok && (await p.$eval('#mt-host [data-z="1"]', (e) => e.disabled)));
+  await p.click('#mt-host [data-z="-1"]');
+  expect('stores: zoom out', (await text('.gg-lv')).startsWith('The 2.5 litres'), await text('.gg-lv'));
+
+  console.log(JSON.stringify({ ok: ok.length, issues, errs }, null, 1));
+  await b.close();
+  process.exit(issues.length || errs.length ? 1 : 0);
+})();
