@@ -65,6 +65,8 @@
    antirig    a disc soaked in an antibiotic on agar spread with harmless bacteria, its clear zone measured (Biology)
    roadrig    a car with its cruise control set, timed along a straight road 60 km long (Mathematics)
    returnrig  a ride of 10 km out at 20 km/h and back at a chosen speed, with the average speed for the whole trip (Mathematics)
+   tankrig    a tank already holding water, filled from a tap at a steady rate, its gauge read after a chosen time (Mathematics)
+   echorig    a clap in front of a tall wall, the time to its echo read on a data logger (Mathematics)
    A rig shows the apparatus and its controls and gives a reading
    when asked: read() for the current setting (or null while a run
    is going), at(x) for a setting chosen by code. See inquiry.js.
@@ -4631,4 +4633,112 @@
     };
   });
   S.retAvg = retAvg;
+  /* ---------- tankrig: a tank already holding 40 litres, filled from a tap at 12 litres a minute ---------- */
+  // Volume = 40 + 12t litres after t minutes, read on the tank's gauge to the nearest litre. A real gauge is read with a
+  // small error, so each reading at a whole minute carries a fixed error of up to 1 litre. set(t) takes any time from 0 to
+  // 13 minutes, to a tenth (the tank holds 200 litres, full after 13 minutes 20 seconds). A made up tank and tap: modelled, not measured.
+  const TANK_ERR = [0, 1, 0, -1, 0, 1, 0, -1, 1, 0, -1];
+  const tankV = (t) => Math.round(40 + 12 * t + (Number.isInteger(t) ? TANK_ERR[t] || 0 : 0));
+  S.rig('tankrig', (host, cfg, api) => {
+    const W = 340, H = 236, TX = 186, TW = 120, TB = 214, TT = 68, CAP = 200;
+    let t = cfg.t || 1, off = false;
+    const w = el('div', 'rg'); host.appendChild(w);
+    w.innerHTML = `<div class="rg-stage"><svg class="rg-svg" viewBox="0 0 ${W} ${H}" role="img"></svg></div>`;
+    const svg = w.querySelector('svg');
+    const read = el('div', 'rg-read'); w.appendChild(read);
+    const st = stepper(w, { label: 'How long the tap has been running', fmt: (x) => `${x} min`, min: 1, max: 10, step: 1, value: t, minus: 'One minute less', plus: 'One minute more', onChange: (x) => { t = x; draw(); api.changed(); } });
+    w.appendChild(el('div', 'rg-small', 'A made up tank that already held some water when the tap was opened. The tap pours at a steady rate, and the stopwatch started when it was opened; the gauge is read from 1 minute on, once the water is pouring evenly. The gauge on the side is marked every 10 litres and read to the nearest litre, so each reading carries a small error. Modelled, not measured.'));
+    const Y = (v) => TB - (TB - TT) * v / CAP;
+    function draw() {
+      const V = tankV(t), y = Y(Math.min(V, CAP));
+      let g = roadLCD(12, `${t} min`, 'stopwatch');
+      // the tap and its stream
+      g += `<path d="M${TX + 30} 22H${TX + 66}V34" style="fill:none;stroke:var(--ink2);stroke-width:7;stroke-linecap:round;stroke-linejoin:round"/><rect x="${TX + 40}" y="12" width="12" height="8" rx="2" style="fill:var(--ink3)"/>`;
+      if (t > 0) g += `<rect x="${TX + 63}" y="38" width="6" height="${f1(y - 38)}" style="fill:color-mix(in srgb,var(--physics) 45%,var(--paper))"/>`;
+      // the tank, its water and its gauge
+      g += `<rect x="${TX}" y="${f1(y)}" width="${TW}" height="${f1(TB - y)}" class="water"/>`;
+      g += `<line x1="${TX}" y1="${f1(y)}" x2="${TX + TW}" y2="${f1(y)}" style="stroke:color-mix(in srgb,var(--physics) 70%,var(--ink));stroke-width:1.4"/>`;
+      g += `<path d="M${TX} ${TT - 6}V${TB}H${TX + TW}V${TT - 6}" class="glass"/>`;
+      for (let v = 0; v <= CAP; v += 10) { const yy = f1(Y(v)), big = v % 50 === 0; g += `<line class="tick" x1="${TX - (big ? 12 : 7)}" y1="${yy}" x2="${TX}" y2="${yy}"/>`; if (v % 50 === 0) g += `<text class="num" x="${TX - 16}" y="${f1(Y(v) + 4)}" text-anchor="end">${v}</text>`; }
+      g += `<text x="${TX - 16}" y="${TT - 14}" text-anchor="end" style="font-size:11.5px">litres</text>`;
+      g += `<text class="halo key" x="${TX + TW / 2}" y="${f1(Math.min(TB - 8, y + 20))}" text-anchor="middle">${V} L</text>`;
+      svg.innerHTML = g;
+      svg.setAttribute('aria-label', `A tank with a gauge marked in litres. ${t ? `After the tap has run for ${t} minutes, the gauge reads ${V} litres.` : `Before the tap is opened, the gauge reads ${V} litres.`}`);
+      read.innerHTML = `<span>Tap running for</span><b>${t} min</b><span>Water in the tank</span><b>${V} L</b>`;
+    }
+    draw();
+    return {
+      read: () => ({ x: t, y: tankV(t) }),
+      at: (x) => ({ x, y: tankV(x) }),
+      set(x) { if (!(x >= 0 && x <= 13)) return null; t = Math.round(x * 10) / 10; if (Number.isInteger(t) && t >= 1 && t <= 10) st.set(t); draw(); return { x: t, y: tankV(t) }; },
+      lock(on) { off = on; st.lock(on); },
+    };
+  });
+  S.tankV = tankV;
+
+  /* ---------- echorig: a clap in front of a tall wall, the time to its echo on a data logger ---------- */
+  // The sound goes to the wall and back, 2d metres, at 340 m/s (the usual rounded value in air), so the echo comes
+  // 2d ÷ 340 seconds after the clap, read to a thousandth of a second, with a small fixed error for where the logger
+  // marks each sound. set(d) takes any distance from 10 to 300 m, to a metre. Modelled, not measured.
+  const ECHO_ERR = { 20: 0.002, 40: -0.002, 60: 0.001, 80: 0, 100: -0.003, 120: 0.002, 140: -0.001, 160: 0.003, 180: -0.002, 200: 0 };
+  const echoT = (d) => Math.round((2 * d / 340 + (ECHO_ERR[d] || 0)) * 1000) / 1000;
+  S.rig('echorig', (host, cfg, api) => {
+    const W = 340, H = 190, L = 40, R = 300, G = 160, still = S.reducedMotion();
+    let d = cfg.d || 100, state = 'ready', p = 0, raf = 0, t0 = 0, off = false;
+    const w = el('div', 'rg'); host.appendChild(w);
+    w.innerHTML = `<div class="rg-stage"><svg class="rg-svg" viewBox="0 0 ${W} ${H}" role="img"></svg></div>`;
+    const svg = w.querySelector('svg');
+    const read = el('div', 'rg-read'); w.appendChild(read);
+    const st = stepper(w, { label: 'Distance from the wall', fmt: (x) => `${x} m`, min: 20, max: 200, step: 20, value: d, minus: 'Nearer by 20 m', plus: 'Further by 20 m', onChange: (x) => { d = x; reset(); } });
+    const row = el('div', 'rg-ctl', '<button class="btn" type="button" data-go>Clap</button>'); w.appendChild(row);
+    const go = row.querySelector('[data-go]');
+    const note = el('div', 'rg-note'); w.appendChild(note);
+    w.appendChild(el('div', 'rg-small', 'A clap in front of a tall wall across an open field. A microphone beside the hands sends both the clap and its echo to a data logger, which shows the time between them to a thousandth of a second. The distance to the wall is measured with a long tape. Modelled, not measured: each time carries a small error, from where the logger marks the start of each sound.'));
+    function reset() { cancelAnimationFrame(raf); raf = 0; state = 'ready'; p = 0; draw(); api.changed(); }
+    function frame(now) {
+      if (!host.isConnected) { raf = 0; return; }
+      p = clamp((now - t0) / 1600, 0, 1); draw();
+      if (p < 1) raf = requestAnimationFrame(frame); else { raf = 0; state = 'done'; draw(); api.changed(); }
+    }
+    go.addEventListener('click', () => {
+      if (off || state === 'running') return;
+      if (state === 'done') { reset(); return; }
+      state = 'running'; api.changed();
+      if (still) { p = 1; state = 'done'; draw(); api.changed(); return; }
+      t0 = performance.now(); raf = requestAnimationFrame(frame);
+    });
+    function draw() {
+      const T = echoT(d), done = state === 'done', run = state === 'running', xs = L + 14, xw = xs + 34 + (R - xs - 34) * Math.min(d, 200) / 200; // drawn to scale beyond the first 34 px
+      let g = roadLCD(200, done ? `${T.toFixed(3)} s` : run ? `${(Math.floor(T * p * 1000) / 1000).toFixed(3)} s` : '0.000 s', 'data logger');
+      g += `<line class="bench" x1="8" y1="${G}" x2="332" y2="${G}"/>`;
+      // the wall, as tall as the drawing allows, hatched on its far side
+      g += `<rect x="${f1(xw)}" y="70" width="10" height="${G - 70}" style="fill:color-mix(in srgb,var(--ink) 22%,var(--paper));stroke:var(--ink2);stroke-width:1.2"/>`;
+      for (let y = 76; y < G; y += 12) g += `<line class="hatch" x1="${f1(xw + 10)}" y1="${y}" x2="${f1(xw + 16)}" y2="${y - 6}"/>`;
+      // the person clapping, and the microphone on a stand
+      g += `<circle class="head" cx="${L}" cy="${G - 44}" r="6"/><line class="stk" style="stroke-width:3" x1="${L}" y1="${G - 37}" x2="${L}" y2="${G - 16}"/><line class="stk" style="stroke-width:2.6" x1="${L}" y1="${G - 16}" x2="${L - 6}" y2="${G}"/><line class="stk" style="stroke-width:2.6" x1="${L}" y1="${G - 16}" x2="${L + 6}" y2="${G}"/>`;
+      g += `<line class="stk" style="stroke-width:2.4" x1="${L}" y1="${G - 32}" x2="${L + 9}" y2="${G - 38}"/><line class="stk" style="stroke-width:2.4" x1="${L}" y1="${G - 30}" x2="${L + 10}" y2="${G - 33}"/>`;
+      g += `<line x1="${xs}" y1="${G}" x2="${xs}" y2="${G - 22}" style="stroke:var(--ink3);stroke-width:1.4"/><rect x="${xs - 3}" y="${G - 30}" width="6" height="9" rx="3" style="fill:var(--ink2)"/>`;
+      // the sound: a pulse out to the wall, then back
+      if (run) {
+        const q = p < 0.5 ? p * 2 : 2 - p * 2, x = xs + (xw - xs) * q, back = p >= 0.5;
+        g += `<path d="M${f1(x)} ${G - 52}q${back ? -9 : 9} 12 0 24" style="fill:none;stroke:var(--subj);stroke-width:2.2;stroke-linecap:round"/><path d="M${f1(x + (back ? 6 : -6))} ${G - 47}q${back ? -6 : 6} 7 0 14" style="fill:none;stroke:var(--subj);stroke-width:1.4;stroke-linecap:round;opacity:.6"/>`;
+      }
+      g += roadDim(xs, f1(xw), G + 16, `${d} m`);
+      svg.innerHTML = g;
+      svg.setAttribute('aria-label', done ? `A clap ${d} metres from a tall wall. The data logger shows the echo ${T.toFixed(3)} seconds after the clap.` : `A person ready to clap ${d} metres from a tall wall, with a microphone and a data logger.`);
+      read.innerHTML = `<span>Distance from the wall</span><b>${d} m</b><span>Time from the clap to its echo</span><b>${done ? `${T.toFixed(3)} s` : run ? 'listening' : '?'}</b>`;
+      go.textContent = run ? 'Listening' : done ? 'Clap again' : 'Clap';
+      go.disabled = off || run;
+      note.textContent = done ? `${d} m from the wall, the echo came ${T.toFixed(3)} s after the clap. Record it, or move.` : run ? 'Listening for the echo.' : 'Stand where you choose, then clap.';
+    }
+    draw();
+    return {
+      read: () => (state === 'done' ? { x: d, y: echoT(d) } : null),
+      at: (x) => ({ x, y: echoT(x) }),
+      set(x) { if (!(x >= 10 && x <= 300)) return null; cancelAnimationFrame(raf); raf = 0; d = Math.round(x); if (d % 20 === 0 && d <= 200) st.set(d); state = 'done'; p = 1; draw(); return { x: d, y: echoT(d) }; },
+      lock(on) { off = on; st.lock(on); draw(); },
+      destroy() { cancelAnimationFrame(raf); },
+    };
+  });
+  S.echoT = echoT;
 })();

@@ -498,6 +498,24 @@ const ok = (name, cond, extra) => res.push(`${cond ? 'PASS' : 'FAIL'} ${name}${e
   await p.waitForFunction((s) => !document.querySelector(s).disabled, recBtn, { timeout: 8000 });
   ok('returnrig: back at 15 km/h the average is 17.1 km/h', /whole trip17\.1 km\/h/.test(await rd()), await rd());
   ok('returnrig: averages 40v ÷ (v + 20), speeds from 1 to 120', await p.evaluate(() => { const r = Studio.rigs.returnrig(document.createElement('div'), {}, { changed() {} }); return r.set(12).y === 15 && r.set(20).y === 20 && r.set(40).y === 26.7 && r.set(0) === null && r.set(12.5).y === 15.4 && r.set(121) === null; }));
+  // tankrig: the gauge read after a chosen time; no run, so a reading is always ready
+  await go('#/i/m-speed/tank', { 'draft:m-speed/tank': { i: 2, lab: { data: [] } } });
+  ok('tankrig: 1 minute, 53 litres, ready to record', /Tap running for1 minWater in the tank53 L/.test(await rd()) && !(await p.$eval(recBtn, (e) => e.disabled)), await rd());
+  await p.click(recBtn);
+  for (let k = 0; k < 4; k++) await p.click('.rg-ctl .nw-step[data-d="1"]');
+  ok('tankrig: 5 minutes, 101 litres', /5 minWater in the tank101 L/.test(await rd()), await rd());
+  ok('tankrig: 40 + 12t with a fixed error at whole minutes, times 0 to 13 to a tenth', await p.evaluate(() => { const r = Studio.rigs.tankrig(document.createElement('div'), {}, { changed() {} }); return r.set(7.5).y === 130 && r.set(0).y === 40 && r.set(3).y === 75 && r.set(13.5) === null; }));
+  // echorig: a clap and its echo, with motion on
+  await go('#/i/m-speed/echo', { 'draft:m-speed/echo': { i: 3, lab: { data: [] } } });
+  ok('echorig: record disabled before the clap', await p.$eval(recBtn, (e) => e.disabled) && /wall100 m.*echo\?/.test(await rd()), await rd());
+  await p.click('.rg-ctl [data-go]');
+  await p.waitForTimeout(250);
+  ok('echorig: record disabled while listening', await p.$eval(recBtn, (e) => e.disabled));
+  await p.waitForFunction((s) => !document.querySelector(s).disabled, recBtn, { timeout: 8000 });
+  ok('echorig: 100 m from the wall, the echo after 0.585 s', /echo0\.585 s/.test(await rd()), await rd());
+  await p.click('.rg-ctl .nw-step[data-d="1"]');
+  ok('echorig: moving means clapping again', await p.$eval(recBtn, (e) => e.disabled) && /wall120 m/.test(await rd()), await rd());
+  ok('echorig: 2d ÷ 340 with a small fixed error, distances 10 to 300 m', await p.evaluate(() => { const r = Studio.rigs.echorig(document.createElement('div'), {}, { changed() {} }); return r.set(85).y === 0.5 && r.set(200).y === 1.176 && r.set(5) === null && r.set(301) === null; }));
   ok('no console errors', errs.length === 0, errs.slice(0, 3).join(' | '));
   console.log(res.join('\n'));
   await b.close();
