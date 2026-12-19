@@ -265,6 +265,19 @@
   I('b-var', 'Variation and mutation', 'Continuous and discontinuous variation, caused by genes, the environment and mutation.');
   I('b-ns', 'Natural selection', 'Individuals better suited to their environment survive to reproduce and pass on their alleles.');
 
+  /* ---------------- History: 2021 Lower Secondary History (G2/G3), Sec 1 and 2 ---------------- */
+  T('h-temasek', 'history', 'From Temasek to Singapore', 'Unit 1: From Temasek to Singapore, 1299 to the early 1800s', 'Lower Secondary History, Unit 1, taught in Sec 1.');
+  T('h-port', 'history', 'A port city under the British', 'Unit 2: Singapore’s development as a port city under the British, 1819 to 1942', 'Lower Secondary History, Unit 2, taught in Sec 1.');
+  T('h-indep', 'history', 'The struggle for independence', 'Unit 3: Singapore’s struggle for independence, 1942 to 1965', 'Lower Secondary History, Unit 3, taught in Sec 2.');
+  T('h-nation', 'history', 'Surviving as a nation', 'Unit 4: Surviving as an independent nation, 1965 to the late 1970s', 'Lower Secondary History, Unit 4, taught in Sec 2.');
+
+  /* ---------------- Geography: 2021 Lower Secondary Geography (G2/G3), Sec 1 and 2 ---------------- */
+  T('g-intro', 'geography', 'Introduction to Geography', 'Introduction to Geography', 'Lower Secondary Geography, taught first in Sec 1.');
+  T('g-water', 'geography', 'Water', 'Topic 1.1: Water', 'Lower Secondary Geography, Thematic Question 1, taught in Sec 1.');
+  T('g-forest', 'geography', 'Rainforests and mangroves', 'Topic 1.2: Tropical rainforests and mangroves', 'Lower Secondary Geography, Thematic Question 1, taught in Sec 1.');
+  T('g-housing', 'geography', 'Housing', 'Topic 2.1: Housing', 'Lower Secondary Geography, Thematic Question 2, taught in Sec 2.');
+  T('g-transport', 'geography', 'Transport systems', 'Topic 2.2: Transport systems', 'Lower Secondary Geography, Thematic Question 2, taught in Sec 2.');
+
   /* ---------------- Bridges between subjects ---------------- */
   const X = (a, b, why, q) => ({ a, b, why, q });
   const bridges = [
@@ -381,6 +394,8 @@
       { id: 'physics', name: 'Physics', note: 'Physics (K323, formerly 6091) at G3: twenty topics in six sections.' },
       { id: 'chemistry', name: 'Chemistry', note: 'Chemistry (K324, formerly 6092) at G3: twelve topics in three sections.' },
       { id: 'biology', name: 'Biology', note: 'Biology (K325, formerly 6093) at G3: fourteen topics in four sections.' },
+      { id: 'history', name: 'History', note: 'The 2021 Lower Secondary History syllabus (G2/G3): four units in Singapore’s history, from 1299 to the late 1970s, taught in Sec 1 and 2.' },
+      { id: 'geography', name: 'Geography', note: 'The 2021 Lower Secondary Geography syllabus (G2/G3): an introduction, then natural resources (Sec 1) and cities (Sec 2).' },
     ],
     topics, ideas, bridges, phenomena,
     modes: { 'm-dt': 'predict', 'm-kin': 'predict', 'p-gr': 'predict', 'p-ff': 'predict', 'c-eq': 'link', 'c-rm': 'link', 'c-mole': 'link', 'm-cts': 'fade', 'm-turn': 'fade', 'b-osm': 'coach' },
