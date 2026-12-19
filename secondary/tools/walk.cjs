@@ -44,6 +44,7 @@ fs.mkdirSync(out, { recursive: true });
     const click = (e) => e && e.dispatchEvent(new MouseEvent('click', { bubbles: true }));
     const N = Studio.num;
     if (!sc.type || sc.type === 'say') return 'say';
+    if (sc.type === 'voice') { if (wrong) return 'voice(wrong: empty)'; const ta = c.querySelector('textarea'); ta.value = 'I saw the warships come and I kept my boat close to the shore, waiting.'; ta.dispatchEvent(new Event('input', { bubbles: true })); click(c.querySelector('[data-cmp]')); return 'voice'; }
     if (sc.type === 'choice') { const k = wrong ? (sc.answer + 1) % sc.options.length : sc.answer; click(c.querySelector(`.q-opt[data-i="${k}"]`)); return 'choice'; }
     if (sc.type === 'multi') { c.querySelectorAll('.q-opt[aria-pressed=true]').forEach(click); (wrong ? sc.answers.slice(0, 1) : sc.answers).forEach((k) => click(c.querySelector(`.q-opt[data-i="${k}"]`))); return 'multi'; }
     if (sc.type === 'number') { const inp = c.querySelector('input'); inp.value = String(wrong ? sc.answer + 1 : sc.answer); inp.dispatchEvent(new Event('input', { bubbles: true })); return 'number'; }
@@ -107,7 +108,7 @@ fs.mkdirSync(out, { recursive: true });
     if (await (await main()).isDisabled()) { issues.push(`screen ${i + 1} (${kind}): Check still disabled after solving`); if (SHOTS) await p.screenshot({ path: path.join(out, `${topic}-${lesson}-${String(i + 1).padStart(2, '0')}-STUCK.png`) }); break; }
     await (await main()).click(); await p.waitForTimeout(100);
     let fb = await p.$eval('.ls-fbwrap', (e) => e.innerText).catch(() => '');
-    if (!/Correct/.test(fb)) {
+    if (!/Correct|Not marked|Noted/.test(fb)) {
       issues.push(`screen ${i + 1} (${kind}): solver answer not accepted: "${fb.slice(0, 80)}"`);
       // use the reveal path so the walk can go on
       for (let z = 0; z < 4; z++) { const sm = await p.$('.ls-acts .btn.quiet'); if (sm) { await sm.click(); break; } const m = await main(); if ((await m.textContent()) === 'Try again') { await m.click(); await p.waitForTimeout(40); const m2 = await main(); if (!(await m2.isDisabled())) await m2.click(); } }
