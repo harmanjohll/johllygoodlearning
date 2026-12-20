@@ -15,8 +15,9 @@
    ports     a closer map of the Strait of Melaka, era by era from
              about 1350 to about 1750, with the ports the sources
              name and how busy each was (main, busy, small: a summary,
-             not a count); tap a port to read what the sources say,
-             or, as a task, find the port asked for
+             not a count), and late 1818, with who held each port
+             (British, Dutch or no European post); tap a port to read
+             what the sources say, or, as a task, find the port asked for
    Each follows the contract in AUTHORING.md. Class prefix: hs-
    Sources and the facts behind every label are cited in the topic
    file that uses them (topics/h-temasek.js).
@@ -82,6 +83,9 @@
 .hs-src .og{font-size:14.5px;color:var(--ink2);line-height:1.45}
 .hs-src blockquote{margin:0;padding:2px 0 2px 12px;border-left:3px solid var(--subj);font:400 16.5px/1.55 var(--display);color:var(--ink)}
 .hs-src .ct{font-size:13px;color:var(--ink3);line-height:1.4}
+.hs-src blockquote p{margin:0 0 10px}
+.hs-src blockquote p:last-child{margin:0}
+.hs-src .qa{display:block;font:600 12px var(--text);letter-spacing:.03em;color:var(--ink3);margin-bottom:1px}
 .hs-src .dr{display:grid;justify-items:center;gap:4px}
 .hs-src .dr svg{width:100%;max-width:300px;height:auto}
 .hs-src .dr .dn{font-size:12.5px;color:var(--ink3)}
@@ -252,7 +256,9 @@
   };
   const LENS = [['origin', 'Origin'], ['nature', 'Nature'], ['purpose', 'Purpose'], ['content', 'Content']];
   function sourceHTML(c) {
-    const q = c.quote ? (Array.isArray(c.quote) ? c.quote.map(esc).join(' ... ') : esc(c.quote)) : '';
+    // A quotation in parts: joined by ellipses, or, when the parts are labelled (qparts, such as the articles of a treaty), set apart.
+    const q = !c.quote ? '' : !Array.isArray(c.quote) ? esc(c.quote)
+      : c.qparts ? c.quote.map((t, i) => `<p><span class="qa">${esc(c.qparts[i] || '')}</span>${esc(t)}</p>`).join('') : c.quote.map(esc).join(' ... ');
     return `<div class="hs-src"><div class="hd"><span class="kd">${esc(c.kind || 'Source')}</span>${c.when ? `<span class="wh">${esc(c.when)}</span>` : ''}</div>
       <div class="bd">${c.title ? `<h4>${esc(c.title)}</h4>` : ''}${c.origin ? `<div class="og">${c.origin}</div>` : ''}
       ${q ? `<blockquote>${q}</blockquote>` : ''}${c.draw && DRAW[c.draw] ? `<div class="dr">${DRAW[c.draw]()}<span class="dn">${esc(c.dnote || 'A drawing, not a photograph, and not to scale.')}</span></div>` : ''}
@@ -437,8 +443,12 @@
     riau: { lon: 104.45, lat: 0.9, name: 'Riau', dx: 11, dy: 8, a: 'start' },
     palembang: { lon: 104.75, lat: -2.98, name: 'Palembang', dx: 10, dy: 4, a: 'start' },
     batavia: { lon: 106.85, lat: -6.1, name: 'Batavia', dx: -8, dy: -10, a: 'end' },
+    penang: { lon: 100.3, lat: 5.4, name: 'Penang', dx: -9, dy: -2, a: 'end' },
+    bencoolen: { lon: 102.27, lat: -3.8, name: 'Bencoolen', dx: 10, dy: 4, a: 'start' },
   };
   const SIZE = ['', 'small', 'busy', 'main'], RAD = [0, 3.8, 6.5, 9.5];
+  // An era marked held shows who held each port instead of how busy it was: b British, d Dutch, n no European post.
+  const HOLD = { b: 'British post', d: 'Dutch post', n: 'no European post' };
   // Each era: [port, 1 small | 2 busy | 3 main, what the sources say]. The facts are cited in topics/h-temasek.js.
   const ERAS = {
     1350: { y: 'about 1350', sum: 'About 1350, Temasek is the port of call in the strait, trading with China.', ports: [
@@ -465,6 +475,13 @@
       ['batavia', 3, 'Batavia: still the Dutch centre in Asia.'],
       ['melaka', 1, 'Melaka: Dutch, a healthy town but with little trade, an English visitor wrote in 1711.'],
       ['singapura', 1, 'Singapura: in Johor’s lands, with a few small settlements by the sea.']] },
+    1818: { y: 'late 1818', chip: '1818', held: true, sum: 'Late in 1818, the Dutch are back in their ports, Melaka among them, and keep a garrison at Riau. The British hold Penang, far to the north, and Bencoolen, on the far side of Sumatra.', ports: [
+      ['penang', 'b', 'Penang: British since 1786, by treaties with the Sultan of Kedah. It lies at the northern end of the strait.'],
+      ['bencoolen', 'b', 'Bencoolen: British, on the west coast of Sumatra, governed by Stamford Raffles from March 1818. Its only real export is pepper, and it lies off the route between India and China.'],
+      ['melaka', 'd', 'Melaka: handed to the British for safekeeping in 1795, during the wars in Europe, and given back to the Dutch in 1818.'],
+      ['riau', 'd', 'Riau: in November 1818 the Dutch agree with Sultan Abdul Rahman of Johor to keep a garrison here, which gives them control of the main passage through the strait.'],
+      ['batavia', 'd', 'Batavia: the centre of Dutch rule. Dutch ports tax British ships heavily.'],
+      ['singapura', 'n', 'Singapura: the Temenggong, who keeps order here for the Sultan of Johor, lives by the river with his followers, beside Chinese planters growing gambier. There is no Dutch post.']] },
   };
   const ERA_IDS = Object.keys(ERAS);
   S.css('history-ports', `
@@ -472,6 +489,9 @@
 .hs-svg .pd.s2{fill:color-mix(in srgb,var(--subj) 60%,var(--paper))}
 .hs-svg .pd.s1{fill:var(--ink2)}
 .hs-svg .pd.u{fill:var(--ink)}
+.hs-svg .pd.hb{fill:var(--subj)}
+.hs-svg .pd.hd{fill:var(--ink)}
+.hs-svg .pd.hn{fill:var(--paper);stroke:var(--subj);stroke-width:2.2}
 .hs-svg .pr{fill:none;stroke:var(--shu);stroke-width:2.4}
 .hs-svg .pl.sel{fill:var(--shu)}
 .hs-svg .pl{cursor:pointer}
@@ -484,16 +504,21 @@
     Object.values(SLAND).forEach((pp) => { g += `<path class="land" d="${smooth(pp, true, SPX, SPY)}"/>`; });
     g += '</g>';
     const T = (x, y, cls, t, a, extra = '') => `<text class="${cls} halo" x="${x}" y="${y}"${a ? ` style="text-anchor:${a}"` : ''}${extra}>${t}</text>`;
-    g += T(180, 22, 'ln', 'Malay Peninsula') + T(150, 196, 'ln', 'Sumatra') + T(316, 312, 'ln', 'Java');
+    g += T(198, 22, 'ln', 'Malay Peninsula') + T(150, 196, 'ln', 'Sumatra') + T(316, 312, 'ln', 'Java');
     g += T(120, 64, 'sn', 'Strait of Melaka', null, ' transform="rotate(35 120 60)"') + T(280, 60, 'sn', 'South China Sea');
-    const era = ERAS[o.era], show = o.sizes;
+    const era = ERAS[o.era], show = o.sizes || era.held;
     era.ports.forEach(([k, sz]) => {
-      const p = SPORT[k], x = SPX(p.lon), y = SPY(p.lat), r = show ? RAD[sz] : 5;
+      const p = SPORT[k], x = SPX(p.lon), y = SPY(p.lat), r = era.held ? 6 : show ? RAD[sz] : 5;
       if (o.sel === k) g += `<circle class="pr" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(r + 4).toFixed(1)}"/>`;
-      g += `<circle class="pd ${show ? 's' + sz : 'u'}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r}" data-p="${k}"/>`;
+      g += `<circle class="pd ${era.held ? 'h' + sz : show ? 's' + sz : 'u'}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r}" data-p="${k}"/>`;
       g += T((x + p.dx).toFixed(1), (y + p.dy).toFixed(1), `pl${o.sel === k ? ' sel' : ''}`, p.name, p.a, ` data-p="${k}"`);
     });
-    if (show) {
+    if (era.held) {
+      Object.entries(HOLD).forEach(([h, t], i) => {
+        const y = 256 + i * 20;
+        g += `<circle class="pd h${h}" cx="20" cy="${y}" r="6"/>` + T(36, y + 4, 'lg', t, 'start');
+      });
+    } else if (show) {
       [[3, 'main port'], [2, 'busy port'], [1, 'small port']].forEach(([sz, t], i) => {
         const y = 256 + i * 20;
         g += `<circle class="pd s${sz}" cx="20" cy="${y}" r="${RAD[sz]}"/>` + T(36, y + 4, 'lg', t, 'start');
@@ -501,7 +526,7 @@
     }
     return g + `<rect class="frame" x="0.5" y="0.5" width="339" height="${SH - 1}" rx="4"/>`;
   }
-  // cfg: era ('1350' | '1450' | '1550' | '1650' | '1750'), eras (the chips offered; default all, or none when static),
+  // cfg: era ('1350' | '1450' | '1550' | '1650' | '1750' | '1818'), eras (the chips offered; default all, or none when static),
   // mode: 'explore' | 'find' (tap the port asked for; answer: a port id; wrong: { port: message }), static.
   S.widget('ports', (host, cfg, ctx) => {
     const mode = cfg.static ? 'show' : cfg.mode || (ctx.free ? 'explore' : 'show');
@@ -516,14 +541,15 @@
     const pick = el('div', 'hs-pick');
     if (mode !== 'show') w.appendChild(pick);
     const note = el('div', 'hs-note'); note.setAttribute('aria-live', 'polite'); w.appendChild(note);
-    w.appendChild(el('div', 'hs-cap', 'A simplified map. Dot sizes summarise what the sources say; they are not counts of ships.'));
-    const sizes = () => mode !== 'find' || done;
+    const cap = el('div', 'hs-cap'); w.appendChild(cap);
+    const sizes = () => mode !== 'find' || done || !!ERAS[era].held;
     const said = (k) => (ERAS[era].ports.find((q) => q[0] === k) || [])[2] || '';
     function paint() {
       const E = ERAS[era];
-      chips.innerHTML = eras.map((id) => `<button type="button" data-era="${id}" aria-pressed="${id === era}">c. ${id}</button>`).join('');
+      chips.innerHTML = eras.map((id) => `<button type="button" data-era="${id}" aria-pressed="${id === era}">${ERAS[id].chip || 'c. ' + id}</button>`).join('');
       svg.innerHTML = strait({ era, sel, sizes: sizes() });
-      svg.setAttribute('aria-label', `A simplified map of the Strait of Melaka ${E.y}. ${sizes() ? E.ports.map(([k, sz]) => `${SPORT[k].name}: ${SIZE[sz]}`).join('; ') + '.' : 'Ports: ' + E.ports.map(([k]) => SPORT[k].name).join(', ') + '.'}`);
+      svg.setAttribute('aria-label', `A simplified map of the Strait of Melaka ${E.y}. ${sizes() ? E.ports.map(([k, sz]) => `${SPORT[k].name}: ${E.held ? HOLD[sz] : SIZE[sz]}`).join('; ') + '.' : 'Ports: ' + E.ports.map(([k]) => SPORT[k].name).join(', ') + '.'}`);
+      cap.textContent = E.held ? 'A simplified map. The colours show who held each port in late 1818.' : 'A simplified map. Dot sizes summarise what the sources say; they are not counts of ships.';
       pick.innerHTML = E.ports.map(([k]) => `<button type="button" data-p="${k}" aria-pressed="${k === sel}">${SPORT[k].name}</button>`).join('');
       if (mode === 'find' && !done) note.textContent = sel ? (bad ? '' : `${SPORT[sel].name}: chosen. Check when you are sure.`) : 'Tap a port on the map, or its name.';
       else note.textContent = sel ? said(sel) : E.sum;
@@ -558,12 +584,12 @@
         if (mode !== 'find') return { ok: true };
         if (sel === cfg.answer) { done = true; paint(); return { ok: true }; }
         bad = true; paint();
-        return { ok: false, msg: (cfg.wrong && cfg.wrong[sel]) || `Not ${SPORT[sel].name}. Who ruled the strait’s busiest port ${ERAS[era].y}, and where was it?` };
+        return { ok: false, msg: (cfg.wrong && cfg.wrong[sel]) || (ERAS[era].held ? `Not ${SPORT[sel].name}. Who held it ${ERAS[era].y}, and does it lie on the route between India and China?` : `Not ${SPORT[sel].name}. Who ruled the strait’s busiest port ${ERAS[era].y}, and where was it?`) };
       },
       retry() { bad = false; paint(); },
       reveal() { sel = cfg.answer; done = true; paint(); },
       lock() { done = true; },
     };
   });
-  S.histPorts = { ERAS, SPORT, SPX, SPY };
+  S.histPorts = { ERAS, SPORT, SPX, SPY, HOLD };
 })();

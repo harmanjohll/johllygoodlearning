@@ -10,8 +10,7 @@
    chronology, evidence, causation, accounts and historical empathy.
    Sources are questioned, as the syllabus says, for their origins,
    nature, purpose and content.
-   This file holds lessons 1 to 5. The British trading post is still to
-   come. Interactives are in widgets/history.js (among them the ports map
+   This file holds all six lessons of the unit. Interactives are in widgets/history.js (among them the ports map
    of the strait, era by era); the clips, the tellers figure and the
    voice screen are in widgets/clip.js.
    Lesson 4, One fall, two tellers, sets two accounts of Singapura's fall
@@ -79,6 +78,61 @@
    - The ports map summarises these articles, era by era, as main, busy
      or small: never a count of ships. The three voices on the last
      screen are imagined tellings, shown as models, never as sources.
+   Lesson 6, A British trading post, follows the syllabus's last aims for
+   the unit: why Singapore was chosen as a British trading post, how it
+   was established, and the roles of individuals from 1819 to 1826, with
+   the key knowledge of the rivalry between the British and the Dutch,
+   and the values that beliefs and attitudes shaped people's actions and
+   that key individuals contributed. Its facts are from the Wikipedia
+   articles on the Founding of modern Singapore, Stamford Raffles,
+   William Farquhar, John Crawfurd, Temenggong Abdul Rahman, Hussein Shah
+   of Johor, the Anglo Dutch Treaty of 1824 and the Straits Settlements,
+   read on 20 Dec 2026, and from the English text of the treaty of
+   6 February 1819 (Treaty of Friendship and Alliance), as transcribed on
+   Wikisource, which is the only source quoted.
+   - Why: British trade with China growing; Penang from Kedah, 1786 and
+     1791; Dutch ports handed to the British for safekeeping by the Kew
+     Letters of 1795, Melaka among them, and given back by 1818, when the
+     Dutch taxed British ships heavily; in November 1818 the Dutch agreed
+     with Sultan Abdul Rahman to garrison Riau, giving them control of
+     the main passage. Raffles, governor of Bencoolen from 22 March 1818
+     (whose only real export was pepper), persuaded the governor in India
+     to back a post in the south, without provoking the Dutch.
+   - Arrival: the articles differ, 28 or 29 January 1819, so the lesson
+     says late January. The provisional agreement with the Temenggong is
+     dated 30 January in Article 1 of the treaty itself.
+   - Johor's succession: the old sultan's death is dated 1811 in one
+     article and given without a year in another, so no year is given;
+     Hussein away in Pahang for his wedding, the younger son made sultan
+     with Bugis support; Hussein in exile on Penyengat, in Riau; the
+     Temenggong, his supporter and relative by marriage, helped bring him
+     to Singapore. The treaty's payments: 5,000 and 3,000 Spanish dollars a
+     year (Articles 2 and 3).
+   - The people before 1819: the Temenggong moved there in 1811; Raffles
+     and Farquhar wrote of 400 to 500 people; a BiblioAsia article quoted
+     in the Founding article gives barely 150; another estimate is about
+     1,000; a member of the 1819 party recalled "upwards of 100" Chinese,
+     and the Temenggong had funded Teochew gambier plantations. The diary's
+     author is named differently in different articles, so he is not
+     named. That gambier is a plant crop is general knowledge.
+   - Roles: Raffles back from October 1822 to June 1823, the Jackson Plan,
+     the meeting of 1823 that led to Raffles Institution, his longest stay
+     eight months; Farquhar Resident 1819 to 1823, the police in 1820,
+     houses and godowns on the Padang and riverbanks against Raffles'
+     wishes, poor communication with Raffles; his claim of 1824, decided
+     against him in 1825, and his dispute of Lady Raffles' memoir of 1830.
+     Crawfurd Resident from 1823; the agreement of 2 August 1824 with
+     large payments to Hussein and the Temenggong (whether it ceded the
+     island is not said in the articles in hand, so it is not said here);
+     the Singapore Chronicle from 1824, which he edited and wrote for.
+   - 1824 and 1826: talks from 1820, pressed by merchants, stalled until
+     1823, when Singapore's value was understood; the treaty in London of
+     17 March 1824 (the Dutch abandon claims north of the strait, cede
+     Melaka and accept Singapore; Britain cedes Bencoolen); about 5,000
+     people by the end of May 1819; the Straits Settlements in 1826.
+   - Farquhar, Raffles and Munshi Abdullah are described, never quoted.
+     The three voices on the last screen are imagined tellings, shown as
+     models, never as sources.
    Sources rule: every quotation is real and cited, never invented.
    - Wang Dayuan's words are Paul Wheatley's translation in The Golden
      Khersonese (Kuala Lumpur: University of Malaya Press, 1961), as
@@ -254,6 +308,26 @@
     },
   };
 
+  // The treaty of 6 February 1819, quoted from its English text as transcribed on Wikisource (Treaty of Friendship and
+  // Alliance, 1819), with its own spelling and capitals. Only whole phrases are quoted; nothing is reworded inside quotes.
+  const TREATY = {
+    type: 'source', short: 'Treaty of 1819', kind: 'Treaty', when: '6 February 1819',
+    title: 'Treaty of Friendship and Alliance',
+    origin: 'Agreed at Singapore on 6 February 1819 by Stamford Raffles, for the English East India Company, and by Hussein, as Sultan of Johor, and the Temenggong, whom it calls “Chief of Singapoora”.',
+    quote: ['... the sum of Spanish Dollars Five Thousand annually; for and during the time that the said Company may, by virtue of this Treaty, maintain a Factory or Factories on any part of His Highness’ hereditary Dominions ...',
+      '... will not admit or consent to the Settlement in any part of their Dominions of any other Power European or American.',
+      'The port of Singapoora is to be considered under the immediate protection and subject to the Regulation of the British Authorities.'],
+    qparts: ['Article 2, the payment to Hussein', 'Article 5', 'Article 8'],
+    text: '<span class="small">Factory: a trading post, where a company’s agents traded. Dominions: lands ruled by someone. Article 3 gives the Temenggong 3,000 Spanish dollars a year.</span>',
+    cite: 'From the English text of the treaty, as transcribed on Wikisource; spelling and capitals as in the original.',
+    lens: {
+      origin: 'Agreed on 6 February 1819 by Raffles for the Company, and by Hussein and the Temenggong, the rulers it bound.',
+      nature: 'A treaty: a written agreement, meant to bind both sides to their promises.',
+      purpose: 'To give the Company a lasting right to a trading post at Singapore, and to keep other European powers out of Johor’s lands.',
+      content: 'Yearly payments to Hussein and the Temenggong; trading posts on Johor’s lands; no other European or American power to settle there; the port under British protection and regulation.',
+    },
+  };
+
   /* ---------- the fall of Singapura, as two tellers tell it (drawn clips, widgets/clip.js) ---------- */
   // The scenes follow historians' summaries of each telling (the Wikipedia articles on Parameswara, the Kingdom of Singapura
   // and the Malacca Sultanate, read on 19 Dec 2026). Nothing is quoted. The Annals give no years, so their clip shows none.
@@ -390,8 +464,7 @@
   window.Studio.topic({
     id: 'h-temasek', subject: 'history', floor: 1,
     unit: 'Sec 1: Unit 1, 1299 to the early 1800s',
-    blurb: 'Seven hundred years ago the island was a busy port called Temasek. How do we know, why did it grow, and how did it fall? You will put events in order, question real sources as a historian does, sail the monsoons, and weigh two tellings of its fall.',
-    coming: ['A British trading post'],
+    blurb: 'Seven hundred years ago the island was a busy port called Temasek. How do we know, why did it grow, and how did it fall? You will put events in order, question real sources as a historian does, sail the monsoons, weigh two tellings of its fall, and see how it became a British trading post in 1819.',
 
     lessons: [
       /* ---------------- 1 ---------------- */
@@ -794,6 +867,106 @@
         say: { prompt: 'Explain why Singapore declined as a port after 1400 and stayed small until the early 1800s.',
           ref: 'After its last king fled about 1400, the trade of the strait moved to Melaka, whose rulers made it safe and well run: the Orang Laut patrolled the sea, China protected it from Siam, and traders had warehouses and harbour masters. Melaka stayed important under the Portuguese, who took it in 1511, and the Dutch, who took it in 1641, while traders also went to rival ports such as Johor, Batavia and later Riau. Singapore was now a small part of the lands of Johor, and Portuguese raiders burnt its settlement in 1613, so for about two hundred years no ruler made it a port again.' },
       },
+
+      /* ---------------- 6 ---------------- */
+      {
+        id: 'post', title: 'A British trading post', mins: 9, ideas: ['lh-1819'],
+        goal: 'Explain why the British chose Singapore in 1819, describe how the trading post was set up, and weigh the parts that different people played.',
+        screens: [
+          { type: 'multi', title: 'Why a new base?',
+            text: ['By the early 1800s, British ships carried a growing trade between India and China through the Strait of Melaka. The British had held Penang, near the northern end of the strait, since 1786.',
+              'During the wars in Europe the British had looked after Dutch ports, Melaka among them, for safekeeping. By 1818 the Dutch were back in them, and they taxed British ships heavily. The map shows the strait late in 1818. Tap a port to read about it.'],
+            fig: { type: 'ports', era: 1818, static: true },
+            ask: 'Why did the British want a new base at the southern end of the strait? Choose all that fit.',
+            options: ['British trade with China was growing, and its ships needed a safe port on the way', 'Dutch ports taxed British ships heavily', 'A Dutch garrison at Riau gave the Dutch control of the main passage through the strait', 'The British wanted to grow spices on the island', 'The Sultan of Johor had asked Britain to rule his lands'], answers: [0, 1, 2],
+            hint: 'Think about British trade, and about who now held the ports along its route. Tap Riau on the map.',
+            why: 'The British needed bases along the route of their growing trade with China. Once the Dutch were back in their ports they taxed British ships heavily, and in November 1818 they agreed with the sultan of Johor to keep a garrison at Riau, beside the main passage. This rivalry between the British and the Dutch is the background to everything that follows.' },
+          { type: 'widget', title: 'Where would you put it?',
+            text: `In late 1818 Stamford Raffles, the governor of Bencoolen, persuaded the British governor in India to let him find a site for a new ${term('trading post')} at the southern end of the strait, so long as he did not provoke the Dutch.`,
+            ask: 'Tap the place you would choose, then check.',
+            widget: { type: 'ports', mode: 'find', era: 1818, answer: 'singapura',
+              wrong: { penang: 'Penang is already British, but it lies near the northern end of the strait. Ships bound for China must still pass the southern entrance.', bencoolen: 'Bencoolen is British, but it lies on the far side of Sumatra, off the route between India and China.', melaka: 'Melaka was given back to the Dutch in 1818. Taking it would provoke them.', riau: 'A Dutch garrison has held Riau since November 1818. A British post there would provoke the Dutch.', batavia: 'Batavia is the centre of Dutch rule, far to the south in Java.' } },
+            hint: 'Look for a place at the southern entrance of the strait with no European post.',
+            hint2: 'Look just north of Riau, at the tip of the peninsula.',
+            why: 'Raffles landed on Singapore in late January 1819. It lay at the southern entrance of the strait, on the route between India and China, and the Dutch had no post there. As in Temasek’s day, nearly five hundred years before, its position was its great advantage.' },
+          { type: 'choice', title: 'A kingdom with two sultans',
+            text: [`On the island Raffles found the ${term('Temenggong')}, a Malay noble who kept order there for the Sultan of Johor. On 30 January 1819 the Temenggong agreed to a British trading post. But a treaty also needed the sultan’s approval.`,
+              'And Johor had two possible sultans. When the old sultan died, his elder son, Hussein, was away in Pahang for his wedding, and the younger son was made sultan instead. The younger son ruled from Riau, under the influence of the Bugis and the Dutch, while Hussein lived nearby in exile.'],
+            ask: 'Raffles needed a sultan’s approval, and the sultan at Riau was under Dutch influence. What did he do?',
+            options: ['He recognised the elder son, Hussein, as Sultan of Johor, and the Temenggong helped bring Hussein from Riau', 'He asked the Dutch for permission', 'He took the island by force', 'He waited until the sultan at Riau agreed'], answer: 0,
+            wrong: { 1: 'Asking the Dutch would have ended the plan. Who else had a claim to be sultan?', 2: 'Raffles had orders not to provoke the Dutch. Who else had a claim to be sultan?', 3: 'The sultan at Riau was under the influence of the Dutch, who would not let him agree. Who else had a claim?' },
+            hint: 'Johor had two possible sultans. Which one was not under Dutch influence?',
+            why: 'Raffles recognised Hussein as the rightful Sultan of Johor. The Temenggong, Hussein’s supporter and his relative by marriage, helped bring him secretly from Riau to Singapore. The quarrel over Johor’s throne gave Raffles a way in: a sultan whose approval he could get, and who would owe his title to the British.' },
+          { type: 'choice', title: 'The treaty of 1819',
+            text: 'On 6 February 1819 Raffles signed a treaty with Hussein and the Temenggong. Read the three passages from it.',
+            fig: Object.assign({ static: true }, TREATY),
+            ask: 'According to the treaty, what did Hussein and the Temenggong grant, and what did they get in return?',
+            options: ['Trading posts on Johor’s lands, with the port under British protection, in return for yearly payments and protection', 'The whole of Johor, in return for a single payment', 'The right to rule all the people of Johor', 'Melaka, in return for Bencoolen'], answer: 0,
+            wrong: { 1: 'Read the first passage again. Is the money paid once, or every year? Is it for all of Johor?', 2: 'The treaty speaks of a Factory and of the port. Does it hand over the people of Johor?', 3: 'Melaka and Bencoolen were exchanged later, in 1824, between Britain and the Netherlands.' },
+            hint: 'A Factory, in the treaty’s English, is a trading post. Look at how often the money is paid.',
+            why: 'The treaty let the English East India Company keep “a Factory or Factories”, trading posts, on Johor’s lands, and put the port of Singapore under British protection and regulation. In return Hussein was to be paid 5,000 Spanish dollars a year and the Temenggong 3,000, with the Company’s protection. It did not hand over Johor or its people.' },
+          { type: 'choice', title: 'Reading between the lines',
+            text: 'In Article 5, Hussein and the Temenggong promise that they “will not admit or consent to the Settlement in any part of their Dominions of any other Power European or American”.',
+            ask: 'What can you infer about why Raffles wanted Article 5?',
+            options: ['To keep the Dutch, and any other European power, out of Johor’s lands, so the British post would have no rival close by', 'He expected an American fleet to attack Singapore', 'To stop all trade with Johor', 'To protect Hussein from his brother'], answer: 0,
+            wrong: { 1: 'An inference goes one careful step beyond the source. Which European power had just put a garrison at Riau?', 2: 'The article is about other powers settling, not about trade. Which power did Raffles have most reason to fear?', 3: 'The article says nothing of Hussein’s brother. Which power was the British post’s rival?' },
+            hint: 'Think back to the map of late 1818. Which European power was close by?',
+            why: 'Raffles had come because the Dutch held the ports around the strait. Article 5 bound Johor’s rulers not to let the Dutch, or any other European or American power, settle in their lands. A treaty’s words show what each side wanted to protect. The Dutch soon protested that the treaty was invalid, since they held Johor to be under their influence.' },
+          { type: 'choice', title: 'Who lived there in 1819?',
+            text: ['The island was not empty in 1819. The Temenggong had moved there with his family and followers in 1811. Chinese planters, Teochews, grew gambier, a plant crop, on plantations the Temenggong had paid to open, and one of Raffles’ party wrote in his diary of meeting more than 100 Chinese.',
+              'How many people lived there? Raffles and Farquhar wrote of 400 to 500 people with the Temenggong. One account gives barely 150; another estimate is about 1,000.'],
+            ask: 'What is the most careful conclusion from these figures?',
+            options: ['People already lived and worked on the island, but how many is uncertain', 'Nobody lived on the island before the British came', 'About 1,000 people lived there, since that is the largest figure', 'The figures disagree, so none of them can be used'], answer: 0,
+            wrong: { 1: 'Every figure is more than zero, and the Temenggong had lived there since 1811.', 2: 'The largest figure is not more likely to be right. What do all the figures agree on?', 3: 'Sources that disagree can still agree on something. What do they all show?' },
+            hint: 'Ask what all the figures agree on, and where they differ.',
+            why: 'All the sources agree that people lived on the island before 1819: the Temenggong and his followers, and Chinese gambier planters among them. They differ on how many, so a historian gives the range and says it is uncertain. The year 1819 marks the founding of a British trading post on an island where people already lived.' },
+          { type: 'sort', title: 'Who did what?',
+            ask: 'Three men led the British settlement in its first years. Sort what each did.', bins: ['Raffles', 'Farquhar', 'Crawfurd'],
+            items: [['Chose the island and signed the treaty of 1819', 0], ['Had a town plan drawn up that gave each community its own area', 0], ['Called a meeting in 1823 to found a school, which became Raffles Institution', 0],
+              ['Ran the settlement as its first Resident, from 1819 to 1823', 1], ['Set up its first police force, in 1820', 1], ['Allowed houses and warehouses on ground Raffles wanted kept clear', 1],
+              ['Became Resident in 1823, after Farquhar', 2], ['Signed a treaty in 1824 with Hussein and the Temenggong, who were paid large sums', 2], ['Helped edit the settlement’s first newspaper', 2]],
+            hint: 'Raffles came for a few months at a time. Who ran the settlement day to day, first and then later?',
+            hint2: 'Farquhar was Resident first, from 1819; Crawfurd followed him in 1823.',
+            why: `Raffles chose the island and signed the treaty, and on his last visit, from October 1822 to June 1823, had a town plan drawn up, made new rules and called the meeting that founded Raffles Institution. Farquhar, the first ${term('Resident')}, ran the settlement from 1819 to 1823, often on his own, since communication with Raffles, far away in Bencoolen, was poor; he set up the police and let the town grow fast. Crawfurd followed him in 1823, signed the treaty of 1824 and helped edit the Singapore Chronicle, its first newspaper.` },
+          { type: 'choice', title: 'Who founded it?',
+            text: ['In 1824 Farquhar complained to the Company’s directors in London that he, not Raffles, had founded Singapore. Raffles denied it, and in 1825 the directors decided against Farquhar. When Raffles’ widow later published a book about his life giving Raffles the credit, Farquhar disputed it again.',
+              'Raffles spent at most eight months at a time in Singapore. Farquhar ran it for its first four years.'],
+            ask: 'Why might the two men’s accounts of the founding differ?',
+            options: ['Each told it from his own place in the story, with his own name and career at stake', 'One of them must have been lying about everything', 'Farquhar did not know what Raffles had done', 'The directors in London had seen it all happen'], answer: 0,
+            wrong: { 1: 'Both may tell some truth: Raffles did choose the island, and Farquhar did run it. Why would each stress his own part?', 2: 'Farquhar was there in 1819, beside Raffles. Why might he stress his own part?', 3: 'The directors were in London, far away. They judged from what each man wrote.' },
+            hint: 'Ask of each account: who told it, and what did he stand to gain?',
+            why: 'Accounts reflect the points of view and interests of their authors. Raffles chose the island and made the treaty; Farquhar built the settlement up day by day. Each stressed his own part, and each had his reputation at stake. Historians still debate the part each played, and remember that without the Temenggong and Hussein there would have been no treaty.' },
+          { type: 'choice', title: 'Settled in 1824',
+            text: ['The Dutch protested at the British post. Talks between Britain and the Netherlands began in 1820, pressed by British merchants, but stalled until 1823, when the value of Singapore’s trade was understood. By then the settlement had grown from a few hundred people to thousands.',
+              'On 17 March 1824 the two countries signed a treaty in London. The Dutch dropped their claims north of the strait, accepted a British Singapore and gave Melaka to Britain; Britain gave Bencoolen to the Netherlands.'],
+            ask: 'Why did the two governments agree to this treaty?',
+            options: ['Singapore’s trade had become too valuable for Britain to give up, and both sides wanted their rivalry over the strait settled', 'The Dutch had lost a war over Singapore', 'Hussein asked them to', 'Bencoolen had become the busiest port in the region'], answer: 0,
+            wrong: { 1: 'There was no war over Singapore. The two governments talked for years. What had changed by 1823?', 2: 'This treaty was between Britain and the Netherlands alone. What had changed by 1823?', 3: 'Bencoolen’s only real export was pepper. Which port had grown fast?' },
+            hint: 'The talks stalled until 1823. What was understood by then?',
+            why: 'Singapore grew fast: about 5,000 people by the end of May 1819, and a busy port when Raffles returned in 1822. Once its value was understood, Britain would not give it up, and both sides wanted clear spheres of their own: the British north of the strait, the Dutch south of it. In 1826 Penang, Melaka and Singapore were joined under one British government as the Straits Settlements.' },
+          { type: 'voice', title: 'February 1819, in their shoes', open: true, btn: 'Done',
+            text: 'Beliefs, interests and fears shaped what people did. Choose someone on the island just after the treaty, and tell in three or four sentences what they will do next, and why.',
+            event: 'Singapore in February 1819: the treaty has just been signed, the British flag flies on the hill above the river, and Raffles has sailed away, leaving Farquhar in charge. The Dutch at Riau and Melaka are close by.',
+            topic: 'Singapore in 1819',
+            voices: [
+              { name: 'The Temenggong', note: 'You came to the island in 1811 and keep order here for the Sultan of Johor. The plantations here were opened with your money.',
+                model: 'I have kept order on this island since 1811, and the plantations here were opened with my money. The British promise me 3,000 Spanish dollars a year, their protection, and half the duties from our own boats, and their ships will bring trade back to the island. But the Dutch hold Riau, close by, and the sultan there is under their influence. If the Dutch ask, I may say I was pressed into this, so that whoever wins, my people are safe.' },
+              { name: 'Hussein', note: 'You are the elder son of the old sultan. Your younger brother was made sultan while you were away at your wedding.',
+                model: 'When my father died I was away in Pahang for my wedding, and my younger brother was made sultan in my place. For years I have lived in exile with little. Now the British call me Sultan of Johor and will pay me 5,000 Spanish dollars a year. I know they need my name on their treaty, and that the Dutch and my brother’s supporters will be angry. I will stay close to the British, for now my title depends on them.' },
+              { name: 'A Teochew gambier planter', note: 'You came to grow gambier on the hills behind the river, with money the Temenggong advanced you.',
+                model: 'I came here to grow gambier on the hills behind the river, with money the Temenggong advanced to us, to be repaid in gambier. Now foreign ships anchor in the river and soldiers clear the ground by the shore. If more ships come, more buyers come, and I may sell my crop for a better price. But I owe the Temenggong, not these strangers, so I will see which way things go before I trust them.' },
+            ],
+            points: ['Stays inside what the sources allow: the treaty, the payments, the Dutch close by, the people already on the island', 'Shows how this person’s interests, loyalties or fears shape what they do next', 'Gives a reason a person of the time would give, not one from today'],
+            after: 'A telling in someone else’s voice is never marked. The test is whether that person could have said it, and whether their interests and beliefs, not yours, drive what they do.' },
+        ],
+        takeaways: [
+          'Rivalry with the Dutch, who taxed British ships and held a garrison at Riau, and a growing trade with China, led the British to seek a base at the southern end of the strait; Singapore lay on the route, with no Dutch post.',
+          'Raffles used the quarrel over Johor’s throne: he recognised Hussein as sultan, and on 6 February 1819 Hussein and the Temenggong allowed a British trading post in return for yearly payments.',
+          'Many people shaped the settlement: Raffles, Farquhar, Crawfurd, the Temenggong and Hussein. In 1824 the Dutch accepted a British Singapore, and in 1826 it became one of the Straits Settlements.',
+        ],
+        say: { prompt: 'Explain why the British set up a trading post in Singapore in 1819, and how they did it.',
+          ref: 'British trade with China was growing, and the Dutch, back in their ports by 1818, taxed British ships heavily and kept a garrison at Riau, controlling the main passage through the strait. The British wanted a base of their own at the southern end. Singapore lay at the southern entrance, on the route between India and China, with no Dutch post. Raffles made an agreement with the Temenggong, then recognised Hussein, the elder son of the old sultan, as Sultan of Johor, since the sultan at Riau was under Dutch influence. On 6 February 1819 Hussein and the Temenggong signed a treaty allowing a British trading post, in return for yearly payments and protection.' },
+      },
     ],
 
     keyIdeas: [
@@ -809,6 +982,9 @@
       { id: 'melaka', text: '<b>Melaka</b>, founded about 1400, drew the trade of the strait because its rulers made it safe and well run: the Orang Laut patrolled the sea, China’s protection kept Siam away, and traders had warehouses and harbour masters. Singapura, now under Melaka’s influence, declined.', say: 'Why did Melaka, not Singapura, lead the trade of the strait in the 15th century?' },
       { id: 'decline', text: 'Melaka stayed important under the <b>Portuguese</b> (from 1511) and the <b>Dutch</b> (from 1641), and the <b>Johor Sultanate</b>, founded in 1528 by a son of Melaka’s last sultan, ruled the lands around Singapore. Taking a port did not mean controlling its trade: traders could go to rival ports.', say: 'What happened to Melaka and to Singapore between 1511 and 1750?' },
       { id: 'continuity', text: '<b>Change and continuity</b>: what changes over time, and what stays the same. In the strait the busiest port changed again and again; the monsoons, the routes between China and India, and traders seeking a safe, cheap port stayed the same.', say: 'What changed, and what stayed the same, in the strait from 1350 to 1750?' },
+      { id: 'why1819', text: 'The British chose <b>Singapore</b> in 1819 because of their <b>rivalry with the Dutch</b>. Their trade with China was growing, while the Dutch, back in their ports by 1818, taxed British ships heavily and kept a garrison at Riau. Singapore lay at the southern entrance of the strait, on the route between India and China, with no Dutch post.', say: 'Why did the British choose Singapore for a trading post in 1819?' },
+      { id: 'treaty1819', text: 'On <b>6 February 1819</b> Raffles signed a treaty with <b>Hussein</b>, whom the British recognised as Sultan of Johor, and the <b>Temenggong</b>. It allowed the English East India Company trading posts on Johor’s lands, in return for 5,000 and 3,000 Spanish dollars a year, and kept other European powers out.', say: 'How was the British trading post set up in 1819?' },
+      { id: 'roles', text: 'Many people shaped early Singapore. <b>Raffles</b> chose the island and laid down its plan; <b>Farquhar</b>, its first Resident, built it up from 1819 to 1823; <b>Crawfurd</b> followed him and signed the treaty of 1824; the <b>Temenggong</b> and <b>Hussein</b> agreed to it all. In 1824 the Dutch accepted a British Singapore, and in 1826 it became one of the <b>Straits Settlements</b>.', say: 'Describe the parts that Raffles, Farquhar, Crawfurd, the Temenggong and Hussein played from 1819 to 1826.' },
     ],
 
     glossary: [
@@ -839,6 +1015,16 @@
       { term: 'Riau', def: 'Johor’s port in the islands just south of Singapore, which boomed in the 18th century.' },
       { term: 'Bugis', def: 'Seafaring traders from Sulawesi. Their ships made Riau a centre for spices, and they held great power in Johor in the 18th century.' },
       { term: 'change and continuity', def: 'What changes over time, and what stays the same.' },
+      { term: 'East India Company', def: 'The English East India Company: a British trading company with its own ships, soldiers and officials, which ran Britain’s trade and lands in Asia.' },
+      { term: 'trading post', def: 'A settlement set up for trade, with warehouses, offices and a harbour. The treaty of 1819 calls it a factory.' },
+      { term: 'factory', def: 'In the treaty of 1819, a trading post, where a company’s agents traded.' },
+      { term: 'Temenggong', def: 'A Malay noble in charge of keeping law and order. In 1819 the Temenggong Abdul Rahman kept order on Singapore for the Sultan of Johor.' },
+      { term: 'Stamford Raffles', def: 'A British official, governor of Bencoolen from 1818, who chose Singapore and signed the treaty of 1819.' },
+      { term: 'Hussein', def: 'The elder son of a Sultan of Johor, passed over for his younger brother, whom the British recognised as Sultan of Johor in 1819.' },
+      { term: 'Resident', def: 'The official who ran a British settlement for the Company. Singapore’s first was William Farquhar, from 1819 to 1823; the second was John Crawfurd.' },
+      { term: 'Spanish dollar', def: 'A silver coin of Spain, used for trade across Asia in the 1800s.' },
+      { term: 'gambier', def: 'A plant crop grown by Chinese planters on Singapore before 1819.' },
+      { term: 'Straits Settlements', def: 'Penang, Melaka and Singapore, joined in 1826 under one British government.' },
     ],
 
     quiz: [
@@ -885,6 +1071,18 @@
         why: 'Melaka was founded about 1400, captured by the Portuguese in 1511 and taken by the Dutch in 1641. Johor was founded in 1528, by a son of the sultan who fled.' },
       { lesson: 'melaka', type: 'number', ask: 'The Portuguese held Melaka from 1511 until the Dutch took it in 1641. For how many years?', answer: 130, unit: 'years',
         why: '1641 − 1511 = 130 years.' },
+      { lesson: 'post', type: 'choice', ask: 'Why did the British look for a new base at the southern end of the strait in 1818?',
+        options: ['Dutch ports taxed British ships heavily, and a Dutch garrison at Riau controlled the main passage', 'The spice trade had moved to Singapore', 'The Sultan of Johor asked Britain to rule his lands', 'The Dutch had taken Penang'], answer: 0,
+        why: 'The Dutch, back in their ports by 1818, taxed British ships heavily and agreed with the sultan at Riau to keep a garrison there, beside the main passage. British trade with China needed a base of its own on the route.' },
+      { lesson: 'post', type: 'choice', ask: 'Why did Raffles recognise Hussein as Sultan of Johor in 1819?',
+        options: ['A treaty needed a sultan’s approval, and the sultan at Riau, Hussein’s younger brother, was under Dutch influence', 'Hussein already ruled Singapore', 'The Dutch asked him to', 'Hussein was the younger son'], answer: 0,
+        why: 'Hussein, the elder son, had been passed over while away at his wedding. Recognising him gave Raffles a sultan who would approve the treaty, without dealing with the sultan under Dutch influence.' },
+      { lesson: 'post', type: 'choice', ask: 'Who ran Singapore as its first Resident, from 1819 to 1823?',
+        options: ['William Farquhar', 'Stamford Raffles', 'John Crawfurd', 'Hussein'], answer: 0,
+        why: 'Farquhar ran the settlement for its first four years, often on his own, while Raffles was away in Bencoolen. Crawfurd followed him in 1823.' },
+      { lesson: 'post', type: 'order', ask: 'Put these in order, earliest first.',
+        items: ['The Dutch agree to keep a garrison at Riau', 'Hussein and the Temenggong sign a treaty with Raffles', 'Britain and the Netherlands sign a treaty in London', 'Penang, Melaka and Singapore become the Straits Settlements'],
+        why: 'The Riau garrison was agreed in November 1818, the treaty at Singapore signed on 6 February 1819, the treaty in London on 17 March 1824, and the Straits Settlements formed in 1826.' },
     ],
 
     explain: [
@@ -906,6 +1104,12 @@
       { q: 'The Portuguese captured Melaka in 1511. Why did this not give them control of the trade of the strait? Explain.', marks: 3,
         points: ['Their aim: to control the spice trade by holding the port it passed through', 'Traders could choose: many Asian traders took their goods to rival ports, such as Johor, and Melaka’s Muslim neighbours saw the Portuguese as rivals', 'The sultan’s family fought on, founding Johor in 1528, so the trade was spread over several rival ports, and holding one port could not control it'],
         model: 'The Portuguese took Melaka to control the spice trade, because the spices passed through it. But traders could choose where to go. The sultan’s family fought on from the south and founded Johor in 1528, Melaka’s Muslim neighbours saw the Christian Portuguese as rivals, and many Asian traders took their goods to rival ports such as Johor instead. The trade was spread over several ports, so holding one of them could not control it.' },
+      { q: 'Explain why Singapore was chosen as a British trading post in 1819.', marks: 4,
+        points: ['British trade with China was growing, and its ships needed a safe base on the route between India and China', 'Rivalry with the Dutch: back in their ports by 1818, they taxed British ships heavily', 'The Dutch garrison at Riau, from November 1818, gave them control of the main passage, so the British wanted a base at the southern end', 'Singapore lay at the southern entrance of the strait, on the route, with no Dutch post, and its rulers could be won over'],
+        model: 'British trade with China was growing, and British ships needed a safe base on the route between India and China. But the British and the Dutch were rivals: by 1818 the Dutch were back in their ports, where they taxed British ships heavily, and in November 1818 they agreed to keep a garrison at Riau, which gave them control of the main passage. So the British wanted a base of their own at the southern end of the strait. Singapore lay at its southern entrance, on the route, and the Dutch had no post there. Its Temenggong agreed to a trading post, and Raffles won the approval of a sultan by recognising Hussein, so a treaty was possible.' },
+      { q: 'Who deserves the credit for founding the British settlement in Singapore? Explain, using the parts played by at least two people.', marks: 4,
+        points: ['Raffles: chose the island, signed the treaty of 1819, and set the town plan and rules on his visit of 1822 to 1823', 'Farquhar: as first Resident from 1819 to 1823, ran it day to day and built it up, often on his own', 'The Temenggong and Hussein: their consent made the treaty possible; Crawfurd’s treaty of 1824 settled their place', 'A judgement: several people shaped it, the accounts differ (Farquhar’s claim of 1824, rejected in 1825), and the answer depends on what founding means'],
+        model: 'Several people deserve credit. Raffles chose the island, signed the treaty of 1819 and, on his visit of 1822 to 1823, laid down the town plan and new rules. But he spent at most eight months at a time there, and Farquhar, the first Resident, ran the settlement from 1819 to 1823, often on his own, and built it up fast; in 1824 he claimed that he had founded it, though the Company’s directors decided for Raffles. Without the Temenggong and Hussein there would have been no treaty at all. So if founding means choosing the place, the credit is mostly Raffles’; if it means building the settlement, Farquhar has a strong claim; and the treaty itself depended on its Malay rulers.' },
     ],
 
     simulate: [
@@ -913,19 +1117,19 @@
         prompts: ['Where is the longest gap between events? What might explain it?', 'Pick two events where one could have caused the other. Does the cause come first?'] },
       { title: 'The winds of the year', intro: 'Step through the months and watch the winds around the island.', widget: { type: 'monsoon', mode: 'explore', routes: ['china', 'india'] },
         prompts: ['In which months could a junk sail south from China?', 'Why would a trader from India and a trader from China seldom sail on the same wind?'] },
-      { title: 'Sources', intro: 'Seven sources on early Singapore. Choose one, then ask it four questions.', widget: { type: 'source', sources: [WANG, TRADE, GOLD, COINS, STONE, ANNALS, NAGARA] },
-        prompts: ['Which source was made with no wish to persuade anyone? Why does that matter?', 'Which two sources corroborate each other?'] },
+      { title: 'Sources', intro: 'Eight sources on Singapore, from the 14th century to 1819. Choose one, then ask it four questions.', widget: { type: 'source', sources: [WANG, TRADE, GOLD, COINS, STONE, ANNALS, NAGARA, TREATY] },
+        prompts: ['Which source was made with no wish to persuade anyone? Why does that matter?', 'Which two sources corroborate each other?', 'The treaty of 1819 was written to bind people to promises. How does that purpose shape what it says, and what it leaves out?'] },
       { title: 'Two tellers', intro: 'The fall of Singapura, told by the court of Johor and by a Portuguese visitor. Switch between them.', widget: { type: 'tellers', tellers: TELLERS },
         prompts: ['Pause each telling at the attack. Who comes, and why?', 'Which details would you trust most, and why?', 'Whose story is told by neither? What might they have seen?'] },
-      { title: 'Where the ships called', intro: 'The Strait of Melaka from about 1350 to about 1750. Step through the eras and tap a port.', widget: { type: 'ports', mode: 'explore' },
-        prompts: ['In which era is the trade most spread out between ports? Why?', 'Which port is on the map in every era? How did its importance change?', 'Pick two eras next to each other. What changed between them, and what stayed the same?'] },
+      { title: 'Where the ships called', intro: 'The Strait of Melaka from about 1350 to late 1818. Step through the eras and tap a port.', widget: { type: 'ports', mode: 'explore' },
+        prompts: ['In which era is the trade most spread out between ports? Why?', 'Which port is on the map in every era? How did its importance change?', 'Pick two eras next to each other. What changed between them, and what stayed the same?', 'In late 1818, why might the British see the Dutch at Riau as a threat?'] },
     ],
 
     mindmap: {
       root: 'Temasek',
-      nodes: ['Chronology', 'c. 1299', 'Malay Annals', 'Sources', 'Evidence', 'Wang Dayuan', 'Fort Canning Hill', 'Corroboration', 'Monsoons', 'Trade', 'Entrepôt', 'Geography', 'Srivijaya', 'Accounts', 'Melaka', 'Portuguese', 'Johor', 'Dutch'],
+      nodes: ['Chronology', 'c. 1299', 'Malay Annals', 'Sources', 'Evidence', 'Wang Dayuan', 'Fort Canning Hill', 'Corroboration', 'Monsoons', 'Trade', 'Entrepôt', 'Geography', 'Srivijaya', 'Accounts', 'Melaka', 'Portuguese', 'Johor', 'Dutch', 'British', 'Raffles', 'Farquhar', 'Temenggong'],
       links: [['Temasek', 'Chronology', 'is placed in time by'], ['Temasek', 'Sources', 'is known to us through']],
-      required: ['Chronology', 'c. 1299', 'Malay Annals', 'Sources', 'Evidence', 'Wang Dayuan', 'Fort Canning Hill', 'Corroboration', 'Monsoons', 'Trade', 'Entrepôt', 'Geography', 'Srivijaya', 'Accounts', 'Melaka', 'Portuguese', 'Johor', 'Dutch'],
+      required: ['Chronology', 'c. 1299', 'Malay Annals', 'Sources', 'Evidence', 'Wang Dayuan', 'Fort Canning Hill', 'Corroboration', 'Monsoons', 'Trade', 'Entrepôt', 'Geography', 'Srivijaya', 'Accounts', 'Melaka', 'Portuguese', 'Johor', 'Dutch', 'British', 'Raffles', 'Farquhar', 'Temenggong'],
       model: [
         ['c. 1299', 'Malay Annals', 'was worked out from reigns in the'], ['Chronology', 'c. 1299', 'treats as an estimate'],
         ['Malay Annals', 'Sources', 'is a court history among the'], ['Wang Dayuan', 'Sources', 'wrote one of the earliest'],
@@ -939,6 +1143,9 @@
         ['Melaka', 'Temasek', 'took the trade of'], ['Monsoons', 'Melaka', 'also made traders wait at'],
         ['Portuguese', 'Melaka', 'captured in 1511'], ['Johor', 'Portuguese', 'was founded in 1528 and fought the'],
         ['Dutch', 'Melaka', 'took in 1641, with Johor’s help,'], ['Temasek', 'Johor', 'became a quiet island in the lands of'],
+        ['British', 'Dutch', 'were rivals for the trade of the strait with the'], ['Raffles', 'Temasek', 'chose in 1819 for a British trading post the island once called'],
+        ['Temenggong', 'Raffles', 'agreed to a trading post, by the treaty of 1819, with'], ['Temenggong', 'Johor', 'kept order on the island for the sultan of'],
+        ['Farquhar', 'British', 'ran the first years of the trading post for the'], ['Farquhar', 'Accounts', 'and Raffles gave differing'],
       ],
     },
   });
