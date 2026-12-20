@@ -14,6 +14,9 @@
 //   the chips.
 // wateruse: a tap on each number and each picture reads its kind, no badges overlap; name with two wrong, Check marks them,
 //   retry clears only those and starts on the first; reveal; a key row and Enter pick a use.
+// wqtest: a tap on each site reads its oxygen, no badges overlap; a change of season keeps the old readings as outlines
+//   and clears the tests; the goal counts down and Check holds; a season goal holds until switched; reveal; Enter keeps
+//   focus; treatment chips only when treatable, and treated sewage lifts C.
 // Everywhere: no error, no NaN in a drawing, nothing past its box, no hyphen or dash in visible text.
 // usage: node geogtest.cjs [width] [--dark] [--shots]
 const { chromium } = require('playwright');
@@ -370,6 +373,81 @@ const URL = process.env.STUDIO_URL || 'http://localhost:8780/secondary/index.htm
   expect('wateruse name: a key row picks its use', (await text('.fc-read')).includes('Rice fields'), await text('.fc-read'));
   await p.focus('#mt-host [data-use="dam"]'); await p.keyboard.press('Enter');
   expect('wateruse name: Enter on a number picks it and keeps focus', (await text('.fc-read')).includes('turbines') && (await p.evaluate(() => document.activeElement && document.activeElement.dataset.use)) === 'dam', await text('.fc-read'));
+
+  /* ---------- wqtest ---------- */
+  const DO = { wet0: { A: 8.1, B: 7.2, C: 2.6, D: 3.4, E: 5.6, F: 6.3 }, dry0: { A: 7.6, B: 6.4, C: 1.4, D: 2.1, E: 4.3, F: 5.2 }, wet1: { A: 8.1, B: 7.2, C: 6.6, D: 6.8, E: 7.3, F: 7.0 } };
+  const SITES = ['A', 'B', 'C', 'D', 'E', 'F'];
+  const tapSite = async (id, which = '.gg-badge') => { const [x, y] = await centre(`[data-site="${id}"] ${which}`); await p.mouse.click(x, y); };
+  await mount('wqtest', {}, true);
+  await fits('wqtest blank');
+  await shot('wqtest-blank');
+  for (const id of SITES) {
+    await tapSite(id, id === 'C' ? '.gg-hit' : '.gg-badge');
+    const r = await text('.fc-read');
+    expect(`wqtest: a tap on site ${id} reads it`, r.includes(`Site${id},`) || r.includes(`Site ${id},`), r);
+    expect(`wqtest: site ${id} reads ${DO.wet0[id]} mg/L`, r.includes(`${DO.wet0[id].toFixed(1)} mg/L`), r);
+  }
+  const wb = await p.$$eval('#mt-host .gg-badge', (es) => es.map((e) => { const q = e.getBoundingClientRect(); return [q.left + q.width / 2, q.top + q.height / 2, q.width / 2]; }));
+  close = [];
+  for (let i = 0; i < wb.length; i++) for (let j = i + 1; j < wb.length; j++) { const d = Math.hypot(wb[i][0] - wb[j][0], wb[i][1] - wb[j][1]); if (d < wb[i][2] * 2 + 4) close.push(`${SITES[i]}/${SITES[j]}`); }
+  expect('wqtest: no site badges overlapping', !close.length, JSON.stringify(close));
+  expect('wqtest: six bars, two below 5', (await p.$$eval('#mt-host .gg-bar1', (es) => es.length)) === 6 && (await p.$$eval('#mt-host .gg-bar1.low', (es) => es.length)) === 2);
+  await fits('wqtest all');
+  await shot('wqtest-all');
+  expect('wqtest: no treatment chips unless treatable', !(await p.$eval('#mt-host [data-treat="1"]', (e) => e.offsetHeight)));
+  // A change of season keeps the old readings as outlines and clears the tests.
+  await p.click('#mt-host [data-season="dry"]');
+  expect('wqtest dry: the note says to test again', /The river has changed/.test(await text('.nw-note')), await text('.nw-note'));
+  expect('wqtest dry: six outlines, no bars', (await p.$$eval('#mt-host .gg-prev', (es) => es.length)) === 6 && !(await p.$$eval('#mt-host .gg-bar1', (es) => es.length)));
+  expect('wqtest dry: the readout counts none tested', (await text('.fc-read')).includes('0 of 6'), await text('.fc-read'));
+  for (const id of SITES) await tapSite(id);
+  await tapSite('E');
+  expect('wqtest dry: E reads 4.3 and few fish', (await text('.fc-read')).includes('4.3 mg/L') && /gasping/.test(await text('.fc-read')), await text('.fc-read'));
+  await fits('wqtest dry');
+  await shot('wqtest-dry');
+  // The goal counts down, and Check holds until every site is tested.
+  await mount('wqtest', { goal: { test: true } });
+  expect('wqtest goal: asks for six', (await text('.gg-ask')) === 'Tap each site to test it: 6 still to go.', await text('.gg-ask'));
+  for (const id of ['A', 'B', 'C']) await tapSite(id);
+  expect('wqtest goal: counts down', (await text('.gg-ask')) === 'Tap each site to test it: 3 still to go.', await text('.gg-ask'));
+  expect('wqtest goal: not ready at three', !(await p.evaluate(() => window.__w.ready())));
+  const q1 = await call('check');
+  expect('wqtest goal: Check says how many are left', !q1.ok && /^3 of the six sites still to test/.test(q1.msg), q1.msg);
+  for (const id of ['D', 'E', 'F']) await tapSite(id);
+  expect('wqtest goal: all tested', (await text('.gg-ask')) === 'All six sites tested.' && (await call('check')).ok, await text('.gg-ask'));
+  await fits('wqtest goal');
+  // A goal with a season holds until it is switched.
+  await mount('wqtest', { goal: { test: true, season: 'dry' } });
+  expect('wqtest season goal: asks for the dry season', (await text('.gg-ask')) === 'Switch to the dry season.', await text('.gg-ask'));
+  for (const id of SITES) await tapSite(id);
+  const q2 = await call('check');
+  expect('wqtest season goal: Check names the season', !q2.ok && /dry season/.test(q2.msg), q2.msg);
+  await p.click('#mt-host [data-season="dry"]');
+  expect('wqtest season goal: then asks for the sites again', (await text('.gg-ask')) === 'Tap each site to test it: 6 still to go.', await text('.gg-ask'));
+  for (const id of SITES) await tapSite(id);
+  await tapSite('C');
+  expect('wqtest season goal: passes, and C reads 1.4', (await call('check')).ok && (await text('.fc-read')).includes('1.4 mg/L'), await text('.fc-read'));
+  await fits('wqtest season goal');
+  await mount('wqtest', { goal: { test: true, season: 'dry' } });
+  await call('reveal');
+  expect('wqtest: reveal switches and tests every site', (await call('check')).ok && (await p.$eval('#mt-host [data-season="dry"]', (e) => e.getAttribute('aria-pressed'))) === 'true' && (await p.$$eval('#mt-host .gg-bar1', (es) => es.length)) === 6);
+  // Enter on a site tests it and keeps the focus there.
+  await mount('wqtest', { goal: { test: true } });
+  await p.focus('#mt-host [data-site="B"]'); await p.keyboard.press('Enter');
+  expect('wqtest: Enter tests and keeps focus', (await text('.gg-ask')) === 'Tap each site to test it: 5 still to go.' && (await p.evaluate(() => document.activeElement && document.activeElement.dataset.site)) === 'B', await text('.gg-ask'));
+  // Treatment chips when treatable: treated sewage lifts C.
+  await mount('wqtest', { treatable: true }, true);
+  expect('wqtest treatable: shows the treatment chips', !!(await p.$eval('#mt-host [data-treat="1"]', (e) => e.offsetHeight)));
+  await p.click('#mt-host [data-treat="1"]');
+  await tapSite('C');
+  expect('wqtest treatable: treated C reads 6.6', (await text('.fc-read')).includes(`${DO.wet1.C.toFixed(1)} mg/L`), await text('.fc-read'));
+  for (const id of SITES) await tapSite(id);
+  await p.click('#mt-host [data-treat="0"]');
+  await fits('wqtest treatable');
+  await shot('wqtest-treat');
+  await mount('wqtest', { tested: true, chips: false }, true);
+  expect('wqtest chips off: no chips, all bars', !(await p.$eval('#mt-host [data-season="wet"]', (e) => e.offsetHeight)) && (await p.$$eval('#mt-host .gg-bar1', (es) => es.length)) === 6);
+  await fits('wqtest figure');
 
   console.log(JSON.stringify({ ok: ok.length, issues, errs }, null, 1));
   await b.close();

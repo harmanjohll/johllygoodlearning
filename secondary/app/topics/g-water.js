@@ -3,7 +3,7 @@
    Scope: MOE Lower Secondary Geography syllabus (G2/G3, 2021),
    Thematic Question 1, How can we sustainably manage natural
    resources?, and Topic 1.1, Water, taught in Sec 1.
-   This file holds lessons 1 to 5:
+   This file holds lessons 1 to 8:
    1 Whose river? (TQ1, GQ1 and GQ2): natural resources, renewable and
      nonrenewable; the nature centred view (the physical environment
      is valuable in itself; preservation) and the human centred view
@@ -48,8 +48,18 @@
      Reservoir's several uses; uses that take water out for good and
      uses that only need it there; the lake behind the dam told by four
      of its users.
-   Still to come: pollution, and the strategies for managing water in
-   Singapore and other countries.
+   8 When water is polluted (GQ3, how human actions have led to water
+     pollution and its impact): water pollution and water quality;
+     sampling sites along a river as a transect, from the GI; dissolved
+     oxygen tested at six sites; sewage, industry, farming and streets
+     as sources; decomposers using up the oxygen (Lower Secondary
+     Science, Ecology); fish that need about 5 mg/L; a dry season with
+     less water to dilute the waste; fertiliser and an algal bloom;
+     less water fit for people's use; and four people downstream of
+     the pipe, told in their voices, for the attitude the syllabus
+     names: care for the people and environments affected.
+   Still to come: the strategies for managing water in Singapore and
+   other countries.
    Flagged:
    - The river, its valley and its people are imagined, not a real
      place, and the clips say so. The dam is a plan, so the lesson
@@ -127,6 +137,24 @@
      kayaking and dragonboating) is from the Wikipedia article Marina
      Barrage (read 20 Dec 2026). Potable is used for water fit to
      drink. The lake's four users and their tellings are imagined.
+   - The polluted river (widgets/geog.js, wqtest) is imagined, and its
+     oxygen readings, temperatures and appearances are illustrative,
+     chosen so that the pattern reads clearly. The facts behind it are
+     from the Wikipedia articles Water pollution and Fish kill (read
+     20 Dec 2026): pollution is mostly caused by people, from sewage,
+     industry, agriculture and urban runoff; a pipe is a point source;
+     power stations warm the water they use; warmer water holds less
+     oxygen (at most about 9 mg/L in fresh water at 20 °C); fish of
+     warm water generally need at least 5 mg/L, so the screen says
+     about 5; organic waste such as sewage is the most common cause of
+     low oxygen, as microorganisms use it breaking the waste down; dead
+     algae fed by fertiliser decompose in the same way; drought means
+     less dilution; and fish gasping at the surface are a sign of low
+     oxygen. Sewage carrying germs is from the same article (pathogens
+     in untreated wastewater). Eutrophication is not named; the screen
+     says the algae grow quickly. Oil and grease washed off roads are
+     among the urban runoff pollutants the article lists. The four
+     people downstream and their tellings are imagined.
    Copy rule: no hyphens or dashes in any visible text.
    ========================================================= */
 (function () {
@@ -313,7 +341,7 @@
   window.Studio.topic({
     id: 'g-water', subject: 'geography', floor: 1,
     unit: 'Sec 1: Thematic Question 1, Topic 1.1',
-    blurb: 'Every glass of water you drink has been sea, cloud and river many times. Who decides how a river is used, where is the world’s water, how does it keep moving, and why does a river flood or run dry? You will see one river through several people’s eyes, find the stores of water, follow a drop round the cycle, keep a catchment’s water budget through a wet year and a dry one, see what a river gives the life in it, and meet the four ways people use water.',
+    blurb: 'Every glass of water you drink has been sea, cloud and river many times. Who decides how a river is used, where is the world’s water, how does it keep moving, why does a river flood or run dry, and what happens when it is polluted? You will see one river through several people’s eyes, find the stores of water, follow a drop round the cycle, keep a catchment’s water budget through a wet year and a dry one, see what a river gives the life in it, meet the four ways people use water, and test a polluted river.',
     coming: ['Managing water'],
 
     lessons: [
@@ -855,6 +883,91 @@
         say: { prompt: 'Describe four ways in which people use water, with an example of each.',
           ref: 'People use water in the home, which is domestic use, for washing and cooking. They use it for leisure, which is recreational use, in water sports such as kayaking and in fishing. Farmers use it in agriculture to grow wet rice, which stands in water for months, and to rear livestock. Industry uses it to make electricity by hydropower, as falling water turns turbines, and as a cleaning agent in wafer fabrication, where computer chips are rinsed with ultra clean water.' },
       },
+      /* ---------------- 8 ---------------- */
+      {
+        id: 'pollution', title: 'When water is polluted', mins: 9, ideas: ['lg-wpoll'],
+        goal: 'Explain how human actions pollute water, and how pollution threatens aquatic ecosystems and reduces the water people can use.',
+        screens: [
+          { type: 'choice', title: 'Where to test?',
+            text: `A river runs from a forest, past farms and a town, into a lake that the town draws its water from. Anglers below the town say the fish have gone and the water smells. ${term('Water pollution')} is the contamination of a store of water, usually by people, so that it harms living things and how the water can be used.`,
+            fig: { type: 'wqtest', chips: false },
+            ask: 'To find where the pollution enters the river, where should you test the water?',
+            options: ['At several sites along the river, from above the farms and the town down to the lake', 'Only at the lake, where the river ends', 'Only in the forest, where the water is cleanest', 'Once, anywhere: the river is all the same water'], answer: 0,
+            wrong: { 1: 'A test at the lake could show the water is polluted. Could it show where the pollution came from?', 2: 'The forest stream shows what clean water is like. What would you compare it with?', 3: 'Water changes as it flows past each farm, pipe and town. How would one sample show where it changed?' },
+            hint: 'To find where something changes along a river, how many places must you compare?',
+            why: 'Testing at sites spread along the river, from upstream to downstream, shows where the water quality changes, and so where the pollution enters. One sample can show that water is polluted, but not where from.' },
+          { type: 'widget', title: 'Test the river',
+            text: `Dissolved oxygen is one test of ${term('water quality')}: water polluted by waste usually holds less.`,
+            ask: 'Tap each site to test the water there.',
+            widget: { type: 'wqtest', goal: { test: true } },
+            why: 'The oxygen is high in the forest and a little lower below the farms. It falls sharply below the town’s pipe, at C, then rises slowly downstream as the river tumbles over the rapids. The readings make a pattern along the river’s length.' },
+          { type: 'choice', title: 'Where does it enter?',
+            fig: { type: 'wqtest', tested: true, chips: false },
+            ask: 'Between which two sites does most of the pollution enter the river?',
+            options: ['B and C', 'A and B', 'C and D', 'E and F'], answer: 0,
+            wrong: { 1: 'From A to B the oxygen falls only a little. Where does it fall most?', 2: 'From C to D it rises a little. Where is the big fall?', 3: 'From E to F it rises. Where does it fall most sharply?' },
+            hint: 'Find the biggest fall between two sites next to each other.',
+            why: 'The biggest fall, from 7.2 to 2.6 mg/L, is between B and C, where the town’s sewage pipe joins the river. Data from sites spread along the river point to the source.' },
+          { type: 'choice', title: 'Where the oxygen goes',
+            text: `${term('Sewage')} is the used water from toilets, kitchens and drains: mostly water, carrying human waste and scraps of food.`,
+            ask: 'Why does the dissolved oxygen fall below the sewage pipe?',
+            options: ['Bacteria and other decomposers break down the waste, and use up oxygen as they respire', 'Sewage is heavier than water and pushes the oxygen out', 'The fish below the pipe breathe it all', 'The sewage turns the oxygen into water'], answer: 0,
+            wrong: { 1: 'Oxygen is dissolved among the water particles; weight does not push it out. What lives on waste?', 2: 'There are no fish below the pipe. What else there uses oxygen?', 3: 'Oxygen is not changed into water here. What feeds on the waste, and what does it need to respire?' },
+            hint: 'In Science, which living things break down dead organisms and waste, and what do they use to respire?',
+            why: 'Decomposers feed on the waste in sewage. As they respire, they use the oxygen dissolved in the water faster than it can be replaced from the air. The more waste, the less oxygen is left for fish.' },
+          { type: 'multi', title: 'Can fish live here?',
+            text: 'Fish of warm rivers generally need at least about 5 mg of dissolved oxygen in each litre of water.',
+            fig: { type: 'wqtest', tested: true, chips: false },
+            ask: 'At which sites could most fish live? Choose all that fit.',
+            options: ['A', 'B', 'C', 'D', 'E', 'F'], answers: [0, 1, 4, 5],
+            hint: 'Read each bar against the dashed line at 5 mg/L.',
+            why: 'A, B, E and F are above about 5 mg/L. At C there are no fish, and at D only a few, gasping at the surface. Pollution threatens the whole aquatic ecosystem: where the fish go, so go the birds that feed on them.' },
+          { type: 'sort', title: 'Human actions that pollute',
+            ask: 'Sort each action by where the pollution comes from.', bins: ['Sewage', 'Industry', 'Farming', 'Streets'],
+            items: [['Toilets not joined to a sewer', 0], ['Water from kitchens piped straight to a river', 0], ['A factory releasing its used water into a canal', 1], ['Hot water from a power station', 1], ['Fertiliser washed off fields by rain', 2], ['Waste from pig farms', 2], ['Litter washed into drains by a storm', 3], ['Oil and grease washed off roads by rain', 3]],
+            why: 'Water is polluted mostly by people: sewage, waste from industry, fertiliser and animal waste from farms, and rubbish and oil washed off streets by the rain. Even hot water harms a river, because warm water holds less oxygen.' },
+          { type: 'widget', title: 'A dry season',
+            text: 'In the dry season less water flows down the river, and it is warmer. The town’s pipe carries as much sewage as ever.',
+            ask: 'Switch to the dry season, then test every site again.',
+            widget: { type: 'wqtest', goal: { test: true, season: 'dry' } },
+            why: 'Every reading is lower, and now E is below 5 mg/L too. Less water dilutes the same sewage, so the waste is more concentrated, and warmer water holds less oxygen. The same pipe does more harm in a drought.' },
+          { type: 'order', title: 'Fertiliser in the river',
+            text: 'Farmers spread fertiliser to feed their crops. Heavy rain can wash some of it off the fields and into a river.',
+            ask: 'Put in order how fertiliser can kill fish, though it is not a poison to them.',
+            items: ['Rain washes fertiliser from the fields into the river', 'Algae grow quickly on the extra nutrients', 'The algae die', 'Decomposers break down the dead algae, using up the oxygen', 'Fish die for lack of oxygen'],
+            why: 'Fertiliser feeds the algae, not the fish. It is the decomposers breaking down the dead algae that take the oxygen. The green tinge at site B is an early sign.' },
+          { type: 'multi', title: 'Less water to use',
+            text: 'Pollution harms more than the fish. The town takes its drinking water from the lake.',
+            ask: 'How does the polluted river reduce the water available for people’s use? Choose all that fit.',
+            options: ['The town must treat the water more, at greater cost, before it is safe to drink', 'Fishers downstream lose their catch', 'Swimming and kayaking become unsafe, because sewage carries germs', 'The river carries less water'], answers: [0, 1, 2],
+            hint: 'Has the amount of water changed, or how much of it is fit to use?',
+            why: 'The river carries as much water as before, but less of it is fit to use: for drinking without costly treatment, for fishing, or for play. The availability of water depends on its quality as well as its quantity.' },
+          { type: 'voice', title: 'Downstream of the pipe', open: true, btn: 'Done',
+            text: 'Choose one person affected by the polluted river. Say in their voice, in three or four sentences, how the pollution affects them, what causes it, and what they would ask the town to do.',
+            as: 'Speak as', placeholder: 'For me, the river … (three or four sentences, as this person)', aria: 'The polluted river', cmp: 'What a strong answer does', modelBtn: 'Read one answer', modelAs: 'One answer, as', eventLabel: 'The river',
+            event: 'The town’s sewage flows untreated into the river. Below the pipe the fish have gone, and the lake smells.',
+            coach: 'The student is speaking as one person affected by an imagined polluted river (Lower Secondary Geography, Topic 1.1, water pollution and its impact; the syllabus asks students to show care for the people and environments affected by water pollution). You have the points a strong answer makes. Never write it for them. In one sentence, name one thing their answer does well from that person’s point of view. Then ask one question about the most important thing to improve: how the pollution affects this person, its cause (waste using up the dissolved oxygen, germs, or fertiliser), care for others affected, or what they would ask for.',
+            voices: [
+              { name: 'A fisher at the lake', note: 'You sell the fish you catch below the rapids.',
+                model: 'Every year my catch is smaller, and in the dry months there are days with no fish at all below the rapids. The town’s sewage is the cause: the waste uses up the oxygen the fish need. My family lives on what I sell, and so do the families who buy from me. I would ask the town to treat its sewage before it reaches the river, and I would help count the fish each year to see whether it works.' },
+              { name: 'A parent by the lake', note: 'Your children used to swim at the lake’s edge.',
+                model: 'My children used to swim here every weekend, but now the water smells, and a neighbour’s child fell ill after swimming. Sewage carries germs, and it comes from the town we live in, so we are part of the cause. Our tap water comes from this lake too, and cleaning it costs more every year. I would ask the town to treat the sewage, and I would accept paying a little more for it.' },
+              { name: 'The naturalist', note: 'You count the birds and fish along the river.',
+                model: 'Below the pipe there are no fish, and the kingfishers that fed there have gone. The waste uses up the dissolved oxygen, so the whole food chain below the town is failing. The river is worth caring for in itself, as well as for what people take from it. I would ask for the sewage to be treated, and for the farms to keep fertiliser off the fields before heavy rain.' },
+              { name: 'The town’s engineer', note: 'You run the town’s drains, and the pipe is your job.',
+                model: 'The pipe was built when the town was small and the river could carry its waste away. Now the town has grown, and the pipe carries far more sewage than the river can break down, worst of all in the dry season. A treatment works would clean most of the waste before it reaches the river, but it costs money the town must agree to spend. I would ask the people downstream to back that spending at the next town meeting.' },
+            ],
+            points: ['Says how the pollution affects this person, in their own terms', 'Explains its cause: waste using up the dissolved oxygen, germs, or fertiliser', 'Shows care for others affected, people or the river’s living things', 'Says what this person would ask for or do'],
+            after: 'An answer is never marked. Read another person’s answer: one pipe, and four different losses. Caring for the people affected by pollution starts with hearing what each of them has lost.' },
+        ],
+        takeaways: [
+          'Water pollution is the contamination of a store of water, mostly by people: sewage, waste from industry, fertiliser and animal waste from farms, and litter and oil washed off streets.',
+          'Decomposers breaking down waste use up the dissolved oxygen, so fish die and the food chain fails: pollution threatens aquatic ecosystems, more so in a dry season, when less water dilutes it.',
+          'Testing at sites along a river shows where pollution enters. Polluted water is still there, but less of it is fit to use without costly treatment, so pollution reduces the water available to people.',
+        ],
+        say: { prompt: 'Explain how human actions can pollute a river, and how the pollution affects living things and people.',
+          ref: 'People pollute rivers when sewage, waste from factories, fertiliser and animal waste from farms, or litter and oil from streets reach the water. Decomposers break down the waste and use up the oxygen dissolved in the water as they respire, so fish die and the food chain that depends on them fails; fertiliser does the same by feeding algae that die and decompose. For people, less of the water is fit to use: it needs costly treatment before it is safe to drink, fishers lose their catch, and swimming becomes unsafe because sewage carries germs.' },
+      },
     ],
 
     keyIdeas: [
@@ -870,6 +983,7 @@
       { id: 'floods', text: 'A <b>flood</b> follows <b>excessive rainfall</b>, when more water reaches a river than its channel can carry. A <b>drought</b> follows a <b>lack of rainfall over a prolonged period</b>, when month after month of deficit drains the stores.', say: 'How do variations in precipitation lead to floods and to droughts?' },
       { id: 'rivereco', text: 'Water supports a <b>river ecosystem</b>. Oxygen dissolves in it from the air and from water plants, more in cool, tumbling water than in a warm, still pool; it carries dissolved minerals; and trees on the banks shade it and drop leaves that feed it. <b>Floods</b> leave fertile <b>silt</b> on the <b>floodplain</b> and shallows where fish breed.', say: 'Describe how water supports a river ecosystem.' },
       { id: 'uses', text: 'People use water in four main ways: <b>domestic</b> (washing, cooking), <b>recreational</b> (water sports, fishing), <b>agricultural</b> (wet rice, livestock) and <b>industrial</b> (hydropower, a cleaning agent in wafer fabrication). Some uses take water out for good; others need it only to be there, or to flow at the right time.', say: 'Describe four ways in which people use water, with an example of each.' },
+      { id: 'pollution', text: '<b>Water pollution</b> is the contamination of a store of water, mostly by people: <b>sewage</b>, waste from industry, fertiliser and animal waste from farms, and litter and oil washed off streets. Decomposers breaking down the waste use up the <b>dissolved oxygen</b>, which threatens the <b>aquatic ecosystem</b>, and less of the water is fit to use.', say: 'Explain how human actions pollute water, and two ways the pollution affects living things or people.' },
     ],
 
     glossary: [
@@ -925,6 +1039,13 @@
       { term: 'hydropower', def: 'Electricity made by falling water turning turbines, usually at a dam.' },
       { term: 'wafer fabrication', def: 'Making computer chips on thin discs of silicon, which are rinsed with ultra clean water between steps.' },
       { term: 'potable water', def: 'Water fit to drink.' },
+      { term: 'water pollution', def: 'The contamination of a store of water, usually by people, so that it harms living things and how the water can be used.' },
+      { term: 'water quality', def: 'How fit water is for living things and for people’s uses, found by tests such as its dissolved oxygen.' },
+      { term: 'sewage', def: 'Used water from toilets, kitchens and drains, carrying human waste and scraps of food.' },
+      { term: 'sampling site', def: 'A place where water is tested, chosen so that its readings can be compared with others.' },
+      { term: 'transect', def: 'A line of sampling sites, such as along a river from upstream to downstream, to show how something changes along it.' },
+      { term: 'algal bloom', def: 'A sudden, thick growth of algae, often fed by fertiliser washed into the water; when the algae die and decompose, the oxygen falls.' },
+      { term: 'aquatic ecosystem', def: 'An ecosystem in water, such as a river, a lake or the sea.' },
     ],
 
     quiz: [
@@ -998,6 +1119,15 @@
       { lesson: 'uses', type: 'choice', ask: 'Which of these uses takes water out of a catchment for good?',
         options: ['Flooding rice fields, where it evaporates and transpires', 'Turning a dam’s turbines', 'Kayaking on a lake', 'Fishing from the bank'], answer: 0,
         why: 'Water on rice fields leaves the catchment as water vapour. After the turbines the water flows on, and boats and anglers leave it where it is.' },
+      { lesson: 'pollution', type: 'choice', ask: 'Untreated sewage flows into a river. Why does the dissolved oxygen fall below the pipe?',
+        options: ['Decomposers breaking down the waste use it up as they respire', 'The sewage is too heavy for oxygen to dissolve', 'Fish crowd below the pipe and breathe it all', 'The sewage cools the water'], answer: 0,
+        why: 'Bacteria and other decomposers feed on the waste in sewage, and use the dissolved oxygen faster than it is replaced from the air.' },
+      { lesson: 'pollution', type: 'choice', ask: 'To find where pollution enters a river, where should samples be taken?',
+        options: ['At sites along the river, from upstream to downstream', 'At the river’s mouth only', 'At the source only', 'At one site, many times'], answer: 0,
+        why: 'Readings from sites along the river, a transect, show where the water quality changes, and so where the pollution enters.' },
+      { lesson: 'pollution', type: 'order', ask: 'Put in order how fertiliser washed into a lake can kill fish.',
+        items: ['Rain washes fertiliser into the lake', 'Algae grow quickly', 'The algae die', 'Decomposers use up the oxygen breaking them down', 'Fish die for lack of oxygen'],
+        why: 'The fertiliser feeds the algae; it is the decomposers breaking down the dead algae that take the oxygen from the fish.' },
     ],
 
     explain: [
@@ -1022,6 +1152,12 @@
       { q: 'A lake behind a dam is used by a rice farmer downstream, by a town for its taps, by the dam’s turbines and by a kayaking club. Name the kind of use each makes, and explain why the farmer and the town may clash in a dry year.', marks: 4,
         points: ['The farmer’s use is agricultural and the town’s is domestic', 'The turbines are an industrial use and the kayaking club a recreational use', 'In a dry year the lake holds less water than all of them want', 'Water let out for the rice fields is lost to the catchment by evaporation and transpiration, so it cannot also go to the town’s taps'],
         model: 'The rice farmer’s use is agricultural, the town’s is domestic, the turbines are an industrial use and the kayaking club is a recreational use. In a dry year less rain refills the lake, so it cannot give everyone all they want. The farmer needs water let out to flood the fields, and much of it is lost to the air by evaporation and transpiration, so every litre sent to the fields is a litre the town cannot have for drinking, cooking and washing.' },
+      { q: 'A town lets its sewage flow untreated into a river. Explain how this can kill the fish downstream, and why it is worse in a dry season.', marks: 4,
+        points: ['Decomposers such as bacteria break down the waste in the sewage', 'As they respire they use up the oxygen dissolved in the water', 'Fish cannot take in enough oxygen through their gills, so they leave or die', 'In a dry season there is less water to dilute the sewage, and warmer water holds less oxygen'],
+        model: 'Sewage carries human waste and scraps of food, which bacteria and other decomposers in the river break down. As they respire, they use up the oxygen dissolved in the water faster than it can be replaced from the air. Below the pipe there is too little oxygen for the fish to take in through their gills, so they leave or die. In a dry season less water flows down the river to dilute the same sewage, and the water is warmer, so it holds less oxygen, and the harm spreads further downstream.' },
+      { q: 'A town takes its drinking water from a lake that a polluted river flows into. Explain how the pollution reduces the water available for people’s use, though the lake holds as much water as before.', marks: 3,
+        points: ['Availability depends on quality as well as quantity: less of the water is fit to use', 'The water needs more treatment before it is safe to drink, at greater cost', 'Other uses suffer: fishers lose their catch, and swimming is unsafe because sewage carries germs'],
+        model: 'The lake holds as much water as before, but less of it is fit to use, so the water available to people falls. Before it is safe to drink, the polluted water must be treated more, which costs the town more. Other uses suffer too: the fish that fishers catch have died or gone, and swimming and water sports are unsafe because sewage carries germs.' },
     ],
 
     simulate: [
@@ -1039,13 +1175,15 @@
         prompts: ['What happens to the fish in low water? Why is the shallow pool short of oxygen?', 'What does the flood leave on the floodplain? Who gains from it, and who loses?', 'If the trees on the banks were cut down, which parts of the river ecosystem would change?'] },
       { title: 'Water at work', intro: 'One valley and its uses of water. Tap any number to read the use.', widget: { type: 'wateruse' },
         prompts: ['Which uses take water out of the river for good, and which leave it there?', 'Which two uses would clash most in a dry year?', 'Which of these uses need potable water, and which could use water that is clean but not fit to drink?'] },
+      { title: 'Test a river', intro: 'Six sites along a river, from a forest past farms and a town to a lake. Test them in the wet or the dry season, with the town’s sewage untreated or treated.', widget: { type: 'wqtest', treatable: true },
+        prompts: ['Where does the oxygen fall most? What is between those two sites?', 'Treat the sewage. Which site changes most, and which does not change at all? Why?', 'In the dry season, which sites fall below 5 mg/L? What would that mean for the anglers at the lake?'] },
     ],
 
     mindmap: {
       root: 'Water',
-      nodes: ['Natural resource', 'Renewable', 'Nature centred', 'Human centred', 'Sustainable use', 'Stores', 'Oceans', 'Ice', 'Groundwater', 'Rivers and lakes', 'Hydrological cycle', 'Evaporation', 'Condensation', 'Precipitation', 'Water budget', 'Surplus', 'Deficit', 'Flood', 'Drought', 'River ecosystem', 'Uses of water'],
+      nodes: ['Natural resource', 'Renewable', 'Nature centred', 'Human centred', 'Sustainable use', 'Stores', 'Oceans', 'Ice', 'Groundwater', 'Rivers and lakes', 'Hydrological cycle', 'Evaporation', 'Condensation', 'Precipitation', 'Water budget', 'Surplus', 'Deficit', 'Flood', 'Drought', 'River ecosystem', 'Uses of water', 'Pollution'],
       links: [['Water', 'Natural resource', 'is a'], ['Water', 'Stores', 'is held in']],
-      required: ['Natural resource', 'Renewable', 'Nature centred', 'Human centred', 'Sustainable use', 'Stores', 'Oceans', 'Ice', 'Groundwater', 'Rivers and lakes', 'Hydrological cycle', 'Evaporation', 'Condensation', 'Precipitation', 'Water budget', 'Surplus', 'Deficit', 'Flood', 'Drought', 'River ecosystem', 'Uses of water'],
+      required: ['Natural resource', 'Renewable', 'Nature centred', 'Human centred', 'Sustainable use', 'Stores', 'Oceans', 'Ice', 'Groundwater', 'Rivers and lakes', 'Hydrological cycle', 'Evaporation', 'Condensation', 'Precipitation', 'Water budget', 'Surplus', 'Deficit', 'Flood', 'Drought', 'River ecosystem', 'Uses of water', 'Pollution'],
       model: [
         ['Natural resource', 'Renewable', 'is, for water,'], ['Hydrological cycle', 'Renewable', 'makes water'],
         ['Natural resource', 'Nature centred', 'is valued in itself in a'], ['Natural resource', 'Human centred', 'is valued for what it gives in a'],
@@ -1058,6 +1196,7 @@
         ['Surplus', 'Flood', 'from excessive rainfall can bring a'], ['Deficit', 'Drought', 'over a prolonged period becomes a'],
         ['Rivers and lakes', 'River ecosystem', 'support, with the oxygen and minerals in their water, a'], ['Flood', 'River ecosystem', 'renews, with silt and breeding shallows, a'], ['Drought', 'River ecosystem', 'leaves warm pools short of oxygen in a'],
         ['Rivers and lakes', 'Uses of water', 'supply'], ['Human centred', 'Uses of water', 'values a river for its'], ['Uses of water', 'Sustainable use', 'must be shared through'],
+        ['Uses of water', 'Pollution', 'can cause'], ['Pollution', 'River ecosystem', 'threatens, by using up its oxygen,'], ['Drought', 'Pollution', 'worsens, with less water to dilute it,'],
       ],
     },
   });

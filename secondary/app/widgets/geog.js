@@ -12,6 +12,18 @@
    stores:  all the water on Earth as a tank of 100 litres, shared out
             by store, with a zoom into the freshwater and then into
             the lakes, swamps and rivers.
+   budget:  a catchment's water budget, one month on a plan of the
+            catchment or a year as rain against water out with the
+            storage below; storm: an hour of rain on forest, farmland
+            or concrete above a town.
+   riverlife: a river and its banks in cross section at low water,
+            usual flow or in flood, to tap and read or to find parts.
+   wateruse: one valley's seven uses of water, to read or to name.
+   wqtest:  a river sampled for dissolved oxygen at six sites, from a
+            forest past farms and a town's sewage pipe to a lake, in
+            the wet or dry season, with the sewage untreated or
+            treated; a bar chart keeps the last readings as outlines.
+            Its readings are illustrative (see topics/g-water.js).
    Also: the drawing kit for clips gains what geography needs (the
    Sun, clouds, rain, drops, fish, a bird, rice fields, a dam, a
    pylon, blocks of flats), and Studio.geo.land draws the same
@@ -1097,6 +1109,173 @@
       },
       retry() { frozen = false; wrongSet.forEach((id) => delete asg[id]); const first = USES.find((x) => !asg[x.id]); sel = first ? first.id : null; wrongSet.clear(); paint(); },
       reveal() { USES.forEach((x) => { asg[x.id] = x.kind; }); wrongSet.clear(); paint(); },
+      lock(on) { frozen = on || fixed; paint(); },
+      destroy() {},
+    };
+  });
+
+  /* ---------- wqtest: a river sampled for dissolved oxygen ---------- */
+  S.css('geog-wq', `
+.gg-mapl{fill:color-mix(in srgb,var(--biology,#62723C) 8%,var(--paper))}
+.gg-rvb{fill:none;stroke:color-mix(in srgb,#4A7FA8 70%,var(--ink));stroke-width:11;stroke-linecap:round;stroke-linejoin:round}
+.gg-rvf{fill:none;stroke:color-mix(in srgb,#4A7FA8 30%,var(--paper));stroke-width:8.6;stroke-linecap:round;stroke-linejoin:round}
+.gg-field{fill:color-mix(in srgb,var(--biology,#62723C) 20%,var(--paper));stroke:var(--ink2);stroke-width:1}
+.gg-badge.low{fill:color-mix(in srgb,var(--shu) 26%,var(--paper));stroke:var(--shu);stroke-width:1.8}
+.gg-badge.low.on{fill:var(--shu);stroke:var(--shu)}
+.gg-badge.good{fill:color-mix(in srgb,var(--subj) 26%,var(--paper))}
+.gg-bar1{fill:var(--subj)}
+.gg-bar1.low{fill:var(--shu)}
+.gg-bar1.sel{stroke:var(--ink);stroke-width:1.6}
+.gg-prev{fill:none;stroke:var(--ink2);stroke-width:1.3;stroke-dasharray:3 2}
+.gg-gl{stroke:color-mix(in srgb,var(--ink) 12%,var(--paper));stroke-width:1}
+.gg-ax{fill:none;stroke:var(--ink2);stroke-width:1.2}
+.gg-five{stroke:var(--ink);stroke-width:1.4;stroke-dasharray:5 4}
+`);
+  const WQ_SITES = [
+    { id: 'A', at: [58, 44], name: 'in the forest', see: 'A stream among the trees, upstream of the farms and the town.' },
+    { id: 'B', at: [128, 95], name: 'below the farms', see: 'The river just after a ditch from the rice fields joins it.' },
+    { id: 'C', at: [208, 126], name: 'below the town’s pipe', see: 'Just downstream of the pipe that carries the town’s sewage into the river.' },
+    { id: 'D', at: [234, 156], name: '2 km further on', see: 'Two kilometres downstream of the pipe, where the river runs slow and deep.' },
+    { id: 'E', at: [264, 178], name: 'below the rapids', see: 'Just after the river tumbles over rocks at the rapids.' },
+    { id: 'F', at: [292, 194], name: 'at the lake', see: 'Where the river flows into the lake the town draws its water from.' },
+  ];
+  // Dissolved oxygen in mg/L: [season][treated][site], and the water as it looks. An illustrative model.
+  const WQ_DO = {
+    wet: { 0: { A: 8.1, B: 7.2, C: 2.6, D: 3.4, E: 5.6, F: 6.3 }, 1: { A: 8.1, B: 7.2, C: 6.6, D: 6.8, E: 7.3, F: 7.0 } },
+    dry: { 0: { A: 7.6, B: 6.4, C: 1.4, D: 2.1, E: 4.3, F: 5.2 }, 1: { A: 7.6, B: 6.4, C: 5.6, D: 5.8, E: 6.6, F: 6.3 } },
+  };
+  const WQ_T = { A: 25, B: 27, C: 28, D: 28, E: 27, F: 28 };
+  const WQ_LOOK = {
+    0: { A: 'clear', B: 'clear, a little green', C: 'murky grey, smells of sewage', D: 'cloudy', E: 'slightly cloudy', F: 'clear' },
+    1: { A: 'clear', B: 'clear, a little green', C: 'slightly cloudy', D: 'clear', E: 'clear', F: 'clear' },
+  };
+  const WQ_PATH = [[4, 30], [34, 36], [58, 44], [84, 64], [104, 86], [128, 95], [152, 98], [176, 104], [196, 114], [208, 126], [220, 142], [234, 156], [248, 166], [264, 178], [278, 187], [292, 194], [310, 201]];
+  /** A smooth path through the points (Catmull Rom as cubic Béziers). */
+  function smooth(P) {
+    let d = `M${P[0][0]} ${P[0][1]}`;
+    for (let i = 0; i < P.length - 1; i++) {
+      const p0 = P[i - 1] || P[i], p1 = P[i], p2 = P[i + 1], p3 = P[i + 2] || p2;
+      d += `C${f(p1[0] + (p2[0] - p0[0]) / 6)} ${f(p1[1] + (p2[1] - p0[1]) / 6)} ${f(p2[0] - (p3[0] - p1[0]) / 6)} ${f(p2[1] - (p3[1] - p1[1]) / 6)} ${p2[0]} ${p2[1]}`;
+    }
+    return d;
+  }
+  const WQ_RIVER = smooth(WQ_PATH);
+  function wqMap() {
+    let h = '<rect class="gg-mapl" width="340" height="226"/>';
+    // The forest upstream.
+    [[14, 12], [30, 16], [46, 12], [76, 20], [92, 30], [16, 58], [30, 66], [22, 82], [42, 76], [56, 88], [72, 92], [8, 96]].forEach(([x, y]) => { h += `<circle class="gg-leaf" cx="${x}" cy="${y}" r="6.5"/>`; });
+    // The farms, with a ditch to the river.
+    h += '<path class="gg-flow" style="stroke-width:2.2" d="M121 118V100"/>';
+    [[86, 118, 32, 20], [124, 118, 34, 20], [86, 142, 72, 22]].forEach(([x, y, w, hh]) => {
+      h += `<rect class="gg-field" x="${x}" y="${y}" width="${w}" height="${hh}"/>`;
+      for (let yy = y + 5; yy < y + hh - 2; yy += 5) h += `<path class="gg-rice" d="M${x + 4} ${yy}H${x + w - 4}" style="stroke-dasharray:2 3"/>`;
+    });
+    // The town, and its sewage pipe.
+    [[150, 36, 22, 16], [178, 34, 26, 18], [210, 38, 20, 14], [154, 58, 18, 22], [176, 60, 30, 14], [212, 58, 24, 20], [180, 78, 20, 10]].forEach(([x, y, w, hh]) => { h += `<rect class="gg-blk" x="${x}" y="${y}" width="${w}" height="${hh}"/>`; });
+    h += '<path class="gg-pipe" d="M190 88L197 110"/>';
+    // The lake, the river, and the rapids.
+    h += '<ellipse class="gg-lake" cx="326" cy="210" rx="42" ry="24"/>';
+    h += `<path class="gg-rvb" d="${WQ_RIVER}"/><path class="gg-rvf" d="${WQ_RIVER}"/>`;
+    h += '<path class="thin" style="stroke-width:1.5" d="M244 161l3 4l3 -4M250 165l3 4l3 -4"/>';
+    h += '<path class="gg-arrowh" d="M96 78l-6 -1l3 -5Z"/>';
+    // Labels and a north arrow.
+    h += '<text class="halo" x="34" y="112" text-anchor="middle">forest</text><text class="halo" x="122" y="180" text-anchor="middle">farms</text>';
+    h += '<text class="halo" x="194" y="24" text-anchor="middle">town</text><text class="halo" x="240" y="106" text-anchor="middle">sewage pipe</text>';
+    h += '<text class="halo" x="286" y="162" text-anchor="middle">rapids</text><text class="halo" x="318" y="222" text-anchor="middle">lake</text>';
+    h += '<path class="gg-arrow" d="M324 30V12"/><path class="gg-arrowh" d="M324 8l-4 7h8Z"/><text class="halo" x="324" y="44" text-anchor="middle">N</text>';
+    return h;
+  }
+  const fishAt = (v) => (v >= 6 ? 'many' : v >= 5 ? 'some' : v >= 3 ? 'a few, gasping at the surface' : 'none seen');
+  S.widget('wqtest', (host, cfg, ctx) => {
+    const goal = !ctx.figure && !ctx.free && cfg.goal ? cfg.goal : null;
+    const fixed = !!cfg.static;
+    let frozen = fixed, season = cfg.season || 'wet', treat = cfg.treat ? 1 : 0, sel = null, msg = '', prev = null;
+    const tested = new Set(cfg.tested ? WQ_SITES.map((s) => s.id) : []);
+    const showTreat = !!cfg.treatable || !!(goal && goal.treat != null);
+    const w = el('div', 'nw fc'); host.appendChild(w);
+    const ask = goal ? el('div', 'gg-ask') : null;
+    if (ask) w.appendChild(ask);
+    const map = stageOf(w, 340, 226, 'A map of a river from a forest, past farms and a town, to a lake, with six sampling sites lettered A to F').svg;
+    map.classList.add('gg-kit');
+    const chart = stageOf(w, 340, 150, 'A bar chart of the dissolved oxygen at each site tested').svg;
+    const read = el('div', 'fc-read'); w.appendChild(read);
+    const chips = el('div', 'fc-chips'); w.appendChild(chips);
+    const chips2 = el('div', 'fc-chips'); w.appendChild(chips2);
+    if (fixed || cfg.chips === false) chips.style.display = 'none';
+    if (fixed || cfg.chips === false || !showTreat) chips2.style.display = 'none';
+    const note = el('div', 'nw-note'); w.appendChild(note);
+    const doAt = (id) => WQ_DO[season][treat][id];
+    const condName = (s, t) => `${s === 'wet' ? 'wet season' : 'dry season'}${showTreat ? (t ? ', sewage treated' : ', sewage untreated') : ''}`;
+    const condOk = () => !goal || ((!goal.season || season === goal.season) && (goal.treat == null || treat === (goal.treat ? 1 : 0)));
+    function test(id) {
+      if (frozen || !id) return;
+      tested.add(id); sel = id; msg = ''; paint(); ctx.changed();
+    }
+    map.addEventListener('click', (ev) => { const g = ev.target.closest('[data-site]'); if (g) test(g.dataset.site); });
+    map.addEventListener('keydown', (ev) => {
+      if (ev.key !== 'Enter' && ev.key !== ' ') return;
+      const g = ev.target.closest('[data-site]'); if (!g) return;
+      ev.preventDefault(); const id = g.dataset.site; test(id);
+      const n = map.querySelector(`[data-site="${id}"]`); if (n) n.focus();
+    });
+    function change(s, t) {
+      if (frozen || (s === season && t === treat)) return;
+      if (tested.size) prev = { name: condName(season, treat), v: Object.fromEntries([...tested].map((id) => [id, doAt(id)])) };
+      season = s; treat = t; tested.clear(); sel = null;
+      msg = prev ? 'The river has changed, so the readings must be taken again. The last ones stay on the chart as outlines.' : '';
+      paint(); ctx.changed();
+    }
+    chips.addEventListener('click', (ev) => { const b = ev.target.closest('[data-season]'); if (b) change(b.dataset.season, treat); });
+    chips2.addEventListener('click', (ev) => { const b = ev.target.closest('[data-treat]'); if (b) change(season, +b.dataset.treat); });
+    function paint() {
+      let h = wqMap();
+      WQ_SITES.forEach((s) => {
+        const [x, y] = s.at, v = tested.has(s.id) ? doAt(s.id) : null;
+        const cls = (v == null ? '' : v < 5 ? ' low' : ' good') + (sel === s.id ? ' on' : '');
+        const lab = `Site ${s.id}, ${s.name}${v == null ? ', not tested' : `, ${v.toFixed(1)} milligrams of oxygen in each litre`}`;
+        h += `<g class="gg-tap" data-site="${s.id}" tabindex="${frozen ? -1 : 0}" role="button" aria-label="${lab}"><circle class="gg-hit" cx="${x}" cy="${y}" r="15"/><circle class="gg-badge${cls}" cx="${x}" cy="${y}" r="9"/><text class="gg-badget${sel === s.id ? ' on' : ''}" x="${x}" y="${y + 4}" text-anchor="middle">${s.id}</text></g>`;
+      });
+      map.innerHTML = h;
+      // The chart: 0 to 10 mg/L from y 124 up to y 24.
+      const Y = (v) => 124 - v * 10;
+      let c = '<text x="40" y="13">Oxygen, mg/L</text>';
+      if (prev) c += `<text x="336" y="13" text-anchor="end">outlines: ${prev.name}</text>`;
+      for (let v = 0; v <= 10; v += 2) c += `<line class="gg-gl" x1="40" y1="${Y(v)}" x2="286" y2="${Y(v)}"/><text class="num" x="34" y="${Y(v) + 4}" text-anchor="end">${v}</text>`;
+      c += `<line class="gg-five" x1="40" y1="${Y(5)}" x2="286" y2="${Y(5)}"/><text x="313" y="${Y(5) - 5}" text-anchor="middle">most fish</text><text x="313" y="${Y(5) + 14}" text-anchor="middle">need 5</text>`;
+      WQ_SITES.forEach((s, i) => {
+        const cx = 63 + i * 42, v = tested.has(s.id) ? doAt(s.id) : null, pv = prev && prev.v[s.id];
+        if (v != null) c += `<rect class="gg-bar1${v < 5 ? ' low' : ''}${sel === s.id ? ' sel' : ''}" x="${cx - 12}" y="${Y(v)}" width="24" height="${f(v * 10)}"/>`;
+        if (pv != null) c += `<rect class="gg-prev" x="${cx - 12}" y="${Y(pv)}" width="24" height="${f(pv * 10)}"/>`;
+        if (v != null) c += `<text class="num halo" x="${cx}" y="${Y(Math.max(v, pv || 0)) - 4}" text-anchor="middle">${v.toFixed(1)}</text>`;
+        c += `<text class="key" x="${cx}" y="142" text-anchor="middle"${v == null ? ' style="fill:var(--ink3)"' : ''}>${s.id}</text>`;
+      });
+      c += '<path class="gg-ax" d="M40 20V124H286"/>';
+      chart.innerHTML = c;
+      const s = sel ? WQ_SITES.find((x) => x.id === sel) : null;
+      if (s) {
+        const v = doAt(s.id);
+        read.innerHTML = rows([['Site', `${s.id}, ${s.name}`, true], ['Oxygen', `${v.toFixed(1)} mg/L`], ['Water', `${cap(WQ_LOOK[treat][s.id])}, ${WQ_T[s.id] + (season === 'dry' ? 2 : 0)} °C`, true], ['Fish', cap(fishAt(v)), true]]);
+      } else read.innerHTML = rows([['Tested', `${tested.size} of 6 sites`, true], ['Season', season === 'wet' ? 'Wet' : 'Dry', true]]);
+      chips.innerHTML = ['wet', 'dry'].map((x) => `<button class="fc-chip" type="button" data-season="${x}" aria-pressed="${x === season}"${frozen ? ' disabled' : ''}>${x === 'wet' ? 'Wet season' : 'Dry season'}</button>`).join('');
+      chips2.innerHTML = [0, 1].map((x) => `<button class="fc-chip" type="button" data-treat="${x}" aria-pressed="${x === treat}"${frozen ? ' disabled' : ''}>${x ? 'Treated sewage' : 'Untreated sewage'}</button>`).join('');
+      if (ask) {
+        const left = 6 - tested.size;
+        ask.textContent = !condOk() ? (goal.season && season !== goal.season ? `Switch to the ${goal.season} season.` : goal.treat ? 'Switch to treated sewage.' : 'Switch to untreated sewage.')
+          : left ? `Tap each site to test it: ${left} still to go.` : 'All six sites tested.';
+      }
+      note.textContent = msg || (s ? s.see : 'Tap a lettered site to test the water there for dissolved oxygen.');
+    }
+    paint();
+    return {
+      ready: () => condOk() && (!goal || !goal.test || tested.size === 6),
+      check() {
+        if (!goal) return { ok: true };
+        if (!condOk()) return { ok: false, msg: goal.season && season !== goal.season ? `Switch to the ${goal.season} season with the buttons below the chart, then test the sites again.` : `Switch to ${goal.treat ? 'treated' : 'untreated'} sewage with the buttons below the chart, then test the sites again.` };
+        if (goal.test && tested.size < 6) return { ok: false, msg: `${6 - tested.size} of the six sites still to test. Tap each letter on the map.` };
+        return { ok: true };
+      },
+      retry() { frozen = false; msg = ''; paint(); },
+      reveal() { if (goal && goal.season) season = goal.season; if (goal && goal.treat != null) treat = goal.treat ? 1 : 0; WQ_SITES.forEach((x) => tested.add(x.id)); sel = null; msg = ''; paint(); },
       lock(on) { frozen = on || fixed; paint(); },
       destroy() {},
     };
