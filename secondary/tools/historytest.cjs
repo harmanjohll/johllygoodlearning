@@ -255,10 +255,12 @@ const URL = process.env.STUDIO_URL || 'http://localhost:8780/secondary/index.htm
 
   /* ports: the strait era by era, each era drawn with its ports, a tap on a port or its name reading what the sources say */
   await mount('ports', { mode: 'explore' }, { free: true });
-  for (const era of ['1350', '1450', '1550', '1650', '1750']) {
+  for (const era of ['1350', '1450', '1550', '1650', '1750', '1818']) {
     await click(`[data-era="${era}"]`);
     expect(`ports ${era}: its chip is pressed`, (await p.$eval(`#mt-host [data-era="${era}"]`, (e) => e.getAttribute('aria-pressed'))) === 'true', '');
-    expect(`ports ${era}: the note sums up the era`, /^About \d{4}, /.test(await note()), await note());
+    expect(`ports ${era}: the note sums up the era`, (era === '1818' ? /^Late in 1818, / : /^About \d{4}, /).test(await note()), await note());
+    if (era === '1818') expect('ports 1818: holders, not sizes, with their own caption', (await count('.pd.hb[data-p]')) === 2 && (await count('.pd.hd[data-p]')) === 3 && (await count('.pd.hn[data-p]')) === 1 && (await count('.pd.s3')) === 0 && /who held each port/.test(await text('.hs-cap')), await text('.hs-cap'));
+    else expect(`ports ${era}: the caption speaks of sizes`, /Dot sizes/.test(await text('.hs-cap')), await text('.hs-cap'));
     expect(`ports ${era}: a legend is drawn`, (await count('.lg')) === 3, '');
     await fits(`ports ${era}`);
     await shot(`ports-${era}`);
@@ -295,6 +297,22 @@ const URL = process.env.STUDIO_URL || 'http://localhost:8780/secondary/index.htm
   expect('ports find: Show me picks the answer', /^Riau: /.test(await note()) && (await count('.lg')) === 3, await note());
   await fits('ports find reveal');
   await shot('ports-find');
+  /* ports: late 1818, where to put a new British post; the holders are shown from the start, since they are the clue */
+  await mount('ports', { mode: 'find', era: '1818', answer: 'singapura', wrong: { riau: 'A Dutch garrison holds Riau.' } });
+  expect('ports 1818 find: holders and their legend shown before any choice', (await count('.pd.hd[data-p]')) === 3 && (await count('.lg')) === 3 && (await count('.pd.u')) === 0, '');
+  await click('.hs-pick [data-p="riau"]');
+  c = await call('check');
+  expect('ports 1818 find: a wrong port gets its own reason', c && !c.ok && /Dutch garrison/.test(c.msg), JSON.stringify(c));
+  await call('retry');
+  await click('.hs-pick [data-p="bencoolen"]');
+  c = await call('check');
+  expect('ports 1818 find: the general reason asks who held it', c && !c.ok && /Not Bencoolen\. Who held it late 1818/.test(c.msg), JSON.stringify(c));
+  await call('retry');
+  await p.click('#mt-host svg circle[data-p="singapura"]');
+  c = await call('check');
+  expect('ports 1818 find: Singapura is right and reads what the sources say', c && c.ok && /^Singapura: the Temenggong/.test(await note()), JSON.stringify(c) + (await note()));
+  await fits('ports 1818 find');
+  await shot('ports-1818-find');
   await mount('ports', { era: '1550', static: true });
   expect('ports still: no chips and no buttons', (await count('button')) === 0 && (await count('.pd.s2[data-p]')) === 3, '');
   await fits('ports still');
