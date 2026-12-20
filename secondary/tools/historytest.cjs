@@ -2,7 +2,8 @@
 // clues, a wrong order named, then the years shown; a year placed on the line by a tap, a drag and the arrow keys; a
 // still line with centuries and stacked markers), the source card (a still card with its quotation; in free play,
 // a chooser over several sources and the four questions of origin, nature, purpose and content) and the monsoon map
-// (the winds month by month; a voyage from China or India whose wrong months are each given a reason).
+// (the winds month by month; a voyage from China or India whose wrong months are each given a reason), and the strait
+// era by era (ports): each era's map and labels, a port read by its name or on the map, and a port found as a task.
 // Each widget is mounted on its own over the studio page, as the lesson player would mount it.
 // usage: node historytest.cjs [width] [--dark] [--shots]
 const { chromium } = require('playwright');
@@ -251,6 +252,52 @@ const URL = process.env.STUDIO_URL || 'http://localhost:8780/secondary/index.htm
   await mount('monsoon', { month: 6, routes: ['china', 'india'], static: true });
   expect('still map: no steppers', (await count('.nw-step')) === 0 && (await count('.wind')) === 8, '');
   await fits('still map');
+
+  /* ports: the strait era by era, each era drawn with its ports, a tap on a port or its name reading what the sources say */
+  await mount('ports', { mode: 'explore' }, { free: true });
+  for (const era of ['1350', '1450', '1550', '1650', '1750']) {
+    await click(`[data-era="${era}"]`);
+    expect(`ports ${era}: its chip is pressed`, (await p.$eval(`#mt-host [data-era="${era}"]`, (e) => e.getAttribute('aria-pressed'))) === 'true', '');
+    expect(`ports ${era}: the note sums up the era`, /^About \d{4}, /.test(await note()), await note());
+    expect(`ports ${era}: a legend is drawn`, (await count('.lg')) === 3, '');
+    await fits(`ports ${era}`);
+    await shot(`ports-${era}`);
+  }
+  await click('[data-era="1450"]');
+  await click('.hs-pick [data-p="melaka"]');
+  expect('ports: a port name reads what the sources say', /^Melaka: founded about 1400/.test(await note()), await note());
+  expect('ports: the chosen port is ringed', (await count('.pr')) === 1, '');
+  await click('[data-era="1350"]');
+  expect('ports: an era without that port clears the choice', (await count('.pr')) === 0 && /^About 1350/.test(await note()), await note());
+  await p.click('#mt-host svg text[data-p="singapura"]');
+  expect('ports: a tap on a label on the map chooses its port', /^Temasek, or Singapura/.test(await note()), await note());
+  expect('ports: changes are reported', (await changed()) > 0, '');
+
+  /* ports: find the port asked for */
+  await mount('ports', { mode: 'find', era: '1450', answer: 'melaka', wrong: { singapura: 'Singapura had lost its trade by then.' } });
+  expect('ports find: no chips, no sizes until it is found', (await count('[data-era]')) === 0 && (await count('.pd.u')) === 4 && (await count('.lg')) === 0, '');
+  expect('ports find: not ready before a choice', (await call('ready')) === false, '');
+  await click('.hs-pick [data-p="singapura"]');
+  expect('ports find: ready after a choice', (await call('ready')) === true, '');
+  c = await call('check');
+  expect('ports find: a wrong port gets its own reason', c && !c.ok && /lost its trade/.test(c.msg), JSON.stringify(c));
+  await call('retry');
+  await click('.hs-pick [data-p="aceh"]');
+  c = await call('check');
+  expect('ports find: a port with no reason of its own gets the general one', c && !c.ok && /Not Aceh/.test(c.msg), JSON.stringify(c));
+  await call('retry');
+  await p.click('#mt-host svg circle[data-p="melaka"]');
+  c = await call('check');
+  expect('ports find: the right port shows the sizes and what the sources say', c && c.ok && (await count('.pd.s3[data-p]')) === 1 && /^Melaka: founded/.test(await note()), JSON.stringify(c) + (await note()));
+  await fits('ports find');
+  await mount('ports', { mode: 'find', era: '1750', answer: 'riau' });
+  await call('reveal');
+  expect('ports find: Show me picks the answer', /^Riau: /.test(await note()) && (await count('.lg')) === 3, await note());
+  await fits('ports find reveal');
+  await shot('ports-find');
+  await mount('ports', { era: '1550', static: true });
+  expect('ports still: no chips and no buttons', (await count('button')) === 0 && (await count('.pd.s2[data-p]')) === 3, '');
+  await fits('ports still');
 
   console.log(JSON.stringify({ ok: ok.length, issues, errs }, null, 1));
   await b.close();

@@ -10,9 +10,10 @@
    chronology, evidence, causation, accounts and historical empathy.
    Sources are questioned, as the syllabus says, for their origins,
    nature, purpose and content.
-   This file holds lessons 1 to 4. Melaka's rise and the British trading
-   post are still to come. Interactives are in widgets/history.js; the
-   clips, the tellers figure and the voice screen are in widgets/clip.js.
+   This file holds lessons 1 to 5. The British trading post is still to
+   come. Interactives are in widgets/history.js (among them the ports map
+   of the strait, era by era); the clips, the tellers figure and the
+   voice screen are in widgets/clip.js.
    Lesson 4, One fall, two tellers, sets two accounts of Singapura's fall
    side by side, as the syllabus's concept of accounts asks ("no single
    or complete account"; accounts reflect "the focuses and points of
@@ -39,6 +40,45 @@
      the fort are generic. The two voices on the last screen (an Orang
      Laut sailor, a trader from Quanzhou) are imagined tellings, shown
      as models of what such a person could have seen, never as sources.
+   Lesson 5, Melaka rises, Temasek declines, follows the syllabus's
+   decline of early Singapore since the 1400s: the founding and rise of
+   Melaka, its continued importance under the Portuguese and Dutch, and
+   the establishment of the Johor Sultanate; with the concept of change
+   and continuity, and the value that beliefs and attitudes shaped
+   people's motivations and actions. Its facts are from the Wikipedia
+   articles on the Malacca Sultanate, Portuguese Malacca, Dutch Malacca
+   and the Johor Sultanate, read on 19 and 20 Dec 2026. Nothing in it is
+   quoted.
+   - Melaka: founded about 1400 by the Bertam River; the Orang Laut
+     patrolled the sea, drove off pirates and directed traders to it; the
+     Ming envoy Yin Qing came in 1405 and Zheng He two years later, the
+     first of six visits; tribute for protection from Siam; warehouses
+     for goods awaiting the winds; four shahbandars, one for each group
+     of traders; Chinese records of the mid 15th century on its security;
+     rice and even salt brought in; cloves, nutmeg and mace from Maluku.
+   - Albuquerque's argument before the attack (that taking Melaka from
+     its Muslim rulers would ruin the spice trade of Cairo, Mecca and
+     Venice) is quoted in the Malacca Sultanate article; here it is
+     described, not quoted.
+   - 1526, Bintan razed; the sultan died at Kampar two years later, and
+     his son Alauddin Riayat Shah II founded Johor in 1528; 1641, the
+     Dutch with Javanese allies and 500 to 600 men from Johor took
+     Melaka. The articles differ on the day Melaka fell in 1511 (24
+     August in Portuguese Malacca), so only the year is given.
+   - Under the Portuguese, Asian traders bypassed Melaka for rival ports
+     such as Johor and the trade was scattered over ports that fought one
+     another (Portuguese Malacca). It does not say which traders, so the
+     lesson says many Asian traders, not Muslim traders in particular.
+   - Under the Dutch: Batavia preferred, Melaka held to keep out other
+     Europeans, its tin trade profitable in the 17th century; by 1700
+     trade diverted to Batavia; an Englishman's description of 1711,
+     described, not quoted; Riau's low duties, storage and protection,
+     and Bugis ships making it a centre for spices, its trade far
+     surpassing Melaka's (Johor Sultanate). That the Bugis came from
+     Sulawesi is general knowledge, not from these articles.
+   - The ports map summarises these articles, era by era, as main, busy
+     or small: never a count of ships. The three voices on the last
+     screen are imagined tellings, shown as models, never as sources.
    Sources rule: every quotation is real and cited, never invented.
    - Wang Dayuan's words are Paul Wheatley's translation in The Golden
      Khersonese (Kuala Lumpur: University of Malaya Press, 1961), as
@@ -90,6 +130,14 @@
     { y: 1511, t: 'The Portuguese capture Melaka' },
     { y: 1613, t: 'Portuguese raiders burn a settlement on the island' },
     { y: 1819, t: 'The British set up a trading post' },
+  ];
+  // The fighting over Melaka after 1511, each card with a clue to its place.
+  const EV6 = [
+    { y: 1511, t: 'The Portuguese capture Melaka, and its sultan flees south' },
+    { y: 1526, t: 'The Portuguese destroy Bintan, the island where the fled sultan had gathered his forces' },
+    { y: 1528, t: 'A son of the sultan, who has died in exile, founds a new kingdom on the Johor River' },
+    { y: 1613, t: 'Portuguese raiders burn a settlement on Singapore island, in the lands of that new kingdom' },
+    { y: 1641, t: 'With Johor’s help, the Dutch take Melaka, and the Portuguese lose their base in the strait' },
   ];
   const EVOLD = [
     { y: 682, t: 'An inscription near Palembang records Srivijaya' },
@@ -343,7 +391,7 @@
     id: 'h-temasek', subject: 'history', floor: 1,
     unit: 'Sec 1: Unit 1, 1299 to the early 1800s',
     blurb: 'Seven hundred years ago the island was a busy port called Temasek. How do we know, why did it grow, and how did it fall? You will put events in order, question real sources as a historian does, sail the monsoons, and weigh two tellings of its fall.',
-    coming: ['Melaka rises, Temasek declines', 'A British trading post'],
+    coming: ['A British trading post'],
 
     lessons: [
       /* ---------------- 1 ---------------- */
@@ -651,6 +699,101 @@
         say: { prompt: 'Explain why the Malay Annals and Tomé Pires tell the fall of Singapura differently.',
           ref: 'The Annals were a court history rewritten from 1612 for the sultans of Johor, descendants of the kings of Melaka, so they show the last king as of an ancient royal line, brought down by Majapahit with a traitor’s help. Pires wrote about 1512 to 1515 for Portuguese readers, soon after Portugal took Melaka, perhaps from Javanese informants, and his Parameswara is a prince who killed his host and was driven out by Siam. Each telling reflects who told it, when, for whom and from what sources. Both agree that a last king fled and founded Melaka.' },
       },
+
+      /* ---------------- 5 ---------------- */
+      {
+        id: 'melaka', title: 'Melaka rises, Temasek declines', mins: 9, ideas: ['lh-decline'],
+        goal: 'Explain why the trade of the strait moved to Melaka, why it stayed away from Singapore for four hundred years, and what changed and what stayed the same.',
+        screens: [
+          { type: 'widget', title: 'Where did the trade go?',
+            text: 'In the last lesson, Singapura’s last king fled north about 1400 and founded a new port. Fifty years later, one port draws the trade of the whole strait. The map shows four ports about 1450.',
+            ask: 'Tap the port that drew the strait’s trade about 1450, then check.',
+            widget: { type: 'ports', mode: 'find', era: 1450, answer: 'melaka',
+              wrong: { singapura: 'Singapura was the port of call about 1350. Where did its last king go, and what did he found?', aceh: 'Aceh, in the far north of Sumatra, grew strong later. Who founded a port on the peninsula about 1400?', palembang: 'Palembang had been the capital of Srivijaya, which had declined. Look north, on the peninsula.' } },
+            hint: 'Follow Singapura’s last king north along the coast of the peninsula.',
+            why: 'About 1400 the last king of Singapura founded Melaka at a fishing village by the Bertam River. By the middle of the 15th century it was the greatest port in the strait, and Singapura, now under Melaka’s influence, had lost its trade.' },
+          { type: 'multi', title: 'Why Melaka?',
+            text: ['Melaka grew little of its own: even its rice was brought in. Yet traders from China, India, Arabia and Persia came to live and trade there.',
+              `In 1405 an envoy of the Ming emperor of China arrived, and two years later the admiral Zheng He made the first of six visits. Melaka sent ${term('tribute')}, gifts to the emperor, and Chinese records of the mid 15th century praise how safe the port was.`],
+            ask: 'Which helped Melaka draw the traders? Choose all that fit.',
+            options: ['The Orang Laut patrolled the sea, drove off pirates and guided traders to the port', 'The Ming emperor protected it from Siam, in return for tribute', 'Warehouses kept goods safe while traders waited for the winds', 'Four harbour masters, the shahbandars, each looked after traders from one part of the world', 'Large rice fields fed the traders', 'China ruled the city'], answers: [0, 1, 2, 3],
+            hint: 'It grew little food, and it had its own sultans. What made traders feel safe and well served?',
+            why: 'Melaka’s rulers made it safe and well run. The Orang Laut kept the sea safe and brought traders in; China’s protection kept away the threat of Siam; warehouses stored goods through the months of waiting for the monsoon; and each group of traders, such as those from Gujarat or from China, had its own harbour master. China did not rule Melaka: its rulers sent tribute in return for protection.' },
+          { type: 'choice', title: 'What changed, what stayed?',
+            text: 'Compare the strait about 1350 with about 1450. Switch between the two maps and tap the ports.',
+            fig: { type: 'ports', mode: 'explore', eras: [1350, 1450] },
+            ask: 'From 1350 to 1450 the busiest port moved from Singapura to Melaka. What stayed the same?',
+            options: ['The trade still needed a port in the strait where ships could wait for the monsoon', 'Singapura stayed the busiest port', 'Ships now sailed straight from China to India without stopping', 'The busiest port grew all its own food'], answer: 0,
+            wrong: { 1: 'Look at the two maps again. Which dot is largest about 1450?', 2: 'Sailing ships still depended on the monsoons. Could a junk from China sail on to India on the same wind?', 3: 'Neither did. Melaka brought in even its rice, as Temasek had.' },
+            hint: 'Think back to the monsoons. Why did ships stop in the strait at all?',
+            why: 'Historians call this change and continuity. The busiest port changed, from Singapura to Melaka. What stayed the same was the reason for a port in the strait at all: ships from China and from India met there and waited for the monsoon to turn. Like Temasek, Melaka lived on the trade passing through it, as an entrepôt.' },
+          { type: 'choice', title: 'The spice trade',
+            text: ['Europe paid high prices for cloves, nutmeg and mace, spices that grew in the Maluku Islands, far to the east. They were collected at Melaka, then passed from trader to trader, through India and Arabia to Venice, before they reached Europe.',
+              'In 1511 a Portuguese fleet under Afonso de Albuquerque attacked Melaka and took it. Before the attack, Albuquerque argued to his captains that taking Melaka from its Muslim rulers would ruin the spice trade of their rivals, in Cairo, Mecca and Venice.'],
+            ask: 'What was Portugal’s main aim in taking Melaka?',
+            options: ['To control the spice trade, by holding the port it passed through', 'To grow spices at Melaka', 'To protect Melaka from Siam', 'To settle Portuguese farmers on the peninsula'], answer: 0,
+            wrong: { 1: 'The spices grew in the Maluku Islands, far to the east. Why hold the port they passed through?', 2: 'Portugal attacked Melaka; it did not come to defend it.', 3: 'The Portuguese came with warships to a trading city. What did they want from it?' },
+            hint: 'Whoever held Melaka held the way between the spice islands and India.',
+            why: 'Portugal wanted the spice trade for itself, cutting out the traders who carried spices to Europe. Melaka was the port the spices passed through, so holding it seemed the way to control the trade. Albuquerque’s argument shows a belief shaping an action: he saw the trade as a contest with Muslim rivals as well as a source of wealth.' },
+          { type: 'choice', title: 'Taken, but not held',
+            text: 'The Portuguese built a stone fort, A Famosa, and held Melaka for 130 years. Its sultan fled south and fought on; in 1528 his son founded a new kingdom on the Johor River. The map shows the strait about 1550. Tap a port to read about it.',
+            fig: { type: 'ports', era: 1550, static: true },
+            ask: 'Portugal held Melaka, yet it did not win the trade of the strait. Why not?',
+            options: ['Many Asian traders took their goods to rival ports, such as Johor, instead', 'The spices ran out', 'The monsoons changed direction', 'The Portuguese soon gave Melaka back to the sultan'], answer: 0,
+            wrong: { 1: 'The spices still grew in the Maluku Islands. Where did the traders take them instead?', 2: 'The winds blew as before. Look at the map: which other ports are busy?', 3: 'They held it until 1641. Look at which other ports are busy about 1550.' },
+            hint: 'A trader can choose where to sell. Look at the busy ports about 1550.',
+            why: 'Taking a port is not the same as controlling its trade. The sultan’s family fought on, its Muslim neighbours saw the Christian Portuguese as rivals, and many Asian traders took their goods to rival ports such as Johor instead. Melaka stayed a fortress that guarded the strait, but the trade was now spread over several ports, which fought one another.' },
+          { type: 'widget', title: 'A century of fighting',
+            text: 'After 1511 the fight for Melaka went on for more than a hundred years. Each card holds a clue to its place.',
+            ask: 'Tap the cards from the earliest to the latest.',
+            widget: { type: 'timeline', mode: 'order', from: 1500, to: 1660, major: 10, label: 50, events: EV6, shuffle: [3, 0, 4, 2, 1] },
+            hint: 'The sultan fled before he gathered his forces, and his son’s kingdom came after his death. The raid is in the lands of that kingdom.',
+            hint2: 'The Portuguese took Melaka first and lost it last.',
+            why: 'The Portuguese took Melaka in 1511 and destroyed the sultan’s base on Bintan in 1526; the sultan died in exile, and in 1528 his son founded Johor. Portuguese raiders burnt a settlement on Singapore island, in Johor’s lands, in 1613, and in 1641 the Dutch, with Johor’s help, took Melaka.' },
+          { type: 'choice', title: 'Under the Dutch',
+            text: [`The ${term('Dutch East India Company')}, a trading company from the Netherlands with its own ships and soldiers, took Melaka in 1641. Melaka’s tin trade made it good profits.`,
+              'But the company had already made Batavia, in Java, the centre of its trade and rule in Asia. The map shows the strait about 1650.'],
+            fig: { type: 'ports', era: 1650, static: true },
+            ask: 'Why did the Dutch not make Melaka the centre of their trade?',
+            options: ['They ran their trade from Batavia, and held Melaka mainly to keep other Europeans out of it', 'Melaka had been destroyed in the fighting', 'Johor ruled Melaka after 1641', 'The monsoons no longer reached Melaka'], answer: 0,
+            wrong: { 1: 'The Dutch kept Melaka and traded tin there. Where did they run their trade from?', 2: 'Johor was the company’s ally, but the Dutch took Melaka for themselves. Which port is drawn largest?', 3: 'The winds still blew. Which Dutch port is drawn largest?' },
+            hint: 'Look for the largest dot on the map about 1650.',
+            why: 'The Dutch preferred Batavia as their centre. They held Melaka chiefly so that no other European power could take it and compete with them. So Melaka stayed important, though less than before, while Johor, the company’s ally, grew stronger along the strait.' },
+          { type: 'widget', title: 'A port in the islands',
+            text: 'By 1700 Dutch Melaka struggled to trade, as the company steered trade to Batavia. An English visitor in 1711 found Melaka a healthy town, but with little trade. Johor’s nobles, by contrast, offered traders low duties and their protection, at a port in the islands south of Singapore.',
+            ask: 'Find the port that drew the strait’s trade about 1750, then check.',
+            widget: { type: 'ports', mode: 'find', era: 1750, answer: 'riau',
+              wrong: { batavia: 'Batavia was the Dutch centre, far away in Java. Which port lay in the islands just south of Singapore?', melaka: 'The English visitor found Melaka with little trade. Look south of Singapore, in the islands.', singapura: 'Singapore island had only a few small settlements by the sea. Look a little further south, in the islands.' } },
+            hint: 'Look in the islands just south of Singapore.',
+            why: 'Riau was Johor’s port in the islands. With low duties, easy storage and protection, it boomed: Bugis ships made it a centre for spices, and its trade far surpassed Melaka’s. Singapore island, close by, stayed quiet.' },
+          { type: 'sort', title: 'Changed, or stayed the same?',
+            ask: 'From about 1350 to about 1750, sort what changed and what stayed the same in the strait.', bins: ['Changed', 'Stayed the same'],
+            items: [['Which port was the busiest', 0], ['Who ruled the busiest port', 0], ['Europeans fought for a share of the trade', 0], ['Singapore island was a busy port', 0], ['Ships depended on the monsoons', 1], ['The strait was the sea way between China and India', 1], ['Goods from China and India passed through the strait', 1], ['Traders went where trade was safest and cheapest', 1]],
+            hint: 'Ask of each: was it true both about 1350 and about 1750?',
+            why: 'The ports and their rulers changed again and again: Singapura, Melaka, Portuguese and then Dutch Melaka, Batavia, Riau. Europeans joined the fight for the trade, and Singapore went quiet. What stayed the same was the reason for it all: the monsoons, the strait between China and India, the goods, and traders who went wherever trade was safest and cheapest. That continuity is why the island could become a port again.' },
+          { type: 'voice', title: 'After 1511, in their shoes', open: true, btn: 'Done',
+            text: 'Beliefs and attitudes shaped what people did. Choose someone in the strait a few years after 1511, and tell in three or four sentences what they will do next, and why.',
+            event: 'Melaka a few years after 1511: the Portuguese hold the city behind their new stone fort, the sultan has fled south and fights on, and traders must decide where to take their goods.',
+            topic: 'Melaka after 1511',
+            voices: [
+              { name: 'A Muslim merchant from Gujarat', note: 'You trade cloth from India for spices, and your family has traded at Melaka for years.',
+                model: 'For years my family sold cloth at Melaka, where the sultan’s harbour master looked after Gujarati traders like us. Now the Portuguese hold the port, and they are the enemies of Muslim traders across these seas, so I do not trust them with my cargo. This season I will sail to another port, where a Muslim ruler will welcome me, even if the voyage is longer. I will miss the old harbour, but a trader goes where trade is safe.' },
+              { name: 'A Portuguese captain in the fort', note: 'You serve your king far from home, in a city with enemies on every side.',
+                model: 'I serve my king and my faith, and holding this fort is my duty, whatever it costs. The sultan’s fleets raid us from the south, and every season we wait for ships and men from Goa. We took the city to win the spice trade, yet many traders sail past us to other ports. I cannot force them to come; I can only hold the walls.' },
+              { name: 'An Orang Laut leader', note: 'Your people have served the Malay kings at sea for generations.',
+                model: 'My people served the kings of Singapura, then the sultans of Melaka, guarding the strait and guiding traders to port. Now the sultan has fled south, and our loyalty goes with him, not with the strangers in the fort. We know every channel and island, so we will help his fleets strike at the Portuguese. Wherever the sultan makes his new home, that is where we will bring the traders.' },
+            ],
+            points: ['Stays inside what the sources allow: the Portuguese hold Melaka, the sultan fights on from the south, and traders choose where to go', 'Shows how this person’s beliefs or loyalties shape what they do next', 'Gives a reason a person of the time would give, not one from today'],
+            after: 'A telling in someone else’s voice is never marked. The test is whether that person could have said it, and whether their beliefs, not yours, drive what they do.' },
+        ],
+        takeaways: [
+          'From about 1400 the trade of the strait moved to Melaka, whose rulers made it safe and well run: the Orang Laut, China’s protection, warehouses and harbour masters.',
+          'Melaka stayed important under the Portuguese (from 1511) and the Dutch (from 1641), while traders also went to rival ports, and Johor, founded in 1528, ruled the lands around a quiet Singapore.',
+          'Change and continuity: the busiest port and its rulers changed, but the monsoons, the strait and traders seeking the safest, cheapest port stayed the same.',
+        ],
+        say: { prompt: 'Explain why Singapore declined as a port after 1400 and stayed small until the early 1800s.',
+          ref: 'After its last king fled about 1400, the trade of the strait moved to Melaka, whose rulers made it safe and well run: the Orang Laut patrolled the sea, China protected it from Siam, and traders had warehouses and harbour masters. Melaka stayed important under the Portuguese, who took it in 1511, and the Dutch, who took it in 1641, while traders also went to rival ports such as Johor, Batavia and later Riau. Singapore was now a small part of the lands of Johor, and Portuguese raiders burnt its settlement in 1613, so for about two hundred years no ruler made it a port again.' },
+      },
     ],
 
     keyIdeas: [
@@ -663,6 +806,9 @@
       { id: 'rise', text: 'Temasek rose when its <b>geographical advantages</b> (a sheltered strait, fresh water, its position) met <b>external circumstances</b>, such as the decline of Srivijaya. Causes work together.', say: 'Why did Temasek rise as a port in the 14th century?' },
       { id: 'accounts', text: 'There is no single or complete <b>account</b> of the past. Different accounts of the same event are natural: they reflect the focuses and points of view of their authors. Where they agree, a historian is more confident; where they differ, ask why.', say: 'Why do accounts of the same event differ, and what does a historian do with them?' },
       { id: 'empathy', text: '<b>Historical empathy</b> is taking on the perspectives of people who lived in the past: their contexts, constraints, values, ideas, attitudes and beliefs. It stays inside what the sources allow.', say: 'What is historical empathy, and what keeps it honest?' },
+      { id: 'melaka', text: '<b>Melaka</b>, founded about 1400, drew the trade of the strait because its rulers made it safe and well run: the Orang Laut patrolled the sea, China’s protection kept Siam away, and traders had warehouses and harbour masters. Singapura, now under Melaka’s influence, declined.', say: 'Why did Melaka, not Singapura, lead the trade of the strait in the 15th century?' },
+      { id: 'decline', text: 'Melaka stayed important under the <b>Portuguese</b> (from 1511) and the <b>Dutch</b> (from 1641), and the <b>Johor Sultanate</b>, founded in 1528 by a son of Melaka’s last sultan, ruled the lands around Singapore. Taking a port did not mean controlling its trade: traders could go to rival ports.', say: 'What happened to Melaka and to Singapore between 1511 and 1750?' },
+      { id: 'continuity', text: '<b>Change and continuity</b>: what changes over time, and what stays the same. In the strait the busiest port changed again and again; the monsoons, the routes between China and India, and traders seeking a safe, cheap port stayed the same.', say: 'What changed, and what stayed the same, in the strait from 1350 to 1750?' },
     ],
 
     glossary: [
@@ -683,6 +829,16 @@
       { term: 'Suma Oriental', def: 'An account of the lands and trade of the East by Tomé Pires, a Portuguese apothecary, written about 1512 to 1515.' },
       { term: 'Orang Laut', def: 'The sea people of the straits, who sailed, fished and served the Malay kings.' },
       { term: 'Parameswara', def: 'A prince from Palembang who ruled Singapura, then founded Melaka about 1400; Chinese records show him ruling there in the early 1400s.' },
+      { term: 'Melaka Sultanate', def: 'The kingdom founded at Melaka about 1400, which led the trade of the strait until the Portuguese took the city in 1511.' },
+      { term: 'tribute', def: 'Gifts sent to a more powerful ruler as a sign of respect, often in return for protection.' },
+      { term: 'shahbandar', def: 'A harbour master. Melaka had four, each looking after traders from one part of the world.' },
+      { term: 'Zheng He', def: 'An admiral of Ming China whose fleets visited Melaka six times in the early 1400s.' },
+      { term: 'spice trade', def: 'The trade in cloves, nutmeg and mace from the Maluku Islands, for which Europe paid high prices.' },
+      { term: 'Johor Sultanate', def: 'The kingdom founded in 1528 by a son of Melaka’s last sultan. Its lands included Singapore island.' },
+      { term: 'Dutch East India Company', def: 'A trading company from the Netherlands with its own ships and soldiers. It took Melaka in 1641 and ran its trade in Asia from Batavia, in Java.' },
+      { term: 'Riau', def: 'Johor’s port in the islands just south of Singapore, which boomed in the 18th century.' },
+      { term: 'Bugis', def: 'Seafaring traders from Sulawesi. Their ships made Riau a centre for spices, and they held great power in Johor in the 18th century.' },
+      { term: 'change and continuity', def: 'What changes over time, and what stays the same.' },
     ],
 
     quiz: [
@@ -721,6 +877,14 @@
       { lesson: 'tellers', type: 'multi', ask: 'Which details do both the Malay Annals and Tomé Pires tell? Choose all that fit.',
         options: ['A prince from Palembang came to Singapura', 'The last king of Singapura fled and founded Melaka', 'Siam drove the last king out', 'An official opened the gates'], answers: [0, 1],
         why: 'Both tell of a prince from Palembang and of a last king who fled to found Melaka. Siam is Pires’s attacker; the official who opened the gates is in the Annals only.' },
+      { lesson: 'melaka', type: 'choice', ask: 'What did Melaka gain by sending tribute to the Ming emperor of China?',
+        options: ['Protection from Siam', 'Rice from China’s fields', 'Ships to carry its trade', 'Control of the Maluku Islands'], answer: 0,
+        why: 'In return for regular tribute, the emperor protected Melaka from the threat of attack by Siam. That safety helped draw traders.' },
+      { lesson: 'melaka', type: 'order', ask: 'Put these in order, earliest first.',
+        items: ['Melaka is founded', 'The Portuguese capture Melaka', 'The Johor Sultanate is founded', 'The Dutch take Melaka'],
+        why: 'Melaka was founded about 1400, captured by the Portuguese in 1511 and taken by the Dutch in 1641. Johor was founded in 1528, by a son of the sultan who fled.' },
+      { lesson: 'melaka', type: 'number', ask: 'The Portuguese held Melaka from 1511 until the Dutch took it in 1641. For how many years?', answer: 130, unit: 'years',
+        why: '1641 − 1511 = 130 years.' },
     ],
 
     explain: [
@@ -736,6 +900,12 @@
       { q: 'The Malay Annals say Singapura fell to Majapahit when an official opened the gates; Tomé Pires says Siam drove out Parameswara, who had killed the ruler who welcomed him. Why do the two accounts differ? Explain.', marks: 4,
         points: ['Who told each: the Annals were a court history for the sultans of Johor; Pires was a Portuguese apothecary writing for Portuguese readers', 'When: Pires wrote about 1512 to 1515, the Annals’ oldest version from 1612, both long after the fall, from what others told or remembered', 'Purpose or point of view: the court honours the sultans’ line, so its king falls through a traitor; Pires wrote just after Portugal took Melaka from the sultan, and his founder killed his host', 'Sources: Pires may have drawn on Javanese informants, from a rival of the Malay kings, so each passed on a different story'],
         model: 'They were told by different people, for different readers. The Annals were a court history, rewritten from 1612 for the sultans of Johor, who were descended from the kings of Melaka, so they show the last king as of an ancient royal line, brought down by Majapahit with a traitor’s help. Pires was a Portuguese apothecary who wrote about 1512 to 1515, just after Portugal took Melaka from the sultan, and in his telling the founder killed the ruler who welcomed him. Both wrote more than a century after the fall, from what others told them, and Pires may have relied on Javanese informants, whose kingdom was a rival of the Malay kings. So each account reflects its teller’s point of view and sources, though both agree that a last king fled to found Melaka.' },
+      { q: 'Explain why Melaka, not Singapura, led the trade of the strait in the 15th century.', marks: 4,
+        points: ['Singapura’s last king fled about 1400 and founded Melaka, so the court moved there and Singapura came under Melaka’s influence', 'Melaka’s rulers made the sea safe: the Orang Laut patrolled it, drove off pirates and guided traders to the port', 'China protected Melaka from Siam, in return for tribute', 'Traders were well served: warehouses for their goods while they waited for the monsoon, and a harbour master for each group of traders'],
+        model: 'About 1400 Singapura’s last king fled north and founded Melaka, so the court moved there, and Singapura came under Melaka’s influence. Melaka’s rulers then made it the safest port in the strait. The Orang Laut patrolled the sea, drove off pirates and guided traders to the port, and from 1405 the Ming emperor of China protected it from Siam in return for tribute. Traders were well served too: warehouses kept their goods safe while they waited for the monsoon, and four harbour masters each looked after traders from one part of the world. So traders came to Melaka rather than Singapura.' },
+      { q: 'The Portuguese captured Melaka in 1511. Why did this not give them control of the trade of the strait? Explain.', marks: 3,
+        points: ['Their aim: to control the spice trade by holding the port it passed through', 'Traders could choose: many Asian traders took their goods to rival ports, such as Johor, and Melaka’s Muslim neighbours saw the Portuguese as rivals', 'The sultan’s family fought on, founding Johor in 1528, so the trade was spread over several rival ports, and holding one port could not control it'],
+        model: 'The Portuguese took Melaka to control the spice trade, because the spices passed through it. But traders could choose where to go. The sultan’s family fought on from the south and founded Johor in 1528, Melaka’s Muslim neighbours saw the Christian Portuguese as rivals, and many Asian traders took their goods to rival ports such as Johor instead. The trade was spread over several ports, so holding one of them could not control it.' },
     ],
 
     simulate: [
@@ -747,13 +917,15 @@
         prompts: ['Which source was made with no wish to persuade anyone? Why does that matter?', 'Which two sources corroborate each other?'] },
       { title: 'Two tellers', intro: 'The fall of Singapura, told by the court of Johor and by a Portuguese visitor. Switch between them.', widget: { type: 'tellers', tellers: TELLERS },
         prompts: ['Pause each telling at the attack. Who comes, and why?', 'Which details would you trust most, and why?', 'Whose story is told by neither? What might they have seen?'] },
+      { title: 'Where the ships called', intro: 'The Strait of Melaka from about 1350 to about 1750. Step through the eras and tap a port.', widget: { type: 'ports', mode: 'explore' },
+        prompts: ['In which era is the trade most spread out between ports? Why?', 'Which port is on the map in every era? How did its importance change?', 'Pick two eras next to each other. What changed between them, and what stayed the same?'] },
     ],
 
     mindmap: {
       root: 'Temasek',
-      nodes: ['Chronology', 'c. 1299', 'Malay Annals', 'Sources', 'Evidence', 'Wang Dayuan', 'Fort Canning Hill', 'Corroboration', 'Monsoons', 'Trade', 'Entrepôt', 'Geography', 'Srivijaya', 'Accounts'],
+      nodes: ['Chronology', 'c. 1299', 'Malay Annals', 'Sources', 'Evidence', 'Wang Dayuan', 'Fort Canning Hill', 'Corroboration', 'Monsoons', 'Trade', 'Entrepôt', 'Geography', 'Srivijaya', 'Accounts', 'Melaka', 'Portuguese', 'Johor', 'Dutch'],
       links: [['Temasek', 'Chronology', 'is placed in time by'], ['Temasek', 'Sources', 'is known to us through']],
-      required: ['Chronology', 'c. 1299', 'Malay Annals', 'Sources', 'Evidence', 'Wang Dayuan', 'Fort Canning Hill', 'Corroboration', 'Monsoons', 'Trade', 'Entrepôt', 'Geography', 'Srivijaya', 'Accounts'],
+      required: ['Chronology', 'c. 1299', 'Malay Annals', 'Sources', 'Evidence', 'Wang Dayuan', 'Fort Canning Hill', 'Corroboration', 'Monsoons', 'Trade', 'Entrepôt', 'Geography', 'Srivijaya', 'Accounts', 'Melaka', 'Portuguese', 'Johor', 'Dutch'],
       model: [
         ['c. 1299', 'Malay Annals', 'was worked out from reigns in the'], ['Chronology', 'c. 1299', 'treats as an estimate'],
         ['Malay Annals', 'Sources', 'is a court history among the'], ['Wang Dayuan', 'Sources', 'wrote one of the earliest'],
@@ -764,6 +936,9 @@
         ['Geography', 'Monsoons', 'put the island where the routes of the'], ['Trade', 'Entrepôt', 'passing through made the wealth of an'],
         ['Srivijaya', 'Temasek', 'declined, leaving room for'],
         ['Malay Annals', 'Accounts', 'is one of two differing'], ['Accounts', 'Corroboration', 'are more believable where they agree, by'],
+        ['Melaka', 'Temasek', 'took the trade of'], ['Monsoons', 'Melaka', 'also made traders wait at'],
+        ['Portuguese', 'Melaka', 'captured in 1511'], ['Johor', 'Portuguese', 'was founded in 1528 and fought the'],
+        ['Dutch', 'Melaka', 'took in 1641, with Johor’s help,'], ['Temasek', 'Johor', 'became a quiet island in the lands of'],
       ],
     },
   });

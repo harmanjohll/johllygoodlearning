@@ -12,6 +12,11 @@
              the winds of each month around the Strait of Melaka;
              or a task: choose the months for a voyage to Temasek
              and home again, from China or from south India
+   ports     a closer map of the Strait of Melaka, era by era from
+             about 1350 to about 1750, with the ports the sources
+             name and how busy each was (main, busy, small: a summary,
+             not a count); tap a port to read what the sources say,
+             or, as a task, find the port asked for
    Each follows the contract in AUTHORING.md. Class prefix: hs-
    Sources and the facts behind every label are cited in the topic
    file that uses them (topics/h-temasek.js).
@@ -297,8 +302,8 @@
     palawan: [[117.2, 8.4], [118.6, 9.6], [119.6, 10.8], [119.4, 11.2], [118, 9.8], [117, 8.7]],
   };
   // a closed Catmull-Rom curve through the points, as cubic Béziers, so the coasts are smooth
-  function smooth(pts, closed = true) {
-    const P = pts.map(([lo, la]) => [PX(lo), PY(la)]), n = P.length;
+  function smooth(pts, closed = true, px = PX, py = PY) {
+    const P = pts.map(([lo, la]) => [px(lo), py(la)]), n = P.length;
     const at = (i) => P[closed ? (i + n) % n : S.clamp(i, 0, n - 1)];
     let d = `M${P[0][0].toFixed(1)} ${P[0][1].toFixed(1)}`;
     for (let i = 0; i < (closed ? n : n - 1); i++) {
@@ -408,4 +413,157 @@
       reveal() { out = from === 'china' ? 0 : 5; back = from === 'china' ? 5 : 11; done = true; paint(); },
     };
   });
+  /* ---------- ports: where the ships called, era by era ---------- */
+  // A closer sketch of the Strait of Melaka, 94.7° to 108.9° east and 6.4° north to 6.8° south, 24 units to a degree, drawn
+  // from memory of an atlas and simplified; Singapore and the Riau islands are drawn only roughly. Each era names the ports
+  // the sources speak of, and how busy each was in words (main, busy, small): a summary of what the sources say, never a count.
+  const SPX = (lon) => (lon - 94.7) * 24, SPY = (lat) => (6.4 - lat) * 24, SH = 316;
+  const SLAND = {
+    peninsula: [[99.6, 7.6], [100.1, 6.6], [100.3, 6], [100.35, 5.4], [100.6, 4.6], [100.8, 4], [101.3, 3], [101.85, 2.5], [102.25, 2.2], [102.6, 1.95], [103, 1.72], [103.35, 1.5], [103.5, 1.3], [103.64, 1.48], [103.9, 1.5], [104.1, 1.5], [104.3, 1.42], [104.28, 1.75], [103.95, 2.25], [103.75, 2.6], [103.45, 3.3], [103.35, 3.85], [103.45, 4.3], [103.4, 4.8], [103.1, 5.35], [102.6, 5.85], [102.2, 6.2], [101.6, 6.7], [101, 7.6]],
+    singapore: [[103.66, 1.33], [103.74, 1.42], [103.92, 1.42], [104.04, 1.37], [103.97, 1.3], [103.84, 1.26], [103.72, 1.28]],
+    batam: [[103.95, 1.16], [104.15, 1.16], [104.16, 0.98], [103.95, 0.99]],
+    bintan: [[104.22, 1.16], [104.6, 1.2], [104.66, 0.96], [104.46, 0.86], [104.22, 0.96]],
+    lingga: [[104.4, -0.1], [104.7, -0.15], [104.65, -0.4], [104.45, -0.35]],
+    sumatra: [[95.25, 5.6], [95.6, 5.62], [96.1, 5.3], [97.2, 5.2], [97.9, 4.6], [98.3, 4.1], [98.7, 3.75], [99.4, 3.3], [100, 2.6], [100.8, 2.15], [101.45, 1.7], [102, 1.45], [102.5, 1.05], [103, 0.6], [103.4, 0.2], [103.75, -0.4], [103.9, -1], [104.4, -1.6], [104.9, -2.3], [105.4, -2.5], [105.85, -3], [105.85, -4], [105.9, -5], [105.7, -5.85], [105.2, -5.8], [104.6, -5.9], [103.4, -4.8], [102.3, -3.9], [101.1, -2.6], [100.35, -1], [99.6, 0], [99, 1.3], [98.7, 1.9], [97.7, 2.8], [96.6, 3.8], [95.9, 4.5], [95.3, 5.2]],
+    bangka: [[105.2, -1.95], [105.75, -1.5], [106.2, -1.85], [106.65, -2.45], [106.85, -3], [106.4, -3.1], [105.9, -2.75], [105.4, -2.3]],
+    belitung: [[107.6, -2.6], [108.2, -2.55], [108.3, -3], [107.9, -3.25], [107.6, -3.05]],
+    java: [[105.2, -6.8], [105.85, -6.05], [106.4, -5.98], [106.85, -6.08], [107.6, -6.2], [108.3, -6.35], [109.3, -6.85], [109.3, -7.6], [105.3, -7.4]],
+  };
+  const SPORT = {
+    aceh: { lon: 95.32, lat: 5.55, name: 'Aceh', dx: 11, dy: 5, a: 'start' },
+    melaka: { lon: 102.25, lat: 2.2, name: 'Melaka', dx: -11, dy: 4, a: 'end' },
+    singapura: { lon: 103.85, lat: 1.33, name: 'Singapura', dx: -9, dy: 17, a: 'end' },
+    johor: { lon: 104.0, lat: 1.62, name: 'Johor', dx: 8, dy: -9, a: 'start' },
+    riau: { lon: 104.45, lat: 0.9, name: 'Riau', dx: 11, dy: 8, a: 'start' },
+    palembang: { lon: 104.75, lat: -2.98, name: 'Palembang', dx: 10, dy: 4, a: 'start' },
+    batavia: { lon: 106.85, lat: -6.1, name: 'Batavia', dx: -8, dy: -10, a: 'end' },
+  };
+  const SIZE = ['', 'small', 'busy', 'main'], RAD = [0, 3.8, 6.5, 9.5];
+  // Each era: [port, 1 small | 2 busy | 3 main, what the sources say]. The facts are cited in topics/h-temasek.js.
+  const ERAS = {
+    1350: { y: 'about 1350', sum: 'About 1350, Temasek is the port of call in the strait, trading with China.', ports: [
+      ['singapura', 3, 'Temasek, or Singapura: a busy port of call where traders from China lived beside the local people, as Wang Dayuan saw it about 1330.'],
+      ['palembang', 1, 'Palembang: the old capital of Srivijaya, no longer the great port it had been.']] },
+    1450: { y: 'about 1450', sum: 'About 1450, Melaka draws the trade of the strait. Singapura has lost it.', ports: [
+      ['melaka', 3, 'Melaka: founded about 1400 by Singapura’s last king. Its sultans keep the strait safe, with the Orang Laut and with China’s protection against Siam.'],
+      ['singapura', 1, 'Singapura: now under Melaka’s influence. The trade has moved to Melaka.'],
+      ['aceh', 1, 'Aceh: a small Muslim kingdom in the north of Sumatra.'],
+      ['palembang', 1, 'Palembang: no longer a great port.']] },
+    1550: { y: 'about 1550', sum: 'About 1550, the trade is split. The Portuguese hold Melaka, and many Asian traders take their goods to rival ports, such as Johor, instead.', ports: [
+      ['melaka', 2, 'Melaka: held by the Portuguese since 1511, behind their stone fort, A Famosa, which guards the strait. Many Asian traders now go elsewhere.'],
+      ['aceh', 2, 'Aceh: a Muslim sultanate in the north of Sumatra, growing into a sea power and an enemy of Portuguese Melaka, which it attacked in 1568.'],
+      ['johor', 2, 'Johor: founded in 1528 by a son of Melaka’s last sultan. Its capital on the Johor River draws traders too, and fights the Portuguese.'],
+      ['singapura', 1, 'Singapura: an island in the lands of Johor.']] },
+    1650: { y: 'about 1650', sum: 'About 1650, the Dutch hold Melaka, taken with Johor’s help in 1641, but run their trade from Batavia, in Java.', ports: [
+      ['batavia', 3, 'Batavia: the centre of the Dutch East India Company in Asia. The Dutch steer trade here.'],
+      ['melaka', 2, 'Melaka: Dutch since 1641. Its tin trade makes the Dutch good profits, but they run their trade from Batavia.'],
+      ['johor', 2, 'Johor: allied with the Dutch, and growing stronger along the strait.'],
+      ['aceh', 1, 'Aceh: weakened after its fleet was destroyed attacking Melaka in 1629.'],
+      ['singapura', 1, 'Singapura: in Johor’s lands. Portuguese raiders burnt its settlement in 1613, and it has little trade.']] },
+    1750: { y: 'about 1750', sum: 'About 1750, Johor’s port of Riau booms, while Dutch Melaka has little trade.', ports: [
+      ['riau', 3, 'Riau: Johor’s port in the islands south of Singapura, with low duties and protection from Johor’s nobles. Bugis ships bring spices, and its trade far outstrips Melaka’s.'],
+      ['batavia', 3, 'Batavia: still the Dutch centre in Asia.'],
+      ['melaka', 1, 'Melaka: Dutch, a healthy town but with little trade, an English visitor wrote in 1711.'],
+      ['singapura', 1, 'Singapura: in Johor’s lands, with a few small settlements by the sea.']] },
+  };
+  const ERA_IDS = Object.keys(ERAS);
+  S.css('history-ports', `
+.hs-svg .pd{fill:var(--subj)}
+.hs-svg .pd.s2{fill:color-mix(in srgb,var(--subj) 60%,var(--paper))}
+.hs-svg .pd.s1{fill:var(--ink2)}
+.hs-svg .pd.u{fill:var(--ink)}
+.hs-svg .pr{fill:none;stroke:var(--shu);stroke-width:2.4}
+.hs-svg .pl.sel{fill:var(--shu)}
+.hs-svg .pl{cursor:pointer}
+.hs-svg .lg{font:500 12px var(--text);fill:var(--ink2)}
+.hs-cap{font-size:12.5px;color:var(--ink3);text-align:center;max-width:560px;line-height:1.4}
+`);
+  function strait(o) {
+    const cid = `hs-clip-${++clipN}`;
+    let g = `<defs><clipPath id="${cid}"><rect x="0" y="0" width="340" height="${SH}" rx="4"/></clipPath></defs><rect class="sea" x="0" y="0" width="340" height="${SH}" rx="4"/><g clip-path="url(#${cid})">`;
+    Object.values(SLAND).forEach((pp) => { g += `<path class="land" d="${smooth(pp, true, SPX, SPY)}"/>`; });
+    g += '</g>';
+    const T = (x, y, cls, t, a, extra = '') => `<text class="${cls} halo" x="${x}" y="${y}"${a ? ` style="text-anchor:${a}"` : ''}${extra}>${t}</text>`;
+    g += T(180, 22, 'ln', 'Malay Peninsula') + T(150, 196, 'ln', 'Sumatra') + T(316, 312, 'ln', 'Java');
+    g += T(120, 64, 'sn', 'Strait of Melaka', null, ' transform="rotate(35 120 60)"') + T(280, 60, 'sn', 'South China Sea');
+    const era = ERAS[o.era], show = o.sizes;
+    era.ports.forEach(([k, sz]) => {
+      const p = SPORT[k], x = SPX(p.lon), y = SPY(p.lat), r = show ? RAD[sz] : 5;
+      if (o.sel === k) g += `<circle class="pr" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(r + 4).toFixed(1)}"/>`;
+      g += `<circle class="pd ${show ? 's' + sz : 'u'}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r}" data-p="${k}"/>`;
+      g += T((x + p.dx).toFixed(1), (y + p.dy).toFixed(1), `pl${o.sel === k ? ' sel' : ''}`, p.name, p.a, ` data-p="${k}"`);
+    });
+    if (show) {
+      [[3, 'main port'], [2, 'busy port'], [1, 'small port']].forEach(([sz, t], i) => {
+        const y = 256 + i * 20;
+        g += `<circle class="pd s${sz}" cx="20" cy="${y}" r="${RAD[sz]}"/>` + T(36, y + 4, 'lg', t, 'start');
+      });
+    }
+    return g + `<rect class="frame" x="0.5" y="0.5" width="339" height="${SH - 1}" rx="4"/>`;
+  }
+  // cfg: era ('1350' | '1450' | '1550' | '1650' | '1750'), eras (the chips offered; default all, or none when static),
+  // mode: 'explore' | 'find' (tap the port asked for; answer: a port id; wrong: { port: message }), static.
+  S.widget('ports', (host, cfg, ctx) => {
+    const mode = cfg.static ? 'show' : cfg.mode || (ctx.free ? 'explore' : 'show');
+    const eras = mode === 'find' || cfg.static ? [] : (cfg.eras || ERA_IDS).map(String);
+    let era = String(cfg.era || eras[0] || '1350'), sel = cfg.sel || null, done = false, bad = false;
+    const w = el('div', 'nw'); host.appendChild(w);
+    const chips = el('div', 'hs-pick');
+    if (eras.length > 1) w.appendChild(chips);
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.setAttribute('class', 'hs-svg'); svg.setAttribute('viewBox', `0 0 340 ${SH}`); svg.setAttribute('role', 'img');
+    w.appendChild(svg);
+    const pick = el('div', 'hs-pick');
+    if (mode !== 'show') w.appendChild(pick);
+    const note = el('div', 'hs-note'); note.setAttribute('aria-live', 'polite'); w.appendChild(note);
+    w.appendChild(el('div', 'hs-cap', 'A simplified map. Dot sizes summarise what the sources say; they are not counts of ships.'));
+    const sizes = () => mode !== 'find' || done;
+    const said = (k) => (ERAS[era].ports.find((q) => q[0] === k) || [])[2] || '';
+    function paint() {
+      const E = ERAS[era];
+      chips.innerHTML = eras.map((id) => `<button type="button" data-era="${id}" aria-pressed="${id === era}">c. ${id}</button>`).join('');
+      svg.innerHTML = strait({ era, sel, sizes: sizes() });
+      svg.setAttribute('aria-label', `A simplified map of the Strait of Melaka ${E.y}. ${sizes() ? E.ports.map(([k, sz]) => `${SPORT[k].name}: ${SIZE[sz]}`).join('; ') + '.' : 'Ports: ' + E.ports.map(([k]) => SPORT[k].name).join(', ') + '.'}`);
+      pick.innerHTML = E.ports.map(([k]) => `<button type="button" data-p="${k}" aria-pressed="${k === sel}">${SPORT[k].name}</button>`).join('');
+      if (mode === 'find' && !done) note.textContent = sel ? (bad ? '' : `${SPORT[sel].name}: chosen. Check when you are sure.`) : 'Tap a port on the map, or its name.';
+      else note.textContent = sel ? said(sel) : E.sum;
+    }
+    function choose(k) {
+      if (done && mode === 'find') return;
+      if (!ERAS[era].ports.some((q) => q[0] === k)) return;
+      sel = sel === k && mode !== 'find' ? null : k; bad = false; paint(); ctx.changed();
+    }
+    function point(ev) {
+      const pt = svg.createSVGPoint(); pt.x = ev.clientX; pt.y = ev.clientY;
+      const m = svg.getScreenCTM(); if (!m) return null;
+      const q = pt.matrixTransform(m.inverse()); return [q.x, q.y];
+    }
+    svg.addEventListener('click', (ev) => {
+      const t = ev.target.closest('[data-p]');
+      if (t) { choose(t.dataset.p); return; }
+      const q = point(ev); if (!q) return;
+      let best = null, bd = 22;
+      ERAS[era].ports.forEach(([k]) => { const d = Math.hypot(SPX(SPORT[k].lon) - q[0], SPY(SPORT[k].lat) - q[1]); if (d < bd) { bd = d; best = k; } });
+      if (best) choose(best);
+    });
+    pick.addEventListener('click', (ev) => { const b = ev.target.closest('[data-p]'); if (b) choose(b.dataset.p); });
+    chips.addEventListener('click', (ev) => {
+      const b = ev.target.closest('[data-era]'); if (!b) return;
+      era = b.dataset.era; if (sel && !ERAS[era].ports.some((q) => q[0] === sel)) sel = null; paint(); ctx.changed();
+    });
+    paint();
+    return {
+      ready: () => mode !== 'find' || !!sel,
+      check() {
+        if (mode !== 'find') return { ok: true };
+        if (sel === cfg.answer) { done = true; paint(); return { ok: true }; }
+        bad = true; paint();
+        return { ok: false, msg: (cfg.wrong && cfg.wrong[sel]) || `Not ${SPORT[sel].name}. Who ruled the strait’s busiest port ${ERAS[era].y}, and where was it?` };
+      },
+      retry() { bad = false; paint(); },
+      reveal() { sel = cfg.answer; done = true; paint(); },
+      lock() { done = true; },
+    };
+  });
+  S.histPorts = { ERAS, SPORT, SPX, SPY };
 })();
