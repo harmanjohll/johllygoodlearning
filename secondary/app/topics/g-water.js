@@ -33,9 +33,23 @@
      droughts from a lack of rainfall over a prolonged period; who is
      hit first; Singapore's drains and canals; a dry year told by four
      people of the valley in lesson 1.
-   Still to come: river ecosystems; how people use water, and
-   pollution; and the strategies for managing water in Singapore and
-   other countries.
+   6 Rivers and life (GQ3, the support of river ecosystems): the water
+     as the physical environment of a community; oxygen dissolved from
+     the air and given out by water plants, more in cool, tumbling water;
+     minerals carried in the water; leaves from the banks as food; low
+     water in a drought; floods that leave fertile silt on the
+     floodplain and shallows where fish breed; a river food chain; what
+     a dam takes from the river below it.
+   7 People and water (GQ3, how people use water): domestic,
+     recreational, agricultural and industrial uses, with the
+     syllabus's own examples (washing and cooking; water sports and
+     fishing; wet rice and livestock; hydropower and a cleaning agent
+     in wafer fabrication); potable water; NEWater for industry; Marina
+     Reservoir's several uses; uses that take water out for good and
+     uses that only need it there; the lake behind the dam told by four
+     of its users.
+   Still to come: pollution, and the strategies for managing water in
+   Singapore and other countries.
    Flagged:
    - The river, its valley and its people are imagined, not a real
      place, and the clips say so. The dam is a plan, so the lesson
@@ -87,6 +101,32 @@
      by the early 2010s. The newspaper is described, never quoted.
    - The valley's dry year is imagined, and so are the four tellings;
      each is a model of a stakeholder's view, not a record.
+   - The river (widgets/geog.js, riverlife) is a schematic cross
+     section, its levels and creatures placed to read clearly. Its
+     facts are from the Wikipedia articles River ecosystem and
+     Floodplain (read 20 Dec 2026): turbulent water holds more
+     dissolved oxygen than a pool, and warm water less than cool;
+     water plants give out oxygen in photosynthesis; algae and leaf
+     litter are at the base of the food chain, eaten by invertebrates
+     such as mayfly larvae; trees on the banks shade the water; dams
+     alter flow, temperature and sediment, reduce floods and block
+     fish migrating upstream; floods leave nutrients that make a
+     floodplain fertile, and many fish spawn as the floods begin.
+     Ecosystem, producer and food chain are Lower Secondary Science
+     (Ecology), and the lesson says so where it uses them.
+   - The uses (widgets/geog.js, wateruse) are drawn on one imagined
+     valley. A rice field flooded to 10 cm is a supposed depth, said
+     so on screen. Wafer rinsing is described generally. That most
+     NEWater goes to industries needing high purity water, such as
+     wafer fabrication, and that this adds no demand on potable water,
+     is from the Wikipedia articles NEWater and Water supply and
+     sanitation in Singapore (read 19 Dec 2026). Marina Barrage (built
+     across the Marina Channel, opened in 2008; water supply, flood
+     control and recreation; the tidal barrier for Chinatown, Jalan
+     Besar and Geylang; a constant level for boating, windsurfing,
+     kayaking and dragonboating) is from the Wikipedia article Marina
+     Barrage (read 20 Dec 2026). Potable is used for water fit to
+     drink. The lake's four users and their tellings are imagined.
    Copy rule: no hyphens or dashes in any visible text.
    ========================================================= */
 (function () {
@@ -273,8 +313,8 @@
   window.Studio.topic({
     id: 'g-water', subject: 'geography', floor: 1,
     unit: 'Sec 1: Thematic Question 1, Topic 1.1',
-    blurb: 'Every glass of water you drink has been sea, cloud and river many times. Who decides how a river is used, where is the world’s water, how does it keep moving, and why does a river flood or run dry? You will see one river through several people’s eyes, find the stores of water, follow a drop round the cycle, and keep a catchment’s water budget through a wet year and a dry one.',
-    coming: ['Rivers and life', 'People and water', 'Managing water'],
+    blurb: 'Every glass of water you drink has been sea, cloud and river many times. Who decides how a river is used, where is the world’s water, how does it keep moving, and why does a river flood or run dry? You will see one river through several people’s eyes, find the stores of water, follow a drop round the cycle, keep a catchment’s water budget through a wet year and a dry one, see what a river gives the life in it, and meet the four ways people use water.',
+    coming: ['Managing water'],
 
     lessons: [
       /* ---------------- 1 ---------------- */
@@ -661,6 +701,160 @@
         say: { prompt: 'Describe how variations in precipitation can lead to floods and to droughts.',
           ref: 'When rainfall is excessive, more water reaches a river than its channel can carry, especially where the ground lets little of it infiltrate, so the river overflows its banks and floods the land around it. When there is a lack of rainfall over a prolonged period of time, the outputs are greater than the input month after month, so the stores of water fall until wells, rivers and reservoirs run low: a drought. Both change the water available to people: too much in the wrong place, or too little.' },
       },
+      /* ---------------- 6 ---------------- */
+      {
+        id: 'rivers', title: 'Rivers and life', mins: 9, ideas: ['lg-riveco'],
+        goal: 'Describe how water supports a river ecosystem: the oxygen and minerals it carries, the food that falls into it, and the floods that renew its banks.',
+        screens: [
+          { type: 'choice', title: 'A river ecosystem',
+            text: `In Science, an ${term('ecosystem')} is a community of living things interacting with its physical environment. A river is one. Tap anything in it to read what it is.`,
+            fig: { type: 'riverlife' },
+            ask: 'Which of these is part of the river’s physical environment, not its community of living things?',
+            options: ['The flowing water and the oxygen dissolved in it', 'The fish', 'The water plants and algae', 'The kingfisher'], answer: 0,
+            wrong: { 1: 'Fish are living things. Which option is not alive?', 2: 'Algae and water plants are alive: they are the producers. Which option is not alive?', 3: 'The kingfisher is alive, though it lives on the bank. Which option is not?' },
+            hint: 'A community is all the living things. What here is not alive?',
+            why: 'The water, the oxygen and minerals dissolved in it, the light and the temperature make up the physical environment. The plants, larvae, fish and kingfisher are the community, and every one of them depends on the water.' },
+          { type: 'widget', title: 'Who lives here?',
+            text: 'Each living thing in and beside the river depends on its water in its own way.',
+            ask: 'Tap each one as it is asked for.',
+            widget: { type: 'riverlife', goal: { finds: [
+              { id: 'plants', ask: 'Tap the producers: they make food by photosynthesis.', hint: 'Producers make their own food. Which living things here are green?' },
+              { id: 'leaves', ask: 'Tap food that comes into the river from the land.', hint: 'Look on the bed and the surface for something that grew on land.' },
+              { id: 'larvae', ask: 'Tap the animals that eat algae and dead leaves, and are eaten by fish.', hint: 'They are small, and they hide under the stones.' },
+              { id: 'bird', ask: 'Tap a predator that lives on land but feeds from the river.', hint: 'It perches above the water and dives for fish.' },
+            ] } },
+            why: 'Water plants and algae are the producers. Leaves falling from the banks bring food from the land, and insect larvae eat both; fish eat the larvae, and the kingfisher eats the fish. The food chain runs out of the water and onto the land.' },
+          { type: 'choice', title: 'Oxygen in the water',
+            text: 'Fish take in oxygen through their gills, from the water they live in.',
+            ask: 'Where does the oxygen in a river come from?',
+            options: ['It dissolves from the air at the surface, and water plants give it out in photosynthesis', 'It comes out of the water molecules themselves, H₂O', 'Fish make it from their food', 'It rises from the rocks of the river bed'], answer: 0,
+            wrong: { 1: 'The oxygen in a water molecule is joined to hydrogen, and gills cannot take it out. Where else could oxygen come from?', 2: 'Fish use oxygen to release energy from their food; they do not make it. Where does it come from?', 3: 'Rock does not give out oxygen. What touches the water at its surface?' },
+            hint: 'There are two sources: one above the water, and one living in it.',
+            why: 'Oxygen from the air dissolves at the water’s surface, and water plants and algae give out oxygen as they photosynthesise by day. Fast, tumbling water mixes more air in, so it holds more dissolved oxygen than a still pool.' },
+          { type: 'widget', title: 'A dry spell',
+            text: 'A long dry spell, as in a drought.',
+            ask: 'Set the river to low water, then tap the fish to read what happens to them.',
+            widget: { type: 'riverlife', goal: { level: 'low', finds: [{ id: 'fish', ask: 'Now tap the fish.', hint: 'Look in the pool that is left.' }] } },
+            why: 'In low water the river shrinks to shallow, slow pools. Shallow water warms in the sun, and warm water holds less dissolved oxygen; with little flow, little new air mixes in. The fish crowd into the pools, short of oxygen and easy for predators to catch.' },
+          { type: 'choice', title: 'Two streams',
+            text: 'Two streams on the same hot afternoon. One tumbles fast over rocks in the shade of trees. The other has dried into a still pool in an open field.',
+            ask: 'Which holds more dissolved oxygen?',
+            options: ['The shaded, tumbling stream', 'The still pool in the open field', 'They hold the same', 'Neither holds any oxygen'], answer: 0,
+            wrong: { 1: 'Plants in the pool do give out oxygen by day, but which water is warmer, and which mixes more air in?', 2: 'Two things differ between them: the temperature and the movement. What does each do to the oxygen?', 3: 'Both are in contact with the air. Which takes in more?' },
+            hint: 'Compare two things: how warm each is, and how much air mixes into it.',
+            why: 'The shaded stream is cooler, and cool water holds more oxygen; it also tumbles, mixing air into it. The open pool is warmed by the sun and barely moves. This is one way the trees on a bank support a river: their shade keeps the water cool.' },
+          { type: 'widget', title: 'The river floods',
+            text: 'Now the wet season brings excessive rainfall.',
+            ask: 'Set the river in flood, then tap the floodplain to read what the flood leaves on it.',
+            widget: { type: 'riverlife', goal: { level: 'flood', finds: [{ id: 'plain', ask: 'Now tap the floodplain, the flat land beside the river.', hint: 'It is the flat land on either side, now under water.' }] } },
+            why: 'The flood spreads over the floodplain. Fish swim into the flooded shallows to feed and lay their eggs, and as the water falls it leaves a layer of silt rich in nutrients, so the soil of a floodplain is fertile.' },
+          { type: 'choice', title: 'Farming the floodplain',
+            text: 'Floods can wreck homes, as the last lesson showed. Yet farmers have long chosen to grow crops on floodplains, like the rice farmer in the valley.',
+            ask: 'Why farm land that the river floods?',
+            options: ['Each flood leaves silt rich in nutrients, so the soil is fertile', 'Floodplains never flood in the growing season', 'Silt keeps the rain off the crops', 'The fish eat the farmers’ pests'], answer: 0,
+            wrong: { 1: 'A floodplain is named for its floods. What do the floods leave behind?', 2: 'Silt is a layer of soil, not a roof. What is in it?', 3: 'The fish leave with the water. What stays on the land?' },
+            hint: 'What does the flood leave on the land as the water falls?',
+            why: 'Each flood leaves fresh silt rich in nutrients, so the soil stays fertile, and the land is flat and close to water. The same flood that harms a town renews the land: one event can be a hazard to some people and a benefit to others.' },
+          { type: 'order', title: 'A river food chain',
+            ask: 'Put a river food chain in order, starting with the producer.',
+            items: ['Algae on the stones', 'Mayfly larvae', 'Fish', 'Kingfisher'],
+            why: 'Algae make food by photosynthesis; mayfly larvae eat the algae; fish eat the larvae; the kingfisher eats the fish. Every link lives in the river’s water or depends on it.' },
+          { type: 'multi', title: 'Below a dam',
+            text: 'The dam planned in the valley would hold back the wet season’s water. Below it, the river would no longer flood each year.',
+            ask: 'What would the river ecosystem below the dam lose? Choose all that fit.',
+            options: ['The silt that each flood leaves on the floodplain', 'Flooded shallows where fish lay their eggs', 'A way for fish to swim upstream past the dam', 'All the oxygen dissolved in its water'], answers: [0, 1, 2],
+            hint: 'Think of what the yearly flood brings, and what a wall across the river blocks. Does the river below still flow?',
+            why: 'A dam reduces the floods that bring silt and breeding shallows, and it blocks fish swimming upstream, as the naturalist feared in the first lesson. The river below still flows, so it still holds dissolved oxygen. Whether those losses are worth the electricity and the stored water is for the stakeholders to weigh.' },
+        ],
+        takeaways: [
+          'Flowing water supports a river ecosystem: oxygen dissolves in it from the air and from water plants, and it carries dissolved minerals that plants and algae take up.',
+          'Trees on the banks hold the soil, shade the water so it stays cool and holds more oxygen, and drop leaves that feed it. The food chain runs from algae and leaves to larvae, fish and kingfishers.',
+          'Floods renew the river’s surroundings, leaving fertile silt on the floodplain and shallows where fish breed; low water in a drought leaves warm, still pools short of oxygen.',
+        ],
+        say: { prompt: 'Describe how water supports a river ecosystem.',
+          ref: 'Water supports a river ecosystem in several ways. Flowing water mixes with the air, so oxygen dissolves in it, which fish take in through their gills, and it carries dissolved minerals that water plants and algae use to make food by photosynthesis. Leaves falling from the trees on the banks bring food from the land for insect larvae, which fish eat, and the trees’ shade keeps the water cool, so it holds more oxygen. When the river floods, it leaves silt rich in nutrients on the floodplain and creates shallows where fish lay their eggs.' },
+      },
+
+      /* ---------------- 7 ---------------- */
+      {
+        id: 'uses', title: 'People and water', mins: 9, ideas: ['lg-wuse'],
+        goal: 'Describe how people use water: in the home, for leisure, in farming and in industry.',
+        screens: [
+          { type: 'widget', title: 'Four uses',
+            text: [`People use water in four main ways: ${term('domestic')} use, in the home; ${term('recreational')} use, for leisure; ${term('agricultural')} use, to grow crops and rear animals; and ${term('industrial')} use, to make goods and energy.`],
+            ask: 'Tap each number and name its use. Then check.',
+            widget: { type: 'wateruse', goal: { name: true } },
+            why: 'The homes are domestic use; the kayak and the angler are recreational; the rice fields and the cattle are agricultural; the dam’s turbines and the chip factory are industrial. One river serves all four.' },
+          { type: 'choice', title: 'Clean enough?',
+            text: 'At home, water is used to drink, cook, wash and flush. Water fit to drink is called potable water, and it costs the most to treat.',
+            ask: 'Which household use could be served by water that is clean, but not potable?',
+            options: ['Flushing the toilet', 'Cooking rice', 'Brushing your teeth', 'Making a drink'], answer: 0,
+            wrong: { 1: 'Rice soaks up the water it is cooked in, and you eat it. Which use never reaches your mouth?', 2: 'Water you brush with goes in your mouth. Which use never does?', 3: 'You drink it. Which use never reaches your mouth or your food?' },
+            hint: 'Which use never reaches your mouth or your food?',
+            why: 'Water that never reaches your mouth or your food need not be fit to drink. Matching the quality of water to its use is one way to save the water that costs most to make.' },
+          { type: 'number', title: 'A field of rice',
+            text: 'Wet rice grows standing in water for months. A farmer floods a field of 1 hectare, 10 000 m², to a depth of 10 cm.',
+            ask: 'How many cubic metres of water does the flooded field hold?', answer: 1000, unit: 'm³',
+            hint: 'Change 10 cm into metres first.',
+            hint2: '10 000 × 0.1',
+            why: '10 cm = 0.1 m, and 10 000 × 0.1 = 1000 m³: a million litres for one field, topped up all season as water evaporates, transpires and soaks away. This is why wet rice is grown where rivers or heavy rain can supply so much.' },
+          { type: 'choice', title: 'Hydropower',
+            text: 'At a dam, water from the lake falls through a pipe and turns turbines, which drive generators to make electricity. This is hydropower, an industrial use.',
+            ask: 'After the water has turned the turbines, what happens to it?',
+            options: ['It flows on down the river: energy is taken from it, but the water is not used up', 'It is used up in making the electricity', 'It turns into steam', 'It is kept in the power station'], answer: 0,
+            wrong: { 1: 'The electricity comes from the energy of the falling water. Is any water destroyed?', 2: 'Nothing in a turbine boils water. Where does the water go next?', 3: 'Water keeps arriving through the pipe. Where must it go?' },
+            hint: 'What does the turbine take from the water: the water itself, or its energy?',
+            why: 'Hydropower converts the energy of falling water into electricity, and the water flows on downstream. It is used without being used up, but the dam still decides when and how much water flows, which the farmers and the fish below depend on.' },
+          { type: 'choice', title: 'Ultra clean water',
+            text: 'Computer chips are made on thin discs of silicon called wafers. Between steps, the wafers are rinsed with water as a cleaning agent: wafer fabrication is an industrial use.',
+            ask: 'Most NEWater, Singapore’s water reclaimed from used water, goes to industries such as wafer fabrication. Why do they want it?',
+            options: ['It is high purity, ultra clean water, which rinsing wafers needs', 'It is salty, and salt cleans better', 'It is warm from the treatment plant', 'Industries are not allowed any other water'], answer: 0,
+            wrong: { 1: 'NEWater is purified to remove salts and much else. What does a wafer need from its rinse?', 2: 'Its temperature is not the point. What does a wafer need from its rinse?', 3: 'Industries can buy other kinds of water too. Why choose this one?' },
+            hint: 'What would be left on a wafer rinsed with water that is not perfectly clean?',
+            why: 'Industries such as wafer fabrication need high purity, ultra clean water in production, and NEWater’s purity has lowered their costs. Sending it to industry also meets their demand without adding to the demand for potable water.' },
+          { type: 'multi', title: 'One reservoir, many uses',
+            text: 'Marina Barrage was built across the Marina Channel and opened in 2008. It keeps seawater out, so Marina Bay, once salt water, became Marina Reservoir, with fresh water at a constant level.',
+            ask: 'Which uses does Marina Reservoir serve? Choose all that fit.',
+            options: ['Storing water for Singapore’s supply', 'Helping protect low lying parts of the city from floods', 'Boating, kayaking and dragonboating', 'Growing wet rice', 'Hydropower'], answers: [0, 1, 2],
+            hint: 'It was built to store water and to control floods. What does a calm, constant level make it good for?',
+            why: 'It stores water, it helps protect low lying areas such as Chinatown, Jalan Besar and Geylang from flooding, and its constant level makes it ideal for boating, windsurfing, kayaking and dragonboating. One store of water can serve several uses, and several stakeholders, at once.' },
+          { type: 'sort', title: 'Sort the uses',
+            ask: 'Sort each use of water.', bins: ['Domestic', 'Recreational', 'Agricultural', 'Industrial'],
+            items: [['Washing clothes', 0], ['Cooking dinner', 0], ['Fishing at a reservoir on a day off', 1], ['A dragon boat race', 1], ['Flooding a rice field', 2], ['Water for pigs and cattle', 2], ['Turning a dam’s turbines', 3], ['Rinsing silicon wafers', 3]],
+            why: 'Ask where the water goes: into a home, into leisure, into growing food or rearing animals, or into making goods and energy.' },
+          { type: 'choice', title: 'Taken or passed on?',
+            text: 'Some uses take water out of a river; others only need it to be there.',
+            ask: 'Which of these uses takes the most water out of the catchment for good?',
+            options: ['Flooding rice fields, where much of it evaporates and transpires', 'Kayaking on the lake', 'Turning the dam’s turbines', 'Fishing from the bank'], answer: 0,
+            wrong: { 1: 'A kayak floats on the water and takes none away. Which use sends water into the air?', 2: 'After the turbines, the water flows on down the river. Which use sends water into the air?', 3: 'An angler takes fish, not water. Which use sends water into the air?' },
+            hint: 'Which use sends the water into the air, as evaporation and transpiration?',
+            why: 'Water on rice fields leaves by evaporation and transpiration, outputs in the catchment’s water budget. Kayaking, fishing and hydropower leave the water in the river. So uses clash in two ways: over how much water is taken, and over when it flows.' },
+          { type: 'voice', title: 'The same lake, four uses', open: true, btn: 'Done',
+            text: 'Suppose the dam in the valley is built, and a lake fills behind it. Choose one person, and say in their voice, in three or four sentences, how they use the lake, what they need from it, and what they would accept so it can be shared.',
+            as: 'Speak as', placeholder: 'For me, the lake … (three or four sentences, as this person)', aria: 'The lake and its uses', cmp: 'What a strong answer does', modelBtn: 'Read one answer', modelAs: 'One answer, as', eventLabel: 'The lake',
+            event: 'Suppose the dam is built and a lake fills behind it. In a dry year it cannot give everyone all they want.',
+            coach: 'The student is speaking as one user of an imagined lake behind a dam (Lower Secondary Geography, Topic 1.1, how people use water). You have the points a strong answer makes. Never write it for them. In one sentence, name one thing their answer does well from that person’s point of view. Then ask one question about the most important thing to improve: the kind of use not named, no clash with another person’s use, or nothing this person would accept so the lake can be shared.',
+            voices: [
+              { name: 'The rice farmer', note: 'Your fields are downstream. Agricultural use.',
+                model: 'I need water let out of the lake in the planting months to flood my fields: farming is how this valley eats. In a dry year the town wants the lake kept for its taps, and every week my rice goes without water is a week of harvest lost. Much of the water I use goes into the air from my fields, so I know I take more than the boats do. I would accept a fixed share each season, agreed before the dry months begin.' },
+              { name: 'A parent in the town', note: 'Your taps are now fed by the lake. Domestic use.',
+                model: 'For us the lake means drinking, cooking and washing at home. In a dry year the farmers want water let out for their fields, and every litre they take is one the reservoir cannot send to our taps. We could save water at home without anyone losing a harvest. I would accept a ban on hoses and car washing in a dry spell, but never a cut to drinking water.' },
+              { name: 'The engineer', note: 'Your company runs the turbines. Industrial use.',
+                model: 'To us the lake is stored energy: water let through the turbines makes the town’s electricity, and then flows on down the river. In a dry year the lake falls and we must hold water back, so we make less power. The water we let through still reaches the farmers below, so our use need not clash with theirs if the timing is planned. I would accept releasing more in the planting months if the town agreed to use less power then.' },
+              { name: 'A kayaking coach', note: 'You teach children to paddle on the lake. Recreational use.',
+                model: 'I teach children to kayak here, a use that takes no water away at all. What we need is a lake that is clean and not too low, and in a dry year, when water is let out for the fields, the shallows by our jetty turn to mud. The town may want boats kept off if it fears for its drinking water. I would accept fewer boats and no engines, so long as the lake stays open to us.' },
+            ],
+            points: ['Names how this person uses the lake, and which kind of use it is', 'Says why the lake matters to this person, in their own terms', 'Names one way their use clashes with another person’s', 'Says what they would accept so the lake can be shared'],
+            after: 'An answer is never marked. Read another person’s answer: the lake is the same, but what each needs from it, and when, is not. Sharing it well starts with knowing each use.' },
+        ],
+        takeaways: [
+          'People use water in four main ways: domestic (washing, cooking), recreational (water sports, fishing), agricultural (wet rice, livestock) and industrial (hydropower, cleaning in wafer fabrication).',
+          'Some uses take water out of a river for good, as rice fields do by evaporation and transpiration; others, such as hydropower, kayaking and fishing, need the water to be there, or to flow at the right time.',
+          'One store of water often serves several uses at once, as Marina Reservoir does, so its users must share it.',
+        ],
+        say: { prompt: 'Describe four ways in which people use water, with an example of each.',
+          ref: 'People use water in the home, which is domestic use, for washing and cooking. They use it for leisure, which is recreational use, in water sports such as kayaking and in fishing. Farmers use it in agriculture to grow wet rice, which stands in water for months, and to rear livestock. Industry uses it to make electricity by hydropower, as falling water turns turbines, and as a cleaning agent in wafer fabrication, where computer chips are rinsed with ultra clean water.' },
+      },
     ],
 
     keyIdeas: [
@@ -674,6 +868,8 @@
       { id: 'cycle', text: 'The <b>hydrological cycle</b>, driven by the Sun, moves water between stores: evaporation, transpiration, condensation, precipitation, surface runoff, infiltration, percolation and groundwater flow. No water is made or lost, so the supply is continuous.', say: 'Explain how the hydrological cycle ensures a continuous supply of water.' },
       { id: 'budget', text: 'A <b>catchment</b> is the area of land from which water drains into one river. Its <b>water budget</b> compares the <b>input</b> (precipitation) with the <b>outputs</b> (evaporation, transpiration, river flow and water taken by people). Input minus outputs is the <b>net change</b> in <b>storage</b>: a <b>surplus</b> when it is positive, a <b>deficit</b> when it is negative.', say: 'Explain a catchment’s water budget, using the words input, output, storage, surplus and deficit.' },
       { id: 'floods', text: 'A <b>flood</b> follows <b>excessive rainfall</b>, when more water reaches a river than its channel can carry. A <b>drought</b> follows a <b>lack of rainfall over a prolonged period</b>, when month after month of deficit drains the stores.', say: 'How do variations in precipitation lead to floods and to droughts?' },
+      { id: 'rivereco', text: 'Water supports a <b>river ecosystem</b>. Oxygen dissolves in it from the air and from water plants, more in cool, tumbling water than in a warm, still pool; it carries dissolved minerals; and trees on the banks shade it and drop leaves that feed it. <b>Floods</b> leave fertile <b>silt</b> on the <b>floodplain</b> and shallows where fish breed.', say: 'Describe how water supports a river ecosystem.' },
+      { id: 'uses', text: 'People use water in four main ways: <b>domestic</b> (washing, cooking), <b>recreational</b> (water sports, fishing), <b>agricultural</b> (wet rice, livestock) and <b>industrial</b> (hydropower, a cleaning agent in wafer fabrication). Some uses take water out for good; others need it only to be there, or to flow at the right time.', say: 'Describe four ways in which people use water, with an example of each.' },
     ],
 
     glossary: [
@@ -718,6 +914,17 @@
       { term: 'deficit', def: 'More water going out of a catchment than coming in, so its storage falls.' },
       { term: 'flood', def: 'Water covering land that is usually dry, as when a river overflows its banks after excessive rainfall.' },
       { term: 'drought', def: 'A lack of rainfall over a prolonged period of time, so that the stores of water run low.' },
+      { term: 'river ecosystem', def: 'The living things of a river and its banks, interacting with the water and the rest of their physical environment.' },
+      { term: 'dissolved oxygen', def: 'Oxygen held in water, from the air at its surface and from water plants, which fish take in through their gills.' },
+      { term: 'floodplain', def: 'The flat land beside a river that it covers when it floods.' },
+      { term: 'silt', def: 'Fine particles of soil carried by a river and left behind as a flood falls, rich in nutrients.' },
+      { term: 'domestic use', def: 'Water used in the home, for drinking, cooking, washing and flushing.' },
+      { term: 'recreational use', def: 'Water used for leisure, such as water sports and fishing.' },
+      { term: 'agricultural use', def: 'Water used to grow crops, such as wet rice, and to rear livestock.' },
+      { term: 'industrial use', def: 'Water used to make goods and energy, such as hydropower and cleaning in wafer fabrication.' },
+      { term: 'hydropower', def: 'Electricity made by falling water turning turbines, usually at a dam.' },
+      { term: 'wafer fabrication', def: 'Making computer chips on thin discs of silicon, which are rinsed with ultra clean water between steps.' },
+      { term: 'potable water', def: 'Water fit to drink.' },
     ],
 
     quiz: [
@@ -773,6 +980,24 @@
       { lesson: 'floods', type: 'multi', ask: 'Which of these are effects of a drought? Choose all that fit.',
         options: ['Wells run dry', 'Crops wilt in the fields', 'Streets under water', 'The water supply cut to a few hours a day'], answers: [0, 1, 3],
         why: 'A drought leaves too little water in the stores: wells and fields dry out, and supplies may be cut. Streets under water are a flood.' },
+      { lesson: 'rivers', type: 'choice', ask: 'Which stretch of river holds the most dissolved oxygen?',
+        options: ['Cool water tumbling over rocks', 'A warm, still pool in the sun', 'A shallow pool left by a drought', 'Water trapped behind a fallen log'], answer: 0,
+        why: 'Cool water holds more oxygen than warm water, and tumbling water mixes more air in. A warm, still pool holds the least.' },
+      { lesson: 'rivers', type: 'choice', ask: 'Why is the soil of a floodplain fertile?',
+        options: ['Each flood leaves a layer of silt rich in nutrients', 'The river never reaches it', 'Fish leave food for the plants', 'Floods wash the soil away'], answer: 0,
+        why: 'As a flood falls it leaves silt rich in nutrients on the flat land beside the river, renewing the soil each time.' },
+      { lesson: 'rivers', type: 'order', ask: 'Put this river food chain in order, starting with the producer.',
+        items: ['Algae', 'Mayfly larvae', 'Fish', 'Kingfisher'],
+        why: 'Algae make food by photosynthesis, mayfly larvae eat the algae, fish eat the larvae, and the kingfisher eats the fish.' },
+      { lesson: 'uses', type: 'choice', ask: 'A dragon boat race on a reservoir is an example of which use of water?',
+        options: ['Recreational', 'Domestic', 'Agricultural', 'Industrial'], answer: 0,
+        why: 'Water sports and fishing are recreational uses: water used for leisure.' },
+      { lesson: 'uses', type: 'choice', ask: 'Rinsing silicon wafers in a chip factory is an example of which use of water?',
+        options: ['Industrial', 'Domestic', 'Recreational', 'Agricultural'], answer: 0,
+        why: 'Wafer fabrication uses ultra clean water as a cleaning agent in making computer chips: an industrial use.' },
+      { lesson: 'uses', type: 'choice', ask: 'Which of these uses takes water out of a catchment for good?',
+        options: ['Flooding rice fields, where it evaporates and transpires', 'Turning a dam’s turbines', 'Kayaking on a lake', 'Fishing from the bank'], answer: 0,
+        why: 'Water on rice fields leaves the catchment as water vapour. After the turbines the water flows on, and boats and anglers leave it where it is.' },
     ],
 
     explain: [
@@ -791,6 +1016,12 @@
       { q: 'Explain why heavy rain on a town built over with concrete is more likely to cause a flood than the same rain on a forest.', marks: 3,
         points: ['Rain cannot infiltrate concrete, so almost all of it becomes surface runoff', 'The runoff reaches the river quickly, all at once, more than its channel can carry, so it overflows its banks', 'In a forest much of the rain infiltrates the soil and is slowed by the trees, so it reaches the river more slowly, over a longer time'],
         model: 'Rain cannot infiltrate concrete, so almost all of it becomes surface runoff and reaches the river quickly, all at once. More water arrives than the channel can carry, so the river overflows its banks and floods the land around it. In a forest, much of the rain infiltrates the soil and is slowed by the trees and fallen leaves, so it reaches the river slowly, over days, and the channel can carry it.' },
+      { q: 'Explain how a river and the trees on its banks support the fish that live in it.', marks: 4,
+        points: ['Oxygen dissolves in the flowing water from the air, and water plants and algae give it out in photosynthesis; fish take it in through their gills', 'The trees shade the water, keeping it cool, and cool water holds more dissolved oxygen', 'Leaves falling from the trees, and algae, feed insect larvae, which the fish eat', 'Floods create shallows on the floodplain where fish feed and lay their eggs'],
+        model: 'Oxygen from the air dissolves in the flowing water, and water plants and algae give out more as they photosynthesise, so the fish can take it in through their gills. The trees on the banks shade the water and keep it cool, and cool water holds more dissolved oxygen than warm water. Leaves falling from the trees, with the algae on the stones, feed insect larvae such as mayfly larvae, which the fish eat. When the river floods, it creates shallows on the floodplain where fish feed and lay their eggs.' },
+      { q: 'A lake behind a dam is used by a rice farmer downstream, by a town for its taps, by the dam’s turbines and by a kayaking club. Name the kind of use each makes, and explain why the farmer and the town may clash in a dry year.', marks: 4,
+        points: ['The farmer’s use is agricultural and the town’s is domestic', 'The turbines are an industrial use and the kayaking club a recreational use', 'In a dry year the lake holds less water than all of them want', 'Water let out for the rice fields is lost to the catchment by evaporation and transpiration, so it cannot also go to the town’s taps'],
+        model: 'The rice farmer’s use is agricultural, the town’s is domestic, the turbines are an industrial use and the kayaking club is a recreational use. In a dry year less rain refills the lake, so it cannot give everyone all they want. The farmer needs water let out to flood the fields, and much of it is lost to the air by evaporation and transpiration, so every litre sent to the fields is a litre the town cannot have for drinking, cooking and washing.' },
     ],
 
     simulate: [
@@ -804,13 +1035,17 @@
         prompts: ['Which ground floods the town in heavy rain? Which never does?', 'Is there any rain under which farmland is safe, and any under which it floods?', 'Why might building over a hillside bring floods to a town that never had them?'] },
       { title: 'A drop’s journey', intro: 'The hydrological cycle, followed by one drop.', widget: { type: 'clip', clip: 'water-cycle' },
         prompts: ['Pause at each process. What changes: the drop’s state, or its place?', 'Which processes need the Sun’s heat, and which need cooling?'] },
+      { title: 'A river’s life', intro: 'A cross section of a river and its banks. Change the water level, and tap anything to read what it is.', widget: { type: 'riverlife' },
+        prompts: ['What happens to the fish in low water? Why is the shallow pool short of oxygen?', 'What does the flood leave on the floodplain? Who gains from it, and who loses?', 'If the trees on the banks were cut down, which parts of the river ecosystem would change?'] },
+      { title: 'Water at work', intro: 'One valley and its uses of water. Tap any number to read the use.', widget: { type: 'wateruse' },
+        prompts: ['Which uses take water out of the river for good, and which leave it there?', 'Which two uses would clash most in a dry year?', 'Which of these uses need potable water, and which could use water that is clean but not fit to drink?'] },
     ],
 
     mindmap: {
       root: 'Water',
-      nodes: ['Natural resource', 'Renewable', 'Nature centred', 'Human centred', 'Sustainable use', 'Stores', 'Oceans', 'Ice', 'Groundwater', 'Rivers and lakes', 'Hydrological cycle', 'Evaporation', 'Condensation', 'Precipitation', 'Water budget', 'Surplus', 'Deficit', 'Flood', 'Drought'],
+      nodes: ['Natural resource', 'Renewable', 'Nature centred', 'Human centred', 'Sustainable use', 'Stores', 'Oceans', 'Ice', 'Groundwater', 'Rivers and lakes', 'Hydrological cycle', 'Evaporation', 'Condensation', 'Precipitation', 'Water budget', 'Surplus', 'Deficit', 'Flood', 'Drought', 'River ecosystem', 'Uses of water'],
       links: [['Water', 'Natural resource', 'is a'], ['Water', 'Stores', 'is held in']],
-      required: ['Natural resource', 'Renewable', 'Nature centred', 'Human centred', 'Sustainable use', 'Stores', 'Oceans', 'Ice', 'Groundwater', 'Rivers and lakes', 'Hydrological cycle', 'Evaporation', 'Condensation', 'Precipitation', 'Water budget', 'Surplus', 'Deficit', 'Flood', 'Drought'],
+      required: ['Natural resource', 'Renewable', 'Nature centred', 'Human centred', 'Sustainable use', 'Stores', 'Oceans', 'Ice', 'Groundwater', 'Rivers and lakes', 'Hydrological cycle', 'Evaporation', 'Condensation', 'Precipitation', 'Water budget', 'Surplus', 'Deficit', 'Flood', 'Drought', 'River ecosystem', 'Uses of water'],
       model: [
         ['Natural resource', 'Renewable', 'is, for water,'], ['Hydrological cycle', 'Renewable', 'makes water'],
         ['Natural resource', 'Nature centred', 'is valued in itself in a'], ['Natural resource', 'Human centred', 'is valued for what it gives in a'],
@@ -821,6 +1056,8 @@
         ['Precipitation', 'Water budget', 'is the input to a catchment’s'], ['Evaporation', 'Water budget', 'is an output of a catchment’s'],
         ['Water budget', 'Surplus', 'shows, when the input is greater,'], ['Water budget', 'Deficit', 'shows, when the outputs are greater,'],
         ['Surplus', 'Flood', 'from excessive rainfall can bring a'], ['Deficit', 'Drought', 'over a prolonged period becomes a'],
+        ['Rivers and lakes', 'River ecosystem', 'support, with the oxygen and minerals in their water, a'], ['Flood', 'River ecosystem', 'renews, with silt and breeding shallows, a'], ['Drought', 'River ecosystem', 'leaves warm pools short of oxygen in a'],
+        ['Rivers and lakes', 'Uses of water', 'supply'], ['Human centred', 'Uses of water', 'values a river for its'], ['Uses of water', 'Sustainable use', 'must be shared through'],
       ],
     },
   });
