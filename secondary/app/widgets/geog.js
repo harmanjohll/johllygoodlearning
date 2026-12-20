@@ -542,4 +542,265 @@
       destroy() {},
     };
   });
+
+  /* ---------- budget: a catchment's water budget ---------- */
+  // An imagined catchment with a wet season and a dry season, in mm of water spread over the whole catchment. The numbers are
+  // illustrative, chosen so that the pattern is clear (see the topic file).
+  const MON = ['J', 'F', 'M', 'A', 'M', 'J', 'J', 'A', 'S', 'O', 'N', 'D'];
+  const MONTH = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  const YEARS = {
+    usual: { rain: [220, 160, 120, 80, 50, 30, 20, 30, 60, 120, 200, 250], out: [120, 115, 115, 110, 105, 100, 95, 95, 100, 105, 115, 120] },
+    dry: { rain: [200, 140, 90, 50, 30, 15, 10, 15, 40, 80, 180, 240], out: [120, 115, 110, 100, 95, 85, 80, 80, 85, 95, 110, 120] },
+  };
+  const B_START = 300, B_LOW = 100;
+  /** The year's figures: rain, out, net change and the storage at the end of each month. */
+  function yearOf(id) {
+    const Y = YEARS[id] || YEARS.usual;
+    let s = B_START;
+    const net = Y.rain.map((r, i) => r - Y.out[i]);
+    const store = net.map((n) => (s += n));
+    return { rain: Y.rain, out: Y.out, net, store };
+  }
+  const sgn = (n) => (n > 0 ? `+${n}` : n < 0 ? `−${-n}` : '0');
+  S.css('geog-budget', `
+.gg-in{fill:color-mix(in srgb,#4A7FA8 50%,var(--paper));stroke:var(--ink);stroke-width:1}
+.gg-in.plus{fill:color-mix(in srgb,#4A7FA8 78%,var(--paper))}
+.gg-in.minus{fill:color-mix(in srgb,#C08A3E 40%,var(--paper))}
+.gg-out{fill:var(--ink);stroke:var(--paper);stroke-width:1.4}
+.gg-outl{fill:none;stroke:var(--ink);stroke-width:1.3}
+.gg-st{fill:none;stroke:#4A7FA8;stroke-width:2.4;stroke-linejoin:round}
+.gg-stp{fill:var(--paper);stroke:#4A7FA8;stroke-width:1.6}
+.gg-low{stroke:var(--shu);stroke-width:1.3;stroke-dasharray:5 4}
+.gg-ax{stroke:var(--line2);stroke-width:1}
+.gg-col{fill:transparent}
+.gg-col.on{fill:var(--subj);opacity:.12}
+.gg-mk{fill:var(--subj);stroke:none}
+.gg-mk.bad{fill:var(--shu)}
+.gg-catch{fill:color-mix(in srgb,#8B6B47 16%,var(--paper));stroke:var(--ink2);stroke-width:1.4;stroke-dasharray:6 4}
+.gg-tank{fill:var(--paper);stroke:var(--ink);stroke-width:1.4}
+.gg-tankw{fill:color-mix(in srgb,#4A7FA8 45%,var(--paper))}
+.gg-thick{fill:none;stroke:var(--ink);stroke-linecap:round}
+.gg-flood{fill:color-mix(in srgb,#4A7FA8 42%,var(--paper));stroke:#4A7FA8;stroke-width:1.2}
+.gg-conc{fill:color-mix(in srgb,var(--ink) 30%,var(--paper));stroke:var(--ink);stroke-width:1.2}
+.gg-field{fill:color-mix(in srgb,#8B6B47 34%,var(--paper));stroke:var(--ink);stroke-width:1.2}
+.gg-tap:focus-visible .gg-hit{stroke:var(--subj);stroke-width:2.4}
+.gg-roof{fill:color-mix(in srgb,var(--subj) 30%,var(--paper));stroke:var(--ink);stroke-width:1.2;stroke-linejoin:round}
+.gg-forest{fill:color-mix(in srgb,#8B6B47 26%,var(--paper));stroke:var(--ink);stroke-width:1.2}
+`);
+  /*
+   * budget: cfg.mode 'month' (one month on a schematic catchment: a rain stepper, fixed outputs cfg.et and cfg.river, and the
+   * storage) with goal { net: number }; or 'year' (cfg.year 'usual' | 'dry': rain and outputs month by month, and the storage)
+   * with goal { pick: 'deficit' | 'surplus' | 'low' } (tap every such month). cfg.shade colours surplus and deficit months
+   * when there is no goal; cfg.choose adds chips to switch between the two years.
+   */
+  S.widget('budget', (host, cfg, ctx) => {
+    const goal = !ctx.figure && !ctx.free && cfg.goal ? cfg.goal : null;
+    const fixed = !!cfg.static;
+    let frozen = fixed;
+    const w = el('div', 'nw fc'); host.appendChild(w);
+    if ((cfg.mode || 'year') === 'month') return monthMode();
+    return yearMode();
+
+    function monthMode() {
+      const et = cfg.et == null ? 50 : cfg.et, rv = cfg.river == null ? 70 : cfg.river;
+      let rain = cfg.rain == null ? 60 : cfg.rain;
+      const { svg } = stageOf(w, 340, 236, 'A schematic diagram of a catchment, with the water coming in and going out');
+      const read = el('div', 'fc-read'); w.appendChild(read);
+      const st = S.fc.stepper(w, { label: 'Rain this month', fmt: (v) => `${v} mm`, min: 0, max: 300, step: 10, value: rain, minus: 'Less rain', plus: 'More rain', onChange: (v) => { rain = v; paint(); ctx.changed(); } });
+      if (fixed) { st.lock(true); const sb = w.querySelector('.fc-step'); if (sb) sb.style.display = 'none'; }
+      const note = el('div', 'nw-note'); w.appendChild(note);
+      const thick = (v) => f(1.4 + v / 40);
+      function paint() {
+        const net = rain - et - rv;
+        let h = '<rect class="gg-sky" width="340" height="236"/>';
+        h += '<path class="gg-catch" d="M70 66C100 34 200 30 250 62C282 86 280 150 220 178C190 192 166 198 156 208H146C128 198 96 184 70 162C46 140 44 96 70 66Z"/>';
+        h += '<path class="gg-river" style="stroke-width:2.4" d="M151 208C156 186 148 164 156 144C164 122 150 100 166 74M100 96C118 108 136 116 154 128M236 86C212 104 190 120 160 140M86 150C108 160 130 170 152 178"/>';
+        // Input: rain from a cloud.
+        h += K.cloud(70, 24, 0.8, true) + (rain ? K.rain(52, 88, 34, 58, 0.3, Math.max(2, Math.round(rain / 30)), 1) : '');
+        h += `<path class="gg-thick" style="stroke-width:${thick(rain)}" d="M101.6 42L108 84"/><path class="gg-arrowh" d="M101.4 80L108.5 92L114.2 79Z"/>`;
+        h += `<text class="key" x="120" y="30">in: ${rain} mm</text>`;
+        // Output: evaporation and transpiration.
+        h += K.vapour(214, 100, 52, 0, 1, 3);
+        h += `<path class="gg-thick" style="stroke-width:${thick(et)};stroke-dasharray:2 5" d="M232 104L246 46"/><path class="gg-arrowh" d="M240.6 48L248.3 36L252.4 50.6Z"/>`;
+        h += `<text class="key" x="262" y="36">out: ${et} mm</text>`;
+        // Output: the river flowing out.
+        h += `<path class="gg-thick" style="stroke-width:${thick(rv)}" d="M151 204V222"/><path class="gg-arrowh" d="M144 219L151 232L158 219Z"/>`;
+        h += `<text class="key" x="164" y="226">out: ${rv} mm</text>`;
+        h += `<text class="halo" x="114" y="122" text-anchor="middle" style="font-style:italic">the catchment</text>`;
+        // Storage: a gauge on the right, from a start level, rising or falling by the net change.
+        const top = 74, bot = 194, sc = 120 / 400, lv0 = 200, lv = Math.max(0, Math.min(400, lv0 + net));
+        h += `<rect class="gg-tank" x="292" y="${top}" width="32" height="${bot - top}" rx="3"/>`;
+        h += `<rect class="gg-tankw" x="293.5" y="${f(bot - lv * sc)}" width="29" height="${f(lv * sc - 1.5)}"/>`;
+        h += `<path class="gg-low" style="stroke:var(--ink3)" d="M286 ${f(bot - lv0 * sc)}H330"/>`;
+        h += `<text class="halo" x="308" y="212" text-anchor="middle">storage</text><text class="key" x="308" y="64" text-anchor="middle">${sgn(net)} mm</text>`;
+        svg.innerHTML = h;
+        read.innerHTML = rows([['Rain, in', `${rain} mm`], ['Evaporation and transpiration, out', `${et} mm`], ['River flow, out', `${rv} mm`], ['Net change in storage', `${sgn(net)} mm`, true]]);
+        note.classList.remove('bad');
+        note.textContent = net > 0 ? 'More comes in than goes out: a surplus, so the storage rises.' : net < 0 ? 'More goes out than comes in: a deficit, so the storage falls.' : 'In and out are equal: the storage stays the same.';
+      }
+      paint();
+      return {
+        ready: () => true,
+        check() {
+          if (!goal || goal.net == null) return { ok: true };
+          const net = rain - et - rv;
+          if (net === goal.net) return { ok: true };
+          return { ok: false, msg: `The storage ${net > goal.net ? 'still rises' : 'falls'} by ${Math.abs(net - goal.net)} mm. The rain in must equal everything that goes out: ${et} + ${rv}.` };
+        },
+        retry() { frozen = false; st.lock(false); paint(); },
+        reveal() { rain = goal && goal.net != null ? et + rv + goal.net : rain; st.set(rain); paint(); },
+        lock(on) { frozen = on || fixed; st.lock(frozen); },
+        destroy() {},
+      };
+    }
+
+    function yearMode() {
+      let yid = cfg.year === 'dry' ? 'dry' : 'usual', Y = yearOf(yid);
+      const pickMode = goal && goal.pick;
+      const want = new Set();
+      if (pickMode) Y.net.forEach((n, i) => { if ((goal.pick === 'deficit' && n < 0) || (goal.pick === 'surplus' && n > 0) || (goal.pick === 'low' && Y.store[i] < B_LOW)) want.add(i); });
+      const marked = new Set(), wrong = new Set();
+      let sel = cfg.month == null ? null : cfg.month;
+      const shade = !pickMode && cfg.shade !== false;
+      const { svg } = stageOf(w, 340, 262, cfg.year === 'dry' ? 'Water in and out of the catchment each month in a dry year, and its storage' : 'Water in and out of the catchment each month, and its storage');
+      const read = el('div', 'fc-read'); w.appendChild(read);
+      const note = el('div', 'nw-note'); w.appendChild(note);
+      // Free play may switch between the two years.
+      const yc = !pickMode && cfg.choose ? el('div', 'fc-chips') : null;
+      if (yc) {
+        w.insertBefore(yc, note);
+        yc.addEventListener('click', (ev) => { const b = ev.target.closest('[data-year]'); if (!b || frozen) return; yid = b.dataset.year; Y = yearOf(yid); paint(); ctx.changed(); });
+      }
+      const X0 = 44, CW = 24, Y0 = 130, YS = 104 / 300, SY0 = 248, SS = 64 / 500;
+      const cx = (i) => X0 + CW * i + CW / 2;
+      function tap(i) {
+        if (frozen) return;
+        sel = i;
+        if (pickMode) { if (marked.has(i)) marked.delete(i); else marked.add(i); wrong.delete(i); }
+        paint(); ctx.changed();
+      }
+      svg.addEventListener('click', (ev) => { const g = ev.target.closest('[data-m]'); if (g) tap(+g.dataset.m); });
+      svg.addEventListener('keydown', (ev) => { const g = ev.target.closest('[data-m]'); if (g && (ev.key === 'Enter' || ev.key === ' ')) { ev.preventDefault(); const i = +g.dataset.m; tap(i); const n = svg.querySelector(`[data-m="${i}"]`); if (n) n.focus(); } });
+      function paint() {
+        let h = '<rect class="gg-sky" width="340" height="262"/>';
+        h += `<text class="halo" x="4" y="12">Rain in (bars) and water out (dots), mm</text>`;
+        [0, 100, 200, 300].forEach((v) => { const y = f(Y0 - v * YS); h += `<path class="gg-ax" d="M${X0} ${y}H${X0 + CW * 12}"/><text class="num" x="${X0 - 5}" y="${f(+y + 4)}" text-anchor="end">${v}</text>`; });
+        for (let i = 0; i < 12; i++) {
+          const on = sel === i || marked.has(i);
+          h += `<rect class="gg-col${on ? ' on' : ''}" x="${X0 + CW * i}" y="16" width="${CW}" height="${SY0 - 10}"/>`;
+          const r = Y.rain[i], cls = shade ? (Y.net[i] > 0 ? ' plus' : Y.net[i] < 0 ? ' minus' : '') : '';
+          h += `<rect class="gg-in${cls}" x="${f(cx(i) - 7)}" y="${f(Y0 - r * YS)}" width="14" height="${f(r * YS)}"/>`;
+        }
+        h += `<path class="gg-outl" d="${Y.out.map((o, i) => `${i ? 'L' : 'M'}${f(cx(i))} ${f(Y0 - o * YS)}`).join('')}"/>`;
+        Y.out.forEach((o, i) => { h += `<circle class="gg-out" cx="${f(cx(i))}" cy="${f(Y0 - o * YS)}" r="3.6"/>`; });
+        MON.forEach((m, i) => { h += `<text class="${marked.has(i) || sel === i ? 'key' : 'num'}" x="${f(cx(i))}" y="145" text-anchor="middle">${m}</text>`; if (marked.has(i)) h += `<circle class="gg-mk${wrong.has(i) ? ' bad' : ''}" cx="${f(cx(i))}" cy="153" r="3"/>`; });
+        // Storage at the end of each month.
+        h += `<text class="halo" x="4" y="172">Storage at the end of each month, mm</text>`;
+        [0, 250, 500].forEach((v) => { const y = f(SY0 - v * SS); h += `<path class="gg-ax" d="M${X0} ${y}H${X0 + CW * 12}"/><text class="num" x="${X0 - 5}" y="${f(+y + 4)}" text-anchor="end">${v}</text>`; });
+        h += `<path class="gg-low" d="M${X0} ${f(SY0 - B_LOW * SS)}H${X0 + CW * 12}"/><text class="halo" x="${X0 + 4}" y="${f(SY0 - B_LOW * SS - 4)}" style="fill:var(--shu)">low</text>`;
+        const pts = [[X0, B_START], ...Y.store.map((s, i) => [X0 + CW * (i + 1), s])];
+        h += `<path class="gg-st" d="${pts.map(([x, s], i) => `${i ? 'L' : 'M'}${f(x)} ${f(SY0 - Math.max(0, s) * SS)}`).join('')}"/>`;
+        pts.slice(1).forEach(([x, s]) => { h += `<circle class="gg-stp" cx="${f(x)}" cy="${f(SY0 - Math.max(0, s) * SS)}" r="2.6"/>`; });
+        for (let i = 0; i < 12; i++) h += `<g class="gg-tap" data-m="${i}" tabindex="${frozen ? -1 : 0}" role="button" aria-label="${MONTH[i]}${pickMode ? (marked.has(i) ? ', marked' : '') : ''}"><rect class="gg-hit" x="${X0 + CW * i}" y="16" width="${CW}" height="${SY0 - 10}"/></g>`;
+        svg.innerHTML = h;
+        svg.setAttribute('aria-label', yid === 'dry' ? 'Water in and out of the catchment each month in a dry year, and its storage' : 'Water in and out of the catchment each month, and its storage');
+        if (yc) yc.innerHTML = [['usual', 'A usual year'], ['dry', 'A dry year']].map(([k, t]) => `<button class="fc-chip" type="button" data-year="${k}" aria-pressed="${k === yid}"${frozen ? ' disabled' : ''}>${t}</button>`).join('');
+        if (sel == null) read.innerHTML = rows([['Tap a month', 'to read it', true]]);
+        else {
+          const r = Y.rain[sel], o = Y.out[sel], n = Y.net[sel];
+          read.innerHTML = rows(pickMode
+            ? [['Month', MONTH[sel]], ['Rain in', `${r} mm`], ['Water out', `${o} mm`], ['Storage at its end', `${Y.store[sel]} mm`, true]]
+            : [['Month', MONTH[sel]], ['Rain in', `${r} mm`], ['Water out', `${o} mm`], ['Net change', `${sgn(n)} mm, ${n > 0 ? 'a surplus' : n < 0 ? 'a deficit' : 'neither'}`], ['Storage at its end', `${Y.store[sel]} mm`, true]]);
+        }
+        note.classList.remove('bad');
+        note.textContent = pickMode ? `${marked.size} ${marked.size === 1 ? 'month' : 'months'} marked. Tap a month again to unmark it.` : shade ? 'Dark bars: a surplus. Pale bars: a deficit. The dashed line is where wells and streams run low.' : 'The dashed line is where wells and streams run low.';
+      }
+      paint();
+      const what = { deficit: 'Compare each bar with its dot: is more going out than coming in?', surplus: 'Compare each bar with its dot: is more coming in than going out?', low: 'Look at the storage line: which month ends below the dashed line?' };
+      return {
+        ready: () => !pickMode || marked.size > 0,
+        check() {
+          if (!pickMode) return { ok: true };
+          const extra = [...marked].filter((i) => !want.has(i)), miss = [...want].filter((i) => !marked.has(i));
+          extra.forEach((i) => wrong.add(i));
+          paint();
+          if (!extra.length && !miss.length) return { ok: true };
+          const parts = [];
+          if (extra.length) parts.push(`${extra.length === 1 ? '1 month you marked does' : `${extra.length} months you marked do`} not belong`);
+          if (miss.length) parts.push(`${miss.length === 1 ? '1 month is' : `${miss.length} months are`} missing`);
+          return { ok: false, msg: `${cap(parts.join(', and '))}. ${what[goal.pick]}` };
+        },
+        retry() { frozen = false; wrong.forEach((i) => marked.delete(i)); wrong.clear(); paint(); },
+        reveal() { marked.clear(); want.forEach((i) => marked.add(i)); wrong.clear(); paint(); },
+        lock(on) { frozen = on || fixed; paint(); },
+        destroy() {},
+      };
+    }
+  });
+
+  /* ---------- storm: one hour of rain on different ground ---------- */
+  // Illustrative: the share of the rain that runs off at once is 0.15 on forest, 0.4 on farmland and 0.85 on concrete, and the
+  // river rises 1.15 px for each mm that runs off; it leaves its banks above about 30 mm (see the topic file).
+  const RAINS = { light: ['Light rain', 10], heavy: ['Heavy rain', 40], vheavy: ['Very heavy rain', 80] };
+  const GROUNDS = { forest: ['Forest', 0.15], farm: ['Farmland', 0.4], concrete: ['Concrete', 0.85] };
+  /** A small house on the floodplain, its foot at x, y. */
+  const house = (x, y) => `<rect class="gg-blk" x="${x - 9}" y="${y - 14}" width="18" height="14"/><path class="gg-roof" d="M${x - 12} ${y - 13}L${x} ${y - 23}L${x + 12} ${y - 13}Z"/><rect class="gg-win" x="${x - 3}" y="${y - 9}" width="6" height="9"/>`;
+  S.widget('storm', (host, cfg, ctx) => {
+    const goal = !ctx.figure && !ctx.free && cfg.goal ? cfg.goal : null;
+    const fixed = !!cfg.static;
+    let frozen = fixed, rain = cfg.rain || (goal && goal.rain) || 'light', ground = cfg.ground || 'farm', msg = '';
+    const w = el('div', 'nw fc'); host.appendChild(w);
+    const { svg } = stageOf(w, 340, 210, 'A river and a town after an hour of rain');
+    const read = el('div', 'fc-read'); w.appendChild(read);
+    const rc = el('div', 'fc-chips'); w.appendChild(rc);
+    const gc = el('div', 'fc-chips'); w.appendChild(gc);
+    const note = el('div', 'nw-note'); w.appendChild(note);
+    const runoff = () => Math.round(RAINS[rain][1] * GROUNDS[ground][1]);
+    const floods = () => runoff() > 30;
+    rc.addEventListener('click', (ev) => { const b = ev.target.closest('[data-rain]'); if (!b || frozen) return; rain = b.dataset.rain; paint(); ctx.changed(); });
+    gc.addEventListener('click', (ev) => { const b = ev.target.closest('[data-ground]'); if (!b || frozen) return; ground = b.dataset.ground; paint(); ctx.changed(); });
+    function paint() {
+      const R = runoff(), lvl = 6 + R * 1.15, bank = 150, bed = 190, wy = f(bed - lvl), over = lvl > bed - bank;
+      let h = '<rect class="gg-sky" width="340" height="210"/>';
+      h += K.cloud(70, 22, 1, true) + K.cloud(250, 20, 0.9, true);
+      const n = { light: 4, heavy: 9, vheavy: 15 }[rain];
+      h += K.rain(20, 320, 34, 96, 0.35, n, 1);
+      // The slope of the catchment on the left, the channel, the floodplain and the town on the right.
+      const gcls = { forest: 'gg-forest', farm: 'gg-field', concrete: 'gg-conc' }[ground];
+      h += `<path class="${gcls}" d="M-2 212V84L136 150L142 150L152 ${bed}H190L198 150H272L342 112V212Z"/>`;
+      if (ground === 'forest') [[18, 94], [44, 106], [70, 118], [96, 130], [120, 142]].forEach(([x, y]) => { h += K.shrub(x, y, 0.85); });
+      if (ground === 'farm') h += `<path class="gg-rice" d="${[14, 34, 54, 74, 94, 114].map((x) => { const y = 84 + (x / 138) * 66; return `M${x} ${f(y)}v-7M${x + 4} ${f(y + 2)}v-6`; }).join('')}"/>`;
+      if (ground === 'concrete') h += K.blocks(20, 100, 2, 0) + K.blocks(76, 126, 1, 0);
+      // The town on the floodplain.
+      h += house(214, 150) + house(238, 150) + K.blocks(254, 150, 1, 0);
+      // The water: in the channel, or over the banks onto the floodplain.
+      if (!over) h += `<path class="gg-lake" d="M${f(152 - (lvl / 40) * 10)} ${wy}H${f(190 + (lvl / 40) * 8)}L190 ${bed}H152Z"/>`;
+      else {
+        const top = f(bank - Math.min(16, lvl - (bed - bank)));
+        h += `<path class="gg-flood" d="M${f(136 - (bank - top) * 2.1)} ${top}H${f(272 + (bank - top) * 1)}L272 150H198L190 ${bed}H152L142 150H136Z"/>`;
+      }
+      h += `<text class="halo" x="171" y="204" text-anchor="middle">the river</text><text class="halo" x="240" y="104" text-anchor="middle">the town</text>`;
+      svg.innerHTML = h;
+      read.innerHTML = rows([['Rain in an hour', `${RAINS[rain][1]} mm`], ['Runs off at once', `${R} mm`], ['The river', over ? 'over its banks' : 'within its banks', true]]);
+      rc.innerHTML = Object.keys(RAINS).map((k) => `<button class="fc-chip" type="button" data-rain="${k}" aria-pressed="${k === rain}"${frozen ? ' disabled' : ''}>${RAINS[k][0]}</button>`).join('');
+      gc.innerHTML = Object.keys(GROUNDS).map((k) => `<button class="fc-chip" type="button" data-ground="${k}" aria-pressed="${k === ground}"${frozen ? ' disabled' : ''}>${GROUNDS[k][0]}</button>`).join('');
+      note.classList.toggle('bad', !!msg);
+      note.textContent = msg || (over ? 'More water arrives than the channel can carry, so it spills onto the floodplain: a flood.' : 'The channel carries all the water that runs off.');
+      msg = '';
+    }
+    paint();
+    return {
+      ready: () => true,
+      check() {
+        if (!goal) return { ok: true };
+        if (goal.rain && rain !== goal.rain) return { ok: false, msg: `Set the rain to ${RAINS[goal.rain][0].toLowerCase()} first.` };
+        if (goal.flood != null && floods() !== goal.flood) return { ok: false, msg: goal.flood ? 'The river is still within its banks. Which ground lets the least water soak in?' : 'The river is over its banks. Which ground lets the most water soak in?' };
+        return { ok: true };
+      },
+      retry() { frozen = false; paint(); },
+      reveal() { if (goal) { if (goal.rain) rain = goal.rain; const g = Object.keys(GROUNDS).find((k) => { const was = ground; ground = k; const okk = goal.flood == null || floods() === goal.flood; ground = was; return okk; }); if (g) ground = g; } paint(); },
+      lock(on) { frozen = on || fixed; paint(); },
+      destroy() {},
+    };
+  });
 })();

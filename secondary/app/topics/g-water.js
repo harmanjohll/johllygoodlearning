@@ -3,7 +3,7 @@
    Scope: MOE Lower Secondary Geography syllabus (G2/G3, 2021),
    Thematic Question 1, How can we sustainably manage natural
    resources?, and Topic 1.1, Water, taught in Sec 1.
-   This file holds lessons 1 to 3:
+   This file holds lessons 1 to 5:
    1 Whose river? (TQ1, GQ1 and GQ2): natural resources, renewable and
      nonrenewable; the nature centred view (the physical environment
      is valuable in itself; preservation) and the human centred view
@@ -24,9 +24,18 @@
      transpiration, condensation, precipitation, infiltration,
      percolation, surface runoff and groundwater flow, and why the
      supply is continuous.
-   Still to come: the water budget of a catchment; floods, droughts
-   and river ecosystems; how people use water, and pollution; and the
-   strategies for managing water in Singapore and other countries.
+   4 The water budget (GQ2, water budget within a catchment): input,
+     outputs, storage and net change; surplus and deficit, month by
+     month and through a year; Singapore's catchments; the drought of
+     1902, and the town against the port.
+   5 Floods and droughts (GQ3, changing availability of water due to
+     variations in precipitation): floods from excessive rainfall,
+     droughts from a lack of rainfall over a prolonged period; who is
+     hit first; Singapore's drains and canals; a dry year told by four
+     people of the valley in lesson 1.
+   Still to come: river ecosystems; how people use water, and
+   pollution; and the strategies for managing water in Singapore and
+   other countries.
    Flagged:
    - The river, its valley and its people are imagined, not a real
      place, and the clips say so. The dam is a plan, so the lesson
@@ -52,6 +61,32 @@
    - Transpiration is taught in Lower Secondary Science (transport in
      plants), and evaporation and condensation are the changes of
      state of the particle topic; the lessons say so where they meet.
+   - The catchment's year (widgets/geog.js, budget) is imagined: its
+     rain, outputs and storage are illustrative, in mm of water over
+     the whole catchment, chosen so that the pattern reads clearly. The
+     outputs are lumped as water out in the year view.
+   - The storm (widgets/geog.js, storm) is illustrative: the share of
+     the rain that runs off at once is 0.15 on forest, 0.4 on farmland
+     and 0.85 on concrete, and the river leaves its banks above 30 mm.
+     The syllabus names excessive rainfall as the cause of floods; that
+     the ground changes how much reaches the river at once comes from
+     infiltration and surface runoff in lesson 3, and the screens keep
+     the rain as the cause.
+   - Singapore's catchments (two thirds of the land), the drought of
+     1902 (stored water estimated at 70 million gallons or less against
+     2.5 million gallons a day; supply cut to 2 to 3 hours a day;
+     evaporation from the reservoir made it worse; public pressure to
+     put the town's supply ahead of shipping, and a leading article in
+     the Singapore Free Press Weekly that put the port and its ships
+     first), the drains and canals (about 7,000 km and 1,000 km), the
+     flood prone area (3,200 hectares in the 1970s to about 49), and
+     the flash floods of 2010 and 2011 (unusually heavy rain and blocked
+     drains) are from the Wikipedia article Water supply and
+     sanitation in Singapore (read 19 Dec 2026). The article gives the
+     49 hectares as current beside a plan for 2013, so the screen says
+     by the early 2010s. The newspaper is described, never quoted.
+   - The valley's dry year is imagined, and so are the four tellings;
+     each is a model of a stakeholder's view, not a record.
    Copy rule: no hyphens or dashes in any visible text.
    ========================================================= */
 (function () {
@@ -238,8 +273,8 @@
   window.Studio.topic({
     id: 'g-water', subject: 'geography', floor: 1,
     unit: 'Sec 1: Thematic Question 1, Topic 1.1',
-    blurb: 'Every glass of water you drink has been sea, cloud and river many times. Who decides how a river is used, where is the world’s water, and how does it keep moving? You will see one river through three people’s eyes, find the stores of water, and follow a drop round the cycle.',
-    coming: ['The water budget', 'Floods and droughts', 'People and water', 'Managing water'],
+    blurb: 'Every glass of water you drink has been sea, cloud and river many times. Who decides how a river is used, where is the world’s water, how does it keep moving, and why does a river flood or run dry? You will see one river through several people’s eyes, find the stores of water, follow a drop round the cycle, and keep a catchment’s water budget through a wet year and a dry one.',
+    coming: ['Rivers and life', 'People and water', 'Managing water'],
 
     lessons: [
       /* ---------------- 1 ---------------- */
@@ -470,6 +505,162 @@
         say: { prompt: 'Explain how the hydrological cycle ensures a continuous supply of water.',
           ref: 'Heat from the Sun evaporates water from the oceans, and plants transpire water vapour from their leaves. The vapour rises, cools and condenses into droplets that form clouds, and the droplets fall as precipitation. On land, the water flows over the surface into rivers as surface runoff, or infiltrates the soil and percolates into the rock, moving through it as groundwater flow, back to rivers and the sea. Because no water is made or lost, the stores are refilled again and again, so the supply is continuous.' },
       },
+
+      /* ---------------- 4 ---------------- */
+      {
+        id: 'budget', title: 'The water budget', mins: 9, ideas: ['lg-budget'],
+        goal: 'Explain a catchment’s water budget: its input, its outputs and its storage, and when it has a surplus or a deficit.',
+        screens: [
+          { type: 'choice', title: 'A catchment',
+            text: `A ${term('catchment')} is the area of land from which water drains into one river. The dashed line is its edge, along the high ground around it.`,
+            fig: { type: 'budget', mode: 'month', rain: 120, static: true },
+            ask: 'Rain falls just outside the dashed edge. Where does it go?',
+            options: ['Into the next catchment, and so into a different river', 'Into this river, like the rest', 'Nowhere: it is lost', 'Into the sea at once, without reaching any river'], answer: 0,
+            wrong: { 1: 'It falls beyond this catchment’s edge. Which way does the land slope there?', 2: 'No water is lost in the hydrological cycle. Where does the land send it?', 3: 'It still lands on land. Where does the land send it?' },
+            hint: 'The edge is high ground. Water flows downhill, away from it on both sides.',
+            why: 'The edge of a catchment is high ground, so rain on the far side flows downhill into the next catchment and its river. Everything that falls inside the edge drains towards this river.' },
+          { type: 'widget', title: 'In and out',
+            text: [`Water comes into the catchment as precipitation: its ${term('input')}. It leaves by evaporation and transpiration, and in the river flowing out: its ${term('outputs')}.`,
+              `Whatever is left changes its ${term('storage')}, the water held in its soil, groundwater, lakes and rivers.`],
+            ask: 'This month, 50 mm leaves by evaporation and transpiration and 70 mm by the river. Set the rain so that the storage neither rises nor falls.',
+            widget: { type: 'budget', mode: 'month', rain: 60, et: 50, river: 70, goal: { net: 0 } },
+            why: '120 mm comes in and 50 + 70 = 120 mm goes out, so the storage stays the same. This is the catchment’s water budget: input − outputs = net change in storage.' },
+          { type: 'number', title: 'Net change',
+            text: `The ${term('net change')} in storage is the input minus the outputs.`,
+            ask: 'In April, 80 mm of rain falls on the catchment. 60 mm leaves by evaporation and transpiration, and 50 mm by the river. What is the net change in storage?', answer: -30, unit: 'mm', negative: true,
+            hint: 'Add the two outputs first, then take them from the input.',
+            hint2: '80 − (60 + 50)',
+            why: '80 − (60 + 50) = 80 − 110 = −30 mm. More goes out than comes in, so the storage falls by 30 mm.' },
+          { type: 'choice', title: 'Surplus or deficit',
+            text: `When the input is greater than the outputs, the catchment has a water ${term('surplus')}, and its storage rises. When the outputs are greater, it has a water ${term('deficit')}, and its storage falls.`,
+            ask: 'Which month has a water deficit?',
+            options: ['Rain 60 mm, water out 100 mm', 'Rain 200 mm, water out 115 mm', 'Rain 120 mm, water out 105 mm', 'Rain 110 mm, water out 110 mm'], answer: 0,
+            wrong: { 1: 'More comes in than goes out. Does the storage rise or fall?', 2: 'More comes in than goes out. Does the storage rise or fall?', 3: 'In equals out, so the storage stays the same: neither a surplus nor a deficit.' },
+            hint: 'Which month loses more than it gains?',
+            why: '60 − 100 = −40 mm: the outputs are greater than the input, so the storage falls by 40 mm. That is a deficit.' },
+          { type: 'widget', title: 'A wet season and a dry season',
+            text: 'One year in an imagined catchment with a wet season and a dry season. The bars are the rain each month and the dots the water going out. Below is the storage at the end of each month.',
+            ask: 'Tap every month with a water deficit, then check.',
+            widget: { type: 'budget', mode: 'year', year: 'usual', goal: { pick: 'deficit' } },
+            why: 'From April to September less rain falls than leaves, so each of those months is a deficit and the storage falls. From October to March the rain is greater than the water out: a surplus, and the storage rises.' },
+          { type: 'choice', title: 'The lowest point',
+            text: 'The same year. Tap any month to read it.',
+            fig: { type: 'budget', mode: 'year', year: 'usual' },
+            ask: 'At the end of which month is the storage lowest?',
+            options: ['September, the last month of the deficit', 'July, the month with the least rain', 'April, the first month of the deficit', 'December, the wettest month'], answer: 0,
+            wrong: { 1: 'July has the least rain, but read the storage after it. Does it stop falling in July?', 2: 'In April the storage has only begun to fall. When does it stop falling?', 3: 'December has a large surplus, so the storage is rising. When did it stop falling?' },
+            hint: 'The storage falls in every month of deficit. When does the falling stop?',
+            why: 'The storage falls in every month of deficit, so it is lowest when the deficit ends: 115 mm at the end of September, though the least rain fell in July. A store keeps emptying until the input is greater than the outputs again.' },
+          { type: 'choice', title: 'Singapore’s catchments',
+            text: 'About two thirds of Singapore’s land is catchment. Rain that falls on it is collected by drains and canals into reservoirs, and the reservoirs supply water to homes.',
+            ask: 'In a reservoir catchment’s water budget, what is the water piped out to homes?',
+            options: ['An output', 'An input', 'A surplus', 'Precipitation'], answer: 0,
+            wrong: { 1: 'An input comes into the catchment. Which way does this water go?', 2: 'A surplus is more in than out. Is this water coming in or going out?', 3: 'Precipitation falls from clouds. Where does this water go?' },
+            hint: 'Does it come into the catchment, or leave it?',
+            why: 'Water piped out to homes leaves the catchment’s storage, just as the river flowing out does, so it is an output. Take out more than the rain puts in, and there is a deficit, however wet the country.' },
+          { type: 'number', title: 'The drought of 1902',
+            text: 'In 1902 Singapore had a drought. Its stored water was estimated at 70 million gallons or less, and the town used about 2.5 million gallons a day. (A gallon is about 4.5 litres.)',
+            ask: 'With no rain at all, for at most how many days would 70 million gallons last, at 2.5 million gallons a day?', answer: 28, unit: 'days',
+            hint: 'How many lots of 2.5 are there in 70?',
+            why: '70 ÷ 2.5 = 28 days at most, and fewer in fact, because evaporation from the reservoir was taking water as well: an output nobody could stop. So the Water Department cut the supply to 2 to 3 hours a day.' },
+          { type: 'choice', title: 'Whose water first?',
+            text: 'During the drought, many in the town wanted the water kept for homes, ahead of the ships that called at the port for fresh water. A leading article in the Singapore Free Press Weekly argued the other way: the needs of the port and its ships had to come first.',
+            ask: 'What reason could make someone who lived in the town put the ships first?',
+            options: ['The town lived by its port: if ships could not get fresh water there, they would stop calling, and its trade and jobs would go', 'Ships need more water than a whole town', 'Sailors matter more than the people of the town', 'Ships could drink seawater instead'], answer: 0,
+            wrong: { 1: 'A town uses far more than its ships. What did the town live by?', 2: 'Nobody argued that. What would happen to the town if the ships stopped coming?', 3: 'Seawater cannot be drunk, which is why ships needed fresh water. What did the town depend on?' },
+            hint: 'How did the town earn its living?',
+            why: 'The writer’s case was that without its port and shipping Singapore might as well close. A view is easier to judge once you see the reason behind it: dry taps at home and a port that ships avoid were both real losses, weighed differently by different people.' },
+        ],
+        takeaways: [
+          'A catchment is the area of land from which water drains into one river. Its water budget compares the input (precipitation) with the outputs (evaporation, transpiration, the river flowing out, and water taken by people).',
+          'Input minus outputs is the net change in storage: a surplus when it is positive, so the storage rises; a deficit when it is negative, so the storage falls.',
+          'The storage is lowest at the end of a run of deficit months, not in the driest month: it keeps falling until the input is greater than the outputs again.',
+        ],
+        say: { prompt: 'Explain how a catchment’s storage changes through a year with a wet season and a dry season.',
+          ref: 'In the wet season, precipitation, the input, is greater than the outputs of evaporation, transpiration and river flow, so the catchment has a water surplus and its storage rises. In the dry season, the outputs are greater than the input, so it has a water deficit and its storage falls. The storage falls in every month of deficit, so it is lowest at the end of the dry season, and it rises again once the input is greater than the outputs.' },
+      },
+
+      /* ---------------- 5 ---------------- */
+      {
+        id: 'floods', title: 'Floods and droughts', mins: 9, ideas: ['lg-budget'],
+        goal: 'Describe how floods follow excessive rainfall and droughts a lack of rainfall over a long time, and how each changes the water people have.',
+        screens: [
+          { type: 'widget', title: 'An hour of heavy rain',
+            text: 'An hour of heavy rain, 40 mm, falls on the slope above a town. Some soaks in; the rest runs off into the river at once.',
+            ask: 'Change the ground on the slope until the river floods the town.',
+            widget: { type: 'storm', goal: { rain: 'heavy', flood: true } },
+            why: 'On concrete almost nothing soaks in: 34 of the 40 mm runs off at once, more than the channel can carry, so the river overflows its banks. On farmland only 16 mm runs off, and the channel copes.' },
+          { type: 'widget', title: 'Very heavy rain',
+            text: 'Now very heavy rain: 80 mm in an hour, on a slope built over with concrete.',
+            ask: 'Is there any ground that keeps the river within its banks? Find it.',
+            widget: { type: 'storm', ground: 'concrete', goal: { rain: 'vheavy', flood: false } },
+            why: 'Under forest only 12 mm runs off at once, and the channel carries it. Even farmland floods now, with 32 mm. Excessive rainfall causes the flood; the ground decides how much of the rain reaches the river at once.' },
+          { type: 'choice', title: 'Why the forest holds',
+            ask: 'The same very heavy rain floods the town below concrete, but not below forest. Why?',
+            options: ['Much of it infiltrates the forest soil and is slowed by the trees, so less runs off into the river at once', 'Less rain falls on a forest', 'The trees take up all the rain', 'The river is wider beside a forest'], answer: 0,
+            wrong: { 1: 'The same rain falls on both. What happens to it on the ground?', 2: 'Trees take up water, but slowly. Where does most of the rain go?', 3: 'It is the same river. What changes how fast the water reaches it?' },
+            hint: 'Which processes of the cycle can happen in forest soil but not on concrete?',
+            why: 'Water that infiltrates moves slowly through the soil and rock, and reaches the river over days. Rain on concrete cannot infiltrate, so it all becomes surface runoff and reaches the river within the hour. It is the cleared hillside of the water cycle lesson again.' },
+          { type: 'say', title: 'Floods and droughts',
+            text: [`A ${term('flood')} is water covering land that is usually dry, as when a river overflows its banks after excessive rainfall.`,
+              `A ${term('drought')} is a lack of rainfall over a prolonged period of time, long enough for the stores of water to run low.`,
+              'Both change how much water is available to people, and both are caused by variations in precipitation: too much at once, or too little for too long.'] },
+          { type: 'widget', title: 'A dry year',
+            text: 'The same catchment as before, in a dry year: a little less rain in every month.',
+            ask: 'Tap every month that ends with the storage below the dashed line, where wells and streams run low, then check.',
+            widget: { type: 'budget', mode: 'year', year: 'dry', goal: { pick: 'low' } },
+            why: 'August, September, October and November end below the line. Eight months of deficit, from March to October, drain the storage to its lowest, 5 mm, at the end of October.' },
+          { type: 'choice', title: 'The rain returns',
+            text: 'The dry year again. Tap November to read it.',
+            fig: { type: 'budget', mode: 'year', year: 'dry' },
+            ask: 'November has a surplus of 70 mm. Why are the wells and streams still low at the end of November?',
+            options: ['The storage had fallen so far that one month’s surplus does not refill it', 'November’s rain all evaporates', 'A surplus does not change the storage', 'The river stops flowing in November'], answer: 0,
+            wrong: { 1: 'Read November: more comes in than goes out. What happens to the storage?', 2: 'A surplus raises the storage. From where to where?', 3: 'The water out still includes the river. What did the storage do in November?' },
+            hint: 'Read where the storage starts November, and where it ends it.',
+            why: 'The storage rises by 70 mm in November, from 5 mm to 75 mm, but it is still below the line. A drought ends when the stores are refilled, not with the first rain, and this dry year ends with 105 mm less in storage than it began with.' },
+          { type: 'sort', title: 'Flood or drought?',
+            ask: 'Sort each effect.', bins: ['Flood', 'Drought'],
+            items: [['Wells and reservoirs run low', 1], ['Homes near the river fill with muddy water', 0], ['Rice fields dry out and crack', 1], ['Roads under water, and cars stalled', 0], ['The water supply cut to a few hours a day', 1], ['Drains overflow onto the streets', 0]],
+            why: 'A flood puts too much water in the wrong place at once; a drought leaves too little in the stores for too long. Both change the water available to people, in opposite ways.' },
+          { type: 'choice', title: 'Singapore’s floods',
+            text: 'In the 1960s and 1970s floods were common in Singapore, especially in the low lying city centre: about 3,200 hectares were prone to flooding. Since then about 7,000 km of roadside drains and 1,000 km of canals have been built and kept clear. By the early 2010s the area prone to flooding was about 49 hectares, though far more land had been built over.',
+            ask: 'Building over more land should have made the floods worse. Why did the drains and canals reduce them?',
+            options: ['They carry the surface runoff away quickly, so it does not collect on the land', 'They make less rain fall', 'They soak the rain into the ground', 'They stop the rain from running off'], answer: 0,
+            wrong: { 1: 'The rain is the same. What happens to it once it lands?', 2: 'A drain is lined and carries water away. Where to?', 3: 'Concrete still sends the rain off as runoff. What do drains do with it?' },
+            hint: 'Where does the runoff go once a drain takes it?',
+            why: 'Concrete makes more of the rain run off, but drains and canals give the runoff a channel to the reservoirs and the sea. Even so, flash floods in 2010 and 2011 followed unusually heavy rain and blocked drains: a channel helps only when it is big enough and clear.' },
+          { type: 'multi', title: 'Who feels it first?',
+            text: 'A long drought in the valley from the first lesson.',
+            ask: 'Who is likely to be hit hardest? Choose all that fit.',
+            options: ['A rice farmer whose fields take their water from the river', 'A family whose only water is a shallow well', 'A family in the town, with water piped from a large reservoir', 'Fish in a stream that shrinks into pools'], answers: [0, 1, 3],
+            hint: 'Who depends on one small store, with nowhere else to turn?',
+            why: 'Those who depend on one small store are hit first: the river runs low just when the rice needs water, a shallow well dries as the groundwater falls, and fish are trapped as the stream shrinks. A large reservoir holds months of supply, so the town feels it later, though in 1902 even Singapore’s town had its supply cut.' },
+          { type: 'voice', title: 'The same valley, a dry year', open: true, btn: 'Done',
+            text: 'Choose one person in the valley, and tell the dry year in their voice, in three or four sentences: what they notice, what it costs them, and what they would want done.',
+            as: 'Tell it as', placeholder: 'This year … (three or four sentences, as this person)', aria: 'The dry year', cmp: 'What a strong telling does', modelBtn: 'Read one telling', modelAs: 'One telling, as', eventLabel: 'The dry year',
+            event: 'A dry year in the imagined valley: from March to October less rain falls than leaves, and the river runs lower month by month.',
+            coach: 'The student is telling a dry year in an imagined valley in the voice of one stakeholder (Lower Secondary Geography, Topic 1.1, droughts). You have the points a strong telling makes. Never write it for them. In one sentence, name one thing their telling does well from that person’s point of view. Then ask one question about the most important thing to improve: a cost to this person that is missing, no link to less rain coming in than water going out, or a wish with no reason given.',
+            voices: [
+              { name: 'The rice farmer', note: 'Your fields are downstream, and wet rice stands in water for months.',
+                model: 'By June the channels to my fields carried only a trickle, and by August the mud between the rice plants had cracked. The river was low because less rain had fallen than had flowed away, month after month since March. Half my harvest is lost, and I still owe for the seed. I want the water shared fairly along the river, so those upstream do not take it all before it reaches us.' },
+              { name: 'A parent in the town', note: 'Your water comes from a tap, fed by the reservoir.',
+                model: 'For most of the year our taps ran as usual, so we hardly noticed. Then in September the supply was cut to a few hours each morning, and we filled every bucket we had before it stopped. The reservoir was low because the dry months had taken more out than the rain put back. I want the town to save water now, before the next dry year, so the cuts never come.' },
+              { name: 'The naturalist', note: 'You count the birds and fish along the river.',
+                model: 'In July the shallow stretches near the source dried into separate pools, and the fish were trapped in them. Herons came to feed on the easy catch, so the count I have kept for twenty years fell sharply. The river shrank because each month lost more water than it gained. I want some water left in the river even in a dry year, because the life in it cannot move to a tap.' },
+              { name: 'The engineer', note: 'Your company plans a dam upstream; its turbines need falling water.',
+                model: 'Through the dry months the flow down the valley fell to a fraction of the wet season’s, so a dam here would make little electricity in a year like this. Less rain came in than flowed out, and the river carried what was left. But a lake behind a dam would store the wet season’s surplus for the dry months. I would want that case heard, with the farmers’ needs written into the plan.' },
+            ],
+            points: ['Says what this person notices first, from where they stand', 'Names what the drought costs this person, in their own terms', 'Uses the water budget: less rain coming in than water going out, month after month', 'Says what this person would want done, and why'],
+            after: 'A telling is never marked. Read another person’s telling of the same year: the drought is the same, but what it costs, and what each would ask for, is not. Each is a stakeholder’s view.' },
+        ],
+        takeaways: [
+          'A flood follows excessive rainfall: more water reaches the river at once than its channel can carry. Ground where little infiltrates, such as concrete, sends more of the rain there at once.',
+          'A drought is a lack of rainfall over a prolonged period: month after month of deficit drains the stores, and it ends only when they refill.',
+          'Both change the water available to people, and they hit hardest those who depend on one small store.',
+        ],
+        say: { prompt: 'Describe how variations in precipitation can lead to floods and to droughts.',
+          ref: 'When rainfall is excessive, more water reaches a river than its channel can carry, especially where the ground lets little of it infiltrate, so the river overflows its banks and floods the land around it. When there is a lack of rainfall over a prolonged period of time, the outputs are greater than the input month after month, so the stores of water fall until wells, rivers and reservoirs run low: a drought. Both change the water available to people: too much in the wrong place, or too little.' },
+      },
     ],
 
     keyIdeas: [
@@ -481,6 +672,8 @@
       { id: 'stores', text: 'Water is held in <b>stores</b>: oceans, glaciers, rivers, lakes, groundwater and soil. About 97% is salt water; of the freshwater, most is ice or groundwater, and lakes and rivers hold a tiny share.', say: 'Describe how Earth’s water is distributed among its stores.' },
       { id: 'ground', text: '<b>Groundwater</b> fills the pores of the bedrock below the water table. <b>Soil moisture</b> is water held between the particles of the soil. A river runs from its <b>source</b> to its <b>mouth</b>.', say: 'What is groundwater, and where is it stored?' },
       { id: 'cycle', text: 'The <b>hydrological cycle</b>, driven by the Sun, moves water between stores: evaporation, transpiration, condensation, precipitation, surface runoff, infiltration, percolation and groundwater flow. No water is made or lost, so the supply is continuous.', say: 'Explain how the hydrological cycle ensures a continuous supply of water.' },
+      { id: 'budget', text: 'A <b>catchment</b> is the area of land from which water drains into one river. Its <b>water budget</b> compares the <b>input</b> (precipitation) with the <b>outputs</b> (evaporation, transpiration, river flow and water taken by people). Input minus outputs is the <b>net change</b> in <b>storage</b>: a <b>surplus</b> when it is positive, a <b>deficit</b> when it is negative.', say: 'Explain a catchment’s water budget, using the words input, output, storage, surplus and deficit.' },
+      { id: 'floods', text: 'A <b>flood</b> follows <b>excessive rainfall</b>, when more water reaches a river than its channel can carry. A <b>drought</b> follows a <b>lack of rainfall over a prolonged period</b>, when month after month of deficit drains the stores.', say: 'How do variations in precipitation lead to floods and to droughts?' },
     ],
 
     glossary: [
@@ -515,6 +708,16 @@
       { term: 'infiltration', def: 'Water soaking into the soil from the surface.' },
       { term: 'percolation', def: 'Water sinking from the soil down into the rock below.' },
       { term: 'groundwater flow', def: 'Groundwater moving slowly through rock towards rivers, lakes and the sea.' },
+      { term: 'catchment', def: 'The area of land from which water drains into one river.' },
+      { term: 'water budget', def: 'The balance between the water coming into a catchment and the water leaving it.' },
+      { term: 'input', def: 'Water coming into a catchment, as precipitation.' },
+      { term: 'output', def: 'Water leaving a catchment: by evaporation, transpiration, the river flowing out, or water taken by people.' },
+      { term: 'storage', def: 'The water held in a catchment, in its soil, groundwater, lakes and rivers.' },
+      { term: 'net change', def: 'Input minus outputs: how much the storage rises or falls.' },
+      { term: 'surplus', def: 'More water coming into a catchment than going out, so its storage rises.' },
+      { term: 'deficit', def: 'More water going out of a catchment than coming in, so its storage falls.' },
+      { term: 'flood', def: 'Water covering land that is usually dry, as when a river overflows its banks after excessive rainfall.' },
+      { term: 'drought', def: 'A lack of rainfall over a prolonged period of time, so that the stores of water run low.' },
     ],
 
     quiz: [
@@ -553,6 +756,23 @@
       { lesson: 'cycle', type: 'choice', ask: 'Why is water called a renewable resource?',
         options: ['The hydrological cycle moves it between stores without using it up, so they are refilled', 'Factories make new water', 'It never evaporates', 'Clouds make new water from air'], answer: 0,
         why: 'No water is made or lost: the Sun drives the cycle, which refills rivers, lakes and groundwater again and again.' },
+      { lesson: 'budget', type: 'choice', ask: 'In a catchment’s water budget, which of these is the input?',
+        options: ['Precipitation', 'Evaporation', 'The river flowing out', 'Transpiration'], answer: 0,
+        why: 'Precipitation is the water coming in. Evaporation, transpiration and the river flowing out are outputs.' },
+      { lesson: 'budget', type: 'number', ask: 'A catchment receives 150 mm of rain in a month. It loses 90 mm by evaporation and transpiration and 40 mm by river flow. What is the net change in storage?', answer: 20, unit: 'mm', negative: true,
+        why: '150 − (90 + 40) = 150 − 130 = 20 mm. The input is greater than the outputs: a surplus, so the storage rises by 20 mm.' },
+      { lesson: 'budget', type: 'choice', ask: 'Every month of a dry season has a water deficit. When is the storage lowest?',
+        options: ['At the end of the last month of deficit', 'In the month with the least rain', 'At the start of the dry season', 'It stays the same all season'], answer: 0,
+        why: 'The storage falls in every month of deficit, so it keeps falling until the input is greater than the outputs again: it is lowest at the end of the last month of deficit.' },
+      { lesson: 'floods', type: 'choice', ask: 'What causes a drought?',
+        options: ['A lack of rainfall over a prolonged period of time', 'One very heavy storm', 'A river overflowing its banks', 'Too much water infiltrating the soil'], answer: 0,
+        why: 'A drought is a lack of rainfall over a prolonged period, long enough for the stores of water to run low. Excessive rainfall causes floods.' },
+      { lesson: 'floods', type: 'choice', ask: 'The same heavy storm falls on a forest and on a car park. From which does more surface runoff reach the river at once?',
+        options: ['The car park, because little rain can infiltrate concrete', 'The forest, because leaves shed the rain', 'The same from both', 'Neither, because the rain all evaporates'], answer: 0,
+        why: 'Rain cannot infiltrate concrete, so almost all of it runs off the car park at once. In the forest much of it infiltrates and is slowed by the trees.' },
+      { lesson: 'floods', type: 'multi', ask: 'Which of these are effects of a drought? Choose all that fit.',
+        options: ['Wells run dry', 'Crops wilt in the fields', 'Streets under water', 'The water supply cut to a few hours a day'], answers: [0, 1, 3],
+        why: 'A drought leaves too little water in the stores: wells and fields dry out, and supplies may be cut. Streets under water are a flood.' },
     ],
 
     explain: [
@@ -565,6 +785,12 @@
       { q: 'Using the hydrological cycle, explain how water that evaporates from the sea can end up in a river on land.', marks: 4,
         points: ['The Sun heats the sea and water evaporates as water vapour', 'The vapour rises, cools and condenses into droplets that form clouds', 'The clouds move over the land and the droplets fall as precipitation', 'The water flows over the surface into the river as surface runoff, or infiltrates and reaches it as groundwater flow'],
         model: 'The Sun heats the sea, and water evaporates as water vapour. The vapour rises, cools and condenses into tiny droplets, which form clouds. The wind carries the clouds over the land, where the droplets join and fall as precipitation. Some of the rain flows over the surface into the river as surface runoff; some infiltrates the soil, percolates into the rock and reaches the river by groundwater flow.' },
+      { q: 'Using the idea of a water budget, explain why a catchment’s storage is lowest at the end of its dry season.', marks: 3,
+        points: ['In the dry season the outputs (evaporation, transpiration and river flow) are greater than the input (precipitation)', 'So each month has a water deficit, a negative net change, and the storage falls', 'The storage keeps falling until the input is greater than the outputs again, so it is lowest at the end of the dry season, not in its driest month'],
+        model: 'In the dry season, less water comes in as precipitation than leaves by evaporation, transpiration and the river flowing out, so each month has a water deficit and the storage falls. Because the storage falls in every month of deficit, it keeps falling until the rain returns and the input is greater than the outputs again. So it is lowest at the end of the dry season, even though the least rain may have fallen earlier.' },
+      { q: 'Explain why heavy rain on a town built over with concrete is more likely to cause a flood than the same rain on a forest.', marks: 3,
+        points: ['Rain cannot infiltrate concrete, so almost all of it becomes surface runoff', 'The runoff reaches the river quickly, all at once, more than its channel can carry, so it overflows its banks', 'In a forest much of the rain infiltrates the soil and is slowed by the trees, so it reaches the river more slowly, over a longer time'],
+        model: 'Rain cannot infiltrate concrete, so almost all of it becomes surface runoff and reaches the river quickly, all at once. More water arrives than the channel can carry, so the river overflows its banks and floods the land around it. In a forest, much of the rain infiltrates the soil and is slowed by the trees and fallen leaves, so it reaches the river slowly, over days, and the channel can carry it.' },
     ],
 
     simulate: [
@@ -572,17 +798,19 @@
         prompts: ['What does each person use the river for? Which of them takes nothing from it?', 'Which view is nature centred, and which human centred? Is any of them both?', 'Who is affected by the dam but has no clip? What would they say?'] },
       { title: 'Water on the land', intro: 'A schematic diagram of the stores of water and the processes that move it. Tap anything.', widget: { type: 'land', show: 'both' },
         prompts: ['Which stores hold freshwater, and which salt water?', 'Follow a drop from the glacier to the sea. Which processes could carry it?', 'Where would you dig a well, and how deep?'] },
-      { title: 'Earth’s water', intro: 'All the water on Earth as a tank of 100 litres. Zoom in.', widget: { type: 'stores' },
-        prompts: ['How many drops of every 100 litres are in rivers?', 'Why is so much freshwater hard to use?'] },
+      { title: 'A catchment’s year', intro: 'The rain into a catchment and the water out of it, month by month, and its storage. Switch between a usual year and a dry one.', widget: { type: 'budget', mode: 'year', year: 'usual', choose: true },
+        prompts: ['Which months have a surplus, and which a deficit? Where does the storage turn?', 'In the dry year, how many months end below the dashed line?', 'Which year ends with less in storage than it began with? What would that mean for the next year?'] },
+      { title: 'An hour of rain', intro: 'Rain on a slope above a town, and the river below. Change the rain and the ground.', widget: { type: 'storm' },
+        prompts: ['Which ground floods the town in heavy rain? Which never does?', 'Is there any rain under which farmland is safe, and any under which it floods?', 'Why might building over a hillside bring floods to a town that never had them?'] },
       { title: 'A drop’s journey', intro: 'The hydrological cycle, followed by one drop.', widget: { type: 'clip', clip: 'water-cycle' },
         prompts: ['Pause at each process. What changes: the drop’s state, or its place?', 'Which processes need the Sun’s heat, and which need cooling?'] },
     ],
 
     mindmap: {
       root: 'Water',
-      nodes: ['Natural resource', 'Renewable', 'Nature centred', 'Human centred', 'Sustainable use', 'Stores', 'Oceans', 'Ice', 'Groundwater', 'Rivers and lakes', 'Hydrological cycle', 'Evaporation', 'Condensation', 'Precipitation'],
+      nodes: ['Natural resource', 'Renewable', 'Nature centred', 'Human centred', 'Sustainable use', 'Stores', 'Oceans', 'Ice', 'Groundwater', 'Rivers and lakes', 'Hydrological cycle', 'Evaporation', 'Condensation', 'Precipitation', 'Water budget', 'Surplus', 'Deficit', 'Flood', 'Drought'],
       links: [['Water', 'Natural resource', 'is a'], ['Water', 'Stores', 'is held in']],
-      required: ['Natural resource', 'Renewable', 'Nature centred', 'Human centred', 'Sustainable use', 'Stores', 'Oceans', 'Ice', 'Groundwater', 'Rivers and lakes', 'Hydrological cycle', 'Evaporation', 'Condensation', 'Precipitation'],
+      required: ['Natural resource', 'Renewable', 'Nature centred', 'Human centred', 'Sustainable use', 'Stores', 'Oceans', 'Ice', 'Groundwater', 'Rivers and lakes', 'Hydrological cycle', 'Evaporation', 'Condensation', 'Precipitation', 'Water budget', 'Surplus', 'Deficit', 'Flood', 'Drought'],
       model: [
         ['Natural resource', 'Renewable', 'is, for water,'], ['Hydrological cycle', 'Renewable', 'makes water'],
         ['Natural resource', 'Nature centred', 'is valued in itself in a'], ['Natural resource', 'Human centred', 'is valued for what it gives in a'],
@@ -590,6 +818,9 @@
         ['Stores', 'Oceans', 'are mostly'], ['Stores', 'Ice', 'hold most freshwater as'], ['Stores', 'Groundwater', 'include, below the ground,'], ['Stores', 'Rivers and lakes', 'include a tiny share in'],
         ['Hydrological cycle', 'Stores', 'moves water between'], ['Oceans', 'Evaporation', 'lose water by'], ['Evaporation', 'Condensation', 'is followed, as vapour cools, by'],
         ['Condensation', 'Precipitation', 'forms clouds that bring'], ['Precipitation', 'Rivers and lakes', 'refills, by runoff,'], ['Precipitation', 'Groundwater', 'refills, by infiltration and percolation,'],
+        ['Precipitation', 'Water budget', 'is the input to a catchment’s'], ['Evaporation', 'Water budget', 'is an output of a catchment’s'],
+        ['Water budget', 'Surplus', 'shows, when the input is greater,'], ['Water budget', 'Deficit', 'shows, when the outputs are greater,'],
+        ['Surplus', 'Flood', 'from excessive rainfall can bring a'], ['Deficit', 'Drought', 'over a prolonged period becomes a'],
       ],
     },
   });
