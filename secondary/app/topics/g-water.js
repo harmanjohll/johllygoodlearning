@@ -3,7 +3,7 @@
    Scope: MOE Lower Secondary Geography syllabus (G2/G3, 2021),
    Thematic Question 1, How can we sustainably manage natural
    resources?, and Topic 1.1, Water, taught in Sec 1.
-   This file holds lessons 1 to 8:
+   This file holds all nine lessons:
    1 Whose river? (TQ1, GQ1 and GQ2): natural resources, renewable and
      nonrenewable; the nature centred view (the physical environment
      is valuable in itself; preservation) and the human centred view
@@ -58,8 +58,16 @@
      less water fit for people's use; and four people downstream of
      the pipe, told in their voices, for the attitude the syllabus
      names: care for the people and environments affected.
-   Still to come: the strategies for managing water in Singapore and
-   other countries.
+   9 Managing water (GQ4, strategies to manage water sustainably in
+     Singapore and other countries, and evaluating them): quality,
+     consumption, technology and import, with the syllabus's examples
+     (laws against pollution, conservation, desalination, international
+     agreements); the Singapore River clean up; an imagined island
+     city's water plan to build in a usual year, a dry year on a
+     budget, and after its import agreement ends; short term and long
+     term; Cape Town's Day Zero; strengths and limits; a judgement; and
+     four people at the city's water board, for the syllabus's
+     attitude: be responsible users of water.
    Flagged:
    - The river, its valley and its people are imagined, not a real
      place, and the clips say so. The dam is a plan, so the lesson
@@ -155,6 +163,37 @@
      says the algae grow quickly. Oil and grease washed off roads are
      among the urban runoff pollutants the article lists. The four
      people downstream and their tellings are imagined.
+   - The island city (widgets/geog.js, waterplan) is imagined: its
+     demand, its catchments, each strategy's water, cost and years to
+     build are illustrative, chosen so that no one strategy is enough
+     and each plan shows a trade off. The Singapore River clean up
+     (pollution from pig and duck farms, unsewered premises, street
+     hawkers and about 750 lighters in 1977; the Prime Minister's call
+     that year; about 4,000 squatters rehoused, hawkers moved into
+     hawker centres, the river dredged; about $300 million; otters and
+     monitor lizards returned) is from the Wikipedia article Singapore
+     River (read 20 Dec 2026). The Four National Taps, the agreements
+     of 1961 and 1962 (the first ended in 2011, the second ends in
+     2061), the aim of self sufficiency before 2061, the expected
+     shares by the middle of the century (reclaimed water about 50%,
+     desalination 30%, catchments 20%), the Water Efficiency Labelling
+     Scheme, the water conservation tax and use per person (165 litres
+     a day in 2003, 155 in 2009, a target of 140 by 2030) are from the
+     Wikipedia article Water supply and sanitation in Singapore (read
+     19 and 20 Dec 2026). Cape Town (three dry winters from 2015; dams
+     at 14 to 29% from mid 2017 to mid 2018; Day Zero; a limit of 50
+     litres a person a day from February 2018, a third of the United
+     Kingdom's average of 150; use cut by more than half; desalination
+     plans dropped as too costly, one plant about a third of the
+     city's budget; rain from June 2018) is from the Wikipedia article
+     Cape Town water crisis (read 20 Dec 2026). That desalination uses
+     a great deal of energy is general knowledge, not stated in the
+     articles read (the Wikipedia article Desalination could not be
+     fetched); the Singapore article supports it only in part: the
+     cost of desalinated water is much higher than that of imported
+     raw water, and the Tuas Desalination Plant was opened in 2018 as
+     a test bed for energy saving technology. The four people at the
+     water board are imagined.
    Copy rule: no hyphens or dashes in any visible text.
    ========================================================= */
 (function () {
@@ -341,8 +380,7 @@
   window.Studio.topic({
     id: 'g-water', subject: 'geography', floor: 1,
     unit: 'Sec 1: Thematic Question 1, Topic 1.1',
-    blurb: 'Every glass of water you drink has been sea, cloud and river many times. Who decides how a river is used, where is the world’s water, how does it keep moving, why does a river flood or run dry, and what happens when it is polluted? You will see one river through several people’s eyes, find the stores of water, follow a drop round the cycle, keep a catchment’s water budget through a wet year and a dry one, see what a river gives the life in it, meet the four ways people use water, and test a polluted river.',
-    coming: ['Managing water'],
+    blurb: 'Every glass of water you drink has been sea, cloud and river many times. Who decides how a river is used, where is the world’s water, how does it keep moving, why does a river flood or run dry, and what happens when it is polluted, and how can a country keep its taps running? You will see one river through several people’s eyes, find the stores of water, follow a drop round the cycle, keep a catchment’s water budget through a wet year and a dry one, see what a river gives the life in it, meet the four ways people use water, test a polluted river, and plan a city’s water.',
 
     lessons: [
       /* ---------------- 1 ---------------- */
@@ -968,6 +1006,90 @@
         say: { prompt: 'Explain how human actions can pollute a river, and how the pollution affects living things and people.',
           ref: 'People pollute rivers when sewage, waste from factories, fertiliser and animal waste from farms, or litter and oil from streets reach the water. Decomposers break down the waste and use up the oxygen dissolved in the water as they respire, so fish die and the food chain that depends on them fails; fertiliser does the same by feeding algae that die and decompose. For people, less of the water is fit to use: it needs costly treatment before it is safe to drink, fishers lose their catch, and swimming becomes unsafe because sewage carries germs.' },
       },
+      /* ---------------- 9 ---------------- */
+      {
+        id: 'manage', title: 'Managing water', mins: 10, ideas: ['lg-wman'],
+        goal: 'Explain the strategies used to manage water sustainably in Singapore and other countries, and evaluate them.',
+        screens: [
+          { type: 'sort', title: 'Four ways to manage water',
+            text: `A country can manage its water in four ways: improve its ${term('quality')}, reduce its ${term('consumption')}, improve the ${term('technology')} that supplies it, and ${term('import')} it from elsewhere by ${term('international agreement')}.`,
+            ask: 'Sort each action by the strategy it belongs to.', bins: ['Quality', 'Consumption', 'Technology', 'Import'],
+            items: [['A law that fines anyone dumping waste into a drain', 0], ['Moving pig farms away from a river', 0], ['Labels that show how much water a tap or a toilet uses', 1], ['A tax that raises the price of water', 1], ['A plant that makes fresh water from seawater', 2], ['Treating used water until it is fit to drink', 2], ['An agreement to buy water from a neighbouring country', 3], ['A pipeline across a border', 3]],
+            hint: 'Ask of each: does it make water cleaner, help people use less, make new water, or bring it from elsewhere?',
+            why: `Singapore uses all four. Its ${term('Four National Taps')} are water from its own catchments, imported water, reclaimed water called NEWater, and desalinated water.` },
+          { type: 'choice', title: 'The Singapore River',
+            text: 'In 1977 the Singapore River was badly polluted, by waste from pig and duck farms, homes without sewers, street hawkers and some 750 boats. That year the Prime Minister, Lee Kuan Yew, called for the rivers to be cleaned up.',
+            ask: 'About 4,000 squatters were rehoused, and the hawkers moved into hawker centres. How did that clean the river?',
+            options: ['Their waste no longer flowed straight into the river', 'More people came to visit the river', 'It added water to dilute the waste', 'It cooled the river, so the water held more oxygen'], answer: 0,
+            wrong: { 1: 'Visitors came later, once the river was clean. What was flowing into it before?', 2: 'No water was added. What stopped reaching the river?', 3: 'The temperature did not change. Where did the waste of the squatters and hawkers go before?' },
+            hint: 'Where did the waste of the homes and the hawkers go before they moved?',
+            why: 'The clean up removed the sources of pollution: farms were moved, homes were joined to sewers, hawkers moved into centres, and the foul mud was dredged from the bed. It cost about $300 million. Otters and monitor lizards have since returned, and since 2008 the river has been part of a freshwater reservoir.' },
+          { type: 'widget', title: 'Close the gap',
+            text: 'An imagined island city needs 400 million litres of water a day. Its own catchments give it 160 in a usual year. Each strategy below has a cost, and some take years to build.',
+            ask: 'Choose strategies until the supply meets the demand.',
+            widget: { type: 'waterplan', scen: 'usual', fixScen: true, fixTime: true, goal: { meet: true } },
+            why: 'Several plans work. The cheapest lean on imports; plans with reclaimed water or desalination cost more, but rely less on another country. Choosing a plan means weighing each strategy, not only adding up.' },
+          { type: 'widget', title: 'A dry year, on a budget',
+            text: 'In a dry year the catchments give only 80. The city can spend no more than 4.',
+            ask: 'Meet the demand in a dry year, for a cost of 4 or less.',
+            widget: { type: 'waterplan', scen: 'dry', fixScen: true, fixTime: true, goal: { meet: true, budget: 4 } },
+            why: 'Every plan within the budget leans on imports, the cheapest water there is. That is a strength while the water flows, and a weakness if it ever stops.' },
+          { type: 'widget', title: 'When the agreement ends',
+            text: 'Singapore’s agreements with Johor, signed in 1961 and 1962, gave it cheap water by pipeline. The first ended in 2011; the second ends in 2061. Suppose the island city’s import agreement ends.',
+            ask: 'Meet the demand in a year with no imports.',
+            widget: { type: 'waterplan', scen: 'cut', fixScen: true, fixTime: true, goal: { meet: true } },
+            why: 'With no imports, only reclaimed water and desalination together close the gap, because neither depends on the rain or on another country. This is the path Singapore chose: by the middle of this century, reclaimed water is expected to meet about half its demand and desalination 30%.' },
+          { type: 'choice', title: 'Next year, or in ten?',
+            text: 'A drought is forecast for next year. The city has just ordered a desalination plant.',
+            fig: { type: 'waterplan', scen: 'dry', time: 'next', pick: ['import', 'save', 'desal'], chips: false },
+            ask: 'Why does the desalination plant not help next year?',
+            options: ['It takes about three years to build', 'It needs rain to work', 'It depends on another country', 'Seawater runs short in a drought'], answer: 0,
+            wrong: { 1: 'It makes fresh water from seawater, whatever the rain. Read its row: when is it ready?', 2: 'It uses the city’s own seawater. Read its row: when is it ready?', 3: 'The sea does not run short. Read its row: when is it ready?' },
+            hint: 'Read the desalination row: when is it ready?',
+            why: `Building takes years, so new technology is a ${term('long term')} strategy. Next year only saving water and imports can help: ${term('short term')} strategies act at once. A good plan needs both.` },
+          { type: 'choice', title: 'Day Zero',
+            text: 'From 2015 Cape Town, in South Africa, had three dry winters in a row, and from the middle of 2017 its dams were only 14 to 29% full. The city warned of Day Zero, when most taps would be turned off. Step by step it cut the water each person could use, to 50 litres a day in February 2018: a third of the average in the United Kingdom.',
+            ask: 'The city’s daily use fell by more than half, and Day Zero never came. Which strategy did Cape Town lean on?',
+            options: ['Reducing consumption', 'Importing water', 'Desalination', 'Laws against pollution'], answer: 0,
+            wrong: { 1: 'No water was brought in. What did each person have to do?', 2: 'No plant was built. What did each person have to do?', 3: 'The water was not polluted: there was too little of it. What did each person have to do?' },
+            hint: 'What did the limit of 50 litres ask each person to do?',
+            why: 'Saving water acts at once, which a city in a crisis needs. Cape Town looked at desalination too, but dropped its plans because the water would cost too much: one plant would have cost about a third of the city’s budget. Rain from June 2018 began to refill the dams.' },
+          { type: 'sort', title: 'Strength or limit?',
+            ask: 'Sort each statement.', bins: ['A strength', 'A limit'],
+            items: [['Desalination works whatever the rain', 0], ['Desalination uses a great deal of energy', 1], ['Imports are cheap and already flowing', 0], ['Imports depend on another country’s agreement', 1], ['Saving water costs little and acts at once', 0], ['Saving water makes no new water', 1], ['Laws against pollution make stored water fit to use again', 0], ['Laws against pollution work only if people keep them', 1]],
+            why: 'To evaluate a strategy, weigh its strengths against its limits. Each strategy’s limit is covered by another’s strength, which is why Singapore keeps four taps open, not one.' },
+          { type: 'choice', title: 'A judgement',
+            ask: 'Which is the strongest judgement about the island city’s water?',
+            options: ['No one strategy is enough: a mix makes the supply secure, because each covers another’s weakness', 'Desalination works in any weather, so the city should rely on it alone and drop the rest', 'Imports are the cheapest water there is, so spending on any other strategy wastes money', 'Saving water is cheap and acts at once, so it would be enough even in a long drought'], answer: 0,
+            wrong: { 1: 'Desalination works in any weather, but think of its cost and its energy. Is one strategy enough?', 2: 'Imports are cheap, but what if the agreement ends?', 3: 'Saving water acts at once, but can it make any new water?' },
+            hint: 'Which answer weighs strengths and limits, and gives a reason?',
+            why: 'A strong evaluation does not crown one strategy. It weighs each one’s strengths and limits, short term and long term, and reaches a judgement with a reason.' },
+          { type: 'voice', title: 'At the water board', open: true, btn: 'Done',
+            text: 'The island city’s water board meets to agree its plan. Choose one person, and say in their voice, in three or four sentences, which strategy matters most to them, its strength and its limit, and what they would decide.',
+            as: 'Speak as', placeholder: 'For me, the city’s water … (three or four sentences, as this person)', aria: 'The water board', cmp: 'What a strong answer does', modelBtn: 'Read one answer', modelAs: 'One answer, as', eventLabel: 'The question',
+            event: 'Imports are cheap but could end. New plants cost more and take years. How should the city plan its water?',
+            coach: 'The student is speaking as one person at an imagined city’s water board (Lower Secondary Geography, Topic 1.1, GQ4: explain and evaluate the strategies to manage water sustainably: improving quality, reducing consumption, improving technology such as desalination, and importing by agreement; the syllabus asks students to be responsible users of water). You have the points a strong answer makes. Never write it for them. In one sentence, name one thing their answer does well from that person’s point of view. Then ask one question about the most important thing to improve: naming a strategy and what it gives, its limit, weighing it against another strategy, or reaching a judgement with a reason.',
+            voices: [
+              { name: 'The city’s treasurer', note: 'You must pay for whatever the board decides.',
+                model: 'Desalination makes water whatever the rain, but it is the most expensive strategy, and it costs money to run as well as to build. Imports cost us far less, so I would keep buying water while the agreement lasts. But we should spend now on reclaimed water, which costs less than desalination and depends on no one else. My judgement: keep imports for now, and build reclaimed water before the agreement ends.' },
+              { name: 'A parent paying the bill', note: 'A new tax on water has raised your family’s bill.',
+                model: 'The conservation tax raised our water bill, and that is hard for a family with little to spare. But it made us notice what we use: we fixed a dripping tap and take shorter showers, and the bill came down again. Saving water is the one strategy every household can take part in, and it works at once. I would keep the tax, so long as families who use only a little are protected.' },
+              { name: 'The desalination engineer', note: 'You will run the new plant by the sea.',
+                model: 'My plant makes fresh water from seawater, so it keeps running in the driest year and needs no other country. Its limit is energy: it uses a great deal of electricity, which costs the city money and burns fuel at the power station. Reclaimed water needs less energy, so the two should share the load. My judgement is that desalination is the city’s insurance, not its whole supply.' },
+              { name: 'A farmer across the border', note: 'The river that fills the city’s pipeline also waters your fields.',
+                model: 'The river that fills your pipeline also waters my fields. In a dry year every litre sent across the border is a litre my farm does not get, so I worry about how much is promised. An agreement should share the water fairly in dry years as well as wet ones. I would rather your city saved more water and built its own sources, so that our river can serve us both.' },
+            ],
+            points: ['Names a strategy and what it gives the city', 'Names its limit, from this person’s point of view', 'Weighs it against at least one other strategy', 'Reaches a judgement, with a reason'],
+            after: 'An answer is never marked. Read another person’s answer: the strategies are the same, but each person weighs them by what they stand to gain or lose. Every one of them is also a user of water, and a responsible user saves it, whatever the plan.' },
+        ],
+        takeaways: [
+          'Water can be managed by improving its quality (laws against pollution), reducing consumption (conservation), improving technology (desalination, reclaimed water) and importing it (international agreements).',
+          'Each strategy has strengths and limits. Imports are cheap but depend on another country; desalination works in any weather but costs a lot and uses much energy; saving water acts at once but makes no new water. Some act in the short term; others take years.',
+          'Singapore keeps four sources, its Four National Taps, so that no single limit leaves it short. To evaluate, weigh strengths against limits and reach a judgement with a reason.',
+        ],
+        say: { prompt: 'Evaluate the strategies a country can use to manage its water.',
+          ref: 'A country can import water by international agreement, which is cheap but depends on another country and can end, as Singapore’s 1961 agreement with Johor did in 2011. It can improve technology: desalination makes water from the sea whatever the rain, but costs a lot and uses much energy, and reclaimed water such as NEWater reuses used water. It can reduce consumption through labels, prices and campaigns, which costs little and acts at once, as Cape Town showed in its drought, but makes no new water. And it can improve quality with laws against pollution, as in the clean up of the Singapore River. No single strategy is enough, so a mix of short term and long term strategies, such as Singapore’s Four National Taps, makes the supply most secure.' },
+      },
     ],
 
     keyIdeas: [
@@ -984,6 +1106,7 @@
       { id: 'rivereco', text: 'Water supports a <b>river ecosystem</b>. Oxygen dissolves in it from the air and from water plants, more in cool, tumbling water than in a warm, still pool; it carries dissolved minerals; and trees on the banks shade it and drop leaves that feed it. <b>Floods</b> leave fertile <b>silt</b> on the <b>floodplain</b> and shallows where fish breed.', say: 'Describe how water supports a river ecosystem.' },
       { id: 'uses', text: 'People use water in four main ways: <b>domestic</b> (washing, cooking), <b>recreational</b> (water sports, fishing), <b>agricultural</b> (wet rice, livestock) and <b>industrial</b> (hydropower, a cleaning agent in wafer fabrication). Some uses take water out for good; others need it only to be there, or to flow at the right time.', say: 'Describe four ways in which people use water, with an example of each.' },
       { id: 'pollution', text: '<b>Water pollution</b> is the contamination of a store of water, mostly by people: <b>sewage</b>, waste from industry, fertiliser and animal waste from farms, and litter and oil washed off streets. Decomposers breaking down the waste use up the <b>dissolved oxygen</b>, which threatens the <b>aquatic ecosystem</b>, and less of the water is fit to use.', say: 'Explain how human actions pollute water, and two ways the pollution affects living things or people.' },
+      { id: 'manage', text: 'Water is managed by improving its <b>quality</b> (laws against pollution), reducing <b>consumption</b> (conservation), improving <b>technology</b> (desalination, reclaimed water) and <b>importing</b> it (international agreements). Each has strengths and limits, some act in the <b>short term</b> and some in the <b>long term</b>, so no one strategy is enough; Singapore keeps <b>Four National Taps</b>.', say: 'Name four strategies for managing water, and evaluate one of them.' },
     ],
 
     glossary: [
@@ -1046,6 +1169,13 @@
       { term: 'transect', def: 'A line of sampling sites, such as along a river from upstream to downstream, to show how something changes along it.' },
       { term: 'algal bloom', def: 'A sudden, thick growth of algae, often fed by fertiliser washed into the water; when the algae die and decompose, the oxygen falls.' },
       { term: 'aquatic ecosystem', def: 'An ecosystem in water, such as a river, a lake or the sea.' },
+      { term: 'water conservation', def: 'Using less water and wasting less of it, through habits, efficient fittings, prices and campaigns.' },
+      { term: 'desalination', def: 'Making fresh water from seawater by removing the salt.' },
+      { term: 'reclaimed water', def: 'Used water treated until it is clean enough to use again; Singapore’s is called NEWater.' },
+      { term: 'international agreement', def: 'A deal between countries, such as one to supply water by pipeline at an agreed price.' },
+      { term: 'Four National Taps', def: 'Singapore’s four sources of water: its own catchments, imported water, NEWater and desalinated water.' },
+      { term: 'short term', def: 'Acting quickly, within months or a year, as saving water can.' },
+      { term: 'long term', def: 'Taking years to act or to build, as a desalination plant does, and lasting for years after.' },
     ],
 
     quiz: [
@@ -1128,6 +1258,15 @@
       { lesson: 'pollution', type: 'order', ask: 'Put in order how fertiliser washed into a lake can kill fish.',
         items: ['Rain washes fertiliser into the lake', 'Algae grow quickly', 'The algae die', 'Decomposers use up the oxygen breaking them down', 'Fish die for lack of oxygen'],
         why: 'The fertiliser feeds the algae; it is the decomposers breaking down the dead algae that take the oxygen from the fish.' },
+      { lesson: 'manage', type: 'choice', ask: 'A tax that raises the price of water is an example of which strategy?',
+        options: ['Reducing consumption', 'Improving water quality', 'Improving technology', 'Importing water'], answer: 0,
+        why: 'A higher price encourages people to use less: a way of reducing consumption, as Singapore’s water conservation tax does.' },
+      { lesson: 'manage', type: 'choice', ask: 'Which strategy works in a dry year and does not depend on another country?',
+        options: ['Desalination', 'Importing water by agreement', 'Collecting rain in more reservoirs', 'Buying water from a neighbour in a crisis'], answer: 0,
+        why: 'Desalination makes fresh water from seawater, so it needs neither rain nor another country; its limits are its cost and the energy it uses.' },
+      { lesson: 'manage', type: 'number', ask: 'In Singapore, water used per person fell from 165 litres a day in 2003 to 155 litres in 2009. By what percentage did it fall? Give your answer to 1 decimal place.',
+        answer: 6.1, tol: 0.05, unit: '%',
+        why: 'The fall was 10 litres, and 10 ÷ 165 × 100 ≈ 6.1%. Singapore aims for 140 litres by 2030.' },
     ],
 
     explain: [
@@ -1158,6 +1297,12 @@
       { q: 'A town takes its drinking water from a lake that a polluted river flows into. Explain how the pollution reduces the water available for people’s use, though the lake holds as much water as before.', marks: 3,
         points: ['Availability depends on quality as well as quantity: less of the water is fit to use', 'The water needs more treatment before it is safe to drink, at greater cost', 'Other uses suffer: fishers lose their catch, and swimming is unsafe because sewage carries germs'],
         model: 'The lake holds as much water as before, but less of it is fit to use, so the water available to people falls. Before it is safe to drink, the polluted water must be treated more, which costs the town more. Other uses suffer too: the fish that fishers catch have died or gone, and swimming and water sports are unsafe because sewage carries germs.' },
+      { q: 'Singapore aims to be self sufficient in water before its agreement with Johor ends in 2061. Explain why it has built reclaimed water and desalination plants, and one limit of these.', marks: 4,
+        points: ['Imported water depends on another country, and the agreement will end', 'Its own catchments depend on the rain, and a small island has little land to collect it', 'Reclaimed water and desalination depend on neither the rain nor another country', 'A limit: they cost more than imported water and use a great deal of energy, so a mix of sources is kept'],
+        model: 'Imported water from Johor is cheap, but it depends on another country, and the agreement ends in 2061. Singapore’s own catchments depend on the rain, and a small island has little land to collect it on. Reclaimed water and desalinated water depend on neither, so they make the supply secure in a dry year and after the agreement ends. Their limit is that they cost more than imported water and use a great deal of energy, which is why Singapore keeps all four of its national taps.' },
+      { q: 'Using Cape Town as an example, evaluate saving water as a strategy for a city in a drought.', marks: 4,
+        points: ['Cape Town cut the water each person could use, to 50 litres a day, and the city’s daily use fell by more than half', 'A strength: it acts at once and costs little, so Day Zero was avoided', 'A limit: it makes no new water, and it is hard on households', 'A judgement: it is essential in the short term, but a city also needs long term sources'],
+        model: 'In its drought, Cape Town cut the water each person could use, step by step, to 50 litres a day, and the city’s daily use fell by more than half. Saving water acts at once and costs little, which is why Day Zero, when most taps would have been turned off, never came. But it makes no new water, and living on 50 litres a day is hard on every household. So saving water is essential in the short term, but a city in a dry region also needs long term sources that do not depend on the rain.' },
     ],
 
     simulate: [
@@ -1177,13 +1322,15 @@
         prompts: ['Which uses take water out of the river for good, and which leave it there?', 'Which two uses would clash most in a dry year?', 'Which of these uses need potable water, and which could use water that is clean but not fit to drink?'] },
       { title: 'Test a river', intro: 'Six sites along a river, from a forest past farms and a town to a lake. Test them in the wet or the dry season, with the town’s sewage untreated or treated.', widget: { type: 'wqtest', treatable: true },
         prompts: ['Where does the oxygen fall most? What is between those two sites?', 'Treat the sewage. Which site changes most, and which does not change at all? Why?', 'In the dry season, which sites fall below 5 mg/L? What would that mean for the anglers at the lake?'] },
+      { title: 'A city’s water plan', intro: 'An imagined island city, its demand and five strategies. Change the year and the time, and build a plan.', widget: { type: 'waterplan' },
+        prompts: ['Find a plan that meets the demand in every year: usual, dry and with no imports. What does it cost?', 'Switch to next year. Which strategies still help, and why?', 'Which plan relies on the fewest things outside the city’s control?'] },
     ],
 
     mindmap: {
       root: 'Water',
-      nodes: ['Natural resource', 'Renewable', 'Nature centred', 'Human centred', 'Sustainable use', 'Stores', 'Oceans', 'Ice', 'Groundwater', 'Rivers and lakes', 'Hydrological cycle', 'Evaporation', 'Condensation', 'Precipitation', 'Water budget', 'Surplus', 'Deficit', 'Flood', 'Drought', 'River ecosystem', 'Uses of water', 'Pollution'],
+      nodes: ['Natural resource', 'Renewable', 'Nature centred', 'Human centred', 'Sustainable use', 'Stores', 'Oceans', 'Ice', 'Groundwater', 'Rivers and lakes', 'Hydrological cycle', 'Evaporation', 'Condensation', 'Precipitation', 'Water budget', 'Surplus', 'Deficit', 'Flood', 'Drought', 'River ecosystem', 'Uses of water', 'Pollution', 'Management'],
       links: [['Water', 'Natural resource', 'is a'], ['Water', 'Stores', 'is held in']],
-      required: ['Natural resource', 'Renewable', 'Nature centred', 'Human centred', 'Sustainable use', 'Stores', 'Oceans', 'Ice', 'Groundwater', 'Rivers and lakes', 'Hydrological cycle', 'Evaporation', 'Condensation', 'Precipitation', 'Water budget', 'Surplus', 'Deficit', 'Flood', 'Drought', 'River ecosystem', 'Uses of water', 'Pollution'],
+      required: ['Natural resource', 'Renewable', 'Nature centred', 'Human centred', 'Sustainable use', 'Stores', 'Oceans', 'Ice', 'Groundwater', 'Rivers and lakes', 'Hydrological cycle', 'Evaporation', 'Condensation', 'Precipitation', 'Water budget', 'Surplus', 'Deficit', 'Flood', 'Drought', 'River ecosystem', 'Uses of water', 'Pollution', 'Management'],
       model: [
         ['Natural resource', 'Renewable', 'is, for water,'], ['Hydrological cycle', 'Renewable', 'makes water'],
         ['Natural resource', 'Nature centred', 'is valued in itself in a'], ['Natural resource', 'Human centred', 'is valued for what it gives in a'],
@@ -1197,6 +1344,7 @@
         ['Rivers and lakes', 'River ecosystem', 'support, with the oxygen and minerals in their water, a'], ['Flood', 'River ecosystem', 'renews, with silt and breeding shallows, a'], ['Drought', 'River ecosystem', 'leaves warm pools short of oxygen in a'],
         ['Rivers and lakes', 'Uses of water', 'supply'], ['Human centred', 'Uses of water', 'values a river for its'], ['Uses of water', 'Sustainable use', 'must be shared through'],
         ['Uses of water', 'Pollution', 'can cause'], ['Pollution', 'River ecosystem', 'threatens, by using up its oxygen,'], ['Drought', 'Pollution', 'worsens, with less water to dilute it,'],
+        ['Management', 'Pollution', 'reduces, with laws,'], ['Management', 'Drought', 'prepares for, with new sources and saving,'], ['Management', 'Sustainable use', 'aims at'],
       ],
     },
   });

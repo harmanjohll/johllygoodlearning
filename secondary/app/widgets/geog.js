@@ -24,6 +24,12 @@
             the wet or dry season, with the sewage untreated or
             treated; a bar chart keeps the last readings as outlines.
             Its readings are illustrative (see topics/g-water.js).
+   waterplan: an imagined island city's water plan: five strategies
+            (imports, laws against pollution, saving water, reclaimed
+            water, desalination), each with its water, cost, energy and
+            years to build, tested in a usual year, a dry year or after
+            the import agreement ends, next year or in ten years. Its
+            numbers are illustrative (see topics/g-water.js).
    Also: the drawing kit for clips gains what geography needs (the
    Sun, clouds, rain, drops, fish, a bird, rice fields, a dam, a
    pylon, blocks of flats), and Studio.geo.land draws the same
@@ -1280,4 +1286,146 @@
       destroy() {},
     };
   });
+
+  /* ---------- waterplan: an imagined island city's water plan ---------- */
+  S.css('geog-wp', `
+.gg-plan{display:grid;grid-template-columns:minmax(0,1fr);gap:6px;width:100%;max-width:520px}
+.gg-plan .gg-row{flex-wrap:wrap;padding:6px 10px}
+.gg-plan .gg-row .t{flex:1;font-weight:600}
+.gg-plan .gg-row .d{flex-basis:100%;padding-left:32px;font:400 13px/1.35 var(--text);color:var(--ink2)}
+.gg-plan .gg-row .n{font-size:13px}
+.gg-dem{fill:color-mix(in srgb,var(--ink) 16%,var(--paper));stroke:var(--ink2);stroke-width:1.2}
+.gg-saved{fill:none;stroke:var(--ink2);stroke-width:1.2;stroke-dasharray:4 3}
+.gg-short{fill:color-mix(in srgb,var(--shu) 14%,var(--paper));stroke:var(--shu);stroke-width:1.4;stroke-dasharray:4 3}
+.gg-seg{stroke:var(--paper);stroke-width:1.2}
+text.gg-shortt{fill:var(--shu);font-weight:600}
+`);
+  const WP = [
+    { id: 'import', name: 'Import by agreement', short: 'Imports', kind: 'Import', add: 160, cost: 1, energy: 1, ready: 0, fill: '#A07A2C', dep: 'another country', note: 'water piped from a neighbouring country' },
+    { id: 'clean', name: 'Laws against pollution', short: 'Cleaned up', kind: 'Quality', add: 40, cost: 1, energy: 1, ready: 5, fill: '#7C8A45', dep: 'rain', note: 'polluted rivers made fit to use again' },
+    { id: 'save', name: 'Save water', short: 'Saved', kind: 'Consumption', save: 60, cost: 1, energy: 0, ready: 1, dep: 'people', note: 'efficiency labels, a conservation tax, campaigns' },
+    { id: 'reclaim', name: 'Reclaimed water', short: 'Reclaimed', kind: 'Technology', add: 120, cost: 2, energy: 2, ready: 3, fill: '#2E6763', dep: '', note: 'used water treated until it is fit to drink' },
+    { id: 'desal', name: 'Desalination', short: 'Desalination', kind: 'Technology', add: 120, cost: 3, energy: 3, ready: 3, fill: '#55677A', dep: '', note: 'fresh water made from seawater' },
+  ];
+  const WP_DEMAND = 400, WP_RAIN = { usual: 160, dry: 80, cut: 160 };
+  const WP_SCEN = { usual: 'a usual year', dry: 'a dry year', cut: 'a year after the import agreement ends' };
+  const WP_COST = ['none', 'low', 'medium', 'high'];
+  /** Supply, demand and cost for a set of strategies in a scenario, now or in ten years. */
+  function wpSum(on, scen, time) {
+    const live = (s) => on.has(s.id) && (time !== 'next' || s.ready <= 1);
+    const parts = [{ id: 'rain', short: 'Catchments', v: WP_RAIN[scen], fill: '#4A7FA8' }];
+    let saved = 0, cost = 0, energy = 0;
+    const deps = new Set(['rain']);
+    WP.forEach((s) => {
+      if (!on.has(s.id)) return;
+      cost += s.cost;
+      if (!live(s)) return;
+      if (s.save) { saved += s.save; deps.add('people'); return; }
+      const v = s.id === 'import' && scen === 'cut' ? 0 : s.add;
+      if (v) { parts.push({ id: s.id, short: s.short, v, fill: s.fill }); energy = Math.max(energy, s.energy); if (s.dep) deps.add(s.dep); }
+    });
+    const supply = parts.reduce((a, x) => a + x.v, 0), demand = WP_DEMAND - saved;
+    return { parts, supply, demand, saved, cost, energy, deps: [...deps] };
+  }
+  S.widget('waterplan', (host, cfg, ctx) => {
+    const goal = !ctx.figure && !ctx.free && cfg.goal ? cfg.goal : null;
+    const fixed = !!cfg.static;
+    let frozen = fixed, scen = cfg.scen || 'usual', time = cfg.time || 'ten', msg = '';
+    const on = new Set(cfg.pick || []);
+    const w = el('div', 'nw fc'); host.appendChild(w);
+    const ask = goal ? el('div', 'gg-ask') : null;
+    if (ask) w.appendChild(ask);
+    const svg = stageOf(w, 340, 206, 'A bar chart of the city’s water supply, by source, beside its demand, in million litres a day').svg;
+    const read = el('div', 'fc-read'); w.appendChild(read);
+    const chips = el('div', 'fc-chips'); w.appendChild(chips);
+    const chips2 = el('div', 'fc-chips'); w.appendChild(chips2);
+    if (fixed || cfg.chips === false || cfg.fixScen) chips.style.display = 'none';
+    if (fixed || cfg.chips === false || cfg.fixTime) chips2.style.display = 'none';
+    const plan = el('div', 'gg-plan'); w.appendChild(plan);
+    const note = el('div', 'nw-note'); w.appendChild(note);
+    const sum = () => wpSum(on, scen, time);
+    const meets = (r) => r.supply >= r.demand;
+    const inBudget = (r) => !goal || !goal.budget || r.cost <= goal.budget;
+    plan.addEventListener('click', (ev) => {
+      const b = ev.target.closest('[data-strat]'); if (!b || frozen) return;
+      const id = b.dataset.strat;
+      if (on.has(id)) on.delete(id); else on.add(id);
+      msg = ''; paint(); ctx.changed();
+      const n = plan.querySelector(`[data-strat="${id}"]`); if (n) n.focus({ preventScroll: true });
+    });
+    chips.addEventListener('click', (ev) => { const b = ev.target.closest('[data-scen]'); if (!b || frozen) return; scen = b.dataset.scen; msg = ''; paint(); ctx.changed(); });
+    chips2.addEventListener('click', (ev) => { const b = ev.target.closest('[data-time]'); if (!b || frozen) return; time = b.dataset.time; msg = ''; paint(); ctx.changed(); });
+    function detail(s) {
+      const gain = s.save ? `−${s.save} of demand` : s.id === 'import' && scen === 'cut' ? 'none: the agreement has ended' : `+${s.add}`;
+      const when = s.ready ? `ready in ${s.ready} year${s.ready > 1 ? 's' : ''}` : 'ready now';
+      return `${s.kind}: ${s.note}. ${gain}, cost ${s.cost} (${WP_COST[s.cost]}), ${when}.`;
+    }
+    function paint() {
+      const r = sum();
+      const Y = (v) => 186 - v * 0.25;
+      let h = '<text x="4" y="12">Million litres a day</text>';
+      for (let v = 0; v <= 600; v += 100) h += `<line class="gg-gl" x1="40" y1="${Y(v)}" x2="206" y2="${Y(v)}"/><text class="num" x="34" y="${Y(v) + 4}" text-anchor="end">${v}</text>`;
+      let base = 0;
+      r.parts.forEach((x) => { h += `<rect class="gg-seg" x="58" y="${Y(base + x.v)}" width="62" height="${f(x.v * 0.25)}" style="fill:${x.fill}"/>`; base += x.v; });
+      if (!meets(r)) h += `<rect class="gg-short" x="58" y="${Y(r.demand)}" width="62" height="${f((r.demand - r.supply) * 0.25)}"/><text class="gg-shortt halo" x="89" y="${Y(r.demand) - 5}" text-anchor="middle">short ${r.demand - r.supply}</text>`;
+      else h += `<text class="num" x="89" y="${Y(r.supply) - 5}" text-anchor="middle">${r.supply}</text>`;
+      h += `<rect class="gg-dem" x="138" y="${Y(r.demand)}" width="62" height="${f(r.demand * 0.25)}"/>`;
+      if (r.saved) h += `<rect class="gg-saved" x="138" y="${Y(WP_DEMAND)}" width="62" height="${f(r.saved * 0.25)}"/><text x="169" y="${Y(WP_DEMAND) + r.saved * 0.125 + 4}" text-anchor="middle">saved</text>`;
+      h += `<text class="num" x="169" y="${Y(WP_DEMAND) - 5}" text-anchor="middle">${r.demand}</text>`;
+      h += '<path class="gg-ax" d="M40 32V186H206"/>';
+      h += '<text class="key" x="89" y="201" text-anchor="middle">Supply</text><text class="key" x="169" y="201" text-anchor="middle">Demand</text>';
+      // The key, top first, as the column is stacked.
+      const later = WP.filter((s) => on.has(s.id) && time === 'next' && s.ready > 1 && !s.save);
+      const keys = r.parts.slice().reverse().map((x) => [x.fill, `${x.short} ${x.v}`]).concat(later.map((s) => [null, `${s.short}: later`]));
+      keys.forEach(([fill, s], i) => {
+        const y = 44 + i * 18;
+        h += fill ? `<rect x="216" y="${y - 9}" width="10" height="10" style="fill:${fill}"/>` : `<rect class="gg-saved" x="216" y="${y - 9}" width="10" height="10"/>`;
+        h += `<text x="231" y="${y}">${s}</text>`;
+      });
+      svg.innerHTML = h;
+      const depTxt = r.deps.map((d) => d === 'rain' ? 'the rain' : d === 'people' ? 'households' : d).join(', ');
+      read.innerHTML = rows([
+        ['Supply', `${r.supply} for a demand of ${r.demand}`, true],
+        [meets(r) ? 'Spare' : 'Short', `${Math.abs(r.supply - r.demand)} million litres a day`, true],
+        ['Cost', goal && goal.budget ? `${r.cost} of a budget of ${goal.budget}` : `${r.cost}`, true],
+        ['Energy', WP_COST[r.energy] === 'none' ? 'low' : WP_COST[r.energy], true],
+        ['Relies on', cap(depTxt), true],
+      ]);
+      chips.innerHTML = ['usual', 'dry', 'cut'].map((x) => `<button class="fc-chip" type="button" data-scen="${x}" aria-pressed="${x === scen}"${frozen ? ' disabled' : ''}>${x === 'usual' ? 'Usual year' : x === 'dry' ? 'Dry year' : 'Imports end'}</button>`).join('');
+      chips2.innerHTML = ['next', 'ten'].map((x) => `<button class="fc-chip" type="button" data-time="${x}" aria-pressed="${x === time}"${frozen ? ' disabled' : ''}>${x === 'next' ? 'Next year' : 'In ten years'}</button>`).join('');
+      plan.innerHTML = WP.map((s) => `<button class="gg-row" type="button" data-strat="${s.id}" aria-pressed="${on.has(s.id)}"${frozen ? ' disabled' : ''}><span class="n" aria-hidden="true">${on.has(s.id) ? '✓' : ''}</span><span class="t">${s.name}</span><span class="d">${detail(s)}</span></button>`).join('');
+      if (ask) {
+        const b = goal.budget ? `, for a cost of ${goal.budget} or less` : '';
+        ask.textContent = !meets(r) ? `Choose strategies until the supply meets the demand${b}.` : !inBudget(r) ? 'The supply meets the demand, but over budget.' : 'The supply meets the demand.';
+      }
+      note.textContent = msg || `The city in ${WP_SCEN[scen]}${time === 'next' ? ', next year' : ', in ten years'}. Tap a strategy to add it to the plan, or tap it again to take it out.`;
+    }
+    /** The cheapest plan that meets the demand within the budget, with the fewest strategies. */
+    function best() {
+      let top = null;
+      for (let m = 0; m < 1 << WP.length; m++) {
+        const set = new Set(WP.filter((s, i) => m & (1 << i)).map((s) => s.id));
+        const r = wpSum(set, scen, time);
+        if (!meets(r) || (goal && goal.budget && r.cost > goal.budget)) continue;
+        if (!top || r.cost < top.cost || (r.cost === top.cost && set.size < top.set.size)) top = { set, cost: r.cost };
+      }
+      return top && top.set;
+    }
+    paint();
+    return {
+      ready: () => !goal || on.size > 0,
+      check() {
+        if (!goal) return { ok: true };
+        const r = sum();
+        if (!meets(r)) return { ok: false, msg: `The city is still short by ${r.demand - r.supply} million litres a day in ${WP_SCEN[scen]}. Which strategy would add water, or cut the demand?` };
+        if (!inBudget(r)) return { ok: false, msg: `That meets the demand, but it costs ${r.cost} against a budget of ${goal.budget}. Which strategy could you swap for a cheaper one?` };
+        return { ok: true };
+      },
+      retry() { frozen = false; msg = ''; paint(); },
+      reveal() { const s = best(); if (s) { on.clear(); s.forEach((id) => on.add(id)); } msg = ''; paint(); },
+      lock(x) { frozen = x || fixed; paint(); },
+      destroy() {},
+    };
+  });
+  S.geoPlan = { WP, wpSum, WP_DEMAND, WP_RAIN };
 })();

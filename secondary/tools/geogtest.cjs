@@ -17,6 +17,9 @@
 // wqtest: a tap on each site reads its oxygen, no badges overlap; a change of season keeps the old readings as outlines
 //   and clears the tests; the goal counts down and Check holds; a season goal holds until switched; reveal; Enter keeps
 //   focus; treatment chips only when treatable, and treated sewage lifts C.
+// waterplan: the sums for every strategy, imports ending, next year counting only what is ready; a goal names the
+//   shortfall and the budget; reveal finds a plan within budget, and with no imports uses both technologies; Enter keeps
+//   focus; lock disables the rows.
 // Everywhere: no error, no NaN in a drawing, nothing past its box, no hyphen or dash in visible text.
 // usage: node geogtest.cjs [width] [--dark] [--shots]
 const { chromium } = require('playwright');
@@ -448,6 +451,59 @@ const URL = process.env.STUDIO_URL || 'http://localhost:8780/secondary/index.htm
   await mount('wqtest', { tested: true, chips: false }, true);
   expect('wqtest chips off: no chips, all bars', !(await p.$eval('#mt-host [data-season="wet"]', (e) => e.offsetHeight)) && (await p.$$eval('#mt-host .gg-bar1', (es) => es.length)) === 6);
   await fits('wqtest figure');
+
+  /* ---------- waterplan ---------- */
+  const toggle = (id) => p.click(`#mt-host [data-strat="${id}"]`);
+  const readOf = async () => (await text('.fc-read'));
+  await mount('waterplan', {}, true);
+  await fits('waterplan blank');
+  await shot('waterplan-blank');
+  expect('waterplan: starts short by 240', /Supply ?160 for a demand of 400/.test(await readOf()) && /Short ?240/.test(await readOf()), await readOf());
+  for (const id of ['import', 'clean', 'save', 'reclaim', 'desal']) await toggle(id);
+  expect('waterplan: all five give 600 for 340', /Supply ?600 for a demand of 340/.test(await readOf()), await readOf());
+  await fits('waterplan all');
+  await shot('waterplan-all');
+  await p.click('#mt-host [data-scen="cut"]');
+  expect('waterplan: imports end take 160 away', /Supply ?440 for a demand of 340/.test(await readOf()) && /none: the agreement has ended/.test(await text('[data-strat="import"]')), await readOf());
+  await p.click('#mt-host [data-scen="dry"]');
+  await p.click('#mt-host [data-time="next"]');
+  expect('waterplan: next year counts only imports and saving', /Supply ?240 for a demand of 340/.test(await readOf()) && /later/.test(await p.$eval('#mt-host svg', (e) => e.textContent)), await readOf());
+  await fits('waterplan next');
+  await shot('waterplan-next');
+  await toggle('save');
+  expect('waterplan: taking a strategy out restores the demand', /demand of 400/.test(await readOf()) && (await p.$eval('#mt-host [data-strat="save"]', (e) => e.getAttribute('aria-pressed'))) === 'false', await readOf());
+  expect('waterplan figure: chips shown when free', !!(await p.$eval('#mt-host [data-scen="usual"]', (e) => e.offsetHeight)));
+  // Goal: meet the demand in a usual year.
+  await mount('waterplan', { scen: 'usual', fixScen: true, fixTime: true, goal: { meet: true } });
+  expect('waterplan goal: chips hidden', !(await p.$eval('#mt-host [data-scen="usual"]', (e) => e.offsetHeight)) && !(await p.$eval('#mt-host [data-time="ten"]', (e) => e.offsetHeight)));
+  expect('waterplan goal: not ready with nothing chosen', !(await p.evaluate(() => window.__w.ready())));
+  await toggle('import');
+  const g1 = await call('check');
+  expect('waterplan goal: Check names the shortfall', !g1.ok && /short by 80 million litres a day in a usual year/.test(g1.msg), g1.msg);
+  await toggle('reclaim');
+  expect('waterplan goal: imports and reclaimed water meet it', (await call('check')).ok && (await text('.gg-ask')) === 'The supply meets the demand.', await text('.gg-ask'));
+  await fits('waterplan goal');
+  // Goal with a budget in a dry year.
+  await mount('waterplan', { scen: 'dry', fixScen: true, fixTime: true, goal: { meet: true, budget: 4 } });
+  expect('waterplan budget: asks with the budget', /for a cost of 4 or less/.test(await text('.gg-ask')), await text('.gg-ask'));
+  for (const id of ['import', 'desal', 'save']) await toggle(id);
+  const g2 = await call('check');
+  expect('waterplan budget: over budget is named', !g2.ok && /costs 5 against a budget of 4/.test(g2.msg), g2.msg);
+  await toggle('desal'); await toggle('reclaim');
+  expect('waterplan budget: imports, saving and reclaimed water pass', (await call('check')).ok, await readOf());
+  await mount('waterplan', { scen: 'dry', fixScen: true, fixTime: true, goal: { meet: true, budget: 4 } });
+  await call('reveal');
+  expect('waterplan budget: reveal finds a plan within budget', (await call('check')).ok, await readOf());
+  await mount('waterplan', { scen: 'cut', fixScen: true, fixTime: true, goal: { meet: true } });
+  await call('reveal');
+  const rv = await p.$$eval('#mt-host [data-strat][aria-pressed="true"]', (es) => es.map((e) => e.dataset.strat));
+  expect('waterplan cut: reveal uses both technologies', (await call('check')).ok && rv.includes('reclaim') && rv.includes('desal') && !rv.includes('import'), JSON.stringify(rv));
+  // Enter on a strategy toggles it and keeps the focus there.
+  await mount('waterplan', { scen: 'usual', fixScen: true, fixTime: true, goal: { meet: true } });
+  await p.focus('#mt-host [data-strat="clean"]'); await p.keyboard.press('Enter');
+  expect('waterplan: Enter toggles and keeps focus', (await p.$eval('#mt-host [data-strat="clean"]', (e) => e.getAttribute('aria-pressed'))) === 'true' && (await p.evaluate(() => document.activeElement && document.activeElement.dataset.strat)) === 'clean');
+  await call('lock', true);
+  expect('waterplan: locked rows are disabled', await p.$eval('#mt-host [data-strat="clean"]', (e) => e.disabled));
 
   console.log(JSON.stringify({ ok: ok.length, issues, errs }, null, 1));
   await b.close();
