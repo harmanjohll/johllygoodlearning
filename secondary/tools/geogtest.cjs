@@ -9,6 +9,11 @@
 //   retry, Enter keeps focus, reveal marks the answer; storm: each ground in each rain, the flood goal and its reveal.
 // stores: zoom in twice and out, every label inside the drawing and none on another, a tap on a part reads it, and a goal
 //   of zoom level 2 holds Check until it is reached.
+// riverlife: in each level a tap on every part's mark reads that part, and a tap on open water reads the water; finds in
+//   order, a wrong tap named; a level goal holds the finds until the river is set; Enter keeps focus; reveal; static hides
+//   the chips.
+// wateruse: a tap on each number and each picture reads its kind, no badges overlap; name with two wrong, Check marks them,
+//   retry clears only those and starts on the first; reveal; a key row and Enter pick a use.
 // Everywhere: no error, no NaN in a drawing, nothing past its box, no hyphen or dash in visible text.
 // usage: node geogtest.cjs [width] [--dark] [--shots]
 const { chromium } = require('playwright');
@@ -245,6 +250,126 @@ const URL = process.env.STUDIO_URL || 'http://localhost:8780/secondary/index.htm
     await fits(`storm ${r} ${g}`);
     if (r === 'vheavy' && g !== 'farm') await shot(`storm-${g}`);
   }
+
+  /* ---------- riverlife ---------- */
+  const rl = await p.evaluate(() => {
+    // The part names, read back from the widget's own marks.
+    const host = document.createElement('div'); document.body.appendChild(host);
+    const w = Studio.widgets.riverlife(host, {}, { subject: 'geography', figure: true, changed() {} });
+    const parts = [...host.querySelectorAll('[data-part]')].map((g) => [g.dataset.part, g.getAttribute('aria-label')]);
+    w.destroy(); host.remove();
+    return Object.fromEntries(parts);
+  });
+  const svgAt = (x, y) => p.evaluate(([x, y]) => { const svg = document.querySelector('#mt-host svg'); const pt = svg.createSVGPoint(); pt.x = x; pt.y = y; const q = pt.matrixTransform(svg.getScreenCTM()); return [q.x, q.y]; }, [x, y]);
+  for (const lv of ['low', 'usual', 'flood']) {
+    await mount('riverlife', {}, true);
+    await p.click(`#mt-host [data-level="${lv}"]`);
+    expect(`riverlife ${lv}: the chip is pressed`, (await p.$eval(`#mt-host [data-level="${lv}"]`, (e) => e.getAttribute('aria-pressed'))) === 'true');
+    for (const [id, name] of Object.entries(rl)) {
+      const [x, y] = await centre(`[data-part="${id}"] circle`);
+      await p.mouse.click(x, y);
+      const r = await text('.fc-read');
+      expect(`riverlife ${lv}: a tap on the ${id} mark reads ${id}`, r.includes(name), r);
+    }
+    await fits(`riverlife ${lv}`);
+    await shot(`riverlife-${lv}`);
+  }
+  // A tap on open water, away from every mark, is read as the water.
+  await mount('riverlife', {}, true);
+  const [wx, wy] = await svgAt(222, 146);
+  await p.mouse.click(wx, wy);
+  expect('riverlife: a tap on open water reads the water', (await text('.fc-read')).includes(rl.water), await text('.fc-read'));
+  // finds in order: a wrong tap names what it was; the right taps finish it.
+  await mount('riverlife', { goal: { finds: [{ id: 'plants', ask: 'Tap the producers.', hint: 'Which are green?' }, { id: 'bird', ask: 'Tap the predator.' }] } });
+  expect('riverlife find: asks for the first', (await text('.gg-ask')) === 'Tap the producers.', await text('.gg-ask'));
+  let [bx0, by0] = await centre('[data-part="bird"] circle');
+  await p.mouse.click(bx0, by0);
+  expect('riverlife find: a wrong tap says what it was', /^That is a kingfisher\. Which are green\?/.test(await text('.nw-note')), await text('.nw-note'));
+  expect('riverlife find: a wrong tap finds nothing', !(await p.evaluate(() => window.__w.ready())) && (await text('.gg-ask')) === 'Tap the producers.');
+  for (const id of ['plants', 'bird']) { const [x, y] = await centre(`[data-part="${id}"] circle`); await p.mouse.click(x, y); }
+  expect('riverlife find: all found', (await text('.gg-ask')) === 'All found.' && (await p.evaluate(() => window.__w.ready())) && (await call('check')).ok, await text('.gg-ask'));
+  await fits('riverlife find');
+  // A level goal: taps do not count until the river is set.
+  await mount('riverlife', { goal: { level: 'low', finds: [{ id: 'fish', ask: 'Now tap the fish.' }] } });
+  expect('riverlife level: asks for the level first', (await text('.gg-ask')) === 'Set the river: low water.', await text('.gg-ask'));
+  const c0 = await call('check');
+  expect('riverlife level: Check names the level', !c0.ok && /low water/.test(c0.msg), c0.msg);
+  let [fx, fy] = await centre('[data-part="fish"] circle');
+  await p.mouse.click(fx, fy);
+  expect('riverlife level: a tap before the level finds nothing', !(await p.evaluate(() => window.__w.ready())));
+  await p.click('#mt-host [data-level="low"]');
+  expect('riverlife level: then asks for the find', (await text('.gg-ask')) === 'Now tap the fish.', await text('.gg-ask'));
+  [fx, fy] = await centre('[data-part="fish"] circle');
+  await p.mouse.click(fx, fy);
+  expect('riverlife level: the fish in the pool found', (await call('check')).ok && /pool/.test(await text('.nw-note')), await text('.nw-note'));
+  // Enter on a mark taps it and keeps the focus there.
+  await mount('riverlife', { goal: { finds: [{ id: 'plants', ask: 'Tap the producers.' }, { id: 'larvae', ask: 'Tap the larvae.' }] } });
+  await p.focus('#mt-host [data-part="plants"]'); await p.keyboard.press('Enter');
+  expect('riverlife: Enter finds and keeps focus', (await text('.gg-ask')) === 'Tap the larvae.' && (await p.evaluate(() => document.activeElement && document.activeElement.dataset.part)) === 'plants', await text('.gg-ask'));
+  // Reveal sets the level and finds the rest.
+  await mount('riverlife', { goal: { level: 'flood', finds: [{ id: 'plain', ask: 'Tap the floodplain.' }] } });
+  await call('reveal');
+  expect('riverlife: reveal sets the flood and finds the plain', (await call('check')).ok && (await p.$eval('#mt-host [data-level="flood"]', (e) => e.getAttribute('aria-pressed'))) === 'true');
+  await mount('riverlife', { static: true }, true);
+  expect('riverlife static: no chips', !(await p.$eval('#mt-host .fc-chips', (e) => e.offsetHeight)));
+
+  /* ---------- wateruse ---------- */
+  const wu = await p.evaluate(() => {
+    const host = document.createElement('div'); document.body.appendChild(host);
+    const w = Studio.widgets.wateruse(host, {}, { subject: 'geography', figure: true, changed() {} });
+    const ids = [...host.querySelectorAll('[data-use]')].map((g) => g.dataset.use);
+    w.destroy(); host.remove();
+    return ids;
+  });
+  const KIND = { home: 'domestic', fab: 'industrial', dam: 'industrial', kayak: 'recreational', angler: 'recreational', rice: 'agricultural', cattle: 'agricultural' };
+  expect('wateruse: seven uses', wu.length === 7 && wu.every((id) => KIND[id]), JSON.stringify(wu));
+  await mount('wateruse', {}, true);
+  await fits('wateruse look');
+  await shot('wateruse-look');
+  for (const id of wu) {
+    for (const which of ['.gg-badge', '.gg-hit']) {
+      const [x, y] = await centre(`[data-use="${id}"] ${which}`);
+      await p.mouse.click(x, y);
+      const r = await text('.fc-read');
+      expect(`wateruse look: a tap on ${id} ${which === '.gg-badge' ? 'number' : 'picture'} reads its kind`, r.toLowerCase().includes(KIND[id]), r);
+    }
+  }
+  const ub = await p.$$eval('#mt-host .gg-badge', (es) => es.map((e) => { const q = e.getBoundingClientRect(); return [q.left + q.width / 2, q.top + q.height / 2, q.width / 2]; }));
+  close = [];
+  for (let i = 0; i < ub.length; i++) for (let j = i + 1; j < ub.length; j++) { const d = Math.hypot(ub[i][0] - ub[j][0], ub[i][1] - ub[j][1]); if (d < ub[i][2] * 2 + 4) close.push(`${i + 1}/${j + 1}`); }
+  expect('wateruse: no badges overlapping', !close.length, JSON.stringify(close));
+  // Name: two wrong, Check rings them, retry clears only those.
+  await mount('wateruse', { goal: { name: true } });
+  expect('wateruse name: starts on the first use', (await text('.fc-read')).includes('1. Homes'), await text('.fc-read'));
+  const wrongPick = { fab: 'domestic', cattle: 'recreational' };
+  for (const id of wu) {
+    expect(`wateruse name: moves on to ${id}`, (await p.$eval(`#mt-host [data-row="${id}"]`, (e) => e.getAttribute('aria-pressed'))) === 'true');
+    if (id === 'kayak') expect('wateruse name: not ready before all are named', !(await p.evaluate(() => window.__w.ready())));
+    await p.click(`#mt-host [data-kind="${wrongPick[id] || KIND[id]}"]`);
+  }
+  await fits('wateruse name');
+  await shot('wateruse-name');
+  expect('wateruse name: ready', await p.evaluate(() => window.__w.ready()));
+  const u1 = await call('check');
+  expect('wateruse name: Check finds two wrong', !u1.ok && /^2 are not right yet/.test(u1.msg), u1.msg);
+  const bad = await p.$$eval('#mt-host .gg-row.bad', (es) => es.map((e) => e.dataset.row));
+  expect('wateruse name: the wrong rows are marked', bad.length === 2 && bad.includes('fab') && bad.includes('cattle'), JSON.stringify(bad));
+  await shot('wateruse-wrong');
+  await call('retry');
+  expect('wateruse name: retry clears only the wrong ones', !(await p.evaluate(() => window.__w.ready())) && (await p.$$eval('#mt-host .gg-row .t.no', (es) => es.length)) === 2, String(await p.$$eval('#mt-host .gg-row .t.no', (es) => es.length)));
+  expect('wateruse name: retry starts on the first wrong one', (await text('.fc-read')).includes('A chip factory'), await text('.fc-read'));
+  await p.click('#mt-host [data-kind="industrial"]');
+  await p.click('#mt-host [data-kind="agricultural"]');
+  expect('wateruse name: right after retry', (await call('check')).ok);
+  await mount('wateruse', { goal: { name: true } });
+  await call('reveal');
+  expect('wateruse name: reveal names them all', (await call('check')).ok);
+  // A row of the key, and Enter on a number, pick that use.
+  await mount('wateruse', { goal: { name: true } });
+  await p.click('#mt-host [data-row="rice"]');
+  expect('wateruse name: a key row picks its use', (await text('.fc-read')).includes('Rice fields'), await text('.fc-read'));
+  await p.focus('#mt-host [data-use="dam"]'); await p.keyboard.press('Enter');
+  expect('wateruse name: Enter on a number picks it and keeps focus', (await text('.fc-read')).includes('turbines') && (await p.evaluate(() => document.activeElement && document.activeElement.dataset.use)) === 'dam', await text('.fc-read'));
 
   console.log(JSON.stringify({ ok: ok.length, issues, errs }, null, 1));
   await b.close();

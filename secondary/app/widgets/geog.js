@@ -803,4 +803,302 @@
       destroy() {},
     };
   });
+
+  /* ---------- riverlife: a river ecosystem in cross section ---------- */
+  S.css('geog-life', `
+.gg-kit .ink{fill:none;stroke:var(--ink);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.gg-kit .thin{fill:none;stroke:var(--ink2);stroke-width:1;stroke-linecap:round;stroke-linejoin:round}
+.gg-kit .pap{fill:var(--paper);stroke:var(--ink);stroke-width:1.4;stroke-linejoin:round}
+.gg-kit .subs{fill:color-mix(in srgb,var(--subj) 30%,var(--paper));stroke:var(--ink);stroke-width:1.2;stroke-linejoin:round}
+.gg-kit .sub{fill:var(--subj);stroke:var(--ink);stroke-width:1.2}
+.gg-kit .leaf{fill:color-mix(in srgb,var(--biology,#62723C) 30%,var(--paper));stroke:var(--ink);stroke-width:1.2}
+.gg-kit .dark{fill:color-mix(in srgb,var(--ink) 55%,var(--paper))}
+.gg-kit .pt{fill:var(--ink)}
+.gg-bank{fill:color-mix(in srgb,#8B6B47 28%,var(--paper));stroke:var(--ink);stroke-width:1.4;stroke-linejoin:round}
+.gg-water{fill:color-mix(in srgb,#4A7FA8 28%,var(--paper))}
+.gg-surf{fill:none;stroke:#4A7FA8;stroke-width:1.6;stroke-linecap:round}
+.gg-silt{fill:none;stroke:color-mix(in srgb,#8B6B47 80%,var(--ink));stroke-width:3.4;stroke-linecap:round}
+.gg-weed{fill:none;stroke:color-mix(in srgb,var(--biology,#62723C) 85%,var(--ink));stroke-width:1.8;stroke-linecap:round}
+.gg-stone{fill:color-mix(in srgb,var(--ink) 22%,var(--paper));stroke:var(--ink);stroke-width:1.1}
+.gg-larva{fill:color-mix(in srgb,#C08A3E 60%,var(--paper));stroke:var(--ink);stroke-width:.9}
+.gg-dleaf{fill:color-mix(in srgb,#B8892E 50%,var(--paper));stroke:var(--ink);stroke-width:1}
+.gg-root{fill:none;stroke:color-mix(in srgb,var(--ink) 55%,var(--paper));stroke-width:1.1;stroke-linecap:round}
+.gg-egg{fill:color-mix(in srgb,#E0A93B 60%,var(--paper));stroke:var(--ink);stroke-width:.6}
+.gg-ring{fill:none;stroke:var(--subj);stroke-width:2.4;stroke-linejoin:round;stroke-linecap:round}
+.gg-pipe{fill:none;stroke:var(--ink2);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.gg-kayak{fill:color-mix(in srgb,#C08A3E 55%,var(--paper));stroke:var(--ink);stroke-width:1.2;stroke-linejoin:round}
+.gg-cow{fill:var(--paper);stroke:var(--ink);stroke-width:1.2;stroke-linejoin:round}
+.gg-patch{fill:color-mix(in srgb,var(--ink) 55%,var(--paper))}
+.gg-tag{font:600 11px var(--text);fill:var(--ink)}
+`);
+  // The valley in cross section: a floodplain either side, the banks, and the channel's bed from x 116 to 224.
+  const RW = 340, RH = 212;
+  const BANK_L = [[-2, 96], [20, 108], [94, 118], [116, 170]], BANK_R = [[224, 170], [246, 118], [318, 110], [342, 96]];
+  const bedY = (x) => { const u = c01((x - 116) / 108); return 170 + 72 * u * (1 - u); };
+  const groundAt = (x) => (x < 116 ? yAt(BANK_L, x) : x <= 224 ? bedY(x) : yAt(BANK_R, x));
+  const GROUND = `M-2 96L20 108L94 118L116 170Q170 206 224 170L246 118L318 110L342 96V${RH + 2}H-2Z`;
+  const RLEV = {
+    low: { name: 'Low water', y: 172, note: 'A long dry spell. The river shrinks to shallow, slow pools; still water warms in the sun and mixes little with the air, so it holds less oxygen, and the fish crowd into what is left.' },
+    usual: { name: 'Usual flow', y: 132, note: 'The river flows within its banks: moving water, shaded and cool, with oxygen and minerals dissolved in it all year round.' },
+    flood: { name: 'In flood', y: 100, note: 'The river spreads over its floodplain. Fish swim into the flooded shallows to feed and lay their eggs, and as the water falls it leaves silt rich in nutrients on the land.' },
+  };
+  const RLORDER = ['low', 'usual', 'flood'];
+  /** Where the water at level y meets the ground, either side of the channel. */
+  function shoreX(y) {
+    let a = 170, b = 170;
+    while (a > -2 && groundAt(a) > y) a -= 0.5;
+    while (b < 342 && groundAt(b) > y) b += 0.5;
+    return [a, b];
+  }
+  const FISH = {
+    low: [[150, 178, 0.65, 1], [166, 175, 0.6, -1], [192, 176, 0.65, -1]],
+    usual: [[150, 150, 0.9, 1], [190, 156, 0.85, -1]],
+    flood: [[166, 146, 0.9, 1], [46, 105, 0.6, 1], [296, 106, 0.6, -1]],
+  };
+  const PART = {
+    water: { name: 'the flowing water', def: 'Moving water mixes with the air at its surface, so oxygen dissolves in it, and it carries dissolved minerals downstream. Everything living in the river takes in one or both.' },
+    plants: { name: 'water plants and algae', def: 'The producers. They make food by photosynthesis, using light, carbon dioxide and the minerals dissolved in the water, and by day they give out oxygen into it. They also shelter small animals.' },
+    leaves: { name: 'fallen leaves', def: 'Food from the land. Leaves from the trees on the banks fall in, are softened by bacteria and fungi, and are eaten by insect larvae.' },
+    larvae: { name: 'insect larvae', def: 'The young of insects such as mayflies, living under the stones. They eat algae and dead leaves, the current brings them food and oxygen, and fish eat them.' },
+    fish: { name: 'fish', def: 'Fish take in oxygen dissolved in the water through their gills, and eat insect larvae. Many lay their eggs in shallow water when the river floods.',
+      low: 'Fish take in oxygen dissolved in the water through their gills. Here they are crowded into a shallow pool, where the warm, still water holds less oxygen, and herons and kingfishers catch them easily.',
+      flood: 'Fish take in oxygen dissolved in the water through their gills. In a flood many swim out into the flooded shallows over the floodplain to feed and lay their eggs.' },
+    bird: { name: 'a kingfisher', def: 'A predator that lives on land but dives into the river for fish. The river’s food chain reaches beyond the water.' },
+    trees: { name: 'trees on the banks', def: 'Their roots hold the soil of the banks together, their shade keeps the water cool, and their leaves fall in as food. Cool water holds more oxygen than warm water.' },
+    plain: { name: 'the floodplain', def: 'The flat land beside the river, which the river covers when it floods. Each flood leaves a layer of silt rich in nutrients, so its soil is fertile.',
+      flood: 'The flat land beside the river, now under the flood. As the water falls it will leave a layer of silt rich in nutrients, so the soil of a floodplain is fertile.' },
+  };
+  const partDef = (id, lv) => PART[id][lv] || PART[id].def;
+  // Tap areas for each part (fish depend on the level); keyboard marks sit at the first.
+  const HITS = {
+    trees: [[72, 76, 22], [268, 76, 22]], bird: [[234, 90, 13]], plants: [[136, 166, 14]], larvae: [[181, 185, 10]], leaves: [[206, 178, 12]],
+  };
+  S.widget('riverlife', (host, cfg, ctx) => {
+    const goal = !ctx.figure && !ctx.free && cfg.goal ? cfg.goal : null;
+    const fixed = !!cfg.static;
+    const finds = goal && goal.finds ? goal.finds : [];
+    let frozen = fixed, level = cfg.level || 'usual', pick = null, k = 0, msg = '', bad = false;
+    const found = [];
+    const w = el('div', 'nw fc'); host.appendChild(w);
+    const ask = goal ? el('div', 'gg-ask') : null;
+    if (ask) w.appendChild(ask);
+    const { svg } = stageOf(w, RW, RH, 'A river and its banks in cross section, with what lives in and beside it');
+    svg.classList.add('gg-kit');
+    const read = el('div', 'fc-read'); w.appendChild(read);
+    const chips = el('div', 'fc-chips'); w.appendChild(chips);
+    if (fixed || cfg.chips === false) chips.style.display = 'none';
+    const note = el('div', 'nw-note'); w.appendChild(note);
+    const levelOk = () => !goal || !goal.level || level === goal.level;
+    function hitsOf(id) {
+      if (id === 'fish') return FISH[level].map(([x, y]) => [x, y, 11]);
+      if (id === 'water') return [level === 'low' ? [218, 173, 4] : level === 'flood' ? [112, 108, 4] : [214, 142, 4]];
+      if (id === 'plain') return [[40, 118, 4]];
+      return HITS[id];
+    }
+    function classify(x, y) {
+      for (const id of ['bird', 'trees', 'fish', 'plants', 'larvae', 'leaves']) if (hitsOf(id).some(([hx, hy, r]) => Math.hypot(x - hx, y - hy) <= Math.max(r, 11))) return id;
+      const g = groundAt(x), L = RLEV[level].y;
+      if (y > L && y < g) return 'water';
+      if ((x < 100 || x > 240) && y >= g - 4 && y < g + 22) return 'plain';
+      return null;
+    }
+    function tap(id) {
+      if (frozen || !id) return;
+      msg = ''; bad = false; pick = id;
+      if (finds.length && k < finds.length && levelOk()) {
+        const want = finds[k];
+        if (id === want.id) { found.push(id); k++; }
+        else { bad = true; msg = (want.wrong && want.wrong[id]) || `That is ${PART[id].name}. ${want.hint || 'Read the question again.'}`; }
+      }
+      paint(); ctx.changed();
+    }
+    function point(ev) {
+      const pt = svg.createSVGPoint(); pt.x = ev.clientX; pt.y = ev.clientY;
+      const m = svg.getScreenCTM(); if (!m) return null;
+      const q = pt.matrixTransform(m.inverse()); return [q.x, q.y];
+    }
+    svg.addEventListener('click', (ev) => {
+      const g = ev.target.closest('[data-part]');
+      if (g) { tap(g.dataset.part); return; }
+      const q = point(ev); if (q) tap(classify(q[0], q[1]));
+    });
+    svg.addEventListener('keydown', (ev) => {
+      if (ev.key !== 'Enter' && ev.key !== ' ') return;
+      const g = ev.target.closest('[data-part]'); if (!g) return;
+      ev.preventDefault(); const id = g.dataset.part; tap(id);
+      const n = svg.querySelector(`[data-part="${id}"]`); if (n) n.focus();
+    });
+    chips.addEventListener('click', (ev) => {
+      const b = ev.target.closest('[data-level]'); if (!b || frozen) return;
+      level = b.dataset.level; msg = ''; bad = false; paint(); ctx.changed();
+    });
+    function ring(id) {
+      const L = RLEV[level].y;
+      if (id === 'water') { const [a, b] = shoreX(L); return `<path class="gg-ring" d="M${f(a)} ${f(L)}H${f(b)}"/>`; }
+      if (id === 'plain') return '<path class="gg-ring" d="M20 112L92 122M248 122L318 114"/>';
+      return hitsOf(id).map(([x, y, r]) => `<circle class="gg-ring" cx="${x}" cy="${y}" r="${Math.max(r, 10)}"/>`).join('');
+    }
+    function paint() {
+      const L = RLEV[level].y, [xa, xb] = shoreX(L);
+      let h = `<rect class="gg-sky" width="${RW}" height="${RH}"/>` + K.sun(30, 26, 10, 0);
+      h += `<rect class="gg-water" x="-2" y="${L}" width="${RW + 4}" height="${RH - L + 2}"/>`;
+      h += `<path class="gg-bank" d="${GROUND}"/>`;
+      h += `<path class="gg-surf" d="M${f(xa)} ${L}H${f(xb)}"/>`;
+      if (level !== 'low') for (let x = xa + 14; x < xb - 14; x += 38) h += `<path class="gg-wv" d="M${f(x)} ${L + 6}q3 -2 6 0t6 0"/>`;
+      if (level === 'flood') h += '<path class="gg-silt" d="M22 110.5L92 120.5M248 120.5L316 113" style="opacity:.55"/>';
+      // Roots in the banks, then the trees, a branch and the kingfisher on it.
+      h += '<path class="gg-root" d="M72 116l-8 12M72 116l2 15M72 116l9 11M268 116l-9 12M268 116l1 15M268 116l10 10"/>';
+      h += K.tree(72, 115, 0.95) + K.tree(268, 115.6, 0.95);
+      h += '<path class="ink" d="M268 100L240 95" style="stroke-width:1.8"/>' + K.bird(236, 90, 0.9, -1);
+      // The bed: water plants and algae, stones with larvae, fallen leaves.
+      h += [[126, 24], [132, 30], [138, 22], [144, 17]].map(([x, t]) => { const y = bedY(x); return `<path class="gg-weed" d="M${x} ${f(y)}q-4 ${f(-t / 3)} 0 ${f(-t * 0.6)}t0 ${f(-t * 0.4)}"/>`; }).join('');
+      h += '<ellipse class="gg-stone" cx="166" cy="186" rx="7" ry="4"/><ellipse class="gg-stone" cx="183" cy="186" rx="6" ry="3.6"/>';
+      h += '<ellipse class="gg-larva" cx="174.5" cy="183" rx="3.6" ry="1.6"/><ellipse class="gg-larva" cx="189" cy="183.4" rx="3.2" ry="1.5"/>';
+      h += '<ellipse class="gg-dleaf" cx="202" cy="180" rx="5" ry="2.2" transform="rotate(-18 202 180)"/><ellipse class="gg-dleaf" cx="210" cy="177" rx="4.6" ry="2" transform="rotate(-30 210 177)"/>';
+      if (level !== 'low') h += `<ellipse class="gg-dleaf" cx="${f(xb - 16)}" cy="${L - 0.5}" rx="5" ry="1.8"/>`;
+      FISH[level].forEach(([x, y, s, d]) => { h += K.fish(x, y, s, d); });
+      if (level === 'flood') h += [[58, 111], [62, 112], [60, 109.6], [64, 110], [56, 109]].map(([x, y]) => `<circle class="gg-egg" cx="${x}" cy="${y}" r="1.6"/>`).join('');
+      h += `<text class="halo" x="46" y="138" text-anchor="middle">floodplain</text><text class="halo" x="294" y="132" text-anchor="middle">floodplain</text>`;
+      found.forEach((id) => { h += ring(id); });
+      if (pick && !found.includes(pick)) h += ring(pick).replace(/gg-ring/g, `gg-ring" style="stroke:${bad ? 'var(--shu)' : 'var(--subj)'};stroke-dasharray:3 3`);
+      // Keyboard marks: one focusable mark for each part.
+      Object.keys(PART).forEach((id) => {
+        const hs = hitsOf(id), [x, y, r] = hs[0];
+        h += `<g class="gg-tap" data-part="${id}" tabindex="${frozen ? -1 : 0}" role="button" aria-label="${cap(PART[id].name)}">${hs.map(([hx, hy, hr], i) => `<circle class="gg-hit" cx="${hx}" cy="${hy}" r="${i ? hr : r}"/>`).join('')}</g>`;
+      });
+      svg.innerHTML = h;
+      chips.innerHTML = RLORDER.map((lv) => `<button class="fc-chip" type="button" data-level="${lv}" aria-pressed="${lv === level}"${frozen ? ' disabled' : ''}>${RLEV[lv].name}</button>`).join('');
+      read.innerHTML = rows([['The river', RLEV[level].name], ['Tapped', pick ? cap(PART[pick].name) : 'nothing yet', true]]);
+      if (ask) {
+        ask.textContent = !levelOk() ? `Set the river: ${RLEV[goal.level].name.toLowerCase()}.` : k < finds.length ? finds[k].ask : finds.length ? 'All found.' : 'Done. Check it.';
+      }
+      note.classList.toggle('bad', bad);
+      note.textContent = msg || (pick ? partDef(pick, level) : RLEV[level].note);
+    }
+    paint();
+    return {
+      ready: () => levelOk() && k >= finds.length,
+      check() {
+        if (!goal) return { ok: true };
+        if (!levelOk()) return { ok: false, msg: `Set the river to ${RLEV[goal.level].name.toLowerCase()} with the buttons below it.` };
+        if (k < finds.length) return { ok: false, msg: finds[k].ask };
+        return { ok: true };
+      },
+      retry() { frozen = false; msg = ''; bad = false; paint(); },
+      reveal() { if (goal && goal.level) level = goal.level; while (k < finds.length) { found.push(finds[k].id); k++; } pick = finds.length ? finds[finds.length - 1].id : null; msg = ''; bad = false; paint(); },
+      lock(on) { frozen = on || fixed; paint(); },
+      destroy() {},
+    };
+  });
+
+  /* ---------- wateruse: one river, four kinds of use ---------- */
+  const KINDS = { domestic: 'Domestic', recreational: 'Recreational', agricultural: 'Agricultural', industrial: 'Industrial' };
+  const KORDER = ['domestic', 'recreational', 'agricultural', 'industrial'];
+  const USES = [
+    { id: 'home', kind: 'domestic', name: 'Homes', see: 'Flats in the town, where families drink, cook, wash and flush.', def: 'Drinking, cooking, washing and flushing in the home: domestic use.', b: [46, 32], hit: [44, 74, 26] },
+    { id: 'fab', kind: 'industrial', name: 'A chip factory', see: 'A factory that makes computer chips on thin discs of silicon, called wafers, piped water from the river.', def: 'Ultra clean water rinses the silicon wafers on which computer chips are made: an industrial use, water as a cleaning agent in wafer fabrication.', b: [140, 58], hit: [140, 86, 22] },
+    { id: 'dam', kind: 'industrial', name: 'A dam’s turbines', see: 'Water from the lake falls through a pipe in the dam and turns turbines in the power station below.', def: 'Falling water turns turbines that drive generators: hydropower, an industrial use. The water flows on down the river.', b: [228, 88], hit: [262, 100, 20] },
+    { id: 'kayak', kind: 'recreational', name: 'A kayak', see: 'Someone paddling a kayak on the river for fun.', def: 'Kayaking, a water sport: recreational use. It needs the water to be there, clean and safe, but takes none away.', b: [164, 126], hit: [120, 126, 20] },
+    { id: 'angler', kind: 'recreational', name: 'An angler', see: 'Someone fishing from the bank on a day off.', def: 'Fishing for leisure: recreational use.', b: [254, 140], hit: [226, 140, 18] },
+    { id: 'rice', kind: 'agricultural', name: 'Rice fields', see: 'Fields of rice standing in water, fed by a channel from the river.', def: 'Wet rice grows standing in water for months: agricultural use.', b: [166, 178], hit: [80, 182, 30] },
+    { id: 'cattle', kind: 'agricultural', name: 'Cattle', see: 'Cattle drinking at a trough filled from the river.', def: 'Rearing livestock: animals need water to drink, and their pens are washed: agricultural use.', b: [282, 182], hit: [226, 200, 26] },
+  ];
+  const cow = (x, y, d = 1) => `<g transform="translate(${x} ${y}) scale(${d} 1)"><path class="ink" d="M-8 -7V0M-4 -7V0M6 -7V0M10 -7V0M13 -13Q17 -9 15 -4" style="stroke-width:1.4"/><ellipse class="gg-cow" cx="1" cy="-12" rx="13" ry="7"/><ellipse class="gg-patch" cx="4" cy="-13" rx="4" ry="3"/><ellipse class="gg-cow" cx="-15" cy="-11" rx="5" ry="4.2"/><path class="ink" d="M-17 -15l-2 -4M-13 -15l1 -4" style="stroke-width:1.2"/><circle class="pt" cx="-17" cy="-12" r=".8"/></g>`;
+  function useScene() {
+    let h = '<rect class="gg-sky" width="340" height="230"/>' + K.sun(306, 20, 9, 0);
+    // The hills, and the lake behind the dam.
+    h += '<path class="gg-bank" d="M176 102L214 80L250 62L292 52L342 48V104H176Z"/>';
+    h += '<path class="gg-water" d="M284 62H342V104H284Z"/><path class="gg-surf" d="M284 62H342"/>';
+    h += '<rect class="gg-bank" x="-2" y="100" width="344" height="132"/>';
+    // The river, flowing from the dam's foot to the left.
+    h += '<path class="gg-water" d="M-2 118H268L274 140H-2Z"/><path class="gg-surf" d="M-2 118H268"/><path class="gg-surf" d="M-2 140H274" style="stroke:var(--ink);stroke-width:1.2"/>';
+    for (let x = 18; x < 250; x += 46) h += `<path class="gg-wv" d="M${x} 128q3 -2 6 0t6 0"/>`;
+    h += K.dam(286, 118, 58);
+    h += '<path class="gg-pipe" d="M290 92L268 110"/><rect class="gg-blk" x="246" y="102" width="22" height="16"/>' + K.turbine(257, 110, 5, 0.2);
+    // The town and the chip factory, with its pipe from the river.
+    h += K.blocks(8, 100, 3, 0);
+    h += '<path class="gg-pipe" d="M150 100V119"/><rect class="gg-blk" x="102" y="74" width="78" height="26"/><path class="ink" d="M102 74H180" style="stroke-width:2.4"/>';
+    for (let x = 110; x < 174; x += 12) h += `<rect class="gg-win" x="${x}" y="82" width="7" height="6"/>`;
+    h += '<rect class="gg-win" x="134" y="90" width="10" height="10"/>';
+    // The kayak and the angler.
+    h += K.person(119, 128, 0.75, { sit: true, arms: 'out' }) + '<path class="gg-kayak" d="M94 127H146Q136 134 120 134Q104 134 94 127Z"/>';
+    h += '<path class="ink" d="M104 112L136 129" style="stroke-width:1.3"/><ellipse class="pap" cx="103" cy="111.5" rx="3" ry="1.6" transform="rotate(28 103 111.5)"/><ellipse class="pap" cx="137" cy="129.5" rx="3" ry="1.6" transform="rotate(28 137 129.5)"/>';
+    h += K.person(232, 156, 0.9, { arms: 'point', face: -1 }) + '<path class="thin" d="M222 137L200 112L198 130"/>';
+    // Rice fields fed by a channel, and cattle at a trough.
+    h += '<path class="gg-river" style="stroke-width:2" d="M64 140V194"/>';
+    h += K.paddy(10, 150, 168, 1, 0) + K.paddy(10, 150, 198, 0.8, 0);
+    h += '<rect class="gg-blk" x="180" y="196" width="30" height="8"/><rect class="gg-water" x="181.5" y="197" width="27" height="3"/>';
+    h += cow(226, 206, 1) + cow(262, 210, 1);
+    return h;
+  }
+  S.widget('wateruse', (host, cfg, ctx) => {
+    const goal = !ctx.figure && !ctx.free && cfg.goal ? cfg.goal : null;
+    const naming = !!(goal && goal.name);
+    const fixed = !!cfg.static;
+    let frozen = fixed, sel = naming ? USES[0].id : cfg.pick || null, msg = '', bad = false;
+    const asg = {}, wrongSet = new Set();
+    const w = el('div', 'nw fc'); host.appendChild(w);
+    const { svg } = stageOf(w, 340, 230, 'A river and the people who use its water: homes, a chip factory, a dam, a kayak, an angler, rice fields and cattle');
+    svg.classList.add('gg-kit');
+    const read = el('div', 'fc-read'); w.appendChild(read);
+    const chips = naming ? el('div', 'fc-chips') : null;
+    if (chips) w.appendChild(chips);
+    const key = naming ? el('div', 'gg-key') : null;
+    if (key) w.appendChild(key);
+    const note = el('div', 'nw-note'); w.appendChild(note);
+    const U = (id) => USES.find((u) => u.id === id);
+    function tap(id) {
+      if (frozen && naming) return;
+      sel = id; msg = ''; bad = false; paint(); ctx.changed();
+    }
+    svg.addEventListener('click', (ev) => { const g = ev.target.closest('[data-use]'); if (g) tap(g.dataset.use); });
+    svg.addEventListener('keydown', (ev) => {
+      if (ev.key !== 'Enter' && ev.key !== ' ') return;
+      const g = ev.target.closest('[data-use]'); if (!g) return;
+      ev.preventDefault(); const id = g.dataset.use; tap(id);
+      const n = svg.querySelector(`[data-use="${id}"]`); if (n) n.focus();
+    });
+    if (key) key.addEventListener('click', (ev) => { const r = ev.target.closest('[data-row]'); if (r && !r.disabled) tap(r.dataset.row); });
+    if (chips) chips.addEventListener('click', (ev) => {
+      const c = ev.target.closest('[data-kind]'); if (!c || frozen || !sel) return;
+      asg[sel] = c.dataset.kind; wrongSet.delete(sel);
+      const next = USES.find((u) => !asg[u.id]);
+      if (next) sel = next.id;
+      msg = ''; bad = false; paint(); ctx.changed();
+    });
+    function paint() {
+      let h = useScene();
+      USES.forEach((u, i) => {
+        const [bx, by] = u.b, [hx, hy, hr] = u.hit;
+        const cls = sel === u.id ? ' on' : wrongSet.has(u.id) ? ' bad' : asg[u.id] ? ' ok' : '';
+        const lab = `${i + 1}, ${u.name}${naming ? (asg[u.id] ? `, named ${KINDS[asg[u.id]].toLowerCase()}` : ', not named yet') : ''}`;
+        h += `<g class="gg-tap" data-use="${u.id}" tabindex="${frozen && naming ? -1 : 0}" role="button" aria-label="${lab}"><circle class="gg-hit" cx="${hx}" cy="${hy}" r="${hr}"/><circle class="gg-hit" cx="${bx}" cy="${by}" r="16"/><circle class="gg-badge${cls}" cx="${bx}" cy="${by}" r="9"/><text class="gg-badget${sel === u.id ? ' on' : ''}" x="${bx}" y="${by + 4}" text-anchor="middle">${i + 1}</text></g>`;
+      });
+      svg.innerHTML = h;
+      const u = sel ? U(sel) : null, n = u ? USES.indexOf(u) + 1 : 0;
+      if (naming) {
+        read.innerHTML = rows([['Use', u ? `${n}. ${u.name}` : 'none'], ['Named as', u && asg[u.id] ? KINDS[asg[u.id]] : 'not yet', true]]);
+        chips.innerHTML = KORDER.map((kd) => `<button class="fc-chip" type="button" data-kind="${kd}" aria-pressed="${!!(u && asg[u.id] === kd)}"${frozen ? ' disabled' : ''}>${KINDS[kd]}</button>`).join('');
+        key.innerHTML = USES.map((x, i) => `<button class="gg-row${wrongSet.has(x.id) ? ' bad' : ''}" type="button" data-row="${x.id}" aria-pressed="${sel === x.id}"${frozen ? ' disabled' : ''}><span class="n">${i + 1}</span><span class="t${asg[x.id] ? '' : ' no'}">${asg[x.id] ? KINDS[asg[x.id]] : x.name}</span></button>`).join('');
+      } else read.innerHTML = rows(u ? [['Use', u.name], ['Kind', KINDS[u.kind], true]] : [['Tap a number', 'to read it', true]]);
+      note.classList.toggle('bad', bad);
+      note.textContent = msg || (u ? (naming && !frozen ? u.see : u.def) : 'One river, used in four kinds of way. Tap a number.');
+    }
+    paint();
+    return {
+      ready: () => !naming || USES.every((x) => asg[x.id]),
+      check() {
+        if (!naming) return { ok: true };
+        USES.forEach((x) => { if (asg[x.id] !== x.kind) wrongSet.add(x.id); });
+        const nw = wrongSet.size;
+        sel = null; paint();
+        if (!nw) return { ok: true };
+        return { ok: false, msg: `${nw === 1 ? '1 is' : `${nw} are`} not right yet, ringed in red. For each, ask where the water goes: into a home, into leisure, into growing food or rearing animals, or into making goods and energy.` };
+      },
+      retry() { frozen = false; wrongSet.forEach((id) => delete asg[id]); const first = USES.find((x) => !asg[x.id]); sel = first ? first.id : null; wrongSet.clear(); paint(); },
+      reveal() { USES.forEach((x) => { asg[x.id] = x.kind; }); wrongSet.clear(); paint(); },
+      lock(on) { frozen = on || fixed; paint(); },
+      destroy() {},
+    };
+  });
 })();
