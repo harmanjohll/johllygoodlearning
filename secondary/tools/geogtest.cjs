@@ -5,6 +5,8 @@
 //   magnified pores count as groundwater; Enter on a store's mark works too.
 // land, name: names chosen for each number, two of them wrong; Check names the wrong arrows; retry clears only those;
 //   the right names pass; the chips and rows are 44 px.
+// budget, month: Check names the fall or rise, the stepper balances it; year: marks checked, a wrong one red and cleared by
+//   retry, Enter keeps focus, reveal marks the answer; storm: each ground in each rain, the flood goal and its reveal.
 // stores: zoom in twice and out, every label inside the drawing and none on another, a tap on a part reads it, and a goal
 //   of zoom level 2 holds Check until it is reached.
 // Everywhere: no error, no NaN in a drawing, nothing past its box, no hyphen or dash in visible text.
@@ -169,6 +171,80 @@ const URL = process.env.STUDIO_URL || 'http://localhost:8780/secondary/index.htm
   expect('stores: zoomed to the end', (await call('check')).ok && (await p.$eval('#mt-host [data-z="1"]', (e) => e.disabled)));
   await p.click('#mt-host [data-z="-1"]');
   expect('stores: zoom out', (await text('.gg-lv')).startsWith('The 2.5 litres'), await text('.gg-lv'));
+
+
+  /* ---------- budget, month ---------- */
+  await mount('budget', { mode: 'month', rain: 60, et: 50, river: 70, goal: { net: 0 } });
+  await fits('budget month');
+  expect('budget month: starts in deficit', (await text('.fc-read')).includes('−60 mm'), await text('.fc-read'));
+  const b1 = await call('check');
+  expect('budget month: Check names the fall', !b1.ok && /falls by 60 mm/.test(b1.msg) && /50 \+ 70/.test(b1.msg), b1.msg);
+  for (let i = 0; i < 6; i++) await p.click('#mt-host [aria-label="More rain"]');
+  expect('budget month: rain 120 balances', /storage\s*0 mm/.test(await text('.fc-read')), await text('.fc-read'));
+  expect('budget month: balanced passes', (await call('check')).ok);
+  await p.click('#mt-host [aria-label="More rain"]');
+  const b2 = await call('check');
+  expect('budget month: a surplus is named as a rise', !b2.ok && /still rises by 10 mm/.test(b2.msg), b2.msg);
+  expect('budget month: the note says surplus', /surplus/.test(await text('.nw-note')), await text('.nw-note'));
+  await call('reveal');
+  expect('budget month: reveal balances it', (await call('check')).ok);
+  for (const r of [0, 300]) { await mount('budget', { mode: 'month', rain: r }, true); await fits(`budget month, rain ${r}`); }
+  await shot('budget-month');
+
+  /* ---------- budget, year ---------- */
+  const tapM = (i) => p.click(`#mt-host [data-m="${i}"] rect`, { force: true });
+  await mount('budget', { mode: 'year', year: 'usual' }, true);
+  await fits('budget year, look');
+  await shot('budget-year');
+  await tapM(8);
+  expect('budget year: a tap reads September', /September/.test(await text('.fc-read')) && /−40 mm, a deficit/.test(await text('.fc-read')) && /115 mm/.test(await text('.fc-read')), await text('.fc-read'));
+  await mount('budget', { mode: 'year', year: 'usual', goal: { pick: 'deficit' } });
+  expect('budget year: not ready before a mark', !(await p.evaluate(() => window.__w.ready())));
+  for (const i of [2, 3, 4, 5, 6, 7]) await tapM(i);
+  const y1 = await call('check');
+  expect('budget year: one extra and one missing', !y1.ok && /1 month you marked does not belong, and 1 month is missing/.test(y1.msg), y1.msg);
+  expect('budget year: the wrong mark is red', (await p.$$eval('#mt-host .gg-mk.bad', (es) => es.length)) === 1);
+  await shot('budget-pick-wrong');
+  await call('retry');
+  await tapM(8);
+  expect('budget year: April to September pass', (await call('check')).ok);
+  await fits('budget year, picked');
+  // Keys: Enter marks a month and keeps the focus there.
+  await mount('budget', { mode: 'year', year: 'dry', goal: { pick: 'low' } });
+  for (const i of [7, 8, 9, 10]) { await p.focus(`#mt-host [data-m="${i}"]`); await p.keyboard.press('Enter'); }
+  expect('budget year: Enter keeps focus', await p.evaluate(() => document.activeElement && document.activeElement.dataset.m === '10'));
+  expect('budget year, dry: August to November run low', (await call('check')).ok);
+  await mount('budget', { mode: 'year', year: 'dry', goal: { pick: 'low' } });
+  await call('reveal');
+  expect('budget year: reveal marks the answer', (await call('check')).ok);
+  await fits('budget year, dry');
+  await shot('budget-dry');
+
+  await mount('budget', { mode: 'year', year: 'usual', choose: true }, true);
+  await tapM(9);
+  await p.click('#mt-host [data-year="dry"]');
+  expect('budget year: the chips switch to the dry year', /October/.test(await text('.fc-read')) && /5 mm/.test(await text('.fc-read')) && (await p.$eval('#mt-host [data-year="dry"]', (e) => e.getAttribute('aria-pressed'))) === 'true', await text('.fc-read'));
+  await fits('budget year, chips');
+
+  /* ---------- storm ---------- */
+  await mount('storm', { goal: { rain: 'heavy', flood: true } });
+  const s1 = await call('check');
+  expect('storm: farmland in heavy rain holds', !s1.ok && /within its banks/.test(s1.msg), s1.msg);
+  await p.click('#mt-host [data-ground="concrete"]');
+  expect('storm: concrete in heavy rain floods', (await call('check')).ok && /over its banks/.test(await text('.fc-read')), await text('.fc-read'));
+  await mount('storm', { goal: { rain: 'vheavy', flood: false } });
+  expect('storm: farmland in very heavy rain floods', !(await call('check')).ok);
+  await p.click('#mt-host [data-ground="forest"]');
+  expect('storm: forest in very heavy rain holds', (await call('check')).ok, await text('.fc-read'));
+  await mount('storm', { goal: { rain: 'vheavy', flood: false }, ground: 'concrete' });
+  await call('reveal');
+  expect('storm: reveal finds the forest', (await call('check')).ok);
+  await mount('storm', {}, true);
+  for (const r of ['light', 'heavy', 'vheavy']) for (const g of ['forest', 'farm', 'concrete']) {
+    await p.click(`#mt-host [data-rain="${r}"]`); await p.click(`#mt-host [data-ground="${g}"]`);
+    await fits(`storm ${r} ${g}`);
+    if (r === 'vheavy' && g !== 'farm') await shot(`storm-${g}`);
+  }
 
   console.log(JSON.stringify({ ok: ok.length, issues, errs }, null, 1));
   await b.close();
