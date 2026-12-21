@@ -30,14 +30,35 @@
 
   /* ---------- storage: one key, jgl.sec ---------- */
   const KEY = 'jgl.sec';
-  function readAll() { try { return JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (_) { return {}; } }
+  /* The state is parsed once and kept, with the exact text it came from. Each read still fetches the text from storage,
+     which is cheap, and parses it again only if it has changed (sync.js and other tabs write it directly). Parsing it on
+     every read made a page slower with every lesson done: the home page alone reads it thousands of times.
+     Values are handed out as copies, so nothing outside can change the kept state without writing it. */
+  let memo = null, memoRaw = null;
+  function readAll() {
+    let raw;
+    try { raw = localStorage.getItem(KEY); } catch (_) { return {}; }
+    if (memo && raw === memoRaw) return memo;
+    let o;
+    try { o = JSON.parse(raw || '{}') || {}; } catch (_) { o = {}; }
+    memo = o; memoRaw = raw;
+    return o;
+  }
+  const copy = (v) => (v && typeof v === 'object' ? (Array.isArray(v) ? v.map(copy) : Object.keys(v).reduce((o, k) => { o[k] = copy(v[k]); return o; }, {})) : v);
   function writeAll(o) {
-    try { localStorage.setItem(KEY, JSON.stringify(o)); } catch (_) { return; }
+    let s;
+    try { s = JSON.stringify(o); localStorage.setItem(KEY, s); } catch (_) { memo = null; return; }
+    memo = o;
+    try { memoRaw = localStorage.getItem(KEY); } catch (_) { memoRaw = s; }   // storage's own copy, so the next compare is instant
     if (Studio.store.onwrite) { try { Studio.store.onwrite(); } catch (_) {} }   // sync.js: push the change to the other devices
   }
   Studio.store = {
-    get(ns, k, fallback) { const all = readAll(); return all[ns] && k in all[ns] ? all[ns][k] : fallback; },
-    set(ns, k, v) { const all = readAll(); all[ns] = all[ns] || {}; all[ns][k] = v; writeAll(all); },
+    get(ns, k, fallback) { const all = readAll(); return all[ns] && k in all[ns] ? copy(all[ns][k]) : fallback; },
+    set(ns, k, v) {
+      const all = readAll(); all[ns] = all[ns] || {};
+      if (v === undefined) delete all[ns][k]; else all[ns][k] = JSON.parse(JSON.stringify(v));   // as storage would keep it
+      writeAll(all);
+    },
     mode(ns) { return { get: (k, f) => Studio.store.get(ns, k, f), set: (k, v) => Studio.store.set(ns, k, v) }; },
   };
 
