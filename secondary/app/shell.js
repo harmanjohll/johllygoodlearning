@@ -11,6 +11,26 @@
   'use strict';
   const S = window.Studio;
   const esc = S.esc, el = S.el, P = S.progress;
+  S.css('story', `
+.story{border:1px solid var(--line);border-radius:var(--radius);background:var(--paper);margin:0 0 22px}
+.story>summary{list-style:none;cursor:pointer;display:grid;gap:2px;padding:12px 16px 13px 46px;position:relative;min-height:44px}
+.story>summary::-webkit-details-marker{display:none}
+.story>summary::before{content:"";position:absolute;left:20px;top:19px;width:8px;height:8px;border-right:2px solid var(--subj);border-bottom:2px solid var(--subj);transform:rotate(-45deg);transition:transform .2s}
+.story[open]>summary::before{transform:rotate(45deg)}
+.story>summary:focus-visible{outline:2px solid var(--subj);outline-offset:2px;border-radius:var(--radius)}
+.st-h{font:600 19px var(--display);color:var(--ink)}
+.st-s{font-size:14.5px;color:var(--ink2);line-height:1.4}
+.st-cards{display:grid;gap:16px;padding:4px 16px 16px}
+.st-card{display:grid;gap:8px;max-width:560px;min-width:0}
+.st-card+.st-card{border-top:1px solid var(--line);padding-top:16px}
+.st-yr{font:500 13px var(--mono);color:var(--subj)}
+.st-card h3{margin:0;font:600 18px var(--display);color:var(--ink)}
+.st-card p{margin:0;font-size:15.5px;line-height:1.55;color:var(--ink)}
+.st-more{font-size:14px;color:var(--ink3)}
+.st-more a{color:var(--subj);display:inline-block;padding:8px 0;min-height:44px;box-sizing:border-box}
+.st-note{margin:0;font-size:12.5px;color:var(--ink3)}
+@media (prefers-reduced-motion:reduce){.story>summary::before{transition:none}}
+`);
 
   /* ---------- the catalogue: subjects, syllabus sections, topics, ideas ---------- */
   const SECTIONS = {
@@ -184,8 +204,29 @@
       return `<li class="locked"><span class="num">${i + 1}</span><div class="card"><b>${esc(L.title)}</b><span class="lk">${LOCK}Opens after lesson ${i}</span></div></li>`;
     }).join('');
     const soon = (T.coming || []).map((c, k) => `<li class="soon"><span class="num">${T.lessons.length + k + 1}</span><div class="card"><b>${esc(c)}</b><span class="small">Being written</span></div></li>`).join('');
-    body.innerHTML = `<ol class="path">${items}${soon}</ol>
+    const story = T.story && T.story.length;
+    body.innerHTML = `${story ? `<details class="story"><summary><span class="st-h">The story so far</span><span class="st-s">${T.storyIntro || `${T.story.length} pictures, to read before or after the lessons.`}</span></summary><div class="st-cards"></div></details>` : ''}<ol class="path">${items}${soon}</ol>
       ${nx === -1 ? `<div class="panel"><h3>Every lesson here is done</h3><p class="meta">Now check that it has stuck: take the quiz, say the key ideas back, or build the mind map from memory.</p><div class="row"><a class="btn subj" href="#/t/${T.id}/quiz">Take the quiz</a><a class="btn" href="#/t/${T.id}/ideas">Key ideas</a></div></div>` : ''}`;
+    if (story) {
+      const d = body.querySelector('details.story');
+      d.addEventListener('toggle', () => { if (d.open && !d.dataset.drawn) { d.dataset.drawn = '1'; d.querySelector('.st-cards').innerHTML = T.story.map((c) => storyCard(T, c)).join('') + `<p class="st-note">${T.storyNote || 'The pictures are reconstructions drawn in the studio, not pictures of the time.'}</p>`; } });
+    }
+  }
+
+  /**
+   * One card of a topic's story (topic.story): { y, title, text, lesson, and a picture: clip and scene (a still from a clip),
+   * or draw(K) returning SVG drawn with Studio.clipKit, h its height }. The cards are drawn only when the story is opened.
+   */
+  function storyCard(T, c) {
+    const li = T.lessons.findIndex((L) => L.id === c.lesson);
+    let pic = '';
+    try {
+      if (c.clip && S.clipStill) pic = S.clipStill(c.clip, c.scene || 0);
+      else if (c.draw && S.clipKit) pic = `<svg class="cl-svg" viewBox="0 0 340 ${c.h || 200}" role="img" aria-label="${esc(c.alt || c.title)}">${c.draw(S.clipKit)}</svg>`;
+    } catch (e) { console.error(e); pic = ''; }
+    const lab = li < 0 ? '' : `More in lesson ${li + 1}, ${esc(T.lessons[li].title)}`;
+    const more = li < 0 ? '' : P.isOpen(T, li) ? `<a href="#/l/${T.id}/${c.lesson}">${lab}</a>` : `<span>${lab}</span>`;
+    return `<article class="st-card"><div class="st-yr">${c.y}</div><h3>${c.title}</h3>${pic ? `<div class="cl-stage">${pic}</div>` : ''}<p>${c.text}</p>${more ? `<div class="st-more">${more}</div>` : ''}</article>`;
   }
 
   function tabSim(body, t, T) {

@@ -13,6 +13,8 @@
             who was there but left no account; then the points a
             strong telling makes, which he ticks for himself. Never
             marked; the Coach can read it.
+   A clip figure can play only some of a clip's scenes (scenes: [indices]),
+   and Studio.clipStill(name, k) draws one scene as a still picture.
    Clips register with Studio.clip(name, def):
      { title, after: 'what it follows', h: 200,
        scenes: [{ d: seconds, cap: 'caption', draw: (p, K, t) => svg }] }
@@ -325,11 +327,22 @@
   }
   S.clipPlayer = player;
 
+  /** A clip, or only some of its scenes (scenes: [indices]), so one clip can open several lessons. */
+  const pickScenes = (def, ks) => (def && ks ? Object.assign({}, def, { scenes: ks.map((k) => def.scenes[k]).filter(Boolean) }) : def);
+  /** One scene of a clip as a still picture, an SVG string, for a card or a page. */
+  S.clipStill = (name, k) => {
+    const def = S.clips[name], sc = def && def.scenes[k];
+    if (!sc) return '';
+    const p = sc.hold == null ? 1 : sc.hold;
+    let t = 0; for (let i = 0; i < k; i++) t += def.scenes[i].d;
+    return `<svg class="cl-svg" viewBox="0 0 ${W} ${def.h || 200}" role="img" aria-label="${esc(strip(sc.cap))}">${sc.draw(p, K, t + sc.d * p)}</svg>`;
+  };
+
   /* ---------- clip ---------- */
-  // cfg: clip (a registered name), static (one frame for each scene), stops ([scene indices] to pause at), watch (true: Check waits
-  // until it has been watched to the end).
+  // cfg: clip (a registered name), scenes ([indices]: play only these scenes, in this order), static (one frame for each scene),
+  // stops ([scene indices] to pause at), watch (true: Check waits until it has been watched to the end).
   S.widget('clip', (host, cfg, ctx) => {
-    const def = S.clips[cfg.clip];
+    const def = pickScenes(S.clips[cfg.clip], cfg.scenes);
     if (!def) { host.textContent = 'This clip could not be found.'; return { ready: () => true, check: () => ({ ok: true }) }; }
     const pl = player(host, def, { still: cfg.static, stops: cfg.stops, onEnd: () => ctx.changed && ctx.changed() });
     return {

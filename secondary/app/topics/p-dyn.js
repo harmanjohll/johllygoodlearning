@@ -467,7 +467,7 @@
             options: ['Chemical energy in the goalkeeper’s muscles → kinetic energy of the ball → gravitational potential energy as it rises', 'Kinetic energy of the ball → chemical energy → heat', 'Gravitational potential energy → chemical energy in the ball', 'Heat → kinetic energy → chemical energy'], answer: 0,
             wrong: { 1: 'Where did the ball’s energy come from in the first place?', 2: 'The ball starts on the ground. Where does its energy come from?', 3: 'Heat is not where the kick starts.' },
             why: 'The kick does work on the ball, transferring chemical energy from the muscles into kinetic energy. As the ball rises, kinetic energy is converted into gravitational potential energy.' },
-          { type: 'sort', text: 'Electricity can be generated from many sources.', ask: 'Sort them: renewable or nonrenewable?',
+          { type: 'sort', text: 'Electricity can be generated from many sources. A renewable source is replaced naturally, so it will not run out; a nonrenewable source will run out. Nuclear power stations use uranium, a metal dug out of the ground.', ask: 'Sort them: renewable or nonrenewable?',
             bins: ['Renewable', 'Nonrenewable'],
             items: [['Solar energy', 0], ['Natural gas', 1], ['Wind energy', 0], ['Coal', 1], ['Hydroelectric energy', 0], ['Nuclear energy', 1]],
             why: 'Sunlight, wind and flowing water are replaced naturally, so they will not run out. Natural gas and coal took millions of years to form, and the uranium for nuclear energy is mined; all of them will run out.' },

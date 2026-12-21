@@ -116,6 +116,7 @@
             wrong: { 1: 'Chewing happens before digestion is finished. Where must the digested food go?', 2: 'The stomach churns food; it does not store digested food for the body.', 3: 'Small and soluble go together: what does the blood carry food in?' },
             why: 'The blood is mostly water. Digested food dissolves in it, passes through the gut wall and is carried, dissolved, to the cells.' },
           { type: 'sort', title: 'Digest it first?',
+            text: 'Proteins and fats, like starch, are made of large molecules. Water, mineral salts and glucose, a sugar, are made of small molecules.',
             ask: 'Sort these substances in food.',
             bins: ['Must be digested first', 'Absorbed as it is'],
             items: [['Starch in rice', 0], ['Protein in an egg', 0], ['Fat in butter', 0], ['Water', 1], ['Mineral salts', 1], ['Glucose, a sugar', 1]],
