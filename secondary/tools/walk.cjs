@@ -96,11 +96,12 @@ fs.mkdirSync(out, { recursive: true });
       if (!dis) {
         await (await main()).click(); await p.waitForTimeout(80);
         const fb = await p.$eval('.ls-fbwrap', (e) => e.innerText).catch(() => '');
-        if (!/Not yet|Correct/.test(fb)) issues.push(`screen ${i + 1} (${kind}): no feedback after a wrong answer: "${fb}"`);
+        if (!/Not yet|Correct|guess/.test(fb)) issues.push(`screen ${i + 1} (${kind}): no feedback after a wrong answer: "${fb}"`);
         await scan(`screen ${i + 1} wrong`);
         if (SHOTS) await p.screenshot({ path: path.join(out, `${topic}-${lesson}-${String(i + 1).padStart(2, '0')}b-wrong.png`) });
         label = await (await main()).textContent();
         if (label === 'Try again') await (await main()).click();
+        if (label === 'Continue') { await (await main()).click(); continue; }
       }
     }
     const kind = await solve(false);
@@ -108,7 +109,7 @@ fs.mkdirSync(out, { recursive: true });
     if (await (await main()).isDisabled()) { issues.push(`screen ${i + 1} (${kind}): Check still disabled after solving`); if (SHOTS) await p.screenshot({ path: path.join(out, `${topic}-${lesson}-${String(i + 1).padStart(2, '0')}-STUCK.png`) }); break; }
     await (await main()).click(); await p.waitForTimeout(100);
     let fb = await p.$eval('.ls-fbwrap', (e) => e.innerText).catch(() => '');
-    if (!/Correct|Not marked|Noted/.test(fb)) {
+    if (!/Correct|Not marked|Noted|good guess/.test(fb)) {
       issues.push(`screen ${i + 1} (${kind}): solver answer not accepted: "${fb.slice(0, 80)}"`);
       // use the reveal path so the walk can go on
       for (let z = 0; z < 4; z++) { const sm = await p.$('.ls-acts .btn.quiet'); if (sm) { await sm.click(); break; } const m = await main(); if ((await m.textContent()) === 'Try again') { await m.click(); await p.waitForTimeout(40); const m2 = await main(); if (!(await m2.isDisabled())) await m2.click(); } }

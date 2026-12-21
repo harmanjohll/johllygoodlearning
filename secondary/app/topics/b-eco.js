@@ -370,7 +370,7 @@
           { type: 'sort', title: 'Which relationship?',
             ask: 'Sort these pairs.',
             bins: ['Predator and prey', 'Mutualism', 'Parasitism'],
-            items: [['A tick feeding on a dog', 2], ['A clownfish sheltering in a sea anemone that it guards', 1], ['An eagle catching a fish', 0], ['A tapeworm in a person\'s gut', 2], ['A fungus and an alga living together as a lichen', 1], ['A heron eating a frog', 0]],
+            items: [['A tick feeding on a dog', 2], ['A clownfish sheltering in a sea anemone that it guards', 1], ['An eagle catching a fish', 0], ['A tapeworm in a person’s gut, taking the digested food there', 2], ['A fungus and an alga as a lichen: the alga makes food for the fungus, and the fungus keeps the alga moist', 1], ['A heron eating a frog', 0]],
             hint: 'For each pair: do both benefit? If one is harmed, is it killed and eaten, or fed on while it lives?',
             why: 'The eagle and the heron kill and eat their prey. The tick and the tapeworm feed on a living host, which is harmed. The clownfish and the anemone, and the fungus and the alga, both benefit.' },
           { type: 'choice', title: 'Coral and algae',

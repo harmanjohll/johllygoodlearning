@@ -456,6 +456,87 @@
         } },
     ],
   });
+  /* ---------- the story at a glance: lesson 1's opener; its scenes open lessons 3 to 6 and picture the Story so far ---------- */
+  // Every caption is a fact already given, with its source, in this unit's lessons; the years are the sources' years.
+  /** A European sailing ship, facing right (dir −1: left); o.cross: the cross on the main sail of a Portuguese ship. */
+  function ship(x, y, s = 1, dir = 1, o = {}) {
+    return `<g transform="translate(${CK.f(x)} ${CK.f(y)}) scale(${CK.f(s * dir * 100) / 100} ${s})"><path class="pap" d="M-36 -22H-21V-12H25L37 -17L29 -1Q0 8 -30 -1Z"/><path class="ink" d="M0 -12V-56M18 -12V-46M-27 -22V-46"/><path class="subs" d="M-11 -52H11Q14 -40 11 -27H-11Q-8 -40 -11 -52Z"/><path class="subs" d="M10 -42H26Q28 -33 26 -25H10Q12 -33 10 -42Z"/><path class="subs" d="M-27 -46L-18 -27H-35Z"/>${o.cross ? '<path class="thin" d="M0 -48V-31M-6 -42H6"/>' : ''}</g>`;
+  }
+  const yr = (s, op) => CK.text(12, 28, s, 'big', 'start', op);
+  /** A shore seen from the side, with the island's name, for the later scenes. */
+  const isle = (t, name) => CK.bg(H0, 104) + CK.waves(t, 104, H0, 0, 136) + CK.shore(H0, 140, 150) + CK.text(250, 26, name, 'lab2');
+  const FROM_CHINA = [[352, 126], [318, 140], [296, 152], [284, 160]];
+  const FROM_INDIA = [[-10, 18], [40, 38], [100, 72], [150, 106], [205, 137], [242, 160]];
+  const UP_TO_MELAKA = [[352, 130], [300, 146], [270, 159], [240, 162], [205, 139], [165, 110], [122, 72]];
+  clip('h-glance', {
+    title: 'Seven hundred years at a glance',
+    after: 'the story of this unit, from about 1330 to 1819, drawn from its sources',
+    scenes: [
+      { d: 6, cap: 'About 1330 a traveller from China, Wang Dayuan, visits Temasek, a port on the island. Local people and Chinese live side by side there.',
+        draw: (p, K, t) => {
+          const u = K.ease(K.seg(p, 0, 0.5)), w = K.ease(K.seg(p, 0.45, 0.9));
+          return town(t, { place: 'Temasek' }) + yr('about 1330', K.seg(p, 0, 0.2))
+            + K.junk(K.lerp(-50, 64, u), 152 + bob(t), 0.85) + K.junk(112, 160 + bob(t, 2), 0.55, -1)
+            + K.crowd(196, 188, 4, 0.95, { face: -1 }, 14)
+            + (p > 0.45 ? K.person(K.lerp(146, 172, w), 188, 1, { robe: true, step: w * 10 }) : '');
+        } },
+      { d: 7, cap: 'Its fields are barren, yet the port is busy. Junks come from Quanzhou in China and ships from India, with gold, satin, cloth, porcelain and iron pots; the island offers tin and a fragrant wood.',
+        draw: (p, K, t) => {
+          const a = K.ease(K.seg(p, 0, 0.7)), b = K.ease(K.seg(p, 0.15, 0.85));
+          const [x1, y1, d1] = K.along(FROM_CHINA, a), [x2, y2, d2] = K.along(FROM_INDIA, b);
+          return K.strait(H0, { label: 'Temasek' }) + K.route(FROM_CHINA, a) + K.route(FROM_INDIA, b)
+            + K.junk(x1, y1 + bob(t), 0.42, d1) + K.boat(x2, y2 + bob(t, 1), 0.85, d2)
+            + K.text(334, 120, 'from China', 'lab2', 'end', K.seg(p, 0, 0.2)) + K.text(10, 30, 'from India', 'lab2', 'start', K.seg(p, 0.15, 0.35));
+        } },
+      { d: 6, cap: 'About 1400 the island is attacked from overseas. Its last king flees north up the coast and founds a new port, Melaka.',
+        draw: (p, K, t) => {
+          const a = K.ease(K.seg(p, 0, 0.35)), u = K.ease(K.seg(p, 0.35, 1)), [x, y, d] = K.along(K.TO_MELAKA, u);
+          let g = K.strait(H0, { dest: 'Melaka', destOp: K.seg(p, 0.75, 0.95) }) + yr('about 1400');
+          [[300, 150], [318, 166], [292, 186]].forEach(([jx, jy], i) => { g += K.junk(K.lerp(jx + 70, jx, a), jy + bob(t, i), 0.32, -1); });
+          if (p > 0.2) g += K.fire(263, 170, 0.45 * K.seg(p, 0.2, 0.4), t);
+          return g + K.route(K.TO_MELAKA, u) + K.boat(x, y + 2, 0.75, d, { crew: 2, crown: true });
+        } },
+      { d: 5.5, cap: 'By about 1450 Melaka is the greatest port in the strait. The island, under Melaka’s influence, has lost its trade.',
+        draw: (p, K, t) => {
+          let g = K.strait(H0, { dest: 'Melaka' }) + yr('about 1450') + `<circle class="rt" cx="113" cy="63" r="${CK.f(9 + 2 * Math.sin(t * 2))}"/>`;
+          for (let k = 0; k < 3; k++) {
+            const u = (t * 0.05 + k / 3) % 1, [x, y, d] = K.along(UP_TO_MELAKA, u);
+            g += K.junk(x, y + bob(t, k), 0.3, d);
+          }
+          return g;
+        } },
+      { d: 6.5, cap: 'In 1511 a Portuguese fleet attacks Melaka and takes it. The sultan flees south, and the fight for the strait goes on for more than a century.',
+        draw: (p, K, t) => {
+          const u = K.ease(K.seg(p, 0, 0.45)), w = K.seg(p, 0.4, 1);
+          let g = town(t, { place: 'Melaka' }) + yr('1511') + ship(K.lerp(-60, 52, u), 150 + bob(t), 0.72, 1, { cross: true }) + ship(K.lerp(-120, 108, u), 160 + bob(t, 2), 0.52, 1, { cross: true });
+          for (let i = 0; i < 4; i++) {
+            const x = K.lerp(136 - i * 6, 188 - i * 14, K.ease(K.seg(w, i * 0.1, 0.6 + i * 0.1)));
+            g += K.person(x, 188, 0.85, { spear: true, step: x / 5, fade: K.seg(w, i * 0.1, i * 0.1 + 0.15) });
+          }
+          return g;
+        } },
+      { d: 5, cap: 'In 1613 Portuguese raiders burn a settlement on the island.',
+        draw: (p, K, t) => {
+          const u = K.ease(K.seg(p, 0, 0.4)), fl = K.ease(K.seg(p, 0.35, 0.8));
+          let g = isle(t, 'the island') + yr('1613') + K.hut(190, 150, 1.1) + K.hut(236, 148, 1) + K.hut(286, 150, 1.15) + K.tree(324, 152, 1.1);
+          if (fl > 0) g += K.fire(190, 132, fl, t) + K.fire(286, 132, fl * 0.85, t + 1.1) + K.fire(236, 130, fl * 0.6, t + 2);
+          return g + ship(64, 150 + bob(t), 0.66, 1, { cross: true }) + K.boat(K.lerp(70, 124, u), 174 + bob(t, 1), 0.8, 1, { crew: 3 });
+        } },
+      { d: 5.5, cap: 'For about two hundred years the island is quiet, while the trade of the strait goes to other ports.',
+        draw: (p, K, t) => {
+          let g = isle(t, 'the island') + yr('1613 to 1819');
+          [[176, 1], [214, 1.25], [256, 1.1], [296, 1.35], [330, 1]].forEach(([x, s], i) => { g += K.tree(x, 152, s * (0.5 + 0.5 * K.ease(K.seg(p, i * 0.08, 0.5 + i * 0.08)))); });
+          return g + K.boat(70 + Math.sin(t * 0.5) * 20, 170 + bob(t), 0.8, 1, { crew: 1 }) + K.text(238, 64, 'about two hundred quiet years', 'lab2', 'middle', K.seg(p, 0.3, 0.6));
+        } },
+      { d: 7, cap: 'In 1819 the British set up a trading post on the island. People already live there: the Temenggong, a Malay noble, with his followers, and Chinese planters.',
+        draw: (p, K, t) => {
+          const u = K.ease(K.seg(p, 0, 0.45)), w = K.ease(K.seg(p, 0.45, 0.9));
+          return isle(t, 'Singapore') + yr('1819') + K.hut(236, 150, 1) + K.hut(276, 148, 1.1) + K.tree(318, 152, 1.2) + K.tree(196, 152, 0.9)
+            + ship(K.lerp(-60, 60, u), 150 + bob(t), 0.72) + K.boat(K.lerp(96, 128, w), 174 + bob(t, 1), 0.8, 1, { crew: 2 })
+            + K.crowd(206, 188, 4, 0.95, { face: -1 }, 14) + K.person(272, 186, 1.05, { robe: true, face: -1, arms: w > 0.5 ? 'out' : 'down' });
+        } },
+    ],
+  });
   const TELLERS = [
     { name: 'Malay Annals', clip: 'fall-annals', who: 'Court historians; the oldest version rewritten by Tun Sri Lanang', when: 'From 1612, about two centuries after the fall', for: 'The court of Johor, whose sultans were descended from the kings of Melaka' },
     { name: 'Tomé Pires', clip: 'fall-pires', who: 'An apothecary from Portugal, in the Suma Oriental', when: 'About 1512 to 1515, more than a century after the fall', for: 'Portuguese readers, just after Portugal took Melaka from its sultan in 1511' },
@@ -465,15 +546,50 @@
     id: 'h-temasek', subject: 'history', floor: 1,
     unit: 'Sec 1: Unit 1, 1299 to the early 1800s',
     blurb: 'Seven hundred years ago the island was a busy port called Temasek. How do we know, why did it grow, and how did it fall? You will put events in order, question real sources as a historian does, sail the monsoons, weigh two tellings of its fall, and see how it became a British trading post in 1819.',
+    // The Story so far, on the Learn tab: each card retells facts its lesson gives, with that lesson's sources.
+    storyIntro: 'Ten moments, from the founding story to 1819. Read them before the lessons or after them.',
+    story: [
+      { y: 'c. 1299', title: 'A founding story', lesson: 'when', alt: 'A prince with a crown in a small boat off a wooded shore',
+        text: 'The Malay Annals tell how Sang Nila Utama, a prince from Palembang, saw a strange beast on the island, was told it was a lion, and named his city Singapura, the lion city. The Annals give no years; 1299 was worked out in 1947, by counting back.',
+        draw: (K) => K.bg(200, 104) + K.waves(0, 104, 200, 0, 136) + K.shore(200, 140, 150) + K.tree(196, 152, 1.3) + K.tree(246, 150, 1.55) + K.tree(302, 152, 1.25)
+          + K.boat(86, 160, 1.3, 1, { crew: 3, crown: true }) + K.text(250, 26, 'Singapura, in the Annals', 'lab2') },
+      { y: 'About 1330', title: 'A port called Temasek', lesson: 'sources', clip: 'h-glance', scene: 0,
+        text: 'Wang Dayuan, a traveller from China, finds barren fields with little rice, but a busy port where local people and Chinese live side by side. He finished writing about it nearly twenty years later.' },
+      { y: 'Found from 1819', title: 'Clues in the ground', lesson: 'sources', alt: 'A hill cut away to show gold, coins and pottery buried in it',
+        text: 'Gold ornaments in a Javanese style, dug up on Fort Canning Hill in 1928. Chinese coins and pottery among ruins on the hill, and porcelain, earthenware and glass from digs there since 1984. A great stone at the river mouth, carved with writing no one can read.',
+        draw: (K) => K.bg(200, null) + '<path class="land" d="M-2 202V158Q80 70 170 64Q262 70 342 150V202Z"/><path class="thin" d="M34 166Q100 108 170 104Q246 108 312 166M18 186Q96 140 170 138Q252 142 330 188"/>'
+          + '<circle class="sub" cx="122" cy="126" r="7.5"/><circle class="pap" cx="122" cy="126" r="3.6"/><circle class="sub" cx="142" cy="132" r="5"/><circle class="pap" cx="142" cy="132" r="2.4"/>'
+          + '<circle class="pap" cx="206" cy="150" r="6.5"/><rect class="dark" x="204.6" y="148.6" width="2.8" height="2.8"/><circle class="pap" cx="222" cy="156" r="6.5"/><rect class="dark" x="220.6" y="154.6" width="2.8" height="2.8"/>'
+          + '<path class="subs" d="M240 164L258 160L262 170L244 174Z"/><path class="subs" d="M96 168L110 164L112 172L98 176Z"/>'
+          + K.text(170, 40, 'Fort Canning Hill, cut away', 'lab') + K.text(124, 108, 'gold, 1928', 'lab2') + K.text(234, 190, 'coins and pottery', 'lab2') },
+      { y: 'The monsoons', title: 'Where the winds meet', lesson: 'routes', clip: 'h-glance', scene: 1,
+        text: 'Junks from China came south on the northeast monsoon, from about December to March; ships from India came east on the southwest monsoon, from about June to September. Both waited near the island for the wind to turn, so it grew as an entrepôt, a port that lives on the trade passing through.' },
+      { y: '1025 to 1365', title: 'Room to grow, and rivals', lesson: 'routes',
+        text: 'Srivijaya, a kingdom near Palembang, had controlled the straits until raids from south India in 1025 weakened it. That left room for a new port, but two stronger neighbours, Majapahit in Java and Siam to the north, both claimed the island. A poem written in Java in 1365 lists it among Majapahit’s lands.' },
+      { y: 'About 1400', title: 'The fall', lesson: 'tellers', clip: 'fall-annals', scene: 5,
+        text: 'The island is attacked and its last king flees north, where he founds Melaka. The Malay Annals blame an attack from Majapahit and an official who opened the gates; Tomé Pires, a Portuguese writer, blames Siam. Both wrote more than a century later.' },
+      { y: 'About 1450', title: 'Melaka rises', lesson: 'melaka', clip: 'h-glance', scene: 3,
+        text: 'Melaka becomes the greatest port in the strait. The Orang Laut keep the sea safe, China protects it from Siam, and harbour masters look after each group of traders. The island, under Melaka’s influence, loses its trade.' },
+      { y: '1511 to 1641', title: 'Europeans fight for the strait', lesson: 'melaka', clip: 'h-glance', scene: 4,
+        text: 'The Portuguese take Melaka in 1511, and the sultan’s son founds a new kingdom on the Johor River in 1528. Portuguese raiders burn a settlement on the island in 1613. In 1641 the Dutch, with Johor’s help, take Melaka.' },
+      { y: '1613 to 1818', title: 'Quiet years', lesson: 'melaka', clip: 'h-glance', scene: 6,
+        text: 'The Dutch run their trade from Batavia, in Java. By about 1750 Riau, Johor’s port in the islands south of Singapore, draws the strait’s trade. The island stays quiet, with a few small settlements by the sea.' },
+      { y: '1819', title: 'A British trading post', lesson: 'post', clip: 'h-glance', scene: 7,
+        text: 'Rivalry with the Dutch brings Stamford Raffles to the island in late January 1819. On 6 February he signs a treaty with the Temenggong, who has lived there since 1811, and Hussein, whom he recognises as Sultan of Johor. In 1824 Britain and the Netherlands settle their rivalry, and in 1826 Singapore joins Penang and Melaka as the Straits Settlements.' },
+    ],
 
     lessons: [
       /* ---------------- 1 ---------------- */
       {
-        id: 'when', title: 'Seven hundred years', mins: 7, ideas: ['lh-chron'],
-        goal: 'Put events in order, place them on a timeline, name their centuries, and see where the year 1299 comes from.',
+        id: 'when', title: 'Seven hundred years', mins: 8, ideas: ['lh-chron'],
+        goal: 'See the whole story once, then put its events in order, place them on a timeline, name their centuries, and see where the year 1299 comes from.',
         screens: [
+          { type: 'say', title: 'The story at a glance',
+            text: ['Here is the story first, so the questions have something to work on. The clip runs through seven hundred years of the island in under a minute, from about 1330 to 1819.',
+              'Every scene is drawn in the studio from the sources this unit uses. The lessons go back over each part and ask how we know it.'],
+            fig: { type: 'clip', clip: 'h-glance' } },
           { type: 'widget', title: 'Put it in order',
-            text: 'Five moments in the island’s story, before it was called Singapore. Each card holds a clue.',
+            text: 'Five moments from the clip, now on cards. Each card also holds a clue to its place.',
             ask: 'Tap the cards from the earliest to the latest.',
             widget: { type: 'timeline', mode: 'order', from: 1250, to: 1850, major: 50, label: 100, events: EV5, shuffle: [2, 4, 0, 3, 1] },
             hint: 'Look for the clue in each card: a port has to exist before it can be captured, and “after the burning” comes after the burning.',
@@ -524,11 +640,11 @@
             hint: 'Ask what source could have recorded that day.',
             why: 'No source records a day, and the year comes from counting back. Historians write c. 1299, where c. stands for circa, about. A precise looking date with no source behind it is a warning sign.' },
           { type: 'multi', title: 'Cause before effect',
-            text: 'About 1400, Parameswara left the island for Melaka. A small trading settlement stayed on.',
+            text: 'About 1400, Parameswara left the island for Melaka. A small trading settlement stayed on. Two stronger neighbours, Majapahit in Java and Siam to the north, both claimed the island.',
             ask: 'Which of these could NOT have been reasons he left? Choose all that fit.',
             options: ['The Portuguese capture of Melaka', 'Portuguese raiders burning a settlement on the island', 'An attack from Majapahit in Java', 'An attack from Siam'], answers: [0, 1],
             hint: 'Find each event on your timeline. Which came after about 1400?',
-            why: 'The Portuguese captured Melaka in 1511 and burnt the settlement in 1613, both long after about 1400. A cause must come before its effect. Portuguese accounts say an attack from Majapahit or from Siam drove Parameswara out.' },
+            why: 'The Portuguese captured Melaka in 1511 and burnt the settlement in 1613, both long after about 1400. A cause must come before its effect. Both attacks came before about 1400, so either could be a cause: the Malay Annals tell of one from Majapahit, and a Portuguese writer of one from Siam. Later in this unit you weigh the two tellings.' },
         ],
         takeaways: [
           'Chronology is the order in which events occurred. A cause must come before what it causes.',
@@ -541,9 +657,13 @@
 
       /* ---------------- 2 ---------------- */
       {
-        id: 'sources', title: 'Clues from the past', mins: 8, ideas: ['lh-evid'],
+        id: 'sources', title: 'Clues from the past', mins: 9, ideas: ['lh-evid'],
         goal: 'Read a source closely, infer only as far as it allows, question its origin, nature, purpose and content, and check it against others.',
         screens: [
+          { type: 'say', title: 'How do we know?',
+            text: ['The clip in the first lesson told a story. How do historians know any of it? From clues of very different kinds: a traveller’s account, gold dug out of a hill, old coins, a carved stone no one can read, and a court history. Tap each one to look at it.',
+              'This lesson asks what each kind of clue can tell us, and how far to trust it.'],
+            fig: { type: 'source', static: true, sources: [WANG, GOLD, COINS, STONE, ANNALS] } },
           { type: 'choice', title: 'A traveller’s account',
             text: 'About 1330 a traveller from China, Wang Dayuan, came to the island. This is part of what he wrote.',
             fig: Object.assign({ static: true }, WANG),
@@ -624,9 +744,13 @@
 
       /* ---------------- 3 ---------------- */
       {
-        id: 'routes', title: 'Where the winds meet', mins: 8, ideas: ['lh-trade', 'lh-rise'],
+        id: 'routes', title: 'Where the winds meet', mins: 9, ideas: ['lh-trade', 'lh-rise'],
         goal: 'Use the monsoons to explain why ships met at Temasek, and explain its rise from its geography and from events beyond it.',
         screens: [
+          { type: 'say', title: 'A port that lived on trade',
+            text: ['You saw these two scenes in the first lesson. Wang Dayuan found barren fields and little rice, yet the port was busy, with junks from Quanzhou in China and ships from India.',
+              'Why would ships from both sides come to a place that grew so little? This lesson starts with the wind.'],
+            fig: { type: 'clip', clip: 'h-glance', scenes: [0, 1] } },
           { type: 'widget', title: 'Sail from China',
             text: 'Before engines, a ship went where the wind could carry it. Around the island, the wind changes direction with the seasons.',
             ask: 'Choose a month to set out from Quanzhou in China, and a month to sail home from Temasek. Then check.',
@@ -656,7 +780,8 @@
               'Wang Dayuan lists what the island had to offer, and what traders brought.'],
             fig: Object.assign({ static: true }, TRADE) },
           { type: 'multi', title: 'What made the site good?',
-            text: 'Look at where the island sits, and recall what the sources say.',
+            text: ['Wang Dayuan’s Dragon’s Teeth Gate was a strait between two hills, which sheltered ships. Ban Zu, the settlement on the hill behind it, took its name from the Malay pancur, a spring.',
+              'Look at where the island sits as well.'],
             fig: { type: 'monsoon', month: 0, routes: ['china', 'india'], static: true },
             ask: 'Which were geographical advantages of Temasek? Choose all that fit.',
             options: ['A sheltered strait between two hills, at the Dragon’s Teeth Gate', 'A spring of fresh water on the hill', 'Its position where the sea routes from China and India meet', 'Wide fields of rice', 'Gold mines in the hills'], answers: [0, 1, 2],
@@ -696,11 +821,15 @@
 
       /* ---------------- 4 ---------------- */
       {
-        id: 'tellers', title: 'One fall, two tellers', mins: 9, ideas: ['lh-decline', 'lh-evid'],
+        id: 'tellers', title: 'One fall, two tellers', mins: 10, ideas: ['lh-decline', 'lh-evid'],
         goal: 'Compare two accounts of how Singapura fell, explain why they differ, and tell it through the eyes of someone who was there.',
         screens: [
+          { type: 'say', title: 'The fall',
+            text: ['About 1400 the island was attacked, and its last king fled north and founded Melaka. On that much, the tellings agree.',
+              'This lesson sets two tellings of the fall side by side. Both were written more than a century after it: the Malay Annals, a history written at a Malay royal court, and an account by Tomé Pires, a Portuguese visitor. They disagree on who attacked, and why.'],
+            fig: { type: 'clip', clip: 'h-glance', scenes: [2] } },
           { type: 'choice', title: 'Told by the court',
-            text: 'About 1400 the last king of Singapura left the island and founded Melaka. The Malay Annals, the court history you met in the first lesson, tell how it happened. Play the clip.',
+            text: 'The Malay Annals, the court history you met in the first lesson, tell how the king came to leave. Play the clip.',
             fig: { type: 'clip', clip: 'fall-annals' },
             ask: 'In the Annals, how did the attackers get into the fort?',
             options: ['An official of the king opened the gates', 'They broke down the walls on the first day', 'The king surrendered', 'They came in disguised as traders'], answer: 0,
@@ -775,9 +904,13 @@
 
       /* ---------------- 5 ---------------- */
       {
-        id: 'melaka', title: 'Melaka rises, Temasek declines', mins: 9, ideas: ['lh-decline'],
+        id: 'melaka', title: 'Melaka rises, Temasek declines', mins: 10, ideas: ['lh-decline'],
         goal: 'Explain why the trade of the strait moved to Melaka, why it stayed away from Singapore for four hundred years, and what changed and what stayed the same.',
         screens: [
+          { type: 'say', title: 'What happened next',
+            text: ['Three more scenes from the first lesson’s clip. After about 1400 the trade of the strait went to Melaka, which Europeans later fought over, and in 1613 raiders burnt a settlement on the island.',
+              'This lesson asks why traders chose Melaka, and why the island then stayed quiet for so long.'],
+            fig: { type: 'clip', clip: 'h-glance', scenes: [3, 4, 5] } },
           { type: 'widget', title: 'Where did the trade go?',
             text: 'In the last lesson, Singapura’s last king fled north about 1400 and founded a new port. Fifty years later, one port draws the trade of the whole strait. The map shows four ports about 1450.',
             ask: 'Tap the port that drew the strait’s trade about 1450, then check.',
@@ -787,7 +920,8 @@
             why: 'About 1400 the last king of Singapura founded Melaka at a fishing village by the Bertam River. By the middle of the 15th century it was the greatest port in the strait, and Singapura, now under Melaka’s influence, had lost its trade.' },
           { type: 'multi', title: 'Why Melaka?',
             text: ['Melaka grew little of its own: even its rice was brought in. Yet traders from China, India, Arabia and Persia came to live and trade there.',
-              `In 1405 an envoy of the Ming emperor of China arrived, and two years later the admiral Zheng He made the first of six visits. Melaka sent ${term('tribute')}, gifts to the emperor, and Chinese records of the mid 15th century praise how safe the port was.`],
+              `In 1405 an envoy of the Ming emperor of China arrived, and two years later the admiral Zheng He made the first of six visits. Melaka sent ${term('tribute')}, gifts to the emperor, and in return China protected it from Siam. Chinese records of the mid 15th century praise how safe the port was.`,
+              'Its rulers ran it well. The Orang Laut, the sea people, patrolled the sea, drove off pirates and guided traders to the port. Warehouses stored goods through the months of waiting for the monsoon, and four harbour masters, the shahbandars, each looked after traders from one part of the world.'],
             ask: 'Which helped Melaka draw the traders? Choose all that fit.',
             options: ['The Orang Laut patrolled the sea, drove off pirates and guided traders to the port', 'The Ming emperor protected it from Siam, in return for tribute', 'Warehouses kept goods safe while traders waited for the winds', 'Four harbour masters, the shahbandars, each looked after traders from one part of the world', 'Large rice fields fed the traders', 'China ruled the city'], answers: [0, 1, 2, 3],
             hint: 'It grew little food, and it had its own sultans. What made traders feel safe and well served?',
@@ -870,9 +1004,13 @@
 
       /* ---------------- 6 ---------------- */
       {
-        id: 'post', title: 'A British trading post', mins: 9, ideas: ['lh-1819'],
+        id: 'post', title: 'A British trading post', mins: 10, ideas: ['lh-1819'],
         goal: 'Explain why the British chose Singapore in 1819, describe how the trading post was set up, and weigh the parts that different people played.',
         screens: [
+          { type: 'say', title: 'Two hundred quiet years',
+            text: ['After the burning of 1613 the island was quiet for about two hundred years, while Europeans competed for the trade of the strait: the Portuguese, then the Dutch, and later the British.',
+              'In 1819 the British set up a trading post on the island, where people already lived. This lesson asks why they came, how they did it, and who was there before them.'],
+            fig: { type: 'clip', clip: 'h-glance', scenes: [6, 7] } },
           { type: 'multi', title: 'Why a new base?',
             text: ['By the early 1800s, British ships carried a growing trade between India and China through the Strait of Melaka. The British had held Penang, near the northern end of the strait, since 1786.',
               'During the wars in Europe the British had looked after Dutch ports, Melaka among them, for safekeeping. By 1818 the Dutch were back in them, and they taxed British ships heavily. The map shows the strait late in 1818. Tap a port to read about it.'],
@@ -921,6 +1059,8 @@
             hint: 'Ask what all the figures agree on, and where they differ.',
             why: 'All the sources agree that people lived on the island before 1819: the Temenggong and his followers, and Chinese gambier planters among them. They differ on how many, so a historian gives the range and says it is uncertain. The year 1819 marks the founding of a British trading post on an island where people already lived.' },
           { type: 'sort', title: 'Who did what?',
+            text: ['Raffles chose the island and signed the treaty of 1819, then came back only for a few months at a time. On his last visit, from October 1822 to June 1823, he had a town plan drawn up and called a meeting to found a school.',
+              'Farquhar, the first Resident, ran the settlement from 1819 to 1823. He set up its first police force in 1820 and let the town grow fast, even on ground Raffles wanted kept clear. Crawfurd followed him as Resident in 1823, signed a new treaty with Hussein and the Temenggong in 1824, and helped edit the first newspaper.'],
             ask: 'Three men led the British settlement in its first years. Sort what each did.', bins: ['Raffles', 'Farquhar', 'Crawfurd'],
             items: [['Chose the island and signed the treaty of 1819', 0], ['Had a town plan drawn up that gave each community its own area', 0], ['Called a meeting in 1823 to found a school, which became Raffles Institution', 0],
               ['Ran the settlement as its first Resident, from 1819 to 1823', 1], ['Set up its first police force, in 1820', 1], ['Allowed houses and warehouses on ground Raffles wanted kept clear', 1],

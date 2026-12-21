@@ -95,12 +95,23 @@
   }
   S.mountFig = mountFig;
 
+  /**
+   * A guess (guess: true on a choice or multi screen): asked before the idea is taught, so that he thinks first and the answer
+   * lands on a question he already holds. Any answer is accepted and nothing is marked; the right one is shown at once, with
+   * the reason (the pretesting effect works only when the answer follows straight away).
+   */
+  function guessed(sc, right, answer) {
+    const why = typeof sc.why === 'function' ? '' : sc.why || '';
+    return { neutral: true, head: right ? 'A good guess.' : 'A guess, so not marked.', msg: `${right ? '' : `The answer: ${answer}. `}${why}` };
+  }
+
   /* ---------- the built in question types ---------- */
   const TYPES = {
     say() { return { ready: () => true }; },
 
     choice(host, sc, ctx) {
       let sel = null;
+      if (sc.guess) host.appendChild(el('div', 'small', 'Your best guess. It is not marked.'));
       const box = el('div', `q-opts${sc.cols ? ' cols' : ''}`);
       box.setAttribute('role', 'radiogroup');
       const btns = [];
@@ -113,7 +124,10 @@
       host.appendChild(box);
       return {
         ready: () => sel != null,
-        check() { const ok = sel === sc.answer; btns[sel].classList.add(ok ? 'right' : 'wrong'); return { ok, msg: !ok && sc.wrong ? sc.wrong[sel] : '' }; },
+        check() {
+          if (sc.guess) { btns[sc.answer].classList.add('right'); return guessed(sc, sel === sc.answer, sc.options[sc.answer]); }
+          const ok = sel === sc.answer; btns[sel].classList.add(ok ? 'right' : 'wrong'); return { ok, msg: !ok && sc.wrong ? sc.wrong[sel] : '' };
+        },
         retry() { btns.forEach((x) => { x.classList.remove('wrong'); x.setAttribute('aria-pressed', 'false'); }); sel = null; },
         reveal() { btns.forEach((x, k) => { x.classList.toggle('right', k === sc.answer); x.setAttribute('aria-pressed', 'false'); }); },
       };
@@ -121,7 +135,7 @@
 
     multi(host, sc, ctx) {
       const sel = new Set();
-      host.appendChild(el('div', 'small', 'Choose every one that fits.'));
+      host.appendChild(el('div', 'small', sc.guess ? 'Your best guess: choose every one you think fits. It is not marked.' : 'Choose every one that fits.'));
       const box = el('div', 'q-opts q-multi');
       const btns = [];
       optOrder(sc).forEach((i) => {
@@ -136,6 +150,7 @@
         ready: () => sel.size > 0,
         check() {
           const ok = sel.size === want.size && [...sel].every((i) => want.has(i));
+          if (sc.guess) { btns.forEach((x, k) => x.classList.toggle('right', want.has(k))); return guessed(sc, ok, sc.answers.map((k) => sc.options[k]).join('; ')); }
           if (ok) btns.forEach((x, k) => x.classList.toggle('right', want.has(k)));
           const extra = [...sel].some((i) => !want.has(i));
           return { ok, msg: ok ? '' : extra ? 'At least one of your choices does not fit.' : 'Everything you chose fits, but there is more.' };
@@ -249,8 +264,8 @@
   const X_SVG = '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15"/></svg>';
   const STAMP = '<svg viewBox="0 0 84 84" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M42 6c20 0 36 15 36 36S63 78 42 78 6 63 6 42 21 6 42 6z" stroke-width="3"/><path d="M42 13c16 0 29 13 29 29S58 71 42 71 13 58 13 42s13-29 29-29z" stroke-width="1.2" opacity=".6"/><path d="M27 43l10 10 20-23" stroke-width="5"/></svg>';
   const isQuestion = (sc) => sc.type && sc.type !== 'say';
-  /** Open screens (a prediction, a note in the lab book) take an answer but are never marked. */
-  const isMarked = (sc) => isQuestion(sc) && !sc.open;
+  /** Open screens (a prediction, a note in the lab book) and guesses take an answer but are never marked. */
+  const isMarked = (sc) => isQuestion(sc) && !sc.open && !sc.guess;
 
   /**
    * Run a list of screens full screen.

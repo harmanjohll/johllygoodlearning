@@ -345,7 +345,7 @@
           { type: 'sort', title: 'Neutralisation at work',
             ask: 'Which of these use neutralisation?',
             bins: ['Neutralisation', 'Not neutralisation'],
-            items: [['An antacid tablet for too much stomach acid', 0], ['Lime spread on acidic soil', 0], ['Toothpaste against acid made by bacteria on teeth', 0], ['An iron gate rusting', 1], ['Sugar dissolving in tea', 1]],
+            items: [['An antacid tablet for too much stomach acid', 0], ['Lime, an alkaline powder made from limestone, spread on acidic soil', 0], ['Toothpaste against acid made by bacteria on teeth', 0], ['An iron gate rusting', 1], ['Sugar dissolving in tea', 1]],
             hint: 'In each one, is there an acid and something alkaline to react with it?',
             why: 'Stomach acid, acidic soil and the acid on teeth are each reacted away by something alkaline: the antacid, the lime and the toothpaste. Rusting is a reaction with oxygen and water, and dissolving is not a reaction at all.' },
           { type: 'widget', title: 'An acid and a metal',
