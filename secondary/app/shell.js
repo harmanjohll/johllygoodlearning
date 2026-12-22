@@ -63,35 +63,23 @@
   const ring = (frac) => { const c = 2 * Math.PI * 18; return `<svg class="ring" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="18" fill="none" stroke="var(--line)" stroke-width="4"/><circle cx="22" cy="22" r="18" fill="none" stroke="var(--subj)" stroke-width="4" stroke-linecap="round" stroke-dasharray="${(c * frac).toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 22 22)"/></svg>`; };
   const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
 
-  /** The lesson to offer next: the one in hand, else the first unfinished lesson anywhere. */
-  function nextUp() {
-    const r = S.store.get('me', 'resume', null);
-    if (r && S.TOPICS[r.t]) { const T = S.TOPICS[r.t]; const k = T.lessons.findIndex((l) => l.id === r.l); if (k !== -1 && !P.done(T.id, r.l)) return { T, k, resumed: true }; }
-    const last = S.store.get('me', 'last', null);
-    const order = [];
-    if (last && S.TOPICS[last]) order.push(S.TOPICS[last]);
-    cat.subjects.forEach((s) => cat.ready(s.id).forEach((t) => order.push(S.TOPICS[t.id])));
-    for (const T of order) { const k = P.nextIndex(T); if (k !== -1) return { T, k, resumed: false }; }
-    return null;
-  }
-
   /* ---------- home ---------- */
   function home(view) {
     const name = S.store.get('me', 'name', 'Alexey');
     const h = new Date().getHours();
     const hello = h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening';
-    const up = nextUp();
+    const up = S.path.next();
     const days = S.store.get('effort', 'days', {});
     const week = [...Array(7)].map((_, k) => { const d = new Date(); d.setDate(d.getDate() - (6 - k)); const iso = P.iso(d); return { iso, on: !!days[iso], today: k === 6, l: 'SMTWTFS'[d.getDay()] }; });
     const shown = week.filter((d) => d.on).length;
     let nextCard = '';
     if (up) {
-      const t = cat.topic(up.T.id); const L = up.T.lessons[up.k];
+      const t = cat.topic(up.T.id); const L = up.T.lessons[up.k]; const why = S.path.why(up);
       nextCard = `<a class="hm-next s-${t.subject}" href="#/l/${t.id}/${L.id}">
         <span class="ens" aria-hidden="true"></span>
         <span class="k">${up.resumed ? 'Pick up where you stopped' : P.count(up.T) || Object.keys(days).length ? 'Next lesson' : 'Start here'} · ${esc(cat.subject(t.subject).name)}, ${esc(t.name)}</span>
         <h2>${esc(L.title)}</h2>
-        <span class="meta">Lesson ${up.k + 1} of ${up.T.lessons.length} · about ${L.mins || 6} minutes</span>
+        <span class="meta">Lesson ${up.k + 1} of ${up.T.lessons.length} · about ${L.mins || 6} minutes${why ? `<br>${esc(why)}` : ''}</span>
         <span class="go">${up.resumed ? 'Continue' : 'Begin'}</span>
       </a>`;
     } else if (Object.keys(S.TOPICS).length) {
@@ -126,10 +114,11 @@
       return `<a class="hm-subj s-${s.id}" href="#/s/${s.id}"><b>${esc(s.name)}</b><span>${total ? `${done} of ${plural(total, 'lesson')}` : 'Lessons coming'}<span class="hm-bar"><i style="width:${total ? Math.round(done / total * 100) : 0}%"></i></span></span></a>`;
     }).join('');
     view.innerHTML = `<div class="wrap page">
-      <div class="hm-hello"><h1>${hello}, ${esc(name)}.</h1><p>${mixDue && up ? 'A few questions to warm up, then one short lesson. That is enough for today.' : up ? 'One short lesson is enough for today.' : mixDue ? 'Start with the mix.' : 'Welcome back.'}</p>${S.VERSION ? `<button type="button" class="hm-vtag" data-ver>Version ${S.VERSION.n} · what changed</button>` : ''}</div>
+      <div class="hm-hello"><h1>${hello}, ${esc(name)}.</h1><p>${S.path.doneToday() ? (mixDue ? 'One lesson done today. The mix is still waiting, and then that is enough.' : 'You have done a lesson today, and that is enough. The next one will keep.') : mixDue && up ? 'A few questions to warm up, then one short lesson. That is enough for today.' : up ? 'One short lesson is enough for today.' : mixDue ? 'Start with the mix.' : 'Welcome back.'}</p>${S.VERSION ? `<button type="button" class="hm-vtag" data-ver>Version ${S.VERSION.n} · what changed</button>` : ''}</div>
       ${mixDue ? mixCard : ''}
       ${nextCard}
       ${mixDue ? '' : mixCard}
+      ${S.path.panel(up)}
       ${qCard}
       ${bookLink}
       <div class="hm-week"><div class="hm-days" role="img" aria-label="${plural(shown, 'day')} studied in the last seven">${week.map((d) => `<span class="${d.on ? 'on' : ''}${d.today ? ' today' : ''}">${d.l}</span>`).join('')}</div><span class="small">${shown ? `${plural(shown, 'day')} this week. Showing up is the habit.` : 'Your week starts with the first lesson.'}</span></div>
@@ -139,6 +128,7 @@
       ${S.VERSION ? `<details class="hm-ver"><summary>Version ${S.VERSION.n} · ${esc(S.VERSION.date)} · what changed</summary><ul>${S.VERSION.log.slice(0, 6).map(([n, d, t]) => `<li><b>${n}</b><span>${esc(t)} <span class="small">${esc(d)}</span></span></li>`).join('')}</ul></details>` : ''}
     </div>`;
     view.querySelector('[data-settings]').addEventListener('click', S.openSettings);
+    S.path.bind(view);
     const vt = view.querySelector('[data-ver]'), vd = view.querySelector('.hm-ver');
     if (vt && vd) vt.addEventListener('click', () => { vd.open = true; vd.scrollIntoView({ behavior: S.reducedMotion() ? 'auto' : 'smooth', block: 'start' }); });
   }
@@ -222,11 +212,11 @@
     let pic = '';
     try {
       if (c.clip && S.clipStill) pic = S.clipStill(c.clip, c.scene || 0);
-      else if (c.draw && S.clipKit) pic = `<svg class="cl-svg" viewBox="0 0 340 ${c.h || 200}" role="img" aria-label="${esc(c.alt || c.title)}">${c.draw(S.clipKit)}</svg>`;
+      else if (c.draw && S.clipKit) pic = `<svg class="clp-svg" viewBox="0 0 340 ${c.h || 200}" role="img" aria-label="${esc(c.alt || c.title)}">${c.draw(S.clipKit)}</svg>`;
     } catch (e) { console.error(e); pic = ''; }
     const lab = li < 0 ? '' : `More in lesson ${li + 1}, ${esc(T.lessons[li].title)}`;
     const more = li < 0 ? '' : P.isOpen(T, li) ? `<a href="#/l/${T.id}/${c.lesson}">${lab}</a>` : `<span>${lab}</span>`;
-    return `<article class="st-card"><div class="st-yr">${c.y}</div><h3>${c.title}</h3>${pic ? `<div class="cl-stage">${pic}</div>` : ''}<p>${c.text}</p>${more ? `<div class="st-more">${more}</div>` : ''}</article>`;
+    return `<article class="st-card"><div class="st-yr">${c.y}</div><h3>${c.title}</h3>${pic ? `<div class="clp-stage">${pic}</div>` : ''}<p>${c.text}</p>${more ? `<div class="st-more">${more}</div>` : ''}</article>`;
   }
 
   function tabSim(body, t, T) {
@@ -308,6 +298,11 @@
   }
 
   /* ---------- a lesson, a quiz ---------- */
+  /** After a lesson: what the path holds next, usually in another subject, and that it can wait. */
+  function onPath(tid) {
+    const up = S.path.next(), L = up.T.lessons[up.k], t = cat.topic(up.T.id);
+    return `Next on your path: ${up.T.id === tid ? '' : `${esc(cat.subject(t.subject).name)}, `}${esc(L.title)}, about ${L.mins || 6} minutes. It will be on the home page when you want it.`;
+  }
   function lesson(view, tid, lid) {
     const T = S.TOPICS[tid]; const t = cat.topic(tid);
     const k = T ? T.lessons.findIndex((l) => l.id === lid) : -1;
@@ -331,10 +326,10 @@
           <p class="ls-text">${res.questions ? (retried ? `You answered ${res.first} of ${res.questions} first time. The ${retried === 1 ? 'one' : retried} you retried ${retried === 1 ? 'is' : 'are'} where the learning happened.` : `All ${res.questions} answered first time. Tomorrow, check that it is still there.`) : ''}</p>
           ${L.takeaways && L.takeaways.length ? `<div><div class="lab">What to carry away</div><ul class="take">${L.takeaways.map((x) => `<li>${x}</li>`).join('')}</ul></div>` : ''}
           ${L.say ? '<div class="sayback"><h3>Before you go: say it back</h3><div class="sb"></div></div>' : ''}
-          ${nextL ? `<p class="small">Next: ${esc(nextL.title)}, about ${nextL.mins || 6} minutes. Or stop here; it will be waiting.</p>` : ''}`;
+          ${S.path.next() ? `<p class="small">${onPath(tid)}</p>` : ''}`;
         if (L.say) S.sayBack(ui.screen.querySelector('.sb'), { prompt: L.say.prompt, ref: L.say.ref, subject: t.subject, context: `The student has just finished the lesson "${L.title}" in ${t.name}.` });
-        if (nextL) ui.acts.appendChild(ui.btn('Back to the topic', 'quiet', ui.leave));
-        ui.acts.appendChild(ui.btn(nextL ? 'Next lesson' : 'Back to the topic', 'subj main', () => { if (nextL) location.hash = `#/l/${tid}/${nextL.id}`; else ui.leave(); }));
+        ui.acts.appendChild(nextL ? ui.btn('Next lesson here', 'quiet', () => { location.hash = `#/l/${tid}/${nextL.id}`; }) : ui.btn('Back to the topic', 'quiet', ui.leave));
+        ui.acts.appendChild(ui.btn('Done for now', 'subj main', () => { location.hash = '#/'; }));
       },
     });
   }

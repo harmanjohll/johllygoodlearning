@@ -1,10 +1,11 @@
 // Open every route in the studio and report any page that fails: a thrown error, a console error,
 // a 404, an empty view, "This page failed to open", or a route that bounces somewhere else.
-// usage: node audit.cjs [width] [--fresh] [--base=URL]
+// usage: node audit.cjs [width] [--fresh] [--base=URL] [--part=1/4]   (parts can run side by side)
 const { chromium } = require('playwright');
 const args = process.argv.slice(2);
 const W = +(args.find((a) => /^\d+$/.test(a)) || 390);
 const fresh = args.includes('--fresh');
+const [part, parts] = ((args.find((a) => a.startsWith('--part=')) || '--part=1/1').slice(7)).split('/').map(Number);
 const base = (args.find((a) => a.startsWith('--base=')) || '--base=http://localhost:8780/secondary/index.html').slice(7);
 (async () => {
   const b = await chromium.launch();
@@ -39,7 +40,7 @@ const base = (args.find((a) => a.startsWith('--base=')) || '--base=http://localh
     (D.ideas || []).forEach((i) => out.push('#/map/' + i.id));
     out.push('#/p/p-light/shadow');
     return [...new Set(out)];
-  });
+  }).then((all) => all.filter((r, i) => i % parts === part - 1));
   const bad = [];
   let n = 0;
   for (const r of routes) {

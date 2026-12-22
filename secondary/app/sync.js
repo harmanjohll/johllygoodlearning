@@ -79,7 +79,7 @@
   /* ---------- what travels ---------- */
   const isObj = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
   const STAY = { map: 1 };          // whole namespaces kept on each device
-  const ME = ['name'];              // of `me`, only the name travels
+  const ME = ['name', 'class'];     // of `me`, only the name and what his class is doing travel
   function pick(all) {
     const out = {};
     Object.keys(all || {}).forEach((ns) => {
@@ -144,6 +144,7 @@
   function rule(path) {
     const [ns, k] = path;
     if (path.length !== 2) return null;
+    if (ns === 'me') return k === 'class' ? newer((x) => x.at || '') : null;
     if (ns === 'lessons') return finished;
     if (ns === 'inquiry') return String(k).startsWith('draft:') ? draft : finished;
     if (ns === 'review') return k === 'wrote' ? null : k === 'last' ? newer((x) => x.day || '') : newer((x) => (x.last || '') + String(1e6 + (x.seen || 0)));

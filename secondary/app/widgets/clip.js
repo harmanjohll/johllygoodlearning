@@ -20,7 +20,7 @@
        scenes: [{ d: seconds, cap: 'caption', draw: (p, K, t) => svg }] }
    p runs from 0 to 1 through a scene; t is the time in the clip, for
    things that move all the time (waves); K is the drawing kit below.
-   Class prefix: cl-
+   Class prefix: clp-
    ========================================================= */
 (function () {
   'use strict';
@@ -36,56 +36,55 @@
   const strip = (h) => String(h).replace(/<[^>]+>/g, '');
 
   S.css('clip', `
-.cl{width:100%;max-width:560px;display:grid;gap:8px;justify-items:stretch}
-.cl>*{min-width:0}
-.cl-stage{border-radius:10px;overflow:hidden;border:1.5px solid var(--line2);background:var(--paper)}
-.cl-svg{width:100%;height:auto;display:block}
-.cl-svg *{vector-effect:non-scaling-stroke}
-.cl-svg .sky{fill:var(--paper)}
-.cl-svg .sea{fill:color-mix(in srgb,var(--geography,#2E6763) 13%,var(--paper))}
-.cl-svg .wv{fill:none;stroke:color-mix(in srgb,var(--geography,#2E6763) 45%,var(--paper));stroke-width:1.2;stroke-linecap:round}
-.cl-svg .land{fill:var(--bg2);stroke:var(--line2);stroke-width:1.2;stroke-linejoin:round}
-.cl-svg .gl{fill:none;stroke:var(--line2);stroke-width:1.2}
-.cl-svg .ink{fill:none;stroke:var(--ink);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
-.cl-svg .thin{fill:none;stroke:var(--ink2);stroke-width:1;stroke-linecap:round;stroke-linejoin:round}
-.cl-svg .pap{fill:var(--paper);stroke:var(--ink);stroke-width:1.4;stroke-linejoin:round}
-.cl-svg .sub{fill:var(--subj);stroke:var(--ink);stroke-width:1.2;stroke-linejoin:round}
-.cl-svg .subs{fill:color-mix(in srgb,var(--subj) 30%,var(--paper));stroke:var(--ink);stroke-width:1.2;stroke-linejoin:round}
-.cl-svg .leaf{fill:color-mix(in srgb,var(--biology,#62723C) 30%,var(--paper));stroke:var(--ink);stroke-width:1.2}
-.cl-svg .dark{fill:color-mix(in srgb,var(--ink) 55%,var(--paper))}
-.cl-svg .fire{fill:var(--shu);opacity:.9}
-.cl-svg .glow{fill:var(--shu);opacity:.16}
-.cl-svg .rt{fill:none;stroke:var(--subj);stroke-width:2;stroke-dasharray:4 4;stroke-linecap:round}
-.cl-svg .pt{fill:var(--ink)}
-.cl-svg .lab{font:600 12px var(--text);fill:var(--ink)}
-.cl-svg .lab.k{fill:var(--subj)}
-.cl-svg .lab2{font:italic 500 12px var(--display);fill:var(--ink3)}
-.cl-svg .big{font:600 17px var(--display);fill:var(--subj)}
-.cl-svg .halo{stroke:var(--paper);stroke-width:3.2;paint-order:stroke;stroke-linejoin:round}
-.cl-cap{font:400 16.5px/1.5 var(--display);color:var(--ink);min-height:50px}
-.cl-bar{display:flex;align-items:center;gap:8px}
-.cl-bar input[type=range]{flex:1;min-width:0;accent-color:var(--subj);height:44px;margin:0}
-.cl-t{font:500 13px var(--mono);color:var(--ink3);white-space:nowrap}
-.cl-b{appearance:none;flex:none;width:44px;height:44px;border-radius:50%;border:1.5px solid var(--line2);background:var(--paper);color:var(--ink);display:grid;place-items:center;cursor:pointer;padding:0}
-.cl-b.main{background:var(--subj);border-color:var(--subj);color:var(--on)}
-.cl-b svg{width:18px;height:18px}
-.cl-b:disabled{opacity:.4;cursor:default}
-.cl-n{flex:1;text-align:center;font:500 14px var(--text);color:var(--ink2)}
-.cl-tag{font-size:12.5px;color:var(--ink3);line-height:1.4}
-.cl-tel{width:100%;max-width:560px;display:grid;gap:10px}
-.cl-told{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.cl-told .lb{font:600 13px var(--text);color:var(--ink3)}
-.cl-pick{display:flex;gap:6px;flex-wrap:wrap}
-.cl-pick button{appearance:none;min-height:44px;padding:0 14px;border-radius:999px;border:1.5px solid var(--line2);background:var(--paper);font:500 14.5px var(--text);color:var(--ink);cursor:pointer}
-.cl-pick button[aria-pressed=true]{background:var(--subj);border-color:var(--subj);color:var(--on)}
-.cl-pick button .sn{font-size:12px;opacity:.8;margin-left:6px}
-.cl-who{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 10px;font-size:14px;line-height:1.4;padding:10px 12px;border-radius:10px;background:var(--soft)}
-.cl-who dt{font-weight:600;color:var(--ink2)}
-.cl-who dd{margin:0;color:var(--ink)}
-.cl-need{font:500 14px var(--text);color:var(--ink2);text-align:center}
-.cl-as{display:grid;gap:6px}
-.btn.small.cl-44{min-height:44px}
-.cl-as .lb{font:600 13px var(--text);color:var(--ink3)}
+.clp{width:100%;max-width:560px;display:grid;gap:8px;justify-items:stretch}
+.clp>*{min-width:0}
+.clp-stage{border-radius:10px;overflow:hidden;border:1.5px solid var(--line2);background:var(--paper)}
+.clp-svg{width:100%;height:auto;display:block}
+.clp-svg *{vector-effect:non-scaling-stroke}
+.clp-svg .sky{fill:var(--paper)}
+.clp-svg .sea{fill:color-mix(in srgb,var(--geography,#2E6763) 13%,var(--paper))}
+.clp-svg .wv{fill:none;stroke:color-mix(in srgb,var(--geography,#2E6763) 45%,var(--paper));stroke-width:1.2;stroke-linecap:round}
+.clp-svg .land{fill:var(--bg2);stroke:var(--line2);stroke-width:1.2;stroke-linejoin:round}
+.clp-svg .gl{fill:none;stroke:var(--line2);stroke-width:1.2}
+.clp-svg .ink{fill:none;stroke:var(--ink);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.clp-svg .thin{fill:none;stroke:var(--ink2);stroke-width:1;stroke-linecap:round;stroke-linejoin:round}
+.clp-svg .pap{fill:var(--paper);stroke:var(--ink);stroke-width:1.4;stroke-linejoin:round}
+.clp-svg .sub{fill:var(--subj);stroke:var(--ink);stroke-width:1.2;stroke-linejoin:round}
+.clp-svg .subs{fill:color-mix(in srgb,var(--subj) 30%,var(--paper));stroke:var(--ink);stroke-width:1.2;stroke-linejoin:round}
+.clp-svg .leaf{fill:color-mix(in srgb,var(--biology,#62723C) 30%,var(--paper));stroke:var(--ink);stroke-width:1.2}
+.clp-svg .dark{fill:color-mix(in srgb,var(--ink) 55%,var(--paper))}
+.clp-svg .fire{fill:var(--shu);opacity:.9}
+.clp-svg .glow{fill:var(--shu);opacity:.16}
+.clp-svg .rt{fill:none;stroke:var(--subj);stroke-width:2;stroke-dasharray:4 4;stroke-linecap:round}
+.clp-svg .pt{fill:var(--ink)}
+.clp-svg .lab{font:600 12px var(--text);fill:var(--ink)}
+.clp-svg .lab.k{fill:var(--subj)}
+.clp-svg .lab2{font:italic 500 12px var(--display);fill:var(--ink3)}
+.clp-svg .big{font:600 17px var(--display);fill:var(--subj)}
+.clp-svg .halo{stroke:var(--paper);stroke-width:3.2;paint-order:stroke;stroke-linejoin:round}
+.clp-cap{font:400 16.5px/1.5 var(--display);color:var(--ink);min-height:50px}
+.clp-bar{display:flex;align-items:center;gap:8px}
+.clp-bar input[type=range]{flex:1;min-width:0;accent-color:var(--subj);height:44px;margin:0}
+.clp-t{font:500 13px var(--mono);color:var(--ink3);white-space:nowrap}
+.clp-b{appearance:none;flex:none;width:44px;height:44px;border-radius:50%;border:1.5px solid var(--line2);background:var(--paper);color:var(--ink);display:grid;place-items:center;cursor:pointer;padding:0}
+.clp-b.main{background:var(--subj);border-color:var(--subj);color:var(--on)}
+.clp-b svg{width:18px;height:18px}
+.clp-b:disabled{opacity:.4;cursor:default}
+.clp-n{flex:1;text-align:center;font:500 14px var(--text);color:var(--ink2)}
+.clp-tag{font-size:12.5px;color:var(--ink3);line-height:1.4}
+.clp-tel{width:100%;max-width:560px;display:grid;gap:10px}
+.clp-told{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.clp-told .lb{font:600 13px var(--text);color:var(--ink3)}
+.clp-pick{display:flex;gap:6px;flex-wrap:wrap}
+.clp-pick button{appearance:none;min-height:44px;padding:0 14px;border-radius:999px;border:1.5px solid var(--line2);background:var(--paper);font:500 14.5px var(--text);color:var(--ink);cursor:pointer}
+.clp-pick button[aria-pressed=true]{background:var(--subj);border-color:var(--subj);color:var(--on)}
+.clp-pick button .sn{font-size:12px;opacity:.8;margin-left:6px}
+.clp-who{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 10px;font-size:14px;line-height:1.4;padding:10px 12px;border-radius:10px;background:var(--soft)}
+.clp-who dt{font-weight:600;color:var(--ink2)}
+.clp-who dd{margin:0;color:var(--ink)}
+.clp-need{font:500 14px var(--text);color:var(--ink2);text-align:center}
+.clp-as{display:grid;gap:6px}
+.clp-as .lb{font:600 13px var(--text);color:var(--ink3)}
 `);
 
   const ICON = {
@@ -260,14 +259,14 @@
     const starts = []; let total = 0;
     sc.forEach((s) => { starts.push(total); total += s.d; });
     const still = !!opt.still || S.reducedMotion();
-    const box = el('div', 'cl');
-    box.innerHTML = `<div class="cl-stage"><svg class="cl-svg" viewBox="0 0 ${W} ${H}" role="img"></svg></div>
-      <div class="cl-cap" aria-live="polite"></div>
-      ${still ? `<div class="cl-bar"><button class="cl-b" type="button" data-a="back" aria-label="Back a scene">${ICON.back}</button><span class="cl-n"></span><button class="cl-b main" type="button" data-a="next" aria-label="Next scene">${ICON.next}</button></div>`
-        : `<div class="cl-bar"><button class="cl-b main" type="button" data-a="play" aria-label="Play">${ICON.play}</button><input type="range" min="0" max="1000" value="0" aria-label="Position in the clip"><span class="cl-t"></span><button class="cl-b" type="button" data-a="again" aria-label="Start again">${ICON.again}</button></div>`}
-      <div class="cl-tag">${def.tag || `A reconstruction, drawn in the studio${def.after ? `: ${def.after}` : ''}.`}</div>`;
+    const box = el('div', 'clp');
+    box.innerHTML = `<div class="clp-stage"><svg class="clp-svg" viewBox="0 0 ${W} ${H}" role="img"></svg></div>
+      <div class="clp-cap" aria-live="polite"></div>
+      ${still ? `<div class="clp-bar"><button class="clp-b" type="button" data-a="back" aria-label="Back a scene">${ICON.back}</button><span class="clp-n"></span><button class="clp-b main" type="button" data-a="next" aria-label="Next scene">${ICON.next}</button></div>`
+        : `<div class="clp-bar"><button class="clp-b main" type="button" data-a="play" aria-label="Play">${ICON.play}</button><input type="range" min="0" max="1000" value="0" aria-label="Position in the clip"><span class="clp-t"></span><button class="clp-b" type="button" data-a="again" aria-label="Start again">${ICON.again}</button></div>`}
+      <div class="clp-tag">${def.tag || `A reconstruction, drawn in the studio${def.after ? `: ${def.after}` : ''}.`}</div>`;
     host.appendChild(box);
-    const svg = box.querySelector('svg'), cap = box.querySelector('.cl-cap'), range = box.querySelector('input'), tEl = box.querySelector('.cl-t'), nEl = box.querySelector('.cl-n');
+    const svg = box.querySelector('svg'), cap = box.querySelector('.clp-cap'), range = box.querySelector('input'), tEl = box.querySelector('.clp-t'), nEl = box.querySelector('.clp-n');
     const playB = box.querySelector('[data-a=play]');
     let t = 0, k = 0, shown = -1, playing = false, raf = 0, last = 0, seen = false, dead = false;
     const hit = new Set();
@@ -335,7 +334,7 @@
     if (!sc) return '';
     const p = sc.hold == null ? 1 : sc.hold;
     let t = 0; for (let i = 0; i < k; i++) t += def.scenes[i].d;
-    return `<svg class="cl-svg" viewBox="0 0 ${W} ${def.h || 200}" role="img" aria-label="${esc(strip(sc.cap))}">${sc.draw(p, K, t + sc.d * p)}</svg>`;
+    return `<svg class="clp-svg" viewBox="0 0 ${W} ${def.h || 200}" role="img" aria-label="${esc(strip(sc.cap))}">${sc.draw(p, K, t + sc.d * p)}</svg>`;
   };
 
   /* ---------- clip ---------- */
@@ -361,10 +360,10 @@
     const list = cfg.tellers || [];
     let cur = cfg.start || 0, pl = null;
     const seen = new Set();
-    const w = el('div', 'cl-tel'); host.appendChild(w);
+    const w = el('div', 'clp-tel'); host.appendChild(w);
     const noun = cfg.noun || 'telling';
-    w.innerHTML = `<div class="cl-told"><span class="lb">${cfg.label || 'Told by'}</span><div class="cl-pick"></div></div><dl class="cl-who"></dl><div class="cl-slot"></div>${cfg.watch && !cfg.static ? '<div class="cl-need" aria-live="polite"></div>' : ''}`;
-    const pick = w.querySelector('.cl-pick'), who = w.querySelector('.cl-who'), slot = w.querySelector('.cl-slot'), need = w.querySelector('.cl-need');
+    w.innerHTML = `<div class="clp-told"><span class="lb">${cfg.label || 'Told by'}</span><div class="clp-pick"></div></div><dl class="clp-who"></dl><div class="clp-slot"></div>${cfg.watch && !cfg.static ? '<div class="clp-need" aria-live="polite"></div>' : ''}`;
+    const pick = w.querySelector('.clp-pick'), who = w.querySelector('.clp-who'), slot = w.querySelector('.clp-slot'), need = w.querySelector('.clp-need');
     function head() {
       pick.innerHTML = list.map((x, i) => `<button type="button" data-i="${i}" aria-pressed="${i === cur}">${esc(x.name)}${cfg.watch && seen.has(i) ? '<span class="sn">watched</span>' : ''}</button>`).join('');
       if (need) need.textContent = seen.size === list.length ? `You have watched every ${noun}.` : `Watch each ${noun} to the end: ${seen.size} of ${list.length} watched.`;
@@ -400,15 +399,15 @@
     const vs = sc.voices || [];
     let v = 0, opened = false, off = false;
     const box = el('div', 'mw', `
-      ${vs.length > 1 ? `<div class="cl-as"><span class="lb">${sc.as || 'Tell it as'}</span><div class="cl-pick">${vs.map((x, i) => `<button type="button" data-v="${i}" aria-pressed="${i === 0}">${esc(x.name)}</button>`).join('')}</div></div>` : ''}
-      <div class="small cl-vn"></div>
+      ${vs.length > 1 ? `<div class="clp-as"><span class="lb">${sc.as || 'Tell it as'}</span><div class="clp-pick">${vs.map((x, i) => `<button type="button" data-v="${i}" aria-pressed="${i === 0}">${esc(x.name)}</button>`).join('')}</div></div>` : ''}
+      <div class="small clp-vn"></div>
       <div class="row mw-in"><textarea class="field" maxlength="1200" aria-label="${sc.aria || 'Your telling'}" placeholder="${sc.placeholder || 'I saw … (three or four sentences, as this person)'}"></textarea><button class="btn mic" type="button" hidden></button></div>
-      <div class="row"><button class="btn small cl-44" type="button" data-cmp disabled>${sc.cmp || 'What a strong telling does'}</button><button class="btn quiet small cl-44" type="button" data-coach disabled>Ask the Coach</button></div>
+      <div class="row"><button class="btn small" type="button" data-cmp disabled>${sc.cmp || 'What a strong telling does'}</button><button class="btn quiet small" type="button" data-coach disabled>Ask the Coach</button></div>
       <div class="mw-coach"></div>
       <div class="mw-pts" hidden><div class="lab">${sc.tick || 'Tick each one your telling does'}</div><div class="mw-list">${(sc.points || []).map((pt, k) => `<button class="mw-pt" type="button" aria-pressed="false" data-k="${k}"><span class="bx" aria-hidden="true"></span><span>${pt}</span></button>`).join('')}</div>
-        <div class="row"><button class="btn quiet small cl-44" type="button" data-model>${sc.modelBtn || 'Read one telling'}</button></div><div class="mw-model"></div></div>`);
+        <div class="row"><button class="btn quiet small" type="button" data-model>${sc.modelBtn || 'Read one telling'}</button></div><div class="mw-model"></div></div>`);
     host.appendChild(box);
-    const ta = box.querySelector('textarea'), cmp = box.querySelector('[data-cmp]'), coach = box.querySelector('[data-coach]'), pts = box.querySelector('.mw-pts'), vn = box.querySelector('.cl-vn');
+    const ta = box.querySelector('textarea'), cmp = box.querySelector('[data-cmp]'), coach = box.querySelector('[data-coach]'), pts = box.querySelector('.mw-pts'), vn = box.querySelector('.clp-vn');
     const setV = () => {
       vn.innerHTML = vs[v] ? vs[v].note : '';
       box.querySelectorAll('[data-v]').forEach((b) => b.setAttribute('aria-pressed', String(+b.dataset.v === v)));

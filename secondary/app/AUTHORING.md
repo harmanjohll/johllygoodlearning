@@ -125,7 +125,7 @@ S.widget('raybox', (host, cfg, ctx) => {
 Requirements:
 
 - Self contained: plain DOM, SVG or canvas. No libraries, no network, no images.
-- Styles go in once through `S.css('<file>', cssText)`, with a class prefix of your own. `widgets/number.js` loads first, so its small helpers are available: `.nw` (centred grid), `.nw-line` (a maths line), `.nw-note` (a status line; add `.bad` for a correction), `.nw-ctl` (a row of controls), `.nw-step` (round stepper button).
+- Styles go in once through `S.css('<file>', cssText)`, with a class prefix of your own. Run `python3 tools/clashtest.py`: it fails if two files style one class differently. `widgets/number.js` loads first, so its small helpers are available: `.nw` (centred grid), `.nw-line` (a maths line), `.nw-note` (a status line; add `.bad` for a correction), `.nw-ctl` (a row of controls), `.nw-step` (round stepper button).
 - Colour only through tokens: `--bg --bg2 --paper --ink --ink2 --ink3 --line --line2 --subj --soft --shu --ok --on`. `--subj` is the subject colour, `--on` is the text colour on a `--subj` fill, `--shu` is the one warm accent. Fonts: `--display --text --mono --math`. Canvas code must read tokens with `getComputedStyle` and repaint on `Studio.onTheme(fn)`.
 - Fits a 350 px wide column with no horizontal scroll; scales up to 520 px. Use `width:100%` and a `viewBox`.
 - Touch first. Targets at least 44 px. Dragging uses pointer events with `touch-action:none` on the drag surface only, and every drag has a tap or stepper alternative. Anything tappable is a `button` or has `tabindex="0"`, a role and an `aria-label`.

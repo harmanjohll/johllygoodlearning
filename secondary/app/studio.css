@@ -92,7 +92,7 @@ body.in-lesson .top{display:none}
 .btn.subj:hover{background:color-mix(in srgb,var(--subj) 86%,var(--ink))}
 .btn.quiet{border-color:transparent}
 .btn.quiet:hover{border-color:var(--line)}
-.btn.small{min-height:38px;padding:0 13px;font-size:14.5px}
+.btn.small{min-height:44px;padding:0 13px;font-size:14.5px}
 .btn.big{min-height:54px;font-size:17px;padding:0 26px}
 .btn.wide{width:100%}
 .btn:disabled{opacity:.38;cursor:default;pointer-events:none}
