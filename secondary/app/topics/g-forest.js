@@ -3,7 +3,7 @@
    Scope: MOE Lower Secondary Geography syllabus (G2/G3, 2021),
    Thematic Question 1, Topic 1.2, Tropical Rainforests and
    Mangroves, taught in Sec 1.
-   This file holds the first five lessons:
+   This file holds all seven lessons:
    1 Two forests (GQ1, characteristics): evergreen, diversity of plant
      species, and structure: the emergent, canopy and undergrowth
      layers of a rainforest, and the horizontal zonation of a
@@ -27,8 +27,13 @@
      (longhouse, stilt house), raw materials (wood, minerals),
      recreation (trekking, camping) and food (hunting and gathering,
      aquaculture).
-   Still to come: deforestation (the rest of GQ3), and managing the
-   forests (GQ4).
+   6 When forests are cleared (GQ3, the effects of taking resources):
+     extraction, deforestation, and the enhanced greenhouse effect,
+     read from a schematic diagram and a graph, as the syllabus asks.
+   7 Looking after forests (GQ4): protecting areas (national parks,
+     biosphere reserves), regulating forestry (controlled logging),
+     rehabilitating disturbed areas (reforestation) and public
+     education (guided nature walks), and judging each of them.
    Flagged:
    - The syllabus gives high annual rainfall as a condition. The
      lesson adds that the rain falls all year, with little or no dry
@@ -63,8 +68,32 @@
      claims about forests are often wrong in the same few ways.
    - The land with seven uses, the creek and its four people, the
      orchard, the road and the village meeting are imagined.
-   - The voices on the shore are imagined models and are labelled so.
-     The two source cards are real.
+   - Lesson 6 goes a step beyond the syllabus wording in three places:
+     soil and floods, and fewer kinds of life, as effects of clearing
+     beside the greenhouse effect; the haze of 2015; and the point
+     that a yearly loss can fall while the forest still shrinks. The
+     first two are effects on the physical environment and on people
+     that Alexey can see for himself in Singapore.
+   - The article on Singapore's deforestation also reports a debate on
+     whether clearing cut the rainfall (McNair saw no marked change).
+     So the lesson claims the rise in the town's temperature, as
+     Thomson's finding and his explanation, and makes no claim about
+     drought.
+   - The death toll that some studies give for the haze of 2015 is
+     disputed and is left out.
+   - That dug up mangrove mud rots and gives off carbon dioxide is
+     reasoned from the airless mud of lesson 4 and from the Blue
+     carbon article. The screen supposes that nothing was burnt.
+   - The greenhouse diagram, the biosphere reserve, the plot of 13
+     trees and the 30 year island are models or schematic drawings
+     with made up numbers, and each says so (widgets/clearing.js). The
+     three logging rules are typical ones (a least width of trunk, a
+     strip kept beside water, trees kept for wildlife). 60 cm is a
+     round figure for teaching.
+   - The mudflat with a million seedlings, the reef and the mayor are
+     imagined.
+   - The voices on the shore and in the haze are imagined models and
+     are labelled so. The three source cards are real.
    Sources, all read 22 December 2026:
    - Wikipedia: Tropical rainforest; Evergreen; Mangrove; Avicennia;
      Sonneratia; Bruguiera; Rhizophora; Aerial root; Buttress root;
@@ -72,7 +101,17 @@
      distribution; Bukit Timah Nature Reserve; Soil erosion;
      Ecological values of mangroves; Amazon rainforest; Bauxite;
      Longhouse; Iban people; Stilt house; Penan people; Rattan;
-     Marine shrimp farming; MacRitchie Reservoir; Sundarbans.
+     Marine shrimp farming; MacRitchie Reservoir; Sundarbans;
+     Greenhouse effect; Global surface temperature; Greenhouse gas;
+     Methane emissions; Deforestation; Deforestation and climate
+     change; Deforestation of the Amazon rainforest (yearly figures
+     from INPE, Brazil's space agency); Deforestation in Costa Rica;
+     2015 Southeast Asian haze; Peat; Imperata cylindrica (lalang);
+     Blue carbon; Mangrove restoration; Reforestation; Taman Negara;
+     Batek people; Man and the Biosphere Programme; Can Gio Mangrove
+     Forest; Reduced impact logging; Deramakot Forest Reserve;
+     Bukit Timah Expressway bridge (Eco Link); Sungei Buloh Wetland
+     Reserve; Hornbill.
    - Climate means: Wikipedia weather boxes for Singapore, Manaus,
      Cairo and London Heathrow (1991 to 2020), Kisangani, and Mumbai
      (Santacruz).
@@ -82,7 +121,10 @@
      two villages of 2004 and the FAO's caution).
    - Chia Jie Lin, Deforestation in 19th century Singapore,
      BiblioAsia, Apr to Jun 2021 (90 per cent of primary forest lost
-     by the turn of the century).
+     by the turn of the century; the count of plantations; 2,500
+     pounds of wood a day, from Cantley's report of 1883; Wallace's
+     letter of 1854; Thomson's temperatures; the reserves of the
+     1880s).
    - Land outline: Natural Earth, public domain.
    Copy rule: no hyphens or dashes in visible text. Uses NBSP before
    units. "Secrete" and "exclude" are the syllabus's words for salt.
@@ -123,6 +165,20 @@
       nature: 'A newspaper article.',
       purpose: 'To show readers in town a way of life close by that few of them had seen.',
       content: 'The mangrove gave these families wood to sell, fish and crabs, and a place to play. She also calls it a land of mud and sludge.',
+    },
+  };
+  const WALLACE = {
+    type: 'source', short: 'A naturalist, 1854', kind: 'Letter', when: '9 May 1854',
+    title: 'Before many years are out',
+    origin: 'Alfred Russel Wallace, an English naturalist, reached Singapore on 20 April 1854 to collect birds and insects. Bukit Timah was his favourite place for it.',
+    quote: '... it is apparent that but few years can elapse before the whole island will be denuded of its indigenous vegetation, when its climate will no doubt be materially altered (probably for the worse), and countless tribes of interesting insects become extinct ...',
+    text: '<span class="small">elapse: go by. denuded: stripped bare. indigenous vegetation: the plants that belong there. materially: a great deal.</span>',
+    cite: 'A. R. Wallace, letter dated 9 May 1854, Zoologist, 1854, quoted in Chia Jie Lin, Deforestation in 19th Century Singapore, BiblioAsia, April to June 2021.',
+    lens: {
+      origin: 'Written by a naturalist who had been on the island for less than three weeks.',
+      nature: 'A letter, printed that year in a magazine for people who studied animals.',
+      purpose: 'To tell readers at home what he had seen, and what he was afraid would be lost.',
+      content: 'He expects the whole forest to go within a few years, the climate to change and many insects to die out.',
     },
   };
   const KITTEN = {
@@ -436,11 +492,141 @@
     { name: 'A guide', clip: 'gf-uswalk', facts: [['Takes', 'Nothing but photographs'], ['Gets', 'Pay from visitors']] },
   ];
 
+  /* ---------- clearing the forests, and looking after them ---------- */
+  const earth = (G, y = 238) => `<path class="rf-soil" d="M-2 ${G}H342V${y}H-2Z"/>`;
+  const sky = '<rect class="sky" width="340" height="236"/>';
+  const stump = (x, G) => `<rect class="rf-trunk" x="${fx(x - 3)}" y="${G - 8}" width="6" height="8"/>`;
+  // A tree that is felled as u goes from 0 to 1, leaving its stump.
+  const felled = (x, G, h, rx, ry, i, u) => (u > 0.02 ? stump(x, G) : '') + (u < 1 ? `<g transform="rotate(${fx(82 * u)} ${x} ${G})" opacity="${fx((1 - CK.seg(u, 0.7, 1)) * 10) / 10}">${F().rtree(x, G, h, rx, ry, { w: 5, cls: i % 2 ? 'b' : '', seed: i })}</g>` : '');
+  const smoke = (x, y, t, n = 4, s = 1) => { let g = ''; for (let i = 0; i < n; i++) { const ph = (t * 0.22 + i / n) % 1; g += `<circle cx="${fx(x + ph * 26 * s + Math.sin(ph * 7 + i) * 4)}" cy="${fx(y - ph * 74 * s)}" r="${fx((5 + ph * 13) * s)}" style="fill:var(--ink2)" opacity="${fx((1 - ph) * 3.4) / 10}"/>`; } return g; };
+  clip('gf-gambier', {
+    title: 'The plantations that moved', h: 236, tag: 'Drawn in the studio from the facts in this lesson’s sources.',
+    scenes: [
+      { d: 8.5, cap: 'In 1819 there were about 20 gambier and pepper plantations on the island of Singapore. To start one, a planter cut down a patch of forest and planted in its place.', hold: 0.97,
+        draw: (p, K, t) => {
+          const G = 204; let g = sky + K.sun(28, 26, 10, t);
+          [[22, 128, 0], [306, 134, 5]].forEach(([x, h, i]) => { g += F().rtree(x, G, h, 27, 16, { w: 5, cls: i % 2 ? 'b' : '', seed: i }); });
+          [[86, 122, 1], [140, 136, 2], [196, 118, 3], [250, 130, 4]].forEach(([x, h, i], k) => { g += felled(x, G, h, 27, 16, i, K.ease(K.seg(p, 0.08 + k * 0.1, 0.2 + k * 0.1))); });
+          g += earth(G); const v = K.seg(p, 0.58, 0.74);
+          if (v > 0.02) g += `<g opacity="${fx(v * 10) / 10}">${[68, 104, 122, 158, 176, 214, 232, 268].map((x) => K.shrub(x, G, 0.62)).join('')}</g>`;
+          return g + K.person(K.lerp(286, 192, K.ease(K.seg(p, 0.5, 0.9))), G, 1, { face: -1, step: p < 0.9 ? t * 4 : 0 }) + pill(168, 226, 'gambier and pepper', K.seg(p, 0.7, 0.8));
+        } },
+      { d: 9, cap: 'Gambier leaves had to be boiled over a fire. One boiling house could burn more than a tonne of wood a day, and the wood came from the forest around it.', hold: 0.97,
+        draw: (p, K, t) => {
+          const G = 204; let g = sky;
+          [[214, 120, 0], [246, 136, 1], [278, 118, 2], [312, 138, 3]].forEach(([x, h, i], k) => { g += felled(x, G, h, 24, 15, i, K.ease(K.seg(p, 0.16 + k * 0.17, 0.28 + k * 0.17))); });
+          g += earth(G) + '<path class="gv-post" d="M24 204V128M150 204V128"/><path class="gv-roof" d="M8 130L46 92H128L166 130Z"/>' + smoke(98, 92, t, 5);
+          g += K.fire(76, 204, 1.05, t) + K.fire(90, 204, 0.9, t + 1) + '<path class="dark" d="M58 164H108Q106 186 83 187Q60 186 58 164Z" style="opacity:.8"/><path class="ink" d="M54 164H112" style="stroke-width:2.6"/>';
+          for (let r = 0; r < 3; r++) for (let i = 0; i < 4 - r; i++) g += `<circle class="rf-trunk" cx="${118 + i * 9 + r * 4.5}" cy="${199 - r * 8}" r="4.4"/>`;
+          const x = K.lerp(262, 170, (p * 3) % 1); g += K.person(x, G, 1, { face: -1, step: t * 4 }) + `<rect class="rf-trunk" x="${fx(x - 16)}" y="180" width="30" height="5" rx="2.5"/>`;
+          return g + pill(84, 224, 'the boiling house', K.seg(p, 0.05, 0.14)) + pill(262, 40, 'more than a tonne a day', K.seg(p, 0.5, 0.6));
+        } },
+      { d: 10, cap: 'After about 15 years the soil was worn out and firewood was hard to find. So the planter moved on and cleared again. Behind them grew scrub and lalang, a grass that burns easily.', hold: 0.97,
+        draw: (p, K) => {
+          const k = p < 0.3 ? 0 : p < 0.62 ? 1 : 2, P = [[14, 20], [122, 20], [230, 20]];
+          let g = '<rect class="gg-mapl" width="340" height="236"/>';
+          for (let r = 0; r < 9; r++) for (let c = 0; c < 14; c++) { const x = 12 + c * 24 + (r % 2) * 11, y = 14 + r * 26; if (P.some(([a, b], i) => i <= k && x > a - 9 && x < a + 105 && y > b - 9 && y < b + 149)) continue; if (y < 206) g += `<circle class="gg-leaf" cx="${x}" cy="${y}" r="${7 + ((r + c) % 3)}"/>`; }
+          P.forEach(([a, b], i) => {
+            if (i > k) return; const old = i < k;
+            g += `<rect class="${old ? 'cl-sq young' : 'gg-field'}" x="${a}" y="${b}" width="96" height="140" rx="5"/>`;
+            for (let r = 0; r < 5; r++) for (let c = 0; c < 4; c++) g += old ? `<path class="cl-tufts" d="M${a + 16 + c * 21} ${b + 24 + r * 26}q-1 -8 -5 -11M${a + 16 + c * 21} ${b + 24 + r * 26}q1 -8 5 -11"/>` : `<circle class="gg-leaf" cx="${a + 16 + c * 21}" cy="${b + 18 + r * 26}" r="4"/>`;
+            g += K.text(a + 48, b + 158, old ? 'scrub and lalang' : 'plantation', 'lab');
+          });
+          return g + K.text(170, 224, `about year ${k * 15}`, 'lab big');
+        } },
+      { d: 8.5, cap: 'By the late 1840s there were about 400 plantations, and by 1855 more than 540. By about 1900, some 90 per cent of the island’s first forest was gone.', hold: 0.97,
+        draw: (p, K) => {
+          let g = sky + '<path class="ink" d="M30 196H310" style="stroke-width:1.4"/>';
+          [[78, 20, '1819', 0.04], [170, 400, 'late 1840s', 0.22], [262, 540, '1855', 0.46]].forEach(([x, v, y, d]) => { const h = (v / 540) * 146 * K.ease(K.seg(p, d, d + 0.2)); g += `<rect class="rf-band" x="${x - 27}" y="${fx(196 - h)}" width="54" height="${fx(h)}" style="opacity:.55"/>` + K.text(x, 214, y, 'lab') + pill(x, 188 - (v / 540) * 146, v === 20 ? 'about 20' : v === 400 ? 'about 400' : 'over 540', K.seg(p, d + 0.18, d + 0.26)); });
+          return g + K.text(76, 22, 'plantations', 'lab2');
+        } },
+    ],
+  });
+
+  // Four people and one haze, 2015. Imagined views; the setting is from the sources.
+  const HZ = 'An imagined view, drawn in the studio.';
+  const murk = (o) => `<rect x="0" y="0" width="340" height="236" style="fill:var(--ink2)" opacity="${o}"/>`;
+  clip('gf-hzfarm', { title: 'The haze, told by a farmer', h: 236, tag: HZ, scenes: [
+    { d: 8, cap: '“A match costs almost nothing. A digger costs more than I earn in a year. I burnt my own small field, as my father did. This year it was so dry that the fire ran on without me.”', hold: 0.92,
+      draw: (p, K, t) => { const G = 196, n = 2 + Math.floor(K.seg(p, 0.15, 0.85) * 8); let g = sky + K.sun(300, 32, 11, t); [[214, 104, 1], [252, 120, 2], [292, 108, 3], [326, 122, 4]].forEach(([x, h, i]) => { g += F().rtree(x, G, h, 24, 15, { w: 5, cls: i % 2 ? 'b' : '', seed: i }); }); g += earth(G); for (let i = 0; i < n; i++) g += K.fire(86 + i * 25, G, 0.7 + (i % 3) * 0.22, t + i); return g + smoke(116, G - 24, t, 5) + smoke(196, G - 24, t + 1.3, n > 5 ? 5 : 0) + K.person(46, G, 1.25, { arms: p > 0.55 ? 'up' : 'down' }); } } ] });
+  clip('gf-hzfire', { title: 'The haze, told by a firefighter', h: 236, tag: HZ, scenes: [
+    { d: 8, cap: '“The ground here is peat, old plants packed down and dried out. The fire goes down into it. We put out the top, and next morning smoke comes up somewhere else.”', hold: 0.92,
+      draw: (p, K, t) => { const G = 128; let g = sky + murk(0.16) + `<path class="rf-mud" d="M-2 ${G}H342V238H-2Z"/>`; for (let i = 0; i < 26; i++) g += `<ellipse class="gv-litter" cx="${(i * 53) % 336}" cy="${144 + ((i * 29) % 84)}" rx="8" ry="2" style="opacity:.6"/>`; [[150, 170], [196, 184], [242, 172], [288, 186]].forEach(([x, y], i) => { if (p > 0.1 + i * 0.12) g += K.fire(x, y + 10, 0.85, t + i); }); const v = K.seg(p, 0.55, 0.65); g += smoke(288, G, t, v > 0.1 ? 6 : 0, 0.9) + K.person(62, G, 1.25, { arms: 'point' }) + '<path class="ink" d="M78 102L104 108" style="stroke-width:3"/>'; for (let i = 0; i < 6; i++) { const u = (t * 0.7 + i / 6) % 1; g += K.drop(106 + u * 54, 106 - 16 * Math.sin(u * 3.1) + u * 18, 0.45); } return g + pill(100, 216, 'dry peat', K.seg(p, 0.2, 0.3)); } } ] });
+  clip('gf-hznurse', { title: 'The haze, told by a nurse', h: 236, tag: HZ, scenes: [
+    { d: 8, cap: '“In Central Kalimantan the old people and the babies come to us first, with coughs that will not stop. We tell them to stay indoors, but the smoke is indoors as well.”', hold: 0.92,
+      draw: (p, K, t) => { const G = 200; let g = sky + earth(G) + '<rect class="gv-wall" x="34" y="104" width="150" height="96"/><path class="gv-roof" d="M20 106L52 74H166L198 106Z"/><rect class="dark" x="92" y="146" width="34" height="54" style="opacity:.55"/><rect class="gl" x="48" y="122" width="26" height="22"/><rect class="gl" x="146" y="122" width="26" height="22"/>'; g += K.person(214, G, 1.15, { robe: true, arms: 'give', face: 1 }); [[250, 1, false], [276, 0.7, true], [300, 1.05, true]].forEach(([x, s, r], i) => { g += K.person(x + (1 - K.ease(K.seg(p, 0.05, 0.4))) * 60, G, s, { robe: r, face: -1, bow: i !== 1, step: p < 0.4 ? t * 3 + i : 0 }); }); return g + murk(0.3 + 0.03 * Math.sin(t)); } } ] });
+  clip('gf-hzpupil', { title: 'The haze, told by a pupil in Singapore', h: 236, tag: HZ, scenes: [
+    { d: 8, cap: '“My school was closed on Friday, like every other. My grandmother shut the windows and we stayed in. I never saw a fire. It was hundreds of kilometres away, across the sea.”', hold: 0.92,
+      draw: (p, K, t) => { let g = sky; [[10, 92, 44], [60, 66, 50], [118, 104, 40], [166, 78, 52], [226, 98, 44], [278, 62, 54]].forEach(([x, y, w]) => { g += `<rect class="gv-wall" x="${x}" y="${y}" width="${w}" height="${200 - y}"/>`; for (let r = 0; r < 5; r++) for (let c = 0; c < 3; c++) if (y + 12 + r * 18 < 190) g += `<rect class="dark" x="${x + 7 + c * 13}" y="${y + 10 + r * 18}" width="6" height="8" style="opacity:.35"/>`; }); g += murk(0.34 + 0.12 * K.ease(K.seg(p, 0, 0.5))); g += '<path class="gv-post" d="M0 0H340V236H0ZM170 0V236" style="stroke-width:9"/><path class="gv-roof" d="M-2 206H342V238H-2Z"/>'; return g + K.person(120, 210, 1.7, { robe: false }) + K.person(222, 210, 1.9, { robe: true, face: -1, arms: p < 0.4 ? 'up' : 'down' }); } } ] });
+  const HAZE = [
+    { name: 'A farmer with a small field', clip: 'gf-hzfarm', facts: [['Where', 'Sumatra'], ['Says', 'Fire is the only way I can afford']] },
+    { name: 'A firefighter', clip: 'gf-hzfire', facts: [['Where', 'Kalimantan'], ['Says', 'The ground itself is burning']] },
+    { name: 'A nurse', clip: 'gf-hznurse', facts: [['Where', 'Central Kalimantan'], ['Says', 'The weakest come to us first']] },
+    { name: 'A pupil', clip: 'gf-hzpupil', facts: [['Where', 'Singapore'], ['Says', 'I never saw a fire']] },
+  ];
+
+  clip('gf-keep', {
+    title: 'Four ways to look after a forest', h: 236, tag: TAG,
+    scenes: [
+      { d: 8.5, cap: 'Protect an area. Bukit Timah became a forest reserve in 1883. Since 1951 a law has protected it for its plants and animals. The city grew up around it.', hold: 0.97,
+        draw: (p, K, t) => {
+          const G = 206; let g = sky + K.sun(26, 24, 9, t);
+          const hill = (x) => G - 54 * Math.exp(-((x - 170) ** 2) / 3600);
+          [[106, 62, 1], [130, 74, 2], [154, 70, 3], [180, 78, 4], [206, 66, 5], [230, 60, 6]].forEach(([x, h, i]) => { g += F().rtree(x, hill(x) + 2, h, 19, 12, { w: 4, cls: i % 2 ? 'b' : '', seed: i }); });
+          g += `<path class="rf-soil" d="M-2 ${G}${Array.from({ length: 35 }, (_, i) => `L${i * 10} ${fx(hill(i * 10))}`).join('')}V238H-2Z"/>`;
+          const b = (x, w, h, d) => { const u = K.ease(K.seg(p, d, d + 0.18)); return u > 0.02 ? `<rect class="gv-wall" x="${x}" y="${fx(G - h * u)}" width="${w}" height="${fx(h * u)}"/>` : ''; };
+          g += b(4, 26, 78, 0.42) + b(34, 22, 104, 0.5) + b(284, 24, 96, 0.46) + b(311, 25, 70, 0.56);
+          return g + `<path class="cl-park" d="M80 ${G + 5}V${G - 7}M100 ${G + 5}V${G - 9}M240 ${G + 5}V${G - 9}M260 ${G + 5}V${G - 7}M76 ${G - 2}H104M236 ${G - 2}H264"/>` + pill(170, 228, 'a nature reserve', K.seg(p, 0.12, 0.2));
+        } },
+      { d: 9, cap: 'Regulate the cutting. In controlled logging a few large trees are taken from one part of a forest, and that part is then left to grow for twenty years or more.', hold: 0.97,
+        draw: (p, K, t) => {
+          const G = 204; let g = sky; const back = K.seg(p, 0.6, 0.95);
+          [[26, 96, 1, 0], [70, 146, 2, 1], [112, 92, 3, 0], [156, 108, 4, 0], [204, 150, 5, 1], [246, 90, 6, 0], [290, 104, 7, 0], [326, 88, 8, 0]].forEach(([x, h, i, c], k) => { g += c ? felled(x, G, h, 28, 17, i, K.ease(K.seg(p, 0.1 + k * 0.05, 0.24 + k * 0.05))) : F().rtree(x, G, h * (1 + 0.24 * back), 22, 14, { w: 4.4, cls: i % 2 ? 'b' : '', seed: i }); });
+          g += earth(G); if (back > 0.05) [86, 188, 220].forEach((x, i) => { g += F().rtree(x, G, 18 + 34 * back, 9, 6, { w: 2, cls: 'c', seed: i }); });
+          return g + pill(136, 24, 'two large trees taken', K.seg(p, 0.36, 0.44) * (1 - K.seg(p, 0.56, 0.6))) + pill(170, 24, 'twenty years later', K.seg(p, 0.66, 0.74)) + (p < 0.5 ? K.person(178, G, 1, { arms: 'point', face: -1 }) : '');
+        } },
+      { d: 8.5, cap: 'Rehabilitate land that has been damaged. At Pulau Semakau, 13 hectares of mangrove were lost when a landfill was built in the 1990s. Some 400,000 seedlings were planted to replace them.', hold: 0.97,
+        draw: (p, K, t) => {
+          const n = Math.floor(K.seg(p, 0.08, 0.6) * 13), grow = K.ease(K.seg(p, 0.66, 0.98)); let g = sky + '<path class="rf-water" d="M-2 176H342V206H-2Z"/>' + K.waves(t, 178, 190).replace(/class="wv"/g, 'class="gg-wv"') + '<path class="rf-mud" d="M-2 190Q170 180 342 192V238H-2Z"/>';
+          for (let i = 0; i < n; i++) { const x = 22 + i * 25; g += grow > 0.05 ? F().mtree('prop', x, () => 194, 0.24 + 0.52 * grow) : `<path class="cl-tufts" d="M${x} 196V178M${x} 181q-5 -5 -8 -3M${x} 181q5 -5 8 -3" style="stroke-width:2"/>`; }
+          return g + (p < 0.64 ? K.person(24 + n * 25 + 8, 198, 1.05, { bow: true, arms: 'give', step: t * 2 }) : '') + pill(170, 24, grow > 0.05 ? 'some years later' : 'seedlings, planted by hand', K.seg(p, 0.12, 0.2));
+        } },
+      { d: 9, cap: 'Teach the public. Guides lead walks at Sungei Buloh, and over 400 school visits come each year. It was saved because people who knew its birds asked for it in 1986.', hold: 0.97,
+        draw: (p, K, t) => {
+          const x = K.lerp(36, 126, K.ease(p)); let g = sky + F().mtree('prop', 66, () => 176, 1.3) + F().mtree('prop', 268, () => 174, 1.45) + '<path class="rf-water" d="M-2 168H342V200H-2Z"/>' + '<path class="rf-mud" d="M-2 194H342V238H-2Z"/><path class="gv-post" d="M30 158V206M92 158V206M154 158V206M216 158V206M278 158V206"/><path class="ink" d="M-2 157H342" style="stroke-width:4"/><path class="thin" d="M-2 140H342M30 140V157M92 140V157M154 140V157M216 140V157M278 140V157"/>';
+          g += K.person(x + 58, 156, 1.05, { arms: 'point', step: t * 2 }) + [0, 1, 2, 3].map((i) => K.person(x + 34 - i * 14, 156, 0.72, { step: t * 2 + i, robe: i % 2 === 1 })).join('');
+          for (let i = 0; i < 4; i++) g += K.bird(K.lerp(350 + i * 22, 208 + i * 26, K.ease(K.seg(p, 0.1, 0.8))), 52 + (i % 2) * 18 + 3 * Math.sin(t * 2 + i), 0.8, -1);
+          return g + pill(110, 26, 'a guided walk', K.seg(p, 0.12, 0.2));
+        } },
+    ],
+  });
+
+  // Longer than it is tall, scaled, with its nose to the ground.
+  const pangolin = (x, y, s = 1, dir = 1) => `<g transform="translate(${fx(x)} ${fx(y)}) scale(${s * dir} ${s})"><path class="rf-trunk" d="M-26 -1Q-16 -5 -12 -8Q-2 -17 10 -10Q18 -6 24 0Q16 0 11 -1L-12 -1Q-20 2 -26 -1Z"/><path class="thin" d="M-9 -8q3 3 1 7M-3 -11q4 4 2 9M4 -11q4 4 2 9M10 -9q3 3 2 7M-16 -4q2 2 1 3"/><path class="ink" d="M-7 -1V3M7 -1V3" style="stroke-width:2.4"/><circle class="dark" cx="19" cy="-3" r="1"/></g>`;
+  const car = (x, y, dir = 1) => `<g transform="translate(${fx(x)} ${y}) scale(${dir} 1)"><path class="gv-roof" d="M-20 0V-8L-12 -10L-6 -17H8L14 -10L20 -8V0Z"/><circle class="dark" cx="-11" cy="0" r="4"/><circle class="dark" cx="11" cy="0" r="4"/></g>`;
+  clip('gf-link', {
+    title: 'One forest, cut in two', h: 236, tag: 'Drawn in the studio from the facts in this lesson’s sources. The animals are drawn larger than life.',
+    scenes: [
+      { d: 8.5, cap: 'In 1986 the Bukit Timah Expressway cut one forest into two. Animals that tried to cross were hit by cars. From 1994 to 2014, about two pangolins died this way each year.', hold: 0.97,
+        draw: (p, K, t) => {
+          let g = sky + [[18, 104, 1], [48, 120, 2], [78, 100, 3], [262, 102, 4], [292, 122, 5], [322, 104, 6]].map(([x, h, i]) => F().rtree(x, 170, h, 22, 14, { w: 5, cls: i % 2 ? 'b' : '', seed: i })).join('');
+          g += '<path class="rf-soil" d="M-2 170H100L112 204H228L240 170H342V238H-2Z"/><path class="dark" d="M112 204H228V212H112Z" style="opacity:.75"/>';
+          const u = (t * 0.35) % 1; g += car(K.lerp(136, 150, Math.sin(t * 9) * 0.5 + 0.5), 201) + (u < 0.5 ? car(204, 201, -1) : '');
+          return g + pangolin(K.lerp(30, 84, K.ease(K.seg(p, 0.05, 0.6))), 167, 1) + pill(170, 60, 'the expressway', K.seg(p, 0.1, 0.2)) + pill(58, 190, 'a pangolin', K.seg(p, 0.4, 0.5));
+        } },
+      { d: 9, cap: 'In 2012 a bridge covered in native trees and shrubs joined the two again. Pangolins, civets and birds have been seen to use it. From April 2014 to October 2015 no dead pangolin was found nearby.', hold: 0.97,
+        draw: (p, K, t) => {
+          let g = sky + [[18, 100, 1], [52, 112, 2], [292, 114, 5], [324, 100, 6]].map(([x, h, i]) => F().rtree(x, 150, h, 22, 14, { w: 5, cls: i % 2 ? 'b' : '', seed: i })).join('') + [[104, 46, 3], [142, 40, 4], [184, 44, 7], [226, 48, 8]].map(([x, h, i]) => F().rtree(x, 150, h, 13, 9, { w: 3, cls: i % 2 ? 'b' : 'c', seed: i })).join('');
+          g += '<path class="rf-soil" d="M-2 150H342V238H-2Z"/><path class="sky" d="M108 222Q110 172 170 170Q230 172 232 222Z" style="stroke:var(--ink);stroke-width:1.2"/><path class="dark" d="M106 220H234V228H106Z" style="opacity:.75"/>' + car(K.lerp(136, 150, Math.sin(t * 9) * 0.5 + 0.5), 217) + car(202, 217, -1);
+          return g + pangolin(K.lerp(40, 276, K.ease(K.seg(p, 0.12, 0.92))), 147, 1) + K.bird(K.lerp(30, 250, K.ease(p)), 50 + 4 * Math.sin(t * 2), 0.8, 1) + pill(170, 26, 'the bridge, planted with trees', K.seg(p, 0.1, 0.2));
+        } },
+    ],
+  });
+
   S.topic({
     id: 'g-forest', subject: 'geography', floor: 1,
     unit: 'Sec 1: Thematic Question 1, Topic 1.2',
-    blurb: 'Two forests of the hot, wet tropics: the rainforest on land and the mangrove at the edge of the sea. What they are like, where they grow, what they do for the Earth, and how people live from them.',
-    coming: ['When forests are cleared', 'Looking after forests'],
+    blurb: 'Two forests of the hot, wet tropics: the rainforest on land and the mangrove at the edge of the sea. What they are like, where they grow, what they do for the Earth, how people live from them, and what happens when they are cleared or cared for.',
     storyIntro: 'Nine pictures, from the rainforest’s roof to seedlings on the mud. Read them before the lessons or after them.',
     story: [
       { y: 'All year', title: 'Green in every month', lesson: 'two', clip: 'gf-glance', scene: 0,
@@ -457,9 +643,9 @@
         text: 'They are homes to a great many living things. They store carbon, give out oxygen, and protect the soil and the coast.' },
       { y: 'Jurong, 1951', title: 'Living from the mangrove', lesson: 'people', clip: 'gf-glance', scene: 6,
         text: 'Families of bakau cutters sell firewood, fish and catch crabs. Their children race along the mudbanks and the plank bridges.' },
-      { y: '1819 to 1900', title: 'The forest goes', clip: 'gf-glance', scene: 7,
+      { y: '1819 to 1900', title: 'The forest goes', lesson: 'clear', clip: 'gf-glance', scene: 7,
         text: 'Gambier and pepper farms, timber and a growing town clear the land. By about 1900 some 90 per cent of Singapore’s first forest has gone.' },
-      { y: 'Since 1883', title: 'Kept, and planted again', clip: 'gf-glance', scene: 8,
+      { y: 'Since 1883', title: 'Kept, and planted again', lesson: 'care', clip: 'gf-glance', scene: 8,
         text: 'Bukit Timah becomes a forest reserve in 1883. About a century later, 400,000 mangrove seedlings are planted at Pulau Semakau.' },
     ],
 
@@ -884,6 +1070,189 @@
         say: { prompt: 'Describe how people depend on mangroves, with one example of each kind of use.',
           ref: 'People depend on mangroves in several ways. They live there, for example in stilt houses built over the mud, where the tide passes under the floor. They take raw materials, such as mangrove wood for posts and for fuel. They get food by catching crabs and fish among the roots, and by raising prawns in ponds, which is aquaculture. They also visit for recreation, such as walking on a boardwalk to watch birds. Some uses, like ponds, need the trees to be cleared, so they can end the others.' },
       },
+
+      {
+        id: 'clear', title: 'When forests are cleared', mins: 12, ideas: ['lg-defor'],
+        goal: 'Follow what happens after a forest is cleared: on the hillside, across a border and in the air of the whole Earth.',
+        screens: [
+          { type: 'choice', title: 'The plantations that moved',
+            text: `Taking something useful out of nature is ${term('extraction')}. When a forest is cut down or burnt, and the land is put to another use, that is ${term('deforestation')}. Watch how both happened in Singapore.`,
+            fig: { type: 'clip', clip: 'gf-gambier' },
+            ask: 'One plantation used up far more forest than the land it was planted on. Why?',
+            options: ['Its fires needed wood, and in time it moved', 'Its crops spread by themselves into the trees', 'Its owners sold timber to ships in the harbour', 'Its workers needed a large village to live in'], answer: 0,
+            wrong: { 1: 'Watch the third scene. Who cleared the second patch, and why?', 2: 'What does the second scene show the wood being used for?', 3: 'The clip shows no village. What did the boiling house use, day after day?' },
+            hint: 'Look at the second scene for one reason, and at the third for another.',
+            why: 'The wood burnt for one plantation came, in time, from an area as large as the plantation itself. Then the soil wore out and the planter began again somewhere else. A map of the plantations in any one year would show only a part of what had gone.' },
+          { type: 'choice', title: 'A letter from 1854',
+            text: 'Someone saw it happening, and wrote down what he thought would come of it.',
+            fig: Object.assign({ static: true }, WALLACE),
+            ask: 'Which two changes does he expect once the forest has gone?',
+            options: ['A different climate, and the loss of many insects', 'Poorer soil, and planters who leave the island', 'Less rain, and rivers that dry up every year', 'A richer town, and more ships in the harbour'], answer: 0,
+            wrong: { 1: 'That did happen on many plantations. Does he write about soil or planters here?', 2: 'He expects the climate to alter. Does he say how, or mention rivers?', 3: 'Would he call that a change for the worse?' },
+            hint: 'Find the two things that come after the word “when”.',
+            why: 'He was partly right within his own time. A surveyor, J. T. Thomson, compared temperatures taken in the town from the early 1820s to the 1840s and found a rise of 1.38 °C. He put it down to the clearing of the country around. By about 1900, some 90% of the first forest had gone.' },
+          { type: 'widget', title: 'One thing leads to another',
+            text: 'Now think of any forest on a hillside. The harm does not stop when the trees are down.',
+            ask: 'Finish the three chains. Tap a box, then tap what goes in it.',
+            widget: { type: 'effects', goal: { all: true } },
+            why: 'You met the first chain in the storm on three plots. In the third, some birds, hornbills among them, carry the seeds of forest trees to new places. When the birds go, the forest that is left finds it harder to grow again.' },
+          { type: 'widget', title: 'Why the Earth is not frozen',
+            text: `The middle chain needs a closer look. Sunlight warms the ground, and the warm ground gives off heat. A few of the gases in the air take in some of that heat and send part of it back. They are the ${term('greenhouse gases')}, and carbon dioxide is one.`,
+            ask: 'Look at all three kinds of air. What does more of the gas do?',
+            widget: { type: 'airs', goal: { all: true } },
+            why: `This keeping of heat is the ${term('greenhouse effect')}. When people add more of the gases, it grows stronger, and that is the ${term('enhanced greenhouse effect')}. The Earth’s surface was about 1.1 °C warmer in the years 2011 to 2020 than in the second half of the 1800s.` },
+          { type: 'choice', title: 'Shall we be rid of it?',
+            text: 'A classmate says, “The greenhouse effect is bad for the Earth. We should find a way to stop it.”',
+            ask: 'Which is the best reply?',
+            options: ['Without any of it, the Earth would be frozen', 'You are right, and planting trees will stop it', 'It cannot be bad, because it is quite natural', 'It is only bad in the countries near the Equator'], answer: 0,
+            wrong: { 1: 'Trees take in carbon dioxide. Do we want to take away all of it?', 2: 'Some of it is natural. Where does the extra gas come from?', 3: 'Look at the diagram again. Does it show one place, or the whole Earth?' },
+            hint: 'What was the temperature with no greenhouse gases at all?',
+            why: 'The natural effect keeps the Earth at about 15 °C, where without it the mean would be about −18 °C. The trouble is the extra. So the careful word is “enhanced”, and it is worth writing in full.' },
+          { type: 'multi', title: 'From forest to ranch',
+            text: 'In the Brazilian Amazon, most of the land that is cleared becomes pasture for cattle. The trees are cut and burnt, and grass is grown.',
+            ask: 'Which of these leave more greenhouse gas in the air?',
+            options: ['Burning trees give off carbon dioxide', 'Fewer trees are left to take carbon dioxide in', 'Cattle give off methane as they digest grass', 'Ash from the fire feeds the new grass'], answers: [0, 1, 2],
+            wrong: { 3: 'That happens. Does it put any gas into the air?' },
+            hint: 'For each one, ask whether a gas goes into the air, or fails to come out of it.',
+            why: 'Methane is a greenhouse gas too. So a forest turned into a ranch counts more than once: carbon stored for centuries goes up at one time, less is taken in each year after, and the cattle add to it. In 2019, deforestation gave about 11% of the greenhouse gases that people put into the air.' },
+          { type: 'choice', title: 'Good news from Brazil?',
+            text: 'Each point shows how much forest was cleared in the Brazilian Amazon in that one year, measured from satellite pictures.',
+            fig: { type: 'datagraph', x: { label: 'Year', from: 2000, to: 2025, step: 5, minor: 1 }, y: { label: 'Forest cleared that year / thousand km²', from: 0, to: 30, step: 5 }, lines: [{ name: '', dots: true, pts: [[2000, 18.2], [2001, 18.2], [2002, 21.7], [2003, 25.4], [2004, 27.8], [2005, 19.0], [2006, 14.3], [2007, 11.7], [2008, 12.9], [2009, 7.5], [2010, 7.0], [2011, 6.4], [2012, 4.6], [2013, 5.9], [2014, 5.0], [2015, 6.2], [2016, 7.9], [2017, 6.9], [2018, 7.5], [2019, 9.8], [2020, 8.4], [2021, 10.5], [2022, 11.6], [2023, 8.0], [2024, 6.3], [2025, 5.3]] }] },
+            ask: 'The graph is at its lowest in 2012. What happened to the size of the forest that year?',
+            options: ['It shrank, though by less than in other years', 'It grew a little, as cut trees sprang up again', 'It stayed the same, for clearing had stopped', 'It reached the smallest size it has ever been'], answer: 0,
+            wrong: { 1: 'Read the label on the vertical axis. What is being counted?', 2: 'Read the height of the point for 2012. Is it zero?', 3: 'More was cleared in each year after that. When would the forest be smallest?' },
+            hint: 'The graph shows how much was lost in a year, not how much was left.',
+            why: 'About 4,600 km² went in 2012, more than six times the size of Singapore. A falling line here means that the forest is shrinking more slowly. In 2025 about 79% of the forest that stood before 1970 was left.' },
+          { type: 'choice', title: 'Smoke has no passport',
+            text: `In 2015, fires lit to clear land in Sumatra and Kalimantan burnt for months. It was a very dry year, and much of the ground there is ${term('peat')}, made of old dead plants. Hear four people.`,
+            fig: { type: 'tellers', tellers: HAZE, label: 'Told by', noun: 'teller' },
+            ask: 'What can neither the nurse nor the pupil tell us from what they saw?',
+            options: ['Who had lit the fires, and why', 'That smoke can harm people', 'That daily life had changed', 'That the smoke had spread'], answer: 0, cols: 2,
+            wrong: { 1: 'Who came to the nurse, and what was wrong with them?', 2: 'What happened to the pupil’s school?', 3: 'Where was the pupil, and where was the fire?' },
+            hint: 'Each of them saw one end of the story. Which end?',
+            why: 'The farmer could tell them part of it. Companies cleared land with fire as well, because it is cheap. In Indonesia alone more than 28 million people were affected. To understand an event like this, you need people from both ends of it.' },
+          { type: 'voice', title: 'After the haze', open: true, btn: 'Done',
+            text: 'Suppose the four of them could meet once the rain had put out the fires. Choose someone, and speak for them in three or four sentences.',
+            event: 'An imagined meeting after the haze of 2015. The question is what should be done so that it does not happen again. Everyone may speak once.',
+            topic: 'what should be done so that the fires and the haze of 2015 do not happen again',
+            voices: [
+              { name: 'The farmer', note: 'You burn because you cannot pay for anything else. You did not mean the fire to spread.',
+                model: 'You ask me to stop, and I would like to. But the field must be cleared before the rain, and I have two hands and no machine. If my village could share one digger, I would never strike a match again. And please ask the companies too, for their land is a thousand times the size of mine.' },
+              { name: 'The nurse', note: 'You treated the old people and the babies. The smoke got in everywhere.',
+                model: 'I do not think he is a bad man. But I have held a child who could not breathe, and I cannot tell her mother that a match was cheaper. Lend him the machine. Then make a rule about fire on dry peat, and send someone to see that it is kept.' },
+              { name: 'The pupil from Singapore', note: 'Your school was closed. You never saw a fire, and you had not asked who lit them.',
+                model: 'My school shut for a day, and I was glad of the holiday. I did not know that people nearer the fires had it for months. We buy things made with palm oil in my city, so some of this comes back to us. I would rather pay a little more and know that nobody had burnt a forest for it.' },
+            ],
+            points: ['Says what this person lost, or was afraid of losing', 'Offers something that could actually be done', 'Shows some understanding of a person at the other end'],
+            after: 'A telling in someone else’s voice is never marked. The meeting and the speakers are imagined; the fires and the haze were not.' },
+          { type: 'sort', title: 'How far does it reach?',
+            text: 'Clearing a forest harms some things close by. Other effects travel.',
+            ask: 'Sort these by how far each one reaches.', bins: ['That place', 'Countries nearby', 'The whole Earth'],
+            items: [['Soil is washed into the stream below', 0], ['Smoke closes schools across the sea', 1], ['The air holds more carbon dioxide', 2], ['A hornbill loses the hole it nested in', 0], ['Flights are cancelled in the next country', 1], ['The mean temperature creeps up', 2]],
+            hint: 'Ask who would notice if they lived far away, and never heard the news.',
+            why: 'Carbon dioxide mixes into all the air there is, so it makes no difference where the tree burnt. That is why one country’s forest is every country’s business, and also why it is hard to agree on who should pay to keep it.' },
+          { type: 'choice', title: 'Nothing was burnt',
+            text: 'In 1957 about 4 km² of mangrove at Ulu Pandan was given up for raising prawns. To make ponds like these, people cut the trees, dig out the mud and pile it up as banks. Suppose that nothing is burnt.',
+            ask: 'The piled up mud can still give off carbon dioxide for years. Why?',
+            options: ['Air gets into it, so the old leaves in it rot', 'Prawns breathe out more than the trees did', 'Mud makes new carbon as the Sun dries it', 'The tide brings carbon dioxide in from the sea'], answer: 0,
+            wrong: { 1: 'The question is about the mud in the banks. Are there prawns in it?', 2: 'Where had the carbon in the mud come from?', 3: 'The banks stand above the water. What reaches them now that could not before?' },
+            hint: 'Why had so much carbon built up in the mud to begin with?',
+            why: 'The leaves had hardly rotted, because airless mud keeps out the oxygen that decay needs. Dig it up, and the decay starts again. Two centuries ago Singapore had about 75 km² of mangrove. Less than 10 km² is left.' },
+        ],
+        takeaways: [
+          'Deforestation strips the soil of cover, so more of it is washed into rivers. It also takes away habitats, and biodiversity falls.',
+          'Greenhouse gases keep the Earth warm enough for life. When people add more, the enhanced greenhouse effect makes the Earth warmer.',
+          'Clearing forests adds carbon dioxide when trees are burnt or rot, and leaves fewer trees to take it in. This reaches every country, wherever the trees stood.',
+        ],
+        say: { prompt: 'Explain how deforestation contributes to the enhanced greenhouse effect.',
+          ref: 'Trees store carbon in their wood. When a forest is cleared, the trees are often burnt or left to rot, and the carbon goes into the air as carbon dioxide. There are also fewer trees left to take in carbon dioxide by photosynthesis, so more of it stays in the air. Carbon dioxide is a greenhouse gas. It takes in heat given off by the ground and sends part of it back. With more of it in the air, more heat is kept near the Earth’s surface, and the Earth becomes warmer. This is the enhanced greenhouse effect.' },
+      },
+
+      {
+        id: 'care', title: 'Looking after forests', mins: 12, ideas: ['lg-forman'],
+        goal: 'Judge four ways of looking after forests, using places where each has been tried, and make a plan that lasts 30 years.',
+        screens: [
+          { type: 'choice', title: 'Four ways',
+            text: `To manage a forest is to decide how it is used, and to see that the decision is kept. ${term('Sustainable management')} leaves enough for people who are not born yet. Here are four strategies.`,
+            fig: { type: 'clip', clip: 'gf-keep' },
+            ask: 'Which of them can help where a forest has already gone?',
+            options: ['Planting it again', 'Protecting the area', 'Controlled logging', 'Guided nature walks'], answer: 0, cols: 2,
+            wrong: { 1: 'What would a fence be protecting?', 2: 'What is there left to log?', 3: 'Walks may help the next forest. What would people come to see in this one?' },
+            hint: 'Three of the four need a forest to begin with.',
+            why: `Setting land aside, as a ${term('national park')} or a nature reserve, is one way of ${term('conservation')}. ${term('Controlled logging')} limits what is taken. ${term('Reforestation')} puts trees back. ${term('Public education')} works on what people want. Each does something the others cannot.` },
+          { type: 'choice', title: 'What became of the reserves',
+            text: 'Bukit Timah was not the only forest reserve that Singapore made in the 1880s. There were others, at Sembawang, Mandai and Ang Mo Kio among them. Most were used for timber. By 1937 many had been worn out as the island was built up.',
+            ask: 'What does this show about protecting an area?',
+            options: ['Calling it a reserve does nothing unless the rules are kept', 'A reserve on low land can never last as long as one on a hill', 'A reserve lasts only if it is a long way from any town', 'Making many reserves at once leaves each of them weaker'], answer: 0,
+            wrong: { 1: 'Is the height of the land what was different, or what people did there?', 2: 'Look at the city around Bukit Timah in the clip. Is it far away?', 3: 'Nothing here tells us that. What was done in most of them?' },
+            hint: 'They all had the name. What did Bukit Timah have that most of the others did not?',
+            why: 'Bukit Timah was kept from the loggers, and in 1951 a law protected it. Together with the Central Catchment next to it, it still holds over 840 kinds of flowering plants. Protection has to be paid for and watched over, every year.' },
+          { type: 'choice', title: 'Whose park is it?',
+            text: 'Taman Negara, in Malaysia, was set aside in 1938 and 1939. It covers 4,343 km², about six Singapores. The Batek, one of the Orang Asli peoples, had long lived there by hunting and gathering. The park’s law says that Orang Asli may go on using the forest.',
+            ask: 'Suppose the rule had been “nobody may take anything”. Who would have lost most by it?',
+            options: ['The Batek, whose food is in the forest', 'Visitors, who come to walk under the trees', 'Rangers, who are paid to look after the park', 'Loggers, who can cut in some other forest'], answer: 0,
+            wrong: { 1: 'What does a visitor take home?', 2: 'Would they lose their work, or have more of it?', 3: 'They would lose some timber. Have they anywhere else to go?' },
+            hint: 'For which of them is this forest the only one?',
+            why: 'A rule that costs a visitor nothing can cost someone else their whole way of life. The Batek have lived with this forest for a very long time and it is still there. Before you draw a line round a place, find out who is already inside it.' },
+          { type: 'widget', title: 'Three zones',
+            text: `A ${term('biosphere reserve')} tries to protect a place and let people live from it, by dividing it into zones. The idea comes from UNESCO, a part of the United Nations, and there are nearly 800 of them.`,
+            ask: 'Put these six things where they belong.',
+            widget: { type: 'bizone', goal: { all: true } },
+            why: 'Cần Giờ, 40 km from the centre of Ho Chi Minh City in Vietnam, is one of them. About 20,000 hectares of mangrove have been planted there. People make salt, catch fish and guide visitors, and what was the poorest district of the city now earns from its forest.' },
+          { type: 'widget', title: 'Which trees may go?',
+            text: `${term('Forestry')} is the work of growing trees and cutting them for wood. In controlled logging, that work has rules. Here are three that are often used.`,
+            ask: 'Mark every tree that may be felled.',
+            widget: { type: 'felling', goal: { all: true } },
+            why: 'Three trees in 13. Some say that even this is too many, for a logged forest does not soon get back all the life it had. Others answer that a forest which earns money is less likely to be cleared for a plantation. Deramakot, in Sabah, was checked and certified in this way from 1997 to 2019.' },
+          { type: 'choice', title: 'A million seedlings',
+            text: 'A company wants to plant a million mangrove seedlings on a bare mudflat, all of one kind, by the end of the year. It asks for your advice.',
+            ask: 'Which question should come first?',
+            options: ['Why does no mangrove grow there now?', 'Could two million be planted as quickly?', 'Which newspapers will send a photographer?', 'How soon could the trees be cut and sold?'], answer: 0,
+            wrong: { 1: 'If the first million die, will another million help?', 2: 'That helps the company. Does it help a seedling?', 3: 'First they have to live. What might kill them on that mudflat?' },
+            hint: 'Seedlings float in on the tide. If the place suited them, what would you expect to see?',
+            why: 'The mud may be under water for too long, or a bank may be keeping out the tide. Planting one kind without asking has usually failed. Where the water flows as it should, mangroves often come back by themselves. The planting at Pulau Semakau did work, and that is rare enough to be proud of.' },
+          { type: 'choice', title: 'Did the money do it?',
+            text: 'Since 1996, Costa Rica has paid landowners to keep their forest or plant it again. The money comes from a tax on petrol and other fuels. A website says, “The payments of 1996 ended the clearing.”',
+            fig: { type: 'datagraph', x: { label: 'Year', from: 1975, to: 2005, step: 5 }, y: { label: 'Forest cleared that year / thousand hectares', from: 0, to: 60, step: 10 }, lines: [{ name: '', dots: true, pts: [[1977, 52], [1983, 43.6], [1985, 42], [1987, 32], [1991, 17.9], [1996, 18], [2000, 3], [2005, 4.7]] }] },
+            ask: 'What does the graph say to the website?',
+            options: ['Clearing had already fallen a great deal by 1996', 'Clearing stopped for good in the year 1996', 'Clearing rose for some years after 1996', 'Clearing fell by the same amount each year'], answer: 0,
+            wrong: { 1: 'Read the points for 2000 and 2005. Are they at zero?', 2: 'Follow the line on from 1996. Which way does it go?', 3: 'Compare the four years before 1991 with the five years after it.' },
+            hint: 'Cover the right half of the graph with your hand. What was happening before the payments?',
+            why: 'It went from 52,000 hectares a year in 1977 to 18,000 in 1996, before anyone was paid. Then it fell again, to about 3,000 in 2000. So the payments may well have helped, and something else was at work before them. To judge a strategy, look at the years before it as well as after.' },
+          { type: 'choice', title: 'A bridge for pangolins',
+            text: 'Even a protected forest can be cut in two. This one was joined up again.',
+            fig: { type: 'clip', clip: 'gf-link' },
+            ask: 'Guided walks on the bridge began in 2015. They stopped after 2016, so that the animals would not be disturbed. Which two aims had pulled against each other?',
+            options: ['Teaching the public, and protecting the animals', 'Planting new trees, and selling the old ones', 'Keeping the road open, and building the bridge', 'Saving the pangolins, and saving the civets'], answer: 0,
+            wrong: { 1: 'Was anyone cutting timber here?', 2: 'Cars still pass under the bridge. Did either of these stop the other?', 3: 'Both animals use the bridge. Does one get in the way of the other?' },
+            hint: 'What was the good in the walks? And what was the harm?',
+            why: 'Both aims are good, and here they could not both be met. People who have stood on the bridge will speak up for it, yet the animals need it empty. Managing a place means choosing between good things, and saying why.' },
+          { type: 'sort', title: 'Where each one falls short',
+            text: 'No strategy is free of trouble.',
+            ask: 'Match each limit to its strategy.', bins: ['Protecting an area', 'Controlled logging', 'Reforestation', 'Public education'],
+            items: [['People who lived from the land may be shut out', 0], ['Rows of one kind give few animals a home', 2], ['Habits change slowly, and nobody has to listen', 3], ['Someone must check the size of every stump', 1], ['It takes decades to grow what was lost', 2], ['The land can no longer earn from farms or timber', 0]],
+            hint: 'Picture the strategy at work in one place. Who is doing what?',
+            why: 'Knowing the limits is what lets you put strategies together. A park keeps the old trees and does nothing for bare land. Planting mends bare land and cannot bring back an old tree. So a good plan has more than one of them.' },
+          { type: 'widget', title: 'Plan for 30 years',
+            text: `Some strategies work within a few years, which is the ${term('short term')}. Others show only after decades, in the ${term('long term')}. You have 5 to spend on this island, and people here live by selling wood.`,
+            ask: 'Choose a plan, and look at it after 5 years and after 30. Meet all the goals.',
+            widget: { type: 'forestplan', goal: { all: true } },
+            why: 'After 5 years the planted trees are hardly to be seen, and a leader who had to show results by then might never have planted them. After 30 years they are a young forest. Ask of any strategy: when does it start to work, and does it go on working?' },
+          { type: 'sort', title: 'Under the sea',
+            text: 'A coral reef has no trees. All the same, these five plans for one reef belong to the four strategies you know.',
+            ask: 'Which strategy is each plan?', bins: ['Protect an area', 'Regulate the use', 'Repair the damage', 'Teach the public'],
+            items: [['No boat may enter the bay at the north end', 0], ['Fish shorter than 30 cm must be put back', 1], ['Young corals from a tank are fixed to broken reef', 2], ['Divers watch a short film before they go in', 3], ['Only twenty boats may fish, and never at breeding time', 1]],
+            hint: 'Does the plan close a place, limit what is taken, mend something, or change what people know?',
+            why: 'The rule about fish of 30 cm is the rule about trunks of 60 cm in another form: leave the young ones to grow. You can carry these four strategies to a river, a lake or a sea.' },
+        ],
+        takeaways: [
+          'Four strategies help to manage forests sustainably: protecting areas, regulating forestry by controlled logging, rehabilitating land by reforestation, and public education.',
+          'Each has limits. Protection can shut out people who live there, logged forest is slow to recover, planted trees take decades to grow, and education cannot force anyone.',
+          'To judge a strategy, ask what it did in the short term and in the long term, for the forest and for the people. Strategies often work best together.',
+        ],
+        say: { prompt: 'Explain how reforestation helps to manage forests sustainably, and give one of its limits.',
+          ref: 'Reforestation means planting trees on land where the forest has been cleared or damaged. The roots and fallen leaves protect the soil again, and as the trees grow they take in carbon dioxide and become homes for animals. At Pulau Semakau, about 400,000 mangrove seedlings were planted to replace trees that had been destroyed. One limit is time. It takes decades for young trees to do what an old forest did. If only one kind of tree is planted, few kinds of animals can live there.' },
+      },
     ],
 
     keyIdeas: [
@@ -900,6 +1269,11 @@
       { id: 'erosion', text: 'Forests protect land from <b>erosion</b>. Dead leaves take the blow of the rain and roots hold the soil. Mangrove trunks and roots take energy from waves, so the coast wears away less.', say: 'A hillside keeps its trees but loses its layer of dead leaves. What happens in the next storm, and why?' },
       { id: 'uses', text: 'People use the forests as places of <b>habitation</b>, for <b>raw materials</b>, for <b>recreation</b> and for <b>food</b>. Some uses leave the forest standing, and others, such as mines and ponds, remove it.', say: 'Give one example of each of the four ways in which people use the two forests.' },
       { id: 'last', text: 'Living things taken from a forest grow back only if enough are left. A smaller catch each year can give <b>more in the end</b> than a large one.', say: 'Why might catching fewer crabs each year give a village more crabs over 20 years?' },
+      { id: 'cleared', text: '<b>Deforestation</b> leaves soil bare, so rain washes more of it into rivers. It takes away habitats, so <b>biodiversity</b> falls. Smoke from burning can harm people in other countries.', say: 'A forest on a hillside is cut down and burnt. Follow two chains of effects from there.' },
+      { id: 'enhanced', text: '<b>Greenhouse gases</b> take in heat given off by the ground and send some of it back. This <b>greenhouse effect</b> keeps the Earth at about 15 °C. When people add more of the gases, it grows stronger: the <b>enhanced greenhouse effect</b>.', say: 'What is the difference between the greenhouse effect and the enhanced greenhouse effect?' },
+      { id: 'defcarbon', text: 'Deforestation adds to the enhanced greenhouse effect twice over: trees that are burnt or rot give off <b>carbon dioxide</b>, and fewer trees are left to take it in.', say: 'Give the two ways in which clearing a forest leaves more carbon dioxide in the air.' },
+      { id: 'four', text: 'Four strategies help to manage forests sustainably: <b>protect areas</b> (national parks, biosphere reserves), <b>regulate forestry</b> (controlled logging), <b>rehabilitate</b> disturbed land (reforestation) and <b>educate the public</b> (guided walks).', say: 'Name the four strategies, with a real place for as many as you can.' },
+      { id: 'judge', text: 'To judge a strategy, ask what it does in the <b>short term</b> and the <b>long term</b>, for the forest and for the people. Each has limits, so strategies often work best together.', say: 'Choose one strategy. What does it do well, and what can it not do?' },
     ],
     glossary: [
       { term: 'natural vegetation', def: 'The plants that grow in a place without being planted by people.' },
@@ -934,6 +1308,22 @@
       { term: 'recreation', def: 'What people do to rest and enjoy themselves.' },
       { term: 'hunting and gathering', def: 'Living on wild animals and wild plants, without farming.' },
       { term: 'aquaculture', def: 'Raising fish, prawns, crabs or other water animals and plants for food.' },
+      { term: 'extraction', def: 'Taking something useful out of nature, such as timber or an ore.' },
+      { term: 'deforestation', def: 'Cutting down or burning a forest so that the land can be put to another use.' },
+      { term: 'greenhouse gases', def: 'Gases in the air, such as carbon dioxide and methane, that take in heat and send part of it back to the ground.' },
+      { term: 'greenhouse effect', def: 'The keeping of heat near the Earth’s surface by greenhouse gases. It is natural.' },
+      { term: 'enhanced greenhouse effect', def: 'The stronger greenhouse effect that comes from the extra gases people add to the air.' },
+      { term: 'peat', def: 'Ground made of old, dead plants that have hardly rotted. When it is dry it can burn below the surface.' },
+      { term: 'sustainable management', def: 'Deciding how something is used so that it will still be there for people in the future.' },
+      { term: 'conservation', def: 'Protecting nature and using it with care, so that it lasts.' },
+      { term: 'national park', def: 'A large area protected by law for its nature, which people may visit.' },
+      { term: 'biosphere reserve', def: 'A place divided into a core, a buffer zone and a transition zone, so that nature is protected and people can live from it.' },
+      { term: 'forestry', def: 'The work of growing trees and cutting them for wood.' },
+      { term: 'controlled logging', def: 'Cutting only certain trees, under rules, so that the forest can grow back.' },
+      { term: 'reforestation', def: 'Planting trees where a forest has been cleared or damaged.' },
+      { term: 'public education', def: 'Helping people to understand something, so that they choose to look after it.' },
+      { term: 'short term', def: 'Within the next few years.' },
+      { term: 'long term', def: 'Over many years, often decades.' },
     ],
 
     quiz: [
@@ -981,6 +1371,24 @@
       { lesson: 'people', type: 'choice', ask: 'A village’s catch of wild crabs is large for five years, and then falls to almost nothing. Which is the likeliest reason?',
         options: ['More were caught each year than grew back', 'Too few were caught, so the crabs grew old', 'The crabs learnt how to stay out of the traps', 'The mangrove’s mud had filled up with carbon'], answer: 0,
         why: 'Each year fewer crabs were left to breed, so fewer grew back. A smaller catch from the start could have gone on for much longer.' },
+      { lesson: 'clear', type: 'order', ask: 'A hillside is cleared of its forest. Put these in the order in which they happen.',
+        items: ['Nothing covers or holds the soil', 'Rain washes soil down the hill', 'The river fills up with mud', 'The river floods more often'],
+        why: 'Each step brings about the next. Mud takes up room in the river’s channel, so it holds less water and spills over sooner.' },
+      { lesson: 'clear', type: 'multi', ask: 'A forest is burnt to make a ranch. Which of these add to the enhanced greenhouse effect?',
+        options: ['Carbon dioxide from the fire', 'Fewer trees to take in carbon dioxide', 'Methane from the cattle', 'Homes lost by birds and insects'], answers: [0, 1, 2],
+        why: 'The first three leave more greenhouse gas in the air. The loss of homes is just as serious, but it is a loss of biodiversity.' },
+      { lesson: 'clear', type: 'choice', ask: 'A country cleared 9,000 km² of forest last year and 6,000 km² this year. Nothing was planted. What happened to its forest this year?',
+        options: ['It went on shrinking, more slowly', 'It grew by 3,000 km²', 'It stopped shrinking', 'It shrank faster than last year'], answer: 0,
+        why: 'Another 6,000 km² went. That is less than the year before, so the loss was slower, but it was still a loss.' },
+      { lesson: 'care', type: 'choice', ask: 'In a biosphere reserve, where may people live and farm?',
+        options: ['In the transition zone', 'In the buffer zone', 'In the core', 'In all three zones'], answer: 0,
+        why: 'The core is strictly protected. The buffer round it is for study, teaching and quiet visits. People live and work in the transition zone.' },
+      { lesson: 'care', type: 'choice', ask: 'Which of these is controlled logging?',
+        options: ['Felling only trees wider than 60 cm', 'Felling every tree, then planting one kind', 'Closing a forest to everyone for ten years', 'Showing visitors which trees are oldest'], answer: 0,
+        why: 'It limits what may be taken, so that younger trees go on growing. The others are clearing with replanting, protecting an area, and public education.' },
+      { lesson: 'care', type: 'choice', ask: 'A mayor says, “We planted 5,000 trees last year, and there are still no more birds. Reforestation has failed.” What is the best reply?',
+        options: ['Trees take decades to become good homes', 'Birds never come back to a planted forest', 'Five thousand trees will always be too few', 'Birds should have been brought in by hand'], answer: 0,
+        why: 'Reforestation works in the long term. After one year the trees are saplings, with no holes to nest in and little fruit. It is too soon to judge.' },
     ],
 
     explain: [
@@ -996,6 +1404,12 @@
       { q: 'Using examples, describe how people use tropical rainforests and mangroves.', marks: 4,
         points: ['As places to live, such as longhouses or stilt houses', 'For raw materials, such as wood, rattan or minerals', 'For recreation, such as trekking, camping or walking on a boardwalk', 'For food, by hunting and gathering or by aquaculture'],
         model: 'People live in and beside these forests. In Borneo, many families may share one longhouse in the rainforest, and on some coasts people live in stilt houses above the mud. The forests also give raw materials, such as wood for building and bauxite from under the ground. People visit them for recreation, for example to trek and camp in a rainforest. They are a source of food as well: some people hunt and gather in the rainforest, and others raise prawns in ponds on mangrove coasts, which is called aquaculture.' },
+      { q: 'Explain how clearing a tropical rainforest affects the soil, the rivers and the air.', marks: 4,
+        points: ['With no leaves or roots, the soil is not covered or held, so rain washes it away', 'The soil fills rivers with mud, so they flood more', 'Trees that are burnt or rot give off carbon dioxide, and fewer are left to take it in', 'More greenhouse gas keeps more heat near the ground: the enhanced greenhouse effect'],
+        model: 'When a rainforest is cleared, dead leaves no longer cover the soil and roots no longer hold it, so heavy rain washes it down the slope. The soil settles in rivers. Their channels can hold less water, so floods come more often. Clearing also affects the air. If the trees are burnt or left to rot, the carbon in them goes into the air as carbon dioxide, and there are fewer trees to take it in by photosynthesis. Carbon dioxide is a greenhouse gas, so more heat is kept near the Earth’s surface. This adds to the enhanced greenhouse effect.' },
+      { q: '“National parks are the best way to manage tropical rainforests.” How far do you agree?', marks: 6,
+        points: ['Explains how a national park protects a forest, such as rules against logging and hunting', 'Gives an example, such as Taman Negara', 'Gives a limit of parks, such as people shut out, the cost of keeping the rules, or land outside that is still cleared', 'Explains another strategy, such as controlled logging, reforestation or public education', 'Compares the two, for example in the short term and the long term', 'Reaches a judgement and gives a reason for it'],
+        model: 'I agree that national parks are a strong way to manage rainforests, but not that they are enough by themselves. A park protects a large area by law, so logging can be stopped there from the first year. Taman Negara in Malaysia has kept over 4,000 km² of forest since the 1930s. An old forest cannot be made again in one lifetime, so this matters a great deal. Parks have limits, however. People who live from the forest can be shut out unless the law protects their rights, and the rules must be paid for and kept. A park also does nothing for land that is already bare. Reforestation can bring trees back there, although it takes decades. So I think a park should come first, because it saves what cannot be replaced, and other strategies should be used around it.' },
     ],
 
     simulate: [
@@ -1013,6 +1427,10 @@
         prompts: ['How much does the first 100 m take out? How much does the second 100 m take out?', 'Will any belt in this model stop the waves completely? Why do you think so?'] },
       { title: 'A creek of crabs', intro: 'Choose how many crabs to catch each year, and let 20 years go by.', widget: { type: 'take' },
         prompts: ['What is the largest catch that still leaves crabs in the creek after 20 years?', 'If your family needed 200 crabs this year, what would you tell them?'] },
+      { title: 'Three kinds of air', intro: 'Sunlight comes in and heat goes out. Change how much greenhouse gas is in the way.', widget: { type: 'airs', at: 'usual' },
+        prompts: ['How many of the five arrows of heat get out in each case?', 'Which part of the diagram would change if a great many forests were planted?'] },
+      { title: 'A forest plan', intro: 'Any strategies you like, over 30 years, on an imagined island. Nothing is marked.', widget: { type: 'forestplan', pick: ['teach'], year: 30 },
+        prompts: ['Which single strategy keeps the most forest of any kind after 30 years?', 'Which looks better after 5 years than after 30? Who might be tempted by it?'] },
     ],
   });
 })();
