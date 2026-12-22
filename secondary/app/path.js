@@ -18,7 +18,7 @@
 
   /** The four subjects of the school week. `order` is the syllabus order; topics it does not name follow, in catalogue order. */
   const STRANDS = [
-    { id: 'maths', name: 'Mathematics', subjects: ['maths'], order: ['m-num', 'm-rat', 'm-speed', 'm-alg', 'm-geo', 'm-func'] },
+    { id: 'maths', name: 'Mathematics', subjects: ['maths'], order: ['m-num', 'm-rat', 'm-speed', 'm-alg', 'm-geo', 'm-mens', 'm-func'] },
     { id: 'science', name: 'Science', subjects: ['physics', 'chemistry', 'biology'], order: ['p-meas', 'c-exp', 'p-light', 'b-cell', 'c-part', 'p-dyn', 'p-tp', 'c-chg', 'b-eco', 'p-elec', 'b-nuth', 'b-trs', 'b-repro'] },
     { id: 'history', name: 'History', subjects: ['history'], order: ['h-temasek', 'h-port'] },
     { id: 'geography', name: 'Geography', subjects: ['geography'], order: ['g-water', 'g-forest'] },

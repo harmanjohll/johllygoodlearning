@@ -16,7 +16,7 @@ const gcd = (a, b) => { while (b) [a, b] = [b, a % b]; return Math.abs(a); };
 const isPrime = (n) => { if (n < 2) return false; for (let k = 2; k < n; k++) if (n % k === 0) return false; return true; };
 /** Work out an arithmetic expression, with letters given values. */
 const val = (e, at = {}) => {
-  let s = e.replace(/[a-z]/g, (l) => (l in at ? `(${at[l]})` : l)).replace(/×/g, '*').replace(/÷/g, '/').replace(/√(\d+)/g, 'Math.sqrt($1)');
+  let s = e.replace(/[a-z]/g, (l) => (l in at ? `(${at[l]})` : l)).replace(/½/g, '(1/2)').replace(/×/g, '*').replace(/÷/g, '/').replace(/√(\d+)/g, 'Math.sqrt($1)');
   s = s.replace(/(\d|\))\s*(?=\()/g, '$1*').replace(/sqrt\*/g, 'sqrt').replace(/\^/g, '**').replace(/%/g, '*0.01').replace(/\$/g, '');
   s = s.replace(/-\s*((?:\d+(?:\.\d+)?|\([^()]*\)))\s*\*\*/g, '-1*$1**'); // −2^2 is −(2^2)
   if (!/^[\d\s+\-*/().]|^Math/.test(s) || /[a-z]/i.test(s.replace(/Math\.sqrt/g, ''))) return NaN;
@@ -143,7 +143,23 @@ const SOLVE = {
     19: () => (o) => { const [a, b, c] = nums(o); return !(a + b > c && b + c > a && a + c > b); },
     20: (q) => { const [a, b] = nums(q.text); let c = 1, last = 0; for (; c < 60; c++) if (a + b > c && a + c > b && b + c > a) last = c; return last; },
   },
+  // Mensuration: areas from the corners of the figure as drawn, and perimeters by walking round its outside edge.
+  'm-mens': {
+    0: (q) => shoelace(q.fig.shapes[0].d),
+    1: (q) => { const [b, c, , h] = nums(q.text); return b * Math.sin(Math.asin(h / c)); },
+    2: (q) => { const [b, s, h] = nums(q.text), l = Math.sqrt(s * s - h * h), a = shoelace([[0, 0], [b, 0], [b + l, h], [l, h]]); return (o) => near(nums(o)[0], a); },
+    3: (q) => shoelace(q.fig.shapes[0].d),
+    4: (q) => { const a = shoelace(q.fig.shapes[0].d); return (o) => near(val(o), a); },
+    5: (q) => { const [A, h, a] = nums(q.text); for (let x = 0.5; x < 80; x += 0.5) if (near(shoelace([[0, 0], [a, 0], [x, h], [0, h]]), A)) return x; return NaN; },
+    6: (q) => { const { W, H, w, h } = q.fig; return round([[0, 0], [W, 0], [W, H - h], [W - w, H - h], [W - w, H], [0, H]]); },
+    7: (q) => { const [w, h] = nums(q.text); return w * h + (w * w * 22) / 7 / 8; },
+    8: (q) => { const [w, d, L, T] = nums(q.text), x = (L - w) / 2, p = round([[0, 0], [L, 0], [L, T], [x + w, T], [x + w, T - d], [x, T - d], [x, T], [0, T]]); return (o) => near(nums(o)[0], p); },
+    9: (q) => { const [L, T, p] = nums(q.text); return 2 * p * (L + 2 * p) + 2 * p * T; }, // two long strips and two short ones
+  },
 };
+/** The area inside a list of corners, and the distance round them. */
+function shoelace(p) { let s = 0; p.forEach((a, i) => { const b = p[(i + 1) % p.length]; s += a[0] * b[1] - b[0] * a[1]; }); return Math.abs(s) / 2; }
+function round(p) { return p.reduce((s, a, i) => { const b = p[(i + 1) % p.length]; return s + Math.hypot(a[0] - b[0], a[1] - b[1]); }, 0); }
 /** The angle at b, from the corners a figure is drawn with, to the nearest half degree. */
 function corner(f, a, b, c) { const d = (p) => Math.atan2(f.pts[p][1] - f.pts[b][1], f.pts[p][0] - f.pts[b][0]), v = (Math.abs(d(a) - d(c)) * 180) / Math.PI; return Math.round((v > 180 ? 360 - v : v) * 2) / 2; }
 /** Questions about an idea, with nothing to change. */
