@@ -269,6 +269,7 @@
     ['lg-tropic', 'Where rainforests and mangroves grow', 'Tropical rainforests grow between the Tropics of Cancer and Capricorn, where the rainfall and mean temperature are high all year, as a climograph shows; mangroves grow on sheltered tropical coasts and river mouths.', 'Geography, Topic 1.2'],
     ['lg-adapt', 'How their plants are adapted', 'Rainforest trees have drip tip leaves and buttress roots; mangroves have roots that take in air above the mud and leaves that secrete salt.', 'Geography, Topic 1.2'],
     ['lg-forfn', 'What forests do', 'Rainforests and mangroves are habitats, store carbon, give out oxygen and protect the soil and coast from erosion.', 'Geography, Topic 1.2'],
+    ['lg-foruse', 'How people use forests', 'People use rainforests and mangroves as places to live (longhouses, stilt houses), for raw materials (wood, minerals), for recreation (trekking, camping) and for food (hunting and gathering, aquaculture).', 'Geography, Topic 1.2'],
     ['lg-defor', 'Deforestation and its management', 'Clearing forests for timber, farms and towns harms habitats and adds to the enhanced greenhouse effect; national parks, controlled logging, reforestation and public education manage them.', 'Geography, Topic 1.2'],
   ]);
   add('g-housing', [
@@ -344,6 +345,7 @@
   X('lg-wman', 'lc-dist', 'Desalination makes fresh water from seawater, by distillation or reverse osmosis, the separation techniques of Lower Secondary Science.', 'Why does distillation leave the salt behind when seawater is turned into fresh water?');
   X('lg-adapt', 'lb-adapt', 'A mangrove’s roots and salt secreting leaves are structural adaptations, the same idea as a cactus’s spines.', 'Why would a rainforest tree with no special roots struggle to survive on a mangrove shore?');
   X('lg-forfn', 'lb-ps0', 'A forest stores carbon because its plants take in carbon dioxide to make food by photosynthesis.', 'Where does the carbon stored in a rainforest tree come from?');
+  X('lg-forfn', 'lb-decomp', 'Most decomposers need oxygen to respire, so dead leaves rot very slowly in airless mangrove mud, and their carbon stays there.', 'Why do dead leaves vanish within months on a rainforest floor, and last for years in mangrove mud?');
   X('lg-map', 'lm-coord', 'A grid reference gives the easting before the northing, as a coordinate gives x before y.', 'Why must a grid reference give the easting before the northing?');
   X('lh-rise', 'lg-concepts', 'Why Temasek rose is a question about place: what made that location distinct (its harbour, its water, its position where the monsoon routes met).', 'What made the site of Temasek a good place for a port, and which of those reasons is still true of Singapore today?');
 
