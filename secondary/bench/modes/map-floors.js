@@ -95,6 +95,8 @@
     ['lm-units', 'Units of area and volume', 'Since 1 m = 100 cm, 1 m² = 10 000 cm² and 1 m³ = 1 000 000 cm³.', 'Maths G5, Sec 1'],
   ]);
   add('m-data', [
+    ['lm-table', 'From data to a table', 'Data are collected by asking, measuring, counting or looking them up, then sorted into groups with no gaps and no overlaps. A frequency table gives the number in each group.', 'Maths S1, Sec 1'],
+    ['lm-graphs', 'Bar graphs, pictograms and line graphs', 'A bar graph compares amounts by height, a pictogram counts with pictures and a key, and a line graph shows change over time: its points are measured, and the lines between them are estimates.', 'Maths S1, Sec 1'],
     ['lm-charts', 'Choosing a statistical diagram', 'Bar graphs, pictograms, pie charts, line graphs, dot diagrams, histograms and stem and leaf diagrams each suit some kinds of data better than others.', 'Maths S1, Sec 1 and 2'],
     ['lm-mislead', 'Misleading diagrams', 'A vertical axis that does not start at zero, or pictures enlarged in two dimensions, can make a small difference look large.', 'Maths S1, Sec 1'],
     ['lm-centre', 'Mean, median or mode?', 'The mean uses every value but is pulled by extreme values; the median, the middle value, is not. The mode is the most common value.', 'Maths S1, Sec 2'],
@@ -355,6 +357,7 @@
   X('lg-defor', 'lc-comb', 'Burning a forest is combustion: the carbon in the wood joins with oxygen from the air and becomes carbon dioxide, a greenhouse gas.', 'When a tree is burnt, where does the carbon in its wood go, and what does it join with?');
   X('lg-defor', 'lp-3ways', 'Heat from the ground leaves the Earth by radiation, which needs no medium. Greenhouse gases take in some of that radiation and send part of it back.', 'Why can the Earth lose heat to space by radiation, but not by conduction or convection?');
   X('lg-forman', 'lb-ecosys', 'A forest reserve protects a whole ecosystem: the community and the shade, damp air and soil that it depends on, not one kind of animal alone.', 'Why does saving one kind of bird usually mean saving a whole forest?');
+  X('lm-graphs', 'lg-tropic', 'A climograph is two graphs in one: bars for the rain that falls in each month, and a line for the temperature, which is always there and always changing.', 'On a climograph, why is the rain drawn as bars and the temperature as a line?');
   X('lg-map', 'lm-coord', 'A grid reference gives the easting before the northing, as a coordinate gives x before y.', 'Why must a grid reference give the easting before the northing?');
   X('lh-rise', 'lg-concepts', 'Why Temasek rose is a question about place: what made that location distinct (its harbour, its water, its position where the monsoon routes met).', 'What made the site of Temasek a good place for a port, and which of those reasons is still true of Singapore today?');
 
