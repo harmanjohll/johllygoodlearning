@@ -8,7 +8,7 @@
    Dot diagrams, histograms, stem and leaf diagrams, averages and
    probability are Secondary Two, and are left out.
    Interactives are in widgets/data.js, and the apparatus for the
-   investigations in widgets/survey.js.
+   investigations in widgets/survey.js and widgets/estimate.js.
    Lessons: From answers to a table, Bars and pictures, Line graphs,
    Slices of a whole, Which diagram?, Diagrams that mislead.
    Flagged:
@@ -30,6 +30,20 @@
      (The Cuckoo's Calling), and T. C. Mendenhall's counts of 1887 and
      1901, with his sentence on Marlowe (Thomas Corwin Mendenhall). What
      the professors' programs counted is not claimed.
+   - How many fish in the pond? goes beyond Secondary 1 too, and says so:
+     estimating a population by marking and netting again. It needs only
+     a fraction and a line. Both ponds, their fish and the repair in the
+     story are imagined, and a computer drew each catch by chance
+     (widgets/estimate.js). Read on Wikipedia, 22 Dec 2026 (Mark and
+     recapture): the method, what it assumes, and that C. G. Johannes
+     Petersen used it on plaice in 1896. The two readers of one book are
+     invented, and their mistakes are taken to be found independently.
+   - Which slice is larger? measures his own eyes, so its scores are never
+     modelled, and Show me says that the ones it fills in are made up.
+     That lengths are judged more accurately than angles: W. S. Cleveland
+     and R. McGill, Journal of the American Statistical Association
+     (1984) and Science (1985), as told in Wikipedia, Pie chart (read
+     22 Dec 2026), which names AT&T Bell Laboratories.
    - Monthly rainfall in Singapore, and mean temperatures in Singapore
      and London (Heathrow), are climate means for 1991 to 2020 from the
      weather boxes on Wikipedia, the same figures as in g-forest.js. The
@@ -58,6 +72,8 @@
   const it = S.alg.it, num = F.num;
   const term = (s) => `<span class="term">${s}</span>`;
   const M = (s) => `<span class="m">${it(s)}</span>`;
+  /** Marked fish in every hundred, read from the line he drew through his catches (investigation fish). */
+  const hundred = (lab) => (lab && lab.fit ? lab.fit.m * 100 + lab.fit.c : 20);
   const sum = (a) => a.reduce((x, y) => x + y, 0);
 
   /** A frequency table with its tallies already made. */
@@ -1032,6 +1048,265 @@
           { type: 'next', title: 'Your next question',
             ask: 'What would you find out next?',
             ideas: ['Do my messages to friends and my school essays have the same curve?', 'Has my own curve changed since Primary 4?', 'Does a chatbot have a curve of its own, or does it borrow one?', 'What shape is the curve for a page of Malay, or of Tamil written in English letters?'] },
+        ] },
+
+      { id: 'fish', shape: 'direct', title: 'How many fish in the pond?', mins: 16,
+        question: 'How can you count the fish in a pond that nobody can see into, without draining it?',
+        finding: 'With 80 fish marked, the number of marks in a catch rose in step with the number netted: a straight line through the origin, at about one mark for every five fish in the school pond and one for every ten in the park. A catch is a small copy of the pond, so the share marked in the catch is close to the share marked in the pond, and 80 is that share of all the fish. Small catches gave wild estimates and large ones steady ones. The method fails when marks wash off, or when marked fish are harder or easier to net.',
+        sets: { data: 'the school pond', data2: 'the park pond' },
+        vars: {
+          x: { label: 'fish netted', min: 0, max: 100, major: 20, minor: 5, dp: 0 },
+          y: { label: 'marked fish', min: 0, max: 25, major: 5, minor: 1, dp: 0, tol: 0.6 },
+          key: 'tl',
+        },
+        model: (x) => x / 5, model2: (x) => x / 10,
+        links: [
+          { to: 'm-ratio', text: 'The marks in the catch and the marks in the pond are the same share of a small group and a large one, as in two glasses that taste the same.' },
+          { to: 'm-prop', text: 'Net twice as many fish, and about twice as many carry a mark. That is direct proportion, with a little chance added.' },
+          { to: 'lb-ecosys', text: 'This is how ecologists really count the animals in a place, from snails to fish in the sea.' },
+          { to: 'lm-chance', text: 'No two catches need be alike. Probability says how far apart they are likely to fall.' },
+        ],
+        screens: [
+          { type: 'choice', title: 'A jar of beans',
+            text: ['Try it first with something you can hold. A jar is full of white beans. You take out 50 of them, colour them in, put them back and shake the jar well.', 'Then you take a handful of 60 beans.'],
+            fig: { type: 'catch', kind: 'bean', n: 60, marked: 12, title: 'Your handful: 60 beans' },
+            ask: 'There are 12 coloured beans in it. What does that tell you?',
+            options: ['About a fifth of the beans in the jar are coloured', 'About a fifth of the coloured beans are still in it', 'There are about 60 white beans left in the jar', 'There are exactly 12 coloured beans in the jar'], answer: 0,
+            wrong: { 1: 'You coloured 50, and 12 of them are in your hand. How many are still in the jar?', 2: 'Has anything told you yet how many beans the jar holds?', 3: 'You coloured 50 of them yourself.' },
+            hint: 'What fraction of the handful is coloured? The jar was well shaken.',
+            why: '12 out of 60 is a fifth. The jar was shaken, so a handful from it should be much like the whole jar, only smaller. If about a fifth of the handful is coloured, then about a fifth of the jar is too.' },
+
+          { type: 'number', title: 'From a share to a number',
+            text: 'About a fifth of all the beans in the jar are coloured, and you know that you coloured 50.',
+            ask: 'About how many beans were in the jar?', unit: 'beans',
+            answer: 250, hint: 'If 50 is one fifth, how much is five fifths?', hint2: '50 × 5.',
+            why: '50 is a fifth of 250. You have counted a jar of beans by looking at 60 of them. This goes beyond Secondary 1 Mathematics, though all it needs is a fraction.' },
+
+          { type: 'predict', title: 'Wonder',
+            text: ['A school wants to know how many fish live in its pond. The water is too murky to see into, and draining it would harm the fish.', 'So 80 fish are netted, given a small mark that does not hurt them, and put back. A few days later, once they have mixed with the others, you net some fish and count the marks.'],
+            ask: 'If you net more fish, what happens to the number of marked ones among them?',
+            options: ['It rises in step: twice the fish, about twice the marks', 'It rises quickly at first, then levels off near 80', 'It jumps up and down, with no pattern that you can use', 'It stays much the same, as there are always 80 marks'],
+            after: 'Your prediction is saved. Now net some fish.' },
+
+          { type: 'run', title: 'Net the school pond',
+            ask: 'Choose how many fish to net, count the marked ones and record them. Take at least six catches, from small ones to large ones.',
+            rig: { type: 'pondrig', pond: 'school' }, need: 6, max: 10,
+            enough: (lab, set) => { const xs = lab[set].map((r) => r.x); return Math.max(...xs) < 80 ? 'You have no large catch yet. Net 80 fish or more.' : Math.min(...xs) > 30 ? 'You have no small catch. Go back and net 10, 20 or 30.' : ''; },
+            start: 'Net some fish, then record the catch.', more: 'Change how many you net, and try again.',
+            auto: [10, 20, 40, 60, 80, 90, 100],
+            why: 'Every catch came from the same pond with the same 80 marks in it. Only the number of fish netted has changed.' },
+
+          { type: 'plot', title: 'Plot it',
+            ask: 'Plot each catch: across to the fish netted, then up to the marked ones among them.' },
+
+          { type: 'verdict', title: 'Were you right?',
+            ask: 'Does your graph support your prediction?', truth: [0],
+            yes: 'It supports it. The marks rise in step with the catch, along a straight line from the origin. Chance pushes each point a little above the line or a little below it.',
+            no: 'It does not. The marks rise in step with the catch, along a straight line from the origin. Chance pushes each point a little above the line or a little below it.' },
+
+          { type: 'fitline', title: 'Draw your own line',
+            ask: 'Drag the two ends of the line until it runs through the middle of your crosses.',
+            why: 'One catch may hold a few marks too many, and the next a few too few. A line through the middle uses all your catches at once, so no single lucky one decides the answer.' },
+
+          { type: 'number', title: 'Marks in every hundred',
+            text: 'Your line smooths out the luck in each catch.', fig: { type: 'iqgraph', fit: true },
+            ask: 'Read your line at 100 fish. How many of them carry a mark?', unit: 'marked',
+            answer: (lab) => Math.round(hundred(lab)), tol: 1, hint: 'Go across to 100, up to your line, then left to the scale.',
+            why: (lab) => `Your line reads about ${Math.round(hundred(lab))} at 100 fish, so about ${Math.round(hundred(lab))}% of the fish in the pond are marked.` },
+
+          { type: 'number', title: 'So how many fish?',
+            text: 'In the whole pond, 80 fish carry a mark. Your line tells you what percentage of the fish that is.',
+            fig: { type: 'iqgraph', fit: true },
+            ask: 'About how many fish live in the school pond?', unit: 'fish',
+            answer: (lab) => Math.round(8000 / Math.round(hundred(lab))), tol: 35,
+            hint: 'If 80 fish were a fifth of the pond, there would be 5 × 80 of them. What share do you have?', hint2: 'Divide 80 by the marks in every hundred, then multiply by 100.',
+            why: (lab) => { const e = Math.round(8000 / Math.round(hundred(lab))), d = Math.abs(e - 400); return `${M(`80 ÷ ${Math.round(hundred(lab))} × 100 ${8000 % Math.round(hundred(lab)) ? '≈' : '='} ${e}`)}. In this story the pond has to be repaired that winter. Every fish is moved to a tank, and counted on the way: there are 400. Your line was ${d ? `${d} away` : 'exactly right'}, without a drop being drained.`; } },
+
+          { type: 'choice', title: 'One catch at a time',
+            text: 'Each catch can also give an estimate by itself: 80 × fish netted ÷ marked fish. The true number was 400.',
+            fig: { type: 'iqtable', set: 'data', extra: { label: 'estimate', dp: 0, fn: (r) => (80 * r.x) / r.y } },
+            ask: 'What do your estimates show?',
+            options: ['The larger the catch, the closer the estimates tend to be', 'The smaller the catch, the closer the estimates tend to be', 'Every catch gives an estimate that is about equally good', 'All the estimates are too high, whatever size the catch is'], answer: 0,
+            wrong: { 1: 'Compare the first two rows with the last two. Which pair is nearer to 400?', 2: 'How far from 400 is the estimate in the first row? And in the last?', 3: 'Look for a row that comes out at 400 or below.' },
+            hint: 'Compare the top of the table with the bottom.',
+            why: 'In a catch of 10, one more marked fish or one fewer changes the estimate enormously. In a catch of 100 it hardly matters. Luck never goes away, but the more fish you count, the less it counts.' },
+
+          { type: 'aim', title: 'Use it, then test it',
+            text: 'About one fish in five carries a mark. The school will check again next month, and wants to see 15 marked fish on average, enough for a steady estimate.',
+            ask: 'How many fish should it net?',
+            rig: { type: 'pondrig', pond: 'school', mean: true }, unit: 'fish', range: [1, 100], whole: true,
+            outside: (v) => (v > 100 ? 'The net and the tank hold at most 100 fish.' : 'You must net at least one fish.'), notWhole: 'Nobody can net part of a fish. Type a whole number.',
+            answer: 75,
+            goal: (row) => (Math.abs(row.y - 15) < 0.05 ? '' : `Catches of that size would hold ${row.y % 1 ? row.y.toFixed(1) : row.y} marked fish on average, and the school wants 15.`),
+            hint: 'One fish in every five is marked. How many fives do you need?', hint2: '15 is a fifth of which number?',
+            why: '15 is a fifth of 75. A single catch of 75 might hold 12 marked fish, or 18. Over many catches the average settles at 15.' },
+
+          { type: 'run', title: 'Net the park pond', set: 'data2',
+            text: 'A larger pond in a park is just as murky. The park staff have marked 80 of its fish as well.',
+            ask: 'Record at least five catches, from small ones to large ones.',
+            rig: { type: 'pondrig', pond: 'park' }, need: 5, max: 10,
+            enough: (lab, set) => { const xs = lab[set].map((r) => r.x); return Math.max(...xs) < 80 ? 'You have no large catch yet. Net 80 fish or more.' : Math.min(...xs) > 30 ? 'You have no small catch. Go back and net 10, 20 or 30.' : ''; },
+            start: 'Net some fish, then record the catch.', more: 'Change how many you net, and try again.',
+            auto: [10, 30, 50, 70, 90, 100],
+            why: 'The same number of marks, and the same sizes of catch. Only the pond is different.' },
+
+          { type: 'choice', title: 'Two ponds, two lines',
+            text: 'Both ponds have 80 marked fish. The school pond held 400 in all.',
+            fig: { type: 'iqgraph', fit: true },
+            ask: 'What does the lower line tell you about the park pond?',
+            options: ['It holds about 800 fish, twice as many as the school pond', 'It holds about 200 fish, half as many as the school pond', 'It holds about 400 fish too, as both ponds have 80 marks', 'It holds about 80 fish, as that is how many were marked'], answer: 0,
+            wrong: { 1: 'The marks are half as common there. If the same 80 marks are spread more thinly, are there fewer fish or more?', 2: 'If so, would the two lines have different slopes?', 3: 'Then every fish that you netted would carry a mark.' },
+            hint: 'At 100 fish netted, read off both lines.',
+            why: `About 10 fish in every 100 are marked there, against 20 in the school pond. If 80 fish are a tenth of the pond, it holds ${M('80 × 10 = 800')}. A gentler line means that the same marks are spread among more fish.` },
+
+          { type: 'choice', title: 'When it goes wrong',
+            text: 'The method trusts that marks stay on, that the marked fish mix with the rest, and that a marked fish is as easy to net as any other. Suppose that in the school pond half of the marks wash off before you come back, and nobody notices.',
+            ask: 'What happens to your estimate?',
+            options: ['It comes out too large, as fewer marks turn up', 'It comes out too small, as fewer marks turn up', 'It stays right, as no fish have left the pond', 'It stays right, if the second catch is large'], answer: 0,
+            wrong: { 1: 'Marks are rarer in your net. Did rarer marks mean more fish or fewer, in the park?', 2: 'No fish have left, but you still divide by the marks you see.', 3: 'A large catch steadies the answer. Can it put back marks that have gone?' },
+            hint: 'What would you find in a catch of 100, and what would you think it meant?',
+            why: 'About 10 marks would turn up in every 100 fish, where there should be 20. You still believe that 80 fish are marked, so you would report 800 fish in a pond of 400. A bigger catch would only make you surer of the wrong number. In 1896 C. G. Johannes Petersen used this method on plaice in the sea, and anyone who uses it still has to check those three things.' },
+
+          { type: 'number', title: 'Use it: mistakes in a book',
+            text: 'Two people check the same book for spelling mistakes, without talking to each other. Mei finds 40. Arun finds 30, and 24 of his are mistakes that Mei had found too.',
+            fig: { type: 'datatable', cols: ['Found by', 'Mistakes'], rows: [['Mei', '40'], ['Arun', '30'], ['both of them', '24']] },
+            ask: 'About how many mistakes are in the book altogether?', unit: 'mistakes',
+            answer: 50, hint: 'Think of Mei’s 40 as the marked fish, and Arun’s 30 as the second catch.', hint2: '24 of his 30 were marked, which is 80%. So Mei’s 40 are about 80% of all the mistakes.',
+            why: `${M('24 ÷ 30 = 80%')}, so Mei had found about 80% of the mistakes, and ${M('40 ÷ 0.8 = 50')}. Between them they found ${M('40 + 30 − 24 = 46')}. So about 4 mistakes are probably still in the book, and nobody has seen them.` },
+
+          { type: 'write', title: 'Write your conclusion',
+            ask: 'The park wants to know how its fish were counted when nobody could see them. Explain the method, using your readings, and say how far it can be trusted.',
+            placeholder: 'How it works, then evidence from your catches, then what could spoil it.',
+            starters: ['First,', 'In a catch of', 'This works because', 'It would go wrong if'],
+            points: ['Some fish are marked and put back, and a second catch is counted later.', 'The share marked in the catch is about the same as the share marked in the pond.', 'Evidence: the marks in a large catch, or the marks in every hundred fish.', 'The number marked is divided by that share to give the number of fish.', 'It fails if marks come off, if the marked fish have not mixed, or if they are harder or easier to net.'],
+            model: (lab) => { const d = Studio.inq.sorted(lab, 'data2'), b = d[d.length - 1]; return `First, 80 fish were marked and put back, and given time to mix with the others. Then some fish were netted, and the marked ones among them were counted. ${b ? `In a catch of ${b.x} fish from the park pond, ${b.y} carried a mark. ` : ''}Over all the catches, about one fish in ten was marked. A catch is like a small copy of the pond, so about one fish in ten of the whole pond must be marked. Those are the 80 fish, so the pond holds about 800. It is an estimate: one small catch could be far out, and that is why several large catches were used. It would go wrong if marks washed off, or if the marked fish had learnt to keep away from the net.`; } },
+
+          { type: 'next', title: 'Your next question',
+            ask: 'What would you find out next?',
+            ideas: ['How close can I get to the number of beans in a real jar this way?', 'Is it better to mark more fish, or to net more in the second catch?', 'How many snails live in our garden, if I mark some with a dot of paint?', 'How do people count tigers, when each one has stripes of its own?'] },
+        ] },
+
+      { id: 'eyes', shape: 'curve', title: 'Which slice is larger?', mins: 15,
+        question: 'How far apart must two parts of a diagram be before your own eyes can tell which is larger?',
+        finding: 'These scores are yours alone. The closer two slices are in size, the harder it is to tell which is larger, and when they are very close the eye is partly guessing. Bars that stand on one line are usually easier, since the eye has only to compare how high they reach. So a pie chart is good for showing a share of the whole, and a bar graph for showing which of two close numbers is larger.',
+        sets: { data: 'pie charts', data2: 'bar graphs' },
+        vars: {
+          x: { label: 'points apart', min: 0, max: 10, major: 2, minor: 1, dp: 0 },
+          y: { label: 'right out of 10', min: 0, max: 10, major: 2, minor: 1, dp: 0, tol: 0.6 },
+          key: 'br',
+        },
+        model: (x, lab) => S.estimate.joined(lab && lab.data, x), model2: (x, lab) => S.estimate.joined(lab && lab.data2, x),
+        links: [
+          { to: 'lm-pie', text: 'A pie chart asks the eye to compare angles that point in different directions.' },
+          { to: 'lm-charts', text: 'You now have your own evidence for when to choose bars, and when to choose a pie.' },
+          { to: 'lm-mislead', text: 'A diagram can mislead by asking the eye for more than it can do, even when every number is right.' },
+          { to: 'lp-acc', text: 'Your eye is an instrument, like a balance or a ruler. Every instrument has a smallest difference that it can show.' },
+        ],
+        screens: [
+          { type: 'choice', title: 'Trust your eye', guess: true,
+            text: 'Five clubs share one hall, and the pie chart shows the time that each club has. Do not measure anything.',
+            fig: { type: 'twoparts', form: 'pie', vals: [19, 24, 22, 20, 15], a: 0, b: 2, turn: 0.07 },
+            ask: 'Which part looks larger to you?',
+            options: ['Part A looks larger', 'Part B looks larger', 'They look the same', 'I really cannot tell'], answer: 1, keepOrder: true,
+            why: 'B is larger, with 22% against 19%. If you were unsure, that is worth knowing, because every pie chart relies on the eyes of whoever reads it. How good are yours? Nobody else can answer that, so in this investigation you are the instrument.' },
+
+          { type: 'number', title: 'With your eyes shut',
+            text: 'You will see ten pictures at a time. In each one, two parts are marked A and B, and you tap the one that looks larger. In five of the ten it is A, and in five it is B.',
+            ask: 'Suppose somebody taps A every time, without looking. How many will they get right?', unit: 'right',
+            answer: 5, hint: 'In how many of the ten is A the larger?',
+            why: 'They get 5 out of 10 and have seen nothing. So a score near 5 means that your eyes told you nothing, and a score near 10 means that they told you nearly everything. Keep that in mind when you read your own.' },
+
+          { type: 'choice', title: 'Why ten?',
+            text: 'For each difference, such as 3 points apart, you will judge ten different pictures.',
+            ask: 'Why not judge just one?',
+            options: ['One right answer could be luck, and ten seldom are', 'Ten pictures give your eyes the time to get used to it', 'One picture would take too long to judge with care', 'Ten makes the score easy to turn into a percentage'], answer: 0,
+            wrong: { 1: 'That could happen, and it would be a problem. What could a single right answer be due to?', 2: 'One picture takes a second or two. What would one right answer prove?', 3: 'It does, but 20 would too. What could a single right answer be due to?' },
+            hint: 'What would somebody score on one picture if they guessed?',
+            why: 'Somebody who guesses is right on one picture half the time. To be right on all ten by guessing is about a 1 in 1000 chance. Repeating a reading is how you tell what your eye sees from what luck gives you.' },
+
+          { type: 'predict', title: 'Wonder',
+            text: 'The two parts will be 1, 2, 3, 5 or 8 percentage points apart. Say that your eyes can tell when you are right at least 9 times out of 10.',
+            ask: 'How far apart must two slices be before your eyes can tell?',
+            options: ['1 point will be enough', '2 or 3 points', '5 points', '8 points, or even more'], keepOrder: true,
+            after: 'Your prediction is saved. Now test yourself.' },
+
+          { type: 'run', title: 'Test your eyes on pies',
+            text: 'Hold the screen as you usually would. Nothing tells you whether you were right until all ten are done.',
+            ask: 'Judge ten pictures at each of the five differences. Record every score as it comes, high or low.',
+            rig: { type: 'eyerig', form: 'pie' }, need: 5, max: 5,
+            enough: () => '', start: 'Judge ten pictures, then record your score.', more: 'Change how far apart they are, and judge ten more.',
+            auto: [1, 2, 3, 5, 8],
+            why: 'Five differences, ten pictures at each. Only the distance between A and B has changed.' },
+
+          { type: 'plot', title: 'Plot it',
+            ask: 'Plot your scores: across to how far apart the two parts were, then up to how many you had right.' },
+
+          { type: 'verdict', title: 'Were you right about yourself?',
+            text: 'You said how far apart two slices must be before you would be right at least 9 times out of 10.',
+            ask: 'Do your scores support your prediction?', truth: (lab) => [S.estimate.band(lab)],
+            options: ['Yes, my scores support my prediction', 'No, my scores do not support it'],
+            yes: (lab) => `They support it. ${S.estimate.says(lab)}`, no: (lab) => `They do not. ${S.estimate.says(lab)}` },
+
+          { type: 'choice', title: 'Now with bars', guess: 'later',
+            text: 'In a pie chart you compare two angles that point in different directions. In a bar graph you compare two heights that start from the same line.',
+            fig: { type: 'twoparts', form: 'bar', vals: [19, 24, 22, 20, 15], a: 0, b: 2 },
+            ask: 'These are the numbers from the first pie. Will bars be easier for your eyes than slices?',
+            options: ['Yes, easier, even when the two are only a point apart', 'Yes, but only when the two are already far apart', 'No, about the same, as the numbers are the same', 'No, harder, as a bar covers less paper than a slice'], answer: 0,
+            why: 'You are about to find out for yourself.' },
+
+          { type: 'run', title: 'Test your eyes on bars', set: 'data2',
+            ask: 'Record at least three differences, and make 1 point one of them. That is the hardest test.',
+            rig: { type: 'eyerig', form: 'bar', k: 0 }, need: 3, max: 5,
+            enough: (lab, set) => (lab[set].some((r) => r.x === 1) ? '' : 'You have no score yet for bars that are 1 point apart. Try the hardest test.'),
+            start: 'Judge ten pictures, then record your score.', more: 'Change how far apart they are, and judge ten more.',
+            auto: [1, 2, 3, 5],
+            why: 'The same numbers, the same pair of eyes. Only the form of the diagram has changed.' },
+
+          { type: 'choice', title: 'Pies against bars',
+            text: 'Take the differences that you tested with both. Add up what you had right with pies, then add up what you had right with bars.',
+            fig: { type: 'iqtable', both: true },
+            ask: 'What do your totals show?',
+            options: ['Bars came out ahead, by 2 or more', 'Pies came out ahead, by 2 or more', 'They were level, or only 1 apart'], keepOrder: true,
+            answer: (lab) => { const b = S.estimate.both(lab), d = b.bar - b.pie; return d >= 2 ? 0 : d <= -2 ? 1 : 2; },
+            wrong: { 0: 'Add up both columns again, using only the differences that are in both tables.', 1: 'Add up both columns again, using only the differences that are in both tables.', 2: 'Add up both columns again, using only the differences that are in both tables.' },
+            hint: 'Leave out any difference that is in one table and not in the other.',
+            why: (lab) => { const b = S.estimate.both(lab), d = b.bar - b.pie; return `Out of ${b.n * 10} pictures of each kind, you had ${b.pie} right with pies and ${b.bar} with bars. ${d >= 2 ? 'You are in good company.' : d <= -2 ? 'That is your result, and it stands, though it is not the usual one.' : b.pie >= 8 * b.n ? 'You judge pies well, or the differences you chose were easy ones.' : 'Neither kind was easy for you at these differences.'} In the 1980s William Cleveland and Robert McGill, at Bell Laboratories in the United States, tested how well people read diagrams. They found that lengths are judged more accurately than angles.`; } },
+
+          { type: 'choice', title: 'Was it a fair test?',
+            text: 'You judged all the pies first, and all the bars afterwards.',
+            ask: 'Why might that be unfair to the pies?',
+            options: ['You had more practice by the time you came to the bars', 'You had more bars in each picture than there were slices', 'You were shown larger differences with bars than with pies', 'You had to use both eyes for pies, and only one for bars'], answer: 0,
+            wrong: { 1: 'Count them. How many parts were in each picture?', 2: 'The differences were 1, 2, 3, 5 and 8 points in both.', 3: 'You looked at both in the same way. What had changed about you in between?' },
+            hint: 'What had you done just before the bars, and not before the pies?',
+            why: 'Practice, or tired eyes, might explain part of a difference. To rule it out, ask some friends to do the bars first and others the pies first. That would settle something else as well: one person’s eyes are not everybody’s.' },
+
+          { type: 'choice', title: 'What a pie is good for',
+            text: 'Here is one set of numbers drawn both ways.',
+            fig: { type: 'sheet', of: [{ type: 'twoparts', form: 'pie', vals: [25, 18, 22, 21, 14], a: 0, b: 2, turn: 0 }, { type: 'twoparts', form: 'bar', vals: [25, 18, 22, 21, 14], a: 0, b: 2 }] },
+            ask: 'Which question does the pie answer at a glance, better than the bars do?',
+            options: ['Is A about a quarter of the whole?', 'Is A larger than B, or smaller?', 'Which of the five is the smallest?', 'How much more does A have than B?'], answer: 0,
+            wrong: { 1: 'You have tested that with both. Which gave you the higher score, and was the pie ever clearly better?', 2: 'Try it on both. In which one is it quicker to rank all five?', 3: 'Bars stand beside each other. Can you lay one slice against another?' },
+            hint: 'What angle does A make in the pie?',
+            why: 'A fills one square corner of the circle, so you see at once that it is a quarter. The bars never show the whole, and you would have to add them all up. Each form asks the eye to do one thing, and a good diagram asks for what the eye does well.' },
+
+          { type: 'choice', title: 'Use it: a close finish',
+            text: 'In a reading challenge, Red House has read 26% of the books, Blue House 24%, and two other houses the rest. The poster should let everybody see that Red is just ahead of Blue.',
+            ask: 'Which would you print?',
+            options: ['A bar graph, as close heights can still be compared', 'A pie chart, as the four houses make up one whole', 'A pie chart laid flat, as it catches the eye the most', 'A line graph, as a line shows who is moving ahead'], answer: 0,
+            wrong: { 1: 'They do. But how did you score on slices that were 2 points apart?', 2: 'What does laying it flat do to the angles?', 3: 'What would a point halfway between Red and Blue stand for?' },
+            hint: 'What must the reader’s eye do here: see a share, or compare two close parts?',
+            why: 'The message is a gap of 2 points, which is little for an eye to find between two slices. Two bars from the same line show it, with the scale starting at 0. If the message were that Red had read about a quarter of all the books, the pie would do better.' },
+
+          { type: 'write', title: 'Write your conclusion',
+            ask: 'What can your eyes do, and what can they not? Use your own scores, and say what you would advise somebody who is about to draw a diagram.',
+            placeholder: 'What you found, then evidence from both tables, then your advice.',
+            starters: ['With pie charts,', 'With bar graphs,', 'This may be because', 'My advice is'],
+            points: ['How far apart two slices had to be before the scores were high.', 'Evidence: a score for a small difference and one for a large difference.', 'How the bars compared at the same differences.', 'A reason: heights from one line, against angles that point in different directions.', 'Advice that fits the scores, and a limit: one person, and only ten pictures at each difference.'],
+            model: (lab) => { const d = S.inq.sorted(lab), a = d[0], b = d[d.length - 1], q = S.estimate.both(lab), up = q.bar - q.pie; return `${a && b ? `With pie charts, I was right ${a.y} times out of 10 when the two slices were ${a.x} ${a.x === 1 ? 'point' : 'points'} apart, and ${b.y} times when they were ${b.x} points apart. ` : ''}${q.n ? `At the differences I tried with both, I had ${q.pie} right with pies and ${q.bar} with bars, out of ${q.n * 10} each. ` : ''}${up >= 2 ? 'Bars were easier for me, perhaps because they all stand on one line, so the eye has only to see which reaches higher, while slices point in different directions.' : up <= -2 ? 'I expected bars to be easier, since they all stand on one line, and I would like to do the test again.' : 'There was little between them, though I expected bars to be easier, since they all stand on one line.'} My advice is to use bars when two numbers are close and the reader has to see which is larger, and a pie when the point is a share of the whole. This was one pair of eyes, with ten pictures at each difference, so others should try it too.`; } },
+
+          { type: 'next', title: 'Your next question',
+            ask: 'What would you find out next?',
+            ideas: ['Would I score higher on the pies if A and B were side by side?', 'Do older people in my family need a wider difference than I do?', 'Can my eyes judge the areas of circles as well as the heights of bars?', 'If I practise on pies for a week, does my score at 1 point rise?'] },
         ] },
     ],
 

@@ -568,6 +568,23 @@ const ok = (name, cond, extra) => res.push(`${cond ? 'PASS' : 'FAIL'} ${name}${e
   ok('wordrig: 115 words of 5 letters in Alice, four of them in the opening line', /5 letters, out of 1000115/.test(await rd()) && (await p.$$eval('.iq-rig .sv-text b', (e) => e.map((x) => x.textContent).join(' '))) === 'cried Alice quite speak', await rd());
   ok('wordrig: every page holds 1000 words, and the figures quoted are its own', await p.evaluate(() => { const V = Studio.survey; return Object.keys(V.PAGES).every((k) => V.lensOf(k).length === 1000 && V.lensOf(k).every((n) => n > 0)) && V.longer('alice', 9) === 21 && V.longer('origin', 9) === 111 && 1000 - V.longer('alice', 5) === 728 && 1000 - V.longer('origin', 5) === 585; }));
   ok('wordrig: two pages of Alice lie closer than Alice and Darwin, and each unknown page lies nearer its own writer', await p.evaluate(() => { const V = Studio.survey, d = (a, b) => [...Array(20)].reduce((t, _, i) => t + Math.abs(V.wordsOf(a, i + 1) - V.wordsOf(b, i + 1)), 0); return d('alice', 'alice2') * 2 < d('alice', 'origin') && d('glass', 'alice') * 2 < d('glass', 'origin') && d('beagle', 'origin') < d('beagle', 'alice'); }));
+  // pondrig: fish netted, and the marked ones among them
+  await go('#/i/m-data/fish', { 'draft:m-data/fish': { i: 3, lab: { data: [] } } });
+  ok('pondrig: nothing to record before the fish are netted', await p.$eval(recBtn, (e) => e.disabled) && /Marked fish among them…/.test(await rd()), await rd());
+  await p.click('.rg-ctl [data-go]'); await p.waitForFunction(() => !document.querySelector('.iq-rec [data-rec]').disabled);
+  ok('pondrig: 20 fish netted, 3 of them marked, drawn as 20 fish', /Fish netted20Marked fish among them3/.test(await rd()), await rd());
+  await p.click(recBtn); await p.click('.rg-ctl .nw-step[data-d="1"]');
+  ok('pondrig: another size has to be netted before it can be recorded', await p.$eval(recBtn, (e) => e.disabled) && /Marked fish among them…/.test(await rd()), await rd());
+  ok('pondrig: the kept catches never fall, never pass the catch, and all together put the ponds near 400 and 800', await p.evaluate(() => { const E = Studio.estimate; return Object.entries(E.PONDS).every(([id, P]) => { const v = E.SIZES.map((n) => E.marksIn(id, n)); const est = E.MARKED * E.SIZES.reduce((a, n) => a + n * n, 0) / E.SIZES.reduce((a, n, i) => a + n * v[i], 0); return v.every((y, i) => y > 0 && y <= E.SIZES[i] && (!i || y >= v[i - 1])) && Math.abs(est - P.all) / P.all < 0.03; }); }));
+  // eyerig: ten pictures to judge, and nothing said until all ten are done
+  await go('#/i/m-data/eyes', { 'draft:m-data/eyes': { i: 4, lab: { data: [] } } });
+  ok('eyerig: nothing to record before the ten pictures', await p.$eval(recBtn, (e) => e.disabled) && /Right, out of 10…/.test(await rd()), await rd());
+  await p.click('.rg-ctl [data-go]');
+  for (let q = 0; q < 10; q++) { const big = await p.evaluate(() => Studio.estimate.shown()); if (q === 9) ok('eyerig: no score before the tenth picture', await p.$eval(recBtn, (e) => e.disabled) && !/Right, out of 10\d/.test(await rd()), await rd()); await p.click(`.es-two [data-pick="${q < 3 ? (big === 'A' ? 'B' : 'A') : big}"]`); await p.waitForTimeout(60); }
+  await p.waitForFunction(() => !document.querySelector('.iq-rec [data-rec]').disabled);
+  ok('eyerig: three wrong and seven right give 7 out of 10', /Right, out of 107/.test(await rd()), await rd());
+  ok('eyerig: in every ten, A is larger five times, by the difference set, and the two never touch', await p.evaluate(() => { const E = Studio.estimate; return ['pie', 'bar'].every((f) => E.DIFFS.every((d) => [1, 2, 3].every((r) => { const t = E.picsOf(f, d, r); return t.length === 10 && t.filter((x) => x.big === 'A').length === 5 && t.every((x) => { const g = Math.abs(x.a - x.b); return Math.abs(x.vals[x.a] - x.vals[x.b]) === d && (x.vals[x.a] > x.vals[x.b]) === (x.big === 'A') && g !== 1 && g !== 4 && x.vals.reduce((s, v) => s + v, 0) === 100 && x.vals.every((v) => v > 0); }); }))); }));
+  ok('eyerig: what his scores say is judged from the largest difference down', await p.evaluate(() => { const E = Studio.estimate, L = (ys) => ({ data: E.DIFFS.map((x, i) => ({ x, y: ys[i] })) }); return E.tells(L([6, 7, 8, 9, 10])) === 5 && E.tells(L([9, 9, 9, 9, 9])) === 1 && E.tells(L([9, 6, 9, 10, 10])) === 3 && E.tells(L([5, 5, 5, 5, 8])) === null && E.band(L([5, 5, 5, 5, 8])) === 3 && E.band(L([5, 9, 9, 9, 9])) === 1; }));
   ok('no console errors', errs.length === 0, errs.slice(0, 3).join(' | '));
   console.log(res.join('\n'));
   await b.close();
