@@ -396,4 +396,4 @@ sup .q-slot{min-width:34px;min-height:30px;font-size:15px;padding:0 6px}
 @media(max-width:520px){.mm-node{font-size:13.5px;max-width:128px;padding:6px 10px}}
 
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
-@media(max-width:520px){.tabs-in{justify-content:space-between;gap:0}.tabs a{font-size:14.5px;padding:13px 7px 11px}.top nav a.hide-s{display:none}.q-opt{font-size:17px;padding:12px 14px}.ls-text{font-size:18px}}
+@media(max-width:520px){.tabs-in{justify-content:space-between;gap:0}.tabs a{font-size:14.5px;padding:13px 7px 11px}.mark .wide{display:none}.top nav a{padding:9px 10px}.q-opt{font-size:17px;padding:12px 14px}.ls-text{font-size:18px}}

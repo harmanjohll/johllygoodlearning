@@ -715,7 +715,7 @@
     if (book.length) {
       const names = Object.fromEntries(list.flatMap((i) => [[i.id, i.title], ...(i.follow || []).map((f) => [f.id, f.title])]));
       const planned = (e) => S.store.get('notebook', `plan:${e.t}/${e.i}`, null);
-      body.appendChild(el('section', 'iq-sec', `<div><h2>Your lab book</h2><p class="small" style="margin-top:4px">The questions you asked at the end of each investigation. Any of them could be your next experiment: plan one, and the plan is kept here.</p></div><ul class="iq-book">${book.map((e) => { const pl = planned(e); return `<li><span>After ${esc(names[e.i] || 'an investigation')}</span>${esc(e.text)}<div class="pl-book"><a class="btn small ${pl && pl.done ? 'quiet' : 'subj'}" href="#/p/${e.t}/${e.i}">${pl && pl.done ? 'Open your plan' : pl ? 'Go on with your plan' : 'Plan it'}</a>${pl && pl.done ? '<span class="tag">Planned</span>' : ''}</div></li>`; }).join('')}</ul><a class="hm-link" href="#/book">Your whole lab book, across every subject</a>`));
+      body.appendChild(el('section', 'iq-sec', `<div><h2>Your lab book</h2><p class="small" style="margin-top:4px">The questions you asked at the end of each investigation. Any of them could be your next experiment: plan one, and the plan is kept here.</p></div><ul class="iq-book">${book.map((e) => { const pl = planned(e); return `<li><span>After ${esc(names[e.i] || 'an investigation')}</span>${esc(e.text)}<div class="pl-book"><a class="btn small ${pl && pl.done ? 'quiet' : 'subj'}" href="#/p/${esc(e.t)}/${esc(e.i)}">${pl && pl.done ? 'Open your plan' : pl ? 'Go on with your plan' : 'Plan it'}</a>${pl && pl.done ? '<span class="tag">Planned</span>' : ''}</div></li>`; }).join('')}</ul><a class="hm-link" href="#/book">Your whole lab book, across every subject</a>`));
     }
     return true;
   };
@@ -768,29 +768,31 @@
     const qs = book.map((e) => {
       const pl = S.store.get('notebook', `plan:${e.t}/${e.i}`, null), inv = invOf(e.t, e.i);
       const f = testOf(e);
-      return `<li class="s-${subjOf(e.t)}"><span>${esc(place(e.t))} · after ${esc(inv ? inv.title : 'an investigation')}</span>${esc(e.text)}<div class="pl-book">${f ? `<a class="btn small subj" href="#/i/${e.t}/${f.id}">Test it</a>` : ''}<a class="btn small ${pl && pl.done || f ? 'quiet' : 'subj'}" href="#/p/${e.t}/${e.i}">${pl && pl.done ? 'Open your plan' : pl ? 'Go on with your plan' : 'Plan it'}</a>${pl && pl.done ? '<span class="tag">Planned</span>' : ''}</div></li>`;
+      return `<li class="s-${subjOf(e.t)}"><span>${esc(place(e.t))} · after ${esc(inv ? inv.title : 'an investigation')}</span>${esc(e.text)}<div class="pl-book">${f ? `<a class="btn small subj" href="#/i/${esc(e.t)}/${f.id}">Test it</a>` : ''}<a class="btn small ${pl && pl.done || f ? 'quiet' : 'subj'}" href="#/p/${esc(e.t)}/${esc(e.i)}">${pl && pl.done ? 'Open your plan' : pl ? 'Go on with your plan' : 'Plan it'}</a>${pl && pl.done ? '<span class="tag">Planned</span>' : ''}</div></li>`;
     }).join('');
-    const recs = done.map((e) => {
+    // A record is drawn when it is opened: a year of graphs drawn at once would make this page slow to open.
+    const inside = (e) => {
       const V = e.inv.vars, r = e.rec, pts = (r.data || []).slice().sort((a, b) => a.x - b.x);
-      return `<details class="lb-rec s-${e.subject}" data-rec="${e.tid}/${e.inv.id}"><summary><span class="k">${esc(place(e.tid))} · ${esc(when(r.again || r.done))}</span><b>${esc(e.inv.title)}</b><span class="more">Open your record</span></summary><div class="in">
-        <div class="iq-you"><span>Your question</span>${e.inv.question}</div>
+      return `<div class="iq-you"><span>Your question</span>${e.inv.question}</div>
         ${r.predict ? `<div class="iq-you"><span>You predicted</span>${esc(r.predict)}</div>` : ''}
         ${pts.length && !e.inv.noGraph ? labGraph(e.inv, r, { fit: true, aria: `Your graph of ${V.y.label} against ${V.x.label}` }) : ''}
         ${pts.length ? labTables(e.inv, r) : ''}
         ${r.written ? `<div class="iq-you"><span>Your conclusion</span>${esc(r.written)}</div>` : ''}
         ${e.inv.finding ? `<div class="iq-you"><span>What the readings showed</span>${e.inv.finding}</div>` : ''}
-        <a class="btn small quiet" style="justify-self:start" href="#/i/${e.tid}/${e.inv.id}">Investigate again</a>
-      </div></details>`;
-    }).join('');
+        <a class="btn small quiet" style="justify-self:start" href="#/i/${e.tid}/${e.inv.id}">Investigate again</a>`;
+    };
+    const recs = done.map((e, k) => `<details class="lb-rec s-${e.subject}" data-rec="${e.tid}/${e.inv.id}" data-k="${k}"><summary><span class="k">${esc(place(e.tid))} · ${esc(when(e.rec.again || e.rec.done))}</span><b>${esc(e.inv.title)}</b><span class="more">Open your record</span></summary><div class="in"></div></details>`).join('');
     view.innerHTML = `<div class="s-all"><div class="band"><div class="wrap"><a class="back" href="#/"><span aria-hidden="true">←</span> Home</a><h1>Your lab book</h1><p>Every investigation you finish is kept here, with your own readings, graph and conclusion, and so is every question you want to investigate next.</p></div></div>
       <div class="wrap page lb">
         <section><h2>Questions to investigate</h2>${qs ? `<p class="small">Asked at the end of your investigations. Plan one as a fair test of your own.</p><ul class="iq-book">${qs}</ul>` : '<p class="lb-none">Each investigation ends with a question of your own. They will gather here.</p>'}</section>
         <section><h2>Investigations done</h2>${recs || `<p class="lb-none">None yet. Your readings, your graph and your conclusion will be kept here.</p>${first ? `<a class="btn subj" style="justify-self:start" href="#/i/${first.tid}/${first.inv.id}">Start with ${esc(first.inv.title)}</a>` : ''}`}</section>
         ${shapes ? `<section class="lb-shapes"><h2>Shapes across subjects</h2><p class="small">The same few shapes turn up in every subject. Each is a piece of mathematics, and knowing which one you have lets you predict readings you never took. Tap one of your graphs to open its record.</p>${shapes}</section>` : ''}
       </div></div>`;
+    const draw = (d) => { const b = d.querySelector('.in'); if (!b.firstChild) b.innerHTML = inside(done[+d.dataset.k]); };
+    view.querySelectorAll('details.lb-rec').forEach((d) => d.addEventListener('toggle', () => { if (d.open) draw(d); }));
     view.querySelectorAll('button.lb-th').forEach((b) => b.addEventListener('click', () => {
       const d = view.querySelector(`details.lb-rec[data-rec="${b.dataset.rec}"]`); if (!d) return;
-      d.open = true; d.scrollIntoView({ block: 'start', behavior: S.reducedMotion() ? 'auto' : 'smooth' }); const sm = d.querySelector('summary'); if (sm) sm.focus({ preventScroll: true });
+      draw(d); d.open = true; d.scrollIntoView({ block: 'start', behavior: S.reducedMotion() ? 'auto' : 'smooth' }); const sm = d.querySelector('summary'); if (sm) sm.focus({ preventScroll: true });
     }));
     return null;
   };

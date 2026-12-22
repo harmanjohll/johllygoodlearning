@@ -393,5 +393,5 @@
     draw();
   }
 
-  S.sync = { now: sync, panel, schedule, conf, _merge3: merge3, _pick: pick, _norm: norm };
+  S.sync = { now: sync, panel, schedule, conf, _merge3: merge3, _pick: pick, _apply: apply, _norm: norm };
 })(typeof window !== 'undefined' ? window : globalThis);

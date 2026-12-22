@@ -72,7 +72,7 @@
     let drag = null;
 
     const node = (id) => st.nodes.find((n) => n.id === id);
-    const nodeEl = (id) => stage.querySelector(`.mm-node[data-id="${id}"]`);
+    const nodeEl = (id) => stage.querySelector(`.mm-node[data-id="${CSS.escape(id)}"]`);
     const bankLeft = () => (seed.nodes || []).filter((t) => !st.nodes.some((n) => same(n.t, t)));
 
     /** Keep a node wholly inside the stage, whatever its width. */

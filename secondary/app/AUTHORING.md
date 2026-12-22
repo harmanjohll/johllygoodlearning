@@ -313,5 +313,6 @@ A static server runs from the repo root (`python3 -m http.server 8780`). The scr
 - `node freshtest.cjs [draws]` draws every Maths quiz question with new numbers several hundred times and works each one out again from the words on the screen: one right option, the marked answer, every line of working true, clean text, enough variety, and every line of maths inside its box at 360 px. `--show=m-rat#5` prints a few draws of one question. `node againtest.cjs 390` tests Try again with new numbers after a quiz and a daily mix.
 
 - `node papertest.cjs [width] [--only=topic] [--shots=DIR]` sits every question in parts: each answer worked out a second way from the table or graph, every part right, every known slip with the marks it should earn, left halfway and taken up again, and the words in each figure checked for overlap.
+- `node tools/recordtest.cjs [360|390|820] [--dark]`: the Record page's counts, saving a copy and bringing it back, and files that are wrong or tampered with. Run it after changing `app/record.js`, `app/review.js` or `app/sync.js`, or any page that shows what he wrote.
 
 Look at the screenshots. A screen is not done until it reads well at 390 px in both themes.
