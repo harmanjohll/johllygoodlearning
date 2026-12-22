@@ -110,6 +110,11 @@
 .lb-rec{background:var(--paper);border:1px solid var(--line);border-left:4px solid var(--subj);border-radius:var(--radius)}
 .lb-rec summary{list-style:none;cursor:pointer;padding:14px 16px;display:grid;gap:4px;min-height:44px}
 .lb-rec summary::-webkit-details-marker{display:none}
+/* A year of records makes a long page. What is off the screen is laid out only when he scrolls to it. */
+.lb .iq-book li,.lb-rec{content-visibility:auto;contain-intrinsic-size:auto 120px}
+.lb-th{content-visibility:auto;contain-intrinsic-size:auto 190px}
+.lb-rec summary:focus-visible{outline-offset:-3px}
+.lb-rec{scroll-margin-top:72px}
 .lb-rec summary .k{font-size:13.5px;color:var(--ink3)}
 .lb-rec summary b{font:600 20px/1.25 var(--display)}
 .lb-rec summary .more{font-size:14px;color:var(--subj);font-weight:500}
@@ -721,7 +726,8 @@
   };
 
   /* ---------- the lab book: every investigation finished, every question asked, every plan ---------- */
-  const when = (iso) => { try { return new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }); } catch (_) { return ''; } };
+  const DAY = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }); // made once: a new one for every record is slow on a phone
+  const when = (iso) => { try { return DAY.format(new Date(iso)); } catch (_) { return ''; } };
   /* Shapes across subjects: his own graphs grouped by the shape they make, so one piece of mathematics is seen at work
      in several sciences. Each investigation with a graph names its shape (inv.shape); the shapes are defined here. */
   const SHAPES = [

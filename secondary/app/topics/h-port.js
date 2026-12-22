@@ -9,14 +9,18 @@
    Canal, rubber and tin, the Great Depression); and the fall of
    Singapore. Concepts: accounts, causation, change and continuity,
    chronology, diversity, evidence.
-   This file holds the first three of eight lessons: the free port, who
-   ruled, and why people came. The rest are listed in `coming`.
-   Interactives: widgets/port.js (entrepot, chain, arrivals); the clips
-   and the voice screen are in widgets/clip.js.
+   This file holds five of eight lessons: the free port, who ruled, why
+   people came, health and schooling, and what the communities built.
+   The rest are listed in `coming`.
+   Interactives: widgets/port.js (entrepot, chain, arrivals) and
+   widgets/town.js (spread, street); the clips and the voice screen are
+   in widgets/clip.js.
 
    Beyond the syllabus's words, and used only as detail: the offices in
    the chain of command, the junk captain of 1821, the rickshaw
-   puller's month.
+   puller's month, how cholera spreads, the steamship Milton, the wages
+   of women on building sites. Public health is an optional topic in
+   the syllabus.
 
    SOURCES (all read on 22 Dec 2026)
    Quoted:
@@ -36,6 +40,48 @@
      2010). No date is given for his words or his arrival.
    - The notice of February 1843 on the police (The Singapore Free
      Press, 9 February 1843), as quoted in BiblioAsia, vol. 11, issue 3.
+   - William Napier, editor of The Singapore Free Press, on the sick
+     poor, as printed in the New Nation in 1974 and quoted in Sue Ann
+     Chia, BiblioAsia, vol. 12, issue 4 (January to March 2017). The
+     words left out compare the town with towns under a "pagan
+     government"; the card says so in other words.
+   - Charles Perreau, letter to The Singapore Free Press, October 1849,
+     as quoted in Bonny Tan, BiblioAsia, vol. 16, issue 2 (July to
+     September 2020).
+   - The convicts' joke, "an open campong [sic], or village, had become a
+     closed cage": BiblioAsia, vol. 11, issue 3.
+   Facts for lessons 4 and 5:
+   - Cholera (BiblioAsia, vol. 16, issue 2): the Chow Phya, 2 July 1873;
+     448 of 857 known cases died in three months; the bad air theory;
+     the germ identified in 1883; Governor Blundell's words; Governor
+     Ord's order of November 1868; the Milton, November 1874, 1,200 to
+     1,300 labourers, huts paid for by the ship's agents; St John's
+     Island, 1875; no proper sewage system as late as 1889.
+   - Four Taps (vol. 14, issue 1): Tan Kim Seng's gift, 1857; half the
+     cost from Bengal, 1862; the reservoir working in 1877.
+   - From Pauper to Philanthropist (vol. 12, issue 4) and Wikipedia, Tan
+     Tock Seng Hospital: the pork tax of 1834, the poor house made a
+     jail, Cham Chan Sang's 2,000 and Tan's 5,000 Spanish dollars,
+     Bengal's suggestion of a new tax, the petition, 25 May 1844, the
+     building of 1846 used for convicts, the shed, the storm of 1849.
+   - Opium (vol. 16, issue 3; vol. 11, issue 3): over half of revenue at
+     its peak (another article says 40 to 60 per cent); what it paid for;
+     the protests of 1906; an offence in 1951.
+   - Schooling (vol. 5, issue 2; vol. 4, issue 4): Malay boys at Malay
+     schools, 16 per cent in 1891 and 22 per cent in 1901; Malay girls,
+     no more than 2 per cent in 1901. Wikipedia: Education in Singapore;
+     CHIJMES (four Sisters, 1854); Gan Eng Seng School.
+   - Telok Ayer Street: Wikipedia, Telok Ayer Street, Thian Hock Keng,
+     Masjid Al Abrar, Nagore Durgha, Fuk Tak Chi Temple; BiblioAsia, vol.
+     20, issue 2 (Thian Hock Keng: Tan Tock Seng's 3,074 Spanish
+     dollars; reclamation from 1878 to 1885; five blocks from the sea);
+     clans, vol. 10, issue 2.
+   - Convicts (vol. 11, issue 3): roads from 1833; the tiger of 1835;
+     bricks; the jail completed in 1860; St Andrew's, 1862; 1873.
+   - Samsui women (vol. 5, issue 3; Wikipedia): the quota of 1933, 30
+     dollars owed, 50 to 60 cents a day.
+   - Naraina Pillai, Hajjah Fatimah, Syed Omar Aljunied, Tan Kim Seng,
+     Seah Eu Chin: Wikipedia.
    Facts:
    - BiblioAsia: History of the Singapore police force (vol. 11, issue
      3): the night watch of 1821, one jemadar and nine peons; 18 men in
@@ -65,11 +111,15 @@
    - Bugis homeward cargoes and China's demand for trepang: NLB
      Infopedia, Bugis trade (read in a search summary, not in full).
 
-   Two things the sources disagree on, and this file says so where it
-   matters: how many policemen there were about 1850 (twelve officers,
+   Where the sources disagree this file says so if it matters. Fuk Tak
+   Chi is dated 1820 or 1824 (a plaque), so it is given as by 1824; the
+   share of revenue from opium differs from one article to the next;
+   and how many policemen there were about 1850 (twelve officers,
    or 133 personnel in 1843), which is what lesson 2 asks about.
    The clips are reconstructions drawn in code. The voices on the last
-   screens of lesson 3 are imagined, and shown as models, not sources.
+   screens of lesson 3 and in lesson 4 are imagined, and shown as
+   models, not sources. The guidebook, the park, the plaque and the
+   cruise ship of the last screens are made up.
    ========================================================= */
 (function () {
   'use strict';
@@ -128,6 +178,35 @@
       nature: 'A public notice, printed in a newspaper.',
       purpose: 'To bring residents to a meeting about the police.',
       content: 'The state of the police matters to the safety of people’s “lives and persons”.',
+    },
+  };
+
+  const NAPIER = {
+    type: 'source', short: 'William Napier', kind: 'Newspaper', when: '1844',
+    title: 'An editor on the sick poor',
+    origin: 'William Napier edited The Singapore Free Press, a newspaper read by the town’s merchants. He wrote this when Singapore had no hospital for the poor.',
+    quote: ['A number of diseased Chinese, lepers and others frequent almost every street in town', 'truly disgraceful in a civilised and Christian country, especially under the government of Englishmen.'],
+    text: '<span class="small">lepers: people with leprosy, a disease of the skin and nerves that people then feared to go near. frequent: are often found in. The words left out compare the town, to its shame, with towns whose rulers were not Christian.</span>',
+    cite: 'William Napier, printed in the New Nation (1974), as quoted by Sue Ann Chia in BiblioAsia, vol. 12, issue 4 (January to March 2017).',
+    lens: {
+      origin: 'From William Napier, a newspaper editor in Singapore, in the years when Tan Tock Seng’s hospital was being planned.',
+      nature: 'An opinion, printed in a newspaper.',
+      purpose: 'To shame the government into doing something about the sick poor.',
+      content: 'Sick people were seen in almost every street. He calls that a disgrace “under the government of Englishmen”.',
+    },
+  };
+  const PERREAU = {
+    type: 'source', short: 'Charles Perreau', kind: 'Letter', when: 'October 1849',
+    title: 'A cure, by letter',
+    origin: 'Charles Perreau, who lived in Singapore, wrote to a newspaper about how he got over an attack of illness. The article that quotes him takes the illness to be cholera.',
+    quote: 'After having tried every European remedy I received no benefit, and were it not for a simple Malay Drug I would not have recovered from my severe attack nor would I, Mr Editor, now have been able to address you upon the subject.',
+    text: '<span class="small">The drink was ginger boiled in water, with salt. It is not one to copy: his recipe holds far too much salt.</span>',
+    cite: 'Letter to The Singapore Free Press, October 1849, as quoted by Bonny Tan in BiblioAsia, vol. 16, issue 2 (July to September 2020).',
+    lens: {
+      origin: 'Written in October 1849 by Charles Perreau, who had been ill in Singapore.',
+      nature: 'A letter to the editor of a newspaper, meant to be printed.',
+      purpose: 'To tell other people about a remedy he believed had saved him.',
+      content: 'European remedies did not help him. A “simple Malay Drug” did, or so he thought.',
     },
   };
 
@@ -279,27 +358,182 @@
     ],
   });
 
+  /* ---------- clips of lessons 4 and 5 ---------- */
+  const inn = (p, a, b) => CK.f(CK.ease(CK.seg(p, a, b)) * 100) / 100;
+  /** A long public building with arches and a low roof; x is its middle, y the ground. */
+  const hall = (x, y, s = 1, bars = 0) => `<g transform="translate(${CK.f(x)} ${CK.f(y)}) scale(${s})"><rect class="pap" x="-48" y="-32" width="96" height="32"/><path class="subs" d="M-54 -31L-42 -45H42L54 -31Z"/>${[-39, -20, -1, 18].map((d) => `<path class="dark" d="M${d} -8V-18Q${d + 6} -25 ${d + 12} -18V-8Z" opacity=".3"/>${bars ? `<path class="ink" d="M${d + 3} -8V-20M${d + 6} -8V-21M${d + 9} -8V-20" opacity="${bars}"/>` : ''}`).join('')}<rect class="dark" x="35" y="-18" width="9" height="18" opacity=".4"/></g>`;
+  /** A temple with swept roofs; big: two roofs. */
+  const temple = (x, y, s = 1, big = false) => `<g transform="translate(${CK.f(x)} ${CK.f(y)}) scale(${s})"><path class="pap" d="M-34 0V-25H34V0Z"/><path class="ink" d="M-22 0V-25M-8 0V-25M8 0V-25M22 0V-25"/><rect class="dark" x="-7" y="-19" width="14" height="19" opacity=".35"/><path class="sub" d="M-41 -24Q-20 -28 0 -28Q20 -28 41 -24L46 -36Q24 -38 0 -38Q-24 -38 -46 -36Z"/>${big ? '<path class="pap" d="M-18 -38V-44H18V-38Z"/><path class="sub" d="M-24 -43Q-12 -46 0 -46Q12 -46 24 -43L29 -55Q14 -56 0 -56Q-14 -56 -29 -55Z"/>' : ''}</g>`;
+  /** A shed with a thatched roof; tilt leans it over in a storm. */
+  const shed = (x, y, s = 1, tilt = 0) => `<g transform="translate(${CK.f(x)} ${CK.f(y)}) scale(${s}) rotate(${CK.f(tilt)})"><path class="ink" d="M-34 0V-18M-12 0V-18M12 0V-18M34 0V-18"/><path class="land" d="M-42 -16L-26 -34H26L42 -16Z"/><path class="ink" d="M-42 -16L-26 -34H26L42 -16Z" fill="none"/><path class="thin" d="M-22 -31L-34 -17M-8 -33L-14 -17M8 -33L14 -17M22 -31L34 -17"/></g>`;
+
+  clip('hp-cholera', {
+    title: 'Cholera comes ashore, 1873',
+    after: 'a historian’s article on cholera in Singapore',
+    scenes: [
+      { d: 6.5, cap: '2 July 1873. The steamship Chow Phya comes in from Bangkok, in Siam. Cholera comes ashore with the people aboard.',
+        draw: (p, K, t) => {
+          const u = K.ease(K.seg(p, 0, 0.35));
+          let g = quay(t) + yr('July 1873') + row(236, 150, 4) + steamer(K.lerp(-50, 78, u), 154 + bob(t), 1.1, 1, t);
+          for (let i = 0; i < 6; i++) { const w = K.seg(p, 0.34 + i * 0.07, 0.66 + i * 0.07); if (w > 0) g += K.person(K.lerp(122, 304 - i * 27, w), 188 - (i % 2) * 3, 0.95, { step: w * 16 + i, fade: Math.min(1, w * 6), bow: i === 1 || i === 4 }); }
+          return g;
+        } },
+      { d: 7, cap: 'The town is crowded, above all along the river. The sickness is quick: a healthy person can be very ill within hours. It goes from house to house.',
+        draw: (p, K, t) => {
+          let g = K.bg(H0, null) + '<path class="land" d="M-2 126H342V160H-2Z"/><rect class="sea" y="160" width="340" height="40"/>' + K.waves(t, 160, H0, 0, 340) + yr('1873') + row(10, 126, 13, 1.03);
+          for (let i = 0; i < 9; i++) { const ill = p > 0.12 + i * 0.085; g += K.person(28 + i * 36, 152 - (i % 2) * 3, 0.95, ill ? { sit: true, bow: true } : { face: i % 2 ? 1 : -1, robe: i % 3 === 1 }); }
+          return g + K.boat(60, 186 + bob(t), 0.8, 1, { crew: 1 }) + K.boat(262, 190 + bob(t, 2), 0.8, -1, { crew: 1 });
+        } },
+      { d: 7, cap: 'In three months 857 people are known to have caught it, and 448 of them die: more than half. Each figure here stands for ten people.',
+        draw: (p, K) => {
+          const n = Math.round(86 * K.seg(p, 0, 0.55)), dead = Math.round(45 * K.seg(p, 0.55, 0.92));
+          let g = K.bg(H0, null) + K.text(170, 26, 'July to September 1873', 'lab2');
+          for (let i = 0; i < n; i++) { const x = 26 + (i % 18) * 17, y = 62 + Math.floor(i / 18) * 24; g += `<g class="${i < dead ? 'dark' : 'pap'}"${i < dead ? '' : ' style="opacity:1"'}><circle cx="${x}" cy="${y - 8}" r="3.4"/><path d="M${x - 5} ${y + 8}Q${x - 5} ${y - 3} ${x} ${y - 3}Q${x + 5} ${y - 3} ${x + 5} ${y + 8}Z"/></g>`; }
+          return g + (p > 0.55 ? K.text(26, 190, `${p > 0.92 ? '448' : dead * 10} died`, 'lab', 'start') : '') + K.text(314, 190, `${p > 0.55 ? '857' : n * 10} fell ill`, 'lab', 'end');
+        } },
+      { d: 7, cap: 'Doctors blame bad air, rising from anything that rots. It is the wrong place to look. Cholera is in the water, and no one finds the germ until 1883.',
+        draw: (p, K, t) => {
+          let g = quay(t, '') + row(236, 150, 4);
+          g += '<path class="land" d="M206 188Q214 172 226 176Q236 166 246 176Q258 174 262 188Z"/><path class="ink" d="M206 188Q214 172 226 176Q236 166 246 176Q258 174 262 188" fill="none"/>';
+          [218, 234, 250].forEach((x, i) => { const u = (t * 0.25 + i * 0.3) % 1; g += `<path class="thin" d="M${x} ${K.f(168 - u * 26)}q5 -5 0 -10t0 -10" opacity="${K.f((1 - u) * 90) / 100}"/>`; });
+          g += K.person(286, 190, 1.05, { robe: true, face: -1, arms: 'point' }) + K.person(308, 190, 1.05, { robe: 'pap', face: -1 }) + K.text(258, 60, 'bad air?', 'lab2');
+          const w = K.ease(K.seg(p, 0.35, 0.6));
+          g += K.person(158, 188, 1, { face: -1, arms: 'give', bow: true }) + `<path class="pap" d="M138 ${K.f(170 + 6 * Math.sin(t * 1.6))}h11l-2 9h-7Z"/>`;
+          return g + `<g opacity="${K.f(w * 100) / 100}">${K.text(66, 88, 'It is in the water', 'lab')}<path class="ink" d="M66 94V118M60 112L66 119L72 112" fill="none"/></g>`;
+        } },
+    ],
+  });
+  clip('hp-hospital', {
+    title: 'A hospital for the poor, 1834 to 1849',
+    after: 'two accounts of how the hospital began',
+    scenes: [
+      { d: 6, cap: '1834. A tax on pork pays for a house for the Chinese poor. The government then turns the house into a jail.',
+        draw: (p, K) => {
+          const j = p > 0.55;
+          let g = K.bg(H0, null) + '<path class="land" d="M-2 160H342V202H-2Z"/>' + yr('1834') + hall(196, 160, 1.5, j ? inn(p, 0.55, 0.75) : 0) + K.text(196, 82, j ? 'Jail' : 'Poor house', 'lab');
+          if (j) return g + K.person(116, 188, 1.05, { spear: true }) + K.person(282, 188, 1.05, { spear: true, face: -1 }) + K.crowd(20, 190, 3, 0.95, { bow: true, face: -1 }, 18);
+          return g + K.crowd(92, 190, 5, 0.95, { bow: true }, 24);
+        } },
+      { d: 7, cap: '1844. Cham Chan Sang has left 2,000 dollars for a hospital. Tan Tock Seng, who once sold vegetables by the road, gives 5,000 more. On 25 May its first stone is laid on Pearl’s Hill.',
+        draw: (p, K) => {
+          const st = K.ease(K.seg(p, 0.35, 0.65));
+          return K.bg(H0, null) + '<path class="land" d="M-2 178Q60 172 120 146Q170 124 232 128Q300 132 342 150V202H-2Z"/>' + yr('1844') + K.text(232, 60, 'Pearl’s Hill', 'lab2') + K.tree(304, 142, 1) + K.tree(326, 148, 0.8)
+            + `<rect class="pap" x="196" y="${K.f(K.lerp(88, 114, st))}" width="26" height="14"/>` + K.person(176, 134, 1.15, { robe: true, arms: 'give' }) + K.person(246, 130, 1.05, { robe: 'pap', face: -1, arms: st > 0.9 ? 'down' : 'out' }) + K.person(266, 132, 1, { robe: true, face: -1 })
+            + K.crowd(56, 188, 5, 0.9, { arms: p > 0.65 ? 'up' : 'down' }, 20);
+        } },
+      { d: 6.5, cap: '1846. The building is finished, but the government fills it with convicts. The sick lie in a shed at the foot of the hill.',
+        draw: (p, K) => K.bg(H0, null) + '<path class="land" d="M-2 184Q60 180 120 148Q170 120 232 120Q300 120 342 132V202H-2Z"/>' + yr('1846') + hall(236, 122, 1.15, 1) + K.person(166, 134, 0.9, { spear: true })
+          + `<g opacity="${inn(p, 0.25, 0.5)}">${shed(66, 184, 1.1)}${[40, 62, 84].map((x) => K.person(x, 183, 0.78, { sit: true, bow: true })).join('')}</g>` },
+      { d: 6.5, cap: '1849. A storm destroys the shed. Only now do the sick move up the hill, into the hospital that was built for them.',
+        draw: (p, K, t) => {
+          const s = K.seg(p, 0, 0.35), up = (i) => K.ease(K.seg(p, 0.4 + i * 0.08, 0.72 + i * 0.08)), P = [[60, 184], [120, 150], [168, 126], [206, 122]];
+          let g = K.bg(H0, null) + '<path class="land" d="M-2 184Q60 180 120 148Q170 120 232 120Q300 120 342 132V202H-2Z"/>' + yr('1849') + hall(236, 122, 1.15, p < 0.4 ? 1 : 0) + shed(66, 186, 1.1, -24 * K.ease(s));
+          if (p < 0.42) g += K.rain(0, 340, 14, 176, t, 34, 0.7);
+          for (let i = 0; i < 4; i++) { const u = up(i); if (u < 1) { const [x, y] = K.along(P, u); g += K.person(u ? x - 0 : 110 + i * 13, u ? y : 176 - i * 4, 0.82, { bow: true, step: u * 20 + i, face: 1 }); } }
+          return g;
+        } },
+    ],
+  });
+  clip('hp-street', {
+    title: 'A street by the sea',
+    after: 'accounts of Telok Ayer Street and Thian Hock Keng',
+    scenes: [
+      { d: 6.5, cap: 'The 1820s. Junks from south China anchor in Telok Ayer Bay. People who have crossed the sea alive give thanks at a small prayer house on the shore, to Mazu, goddess of the sea.',
+        draw: (p, K, t) => {
+          const u = K.ease(K.seg(p, 0, 0.35));
+          let g = quay(t, 'Telok Ayer') + temple(262, 150, 0.7) + K.tree(320, 150, 1) + K.junk(K.lerp(10, 66, u), 156 + bob(t), 1);
+          for (let i = 0; i < 5; i++) { const w = K.ease(K.seg(p, 0.32 + i * 0.07, 0.68 + i * 0.07)); if (w > 0) g += K.person(K.lerp(104, 246 - i * 20, w), 186 - (i % 2) * 3, 0.95, { step: (1 - w) * 16 + i, fade: Math.min(1, w * 6), bow: w > 0.98 }); }
+          return g;
+        } },
+      { d: 6, cap: '1842. Gifts from the community have built a great temple, Thian Hock Keng, where the prayer house stood. It still looks out over the water.',
+        draw: (p, K, t) => {
+          const b = inn(p, 0.1, 0.5);
+          return quay(t, '') + yr('1842') + `<g opacity="${1 - b}">${temple(258, 150, 0.7)}</g><g opacity="${b}">${temple(258, 150, 1.5, true)}</g>` + K.junk(62, 156 + bob(t), 0.9) + K.crowd(182, 188, 7, 0.95, { arms: p > 0.6 ? 'up' : 'down' }, 20);
+        } },
+      { d: 7, cap: '1878 to 1885. Nearby hills are dug away, and their earth is tipped into the bay. The shore moves out, year by year.',
+        draw: (p, K, t) => {
+          const u = K.ease(K.seg(p, 0.1, 0.95)), x = K.lerp(140, 34, u), h = K.lerp(62, 12, u);
+          let g = K.bg(H0, 104) + `<path class="land" d="M210 150Q250 ${K.f(150 - h * 1.5)} 286 ${K.f(150 - h * 1.3)}Q320 ${K.f(150 - h)} 342 ${K.f(150 - h * 0.5)}V152H210Z"/>` + K.waves(t, 104, H0, 0, Math.max(20, x - 4)) + K.shore(H0, x, 150) + yr(String(Math.round(1878 + 7 * u))) + temple(214, 150, 1.05, true);
+          for (let i = 0; i < 5; i++) { const w = (t * 0.16 + i / 5) % 1; g += K.person(K.lerp(322, x + 16, w), 188 - (i % 2) * 3, 0.95, { face: -1, step: w * 26, arms: 'give' }) + `<path class="sub" d="M${K.f(K.lerp(322, x + 16, w) - 14)} ${169 - (i % 2) * 3}h9l-1.5 6h-6Z"/>`; }
+          return g;
+        } },
+      { d: 6, cap: 'Today towers stand where junks once anchored. The temple built to face the sea is five blocks away from it.',
+        draw: (p, K, t) => {
+          const u = K.ease(K.seg(p, 0, 0.55));
+          let g = K.bg(H0, 134) + K.waves(t, 134, H0, 0, 22) + K.shore(H0, 28, 150) + K.text(326, 28, 'today', 'big', 'end');
+          [[50, 78], [80, 96], [110, 70], [140, 88], [170, 62]].forEach(([x, h], i) => { const H = h * K.ease(K.seg(u, i * 0.1, 0.55 + i * 0.1)); g += `<rect class="${i % 2 ? 'sub' : 'pap'}" x="${x}" y="${K.f(150 - H)}" width="24" height="${K.f(H)}"/>`; for (let y = 10; y < H - 6; y += 11) g += `<path class="thin" d="M${x + 5} ${K.f(150 - H + y)}h14"/>`; });
+          return g + temple(262, 150, 1.05, true) + K.crowd(224, 188, 4, 0.95, {}, 24);
+        } },
+    ],
+  });
+  clip('hp-convict', {
+    title: 'The convicts who built the town, 1825 to 1873',
+    after: 'a historian’s article on convict labour in Singapore',
+    scenes: [
+      { d: 6, cap: '25 April 1825. The Horatio lands about 80 convicts from India. For Hindus, to cross the “black water” of the ocean is to lose their caste, their place among their own people.',
+        draw: (p, K, t) => {
+          let g = quay(t) + yr('1825') + K.hut(300, 150, 0.9) + K.tree(262, 150, 1) + ship(66, 156 + bob(t), 1.05);
+          for (let i = 0; i < 6; i++) { const w = K.seg(p, 0.12 + i * 0.07, 0.52 + i * 0.07); if (w > 0) g += K.person(K.lerp(104, 288 - i * 24, w), 188, 0.95, { bow: true, step: w * 16 + i, fade: Math.min(1, w * 6) }); }
+          return g + K.person(318, 188, 1.05, { robe: true, face: -1, arms: 'point' });
+        } },
+      { d: 7, cap: 'From 1833 convicts cut roads through the forest. In 1835 a tiger leaps at one party. It crashes into the surveyor’s instrument and runs off, and nobody is hurt.',
+        draw: (p, K) => {
+          const r = K.ease(K.seg(p, 0, 0.5)), j = K.seg(p, 0.5, 0.66), away = K.ease(K.seg(p, 0.74, 1)), x = K.lerp(330, 236, K.ease(j)) + away * 130, y = 158 - Math.sin(Math.PI * j) * 26, shown = p > 0.5;
+          let g = K.bg(H0, null) + '<path class="land" d="M-2 146H342V202H-2Z"/>' + yr(p < 0.48 ? '1833' : '1835');
+          for (let i = 0; i < 12; i++) { const tx = 16 + i * 29; if (tx > 36 + r * 150) g += K.tree(tx, 148 - (i % 2) * 5, 1.2 + (i % 3) * 0.2); else g += `<path class="ink" d="M${tx - 3} 148v-6h6v6"/>`; }
+          g += `<path class="pap" d="M-2 176H${K.f(60 + r * 150)}L${K.f(48 + r * 150)} 192H-2Z"/>`;
+          [0, 1, 2, 3].forEach((i) => { g += K.person(K.lerp(30, 180, r) - i * 30, 176 + (i % 2) * 9, 0.95, { arms: shown ? 'up' : i % 2 ? 'out' : 'give', bow: !shown && i % 2 === 0, face: 1 }); });
+          const tip = 70 * K.ease(K.seg(p, 0.64, 0.76));
+          g += `<g transform="translate(216 186) rotate(${K.f(tip)})"><path class="ink" d="M0 -20L-8 0M0 -20L8 0M0 -20V0"/><rect class="sub" x="-7" y="-26" width="14" height="7"/></g>`;
+          if (shown) g += `<g transform="translate(${K.f(x)} ${K.f(y)}) scale(${away > 0 ? -1 : 1} 1)"><path class="ink" d="M24 -20Q38 -18 38 -30Q38 -37 32 -36" fill="none"/><path class="pap" d="M-20 -8L-31 2L-27 5L-12 -4ZM-9 -7L-16 6L-11 7L-1 -5ZM12 -7L17 6L22 5L20 -8ZM19 -10L30 0L34 -3L25 -15Z"/><path class="pap" d="M-19 -24Q2 -30 22 -23Q29 -17 24 -9Q4 -3 -18 -8Z"/><path class="ink" d="M-8 -26Q-5 -20 -8 -15M0 -27Q3 -20 0 -14M8 -27Q11 -20 8 -14M16 -25Q19 -19 16 -13" fill="none"/><path class="pap" d="M-35 -26L-33 -33L-28 -29H-23L-18 -33L-16 -26Q-14 -14 -25 -11Q-37 -14 -35 -26Z"/><path class="ink" d="M-28 -29V-25M-24 -29V-25M-27 -15H-23" fill="none"/><circle class="dark" cx="-30" cy="-21.5" r="1.3"/><circle class="dark" cx="-21.5" cy="-21.5" r="1.3"/></g>`;
+          return g;
+        } },
+      { d: 6.5, cap: 'They make fine bricks, and at Bras Basah they build a jail. At first it is a group of open huts. By 1860 there is a wall all round it, and they are inside.',
+        draw: (p, K) => {
+          const h = 46 * K.ease(K.seg(p, 0.15, 0.85));
+          let g = K.bg(H0, null) + '<path class="land" d="M-2 140H342V202H-2Z"/>' + yr(p < 0.8 ? '1840s' : '1860') + K.hut(86, 142, 1.1) + K.hut(168, 142, 1.1) + K.hut(250, 142, 1.1) + K.crowd(74, 164, 8, 0.95, { arms: 'out' }, 27);
+          if (h > 1) { g += `<rect class="pap" x="34" y="${K.f(182 - h)}" width="272" height="${K.f(h)}"/>`; for (let y = 182 - 8; y > 182 - h + 2; y -= 8) g += `<path class="thin" d="M34 ${K.f(y)}H306"/>`; }
+          return g;
+        } },
+      { d: 7, cap: 'They build St Andrew’s Church, opened in 1862. In 1873 the work ends. Some go home to India. Others stay, marry and raise families.',
+        draw: (p, K) => {
+          const b = K.ease(K.seg(p, 0, 0.45)), end = p > 0.6;
+          let g = K.bg(H0, null) + '<path class="land" d="M-2 156H342V202H-2Z"/>' + yr(end ? '1873' : '1862');
+          g += `<g transform="translate(206 156)"><rect class="pap" x="-6" y="-44" width="96" height="44"/><path class="subs" d="M-6 -44H90L82 -62H-6Z"/>${[8, 28, 48, 68].map((x) => `<path class="dark" d="M${x} -10V-26L${x + 5} -34L${x + 10} -26V-10Z" opacity=".35"/>`).join('')}<rect class="pap" x="-34" y="${K.f(-74 * b)}" width="28" height="${K.f(74 * b)}"/>${b > 0.95 ? '<path class="sub" d="M-37 -74L-20 -118L-3 -74Z"/><path class="ink" d="M-20 -118V-128M-24 -124H-16"/>' : ''}<path class="dark" d="M-26 0V-18L-20 -26L-14 -18V0Z" opacity=".4"/></g>`;
+          if (!end) return g + K.crowd(34, 188, 5, 0.95, { arms: 'out' }, 24) + K.person(156, 188, 1, { arms: 'up' });
+          const w = K.ease(K.seg(p, 0.62, 1));
+          return g + K.person(K.lerp(120, 24, w), 188, 0.95, { face: -1, step: w * 14 }) + K.person(K.lerp(142, 46, w), 190, 0.95, { face: -1, step: w * 14 + 1 }) + K.person(222, 188, 1.05, { arms: 'give' }) + K.person(258, 188, 1, { robe: true, face: -1, arms: 'give' }) + K.person(240, 190, 0.62, { robe: 'pap' });
+        } },
+    ],
+  });
+
   const PEOPLE = { type: 'datagraph', x: { label: 'Year', from: 1820, to: 1860, step: 10 }, y: { label: 'People / thousands', from: 0, to: 90, step: 15 }, lines: [{ name: '', dots: true, pts: [[1821, 4.7], [1824, 10.7], [1826, 13.8], [1849, 52.9], [1860, 81.7]] }] };
 
   window.Studio.topic({
     id: 'h-port', subject: 'history', floor: 1,
     unit: 'Sec 1: Unit 2, 1819 to 1942',
-    blurb: 'A trading post of a few hundred people became one of the great ports of the world, and then fell in a week. Who came, who ruled, and who paid the price? You will load ships at a free port, follow a letter to those in charge, and find out why people crossed the sea to get here.',
-    coming: ['Keeping people well', 'What the communities built', 'Steam, tin and rubber', 'War clouds', 'The fall of Singapore'],
-    storyIntro: 'Ten moments, from the free port of 1819 to the fall of 1942. Read them before the lessons or after them.',
+    blurb: 'A trading post of a few hundred people became one of the great ports of the world, and then fell in a week. Who came, who ruled, and who paid the price? You will load ships at a free port, follow a letter to those in charge, and find out why people crossed the sea to get here and what they built.',
+    coming: ['Steam, tin and rubber', 'War clouds', 'The fall of Singapore'],
+    storyIntro: 'Thirteen moments, from the free port of 1819 to the fall of 1942. Read them before the lessons or after them.',
     story: [
       { y: '1819 to 1824', title: 'A free port fills up', lesson: 'free', clip: 'hp-glance', scene: 0,
         text: 'Farquhar is told to charge ships no duties. Traders come from the ports around, and settlers follow. By 1821 there are 4,727 people; in 1824 the first census counts 10,683.' },
       { y: 'From the 1820s', title: 'Everyone’s warehouse', lesson: 'free', clip: 'hp-glance', scene: 1,
         text: 'Goods from China, the islands, India and Britain meet at Singapore and leave again in each other’s ships. The island makes almost none of them. It is an entrepôt.' },
+      { y: '1821 to 1842', title: 'Thanks for a safe crossing', lesson: 'built', clip: 'hp-street', scene: 1,
+        text: 'People who land in Telok Ayer Bay give thanks in a small prayer house on the beach. By 1842 a great temple stands there. Two Muslim places of worship face the same water.' },
+      { y: '1830, and every year', title: 'The junk season', lesson: 'came', clip: 'hp-glance', scene: 4,
+        text: 'Junks bring labourers from south China: nearly 7,000 in the season of 1830 alone. Tamils, Javanese, Boyanese, Bugis, Arabs and Europeans come too, for many different reasons.' },
       { y: '1821 to 1843', title: 'Too few policemen', lesson: 'rule', clip: 'hp-glance', scene: 2,
         text: 'Merchants pay for a night watch in 1821. In 1831 the whole police force is 18 men. In 1843 residents are called to a meeting about the safety of their “lives and persons”.' },
+      { y: '1844 to 1849', title: 'A hospital for the poor', lesson: 'well', clip: 'hp-hospital', scene: 1,
+        text: 'Tan Tock Seng gives 5,000 dollars for a hospital. The government uses the building as a jail at first, and the sick move in only in 1849.' },
       { y: '1867', title: 'A Crown Colony', lesson: 'rule', clip: 'hp-glance', scene: 3,
         text: 'Until now Singapore has been ruled through India. On 1 April 1867 it passes, with Penang and Melaka, to the Colonial Office in London.' },
-      { y: 'Every year', title: 'The junk season', lesson: 'came', clip: 'hp-glance', scene: 4,
-        text: 'Junks bring labourers from south China: nearly 7,000 in the season of 1830 alone. Tamils, Javanese, Boyanese, Bugis, Arabs and Europeans come too, for many different reasons.' },
       { y: '1869', title: 'The Suez Canal opens', clip: 'hp-glance', scene: 5,
         text: 'The way from Europe to Asia no longer goes round Africa. Steamships take the short way through the canal, and call at Singapore for coal and cargo.' },
+      { y: '1873', title: 'Cholera comes ashore', lesson: 'well', clip: 'hp-cholera', scene: 2,
+        text: 'A ship from Bangkok brings cholera. In three months 448 people die. Two years later there is a station for sick passengers on St John’s Island, and in 1877 a reservoir begins to send the town clean water.' },
       { y: '1877', title: 'A Protector of Chinese', lesson: 'rule', clip: 'hp-glance', scene: 6,
         text: 'William Pickering, who speaks Hokkien and Mandarin, opens the Chinese Protectorate. It watches over new arrivals, and sees that the secret societies register.' },
       { y: '1929 to 1933', title: 'Boom, then slump', clip: 'hp-glance', scene: 7,
@@ -574,6 +808,189 @@
         say: { prompt: 'Explain why many people left south China for Singapore in the 19th century, and what they found when they arrived.',
           ref: 'They were pushed by troubles at home: too little rice for too many people, high rents and taxes, and war. They were pulled by work in the port and on plantations, by open entry, and by relatives already in Singapore. The voyage was crowded, and those who had borrowed the fare had to sign a contract and work off the debt. The work was heavy and the pay low, so most lived with little and sent home what they could. People from their own village or language group helped them to find a bed and a job.' },
       },
+      /* ---------------- 4 ---------------- */
+      {
+        id: 'well', title: 'Keeping people well', mins: 11, ideas: ['lh-colony'],
+        goal: 'Find out who looked after health and schooling in a crowded port, who paid for it, and why help so often came late.',
+        screens: [
+          { type: 'say', title: 'A ship from Bangkok',
+            text: ['In 1873 a disease came ashore in Singapore and killed 448 people in three months. Watch how it went through the town, and what doctors of the time thought was spreading it.',
+              'This lesson asks who looked after the people of a crowded port, who paid, and who was left to wait.'],
+            fig: { type: 'clip', clip: 'hp-cholera' } },
+          { type: 'widget', title: 'Stop it going round',
+            text: `Today we know that cholera spreads when the waste of the sick gets into what others drink or eat. The dots show its path. Holding a ship offshore until the sickness has passed is called ${term('quarantine')}.`,
+            widget: { type: 'spread', mode: 'stop' },
+            ask: 'This ship has already landed. Choose the two measures that would still cut the circle.',
+            hint: 'Follow the red dots. Which arrows go into the river and wells, and which come out?',
+            why: 'Sewers keep waste out of the water, and piped water keeps foul water out of people’s cups. Holding ships helps only before one lands. Keeping away from smells cuts no arrow, but people trusted it, because most doctors blamed bad air.' },
+          { type: 'choice', title: 'Why not hold every ship?',
+            text: 'After cholera in 1851 and smallpox in 1857, it was proposed that every ship be checked for sickness. Governor Blundell said no. It would interfere, he said, with “free immigration” and “agricultural interests”. Many merchants agreed with him. The order was given only in 1868, by another Governor.',
+            ask: 'What was being weighed against people’s health?',
+            options: ['The trade and the workers that a free port lived on', 'The cost of moving the whole harbour to an island', 'The pride of sailors who said they were never ill', 'The wishes of doctors who wanted more patients'], answer: 0,
+            wrong: { 1: 'Nobody proposed that. What happens to cargo and workers while a ship waits offshore?', 2: 'Look at the Governor’s own words, “free immigration”. Who was coming in on the ships?', 3: 'It was the Governor and merchants who objected. What did they gain from ships that came and went quickly?' },
+            hint: 'What does a merchant lose for each day a ship is held offshore?',
+            why: 'A held ship earns nothing, and a port known for delays loses ships. Farms and docks needed the men on board, too. A station for the sick was ready on St John’s Island only in 1875, more than 20 years after the outbreak of 1851.' },
+          { type: 'voice', title: 'Should the Milton be held?', open: true, btn: 'Done',
+            text: 'In November 1874 the steamship Milton came from Swatow, in south China, with more than 1,200 labourers aboard. At least two were said to have died of cholera. Choose someone, and say in three or four sentences what should be done with the ship, and why.',
+            event: 'The Milton lies off Singapore. The station on St John’s Island is not finished, so huts must be put up for the sick. No one is sure where the cholera came from: it may have been in water bought at Singapore.',
+            topic: 'whether to hold a ship in quarantine in 1874',
+            voices: [
+              { name: 'A merchant with cargo aboard', note: 'You pay for each day of waiting. You also live in the town, with your family.',
+                model: 'I have goods in that ship, and every day she lies out there costs me money. If we stop each ship for one or two deaths, captains will go to Saigon or Batavia instead, and then where will the port be? Still, I remember last year, when the carts went by our door each morning. Hold her for a few days, then, but tell us how many, so that a man can plan.' },
+              { name: 'A labourer aboard the Milton', note: 'You have been packed in with hundreds of others for the whole voyage. You can see the town.',
+                model: 'We can see the houses and smell the cooking, and they will not let us land. The man who lay next to me is dead. If there is sickness here, every night on board gives it to more of us, so let the well ones off first and look after the rest. We did not bring this on ourselves. They say it may even have come from the water they sold us here.' },
+              { name: 'A doctor in the town', note: 'You were here in 1873. You have no way to see the germ, and other doctors disagree with you.',
+                model: 'I cannot prove how this disease travels, and some of my friends say that holding ships is useless. But I counted the dead last year, and it began with one ship. I would rather be blamed for keeping a healthy ship waiting than for letting a sick one in. Put up the huts today, and give the people in them clean food and boiled water.' },
+            ],
+            points: ['Says plainly what should be done, and gives a reason this person would have had', 'Uses a fact of the time: the cost of waiting, the deaths of 1873, the crowded ship, or the doubt about where it came from', 'Does not know what nobody knew yet, such as the germ'],
+            after: 'A telling in someone else’s voice is never marked. If you had to choose for all three, whose risk would you take first?' },
+          { type: 'choice', title: 'Who should be ashamed?',
+            text: 'In the 1840s a newspaper editor wrote about sick people who had nowhere to go but the street.',
+            fig: Object.assign({ static: true }, NAPIER),
+            ask: 'Whom does Napier blame for what he sees?',
+            options: ['The British who govern the town', 'The sick people who are in the streets', 'The Chinese merchants of the town', 'The doctors who would not treat them'], answer: 0,
+            wrong: { 1: 'He describes them without much kindness. But whose disgrace does he say it is? Read his last words.', 2: 'He does not mention them. Read his last words again.', 3: 'He does not mention them. Read his last words again.' },
+            hint: 'The last line of a complaint often names the person it is aimed at.',
+            why: 'A disgrace “especially under the government of Englishmen” is aimed at the rulers. His words for the sick are cold, as if they spoiled the view. A source can ask for a good thing and still speak of people without respect, and we may notice both.' },
+          { type: 'choice', title: 'A hospital, or a jail?',
+            text: 'Watch what became of two buildings meant for the sick and the poor.',
+            fig: { type: 'clip', clip: 'hp-hospital' },
+            ask: 'What does the story show about the government of the time?',
+            options: ['It was slow to care for the sick poor', 'It would not let a hospital be built', 'It paid for most of the hospital', 'It closed jails to make room for the sick'], answer: 0,
+            wrong: { 1: 'A hospital was built. What was it used for at first?', 2: 'Whose money do you see in 1844?', 3: 'Look again at 1834 and 1846. What did the government do with each building?' },
+            hint: 'Twice there was a building. What was it used for each time?',
+            why: 'Twice a building meant for the poor was used to hold prisoners. The government in Bengal had even suggested a new tax in place of accepting Tan Tock Seng’s gift, and he and other residents had to petition. Five years passed from the first stone to the first patients in the building.' },
+          { type: 'sort', title: 'Who paid?',
+            text: 'Some of the money came from the government, and some from people who had grown rich in the town.',
+            ask: 'Who paid for each of these?',
+            bins: ['The government', 'People of the town'],
+            items: [['5,000 dollars to start a hospital, 1844', 1], ['Half the cost of the waterworks, agreed in 1862', 0], ['13,000 dollars towards piped water, 1857', 1], ['A station for the sick on St John’s Island, 1875', 0], ['2,000 dollars left in a will for a hospital', 1], ['A ward for women, a widow’s gift', 1]],
+            hint: 'Tan Kim Seng, Tan Tock Seng, Cham Chan Sang and Lee Seo Neo each gave something here.',
+            why: 'Tan Tock Seng gave the 5,000 and Tan Kim Seng the 13,000. Cham Chan Sang left 2,000 in a will, and Tan Tock Seng’s widow, Lee Seo Neo, paid for the ward. Gifts often came first, and the government followed. The gift for water was made in 1857, and the reservoir was working in 1877.' },
+          { type: 'choice', title: 'Where the government’s money came from',
+            text: `A free port has no duties, so the government’s ${term('revenue')}, the money it takes in, must come from somewhere else. In the 19th century as much as half of it, and at times more, came from the sale of opium, a drug that is very hard to give up. It paid for roads, bridges and lighthouses. Many of its smokers were labourers.`,
+            ask: 'Why was this an awkward way to pay for a town?',
+            options: ['The more people were harmed, the more the government earned', 'The poppies were grown on land that was needed for houses', 'The roads and bridges were of no use to the labourers', 'The money was all sent to London and never spent here'], answer: 0,
+            wrong: { 1: 'The island grew no opium. It was brought in from India.', 2: 'Labourers used the roads too. Think about who was paying, and what it did to them.', 3: 'Read what it paid for. Now think about who was paying, and what it did to them.' },
+            hint: 'If fewer people smoked opium, what would happen to the government’s income?',
+            why: 'A government that lives on a harmful thing has little reason to end it. In 1906 people protested about the harm it did to the Chinese community, yet smoking opium became an offence only in 1951.' },
+          { type: 'choice', title: 'Who went to school?',
+            text: 'The East India Company cared mainly for trade, and left schooling to each community. Missionaries opened English schools, merchants paid for Chinese schools, and the government gave a small number of Malay schools, which were free. The table is about those.',
+            fig: { type: 'datatable', cols: ['Malay children in the Straits Settlements', 'At a Malay school'], rows: [['Boys, 1891', '16 in every 100'], ['Boys, 1901', '22 in every 100'], ['Girls, 1901', 'no more than 2 in every 100']] },
+            ask: 'Which statement does the table support?',
+            options: ['Few children went, and girls were left far behind', 'By 1901 most Malay boys were at a Malay school', 'Between 1891 and 1901 the girls caught up with the boys', 'Schools were full because they cost nothing'], answer: 0,
+            wrong: { 1: 'Is 22 in every 100 more than half?', 2: 'Compare 2 in every 100 with 22 in every 100.', 3: 'Does the table say how full a school was? What does it count?' },
+            hint: 'Picture 100 boys and 100 girls in 1901. How many of each are at school?',
+            why: 'In 1901 about one boy in five, and at most one girl in fifty, was at a Malay school. Even a free school has a cost, for a child in class cannot help at home. The table does not tell us why so few girls went. For that we would need other sources.' },
+          { type: 'choice', title: 'A port, today',
+            text: 'A port city lives on ships that turn round quickly. News comes that a cruise ship with a sickness aboard, one that spreads easily, will arrive in three days.',
+            ask: 'Which plan shows that the city has learnt from Singapore between 1851 and 1875?',
+            options: ['Agree now on the rules, and on a place to care for the sick', 'Let the ship land at once, so that the port loses no trade', 'Send the ship away, so that others must look after the sick', 'Wait to see who falls ill in the city, and decide after that'], answer: 0,
+            wrong: { 1: 'That is what merchants wanted in 1851. What came of it in 1873?', 2: 'What happens to the people aboard, and what will the next port do?', 3: 'By then the sickness is already ashore. What had to be put up in a hurry in 1874?' },
+            hint: 'What was still not ready when the Milton arrived in 1874?',
+            why: 'In 1874 huts had to go up in a hurry because no place was ready. A plan made early is fairer to the sick, and it also tells the owners of ships what to expect.' },
+          { type: 'choice', title: 'Test the claim',
+            text: 'A made up guidebook says: “The British built a hospital for Singapore’s poor in 1844.”',
+            ask: 'Which fact does most to correct it?',
+            options: ['The money came from Tan Tock Seng and others in the town', 'The first stone was laid on Pearl’s Hill in the month of May', 'A bigger hospital was opened on Moulmein Road in 1909', 'The first patients lay in a shed at the foot of the hill'], answer: 0,
+            wrong: { 1: 'That is true, but it fits the claim. Which fact changes who should be thanked?', 2: 'That is true, and much later. Which fact changes who should be thanked?', 3: 'That adds to the story. Which fact changes who should be thanked?' },
+            hint: 'Read the claim one word at a time. Which word is wrong?',
+            why: 'The word to test is “British”. The hospital was built entirely with gifts, most of all from Tan Tock Seng and Cham Chan Sang. The date needs care too: 1844 is when the first stone was laid, and the sick moved into the building in 1849.' },
+        ],
+        takeaways: [
+          'Cholera spread through water and food in a crowded town, while most doctors blamed bad air. The outbreak of 1873 killed 448 of the 857 people known to have caught it.',
+          'Quarantine was put off because it slowed trade and the flow of workers. The order came in 1868, and the station on St John’s Island was ready in 1875.',
+          'The communities often paid first and the government followed: Tan Tock Seng’s hospital and Tan Kim Seng’s gift for water are two examples. Much of the government’s own income came from opium.',
+        ],
+        say: { prompt: 'Explain how people’s health was looked after in Singapore in the 19th century, and why help was often slow.',
+          ref: 'The government did act, but late. It feared that quarantine would slow trade and keep out workers, so it did not order ships to be held until 1868, and the station on St John’s Island was ready only in 1875. There were no proper sewers even in 1889. Doctors also blamed bad air, so they did not see that water carried cholera. Much of the help came from the communities. Tan Tock Seng gave 5,000 dollars for a hospital for the poor, and Tan Kim Seng gave 13,000 dollars for piped water, which came twenty years later.' },
+      },
+      /* ---------------- 5 ---------------- */
+      {
+        id: 'built', title: 'What the communities built', mins: 11, ideas: ['lh-migrant'],
+        goal: 'Walk down one street by the sea to see what different peoples built and why, then ask whose work is remembered, and whose is not.',
+        screens: [
+          { type: 'say', title: 'A street by the sea',
+            text: ['Telok Ayer means bay of water in Malay. For sixty years its street ran along a beach, and people from south China and south India stepped ashore there.',
+              'Watch what happened to one building and to the bay in front of it. Then we will look at who built the street, and who built the town.'],
+            fig: { type: 'clip', clip: 'hp-street' } },
+          { type: 'widget', title: 'Four places on one shore',
+            text: 'This is Telok Ayer Street, seen from the water. Two of the places are not there yet in 1824, so move through the years as well.',
+            widget: { type: 'street', mode: 'tour' },
+            ask: 'Open all four places. Who built each one, and what for?',
+            hint: 'Choose 1830 above the picture, and every place can be opened.',
+            why: 'In twenty years, four places of worship went up on one short stretch of beach, built by people who spoke different languages and prayed in different ways.' },
+          { type: 'choice', title: 'What do the four share?',
+            text: 'A temple to Mazu, a shrine to Tua Pek Kong, a mosque, and a memorial to a holy man of Nagore.',
+            ask: 'What do these four places have in common?',
+            options: ['They were built by new arrivals, near where they had landed', 'They were built by the East India Company for its workers', 'They were paid for by one merchant, in a single year', 'They were built by people who followed one religion'], answer: 0,
+            wrong: { 1: 'Look back at who built each one. Is the Company among them?', 2: 'Read the dates again. Were they all built together?', 3: 'Two are Muslim places of worship, and two are Chinese temples.' },
+            hint: 'Think about what lay in front of all four, and how their builders had come.',
+            why: 'Each was built by people who had crossed the sea, close to the beach where they came ashore. To give thanks for a safe voyage was one shared reason. To have a place of one’s own in a strange town was another.' },
+          { type: 'multi', title: 'More than prayer',
+            text: `The government left each community largely to look after its own people. So a temple also held meetings, and people from one place, or with one family name, formed a ${term('clan association')}.`,
+            ask: 'A man from Fujian has just landed, and knows nobody. What could he hope for from his temple or clan association?',
+            options: ['News of work', 'Help to settle a quarrel', 'A proper burial if he died here', 'A vote in choosing the Governor', 'A free voyage home each year'], answers: [0, 1, 2],
+            hint: 'Think of what his family would have done for him in his village.',
+            why: 'Work, burial, quarrels, and later schools: these were the things a family or a village would have seen to at home. Far from home, the temple and the clan took on that work. Nobody in Singapore, of any community, had a vote.' },
+          { type: 'choice', title: 'A closed cage',
+            text: 'When the convicts from India had finished the wall of their own jail, a joke went round among them: “an open campong, or village, had become a closed cage”.',
+            fig: { type: 'clip', clip: 'hp-convict' },
+            ask: 'What does the joke tell us about the convicts?',
+            options: ['They saw that their own work had shut them in', 'They were proud to live in such a large jail', 'They were free to leave once the wall was up', 'They thought that the work had been easy'], answer: 0,
+            wrong: { 1: 'Would someone who was proud call it a cage?', 2: 'What does a closed cage do to whatever is inside it?', 3: 'The joke is about what the work made. What did it make?' },
+            hint: 'Who built the cage, and who was put in it?',
+            why: 'They laughed at a hard thing: they had built their own prison, and they knew it. Jokes are rare in the records. This one lets us hear people who were mostly written about by others.' },
+          { type: 'sort', title: 'Who gave what?',
+            text: 'Seven people and groups, and what each of them did.',
+            ask: 'Which part of the town’s life did each of these help?',
+            bins: ['Worship', 'Health and water', 'Schools', 'Trade and building'],
+            items: [['Naraina Pillai sets up the first brick kiln', 3], ['Hajjah Fatimah, a merchant, builds a mosque on Beach Road', 0], ['Tan Kim Seng gives 13,000 dollars for piped water', 1], ['Gan Eng Seng, who had little schooling, opens a free one', 2], ['Syed Omar Aljunied gives land for a hospital', 1], ['Four Catholic Sisters teach orphans and the poor', 2], ['Seah Eu Chin plants gambier and pepper on a large scale', 3]],
+            hint: 'Ask who used it, and for what.',
+            why: 'They came from south India, Melaka, Arabia, China and Europe. Several helped in more than one way. Tan Kim Seng also paid for a school and a bridge, and Naraina Pillai founded the Sri Mariamman Temple.' },
+          { type: 'choice', title: 'Whose names are missing?',
+            text: 'Most of the names on the last screen belong to people with money. We know far less about the men who carried their goods, or the women who cooked and sewed for them.',
+            ask: 'Why do sources tell us so much more about the rich?',
+            options: ['Their gifts, letters and buildings carried their names', 'Their work was the only work that mattered to the town', 'They were greater in number than the labourers were', 'They were the only people who lived here all their lives'], answer: 0,
+            wrong: { 1: 'Could a merchant have loaded a ship by himself?', 2: 'Think of the rickshaw pullers, boatmen and coolies you have met. Were they few?', 3: 'Many labourers stayed for life too. What did each of them leave behind for us to read?' },
+            hint: 'Where do historians find a name? What has to have been written down, and kept?',
+            why: 'Money leaves a trail: deeds, letters, plaques, streets. A labourer who could not write left little that carries his name. To find him, historians turn to counts, court records, photographs, songs, and memories like Ang Kian Teck’s.' },
+          { type: 'number', title: 'Women in red headcloths',
+            text: 'From 1933 a law limited how many men could come in, but not how many women. Many women then came from south China, and some worked on building sites in red headcloths. A newcomer could owe 30 dollars to the agent who had paid for her voyage.',
+            ask: 'She earns 60 cents a day. How many days must she work to earn 30 dollars?', answer: 50, unit: 'days',
+            hint: 'Put both amounts in cents first.',
+            why: '30 dollars is 3,000 cents, and 3,000 ÷ 60 = 50 days, if she spent nothing on food or a bed. They are often called Samsui women, after Sanshui, though not all of them came from there. A historian warns that so famous a picture can hide the rest of their lives.' },
+          { type: 'choice', title: 'Compare two groups',
+            text: 'A good comparison asks the same question about each group, and says what is alike and what is different.',
+            fig: { type: 'datatable', cols: ['', 'Hokkien traders', 'Indian convicts'], rows: [['How they came', 'by choice, on junks', 'under sentence, by ship'], ['What they built', 'Thian Hock Keng', 'roads, the jail, St Andrew’s Church'], ['How we know', 'names of donors, title deeds', 'officials’ books and reports']] },
+            ask: 'Which sentence compares the two groups best?',
+            options: ['Both built places we still see, but only the traders chose to come', 'The traders built a temple, which cost them thousands of dollars', 'The convicts were sent from India, and they built roads and a jail', 'Both of the groups came to Singapore on junks, to look for work'], answer: 0,
+            wrong: { 1: 'That is about one group. What of the other?', 2: 'That is about one group. What of the other?', 3: 'It names both, but check it against the first row of the table.' },
+            hint: 'Look for a sentence that names both, and is true of both.',
+            why: 'It names both groups, gives one thing that is alike and one that is different, and the table supports each part. Two of the others describe a single group, and one is false.' },
+          { type: 'choice', title: 'A park on Sundays',
+            text: 'In a city today, workers from one country meet in the same park every Sunday. They share food from home, pass on news of jobs, and tell newcomers which employers are fair.',
+            ask: 'Which need does the park meet, as temples and clan houses did on Telok Ayer Street?',
+            options: ['Help and company among people from home', 'A quiet place for prayer on a holy day', 'A chance to ask the city to change its laws', 'A place to buy things that shops do not sell'], answer: 0,
+            wrong: { 1: 'Is prayer what they do in the park? Read what they share and what they tell one another.', 2: 'Whom are they talking to: the city, or one another?', 3: 'They share food. Do they sell it?' },
+            hint: 'What does a newcomer get from an hour in that park?',
+            why: 'People far from home still look for those who speak their language and know the ropes. The place has changed from a temple to a park, and the need has stayed the same: continuity again.' },
+          { type: 'choice', title: 'The plaque on the bridge',
+            text: 'A made up plaque on an old bridge reads: “Opened in 1931. Designed by R. Brown, engineer.”',
+            ask: 'What would a historian of the communities most want to add?',
+            options: ['Who did the building, and where they had come from', 'How many cars drive across the bridge on one day', 'Which other bridges the engineer drew that year', 'What the weather was like when the bridge opened'], answer: 0,
+            wrong: { 1: 'That is about the bridge now. Who is left out of the plaque?', 2: 'The engineer is already named. Who is left out?', 3: 'That tells us nothing about the people. Who is left out?' },
+            hint: 'One person drew the bridge. Did that person carry the stone?',
+            why: 'The plaque names one person and leaves out the hundreds who did the work. That is how a town forgets its labourers. It is not false, but it is a choice, and historians ask who made it.' },
+        ],
+        takeaways: [
+          'People from different places built their own temples, mosques and shrines where they landed. Four stood on Telok Ayer Street by 1830, facing a bay that was filled in between 1878 and 1885.',
+          'Because the government left each community to look after its own, temples and clan associations helped with work, quarrels, burials and schools.',
+          'The town was built by many hands: merchants who gave money, labourers from China and India, and convicts who made its roads. Sources name the rich far more often than the rest.',
+        ],
+        say: { prompt: 'Explain how the different communities helped to build Singapore, and why some of their work is easy to forget.',
+          ref: 'Each community built places of worship near where it landed, such as Thian Hock Keng and Al Abrar Mosque on Telok Ayer Street. These also helped newcomers with work, burials and quarrels, because the government left communities to look after themselves. Rich people such as Tan Kim Seng and Syed Omar Aljunied gave money or land for water, a hospital and schools. Indian convicts made roads and built St Andrew’s Church, and labourers carried the goods of the port. We remember the givers more, because their names are on buildings and in letters, while most labourers left little in writing.' },
+      },
     ],
     keyIdeas: [
       { id: 'freeport', text: 'A <b>free port</b> charges no duties on goods. Singapore was one from 1819, while Dutch ports charged British ships heavily.', say: 'What is a free port, and why did it draw traders to Singapore?' },
@@ -584,6 +1001,12 @@
       { id: 'cc', text: '<b>Change and continuity</b>: in 1867 the chain of command changed, but British rule, the free port and the lack of a vote stayed the same.', say: 'What changed in 1867, and what stayed the same?' },
       { id: 'pushpull', text: 'A <b>push factor</b> drives people out of a place; a <b>pull factor</b> draws them to another. Most migrants had some of each.', say: 'Give two push factors and two pull factors for people leaving south China for Singapore.' },
       { id: 'bound', text: 'Not all migrants were free. A <b>credit coolie</b> had to work off his fare, soldiers were posted here, and convicts were sent.', say: 'How did a free coolie differ from a credit coolie?' },
+      { id: 'cholera', text: 'Cholera spread through water and food fouled by the sick, while most doctors blamed <b>bad air</b>. Sewers and piped water cut its path.', say: 'How did cholera spread in Singapore, and what did doctors of the time think?' },
+      { id: 'trade', text: 'The government weighed health against <b>trade</b>. Quarantine was refused in the 1850s because it slowed ships and workers, and was ordered only in 1868.', say: 'Why did Singapore take so long to hold sick ships in quarantine?' },
+      { id: 'gifts', text: 'The communities often paid first. <b>Tan Tock Seng</b> gave money for a hospital in 1844 and <b>Tan Kim Seng</b> for piped water in 1857.', say: 'Give two examples of health care that began with a gift from someone in the community.' },
+      { id: 'shore', text: 'New arrivals built places of worship where they landed. By 1830 two Chinese temples and two Muslim places of worship stood on <b>Telok Ayer Street</b>.', say: 'Who built places of worship on Telok Ayer Street, and why there?' },
+      { id: 'clans', text: 'Temples and <b>clan associations</b> found people work, settled quarrels and buried the dead, because the government left each community to look after its own.', say: 'What did temples and clan associations do for new arrivals, and why was it left to them?' },
+      { id: 'missing', text: 'Sources name the rich more often than the labourers and convicts who did the work. A <b>silence</b> in the sources is not proof that nobody was there.', say: 'Why do we know more about rich merchants than about labourers in early Singapore?' },
     ],
     glossary: [
       { term: 'duty', def: 'A tax on goods brought into or out of a port.' },
@@ -602,6 +1025,13 @@
       { term: 'pull factor', def: 'Something about a place that draws people to it.' },
       { term: 'coolie', def: 'A word used at the time for a labourer hired for heavy, badly paid work. It is an insult today.' },
       { term: 'continuity', def: 'What stays the same while other things change.' },
+      { term: 'epidemic', def: 'A disease that spreads quickly to many people in one place.' },
+      { term: 'quarantine', def: 'Keeping people or ships that may carry a disease apart from others until the danger has passed.' },
+      { term: 'revenue', def: 'The money that a government takes in, for example from taxes.' },
+      { term: 'philanthropist', def: 'A person who gives money or land to help others.' },
+      { term: 'clan association', def: 'A group formed by people from the same place, or with the same family name, to help one another.' },
+      { term: 'convict', def: 'A person found guilty of a crime and serving a sentence.' },
+      { term: 'land reclamation', def: 'Making new land by filling in part of the sea or a swamp.' },
     ],
     quiz: [
       { lesson: 'free', type: 'choice', ask: 'A captain lands cloth at a free port in 1825. What does he not have to pay?',
@@ -620,7 +1050,7 @@
         options: ['Ships paid no duties', 'Letters to the government went to Calcutta', 'Laws were made in India', 'The Governor answered to the government of India'], answer: 0,
         why: 'Singapore stayed a free port. After 1867 the Governor answered to London, and a council in Singapore made the laws.' },
       { lesson: 'rule', type: 'choice', ask: 'A report of 1856 says that none of the police officers understood Chinese. Which inference fits it best?',
-        options: ['Many residents had trouble telling the police about a crime', 'There was no crime among the Chinese residents', 'The police did not want to stop crime', 'Most people in the town spoke English'], answer: 0,
+        options: ['Many residents found it hard to report a crime', 'There was no crime among the Chinese residents', 'The police did not want to stop crime', 'Most people in the town spoke English'], answer: 0,
         why: 'The Chinese were the largest community, so officers who could not follow them would miss much. The report says nothing about how much crime there was, or what the officers wanted.' },
       { lesson: 'came', type: 'choice', ask: 'Which of these is a push factor for a farmer in south China in the 1850s?',
         options: ['A civil war near his village', 'Wages on the docks in Singapore', 'An uncle with a shop in Singapore', 'A port that lets anyone in'], answer: 0,
@@ -630,6 +1060,24 @@
       { lesson: 'came', type: 'choice', ask: 'Why was a credit coolie less free than a free coolie?',
         options: ['He had to work for one employer to repay his fare', 'He had been sent to Singapore as a punishment for a crime', 'He had to join the army when he landed', 'He was not allowed to send money to his family'], answer: 0,
         why: 'Someone else had paid for his voyage, so he had to sign a contract on landing and work off the debt. Convicts, not coolies, were sent as a punishment.' },
+      { lesson: 'well', type: 'choice', ask: 'In 1849 Charles Perreau wrote that “were it not for a simple Malay Drug I would not have recovered”. What can a historian fairly say from this?',
+        options: ['One man in Singapore trusted a Malay remedy', 'Malay remedies could cure anyone who fell ill', 'European doctors had stopped working in Singapore', 'Malay remedies were sold in every shop in the town'], answer: 0,
+        why: 'It is one letter from one man about one illness. It shows what he believed had helped him, and that some Europeans did turn to Malay medicine.' },
+      { lesson: 'well', type: 'choice', ask: 'Why did many merchants dislike quarantine?',
+        options: ['Ships that were held earned them nothing', 'It made cholera spread more quickly in the town', 'It put a new duty on every cargo', 'It forced them to live on St John’s Island'], answer: 0,
+        why: 'Each day of waiting cost money, and a port known for delays might lose its ships. Trade was the reason the port was there.' },
+      { lesson: 'well', type: 'multi', ask: 'Which of these keep cholera from going round a town?',
+        options: ['Sewers that carry waste away', 'Clean water brought in pipes', 'Boiling water before drinking it', 'Burning incense to cover bad smells'], answers: [0, 1, 2],
+        why: 'Cholera travels in water and food. The first three keep it out of the water, or kill it there. A better smell changes nothing in the water.' },
+      { lesson: 'built', type: 'choice', ask: 'Thian Hock Keng was built facing the sea. Why does it stand several streets from the sea today?',
+        options: ['The bay in front of it was filled in', 'The temple was moved inland in 1885', 'The level of the sea fell after 1842', 'The street in front of it was made longer'], answer: 0,
+        why: 'Between 1878 and 1885 earth from nearby hills was tipped into Telok Ayer Bay. The temple stayed where it was, and the shore moved.' },
+      { lesson: 'built', type: 'order', ask: 'Put these events in order, from the earliest to the latest.',
+        items: ['The first convicts land from the Horatio', 'Thian Hock Keng is finished', 'The first stone of Tan Tock Seng’s hospital is laid', 'St Andrew’s Church is opened', 'Work begins to fill in Telok Ayer Bay'],
+        why: '1825, 1842, 1844, 1862 and 1878.' },
+      { lesson: 'built', type: 'choice', ask: 'Why did temples and clan associations take on work such as finding jobs and burying the dead?',
+        options: ['The government left that to each community', 'The law of 1867 ordered every temple to do it', 'The East India Company paid them to do it', 'The merchants would not let the police do it'], answer: 0,
+        why: 'The government kept out of most of it, so people from one place, or with one family name, looked after one another.' },
     ],
     explain: [
       { q: 'Explain why Singapore’s trade grew quickly after 1819.', marks: 4,
@@ -638,6 +1086,12 @@
       { q: 'How useful is Munshi Abdullah’s account to a historian studying crime in Singapore in the 1820s? Explain, using the source.', marks: 3,
         points: ['Useful: he lived in Singapore in those years, so he knew how unsafe the road was felt to be', 'A detail from the source, such as policemen who “themselves were often murdered”', 'A limit: he wrote about twenty years later, or “every day without fail” sounds like strong feeling and not a count, so numbers must come from elsewhere'],
         model: 'It is useful, with care. Abdullah lived in Singapore in those years, so he can tell us how dangerous the road to Kampong Gelam was felt to be, and he says that even policemen “themselves were often murdered”. But he wrote about twenty years later, from memory, and “every day without fail” sounds like strong feeling and not a count. A historian should use it for how people felt, and check numbers against police records or newspapers of the time.' },
+      { q: 'Explain why public health in Singapore improved so slowly in the 19th century.', marks: 4,
+        points: ['Holding ships in quarantine slowed trade and the flow of workers, so merchants and Governor Blundell opposed it', 'Most doctors blamed bad air, so they did not see that water carried cholera', 'The government was slow to spend, for example half the cost of the waterworks was agreed only in 1862, or a hospital building was used as a jail', 'It links causes, or gives a date or an example that shows the delay, such as 1857 to 1877 for piped water'],
+        model: 'Public health improved slowly for several reasons. Singapore lived on trade, so merchants and Governor Blundell opposed quarantine, which kept ships and workers waiting, and it was ordered only in 1868. Most doctors also believed that bad air caused cholera, so they looked for smells when they should have looked at the water. The government was slow to spend, too. Tan Kim Seng gave 13,000 dollars for piped water in 1857, but the reservoir was not working until 1877. These causes worked together: a government that put trade first, and did not know how the disease spread, saw little reason to hurry.' },
+      { q: 'How did the communities help Singapore to grow in the 19th century? Explain, using two examples.', marks: 4,
+        points: ['A first example with a detail, such as Tan Tock Seng’s 5,000 dollars for a hospital in 1844', 'How it helped the town or its people', 'A second example from a different group, such as Indian convicts and the roads from 1833', 'How that helped the town or its people'],
+        model: 'The communities helped by giving money and by giving labour. In 1844 Tan Tock Seng gave 5,000 dollars towards a hospital for the poor. This helped because sick people who had nobody to care for them could be treated, at a time when the government had not provided a place. Indian convicts helped in another way. From 1833 they made roads such as Serangoon Road and Bukit Timah Road, which joined the town to the rest of the island, so goods and people could move more easily. The merchant chose to help and the convicts did not, but the town needed both.' },
     ],
     simulate: [
       { title: 'The harbour', intro: 'Three ships at a free port. Load them again, in other ways.', widget: { type: 'entrepot' },
@@ -646,8 +1100,12 @@
         prompts: ['In which year is the chain longest? What might that do to a quick decision?', 'Who is missing from every one of these chains?'] },
       { title: 'Where people came from', intro: 'Tap a place to read who came, why and how.', widget: { type: 'arrivals', mode: 'explore' },
         prompts: ['Which group had the least choice about coming?', 'Which two groups had the most alike reasons?'] },
-      { title: 'Sources', intro: 'Four sources from this unit. Choose one, then ask it four questions.', widget: { type: 'source', sources: [ABDULLAH, NOTICE, BIRD, ANG] },
-        prompts: ['Which two of these are about keeping people safe? Do they agree?', 'Bird stayed a short time, and Abdullah lived here for years. What might each see that the other would miss?'] },
+      { title: 'How cholera went round', intro: 'Try each measure, before a ship lands and after.', widget: { type: 'spread', mode: 'explore' },
+        prompts: ['Which measure is of no use once the ship has landed?', 'If you could pay for only one of these in 1851, which would you choose, and whom would it upset?'] },
+      { title: 'Telok Ayer Street', intro: 'Move through the years from 1824 to 1885, and open each place.', widget: { type: 'street', mode: 'explore' },
+        prompts: ['What changes most between 1842 and 1885? What stays the same?', 'A person lands here in 1830. What would they see that might make them feel less far from home?'] },
+      { title: 'Sources', intro: 'Six sources from this unit. Choose one, then ask it four questions.', widget: { type: 'source', sources: [ABDULLAH, NOTICE, NAPIER, PERREAU, BIRD, ANG] },
+        prompts: ['Napier and Perreau both wrote to a newspaper’s readers. What did each want those readers to do?', 'Which two of these are about keeping people safe? Do they agree?', 'Bird stayed a short time, and Abdullah lived here for years. What might each see that the other would miss?'] },
     ],
   });
 })();
