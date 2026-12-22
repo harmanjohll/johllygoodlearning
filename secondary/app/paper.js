@@ -59,7 +59,7 @@
   function panel(tid) {
     const qs = list(tid); if (!qs.length) return '';
     const T = S.TOPICS[tid];
-    return `<div class="panel pp-panel"><h3>${qs.length === 1 ? 'A question in parts' : 'Questions in parts'}</h3><p class="meta">The way a paper asks: ${qs.length === 1 ? 'one situation' : 'each on one situation'}, ${qs[0].sources ? 'with sources to read' : 'with a table or a graph'}, and parts that build on it. One go at each part.</p>
+    return `<div class="panel pp-panel"><h3>${qs.length === 1 ? 'A question in parts' : 'Questions in parts'}</h3><p class="meta">The way a paper asks: ${qs.length === 1 ? 'one situation' : 'each on one situation'}, ${qs[0].sources ? 'with sources to read' : 'with a table, a graph or a figure'}, and parts that build on it. One go at each part.</p>
       ${qs.map((q) => {
     const r = rec(tid, q.id), d = draftOf(tid, q.id), need = (q.uses || []).filter((l) => !P.done(tid, l)).map((l) => (T.lessons.find((L) => L.id === l) || {}).title).filter(Boolean);
     return `<div class="pp-row"><div><b>${esc(q.title)}</b><span class="small">${plural(q.parts.length, 'part')}, ${plural(total(q), 'mark')}, about ${mins(q)} minutes.${r ? ` Last time: ${r.got} of ${total(q)}.${r.best > r.got ? ` Best: ${r.best}.` : ''}` : ''}${need.length && !r ? ` It uses ${need.length === 1 ? 'a lesson' : 'lessons'} you have not done yet: ${need.map(esc).join(', ')}.` : ''}</span></div><a class="btn ${need.length && !r ? '' : 'subj'}" href="#/paper/${tid}/${q.id}">${d ? 'Continue' : r ? 'Take it again' : 'Start'}</a></div>`;

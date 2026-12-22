@@ -575,7 +575,7 @@
     vary.forEach((s) => { st[s] = steps(LAB[s], [1], (d) => { L[s] = S.clamp(L[s] + d, s === 'AB' ? 3 : 2, s === 'AB' ? 9 : 8); got[s] = false; got.join = false; if (s === 'AB') { got.AC = got.BC = false; } paint(); ctx.changed(); }); w.appendChild(st[s]); });
     const acts = el('div', 'gm-chips');
     if (!still) {
-      acts.innerHTML = '<button class="gm-c" type="button" data-g="AC">Draw the arc from A</button><button class="gm-c" type="button" data-g="BC">Draw the arc from B</button><button class="gm-c" type="button" data-g="join">Join the sides</button>';
+      acts.innerHTML = '<button class="gm-c" type="button" data-g="AC">Arc from A</button><button class="gm-c" type="button" data-g="BC">Arc from B</button><button class="gm-c" type="button" data-g="join">Join</button>';
       w.appendChild(acts);
       acts.addEventListener('click', (ev) => { const b = ev.target.closest('[data-g]'); if (!b || b.disabled) return; const g = b.dataset.g; got[g] = true; if (g !== 'join') { prog[g] = 0; stops.push(tween(host, 700, (e) => { prog[g] = e; paint(); })); } paint(); ctx.changed(); });
     }

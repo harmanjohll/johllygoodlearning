@@ -123,10 +123,31 @@ const SOLVE = {
     9: (q) => { const [A, B, C] = q.fig.angles, m = q.fig.marks, v = { A, B }; const k = m.A === 'x' ? 'A' : 'B', g = k === 'A' ? 'B' : 'A'; return A + B + C === 180 && B === C && nums(m[g])[0] === v[g] && q.ask.includes(k === 'A' ? '∠BAC' : '∠ABC') ? v[k] : NaN; },
     10: (q) => { const [A, B, C] = q.fig.angles, m = q.fig.marks, k = m.A === 'x' ? 'A' : 'B'; return A + B + C === 180 && nums(m.D)[0] === 180 - C && nums(m[k === 'A' ? 'B' : 'A'])[0] === { A, B }[k === 'A' ? 'B' : 'A'] ? { A, B }[k] : NaN; },
     11: (q) => { const [a, b] = nums(q.ask), s = [a, b, 180 - a - b].sort((x, y) => x - y), eq = new Set(s).size; return (o) => o === (eq === 1 ? 'Equilateral' : eq === 2 ? 'Isosceles' : s[2] === 90 ? 'Right angled' : 'Scalene, with no right angle'); },
+    12: (q) => { const f = q.fig, v = q.ask.includes('at C') ? ['B', 'C', 'D'] : ['A', 'D', 'C']; return corner(f, 'B', 'A', 'D') === nums(f.angs[0].text)[0] && near(f.pts.C[0] - f.pts.B[0], f.pts.D[0]) ? corner(f, ...v) : NaN; },
+    13: (q) => { // the four shapes drawn, and the one that fits the words
+      const t = q.text, W = { Rectangle: [[0, 0], [5, 0], [5, 3], [0, 3]], Rhombus: [[0, 0], [5, 0], [8, 4], [3, 4]], Square: [[0, 0], [4, 0], [4, 4], [0, 4]], Kite: [[3, 0], [6, 5], [3, 7], [0, 5]] };
+      const d = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]), cr = (a, b, c, e) => (b[0] - a[0]) * (e[1] - c[1]) - (b[1] - a[1]) * (e[0] - c[0]), dot = (a, b, c, e) => (b[0] - a[0]) * (e[0] - c[0]) + (b[1] - a[1]) * (e[1] - c[1]);
+      const fits = ([A, B, C, D]) => {
+        const side = [d(A, B), d(B, C), d(C, D), d(D, A)], all = side.every((x) => near(x, side[0])), pl = near(cr(A, B, D, C), 0) && near(cr(B, C, A, D), 0), eq = near(d(A, C), d(B, D)), ra = pl && near(dot(A, B, B, C), 0);
+        const adj = (near(side[0], side[1]) && near(side[2], side[3])) || (near(side[1], side[2]) && near(side[3], side[0]));
+        const dg = (near(side[0], side[3]) && near(side[1], side[2]) ? 1 : 0) + (near(side[0], side[1]) && near(side[2], side[3]) ? 1 : 0), sym = dg + (ra ? 2 : 0); // folds along the diagonals, and through the middles of the sides
+        const mid = (P, Q, X, Y) => near(cr(X, Y, X, [(P[0] + Q[0]) / 2, (P[1] + Q[1]) / 2]), 0), cut = (mid(A, C, B, D) ? 1 : 0) + (mid(B, D, A, C) ? 1 : 0);
+        return [[/two pairs of parallel sides/, pl], [/four equal sides/, all], [/four right angles/, ra], [/diagonals are equal/, eq], [/diagonals are not equal/, !eq], [/sides are not all equal/, !all], [/exactly one line of symmetry/, sym === 1], [/exactly two lines of symmetry/, sym === 2], [/has four lines of symmetry/, sym === 4], [/they are its diagonals/, dg === 2], [/next to each other/, adj], [/cross at right angles/, near(dot(A, C, B, D), 0)], [/other is not/, cut === 1]].every(([re, v]) => !re.test(t) || v);
+      };
+      const is = Object.keys(W).filter((k) => fits(W[k])); return (o) => is.length === 1 && o === is[0]; },
+    14: (q) => { const f = q.fig, d = (a, b) => Math.hypot(f.pts[a][0] - f.pts[b][0], f.pts[a][1] - f.pts[b][1]); return near(d('P', 'Q'), d('Q', 'R')) && near(d('R', 'S'), d('S', 'P')) && near(d('P', 'Q'), d('P', 'S')) && corner(f, 'Q', 'P', 'S') === nums(f.angs[0].text)[0] ? corner(f, 'P', 'S', 'Q') : NaN; },
+    15: (q) => { const n = nums(q.ask)[0] || { pentagon: 5, hexagon: 6, octagon: 8, decagon: 10 }[q.ask.match(/\w+gon/)[0]]; return 180 * n - 360; }, // a triangle for each side round a point inside, less the point
+    16: (q) => { const i = nums(q.ask)[0]; for (let n = 3; n < 50; n++) if (near(((n - 2) * 180) / n, i)) return n; return NaN; },
+    17: (q) => { const n = nums(q.ask)[0] || { pentagon: 5, hexagon: 6, octagon: 8, decagon: 10 }[q.ask.match(/\w+gon/)[0]]; return (o) => near(nums(o)[0], ((n - 2) * 180) / n); },
+    18: (q) => nums(q.text).reduce((a, x) => a - x, 540),
+    19: () => (o) => { const [a, b, c] = nums(o); return !(a + b > c && b + c > a && a + c > b); },
+    20: (q) => { const [a, b] = nums(q.text); let c = 1, last = 0; for (; c < 60; c++) if (a + b > c && a + c > b && b + c > a) last = c; return last; },
   },
 };
+/** The angle at b, from the corners a figure is drawn with, to the nearest half degree. */
+function corner(f, a, b, c) { const d = (p) => Math.atan2(f.pts[p][1] - f.pts[b][1], f.pts[p][0] - f.pts[b][0]), v = (Math.abs(d(a) - d(c)) * 180) / Math.PI; return Math.round((v > 180 ? 360 - v : v) * 2) / 2; }
 /** Questions about an idea, with nothing to change. */
-const FIXED = ['m-num#1', 'm-speed#9'];
+const FIXED = ['m-num#1', 'm-speed#9', 'm-geo#21'];
 
 /** Every line of working in a reason, checked: the first that is not true, or ''. Letters stand for the answer in an equation, and for any value in an expression. */
 function falseLine(html, q) {

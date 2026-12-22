@@ -13,9 +13,12 @@ const num = (s) => Number(String(s).replace('−', '-'));
 const near = (a, b) => Math.abs(a - b) < 1e-6;
 /** A second way to each answer, from the figure's own data: rows as numbers, lines as points. */
 const at = (l, x) => { const p = l.pts, k = p.findIndex((q, i) => i && x <= q[0]); const a = p[k - 1], b = p[k]; return a[1] + ((x - a[0]) / (b[0] - a[0])) * (b[1] - a[1]); };
+/** The angle at b, from the corners the figure is drawn with, to the nearest degree. */
+const corner = (f, a, b, c) => { const d = (p) => Math.atan2(f.pts[p][1] - f.pts[b][1], f.pts[p][0] - f.pts[b][0]), v = Math.abs(d(a) - d(c)) * 180 / Math.PI; return Math.round(v > 180 ? 360 - v : v); };
 const SOLVE = {
   'm-num/mountain': [(r) => r.map((x) => x[0]).slice(1).indexOf(r.reduce((a, b) => (b[2] < a[2] ? b : a))[0]), (r) => r[1][1] - r[1][2], (r) => r.reduce((a, x) => a + x[2], 0) / 5],
   'm-rat/stall': [(r) => { const g = (a, b) => (b ? g(b, a % b) : a), h = r.map((x) => x[1]).reduce(g); return r.map((x) => String(x[1] / h)); }, (r) => ((r[2][1] - r[2][2]) / r[2][1]) * 100, () => 1.8 / 1.2],
+  'm-geo/panel': [(r, l, f) => corner(f, 'A', 'D', 'B'), (r, l, f) => corner(f, 'B', 'D', 'C'), (r, l, f) => corner(f, 'D', 'B', 'C')],
   'm-alg/tables': [() => 4 * 4 + 2, () => ['4', '2'], () => (70 - 2) / 4],
   'm-func/charging': [(_, l) => l[0].pts[0][1], (_, l) => (at(l[0], 30) - at(l[0], 10)) / 20, (_, l) => { for (let x = 1; x < 40; x++) if (near(at(l[0], x), at(l[1], x))) return x; return NaN; }, (_, l) => [String(at(l[1], 1) - at(l[1], 0)), String(at(l[1], 0))]],
   'm-speed/drive': [(_, l) => (l[0].pts[2][0] - l[0].pts[1][0]) * 60, (_, l) => at(l[0], 2.5) - at(l[0], 1.5), (_, l) => l[0].pts[3][1] / l[0].pts[3][0], () => (15 * 3600) / 1000],
@@ -77,7 +80,7 @@ const SOLVE = {
       if (x.type === 'write') ok(x.points.length === x.marks && x.model, `${tag}: one point for each mark, and a model`);
       if (x.answer < 0 && x.type === 'number') ok(x.negative, `${tag}: a minus sign can be typed`);
       const f = (SOLVE[id] || [])[k];
-      if (f) { const r = f(rows, fig && fig.lines); ok(Array.isArray(r) ? JSON.stringify(r) === JSON.stringify(x.answers) : near(r, x.answer), `${tag}: the same answer a second way`, `${JSON.stringify(r)} against ${JSON.stringify(x.answers || x.answer)}`); }
+      if (f) { const r = f(rows, fig && fig.lines, fig); ok(Array.isArray(r) ? JSON.stringify(r) === JSON.stringify(x.answers) : near(r, x.answer), `${tag}: the same answer a second way`, `${JSON.stringify(r)} against ${JSON.stringify(x.answers || x.answer)}`); }
       else ok(x.type === 'write' || x.type === 'choice', `${tag}: no second way to work it out`);
     });
     if (process.env.V) console.log(id);

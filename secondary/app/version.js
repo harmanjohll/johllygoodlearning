@@ -7,8 +7,9 @@
 (function () {
   'use strict';
   window.Studio.VERSION = {
-    n: 125, date: '22 Dec 2026',
+    n: 126, date: '22 Dec 2026',
     log: [
+      [126, '22 Dec 2026', 'Geometry is complete: special quadrilaterals, polygons and constructions join it, with written questions, a question in parts and a mind map.'],
       [125, '22 Dec 2026', 'Geometry opens with three lessons: angles, parallel lines and triangles. Every figure is drawn to its true angles, and every step asks for its reason.'],
       [124, '22 Dec 2026', 'A record of what has stuck. The new Record page counts the questions you still remembered after a gap of four days or more, week by week and topic by topic, and says which ones keep slipping. It adds up your written marks by what each part asks for, so you can see whether reading, working out, explaining or judging costs you the most, and it shows your minutes a day and by subject. You can also save a copy of your whole record to a file, and bring it back on any device without losing newer work.'],
       [123, '22 Dec 2026', 'Questions in parts for every topic. Ten more, for Chemistry, Biology, History and Geography, so each of the 20 topics now has one. The History question sets out three sources from the time of Temasek and asks what they show together, what they cannot tell us, and whether a claim about them holds. The Geography question compares how much water a person uses in Singapore, the United Kingdom and Cape Town in its drought, and asks how far saving water is enough.'],
