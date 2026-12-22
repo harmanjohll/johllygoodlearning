@@ -7,8 +7,9 @@
 (function () {
   'use strict';
   window.Studio.VERSION = {
-    n: 127, date: '22 Dec 2026',
+    n: 128, date: '22 Dec 2026',
     log: [
+      [128, '22 Dec 2026', 'Geography opens Rainforests and mangroves: two forests, where they grow, and how their trees are built for the place. What has stuck opens faster.'],
       [127, '22 Dec 2026', 'History Unit 2 opens: A port city under the British. Load three ships at a free port, follow a letter to those in charge, and find out why people crossed the sea to get here.'],
       [126, '22 Dec 2026', 'Geometry is complete: special quadrilaterals, polygons and constructions join it, with written questions, a question in parts and a mind map.'],
       [125, '22 Dec 2026', 'Geometry opens with three lessons: angles, parallel lines and triangles. Every figure is drawn to its true angles, and every step asks for its reason.'],

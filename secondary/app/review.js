@@ -38,6 +38,8 @@
   const plain = (v) => (typeof v === 'string' ? v : '');
   /** A key that survives questions being added or reordered: the topic, the lesson, and the wording. */
   const keyOf = (tid, q) => `${tid}:${q.lesson || ''}:${hash([plain(q.text), plain(q.ask), (q.options || []).map(plain).join('|')].join('#'))}`;
+  const kept = new WeakMap();   // the pool is built several times a page, and a question's wording does not change while the app is open
+  const keyKept = (tid, q) => { let k = kept.get(q); if (!k) { k = keyOf(tid, q); kept.set(q, k); } return k; };
   /** A question's schedule. If its wording has changed since he last saw it, the schedule it had under its old key still holds. */
   const recOf = (key) => {
     const r = S.store.get('review', key, null); if (r) return r;
@@ -72,13 +74,15 @@
     const out = [], taken = {};
     Object.values(S.TOPICS || {}).forEach((T) => {
       const t = S.cat.topic(T.id); if (!t) return;
+      const at = {}, tag = `${esc(subjName(t.subject))} · ${esc(t.name)}`;   // each lesson looked up once, not once a question
+      const lesson = (id) => { if (!(id in at)) { const r = P.get(T.id, id); at[id] = r && r.done ? { day: P.iso(new Date(r.done)), L: (T.lessons || []).find((l) => l.id === id) } : null; } return at[id]; };
       (T.quiz || []).forEach((q, i) => {
-        const L = q.lesson && P.get(T.id, q.lesson);
-        if (!L || !L.done) return;
-        let key = keyOf(T.id, q); if (taken[key]) key += `:${i}`; taken[key] = 1;
-        const Lsn = (T.lessons || []).find((l) => l.id === q.lesson);
-        out.push({ key, q, i, T, t, subject: t.subject, group: T.id, unit: q.lesson, doneDay: P.iso(new Date(L.done)), rec: recOf(key),
-          tag: `${esc(subjName(t.subject))} · ${esc(t.name)}`, line: Lsn ? esc(Lsn.title) : '', back: Lsn ? [{ href: `#/l/${T.id}/${Lsn.id}`, title: Lsn.title, tag: t.name, subject: t.subject }] : [] });
+        const done = q.lesson && lesson(q.lesson);
+        if (!done) return;
+        let key = keyKept(T.id, q); if (taken[key]) key += `:${i}`; taken[key] = 1;
+        const Lsn = done.L;
+        out.push({ key, q, i, T, t, subject: t.subject, group: T.id, unit: q.lesson, doneDay: done.day, rec: recOf(key),
+          tag, line: Lsn ? esc(Lsn.title) : '', back: Lsn ? [{ href: `#/l/${T.id}/${Lsn.id}`, title: Lsn.title, tag: t.name, subject: t.subject }] : [] });
       });
     });
     (S.BRIDGES || []).forEach((b, k) => {
