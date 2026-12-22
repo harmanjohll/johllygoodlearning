@@ -9,7 +9,7 @@ const SHOW = (process.argv.find((a) => a.startsWith('--show=')) || '').slice(7),
 
 /** Plain text that can be worked with: 2^3, 3/4, a true minus as -, x and ÷ as they are. */
 const plain = (h) => String(h == null ? '' : h)
-  .replace(/<span class="fr"><span>(.*?)<\/span><span>(.*?)<\/span><\/span>/g, '($1/$2)').replace(/<sup>(.*?)<\/sup>/g, '^$1').replace(/<[^>]+>/g, '').replace(/−/g, '-').replace(/\s+/g, ' ').trim();
+  .replace(/<span class="fr"><span>(.*?)<\/span><span>(.*?)<\/span><\/span>/g, '($1/$2)').replace(/<sup>(.*?)<\/sup>/g, '^$1').replace(/<[^>]+>/g, '').replace(/−/g, '-').replace(/(\d|\))°/g, '$1').replace(/\s+/g, ' ').trim();
 const nums = (s) => (s.match(/-?\d+(?:\.\d+)?/g) || []).map(Number);
 const near = (a, b) => Math.abs(a - b) < 1e-6 * Math.max(1, Math.abs(a), Math.abs(b));
 const gcd = (a, b) => { while (b) [a, b] = [b, a % b]; return Math.abs(a); };
@@ -109,6 +109,21 @@ const SOLVE = {
     7: (q) => { const [, a, m1, b, k] = q.ask.match(/a (\w+) at ([\d.]+) m\/s or a (\w+) at ([\d.]+) km\/h/), v = (m1 * 3600) / 1000; return (o) => { const m = o.match(/^The (\w+): ([\d.]+) (m\/s|km\/h) is ([\d.]+) (m\/s|km\/h)$/); if (!m) return /same speed/.test(o) ? near(v, +k) : (v > +k ? a : b) === o.match(/^The (\w+)/)[1]; return m[1] === (v > +k ? a : b) && near(m[3] === 'm/s' ? (m[2] * 3600) / 1000 : (m[2] * 1000) / 3600, +m[4]); }; },
     8: (q) => { const [d, t] = nums(q.ask); return d / (t / 60); },
   },
+  // Geometry: each answer is worked from the figure's own marks, by adding up what is drawn, not by the rule in the reason.
+  'm-geo': {
+    0: (q) => { const a = nums(q.ask)[0]; return (o) => o === (a < 90 ? 'Acute' : a > 180 ? 'Reflex' : 'Obtuse'); },
+    1: (q) => { const m = q.fig.marks.find((x) => x.text === 'x'); return q.fig.marks.every((x) => x === m || nums(x.text)[0] === x.to - x.from) && q.fig.marks[0].from === 0 && q.fig.marks[2].to === 180 ? m.to - m.from : NaN; },
+    2: (q) => { const m = q.fig.marks, x = m[2].to - m[2].from, k = nums(m[3].text)[0] || 1; return m.slice(0, 2).every((y) => nums(y.text)[0] === y.to - y.from) && near(m[3].to - m[3].from, k * x) ? x : NaN; },
+    3: (q) => { const [a, b, c, d] = nums(q.text); let v = NaN; for (let x = 1; x < 60; x++) if (a * x + b === c * x + d) v = a * x + b; return (o) => nums(o)[0] === v; },
+    4: (q) => { const [a, b] = q.fig.marks, up = (m) => /^n/.test(m.q), rt = (m) => /e$/.test(m.q), same = a.at === b.at, between = (m) => up(m) !== (m.at === 'P'); return (o) => o === (same ? 'Vertically opposite angles' : up(a) === up(b) && rt(a) === rt(b) ? 'Corresponding angles' : !between(a) || !between(b) ? 'none' : rt(a) === rt(b) ? 'Interior angles' : 'Alternate angles'); },
+    5: (q) => { const w = { ne: [0, 1], nw: [1, 2], sw: [2, 3], se: [3, 4] }, d = [0, q.fig.t, 180, 180 + q.fig.t, 360], z = (m) => d[w[m.q][1]] - d[w[m.q][0]], [a, b] = q.fig.marks; return z(a) === nums(a.text)[0] ? z(b) : NaN; },
+    6: (q) => { const [a, b] = nums(q.text); return (o) => a + b !== 180 && o === `No: the two angles add up to ${a + b}`; },
+    7: (q) => { const P = q.fig.pts, dir = (a, b) => (Math.atan2(P[b][1] - P[a][1], P[b][0] - P[a][0]) * 180) / Math.PI; const v = dir('B', 'P') - dir('B', 'Q'), g = q.fig.angs; return near(Math.abs(dir('B', 'P')), nums(g[0].text)[0]) && near(Math.abs(dir('B', 'Q')), nums(g[1].text)[0]) ? Math.round(v) : NaN; },
+    8: (q) => { const [a, b] = nums(q.text); let c = 1; while (a + b + c < 180) c++; return c; },
+    9: (q) => { const [A, B, C] = q.fig.angles, m = q.fig.marks, v = { A, B }; const k = m.A === 'x' ? 'A' : 'B', g = k === 'A' ? 'B' : 'A'; return A + B + C === 180 && B === C && nums(m[g])[0] === v[g] && q.ask.includes(k === 'A' ? '∠BAC' : '∠ABC') ? v[k] : NaN; },
+    10: (q) => { const [A, B, C] = q.fig.angles, m = q.fig.marks, k = m.A === 'x' ? 'A' : 'B'; return A + B + C === 180 && nums(m.D)[0] === 180 - C && nums(m[k === 'A' ? 'B' : 'A'])[0] === { A, B }[k === 'A' ? 'B' : 'A'] ? { A, B }[k] : NaN; },
+    11: (q) => { const [a, b] = nums(q.ask), s = [a, b, 180 - a - b].sort((x, y) => x - y), eq = new Set(s).size; return (o) => o === (eq === 1 ? 'Equilateral' : eq === 2 ? 'Isosceles' : s[2] === 90 ? 'Right angled' : 'Scalene, with no right angle'); },
+  },
 };
 /** Questions about an idea, with nothing to change. */
 const FIXED = ['m-num#1', 'm-speed#9'];
@@ -117,6 +132,8 @@ const FIXED = ['m-num#1', 'm-speed#9'];
 function falseLine(html, q) {
   const h = String(html).replace(/<span class="fr"><span>(.*?)<\/span><span>(.*?)<\/span><\/span>/g, '($1/$2)').replace(/<\/?i>/g, '').replace(/<\/span> <span class="m">= /g, ' = '); // a long line broken at its equals signs
   const spans = [...h.matchAll(/<span class="m">(.*?)<\/span>/g)].map((m) => m[1]), rest = h.replace(/<span class="m">.*?<\/span>/g, ' ; ').split(/[;,:]|\. |\.$| and /);
+  // an equation solved on the way to the answer is checked at the value the reason gives it: x = 25
+  const root = (spans.map((x) => plain(x).match(/^([a-z]) = (-?[\d.]+)$/)).filter(Boolean).pop() || []).slice(1);
   for (const raw of spans.concat(rest)) {
     const s = plain(raw).replace(/ (km\/h|m\/s|km|cm|cents|hours?|minutes?|s|m|dollars|bottles)\b.*$/g, '').replace(/^.*(Gradient|Multiply by|There are|dollars|km take|unit is) /, '').replace(/ (to get|is already|units?)\b.*$/, '').replace(/^[A-Za-z ]+ (?=[-(\d$])/, '');
     if (!s.includes('=')) continue;
@@ -128,7 +145,8 @@ function falseLine(html, q) {
     if (L.length) {
       const solving = /^Solve|Find k|smaller number/.test(q.ask);
       const given = q.type === 'number' ? (q.ask.match(/when/) ? null : { [L[0]]: q.answer }) : null;
-      const ok = given && L.length === 1 && parts.every((x) => near(val(x, given), val(parts[0], given))) || parts.every((x) => same(x, parts[0], ...L)) || (!solving && /^\d*[a-z] = -?[\d.]+$/.test(s)) || /^y = /.test(s); // "x = -4" on its own states a coordinate, and y = 3x - 1 names a line
+      const at = root.length && L.length === 1 && L[0] === root[0] ? { [L[0]]: +root[1] } : null;
+      const ok = at && parts.every((x) => near(val(x, at), val(parts[0], at))) || given && L.length === 1 && parts.every((x) => near(val(x, given), val(parts[0], given))) || parts.every((x) => same(x, parts[0], ...L)) || (!solving && /^\d*[a-z] = -?[\d.]+$/.test(s)) || /^y = /.test(s); // "x = -4" on its own states a coordinate, and y = 3x - 1 names a line
       if (!ok) return s; continue;
     }
     const v = parts.map((x) => val(x)); if (v.some((x) => !Number.isFinite(x))) { if (LIST) console.log('  not read:', s); continue; }
