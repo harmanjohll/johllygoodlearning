@@ -537,5 +537,39 @@
       ask: 'Why does drawing the testes up close to the body help on a cold day?',
       options: ['Less of them faces the cold air, and heat flows into them from the body', 'Close to the body, less cold can flow into the testes from the air', 'Sperm develop best as warm as possible, so the testes are warmed to body temperature', 'Close to the body, heat flows out of the testes into the body, which keeps them cool'], answer: 0,
       why: 'Heat flows from a hotter place to a cooler one, and cold does not flow (Hot to cold). On a cold day the air is much cooler than the testes, so heat flows out of them into the air. Held against the body, which is warmer than they are, less of their surface faces the cold air, and heat flows into them from the body, so they stay close to the few degrees below body temperature at which sperm develop best (The reproductive systems). On a hot day, hanging lower lets more heat flow away into the air. How the body controls these muscles is beyond Lower Secondary.' },
+
+    { id: 'salt-roots', name: 'Thirsty in seawater', subjects: ['geography', 'biology'], needs: ['g-forest/adapt', 'b-cell/inv:potato'],
+      type: 'choice',
+      text: 'In Potato in salty water, a piece of potato lost mass in any solution with more than about 0.9 g of salt in 100 cm³ of water. Seawater has about 3.5 g. A garden tree is watered with seawater every day for a month.',
+      ask: 'Its roots are always wet. Why does it wilt?',
+      options: ['Water moves out of its root cells into the seawater', 'Salt blocks its stem, so that no water can go up', 'Seawater holds too little water for a tree to live on', 'Its root cells take in seawater so fast that they burst'], answer: 0,
+      why: 'Water passes through cell membranes from the more dilute solution to the more concentrated one: osmosis (Potato in salty water). The sap in this tree’s root cells is more dilute than seawater, so water leaves them, and the tree dries out with its roots in water. This is why salt water would kill most trees. Mangroves stand in it every day. Some keep most of the salt out at their roots, and others push it out through their leaves (Built for the place).' },
+
+    { id: 'burnt-carbon', name: 'Heavier than the wood', subjects: ['geography', 'chemistry'], needs: ['g-forest/clear', 'c-chg/kinds'],
+      type: 'choice',
+      text: 'The wood of one large old rainforest tree holds about 1 tonne of carbon. The tree is felled and burnt, until all of that carbon has become part of carbon dioxide. The carbon dioxide has a mass of about 3.7 tonnes.',
+      ask: 'Where did the other 2.7 tonnes come from?',
+      options: ['From oxygen in the air, which joined with the carbon', 'From the heat of the fire, which turned into a gas', 'From the ash, which rose up along with the smoke', 'From water in the wood, which boiled away as steam'], answer: 0,
+      why: 'Burning is a fast reaction with oxygen, called combustion (Kinds of chemical change): carbon + oxygen → carbon dioxide. The oxygen’s mass is counted in the carbon dioxide too, and there is more of it than of the carbon. Nothing has come from nowhere: it was all in the wood or in the air before. So each tonne of carbon that a forest was storing becomes about 3.7 tonnes of a greenhouse gas (When forests are cleared).' },
+
+    { id: 'short-drop', name: 'A short drop', subjects: ['geography', 'physics'], needs: ['g-forest/do', 'p-dyn/energy'],
+      type: 'choice',
+      text: 'Raindrops splash the soil off a bare slope. Leaves catch the drops, hold them for a moment, and let them fall again. A farmer can choose one plant to shade the slope. All four have leaves that cover the same area.',
+      ask: 'Which would protect the soil best?',
+      options: ['Ferns, with leaves 30 cm above the soil', 'Young trees, with leaves 3 m above the soil', 'Palms, with leaves 8 m above the soil', 'Tall trees, with leaves 25 m above the soil'], answer: 0,
+      why: 'A drop on a leaf is at rest, but it is raised up, so it has gravitational potential energy. As it falls, that is converted into kinetic energy (Work and energy). From 30 cm there is little to convert, so the drop lands gently. From 8 m or more it lands about as hard as if no leaf had caught it. That is why, on the hill with three plots, trees over bare ground helped so little, and dead leaves on the soil helped so much (What forests do).' },
+
+    { id: 'under-two', name: 'Less than no rain?', subjects: ['geography', 'maths'], needs: ['g-forest/inv:gauge', 'm-func/work'],
+      type: 'choice',
+      text: `In What gets through the leaves?, the line for the old rainforest was close to ${A('y = 0.9x − 1.8')}. Here ${A('x')} mm of rain fell in the open, and ${A('y')} mm reached the ground under the trees. A classmate puts in a shower of 1 mm and gets ${A('y = −0.9')}.`,
+      ask: 'What is the best reply?',
+      options: ['The rule only starts to work at about 2 mm of rain', 'The working is wrong: the answer should be 0.9 mm', 'The ground under the trees lost 0.9 mm of its water', 'The minus sign means that 0.9 mm stayed on the leaves'], answer: 0,
+      why: `The working is right: ${m('0.9 × 1 − 1.8 = −0.9')}. But no gauge can catch less than nothing, so the rule cannot be used there. The line meets the ${A('x')} axis where ${A('0.9x = 1.8')}, at ${A('x = 2')}. Until about 2 mm has fallen, the leaves hold nearly all of it, and the gauges read close to 0. After that, each further millimetre of rain puts about 0.9 mm on the ground: that is the gradient, a rate (Straight lines at work). A rule from a graph always comes with a range where it holds.` },
+
+    { id: 'forest-points', name: 'Half the forest, or more?', subjects: ['geography', 'maths'], needs: ['g-forest/care', 'm-rat/change'],
+      type: 'number',
+      text: 'One study used pictures taken from the air. It put Costa Rica’s forest at about 67% of the land in 1940, and about 17% in 1983. A headline says, “Costa Rica loses 50% of its forest”.',
+      ask: 'By what percentage did the area of forest really shrink? Give the nearest whole number.', answer: 75, tol: 0.7, unit: '%',
+      why: `The fall is ${m('67 − 17 = 50')} percentage points, which is where the headline found its 50. A percentage change compares the fall with the value before it (Up or down by a percentage): ${m('50 ÷ 67 × 100% ≈ 75%')}. So three quarters of the forest had gone, not half. In Looking after forests you read a graph of the clearing slowing down. When someone gives you a percentage, ask what it is a percentage of.` },
   ];
 })();

@@ -305,6 +305,12 @@ No framework. Before a change is called done: walk every lesson and quiz it touc
   - How many kinds of tree? (`plotrig`): a hectare from above, roped off one strip at a time, every tree a dot and every kind met for the first time a filled dot. In the rainforest the list climbs fast and then slowly and is still climbing after 1 ha (196 kinds among 500 trees); in the mangrove it stops at 8 kinds by half a hectare, though there are more trees. He sees why later strips bring fewer new kinds, why 800 kinds in the 50 ha plot at Pasoh does not mean 16 in each hectare, and why a number of kinds needs an area beside it, then judges a newspaper's claim about birds in two parks.
   - Ask the visitors (`askrig`): a survey in an imagined park. He chooses a question that does not lean, asks at the main gate until the percentage settles near 60%, works out what one person is worth, and compares twenty classes who asked 10 or 100 people. The same question asked beside the volunteers' hut settles just as firmly at 88%: more people steady an answer, and do not mend a biased one. He then names who was never asked, turns a share into an angle, and explains how the Literary Digest called the American election of 1936 wrongly from 2.38 million replies.
   - Flagged in the topic file: the rainforest's list follows a log series (alpha 120), which is illustrative; the park and its answers are imagined; Pasoh and the survey of 1936 are real. Both rigs say they are modelled.
+- 22 Dec 2026. v137: five bridges from Rainforests and mangroves (83 in all), the first to join Geography to the other subjects. Each opens in the daily mix the day after both halves are done, and each asks something neither half asked.
+  - Thirsty in seawater (Biology: Potato in salty water): why a garden tree watered with seawater wilts with its roots in water, and what mangroves do that it cannot.
+  - Heavier than the wood (Chemistry: Kinds of chemical change): 1 tonne of carbon burns to about 3.7 tonnes of carbon dioxide, and the rest is oxygen from the air.
+  - A short drop (Physics: Work and energy): which leaves protect a slope best, those 30 cm up or those 25 m up, by how much energy a drop has to convert on the way down.
+  - Less than no rain? (Maths: Straight lines at work): his own line for the old forest gives −0.9 mm for a 1 mm shower, so a rule has a range where it holds.
+  - Half the forest, or more? (Maths: Up or down by a percentage): Costa Rica's forest fell from 67% of the land to 17%, which is 50 percentage points and a loss of about 75%.
 
 ## 11. Open items
 
