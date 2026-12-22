@@ -168,6 +168,19 @@ const SOLVE = {
     20: (q) => { const [L, W, H, r] = nums(q.text), P = 3.14159265; return (o) => near(val(o.replace('²', '^2').replace('π', String(P))), (L * W - P * r * r) * H); },
     21: (q) => { const [L, a, b, n] = nums(q.text), s = (z) => 2 * (a * b + b * z + a * z); return n * s(L / n) - s(L); },
   },
+  // Data: from the table or the drawing itself, by counting steps, pictures or people one at a time.
+  'm-data': {
+    0: (q) => { let left = nums(q.text)[0]; q.fig.rows.forEach((r) => { if (r[1] !== '?') left -= +r[1]; }); return left; },
+    1: (q) => { const [lo, hi] = nums(q.text); return (o) => { const g = o.split(',').map((x) => nums(x.replace('to', ' '))); for (let v = lo; v <= hi; v++) if (g.filter(([a, b]) => a <= v && v <= b).length !== 1) return false; return true; }; },
+    2: (q) => { const [a, b, t] = q.fig.rows; return +t[3] - +a[3] - (+t[1] - +a[1]); }, // everyone not in a sports CCA, less those in Sec 1
+    4: (q) => { const day = q.ask.match(/on (\w{3})/)[1], y = q.fig.y; let v = 0; while (v < q.fig.vals[q.fig.cats.indexOf(day)]) v += y.minor; return v; },
+    5: (q) => { const k = q.fig.key.each; let t = 0; q.fig.vals.forEach((v) => { for (let h = 0; h < v; h += k / 2) t += k / 2; }); return t; },
+    6: (q) => { const [a, b, c] = nums(q.text); let g = 0; for (let k = 1; k <= a; k++) if (!(a % k) && !(b % k) && !(c % k)) g = k; return g; },
+    7: (q) => { const [A, B] = q.fig.sets.map((x) => x.vals), d = q.fig.cats.map((c, i) => [c, Math.abs(A[i] - B[i])]).sort((x, y) => y[1] - x[1]); return (o) => d[0][1] > d[1][1] && o === d[0][0]; },
+    8: (q) => { const [a, , b] = nums(q.text.replace(/ at \d{4}/g, ' at 0')); return a + (b - a) / 2; },
+    9: (q) => { const v = q.fig.vals, T = q.fig.cats; return (o) => { const [a, b] = o.split(' to ').map((x) => T.indexOf(x)); return b === a + 1 && v.every((x, i) => i === 0 || i === b || v[i - 1] - x < v[a] - v[b]); }; },
+    11: (q) => { const [a, b] = nums(q.ask), at = (d) => q.fig.vals[q.fig.cats.indexOf(`Day ${d}`)]; let t = 0; for (let d = a; d < b; d += 5) t += at(d + 5) - at(d); return t; },
+  },
 };
 /** The area inside a list of corners, and the distance round them. */
 function shoelace(p) { let s = 0; p.forEach((a, i) => { const b = p[(i + 1) % p.length]; s += a[0] * b[1] - b[0] * a[1]; }); return Math.abs(s) / 2; }
@@ -175,7 +188,7 @@ function round(p) { return p.reduce((s, a, i) => { const b = p[(i + 1) % p.lengt
 /** The angle at b, from the corners a figure is drawn with, to the nearest half degree. */
 function corner(f, a, b, c) { const d = (p) => Math.atan2(f.pts[p][1] - f.pts[b][1], f.pts[p][0] - f.pts[b][0]), v = (Math.abs(d(a) - d(c)) * 180) / Math.PI; return Math.round((v > 180 ? 360 - v : v) * 2) / 2; }
 /** Questions about an idea, with nothing to change. */
-const FIXED = ['m-num#1', 'm-speed#9', 'm-geo#21'];
+const FIXED = ['m-num#1', 'm-speed#9', 'm-geo#21', 'm-data#3', 'm-data#10'];
 
 /** Every line of working in a reason, checked: the first that is not true, or ''. Letters stand for the answer in an equation, and for any value in an expression. */
 function falseLine(html, q) {
