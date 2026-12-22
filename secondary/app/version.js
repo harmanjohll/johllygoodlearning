@@ -7,8 +7,9 @@
 (function () {
   'use strict';
   window.Studio.VERSION = {
-    n: 129, date: '22 Dec 2026',
+    n: 130, date: '22 Dec 2026',
     log: [
+      [130, '22 Dec 2026', 'History: Steam, tin and rubber, and War clouds. Plan a steamer’s coal stops, follow a slump from America to Singapore’s shops, and place one fleet among three seas.'],
       [129, '22 Dec 2026', 'History Unit 2 goes on: Keeping people well, and What the communities built. The lab book and the Explore tab open faster, and closing notes wait for your answer.'],
       [128, '22 Dec 2026', 'Geography opens Rainforests and mangroves: two forests, where they grow, and how their trees are built for the place. What has stuck opens faster.'],
       [127, '22 Dec 2026', 'History Unit 2 opens: A port city under the British. Load three ships at a free port, follow a letter to those in charge, and find out why people crossed the sea to get here.'],

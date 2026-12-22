@@ -353,7 +353,7 @@
   });
 
   /* ---------- tellers ---------- */
-  // cfg: tellers: [{ name, who, when, for, clip }] (or facts: [[label, text], ...] in place of who, when and for), start (index
+  // cfg: tellers: [{ name, who, when, for, clip }] (or facts: [[label, text], ...] in place of who, when and for), clip left out for words alone, start (index
   // shown first), watch (true: each telling must be watched to the end before Check), static (stills), label (in place of
   // Told by, such as Seen by), noun (in place of telling, such as view).
   S.widget('tellers', (host, cfg, ctx) => {
@@ -375,7 +375,8 @@
       who.innerHTML = (x.facts || [['Who', x.who], ['When', x.when], ['For', x.for]]).map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('');
       const def = S.clips[x.clip];
       pl = def ? player(slot, def, { still: cfg.static, onEnd: () => { seen.add(cur); head(); if (ctx.changed) ctx.changed(); } }) : null;
-      if (!def) slot.textContent = 'This clip could not be found.';
+      if (x.clip && !def) slot.textContent = 'This clip could not be found.';
+      slot.hidden = !x.clip;
       head();
     }
     pick.addEventListener('click', (ev) => { const b = ev.target.closest('[data-i]'); if (!b || +b.dataset.i === cur) return; cur = +b.dataset.i; mount(); });
