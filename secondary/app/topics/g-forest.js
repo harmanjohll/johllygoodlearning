@@ -94,13 +94,25 @@
      imagined.
    - The voices on the shore and in the haze are imagined models and
      are labelled so. The three source cards are real.
-   - Investigations: both are fieldwork on models, and each rig says so.
+   - Investigations: all four are fieldwork on models, and each rig says so.
      The rain gauges' numbers are illustrative; the pattern (a canopy
      that must be wetted first, drips that make single gauges
      misleading) is standard. Interception is named once; it is not in
      the syllabus. The mangrove walk is an imagined shore: its hours
      under water and its three trees are fitted to the classes and to
      the transect in the paper by van Loon and others below.
+   - The hectare of rainforest grows its list of kinds as a log series
+     (alpha 120), a rule often fitted to rainforest trees, and holds
+     196 kinds among 500 trees; the mangrove stops at 8. Both are
+     illustrative. The article on tropical rainforests gives up to 807
+     trees of 313 species for one hectare. Pasoh's 340,000 trees and 800
+     species in 50 hectares are real; plots like it count trunks from
+     1 cm across, where the rig counts them from 10 cm.
+   - The park, its 2,000 visitors and all their answers are imagined.
+     The survey of 1936 is real: 2.38 million replies to the Digest,
+     50,000 people asked by Gallup. Accounts give two reasons for the
+     Digest's error, whom it wrote to and who bothered to reply; the
+     screen teaches the first.
    Sources, all read 22 December 2026:
    - Wikipedia: Tropical rainforest; Evergreen; Mangrove; Avicennia;
      Sonneratia; Bruguiera; Rhizophora; Aerial root; Buttress root;
@@ -134,6 +146,13 @@
      1880s).
    - Rain under trees: Wikipedia, Throughfall; Canopy interception;
      Interception (water); Stemflow; Rain gauge; Transect.
+   - Kinds against area: Wikipedia, Species-area relationship; Pasoh
+     Forest Reserve; Center for Tropical Forest Science; Barro Colorado
+     Island; Dipterocarpus. J. B. Plotkin and others, Predicting species
+     diversity in tropical forests, PNAS, 2000, doi 10.1073/
+     pnas.97.20.10850 (abstract, found through PubMed).
+   - Surveys: Wikipedia, Sampling bias; Leading question; Opinion poll;
+     The Literary Digest; 1936 United States presidential election.
    - A. F. van Loon, B. te Brake, M. H. J. van Huijgevoort and
      R. Dijksma, Hydrological Classification, a Practical Tool for
      Mangrove Restoration, PLoS ONE, 2016, doi 10.1371/
@@ -1727,6 +1746,250 @@
           { type: 'next', title: 'Your next question',
             ask: 'What would you find out next?',
             ideas: ['Would a second line, 200 m along the shore, show the same pattern?', 'How does the saltiness of the water in the mud change along the line?', 'Do young trees grow in the same places as old trees of their kind?', 'Do the crabs change along the line as the trees do?'] },
+        ] },
+
+      { id: 'species', shape: 'curve', title: 'How many kinds of tree?', mins: 15,
+        question: 'How many kinds of tree does a forest hold, and how much of it must you count to find out?',
+        finding: 'The more of the rainforest you counted, the more kinds of tree you met, quickly at first and then more and more slowly, because later strips held mostly kinds already on your list. After a whole hectare the list was still growing. The mangrove held more trees but only 8 kinds, and half a hectare was enough to meet them all. So a number of kinds means little until you say how much ground was counted.',
+        sets: { data: 'rainforest', data2: 'mangrove' },
+        vars: {
+          x: { label: 'ground counted', unit: 'ha', min: 0, max: 1, major: 0.2, minor: 0.05, dp: 1 },
+          y: { label: 'kinds of tree', min: 0, max: 200, major: 50, minor: 10, dp: 0 },
+          cols: [{ k: 'x', label: 'ground', unit: 'ha', dp: 1 }, { k: 'n', label: 'trees', dp: 0 }, { k: 'y', label: 'kinds', dp: 0 }],
+          key: 'tl',
+        },
+        model: (x) => S.field.kindsAt('forest', x), model2: (x) => S.field.kindsAt('mangrove', x),
+        links: [
+          { to: 'lg-chars', text: 'A rainforest is known for its many kinds of plant. Now you have counted them, and seen why the number needs an area beside it.' },
+          { to: 'lg-adapt', text: 'Few kinds of tree have roots and leaves that can deal with salt and airless mud, so the mangrove’s list is short.' },
+          { to: 'lg-forman', text: 'A small protected patch holds fewer kinds than a large one, which is one reason parks are made as large as they can be.' },
+          { to: 'lm-linf', text: 'Your graph is not a straight line. Equal steps of ground bring smaller and smaller steps in kinds.' },
+        ],
+        screens: [
+          { type: 'choice', title: 'Two counts, one forest',
+            text: 'On the same day, two groups count the kinds of tree in the same rainforest. Group A finds 42 kinds. Group B finds 118. Both named every tree correctly.',
+            ask: 'What would you ask them first?',
+            options: ['How much ground did you each count?', 'Which of you was first to start counting?', 'How tall was the tallest tree you found?', 'How many people were in your group?'], answer: 0,
+            wrong: { 1: 'The trees stand still all day. Would an early start change which kinds are there?', 2: 'That is worth knowing, but would it explain 76 more kinds?', 3: 'A larger group would finish sooner. Would the forest hold more kinds for them?' },
+            hint: 'Neither group made a mistake. What else could differ between the two counts?',
+            why: 'Group A counted one tenth of a hectare, and Group B four tenths. A hectare (ha) is the area of a square 100 m by 100 m. More ground holds more trees, and more trees bring more kinds. How many more is what you are about to find out.' },
+
+          { type: 'predict', title: 'Wonder',
+            text: 'You will rope off a plot in an old rainforest and make it larger, one strip at a time, until it covers a whole hectare. Every strip is the same size.',
+            ask: 'What will happen to the number of kinds on your list?',
+            options: ['It rises by about the same number with every strip', 'It rises fast at first, then more and more slowly', 'It rises fast at first, then stops well before the end', 'It hardly changes after the first strip'],
+            after: 'Your prediction is saved. First, agree on what to count.' },
+
+          { type: 'number', title: 'Rules for counting',
+            text: 'Two rules let another group check your count. Count only trees whose trunk is more than 10 cm across at the height of your chest. Write each kind on your list once, however many of it you meet.',
+            ask: 'You walk past 6 seraya trees, 3 keruing trees, 1 fig tree, and then 2 more seraya trees. How many kinds are on your list?',
+            answer: 3, hint: 'The last two seraya trees are not a new kind.', hint2: 'Name the kinds: seraya, keruing and fig.',
+            why: 'There are 12 trees but only 3 kinds: seraya, keruing and fig. The number of trees and the number of kinds are two different counts, and your table will hold both.' },
+
+          { type: 'run', title: 'Count the rainforest',
+            ask: 'Rope off one strip after another. Record at least six plots, from 0.1 ha to a whole hectare. Watch how many filled dots each new strip brings.',
+            rig: { type: 'plotrig', site: 'forest' }, need: 6, max: 10, spread: 0.85,
+            start: 'You have roped off one strip. Record it.', more: 'Rope off more ground and record it.',
+            auto: [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1],
+            why: 'From one strip to a whole hectare, with every tree named. That is slow work in a real forest, so it matters how much ground is enough.' },
+
+          { type: 'plot', title: 'Plot it',
+            ask: 'Plot the number of kinds for each plot: across to the ground you counted, then up to the kinds.' },
+
+          { type: 'verdict', title: 'Were you right?',
+            ask: 'Does your graph support your prediction?', truth: [1],
+            yes: 'It supports it. The line climbs steeply at first, then more and more gently. After a whole hectare it is still climbing.',
+            no: 'It does not. The line climbs steeply at first, then more and more gently, and after a whole hectare it is still climbing.' },
+
+          { type: 'choice', title: 'Fewer and fewer',
+            text: 'Each strip is the same size and holds about as many trees as the last.',
+            fig: { type: 'datatable', cols: ['Strip', 'Trees in it', 'New kinds'], rows: [['1st', '51', '42'], ['2nd', '48', '31'], ['5th', '50', '17'], ['10th', '54', '10']] },
+            ask: 'Why does the tenth strip bring so few new kinds?',
+            options: ['Most of its trees are kinds you have already met', 'The soil there is poorer, so fewer kinds can grow', 'The trees there stand further apart than before', 'You were tired by then, and missed most of them'], answer: 0,
+            wrong: { 1: 'It holds as many trees as the others. How many kinds were already on your list before you reached it?', 2: 'Compare the number of trees in the first strip and the tenth.', 3: 'Every tree was named. What has to be true of a tree for it to add to your list?' },
+            hint: 'Think of the 54 trees in the tenth strip. When does a tree add a line to your list?',
+            why: 'By then 186 kinds are on your list, so 44 of these 54 trees add nothing to it. The common kinds turn up in the first strip or two. What is left to find is rare, and you must walk past many trees to meet each one.' },
+
+          { type: 'run', title: 'Now the mangrove', set: 'data2',
+            text: 'Take the same rope and the same rules to a mangrove.',
+            ask: 'Record at least five plots, from 0.1 ha to a whole hectare.',
+            rig: { type: 'plotrig', site: 'mangrove' }, need: 5, max: 10, spread: 0.85,
+            start: 'You have roped off one strip. Record it.', more: 'Rope off more ground and record it.',
+            auto: [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1],
+            why: 'The same rules in both forests, so the two lists can be compared fairly.' },
+
+          { type: 'number', title: 'When could you have stopped?',
+            fig: { type: 'iqtable', set: 'data2' },
+            ask: 'In your table, what is the smallest plot that already held every kind you were going to find in the mangrove?',
+            answer: (lab) => (Studio.inq.sorted(lab, 'data2').find((r) => r.y === 8) || { x: 0.5 }).x, unit: 'ha',
+            hint: 'Find the first row where the number of kinds reaches its largest value.',
+            why: 'After that the list stopped growing, however much more you counted. When new ground brings nothing new, you have counted enough. In the rainforest you never reached that point.' },
+
+          { type: 'choice', title: 'More trees, fewer kinds',
+            text: 'A hectare of the mangrove held 820 trees of 8 kinds. A hectare of the rainforest held 500 trees of 196 kinds.',
+            fig: { type: 'iqgraph', fit: true },
+            ask: 'What best explains the short list in the mangrove?',
+            options: ['Few kinds of tree can live with salt and airless mud', 'The trees stand so close that new kinds cannot get in', 'A mangrove gets too little rain for many kinds to grow', 'Mangrove trees are younger, so new kinds have not come'], answer: 0,
+            wrong: { 1: 'The rainforest is crowded too, layer upon layer. What does a root meet in the mangrove that it does not meet there?', 2: 'The two forests can stand side by side under the same rain. What is different at their feet?', 3: 'Think of what the tide does here twice a day, however old the trees are.' },
+            hint: 'Go back to what a mangrove tree has that other trees do not.',
+            why: 'Seawater is too salty for most plants, and roots under water get no air. Only a few kinds have ways to deal with both. The rainforest is warm and wet all year, with no such test to pass, and hundreds of kinds share it.' },
+
+          { type: 'choice', title: 'Fifty hectares of Pasoh',
+            text: 'At Pasoh, in Malaysia, scientists have counted every tree in a plot of 50 ha, down to trunks far thinner than yours. They found about 340,000 trees of about 800 kinds.',
+            ask: 'A friend divides 800 by 50 and says, “So each hectare has 16 kinds.” What has gone wrong?',
+            options: ['The same kinds grow in many of the hectares', 'Each hectare must hold all 800 of the kinds', 'The trees are not spread evenly over the plot', 'It should have been 340,000 divided by 800'], answer: 0,
+            wrong: { 1: 'Your own hectare held 196. Would one hectare hold every kind there is?', 2: 'Even if they were, would two hectares side by side share no kinds at all?', 3: 'That gives 425, the mean number of trees of each kind. Is that what your friend wants to know?' },
+            hint: 'Trees can be shared out between hectares, because each tree stands in one place. Can a kind?',
+            why: 'You can share out the trees: about 6,800 to each hectare. You cannot share out the kinds, because a common kind grows in nearly every hectare and would be counted in all of them. Your single hectare had 196.' },
+
+          { type: 'choice', title: 'One block or ten pieces?',
+            text: 'A forest has a stream at one end and a dry ridge at the other. You have time to count 1 ha in all.',
+            ask: 'Which plan is likely to meet the most kinds?',
+            options: ['Ten plots of 0.1 ha, spread from the stream to the ridge', 'One square plot of 1 ha, in the middle of the forest', 'Ten plots of 0.1 ha, side by side along the stream', 'One plot of 1 ha, wherever the trees are tallest'], answer: 0,
+            wrong: { 1: 'Would the middle show you the kinds that like wet feet, or the ones that like dry ground?', 2: 'That is ten plots, but how many different sorts of ground?', 3: 'What would you miss by looking only there?' },
+            hint: 'Different kinds suit different ground.',
+            why: 'The area is the same in every plan, so what matters is where it lies. Some kinds keep to the wet ground by a stream, and some to a dry ridge. Plots spread between the two have the best chance of meeting both.' },
+
+          { type: 'choice', title: 'Use it: the birds in two parks',
+            text: 'A newspaper compares the birds in two parks, and calls the first one “richer in life”.',
+            fig: { type: 'datatable', cols: ['Park', 'Mornings of watching', 'Kinds of bird'], rows: [['Hill', '6', '31'], ['River', '1', '22']] },
+            ask: 'What is the fairest reply?',
+            options: ['Watch both for equally long, and then compare', 'It is right, for 31 kinds is more than 22 kinds', 'It is wrong, for River Park has 22 kinds each morning', 'Birds fly about, so counting them tells us nothing'], answer: 0,
+            wrong: { 1: 'What else is different between the two rows?', 2: 'Would the second morning at River Park bring 22 new kinds?', 3: 'The counts do tell you something. What would make them fair to compare?' },
+            hint: 'Mornings are to birds what hectares are to trees.',
+            why: 'The first morning brings the most new kinds, and each later one brings fewer. Six mornings against one is not a fair comparison. After one morning, Hill Park’s list may well have been shorter than 22.' },
+
+          { type: 'write', title: 'Write your conclusion',
+            ask: 'Say how the number of kinds changed as you counted more ground, in each forest, and what you would tell anyone who quotes a number of kinds.',
+            placeholder: 'What you found, then evidence from both tables, then the reason.',
+            starters: ['In the rainforest,', 'In the mangrove,', 'This is because', 'So a number of kinds'],
+            points: ['In the rainforest the number of kinds rises fast at first, then more and more slowly, and is still rising at 1 ha.', 'In the mangrove it soon stops, at 8 kinds.', 'Evidence: kinds at a small and a large plot in each forest.', 'New strips hold mostly kinds already met.', 'A number of kinds needs the area beside it.'],
+            model: (lab) => { const d = Studio.inq.sorted(lab), m = Studio.inq.sorted(lab, 'data2'), a = d[0], b = d[d.length - 1], q = m[m.length - 1]; return `In the rainforest the number of kinds rose quickly at first and then more slowly${a && b && a !== b ? `: ${a.y} kinds in ${a.x.toFixed(1)} ha, and ${b.y} in ${b.x.toFixed(1)} ha` : ''}. It was still rising when I stopped. This is because each new strip holds mostly kinds that are already on the list.${q ? ` In the mangrove I found only ${q.y} kinds among ${q.n} trees, and the list soon stopped growing, because few kinds can live with salt and airless mud.` : ''} So a number of kinds means little unless we also say how much ground was counted.`; } },
+
+          { type: 'next', title: 'Your next question',
+            ask: 'What would you find out next?',
+            ideas: ['How does the list grow in a forest that was planted again 20 years ago?', 'Are there more kinds of tree near a stream than on a ridge?', 'How many kinds of plant grow in one square metre of the school field, and in ten?', 'Does a small patch of forest lose kinds as the years go by?'] },
+        ] },
+
+      { id: 'survey', shape: 'curve', title: 'Ask the visitors', mins: 14,
+        question: 'How many people must you ask, and where, before a survey can speak for everyone?',
+        finding: 'At the gate, the percentage who said yes jumped about while few had been asked, then settled near 60%, because each new person counted for less and less. At the volunteers’ hut it also settled, but near 88%, because people who come to plant trees are more likely to say yes. Asking more people steadies an answer. Only asking the right people makes it true of everyone.',
+        sets: { data: 'at the gate', data2: 'at the hut' },
+        vars: {
+          x: { label: 'people asked', min: 0, max: 100, major: 20, minor: 5, dp: 0 },
+          y: { label: 'said yes', unit: '%', min: 0, max: 100, major: 20, minor: 5, dp: 0 },
+          cols: [{ k: 'x', label: 'people asked', dp: 0 }, { k: 'c', label: 'said yes', dp: 0 }, { k: 'y', label: 'said yes', unit: '%', dp: 0 }],
+          key: 'br',
+        },
+        model: () => 60, model2: () => 88,
+        links: [
+          { to: 'lg-forman', text: 'Closing part of a forest works better when the people who use it agree. A survey is one way to find out whether they do.' },
+          { to: 'lg-inquiry', text: 'A survey is one way for a geographer to collect data. Its question, its size and its place all have to be chosen with care.' },
+          { to: 'lm-pctof', text: 'A percentage lets you compare 5 people with 100. It also hides how few people there were.' },
+          { to: 'lm-charts', text: 'The answers to a survey are shares of a whole, which is what a pie chart shows best.' },
+        ],
+        screens: [
+          { type: 'choice', title: 'What will you ask?',
+            text: ['A mangrove park may close one corner for two years, so that young trees can grow. About 2,000 people visit in a week. You are to find out what they think.', 'A good survey question asks one thing, and does not push people towards an answer.'],
+            fig: { type: 'parkmap' },
+            ask: 'Which question would you use?',
+            options: ['Should this corner stay closed for two years while young trees grow?', 'Do you agree that the poor young trees must be protected?', 'Should this corner be closed, and should the boardwalk be longer?', 'Why do so many visitors walk on the young trees?'], answer: 0,
+            wrong: { 1: 'Which answer does that question want to hear?', 2: 'Someone may want one and not the other. What could they say?', 3: 'What has that question already decided about visitors?' },
+            hint: 'Try answering each one as somebody who says no.',
+            why: 'It says plainly what would happen, and yes is as easy to say as no. A question that leans towards one answer is called a leading question. You would be measuring your own opinion, and not theirs.' },
+
+          { type: 'predict', title: 'Wonder',
+            text: 'You stand at the main gate, where every visitor comes in. After each group of people, you work out what percentage of everyone so far has said yes.',
+            ask: 'What will happen to that percentage as you ask more and more people?',
+            options: ['It climbs a little with every group you ask', 'It jumps about at first, then settles down', 'It jumps about just as much, however many you ask', 'It stays the same from the first five people on'],
+            after: 'Your prediction is saved. Now go and stand at the gate.' },
+
+          { type: 'run', title: 'Ask at the gate',
+            ask: 'Ask 5 people at a time to begin with, and record after each group. Then ask 20 at a time, up to 100. Record at least eight rows.',
+            rig: { type: 'askrig', at: 'gate' }, need: 8, max: 20,
+            enough: (lab, set) => { const xs = lab[set].map((r) => r.x); return Math.max(...xs) < 100 ? 'Keep going until you have asked 100 people. How the percentage behaves near the end matters most.' : Math.min(...xs) > 10 ? 'You have no row for the first few people. Start again, and record after the first 5 and the first 10.' : ''; },
+            start: 'Ask your first 5 people, then record the answer.', more: 'Ask more people, then record it.',
+            auto: [5, 10, 15, 20, 40, 60, 80, 100],
+            why: 'A hundred people, with the percentage worked out as you went along.' },
+
+          { type: 'verdict', title: 'Were you right?',
+            ask: 'Does your graph support your prediction?', truth: [1],
+            yes: 'It supports it. The first few percentages are all over the place, and by 40 people or so they stay close to 60%.',
+            no: 'It does not. The first few percentages are all over the place, but by 40 people or so they stay close to 60%.' },
+
+          { type: 'number', title: 'What one person is worth',
+            text: 'When you have asked 10 people, each of them is worth 10% of your result. If one changes their mind, the percentage jumps by 10.',
+            ask: 'When you have asked 100 people, what percentage of your result is each one worth?', unit: '%',
+            answer: 1, hint: 'All 100 people together make 100%.',
+            why: 'Each is worth 1%. As you ask more, one more yes or no moves the result less and less. That is why it settles, though nobody’s opinion has changed.' },
+
+          { type: 'choice', title: 'Twenty classes try it',
+            text: 'Ten classes each asked 10 visitors at the gate. Ten others each asked 100. Each dot is the result one class got.',
+            fig: { type: 'polls' },
+            ask: 'You read, in a report, that one class asked 10 people and 90% said yes. What should you think?',
+            options: ['It may be far out, as small surveys vary a lot', 'It must be right, since the class did ask real visitors', 'It must be wrong, since the class was careless in asking', 'It is as good as any other, for all surveys vary'], answer: 0,
+            wrong: { 1: 'All ten classes asked real visitors. Did they agree?', 2: 'Nobody did anything wrong. Why might ten people chosen fairly still give 90%?', 3: 'Compare how widely the dots are spread in the two rows.' },
+            hint: 'Find the dot at 90%. Then see where the other nine are.',
+            why: 'With 10 people each, honest classes got anything from 30% to 90%. With 100 each, they all fell between 52% and 68%. So always ask how many people stand behind a percentage.' },
+
+          { type: 'run', title: 'Somewhere shadier', set: 'data2',
+            text: 'It is hot at the gate. A friend finds a shady bench beside the hut where volunteers come to plant seedlings, and asks the same question there.',
+            ask: 'Take your friend’s place. Record at least five rows, up to 100 people.',
+            rig: { type: 'askrig', at: 'hut' }, need: 5, max: 20,
+            enough: (lab, set) => (Math.max(...lab[set].map((r) => r.x)) < 100 ? 'Keep going until you have asked 100 people, as you did at the gate.' : ''),
+            start: 'Ask your first 5 people, then record the answer.', more: 'Ask more people, then record it.',
+            auto: [5, 10, 20, 40, 60, 80, 100],
+            why: 'The same question and the same number of people. Only the place has changed.' },
+
+          { type: 'choice', title: 'Two answers',
+            fig: { type: 'iqgraph', fit: true },
+            text: 'Both surveys asked 100 people the same question, and both settled down.',
+            ask: 'Why did they settle at different places?',
+            options: ['People who come to plant trees say yes more often', 'The people at the hut were not telling you the truth', 'A hundred people is too few for any survey to settle', 'The question at the hut was put in a different way'], answer: 0,
+            wrong: { 1: 'Suppose they were. Who are they, and why did they come?', 2: 'Look at the right hand side of the graph. Is either line still jumping about?', 3: 'Your friend asked exactly the same question. What else had changed?' },
+            hint: 'Who passes the gate? Who goes to the hut?',
+            why: 'Everyone passes the gate. The hut draws people who already care about young trees, so they are not a small copy of all the visitors. A sample that leans one way like this is called biased.' },
+
+          { type: 'choice', title: 'How to mend it',
+            text: 'Your friend wants the hut survey to tell the park what all its visitors think.',
+            ask: 'What would help the most?',
+            options: ['Ask at the gate instead, on several different days', 'Stay at the hut, and ask 400 more people the same question', 'Work out the percentage at the hut to one decimal place', 'Leave out the ten people at the hut who answered fastest'], answer: 0,
+            wrong: { 1: 'What sort of people would those 400 be?', 2: 'Would 88.0% be any truer of the people who never go near the hut?', 3: 'Would the people left behind be more like all the visitors?' },
+            hint: 'The trouble is who was asked, not how many.',
+            why: 'Asking 400 more at the hut would only make you surer about the hut. Later, the park asked all 2,000 visitors in one week as they left, and 1,200 said yes. That is 60%, and your 100 people at the gate had given 61%.' },
+
+          { type: 'multi', title: 'Who has not been asked?',
+            text: 'Closing the corner will touch the lives of more people than the visitors.',
+            ask: 'Whose views has your survey at the gate left out?',
+            options: ['People who fish from boats in the creek beside the corner', 'Families next to the park who fear floods from the sea', 'A runner who comes in through the gate every morning', 'Tourists who are visiting the park for the first time'], answers: [0, 1],
+            hint: 'Your survey could reach anyone who passed the gate.', hint2: 'Two of these people never pass it.',
+            why: 'The runner and the tourists could have been stopped at the gate. The people in the boats, and the families behind the mangrove, never pass it, yet they may gain or lose the most. A geographer goes and finds them.' },
+
+          { type: 'number', title: 'Draw it',
+            text: 'A pie chart shows the shares of a whole. The full circle is 360°.',
+            ask: 'Of all 2,000 visitors, 60% said yes. How large is the angle of the yes slice?',
+            answer: 216, unit: '°', hint: 'You need 60% of 360°.', hint2: '10% of 360° is 36°. Take six of those.',
+            why: '60% of 360° is 216°, a little more than half the circle. The no slice takes the other 144°. Write the number of people asked beside the chart, so that readers know how far to trust it.' },
+
+          { type: 'choice', title: 'Use it: two million replies',
+            text: ['In 1936 an American magazine, the Literary Digest, wrote to ten million people to ask who would be the next president. They were its own readers, car owners and people with a telephone. In those hard years, many families had none of these.', 'George Gallup asked far fewer people, chosen to be like the country as a whole.'],
+            fig: { type: 'datatable', cols: ['Survey', 'Answers', 'Its winner'], rows: [['Literary Digest', '2,380,000', 'Landon'], ['Gallup', '50,000', 'Roosevelt']] },
+            ask: 'Who do you think won, and why?',
+            options: ['Roosevelt, as the Digest had asked mostly richer people', 'Roosevelt, as 50,000 answers are easier to add up', 'Landon, as over two million answers cannot be wrong', 'Landon, as people with telephones knew more about it'], answer: 0,
+            wrong: { 1: 'Was it the adding up that went wrong, or the choice of whom to ask?', 2: 'How many people did your friend ask at the hut? Did that number mend it?', 3: 'Perhaps they did. But who else had a vote?' },
+            hint: 'Think of the hut and the gate. Which of these two surveys stood beside a hut?',
+            why: 'Roosevelt won by a large margin. The Digest’s two million came mostly from people better off than the country as a whole, and they leaned towards Landon. Two million biased answers lost to fifty thousand better chosen ones. The magazine closed within two years.' },
+
+          { type: 'write', title: 'Write your conclusion',
+            ask: 'A classmate is about to survey visitors to a nature reserve. Tell them how many people to ask and where, and use your results to say why.',
+            placeholder: 'Your advice, then evidence from the gate, then evidence from the hut.',
+            starters: ['Ask at least', 'At the gate,', 'At the hut,', 'More people will not'],
+            points: ['Ask enough people for the percentage to settle: a few dozen at the very least, and 100 if you can.', 'Evidence: the percentages for the first few people jumped about, and the later ones did not.', 'Ask where everyone passes, on different days and at different times.', 'Evidence: the hut settled near 88% while the gate settled near 60%.', 'Asking more people does not mend a biased sample.'],
+            model: (lab) => { const d = Studio.inq.sorted(lab), h = Studio.inq.sorted(lab, 'data2'), e = d.filter((r) => r.x <= 20).map((r) => r.y), z = d[d.length - 1], q = h[h.length - 1]; return `Ask about 100 people, at a place that everyone passes. At the gate ${e.length > 1 ? `my first few percentages ran from ${Math.min(...e)}% to ${Math.max(...e)}%` : 'my first few percentages jumped about'}${z ? `, but after ${z.x} people it had settled at ${z.y}%` : ''}. This is because each new person counts for less.${q ? ` At the hut it settled too, but at ${q.y}%, because the people there had come to plant trees.` : ''} More people will not mend a survey that asks the wrong ones.`; } },
+
+          { type: 'next', title: 'Your next question',
+            ask: 'What would you find out next?',
+            ideas: ['Do more people say yes if they are told why before they are asked?', 'Do weekday visitors answer differently from weekend visitors?', 'What do people who live beside the park think, and why?', 'How many classmates must I ask before an answer about my whole level settles?'] },
         ] },
     ],
 

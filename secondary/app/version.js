@@ -7,8 +7,9 @@
 (function () {
   'use strict';
   window.Studio.VERSION = {
-    n: 135, date: '22 Dec 2026',
+    n: 136, date: '22 Dec 2026',
     log: [
+      [136, '22 Dec 2026', 'Two more Geography investigations in Rainforests and mangroves: rope off a forest to count its kinds of tree, and ask the visitors to a park what they think.'],
       [135, '22 Dec 2026', 'Geography goes into the field. Rainforests and mangroves has its first two investigations: What gets through the leaves? puts ten rain gauges under the trees and one in the open, and A walk in from the sea counts the trees along a rope through a mangrove and reads how long each spot is under water.'],
       [134, '22 Dec 2026', 'Four questions in parts for Geography and History: two hot cities and their climographs, the clearing of the Amazon, a newcomer in early Singapore, and how safe Singapore was in 1941. Rainforests and mangroves, and A port city under the British, each gain a mind map.'],
       [133, '22 Dec 2026', 'Geography: When forests are cleared, and Looking after forests, complete the lessons on rainforests and mangroves. Follow three chains of effects, see why the Earth is not frozen, hear four people in the haze of 2015, and plan an island’s forest for 30 years.'],
