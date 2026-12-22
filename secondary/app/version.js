@@ -7,8 +7,9 @@
 (function () {
   'use strict';
   window.Studio.VERSION = {
-    n: 144, date: '22 Dec 2026',
+    n: 145, date: '22 Dec 2026',
     log: [
+      [145, '22 Dec 2026', 'Two investigations in Mensuration. Count the pegs: stretch a band on a pegboard, and find a rule that gives the area of any shape. The tin that uses least metal: every tin holds the same, so which shape costs least? Then the same for a cup with no lid.'],
       [144, '22 Dec 2026', 'Data is complete for Sec 1. How many fish live in a pond you cannot see into? Which slice is larger, and can your own eyes tell? Two new investigations, and five bridges from Data to each of the other subjects.'],
       [143, '22 Dec 2026', 'Two investigations for Data. Ten honest surveys of one town give ten different answers: measure the gap between them, find what asking more people buys, then try a country a hundred times as large. And a page with no name on it: count the lengths of 1000 real words by Lewis Carroll and by Charles Darwin, check that the method works, and use it to name the writer of a page you have not read. A guess in an investigation can now wait for your own readings to answer it.'],
       [142, '22 Dec 2026', 'Mathematics: Data for Secondary One is complete. Draw a pie chart by dragging its edges, choose the diagram that answers the question, and make a true diagram mislead, so that you can spot one that does. Two questions in parts, more written questions and a mind map.'],

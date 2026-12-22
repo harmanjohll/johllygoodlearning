@@ -585,6 +585,38 @@ const ok = (name, cond, extra) => res.push(`${cond ? 'PASS' : 'FAIL'} ${name}${e
   ok('eyerig: three wrong and seven right give 7 out of 10', /Right, out of 107/.test(await rd()), await rd());
   ok('eyerig: in every ten, A is larger five times, by the difference set, and the two never touch', await p.evaluate(() => { const E = Studio.estimate; return ['pie', 'bar'].every((f) => E.DIFFS.every((d) => [1, 2, 3].every((r) => { const t = E.picsOf(f, d, r); return t.length === 10 && t.filter((x) => x.big === 'A').length === 5 && t.every((x) => { const g = Math.abs(x.a - x.b); return Math.abs(x.vals[x.a] - x.vals[x.b]) === d && (x.vals[x.a] > x.vals[x.b]) === (x.big === 'A') && g !== 1 && g !== 4 && x.vals.reduce((s, v) => s + v, 0) === 100 && x.vals.every((v) => v > 0); }); }))); }));
   ok('eyerig: what his scores say is judged from the largest difference down', await p.evaluate(() => { const E = Studio.estimate, L = (ys) => ({ data: E.DIFFS.map((x, i) => ({ x, y: ys[i] })) }); return E.tells(L([6, 7, 8, 9, 10])) === 5 && E.tells(L([9, 9, 9, 9, 9])) === 1 && E.tells(L([9, 6, 9, 10, 10])) === 3 && E.tells(L([5, 5, 5, 5, 8])) === null && E.band(L([5, 5, 5, 5, 8])) === 3 && E.band(L([5, 9, 9, 9, 9])) === 1; }));
+  // pegrig: a rubber band on a pegboard
+  const peg = (x, y) => p.click(`.iq-rig [data-x="${x}"][data-y="${y}"] .mr-hit`);
+  await go('#/i/m-mens/pegs', { 'draft:m-mens/pegs': { i: 3, lab: { data: [] } } });
+  ok('pegrig: nothing to record until the shape is closed', await p.$eval(recBtn, (e) => e.disabled), await rd());
+  await peg(0, 0); await peg(2, 0); await peg(2, 2); await peg(0, 2);
+  ok('pegrig: an open band has no area yet', await p.$eval(recBtn, (e) => e.disabled) && /Area…/.test(await rd()), await rd());
+  await peg(0, 0);
+  ok('pegrig: a 2 by 2 square touches 8 pegs, holds 1 and has an area of 4', /edge8.*inside1Area4\s?cm²/.test(await rd()), await rd());
+  await p.click(recBtn);
+  ok('pegrig: a shape with a peg inside is refused where every shape has none', /bad/.test(await p.$eval('.iq-status', (e) => e.className)) && /1 peg inside/.test(await p.$eval('.iq-status', (e) => e.textContent)) && !(await p.$('.iq table')), await p.$eval('.iq-status', (e) => e.textContent));
+  await p.click('.rg-ctl [data-new]'); await peg(0, 0); await peg(2, 2); await peg(2, 0); await peg(0, 2);
+  ok('pegrig: the band cannot cross itself', /cross or touch/.test(await p.$eval('.iq-rig .mr-note', (e) => e.textContent)), await p.$eval('.iq-rig .mr-note', (e) => e.textContent));
+  await peg(0, 0);
+  ok('pegrig: three corners make a triangle, area 2, once the crossing is refused', /edge8.*inside|edge6.*inside0Area2\s?cm²/.test(await rd()), await rd());
+  await p.click(recBtn); await p.click('.rg-ctl [data-new]'); for (const q of [[3, 3], [5, 3], [5, 4], [3, 4], [3, 3]]) await peg(q[0], q[1]);
+  await p.click(recBtn);
+  ok('pegrig: another shape with as many pegs is told apart from a repeat', /Another shape with 6 pegs on its edge, and its area is 2/.test(await p.$eval('.iq-status', (e) => e.textContent)), await p.$eval('.iq-status', (e) => e.textContent));
+  await p.click('.rg-ctl [data-undo]');
+  ok('pegrig: Undo opens the shape again', await p.$eval(recBtn, (e) => e.disabled), await rd());
+  await p.click('.rg-ctl [data-new]'); await p.focus('.iq-rig .mr-peg[tabindex="0"]');
+  for (const k of ['Enter', 'ArrowLeft', 'Enter', 'ArrowDown', 'Enter', 'ArrowRight', 'ArrowUp', 'Enter']) await p.keyboard.press(k);
+  ok('pegrig: the keyboard makes a shape too', /edge3.*inside0Area0\.5/.test(await rd()), await rd());
+  ok('pegrig: in 3000 shapes made at random, the counts and the area agree', await p.evaluate(() => { const M = Studio.mensrigs; let s = 7, n = 0, seen = 0; const r = (k) => { s = (s * 16807) % 2147483647; return s % k; }; while (seen < 3000) { let path = [[r(6), r(6)]]; for (let t = 0; t < 14 && path.length < 9; t++) { const q = [r(6), r(6)]; if (!path.some((a) => a[0] === q[0] && a[1] === q[1]) && M.canGo(path, q)) path.push(q); } if (path.length < 3 || !M.canGo(path, path[0], true) || !M.areaOf(path)) continue; seen++; const c = M.count(path); if (c.area !== c.edge / 2 + c.inside - 1) n++; } return n === 0; }));
+  ok('pegrig: every shape it can show has the pegs it says', await p.evaluate(() => { const M = Studio.mensrigs; return [0, 2, 3].every((I) => Object.entries(M.EX[I]).every(([b, q]) => { const c = M.count(q); return c.edge === +b && c.inside === I && q.every((v, i) => i < 2 || M.canGo(q.slice(0, i), v)) && M.canGo(q, q[0], true); })); }));
+  // tinrig: 330 cm³ in a tin of any shape
+  await go('#/i/m-mens/tin', { 'draft:m-mens/tin': { i: 3, lab: { data: [] } } });
+  ok('tinrig: a radius of 2.5 cm is 16.8 cm high and takes 303 cm²', /Height16\.8\s?cmMetal in all303\s?cm²/.test(await rd()), await rd());
+  await p.click('.rg-ctl .nw-step[data-d="1"]');
+  ok('tinrig: one step wider is 3 cm, 11.7 cm high, 277 cm²', /Height11\.7\s?cmMetal in all277\s?cm²/.test(await rd()), await rd());
+  for (let k = 0; k < 7; k++) await p.click('.rg-ctl .nw-step[data-d="1"]');
+  ok('tinrig: it stops at 6.5 cm', await p.$eval('.rg-ctl .nw-step[data-d="1"]', (e) => e.disabled) && /367/.test(await rd()), await rd());
+  ok('tinrig: the least metal is as tall as it is wide, and without a lid as tall as its radius', await p.evaluate(() => { const M = Studio.mensrigs, low = (e) => { let b = 2; for (let r = 2; r < 6.5; r += 0.001) if (M.metal(r, e) < M.metal(b, e)) b = r; return b; }; const a = low(2), c = low(1); return Math.abs(M.high(a) - 2 * a) < 0.02 && Math.abs(M.high(c) - c) < 0.02 && a > 3.7 && a < 3.8 && c > 4.6 && c < 4.8; }));
   ok('no console errors', errs.length === 0, errs.slice(0, 3).join(' | '));
   console.log(res.join('\n'));
   await b.close();

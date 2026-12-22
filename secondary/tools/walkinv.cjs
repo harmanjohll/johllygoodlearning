@@ -36,7 +36,7 @@ fs.mkdirSync(out, { recursive: true });
     if (r.dash.length) issues.push(`${label}: dash in text: ${JSON.stringify(r.dash)}`);
     if (r.over) issues.push(`${label}: horizontal overflow: ${r.wide.join(' | ')}`);
   };
-  const cur = () => p.evaluate(([t, i]) => { const k = +document.querySelector('.ls-count').textContent.split('/')[0] - 1; const sc = Studio.inq.findInv(t, i).inv.screens[k]; return { k, type: sc.type || 'say', answer: typeof sc.answer === 'function' ? sc.answer(Studio._now.lab) : sc.answer, answers: sc.answers, options: sc.options && sc.options.length, rig: sc.rig && sc.rig.type, auto: sc.auto, need: sc.need, guess: !!sc.guess }; }, [topic, inv]);
+  const cur = () => p.evaluate(([t, i]) => { const k = +document.querySelector('.ls-count').textContent.split('/')[0] - 1; const sc = Studio.inq.findInv(t, i).inv.screens[k]; return { k, type: sc.type || 'say', inside: sc.rig && sc.rig.inside, answer: typeof sc.answer === 'function' ? sc.answer(Studio._now.lab) : sc.answer, answers: sc.answers, options: sc.options && sc.options.length, rig: sc.rig && sc.rig.type, auto: sc.auto, need: sc.need, guess: !!sc.guess }; }, [topic, inv]);
   const click = (sel) => p.click(sel);
   const main = () => p.$('.ls-acts .btn.main');
 
@@ -129,6 +129,12 @@ fs.mkdirSync(out, { recursive: true });
         }
         await p.click(rec); await p.waitForTimeout(30);
       }
+      return;
+    }
+    if (info.rig === 'pegrig') { // stretch the band peg by peg and close it; when wrong, first a shape with the wrong number inside, then shapes that touch about as many pegs as each other
+      const make = async (I, x) => { const pts = await p.evaluate(([I, x]) => Studio.mensrigs.EX[I][x], [I, x]); for (const q of pts.concat([pts[0]])) await p.click(`.iq-rig [data-x="${q[0]}"][data-y="${q[1]}"] .mr-hit`); };
+      if (wrong) { await make(info.inside ? 0 : 2, 8); await p.click(rec); const st = await p.$eval('.iq-status', (e) => e.className + ' ' + e.textContent); log.push('wrong number inside: ' + st); if (!/bad/.test(st)) issues.push('pegrig: a shape with the wrong number of pegs inside was recorded'); }
+      for (const x of wrong ? [4, 5, 6, 7, 8, 8].slice(0, info.need + 1) : info.auto) { await make(info.inside, x); await p.click(rec); await p.waitForTimeout(30); }
       return;
     }
     const pairs = Array.isArray(info.auto[0]);

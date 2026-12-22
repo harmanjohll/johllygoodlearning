@@ -333,7 +333,7 @@
       const r = rig && rig.read(); if (!r) return;
       if (r.bad) { msg = r.bad; paint(); status.classList.add('bad'); return; }
       const k = lab[set].findIndex((d) => rid(d) === rid(r));
-      if (k !== -1) { lab[set][k] = r; msg = r.key != null ? `You had already recorded ${r.list || r.key}; the new reading replaces the old one.` : `You measured at ${fx(r.x, V.x.dp)}${un(V.x)} again; the new reading replaces the old one.`; }
+      if (k !== -1) { const old = lab[set][k]; lab[set][k] = r; msg = (sc.again && sc.again(r, old)) || (r.key != null ? `You had already recorded ${r.list || r.key}; the new reading replaces the old one.` : `You measured at ${fx(r.x, V.x.dp)}${un(V.x)} again; the new reading replaces the old one.`); }
       else if (lab[set].length >= (sc.max || 10)) { msg = `That is ${sc.max || 10} readings, the most this table holds. Remove one to record another.`; paint(); return; }
       else lab[set].push(r);
       fresh = rid(r); paint(); ctx.changed();
