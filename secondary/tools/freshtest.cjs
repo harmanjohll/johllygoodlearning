@@ -180,6 +180,13 @@ const SOLVE = {
     8: (q) => { const [a, , b] = nums(q.text.replace(/ at \d{4}/g, ' at 0')); return a + (b - a) / 2; },
     9: (q) => { const v = q.fig.vals, T = q.fig.cats; return (o) => { const [a, b] = o.split(' to ').map((x) => T.indexOf(x)); return b === a + 1 && v.every((x, i) => i === 0 || i === b || v[i - 1] - x < v[a] - v[b]); }; },
     11: (q) => { const [a, b] = nums(q.ask), at = (d) => q.fig.vals[q.fig.cats.indexOf(`Day ${d}`)]; let t = 0; for (let d = a; d < b; d += 5) t += at(d + 5) - at(d); return t; },
+    12: (q) => { const [n, k] = nums(q.text); return 360 - ((n - k) * 360) / n; }, // what everyone else leaves of the full turn
+    13: (q) => { const [n] = nums(q.text), v = q.fig.vals; let left = n; v.slice(1).forEach((x) => { left -= x; }); return near(v.reduce((a, b) => a + b, 0), n) && near((v[0] / n) * 360, parseFloat(q.fig.tags[0])) ? left : NaN; },
+    14: (q) => { const [a] = nums(q.text), m = { twice: 2, three: 3, four: 4, five: 5 }[q.text.match(/Art is (\w+)/)[1]]; let x = 0; while (a + x + m * x < 360) x += 1; return a + x + m * x === 360 ? x : NaN; },
+    15: (q) => { const [n1, n2, a, b] = nums(q.text), p = a * n1, r = b * n2; return (o) => o === (p > r ? 'Town P' : p < r ? 'Town Q' : 'The same number in both'); },
+    18: (q) => { const [a, b] = q.fig.vals; return (b * 100) / a - 100; },
+    19: (q) => { const [a, b, f] = nums(q.text); let h = f, k = 0; while (h < b) { h += (a - f) / 2; k += 0.5; } return h === b ? k : NaN; }, // one half of the first bar at a time
+    20: (q) => { const [k] = nums(q.text); return Math.exp(2 * Math.log(k)); },
   },
 };
 /** The area inside a list of corners, and the distance round them. */
@@ -188,7 +195,7 @@ function round(p) { return p.reduce((s, a, i) => { const b = p[(i + 1) % p.lengt
 /** The angle at b, from the corners a figure is drawn with, to the nearest half degree. */
 function corner(f, a, b, c) { const d = (p) => Math.atan2(f.pts[p][1] - f.pts[b][1], f.pts[p][0] - f.pts[b][0]), v = (Math.abs(d(a) - d(c)) * 180) / Math.PI; return Math.round((v > 180 ? 360 - v : v) * 2) / 2; }
 /** Questions about an idea, with nothing to change. */
-const FIXED = ['m-num#1', 'm-speed#9', 'm-geo#21', 'm-data#3', 'm-data#10'];
+const FIXED = ['m-num#1', 'm-speed#9', 'm-geo#21', 'm-data#3', 'm-data#10', 'm-data#16', 'm-data#17'];
 
 /** Every line of working in a reason, checked: the first that is not true, or ''. Letters stand for the answer in an equation, and for any value in an expression. */
 function falseLine(html, q) {

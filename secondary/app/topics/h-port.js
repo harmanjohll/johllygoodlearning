@@ -1265,7 +1265,7 @@
             why: '30 dollars is 3,000 cents, and 3,000 ÷ 60 = 50 days, if she spent nothing on food or a bed. They are often called Samsui women, after Sanshui, though not all of them came from there. A historian warns that so famous a picture can hide the rest of their lives.' },
           { type: 'choice', title: 'Compare two groups',
             text: 'A good comparison asks the same question about each group, and says what is alike and what is different.',
-            fig: { type: 'datatable', cols: ['', 'Hokkien traders', 'Indian convicts'], rows: [['How they came', 'by choice, on junks', 'under sentence, by ship'], ['What they built', 'Thian Hock Keng', 'roads, the jail, St Andrew’s Church'], ['How we know', 'names of donors, title deeds', 'officials’ books and reports']] },
+            fig: { type: 'datatable', words: true, cols: ['', 'Hokkien traders', 'Indian convicts'], rows: [['How they came', 'by choice, on junks', 'under sentence, by ship'], ['What they built', 'Thian Hock Keng', 'roads, the jail, St Andrew’s Church'], ['How we know', 'names of donors, title deeds', 'officials’ books and reports']] },
             ask: 'Which sentence compares the two groups best?',
             options: ['Both built places we still see, but only the traders chose to come', 'The traders built a temple, which cost them thousands of dollars', 'The convicts were sent from India, and they built roads and a jail', 'Both of the groups came to Singapore on junks, to look for work'], answer: 0,
             wrong: { 1: 'That is about one group. What of the other?', 2: 'That is about one group. What of the other?', 3: 'It names both, but check it against the first row of the table.' },

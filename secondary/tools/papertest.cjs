@@ -23,6 +23,8 @@ const SOLVE = {
   'm-mens/trough': [(r, l, f) => Math.max(...f.parts[0].poly.map((p) => p[1])), (r, l, f) => shoe(f.parts[0].poly), (r, l, f) => shoe(f.parts[0].poly.map((p) => p.map((x) => x / 100))) * (f.parts[0].len / 100),
     (r, l, f) => { const { poly, len } = f.parts[0]; return poly.reduce((a, p, i) => { const q = poly[(i + 1) % poly.length], top = p[1] === 36 && q[1] === 36; return a + (top ? 0 : Math.hypot(p[0] - q[0], p[1] - q[1]) * len); }, 2 * shoe(poly)); }],
   'm-mens/cake': [(r, l, f) => f.parts[0].round, (r, l, f) => f.parts.reduce((a, p) => a + (22 / 7) * p.round ** 2 * p.len, 0), (r, l, f) => f.parts.reduce((a, p) => a + (22 / 7) * 2 * p.round * p.len, (22 / 7) * f.parts[0].round ** 2), (r, l, f) => f.parts.reduce((a, p) => a + 2 * p.round * p.len, 0)],
+  'm-data/camp': [(r, l, f) => 100 - ([0, 2, 3].reduce((a, i) => a + f.vals[i], 0) / 120) * 100, (r, l, f) => (120 * parseFloat(f.tags[0])) / 360, (r, l, f) => { const left = 360 - parseFloat(f.tags[0]) - parseFloat(f.tags[1]); return f.vals[2] === 2 * f.vals[3] ? left - (left * 2) / 3 : NaN; }],
+  'm-data/drive': [(r, l, f) => f.vals[1], (r, l, f) => (f.vals[2] - f.from) / (f.vals[0] - f.from), (r, l, f) => (f.vals[2] * 100) / f.vals[0] - 100],
   'm-alg/tables': [() => 4 * 4 + 2, () => ['4', '2'], () => (70 - 2) / 4],
   'm-func/charging': [(_, l) => l[0].pts[0][1], (_, l) => (at(l[0], 30) - at(l[0], 10)) / 20, (_, l) => { for (let x = 1; x < 40; x++) if (near(at(l[0], x), at(l[1], x))) return x; return NaN; }, (_, l) => [String(at(l[1], 1) - at(l[1], 0)), String(at(l[1], 0))]],
   'm-speed/drive': [(_, l) => (l[0].pts[2][0] - l[0].pts[1][0]) * 60, (_, l) => at(l[0], 2.5) - at(l[0], 1.5), (_, l) => l[0].pts[3][1] / l[0].pts[3][0], () => (15 * 3600) / 1000],

@@ -126,7 +126,7 @@
   /* ---------- figures: a table of data ---------- */
   S.widget('datatable', (host, cfg) => {
     host.classList.add('dt-host');
-    host.appendChild(el('div', 'dt-w', `<table class="dt"${cfg.aria ? ` aria-label="${esc(cfg.aria)}"` : ''}>${cfg.title ? `<caption>${cfg.title}</caption>` : ''}<thead><tr>${cfg.cols.map((c) => `<th scope="col">${c}</th>`).join('')}</tr></thead><tbody>${cfg.rows.map((r) => `<tr>${r.map((v, k) => (k ? `<td>${v}</td>` : `<th scope="row">${v}</th>`)).join('')}</tr>`).join('')}</tbody></table>`));
+    host.appendChild(el('div', 'dt-w', `<table class="dt${cfg.words ? ' dt-words' : ''}"${cfg.aria ? ` aria-label="${esc(cfg.aria)}"` : ''}>${cfg.title ? `<caption>${cfg.title}</caption>` : ''}<thead><tr>${cfg.cols.map((c) => `<th scope="col">${c}</th>`).join('')}</tr></thead><tbody>${cfg.rows.map((r) => `<tr>${r.map((v, k) => (k ? `<td>${v}</td>` : `<th scope="row">${v}</th>`)).join('')}</tr>`).join('')}</tbody></table>`));
     return {};
   });
 
@@ -194,6 +194,7 @@
 .dt th,.dt td{padding:9px 8px;text-align:right;border-bottom:1px solid var(--line);vertical-align:bottom}
 .dt th:first-child{text-align:left;padding-left:0}
 .dt td:last-child,.dt th:last-child{padding-right:0}
+.dt-words th,.dt-words td{text-align:left;vertical-align:top}
 .dt thead th{font-weight:600;font-size:14.5px;color:var(--ink2);border-bottom-color:var(--line2)}
 .dt tbody th{font-weight:500}
 .dt td{font-variant-numeric:tabular-nums}

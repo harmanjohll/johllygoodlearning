@@ -97,6 +97,7 @@
   add('m-data', [
     ['lm-table', 'From data to a table', 'Data are collected by asking, measuring, counting or looking them up, then sorted into groups with no gaps and no overlaps. A frequency table gives the number in each group.', 'Maths S1, Sec 1'],
     ['lm-graphs', 'Bar graphs, pictograms and line graphs', 'A bar graph compares amounts by height, a pictogram counts with pictures and a key, and a line graph shows change over time: its points are measured, and the lines between them are estimates.', 'Maths S1, Sec 1'],
+    ['lm-pie', 'Pie charts', 'A pie chart shows how one whole is shared. The angle of a sector is its share of 360°, so 12 out of 40 has an angle of 108°. It shows shares and not amounts.', 'Maths S1, Sec 1'],
     ['lm-charts', 'Choosing a statistical diagram', 'Bar graphs, pictograms, pie charts, line graphs, dot diagrams, histograms and stem and leaf diagrams each suit some kinds of data better than others.', 'Maths S1, Sec 1 and 2'],
     ['lm-mislead', 'Misleading diagrams', 'A vertical axis that does not start at zero, or pictures enlarged in two dimensions, can make a small difference look large.', 'Maths S1, Sec 1'],
     ['lm-centre', 'Mean, median or mode?', 'The mean uses every value but is pulled by extreme values; the median, the middle value, is not. The mode is the most common value.', 'Maths S1, Sec 2'],
@@ -358,6 +359,8 @@
   X('lg-defor', 'lp-3ways', 'Heat from the ground leaves the Earth by radiation, which needs no medium. Greenhouse gases take in some of that radiation and send part of it back.', 'Why can the Earth lose heat to space by radiation, but not by conduction or convection?');
   X('lg-forman', 'lb-ecosys', 'A forest reserve protects a whole ecosystem: the community and the shade, damp air and soil that it depends on, not one kind of animal alone.', 'Why does saving one kind of bird usually mean saving a whole forest?');
   X('lm-graphs', 'lg-tropic', 'A climograph is two graphs in one: bars for the rain that falls in each month, and a line for the temperature, which is always there and always changing.', 'On a climograph, why is the rain drawn as bars and the temperature as a line?');
+  X('lm-pie', 'lm-pctof', 'A percentage is a share of 100 and a sector is a share of 360°, so 25% of the whole has an angle of 90°. Each per cent is 3.6° of the circle.', 'Why can three percentages that add up to 130% not be drawn as one pie chart?');
+  X('lm-mislead', 'lm-units', 'A picture drawn twice as tall and twice as wide covers four times the area, for the same reason that 1 m² is 100 × 100 cm² and not 100 cm².', 'How much taller should a picture be drawn if it must cover twice the area?');
   X('lg-map', 'lm-coord', 'A grid reference gives the easting before the northing, as a coordinate gives x before y.', 'Why must a grid reference give the easting before the northing?');
   X('lh-rise', 'lg-concepts', 'Why Temasek rose is a question about place: what made that location distinct (its harbour, its water, its position where the monsoon routes met).', 'What made the site of Temasek a good place for a port, and which of those reasons is still true of Singapore today?');
 
