@@ -139,6 +139,7 @@ const URL = process.env.STUDIO_URL || 'http://localhost:8780/secondary/index.htm
   expect('climes: Manaus refused with its numbers', c && !c.ok && /2,360\smm/.test(c.msg), JSON.stringify(c));
   await call('retry'); await judge('man', 1); c = await call('check'); expect('climes: right', c && c.ok, JSON.stringify(c));
   await mount('climes', { place: 'sin' }); expect('climes: one place, no map', (await count('svg')) === 1 && (await count('button')) === 0, ''); await fits('climes one');
+  await mount('climes', { data: { name: 'Darwin, Australia', T: [28.6, 28.4, 28.6, 28.6, 27.3, 25.6, 25.2, 25.9, 28, 29.3, 29.6, 29.3], R: [470.7, 412.4, 313.7, 105.1, 20.7, 2.1, 0.9, 0.8, 14.3, 68.9, 143.5, 279.3] } }); expect('climes: any other place, from its own figures', (await count('svg')) === 1 && /^Darwin, Australia$/.test(await text('.rf-ask')) && /1,830\smm/.test(await text('.hs-note')) && /27\.9\s°C/.test(await text('.hs-note')), await text('.hs-note')); await fits('climes data');
 
   // the map, the coast, the roots
   await mount('fmap', { show: 'rain', goal: { visit: true } });
