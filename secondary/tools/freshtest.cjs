@@ -1,0 +1,193 @@
+// Fresh numbers (app/fresh.js): draw every Maths quiz question many times and work each answer out again from the words
+// on the screen, by a route of its own. Also checks that exactly one option is right, that every line of working in the
+// reason is true, that numbers vary, that text is clean, and that the first set of numbers is the question as written.
+// usage: node freshtest.cjs [draws=400] [--show=topic#i] [--list]
+const { chromium } = require('playwright');
+const APP = process.env.STUDIO_URL || 'http://localhost:8780/secondary/index.html';
+const DRAWS = +(process.argv.slice(2).find((a) => /^\d+$/.test(a)) || 400);
+const SHOW = (process.argv.find((a) => a.startsWith('--show=')) || '').slice(7), LIST = process.argv.includes('--list');
+
+/** Plain text that can be worked with: 2^3, 3/4, a true minus as -, x and ÷ as they are. */
+const plain = (h) => String(h == null ? '' : h)
+  .replace(/<span class="fr"><span>(.*?)<\/span><span>(.*?)<\/span><\/span>/g, '($1/$2)').replace(/<sup>(.*?)<\/sup>/g, '^$1').replace(/<[^>]+>/g, '').replace(/−/g, '-').replace(/\s+/g, ' ').trim();
+const nums = (s) => (s.match(/-?\d+(?:\.\d+)?/g) || []).map(Number);
+const near = (a, b) => Math.abs(a - b) < 1e-6 * Math.max(1, Math.abs(a), Math.abs(b));
+const gcd = (a, b) => { while (b) [a, b] = [b, a % b]; return Math.abs(a); };
+const isPrime = (n) => { if (n < 2) return false; for (let k = 2; k < n; k++) if (n % k === 0) return false; return true; };
+/** Work out an arithmetic expression, with letters given values. */
+const val = (e, at = {}) => {
+  let s = e.replace(/[a-z]/g, (l) => (l in at ? `(${at[l]})` : l)).replace(/×/g, '*').replace(/÷/g, '/').replace(/√(\d+)/g, 'Math.sqrt($1)');
+  s = s.replace(/(\d|\))\s*(?=\()/g, '$1*').replace(/sqrt\*/g, 'sqrt').replace(/\^/g, '**').replace(/%/g, '*0.01').replace(/\$/g, '');
+  s = s.replace(/-\s*((?:\d+(?:\.\d+)?|\([^()]*\)))\s*\*\*/g, '-1*$1**'); // −2^2 is −(2^2)
+  if (!/^[\d\s+\-*/().]|^Math/.test(s) || /[a-z]/i.test(s.replace(/Math\.sqrt/g, ''))) return NaN;
+  try { return Function(`return (${s})`)(); } catch (_) { return NaN; }
+};
+/** Two expressions in the given letters are the same if they agree at a few awkward values. */
+const same = (a, b, ...letters) => [[1.7, 0.6], [-2.3, 1.9], [3.1, -0.8]].every((v) => { const at = {}; letters.forEach((l, i) => { at[l] = v[i]; }); const x = val(a, at), y = val(b, at); return Number.isFinite(x) && near(x, y); });
+const ratio = (s) => nums(s.replace(/[^\d.: ]/g, ''));
+const sameRatio = (a, b) => a.length === b.length && a.every((x, i) => near(x * b[0], b[i] * a[0]));
+const pt = (s) => nums(s);
+const mins = (s) => { const m = s.match(/(\d+) minutes/); return m ? +m[1] / 60 : 0; };
+
+/* For a number question: a function giving the answer. For a choice: a function saying whether an option is right. */
+const SOLVE = {
+  'm-num': {
+    0: (q) => (o) => isPrime(+o),
+    2: (q) => { let n = nums(q.ask)[0] + 1; while (!isPrime(n)) n++; return n; },
+    3: (q) => { const n = nums(q.ask)[0], [a, b, c] = q.answers.map(Number); return 2 ** a * 3 ** b * c === n && isPrime(c) && q.answers.every((x) => q.bank.includes(x)); },
+    4: (q) => { const [a, b] = nums(q.ask); let g = 0; for (let k = 1; k <= a; k++) if (a % k === 0 && b % k === 0) g = k; return g; },
+    5: (q) => { const [a, b] = nums(q.ask); let l = a; while (l % b) l += a; return l; },
+    6: (q) => { const [a, b] = nums(q.text); let t = 1; while (t % a || t % b) t++; return (o) => +o === t; },
+    7: (q) => { const [a, b] = nums(q.text); let g = 0; for (let k = 1; k <= a; k++) if (a % k === 0 && b % k === 0) g = k; return (o) => nums(o)[0] === g; },
+    8: (q) => { const v = Math.sqrt(val(q.ask.match(/root of (.*)\?/)[1])); return (o) => o.split('=').every((e) => near(val(e), v)); },
+    9: (q) => { const v = val(q.ask.match(/that (.*) must/)[1]); let k = 1; while (!Number.isInteger(Math.sqrt(v * k))) k++; return k; },
+    10: (q) => (o) => +o === Math.max(...q.options.map(Number)),
+    11: (q) => { const [a, , d] = nums(q.text); return a - d; },
+    12: (q) => val(q.ask.match(/out (.*)\./)[1]),
+    13: (q) => { const v = val(q.ask.match(/is (.*)\?/)[1]); return (o) => +o === v; },
+    14: (q) => { const [, b, f] = q.text.match(/which is (-\d+), up to floor (\d+)/); return f - b; },
+    15: (q) => val(q.ask.match(/out (.*)\./)[1]),
+    16: (q) => { const v = val(q.ask.match(/is (.*)\?/)[1]); return (o) => +o === v; },
+    17: (q) => { const [, b, n] = q.ask.match(/\((-\d+)\)\^(\d+)/); let v = 1; for (let i = 0; i < +n; i++) v *= +b; return v; },
+    18: (q) => (o) => /^√/.test(o) && !Number.isInteger(Math.sqrt(+o.slice(1))),
+    19: (q) => { const [a, b] = q.options.map((o) => val(o)); return (o) => (o === 'They are equal' ? near(a, b) : near(val(o), Math.max(a, b)) && !near(a, b)); },
+    20: (q) => val(q.ask.match(/out (.*)\./)[1]),
+    21: (q) => { const s = q.ask.match(/Round ([\d.]+) to/)[1]; return Number(Number(s).toPrecision(3)); },
+    22: (q) => { const x = nums(q.ask)[0]; return (o) => o === (Math.round(x * 10) / 10).toFixed(1); },
+    23: (q) => { const [a, b, c] = nums(q.ask), one = (x) => Number(x.toPrecision(1)); return (o) => near(+o, (one(a) * one(b)) / one(c)); },
+  },
+  'm-rat': {
+    0: (q) => { const r = ratio(q.ask.match(/to (.*)\?/)[1]); return (o) => sameRatio(ratio(o), r); },
+    1: (q) => { const r = ratio(q.ask.match(/Write (.*) in/)[1]), a = q.answers.map(Number); return sameRatio(a, r) && gcd(...a) === 1 && q.answers.every((x) => q.bank.includes(x)) && q.template.startsWith(q.ask.match(/Write (.*) in/)[1]); },
+    2: (q) => { const [a, b, m] = nums(q.text); return (m * 100 * b) / a; },
+    3: (q) => { const [t, a, b, c] = nums(q.text); return (t * c) / (a + b + c); },
+    4: (q) => { const [a, b, c, d] = nums(q.text); return (o) => { const r = ratio(o); return sameRatio(r.slice(0, 2), [a, b]) && sameRatio(r.slice(1), [c, d]) && r.every(Number.isInteger) && gcd(gcd(r[0], r[1]), r[2]) === 1; }; },
+    5: (q) => { const [a, b, g] = nums(q.text); for (let u = 1; u < 1000; u++) if (near(a * u - g, b * u + g)) return a * u; return NaN; },
+    6: (q) => { const [m, h] = nums(q.ask); return (m / (h * 60)) * 100; },
+    7: (q) => { const g = [...q.text.matchAll(/(\w+) scored (\d+) out of (\d+)/g)].map((m) => [m[1], (100 * m[2]) / m[3]]).sort((a, b) => b[1] - a[1]); return (o) => o === `${g[0][0]}: ${g[0][1]}% against ${g[1][1]}%`; },
+    8: (q) => { const [a, b] = nums(q.text); return ((b - a) / a) * 100; },
+    9: (q) => { const [a, b] = nums(q.text); return (o) => { const m = o.match(/by ([\d.]+)( percentage points|%), which is ([\d.]+)( percentage points|%)/); const pts = m[2] === '%' ? +m[3] : +m[1], pc = m[2] === '%' ? +m[1] : +m[3]; return near(pts, b - a) && near(pc, ((b - a) / a) * 100); }; },
+    10: (q) => { const [d, p] = nums(q.text); return p / (1 - d / 100); },
+    11: (q) => { const [p, h] = nums(q.text); return h / (1 + p / 100); },
+  },
+  'm-alg': {
+    0: (q) => { const [, k, u, v] = q.ask.match(/subtract (\d+) from the product of (\w) and (\w)/); return (o) => same(o, `(${u}*${v}) - ${k}`, u, v); },
+    1: (q) => { const [, e, a, b] = q.ask.match(/value of (.*) when a = (-?\d+) and b = (-?\d+)/); const c = +e.match(/^\d+/)[0]; return c * a * a + +b; },
+    2: (q) => { const e = q.ask.match(/Simplify (.*)\./)[1], L = [...new Set(e.match(/[a-z]/g))]; return (o) => same(o, e, ...L); },
+    3: (q) => { const [l, w] = [...q.text.matchAll(/\((.*?)\) cm/g)].map((m) => m[1]); return (o) => same(o.match(/\((.*)\) cm/)[1], `2*(${l}) + 2*(${w})`, 'x'); },
+    4: (q) => { const e = q.ask.match(/simplify (.*)\./)[1]; return (o) => same(o, e, 'x'); },
+    5: (q) => { const [, e] = q.ask.match(/Factorise (.*) completely/), L = e.match(/[a-z]/)[0]; return (o) => { const m = o.match(/^(\d+)\((\d*)[a-z] - (\d+)\)$/); return same(o, e, L) && gcd(+(m[2] || 1), +m[3]) === 1; }; },
+    6: (q) => { const [, w, kind] = q.ask.match(/next (\w+) (\w+) numbers/), k = { two: 2, three: 3, four: 4 }[w], s = kind === 'even' ? 2 : 1; const sum = Array.from({ length: k + 1 }, (_, i) => `(n + ${i * s})`).join(' + '); return (o) => same(o, sum, 'n'); },
+    7: (q) => { const [, e, n] = q.ask.match(/sequence is (.*)\. What is its (\d+)th/); return val(e, { n }); },
+    8: (q) => { const t = nums(q.ask.replace(/^.*of /, '')); return (o) => t.length === 4 && t.every((x, i) => near(val(o, { n: i + 1 }), x)); },
+    9: (q) => { const [l, r] = q.ask.match(/Solve (.*)\./)[1].split('='); for (let x = -50; x <= 50; x += 0.5) if (near(val(l, { x }), val(r, { x }))) return x; return NaN; },
+    10: (q) => { const m = nums(q.ask); for (let x = 1; x <= 200; x++) if (near(x / m[0] + x / m[1], m[2])) return x; return NaN; },
+    11: (q) => { const [s, d] = nums(q.text); for (let n = -100; n < 200; n += 0.5) if (near(n + n + d, s)) return n; return NaN; },
+  },
+  'm-func': {
+    0: (q) => { const f = q.fig.points[0]; return (o) => near(pt(o)[0], f.x) && near(pt(o)[1], f.y); },
+    1: (q) => { const [, k, w, , ax] = q.ask.match(/is (\d+) units (?:to the )?(left|right|above|below)( of)? the (\w) axis/); const p = { left: [-k, 0], right: [+k, 0], above: [0, +k], below: [0, -k] }[w]; return (o) => ax === (w === 'left' || w === 'right' ? 'y' : 'x') && near(pt(o)[0], p[0]) && near(pt(o)[1], p[1]); },
+    2: (q) => { const [a, b, c, d, e, f] = nums(q.text.replace(/^.*are /, '')); return (o) => { const P = pt(o), side = [[a, b], [c, d], [e, f], P].map((p, i, l) => { const n = l[(i + 1) % 4]; return [n[0] - p[0], n[1] - p[1]]; }); const len = side.map(([x, y]) => x * x + y * y); return len.every((x) => near(x, len[0])) && near(side[0][0] * side[1][0] + side[0][1] * side[1][1], 0) && near(side[2][0] * side[3][0] + side[2][1] * side[3][1], 0) && near(side[0][0], -side[2][0]) && near(side[0][1], -side[2][1]); }; },
+    3: (q) => (o) => { const l = nums(o); return l.length === 4 && near(l[1] - l[0], l[2] - l[1]) && near(l[2] - l[1], l[3] - l[2]); },
+    4: (q) => { const { a, b } = q.fig.lines[0], t = nums(q.ask)[0]; const top = 6 * a + b; return q.fig.aria.includes(`from ${b} at x = 0 to ${top} at x = 6`) && top <= 20 ? a * t + b : NaN; },
+    5: (q) => { const [, y, e] = q.ask.match(/\(k, (-?\d+)\) lies on the line y = (.*)\. Find/); for (let x = -50; x < 50; x++) if (near(val(e, { x }), +y)) return x; return NaN; },
+    6: (q) => { const g = (o) => val(o.slice(4), { x: 2 }) - val(o.slice(4), { x: 1 }), m = Math.max(...q.options.map(g)); return (o) => near(g(o), m); },
+    7: (q) => { const [e, f] = q.ask.match(/lines y = (.*) and y = (.*) is true/).slice(1), at = (s, x) => val(s, { x }); const up = at(f, 0) - at(e, 0); return (o) => (/parallel/.test(o) ? near(at(e, 1) - at(e, 0), at(f, 1) - at(f, 0)) && near(nums(o)[0], up) : /origin/.test(o) ? near(at(f, 0), 0) : /steeper/.test(o) ? at(f, 1) - at(f, 0) > at(e, 1) - at(e, 0) + 1e-9 : near(at(e, nums(o)[0]), at(f, nums(o)[0]))); },
+    8: (q) => { const [[a, b], [c, d]] = q.fig.two; return [a, b, c, d].every((v) => Math.abs(v) <= 5) && c - a >= 1 && c - a <= 4 ? (d - b) / (c - a) : NaN; },
+    9: (q) => { const [a, b, c, d] = nums(q.ask); return (d - b) / (c - a); },
+    10: (q) => { const [v, t] = nums(q.text); return (o) => { const n = nums(o); return near(n[0], -v / t) && n[1] === 0 && n[2] === v; }; },
+    11: (q) => { const [, a, b] = q.text.match(/y = (\d+)x \+ (\d+)/); return a * 1.5 + +b - (a * 1 + +b); },
+  },
+  'm-speed': {
+    0: (q) => { const [n, t] = nums(q.ask); return n / t; },
+    1: (q) => { const s = [...q.ask.matchAll(/Shop (\w) sells (\d+) eggs for \$(\d+(?:\.\d\d)?)/g)].map((m) => ({ s: m[1], c: (100 * m[3]) / m[2], all: +m[3] })).sort((a, b) => a.c - b.c); return (o) => { const m = o.match(/^Shop (\w): (\d+) cents an egg against (\d+) cents$/); return m ? m[1] === s[0].s && near(+m[2], s[0].c) && near(+m[3], s[1].c) : /They cost the same/.test(o) ? near(s[0].c, s[1].c) : o.startsWith(`Shop ${s[0].s}`); }; },
+    2: (q) => { const [d, t] = nums(q.ask); return d / t; },
+    3: (q) => { const [t, v] = nums(q.ask); return (o) => near(nums(o)[0], (v * t) / 60); },
+    4: (q) => { const [a, t, r, b, h] = nums(q.ask); return (a + b) / ((t + r) / 60 + h); },
+    5: (q) => { const [d, v, e, w] = nums(q.ask); return (o) => near(nums(o)[0], (d + e) / (d / v + e / w)); },
+    6: (q) => (nums(q.ask)[0] * 1000) / 3600,
+    7: (q) => { const [, a, m1, b, k] = q.ask.match(/a (\w+) at ([\d.]+) m\/s or a (\w+) at ([\d.]+) km\/h/), v = (m1 * 3600) / 1000; return (o) => { const m = o.match(/^The (\w+): ([\d.]+) (m\/s|km\/h) is ([\d.]+) (m\/s|km\/h)$/); if (!m) return /same speed/.test(o) ? near(v, +k) : (v > +k ? a : b) === o.match(/^The (\w+)/)[1]; return m[1] === (v > +k ? a : b) && near(m[3] === 'm/s' ? (m[2] * 3600) / 1000 : (m[2] * 1000) / 3600, +m[4]); }; },
+    8: (q) => { const [d, t] = nums(q.ask); return d / (t / 60); },
+  },
+};
+/** Questions about an idea, with nothing to change. */
+const FIXED = ['m-num#1', 'm-speed#9'];
+
+/** Every line of working in a reason, checked: the first that is not true, or ''. Letters stand for the answer in an equation, and for any value in an expression. */
+function falseLine(html, q) {
+  const h = String(html).replace(/<span class="fr"><span>(.*?)<\/span><span>(.*?)<\/span><\/span>/g, '($1/$2)').replace(/<\/?i>/g, '').replace(/<\/span> <span class="m">= /g, ' = '); // a long line broken at its equals signs
+  const spans = [...h.matchAll(/<span class="m">(.*?)<\/span>/g)].map((m) => m[1]), rest = h.replace(/<span class="m">.*?<\/span>/g, ' ; ').split(/[;,:]|\. |\.$| and /);
+  for (const raw of spans.concat(rest)) {
+    const s = plain(raw).replace(/ (km\/h|m\/s|km|cm|cents|hours?|minutes?|s|m|dollars|bottles)\b.*$/g, '').replace(/^.*(Gradient|Multiply by|There are|dollars|km take|unit is) /, '').replace(/ (to get|is already|units?)\b.*$/, '').replace(/^[A-Za-z ]+ (?=[-(\d$])/, '');
+    if (!s.includes('=')) continue;
+    const parts = s.split('=').map((x) => x.trim()); if (!parts[0]) parts.shift(); if (parts.length < 2) continue;
+    const L = [...new Set(s.replace(/sqrt/g, '').match(/[a-z]/g) || [])];
+    if (parts.some((x) => / : /.test(x))) { const r = parts.map((x) => ratio(x)); if (parts.every((x) => /^[\d.: ]+$/.test(x)) && !r.every((x) => sameRatio(x, r[0]))) return s; continue; }
+    if (/[A-Za-z]{2}/.test(s) || L.length > 2) { if (LIST) console.log('  not read:', s); continue; }
+    if (parts.some((x) => x.includes('…'))) { const v = parts.map((x) => val(x.replace('…', ''))); if (!v.every((x) => Math.abs(x - v[0]) < 0.0011)) return s; continue; }
+    if (L.length) {
+      const solving = /^Solve|Find k|smaller number/.test(q.ask);
+      const given = q.type === 'number' ? (q.ask.match(/when/) ? null : { [L[0]]: q.answer }) : null;
+      const ok = given && L.length === 1 && parts.every((x) => near(val(x, given), val(parts[0], given))) || parts.every((x) => same(x, parts[0], ...L)) || (!solving && /^\d*[a-z] = -?[\d.]+$/.test(s)) || /^y = /.test(s); // "x = -4" on its own states a coordinate, and y = 3x - 1 names a line
+      if (!ok) return s; continue;
+    }
+    const v = parts.map((x) => val(x)); if (v.some((x) => !Number.isFinite(x))) { if (LIST) console.log('  not read:', s); continue; }
+    if (/^\$/.test(s) && !parts[parts.length - 1].includes('$') && near(v[0] * 100, v[v.length - 1])) continue; // $1.80 ÷ 6 = 30 cents
+    if (!v.every((x) => near(x, v[0]))) return `${s} gives ${v.join(', ')}`;
+  }
+  return '';
+}
+
+(async () => {
+  const b = await chromium.launch(); const p = await b.newPage(); const errs = [];
+  p.on('pageerror', (e) => errs.push(e.message)); p.on('console', (m) => { if (m.type() === 'error') errs.push(m.text()); });
+  await p.goto(APP); await p.waitForSelector('.hm-hello');
+  const all = await p.evaluate((D) => {
+    const S = Studio, out = [], seeded = (s) => () => { s = (s + 0x6D2B79F5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+    const take = (q) => ({ type: q.type, text: q.text, ask: q.ask, options: q.options, answer: q.answer, answers: q.answers, bank: q.bank, template: q.template, why: q.why, wrong: q.wrong, fig: q.fig, unit: q.unit, negative: q.negative });
+    S.TOPICS && Object.values(S.TOPICS).filter((T) => S.cat.topic(T.id).subject === 'maths').forEach((T) => T.quiz.forEach((q, i) => {
+      let fell = 0; const draws = [];
+      if (q.redraw) for (let k = 0; k < D; k++) { const n = S.fresh(q, seeded(k * 7919 + i * 131 + 1)); if (n === q) fell++; draws.push(take(n)); }
+      out.push({ id: `${T.id}#${i}`, t: T.id, i, fresh: !!q.redraw, base: take(q), draws, fell });
+    }));
+    return out;
+  }, DRAWS);
+  // Every piece of maths fits its box on a narrow phone: widths taken from a live screen at 360 px, then tried on the draws.
+  await p.setViewportSize({ width: 360, height: 780 }); await p.evaluate(() => { location.hash = '#/q/m-num'; }); await p.waitForSelector('.q-opt');
+  await p.evaluate(() => document.querySelector('.q-opt').click()); await p.click('.ls-acts .btn.main'); await p.waitForSelector('.ls-fb');
+  const wide = await p.evaluate(() => {
+    const inner = (e) => { const s = getComputedStyle(e); return e.clientWidth - parseFloat(s.paddingLeft) - parseFloat(s.paddingRight); };
+    const fb = document.querySelector('.ls-fb'), opt = document.querySelector('.q-opt'), scr = document.querySelector('.ls-screen');
+    const boxes = [[fb, inner(fb)], [opt, inner(opt)], [scr, inner(scr)]], out = [];
+    const probe = (host, room, html, id) => { const d = document.createElement('div'); d.style.cssText = `position:absolute;visibility:hidden;width:${room}px`; d.innerHTML = html; host.appendChild(d); d.querySelectorAll('.m').forEach((m) => { const w = m.getBoundingClientRect().width; if (w > room + 1) out.push(`${id}: ${Math.round(w)} px in ${Math.round(room)}: ${m.textContent}`); }); d.remove(); };
+    Object.values(Studio.TOPICS).filter((T) => Studio.cat.topic(T.id).subject === 'maths').forEach((T) => T.quiz.forEach((q, i) => { for (let k = 0; k < (q.redraw ? 40 : 1); k++) { const n = Studio.fresh(q), id = `${T.id}#${i}`; probe(boxes[0][0], boxes[0][1], [n.why].concat(Object.values(n.wrong || {})).join('<br>'), id); (n.options || []).forEach((o) => probe(boxes[1][0], n.cols ? boxes[1][1] : inner(scr) - 80, o, id)); probe(boxes[2][0], boxes[2][1], `${n.text || ''} ${n.ask || ''}`, id); } }));
+    return out;
+  });
+  await b.close();
+  let bad = 0, drawn = 0; const say = (id, m) => { bad++; if (bad <= 40) console.log(`${id}: ${m}`); };
+  for (const e of all) {
+    if (!e.fresh) { if (!FIXED.includes(e.id)) say(e.id, 'has no fresh numbers and is not on the list of fixed questions'); continue; }
+    const solve = (SOLVE[e.t] || {})[e.i]; if (!solve) { say(e.id, 'no second way to work it out'); continue; }
+    if (e.fell) say(e.id, `${e.fell} draws found no numbers`);
+    const seen = new Set();
+    for (const raw of [e.base, ...e.draws]) {
+      drawn++;
+      const q = { type: raw.type, text: plain(raw.text), ask: plain(raw.ask), options: (raw.options || []).map(plain), answer: raw.answer, answers: raw.answers, bank: raw.bank, template: plain(raw.template), fig: raw.fig };
+      const whole = [q.text, q.ask, ...q.options].join(' | '); seen.add(q.fig ? whole + JSON.stringify(q.fig) : whole);
+      if (SHOW === e.id && seen.size <= 6) console.log(whole, '\n   ', q.type === 'fill' ? raw.answers : q.answer, plain(raw.why), '\n   ', Object.values(raw.wrong || {}).map(plain).join(' / '));
+      let r; try { r = solve(q); } catch (x) { say(e.id, `could not be read: ${x.message}: ${whole}`); break; }
+      if (q.type === 'number') { if (!near(r, q.answer)) { say(e.id, `answer ${q.answer}, worked out as ${r}: ${whole}`); break; } if (q.answer < 0 && !raw.negative) { say(e.id, 'a negative answer with no way to type the sign'); break; } if (!near(+q.answer.toFixed(4), q.answer)) { say(e.id, `an answer that runs on: ${q.answer}: ${whole}`); break; } }
+      else if (q.type === 'fill') { if (r !== true) { say(e.id, `gaps do not fit: ${q.answers}: ${whole}`); break; } }
+      else { const right = q.options.map((o, k) => (r(o) ? k : -1)).filter((k) => k >= 0); if (right.length !== 1 || right[0] !== q.answer) { say(e.id, `marked ${q.answer}, worked out as ${JSON.stringify(right)}: ${whole}`); break; } if (new Set(q.options).size !== q.options.length) { say(e.id, `two options read the same: ${whole}`); break; } }
+      const text = [raw.text, raw.ask, raw.why, ...(raw.options || []), ...Object.values(raw.wrong || {}), raw.template].map((x) => String(x || '')).join(' ');
+      const f = falseLine(raw.why, q); if (f) { say(e.id, `the reason is not true: ${f}`); break; }
+      const odd = text.replace(/<[^>]+>/g, ' ').match(/undefined|NaN|\bnull\b|\[object|--|\+ −|− −|[-–—‐‑]|\d\.\d{6,}(?!\d*…)|\b1 (units|parts|hours|minutes) /); if (odd) { say(e.id, `text not clean, "${odd[0]}": ${plain(text).slice(0, 220)}`); break; }
+    }
+    if (seen.size < Math.min(6, DRAWS)) say(e.id, `only ${seen.size} different sets of numbers`);
+    if (LIST) console.log(`${e.id}: ${seen.size} different in ${DRAWS}`);
+  }
+  const tooWide = {}; wide.forEach((x) => { tooWide[x.split(':')[0]] = x; }); Object.values(tooWide).forEach((x) => say(x.split(':')[0], `too wide for a narrow phone, ${x.slice(x.indexOf(':') + 2)}`));
+  if (errs.length) { bad++; console.log('ERRORS', errs.slice(0, 4).join(' | ')); }
+  console.log(`${all.filter((e) => e.fresh).length} of ${all.length} Maths quiz questions have fresh numbers; ${drawn} drawn and worked out a second way; ${bad} problems`);
+  process.exit(bad ? 1 : 0);
+})().catch((e) => { console.error('FRESHTEST FAILED', e.message); process.exit(1); });

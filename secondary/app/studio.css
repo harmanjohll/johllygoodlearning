@@ -258,7 +258,7 @@ dialog::backdrop{background:rgba(20,18,15,.45)}
 .ls-fb.no b{color:var(--shu)}
 .ls-fb.info{background:var(--soft);border:1.5px solid color-mix(in srgb,var(--subj) 50%,var(--line))}
 .ls-acts{display:flex;gap:10px;flex-wrap:wrap}
-.ls-acts .btn{flex:1}
+.ls-acts .btn{flex:1;min-width:fit-content}
 .ls-acts .btn.quiet{flex:none}
 
 /* ---------- question controls ---------- */

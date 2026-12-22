@@ -11,6 +11,7 @@
    ========================================================= */
 (function () {
   'use strict';
+  const vary = window.Studio.vary, F = window.Studio.fresh; // quiz questions with new numbers each time (app/fresh.js)
   const term = (s) => `<span class="term">${s}</span>`;
   const M = (s) => `<span class="m">${s}</span>`;
   const V = (s) => `<i>${s}</i>`;
@@ -394,60 +395,76 @@
     ],
 
     quiz: [
-      { lesson: 'ratio', type: 'choice',
-        ask: `Which ratio is equivalent to ${M('4 : 10')}?`,
-        options: [M('6 : 15'), M('6 : 12'), M('8 : 14'), M('10 : 4')], answer: 0, cols: true,
-        wrong: { 1: 'This adds 2 to both parts, which changes the ratio.', 2: 'This adds 4 to both parts, which changes the ratio.', 3: 'The order matters: this compares the second quantity with the first.' },
-        why: `${M('4 : 10 = 2 : 5')}, and multiplying both parts by 3 gives ${M('6 : 15')}.` },
-      { lesson: 'ratio', type: 'fill',
-        ask: `Write ${M('2.4 : 0.9')} in its simplest form.`,
-        template: `${M('2.4 : 0.9')} = {0} : {1}`, bank: ['1', '3', '4', '8', '9', '24'], answers: ['8', '3'],
-        why: `Multiply both parts by 10: ${M('24 : 9')}. Their HCF is 3, so ${M('24 : 9 = 8 : 3')}.` },
-      { lesson: 'ratio', type: 'number',
-        text: 'The length and the width of a flag are in the ratio 3 : 2. The flag is 1.2 m long.',
-        ask: 'How wide is it, in centimetres?', answer: 80, unit: 'cm',
-        why: `1.2 m is 120 cm, which is 3 parts, so 1 part is 40 cm and the width, 2 parts, is 80 cm: ${M('3 : 2 = 120 : 80')}.` },
-      { lesson: 'share', type: 'number',
-        text: 'Pam, Qi and Raj share $84 in the ratio 2 : 3 : 7.',
-        ask: 'How much does Raj get?', answer: 49, unit: 'dollars',
-        why: 'There are 2 + 3 + 7 = 12 units, so 1 unit is $84 ÷ 12 = $7. Raj gets 7 units: $49.' },
-      { lesson: 'share', type: 'choice',
-        text: `${M(`${V('x')} : ${V('y')} = 3 : 4`)} and ${M(`${V('y')} : ${V('z')} = 6 : 5`)}.`,
-        ask: `What is ${M(`${V('x')} : ${V('y')} : ${V('z')}`)} in its simplest form?`,
-        options: [M('9 : 12 : 10'), M('3 : 4 : 5'), M('18 : 24 : 20'), M('3 : 6 : 5')], answer: 0, cols: true,
-        wrong: { 1: `${V('y')} is 4 parts in one ratio and 6 in the other. Make them the same first.`, 2: 'Equivalent, but every part still divides by 2.', 3: `This takes 6 as ${V('y')} without changing ${V('x')} to match.` },
-        why: `Make ${V('y')} 12, the LCM of 4 and 6: ${M('3 : 4 = 9 : 12')} and ${M('6 : 5 = 12 : 10')}. So ${M(`${V('x')} : ${V('y')} : ${V('z')} = 9 : 12 : 10`)}.` },
-      { lesson: 'share', type: 'number',
-        text: 'Jo and Kim had money in the ratio 5 : 3. After Jo gave Kim $12, they had the same amount.',
-        ask: 'How much did Jo have at first?', answer: 60, unit: 'dollars',
-        why: 'At first there are 8 units in all. At the end each has 4 units, so Jo gave away 1 unit: 1 unit is $12, and Jo had 5 units, $60.' },
-      { lesson: 'percent', type: 'number',
-        ask: 'Express 36 minutes as a percentage of 2 hours.', answer: 30, unit: '%',
-        why: `2 hours is 120 minutes, and ${M(`${fr(36, 120)} × 100% = 30%`)}.` },
-      { lesson: 'percent', type: 'choice',
-        text: 'In a spelling test, Wei scored 34 out of 40 and Hana scored 42 out of 50.',
-        ask: 'Who did better?',
-        options: ['Wei: 85% against 84%', 'Hana: 42 marks is more than 34', 'Neither: the tests had different full marks, so they cannot be compared', 'They did equally well'], answer: 0,
-        wrong: { 1: 'More marks, but out of more. Compare each score with its own full marks.', 2: 'They can, once each score is a percentage.', 3: 'Close, but not equal. Work out each percentage.' },
-        why: `${M(`${fr(34, 40)} × 100% = 85%`)} and ${M(`${fr(42, 50)} × 100% = 84%`)}, so Wei did slightly better.` },
-      { lesson: 'change', type: 'number',
-        text: 'A bus fare rose from $1.60 to $1.80.',
-        ask: 'Find the percentage increase.', answer: 12.5, unit: '%',
-        why: `The increase is $0.20, and ${M(`${fr('0.20', '1.60')} × 100% = 12.5%`)}. Compare the change with the fare before it.` },
-      { lesson: 'change', type: 'choice',
-        text: 'The share of students who cycle to a school rose from 10% to 12%.',
-        ask: 'Which statement is correct?',
-        options: ['It rose by 2 percentage points, which is 20%', 'It rose by 2%, which is 2 percentage points', 'It rose by 20 percentage points, which is 2%', 'It rose by 12%, which is 12 percentage points'], answer: 0,
-        wrong: { 1: '12 − 10 = 2 is a difference between two percentages: 2 percentage points. As a percentage change, it is 2 ÷ 10 × 100%.', 2: '20% is the percentage change. The difference between the two shares is 2 percentage points.', 3: '12% is the new share, not the change.' },
-        why: `The difference is 2 percentage points. Compared with the 10% before, that is ${M(`${fr(2, 10)} × 100% = 20%`)}.` },
-      { lesson: 'reverse', type: 'number',
-        text: 'After a 12% discount, a television costs $1056.',
-        ask: 'What was its price before the discount?', answer: 1200, unit: 'dollars',
-        why: `$1056 is 88% of the price before, so 1% is ${M('$1056 ÷ 88 = $12')} and 100% is $1200.` },
-      { lesson: 'reverse', type: 'number',
-        text: 'A plant is now 30% taller than it was a month ago. It is 52 cm tall.',
-        ask: 'How tall was it a month ago?', answer: 40, unit: 'cm',
-        why: `52 cm is 130% of its height a month ago, so 1% is ${M('52 ÷ 130 = 0.4')} cm and 100% is 40 cm.` },
+      vary({ lesson: 'ratio', type: 'choice', answer: 0, cols: true, wrong: { 1: 'This adds 2 to both parts, which changes the ratio.', 2: 'This adds 4 to both parts, which changes the ratio.', 3: 'The order matters: this compares the second quantity with the first.' } }, [2, 5, 2, 3],
+        (p, q, k, j) => { const a = p * k, b = q * k, R = (x, y) => M(`${x} : ${y}`); return { ask: `Which ratio is equivalent to ${R(a, b)}?`, options: [R(p * j, q * j), R(a + 2, b + 2), R(a + 4, b + 4), R(b, a)],
+          why: `${M(`${a} : ${b} = ${p} : ${q}`)}, and multiplying both parts by ${j} gives ${R(p * j, q * j)}.` }; },
+        (r) => { const [p, q] = r.pick([[2, 5], [2, 3], [3, 4], [3, 5], [2, 7], [4, 5], [3, 7], [3, 8], [5, 6]]), [k, j] = r.some([2, 3, 4, 5], 2); return [p, q, k, j]; }),
+      vary({ lesson: 'ratio', type: 'fill' }, [8, 3, 3],
+        (p, q, k) => {
+          const a = p * k, b = q * k, x = F.num(a / 10), y = F.num(b / 10);
+          return { ask: `Write ${M(`${x} : ${y}`)} in its simplest form.`, template: `${M(`${x} : ${y}`)} = {0} : {1}`, bank: [...new Set([1, 4, p, q, a, b])].sort((u, v) => u - v).map(String), answers: [String(p), String(q)],
+            why: `Multiply both parts by 10: ${M(`${a} : ${b}`)}. Their HCF is ${k}, so ${M(`${a} : ${b} = ${p} : ${q}`)}.` };
+        },
+        (r) => { const [p, q] = r.some([2, 3, 5, 7, 8, 9], 2), k = r.int(3, 6); return F.gcd(p, q) === 1 && (p * k) % 10 && (q * k) % 10 && p * k !== q && q * k !== p ? [p, q, k] : null; }),
+      vary({ lesson: 'ratio', type: 'number', ask: 'How wide is it, in centimetres?', unit: 'cm' }, [3, 2, 40],
+        (p, q, u) => { const L = p * u; return { text: `The length and the width of a flag are in the ratio ${p} : ${q}. The flag is ${F.num(L / 100)} m long.`, answer: q * u,
+          why: `${F.num(L / 100)} m is ${L} cm, which is ${p} parts, so 1 part is ${u} cm and the width, ${q} part${q === 1 ? '' : 's'}, is ${q * u} cm: ${M(`${p} : ${q} = ${L} : ${q * u}`)}.` }; },
+        (r) => { const [p, q] = r.pick([[3, 2], [5, 3], [2, 1], [4, 3], [5, 4], [8, 5], [7, 4]]), u = r.pick([20, 25, 30, 35, 40, 45, 50, 60, 70]), L = p * u; return L >= 60 && L <= 250 && L % 100 && L % 10 === 0 ? [p, q, u] : null; }),
+      vary({ lesson: 'share', type: 'number', ask: 'How much does Raj get?', unit: 'dollars' }, [2, 3, 7, 7],
+        (a, b, c, u) => { const n = a + b + c; return { text: `Pam, Qi and Raj share $${n * u} in the ratio ${a} : ${b} : ${c}.`, answer: c * u,
+          why: `There are ${a} + ${b} + ${c} = ${n} units, so 1 unit is $${n * u} ÷ ${n} = $${u}. Raj gets ${c} units: $${c * u}.` }; },
+        (r) => { const [a, b, c] = r.some([1, 2, 3, 4, 5, 6, 7], 3), u = r.int(4, 15); return c > 1 && F.gcd(F.gcd(a, b), c) === 1 && (a + b + c) * u <= 200 ? [a, b, c, u] : null; }),
+      vary({ lesson: 'share', type: 'choice', ask: `What is ${M(`${V('x')} : ${V('y')} : ${V('z')}`)} in its simplest form?`, answer: 0, cols: true }, [3, 4, 6, 5],
+        (a, b, c, d) => {
+          const L = F.lcm(b, c), x = (a * L) / b, z = (d * L) / c;
+          return { text: `${M(`${V('x')} : ${V('y')} = ${a} : ${b}`)} and ${M(`${V('y')} : ${V('z')} = ${c} : ${d}`)}.`, options: [M(`${x} : ${L} : ${z}`), M(`${a} : ${b} : ${d}`), M(`${2 * x} : ${2 * L} : ${2 * z}`), M(`${a} : ${c} : ${d}`)],
+            wrong: { 1: `${V('y')} is ${b} parts in one ratio and ${c} in the other. Make them the same first.`, 2: 'Equivalent, but every part still divides by 2.', 3: `This takes ${c} as ${V('y')} without changing ${V('x')} to match.` },
+            why: `Make ${V('y')} ${L}, the LCM of ${b} and ${c}: ${M(`${a} : ${b} = ${x} : ${L}`)} and ${M(`${c} : ${d} = ${L} : ${z}`)}. So ${M(`${V('x')} : ${V('y')} : ${V('z')} = ${x} : ${L} : ${z}`)}.` };
+        },
+        (r) => { const [b, c] = r.pick([[4, 6], [6, 4], [6, 9], [2, 3], [3, 2], [3, 4], [4, 3], [3, 5], [4, 5], [2, 5], [5, 3]]), a = r.int(1, 7), d = r.int(1, 7); return F.gcd(a, b) === 1 && F.gcd(c, d) === 1 ? [a, b, c, d] : null; }),
+      vary({ lesson: 'share', type: 'number', ask: 'How much did Jo have at first?', unit: 'dollars' }, [5, 3, 12],
+        (p, q, u) => {
+          const each = (p + q) / 2, k = p - each;
+          return { text: `Jo and Kim had money in the ratio ${p} : ${q}. After Jo gave Kim $${k * u}, they had the same amount.`, answer: p * u,
+            why: `At first there are ${p + q} units in all. At the end each has ${each} units, so Jo gave away ${k} unit${k === 1 ? '' : 's'}: ${k === 1 ? '' : `${k} units are $${k * u}, so `}1 unit is $${u}, and Jo had ${p} units, $${p * u}.` };
+        },
+        (r) => [...r.pick([[5, 3], [7, 5], [3, 1], [7, 3], [5, 1], [9, 5], [9, 7]]), r.int(4, 15)]),
+      vary({ lesson: 'percent', type: 'number', unit: '%' }, [36, 2],
+        (t, h) => ({ ask: `Express ${t} minutes as a percentage of ${h} hours.`, answer: (100 * t) / (60 * h), why: `${h} hours is ${60 * h} minutes, and ${M(`${fr(t, 60 * h)} × 100% = ${F.num((100 * t) / (60 * h))}%`)}.` }),
+        (r) => { const h = r.int(2, 5), pc = r.pick([5, 10, 15, 20, 25, 30, 35, 40, 45]), t = (60 * h * pc) / 100; return t % 1 === 0 && t % 60 && t <= 95 ? [t, h] : null; }),
+      vary({ lesson: 'percent', type: 'choice', ask: 'Who did better?', answer: 0, wrong: { 1: 'More marks, but out of more. Compare each score with its own full marks.', 2: 'They can, once each score is a percentage.', 3: 'Close, but not equal. Work out each percentage.' } }, ['Wei', 34, 40, 'Hana', 42, 50, true],
+        (n1, s1, f1, n2, s2, f2, first) => {
+          const a = (100 * s1) / f1, b = (100 * s2) / f2, one = `${n1} scored ${s1} out of ${f1}`, two = `${n2} scored ${s2} out of ${f2}`;
+          return { text: `In a spelling test, ${first ? `${one} and ${two}` : `${two} and ${one}`}.`,
+            options: [`${n1}: ${a}% against ${b}%`, `${n2}: ${s2} marks is more than ${s1}`, 'Neither: the tests had different full marks, so they cannot be compared', 'They did equally well'],
+            why: `${M(`${fr(s1, f1)} × 100% = ${a}%`)} and ${M(`${fr(s2, f2)} × 100% = ${b}%`)}, so ${n1} did ${a - b < 5 ? 'slightly ' : ''}better.` };
+        },
+        (r) => {
+          const [f1, f2] = r.pick([[20, 25], [20, 40], [20, 50], [25, 40], [25, 50], [40, 50]]), s1 = r.int(Math.ceil(f1 * 0.6), f1 - 1), s2 = r.int(Math.ceil(f2 * 0.55), f2 - 1), a = (100 * s1) / f1, b = (100 * s2) / f2;
+          if (a % 1 || b % 1 || a <= b || a - b > 8 || s2 <= s1) return null;
+          const [n1, n2] = r.some(['Wei', 'Hana', 'Mei', 'Arun', 'Siti'], 2); return [n1, s1, f1, n2, s2, f2, r.coin()];
+        }),
+      vary({ lesson: 'change', type: 'number', ask: 'Find the percentage increase.', unit: '%' }, [160, 180],
+        (a, b) => { const c = (v) => (v / 100).toFixed(2), pc = F.num((100 * (b - a)) / a); return { text: `A bus fare rose from $${c(a)} to $${c(b)}.`, answer: (100 * (b - a)) / a,
+          why: `The increase is $${c(b - a)}, and ${M(`${fr(c(b - a), c(a))} × 100% = ${pc}%`)}. Compare the change with the fare before it.` }; },
+        (r) => { const a = r.pick([80, 100, 120, 140, 150, 160, 180, 200, 240, 250]), b = (a * (100 + r.pick([5, 10, 12.5, 15, 20, 25, 30]))) / 100; return b % 5 === 0 ? [a, b] : null; }),
+      vary({ lesson: 'change', type: 'choice', ask: 'Which statement is correct?', answer: 0 }, [10, 12],
+        (a, b) => {
+          const d = b - a, pc = F.num((100 * d) / a);
+          return { text: `The share of students who cycle to a school rose from ${a}% to ${b}%.`,
+            options: [`It rose by ${d} percentage points, which is ${pc}%`, `It rose by ${d}%, which is ${d} percentage points`, `It rose by ${pc} percentage points, which is ${d}%`, `It rose by ${b}%, which is ${b} percentage points`],
+            wrong: { 1: `${b} − ${a} = ${d} is a difference between two percentages: ${d} percentage points. As a percentage change, it is ${d} ÷ ${a} × 100%.`, 2: `${pc}% is the percentage change. The difference between the two shares is ${d} percentage points.`, 3: `${b}% is the new share, not the change.` },
+            why: `The difference is ${d} percentage points. Compared with the ${a}% before, that is ${M(`${fr(d, a)} × 100% = ${pc}%`)}.` };
+        },
+        (r) => { const a = r.pick([5, 8, 10, 12, 15, 16, 20, 25]), d = r.int(2, 10), pc = (100 * d) / a; return pc % 1 === 0 && pc <= 60 && pc !== a + d ? [a, a + d] : null; }),
+      vary({ lesson: 'reverse', type: 'number', ask: 'What was its price before the discount?', unit: 'dollars' }, [1200, 12],
+        (p, d) => ({ text: `After ${F.an(d)} ${d}% discount, a television costs $${(p * (100 - d)) / 100}.`, answer: p,
+          why: `$${(p * (100 - d)) / 100} is ${100 - d}% of the price before, so 1% is ${M(`$${(p * (100 - d)) / 100} ÷ ${100 - d} = $${p / 100}`)} and 100% is $${p}.` }),
+        (r) => [r.int(4, 24) * 100, r.pick([5, 8, 10, 12, 15, 16, 18, 20, 25, 30, 35, 40])]),
+      vary({ lesson: 'reverse', type: 'number', ask: 'How tall was it a month ago?', unit: 'cm' }, [40, 30],
+        (h, p) => { const now = (h * (100 + p)) / 100; return { text: `A plant is now ${p}% taller than it was a month ago. It is ${F.num(now)} cm tall.`, answer: h,
+          why: `${F.num(now)} cm is ${100 + p}% of its height a month ago, so 1% is ${M(`${F.num(now)} ÷ ${100 + p} = ${F.num(h / 100)}`)} cm and 100% is ${h} cm.` }; },
+        (r) => { const h = r.int(4, 16) * 5, p = r.pick([10, 15, 20, 25, 30, 35, 40, 45, 60]); return ((h * p) / 100) % 1 === 0 ? [h, p] : null; }),
     ],
 
     explain: [

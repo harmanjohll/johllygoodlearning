@@ -11,6 +11,7 @@
    ========================================================= */
 (function () {
   'use strict';
+  const vary = window.Studio.vary, F = window.Studio.fresh; // quiz questions with new numbers each time (app/fresh.js)
   const A = window.Studio.alg;
   const term = (s) => `<span class="term">${s}</span>`;
   /** Algebra in the maths font, with the letters in italics. */
@@ -602,37 +603,69 @@
     ],
 
     quiz: [
-      { type: 'choice', lesson: 'letters', ask: `Which expression means "subtract 4 from the product of ${M('a')} and ${M('b')}"?`,
-        options: [M('ab − 4'), M('4 − ab'), M('a + b − 4'), M('a(b − 4)')], answer: 0, cols: true,
-        why: `The product of ${M('a')} and ${M('b')} is ${M('ab')}. Subtracting 4 from it gives ${M('ab − 4')}.` },
-      { type: 'number', lesson: 'letters', ask: `Find the value of ${M('2a<sup>2</sup> + b')} when ${M('a = 3')} and ${M('b = 5')}.`, answer: 23,
-        why: `${M('2 × 3<sup>2</sup> + 5 = 2 × 9 + 5 = 23')}. Square first: ${M('2a<sup>2</sup>')} is not ${M('(2a)<sup>2</sup>')}.` },
-      { type: 'choice', lesson: 'like', ask: `Simplify ${M('4p − 3q + 2p + 5q')}.`,
-        options: [M('6p + 2q'), M('6p − 8q'), M('2p + 2q'), M('8pq')], answer: 0, cols: true,
-        why: `${M('4p + 2p = 6p')} and ${M('−3q + 5q = 2q')}. The ${M('p')} terms and the ${M('q')} terms are unlike, so they stay apart.` },
-      { type: 'choice', lesson: 'like', text: `A rectangle is ${M('(3x + 2)')} cm long and ${M('(x − 1)')} cm wide.`, ask: 'What is its perimeter?',
-        options: [`${M('(8x + 2)')} cm`, `${M('(4x + 1)')} cm`, `${M('(8x + 6)')} cm`, `${M('(8x − 2)')} cm`], answer: 0, cols: true,
-        why: `Two lengths and two widths: ${M('2(3x + 2) + 2(x − 1)')} ${M('= 6x + 4 + 2x − 2')} ${M('= 8x + 2')}.` },
-      { type: 'choice', lesson: 'brackets', ask: `Expand and simplify ${M('5(x + 2) − 3(x − 4)')}.`,
-        options: [M('2x + 22'), M('2x − 2'), M('2x + 6'), M('8x + 22')], answer: 0, cols: true,
-        why: `${M('5(x + 2) = 5x + 10')} and ${M('−3(x − 4) = −3x + 12')}, since ${M('−3 × −4 = 12')}. Collecting: ${M('2x + 22')}.` },
-      { type: 'choice', lesson: 'brackets', ask: `Factorise ${M('15a − 10')} completely.`,
-        options: [M('5(3a − 2)'), M('5(3a − 10)'), M('3(5a − 2)'), M('15(a − 10)')], answer: 0, cols: true,
-        why: `The HCF of 15 and 10 is 5, so ${M('15a − 10 = 5(3a − 2)')}. Expanding gives back ${M('15a − 10')}.` },
-      { type: 'choice', lesson: 'brackets', text: `Take any whole number ${M('n')}.`, ask: `Which expression is the sum of ${M('n')} and the next two whole numbers?`,
-        options: [M('3n + 3'), M('3n'), M('n + 3'), M('3n + 2')], answer: 0, cols: true,
-        why: `${M('n + (n + 1) + (n + 2) = 3n + 3')}, which is ${M('3(n + 1)')}: three times the middle number.` },
-      { type: 'number', lesson: 'nth', ask: `The nth term of a sequence is ${M('5n − 2')}. What is its 12th term?`, answer: 58,
-        why: `${M('5 × 12 − 2 = 58')}.` },
-      { type: 'choice', lesson: 'nth', ask: 'What is the nth term of 7, 11, 15, 19, …?',
-        options: [M('4n + 3'), M('4n + 7'), M('n + 4'), M('3n + 4')], answer: 0, cols: true,
-        why: `It goes up by 4, so ${M('4n')}. At ${M('n = 1')}, ${M('4n = 4')} and the term is 7, so add 3: ${M('4n + 3')}.` },
-      { type: 'number', lesson: 'solve', ask: `Solve ${M('4x − 7 = 2x + 5')}.`, answer: 6,
-        why: `Subtract ${M('2x')} from both sides: ${M('2x − 7 = 5')}. Add 7: ${M('2x = 12')}, so ${M('x = 6')}. Check: both sides are 17.` },
-      { type: 'number', lesson: 'fractions', ask: `Solve ${M(`${frac('x', '3')} + ${frac('x', '6')} = 5`)}.`, answer: 10,
-        why: `Multiply every term by 6, the LCM of 3 and 6: ${M('2x + x = 30')}, so ${M('3x = 30')} and ${M('x = 10')}.` },
-      { type: 'number', lesson: 'words', text: 'Two numbers add up to 50. One of them is 8 more than the other.', ask: 'What is the smaller number?', answer: 21,
-        why: `Call the smaller ${M('n')}. Then ${M('n + (n + 8) = 50')}, so ${M('2n = 42')} and ${M('n = 21')}. The numbers are 21 and 29.` },
+      vary({ type: 'choice', lesson: 'letters', answer: 0, cols: true }, [4, 'a', 'b'],
+        (k, u, v) => ({ ask: `Which expression means "subtract ${k} from the product of ${M(u)} and ${M(v)}"?`, options: [M(`${u}${v} − ${k}`), M(`${k} − ${u}${v}`), M(`${u} + ${v} − ${k}`), M(`${u}(${v} − ${k})`)],
+          why: `The product of ${M(u)} and ${M(v)} is ${M(`${u}${v}`)}. Subtracting ${k} from it gives ${M(`${u}${v} − ${k}`)}.` }),
+        (r) => [r.int(2, 12), ...r.pick([['a', 'b'], ['p', 'q'], ['x', 'y'], ['m', 'n'], ['c', 'd'], ['r', 's'], ['h', 'k']])]),
+      vary({ type: 'number', lesson: 'letters' }, [2, 3, 5],
+        (c, a, b) => ({ ask: `Find the value of ${M(`${c}a<sup>2</sup> + b`)} when ${M(`a = ${F.num(a)}`)} and ${M(`b = ${b}`)}.`, answer: c * a * a + b,
+          why: `${M(`${c} × ${F.br(a)}<sup>2</sup> + ${b} = ${c} × ${a * a} + ${b} = ${c * a * a + b}`)}. Square first: ${M(`${c}a<sup>2</sup>`)} is not ${M(`(${c}a)<sup>2</sup>`)}.` }),
+        (r) => [r.int(2, 5), r.pick([2, 3, 4, 5, 6, -2, -3, -4, -5]), r.int(1, 15)]),
+      vary({ type: 'choice', lesson: 'like', answer: 0, cols: true }, [4, 3, 2, 5, 'p', 'q'],
+        (a, b, c, d, u, v) => {
+          const two = (x, y) => M(`${F.term(x, u)} ${y < 0 ? '−' : '+'} ${F.term(Math.abs(y), v)}`);
+          return { ask: `Simplify ${M(`${a}${u} − ${b}${v} + ${c}${u} + ${d}${v}`)}.`, options: [two(a + c, d - b), two(a + c, -b - d), two(a - c, d - b), M(`${a - b + c + d}${u}${v}`)],
+            why: `${M(`${a}${u} + ${c}${u} = ${a + c}${u}`)} and ${M(`−${b}${v} + ${d}${v} = ${F.term(d - b, v)}`)}. The ${M(u)} terms and the ${M(v)} terms are unlike, so they stay apart.` };
+        },
+        (r) => { const [a, c] = r.some([2, 3, 4, 5, 6, 7, 8], 2).sort((x, y) => y - x), [b, d] = r.some([2, 3, 4, 5, 6, 7, 8, 9], 2); return a - b + c + d > 1 ? [a, b, c, d, ...r.pick([['p', 'q'], ['a', 'b'], ['x', 'y'], ['m', 'n'], ['s', 't']])] : null; }),
+      vary({ type: 'choice', lesson: 'like', ask: 'What is its perimeter?', answer: 0, cols: true }, [3, 2, 1, 1],
+        (a, b, c, d) => {
+          const cm = (x, y) => `${M(`(${F.lin(x, y)})`)} cm`;
+          return { text: `A rectangle is ${cm(a, b)} long and ${cm(c, -d)} wide.`, options: [cm(2 * (a + c), 2 * (b - d)), cm(a + c, b - d), cm(2 * (a + c), 2 * (b + d)), cm(2 * (a + c), 2 * (d - b))],
+            why: `Two lengths and two widths: ${M(`2(${F.lin(a, b)}) + 2(${F.lin(c, -d)})`)} ${M(`= ${F.lin(2 * a, 2 * b)} + ${F.lin(2 * c, -2 * d)}`)} ${M(`= ${F.lin(2 * (a + c), 2 * (b - d))}`)}.` };
+        },
+        (r) => { const a = r.int(2, 5), c = r.int(1, a), b = r.int(1, 7), d = r.int(1, 5); return b === d ? null : [a, b, c, d]; }),
+      vary({ type: 'choice', lesson: 'brackets', answer: 0, cols: true }, [5, 2, 3, 4],
+        (a, b, c, d) => ({ ask: `Expand and simplify ${M(`${a}(x + ${b}) − ${c}(x − ${d})`)}.`, options: [F.lin(a - c, a * b + c * d), F.lin(a - c, a * b - c * d), F.lin(a - c, a * b - d), F.lin(a + c, a * b + c * d)].map(M),
+          why: `${M(`${a}(x + ${b}) = ${a}x + ${a * b}`)} and ${M(`−${c}(x − ${d}) = −${c}x + ${c * d}`)}, since ${M(`−${c} × −${d} = ${c * d}`)}. Collecting: ${M(F.lin(a - c, a * b + c * d))}.` }),
+        (r) => { const c = r.int(2, 5), a = c + r.int(1, 4), b = r.int(1, 6), d = r.int(2, 7); return a * b === c * d || a * b === d ? null : [a, b, c, d]; }),
+      vary({ type: 'choice', lesson: 'brackets', answer: 0, cols: true }, [5, 3, 2, 'a'],
+        (g, p, q, u) => ({ ask: `Factorise ${M(`${g * p}${u} − ${g * q}`)} completely.`, options: [M(`${g}(${p}${u} − ${q})`), M(`${g}(${p}${u} − ${g * q})`), M(`${p}(${g}${u} − ${q})`), M(`${g * p}(${u} − ${g * q})`)],
+          why: `The HCF of ${g * p} and ${g * q} is ${g}, so ${M(`${g * p}${u} − ${g * q} = ${g}(${p}${u} − ${q})`)}. Expanding gives back ${M(`${g * p}${u} − ${g * q}`)}.` }),
+        (r) => { const g = r.int(2, 9), [p, q] = r.some([2, 3, 4, 5, 7], 2); return p !== g && F.gcd(p, q) === 1 && g * p <= 45 ? [g, p, q, r.pick(['a', 'b', 'k', 'm', 'x', 'y'])] : null; }),
+      vary({ type: 'choice', lesson: 'brackets', answer: 0, cols: true }, [2, 1],
+        (k, s) => {
+          const c = (s * k * (k + 1)) / 2, kind = s === 1 ? 'whole' : 'even', odd = k % 2 === 0;
+          return { text: `Take any ${kind} number ${M('n')}.`, ask: `Which expression is the sum of ${M('n')} and the next ${F.word(k)} ${kind} numbers?`,
+            options: [M(`${k + 1}n + ${c}`), M(`${k + 1}n`), M(`n + ${c}`), M(`${k + 1}n + ${s * k}`)],
+            why: `${M(`${['n', ...Array.from({ length: k }, (_, i) => `(n + ${s * (i + 1)})`)].join(' + ')}`)} ${M(`= ${k + 1}n + ${c}`)}${odd ? `, which is ${M(`${k + 1}(n + ${(s * k) / 2})`)}: ${k === 2 ? 'three' : 'five'} times the middle number.` : '.'}` };
+        },
+        (r) => [r.int(2, 4), r.pick([1, 2])]),
+      vary({ type: 'number', lesson: 'nth' }, [5, -2, 12],
+        (a, b, n) => ({ ask: `The nth term of a sequence is ${M(F.lin(a, b, 'n'))}. What is its ${n}th term?`, answer: a * n + b, why: `${M(`${a} × ${n} ${b < 0 ? '−' : '+'} ${Math.abs(b)} = ${a * n + b}`)}.` }),
+        (r) => { const b = r.int(-9, 9); return b ? [r.int(3, 9), b, r.int(8, 20)] : null; }),
+      vary({ type: 'choice', lesson: 'nth', answer: 0, cols: true }, [4, 3],
+        (d, c) => ({ ask: `What is the nth term of ${[1, 2, 3, 4].map((n) => d * n + c).join(', ')}, …?`, options: [M(`${d}n + ${c}`), M(`${d}n + ${d + c}`), M(`n + ${d}`), M(`${c}n + ${d}`)],
+          why: `It goes up by ${d}, so ${M(`${d}n`)}. At ${M('n = 1')}, ${M(`${d}n = ${d}`)} and the term is ${d + c}, so add ${c}: ${M(`${d}n + ${c}`)}.` }),
+        (r) => { const [d, c] = r.some([2, 3, 4, 5, 6, 7, 8, 9], 2); return d > 2 ? [d, c] : null; }),
+      vary({ type: 'number', lesson: 'solve' }, [4, 7, 2, 6],
+        (a, b, c, x) => {
+          const e = (a - c) * x - b, k = a - c, cx = F.term(c, 'x');
+          return { ask: `Solve ${M(`${a}x − ${b} = ${cx} + ${e}`)}.`, answer: x,
+            why: `Subtract ${M(cx)} from both sides: ${M(`${k}x − ${b} = ${e}`)}. Add ${b}: ${M(`${k}x = ${e + b}`)}, so ${M(`x = ${x}`)}. Check: both sides are ${a * x - b}.` };
+        },
+        (r) => { const c = r.int(1, 5), k = r.int(2, 5), b = r.int(2, 12), x = r.int(2, 12), e = k * x - b; return e >= 1 && e <= 40 ? [c + k, b, c, x] : null; }),
+      vary({ type: 'number', lesson: 'fractions' }, [3, 6, 10],
+        (p, q, x) => {
+          const L = F.lcm(p, q), a = L / p, b = L / q, s = x / p + x / q, S1 = Math.round(s);
+          return { ask: `Solve ${M(`${frac('x', String(p))} + ${frac('x', String(q))} = ${S1}`)}.`, answer: x,
+            why: `Multiply every term by ${L}, the LCM of ${p} and ${q}: ${M(`${F.term(a, 'x')} + ${F.term(b, 'x')} = ${L * S1}`)}, so ${M(`${a + b}x = ${L * S1}`)} and ${M(`x = ${x}`)}.` };
+        },
+        (r) => { const [p, q] = r.pick([[3, 6], [2, 3], [2, 4], [3, 4], [2, 6], [4, 6], [4, 12], [6, 12], [5, 10], [2, 5], [6, 9], [4, 8]]), L = F.lcm(p, q), x = (L / F.gcd(L / p + L / q, L)) * r.int(1, 9); return x >= 4 && x <= 48 ? [p, q, x] : null; }),
+      vary({ type: 'number', lesson: 'words', ask: 'What is the smaller number?' }, [50, 8],
+        (s, d) => { const n = (s - d) / 2; return { text: `Two numbers add up to ${s}. One of them is ${d} more than the other.`, answer: n,
+          why: `Call the smaller ${M('n')}. Then ${M(`n + (n + ${d}) = ${s}`)}, so ${M(`2n = ${s - d}`)} and ${M(`n = ${n}`)}. The numbers are ${n} and ${n + d}.` }; },
+        (r) => { const n = r.int(8, 60), d = r.int(3, 30); return [2 * n + d, d]; }),
     ],
 
     explain: [

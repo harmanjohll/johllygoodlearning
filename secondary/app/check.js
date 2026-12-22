@@ -58,7 +58,7 @@
         'You get one go at this, so take your time.'],
     };
     return S.play(host, {
-      subject: t.subject, title: 'Show you know it', screens: [intro].concat(qs.map((e) => e.q)), mode: 'quiz',
+      subject: t.subject, title: 'Show you know it', screens: [intro].concat(qs.map((e) => S.fresh(e.q))), mode: 'quiz',
       onMark(ok, i) { if (!ok) { missed.add(i); keep(missed.size > MISSES ? { shut: true } : null); } },
       enough: () => missed.size > MISSES,
       onExit: () => { location.hash = `#/t/${tid}`; },

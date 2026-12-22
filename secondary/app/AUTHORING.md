@@ -102,6 +102,20 @@ Option order. Written options tend to put the right answer first, so the player 
 
 Raw SVG figures: set a `viewBox`, no fixed width, and colour only through tokens (`style="stroke:var(--ink2)"`, `fill:var(--subj)`), so both themes work. Text inside an SVG is at least 12 units tall in a 340 unit wide viewBox.
 
+Fresh numbers. A Maths quiz question is written as a pattern, so its numbers are new each time it is asked, in the quiz, the daily mix and the lesson's check (`app/fresh.js`):
+
+```js
+vary({ type: 'choice', lesson: 'share', cols: true }, [48, 5, 3],
+  (total, a, b) => ({ text, ask, options, answer, why }),   // built from the numbers, so they can never disagree
+  (r) => { const u = r.int(3, 12); return [u * 8, 5, 3]; })  // new numbers; return null to draw again
+```
+
+- The list `[48, 5, 3]` is the question as first written. It fixes the question's place in the daily mix, so never change it once shipped without `tools/rekey.cjs`.
+- Draw backwards from a tidy answer, so nothing runs on. Each wrong option is worked from the same numbers by the mistake it stands for; a draw in which two options read the same is dropped.
+- Say `negative: true` whenever any draw could be negative, or his keyboard gives the sign away.
+- Break a long line of working at its equals signs, each part in its own `m(...)`, so it can wrap on a phone.
+- Add a second way to work it out in `SOLVE` in `tools/freshtest.cjs`, from the words on the screen and by another route than yours, then run it. A question about an idea with nothing to change goes on its `FIXED` list.
+
 ## 5. Interactives (widgets)
 
 Register in `widgets/<file>.js`:
@@ -274,5 +288,7 @@ A static server runs from the repo root (`python3 -m http.server 8780`). The scr
 - `node prestest.cjs 390 [--dark] [--shots] [--motion]` does the same for the pressure widgets: the deepest dent with the brick alone, a pressure of exactly 0.6 N/cm² with the readout hidden (both ways that work), the straw from an open glass and from a sealed bottle until the lid is opened, and the tank's jets from three depths, a hole left above the water, and the level raised until hole A's jet reaches 80 cm; and the ball on the track, held with all 6 J as potential energy, rising to its start height on the smooth track, rising less on the rough one with the total kept, coming to rest with nearly all of it heat, and drawn still at the bottom.
 
 - `node graphtest.cjs 390 [--dark]` mounts the graph widgets on their own and drives them with real taps and keys: plotting right, swapped, with the wrong sign and with too many points, the keyboard path, exploring, matching a line on the steppers, reveal, and the gradient triangle (its steppers, a falling line, hidden values, and labels that never overlap the axis numbers). `node algtest.cjs 390` does the same for the algebra widgets, `node mixturestest.cjs 390 [--dark] [--shots]` for the mixtures widgets (building a compound and a mixture, the Periodic Table's chips, iron and sulfur from stirring to heating, three dissolving runs, saturating with salt and potassium nitrate, warming and cooling, the separation bench in right and wrong orders, chromatography with both set up mistakes, and distillation with and without cooling water), and `node measuretest.cjs 390 [--dark] [--shots]` for the measurement widgets (sliding the ruler by drag, keys and steppers; parallax above and below the surface; lowering a stone in; zeroing a balance with the beaker on and with a zero error; repeated readings; the displacement can; cubes to make a mass; the float tank, including an egg made to float; the density column)
+
+- `node freshtest.cjs [draws]` draws every Maths quiz question with new numbers several hundred times and works each one out again from the words on the screen: one right option, the marked answer, every line of working true, clean text, enough variety, and every line of maths inside its box at 360 px. `--show=m-rat#5` prints a few draws of one question. `node againtest.cjs 390` tests Try again with new numbers after a quiz and a daily mix.
 
 Look at the screenshots. A screen is not done until it reads well at 390 px in both themes.

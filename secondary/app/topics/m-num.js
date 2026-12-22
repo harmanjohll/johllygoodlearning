@@ -16,6 +16,7 @@
    ========================================================= */
 (function () {
   'use strict';
+  const vary = window.Studio.vary, F = window.Studio.fresh; // quiz questions with new numbers each time (app/fresh.js)
   const m = (s) => `<span class="m">${s}</span>`;
   const term = (s) => `<span class="term">${s}</span>`;
   const fr = (a, b) => `<span class="fr"><span>${a}</span><span>${b}</span></span>`;
@@ -697,58 +698,120 @@
     ],
 
     quiz: [
-      { type: 'choice', lesson: 'primes', ask: 'Which of these is a prime number?', options: ['51', '57', '59', '63'], answer: 2, cols: true,
-        why: '51 = 3 × 17, 57 = 3 × 19 and 63 = 7 × 9. 59 has no factor other than 1 and itself.' },
+      vary({ type: 'choice', lesson: 'primes', ask: 'Which of these is a prime number?', cols: true }, [59, 51, 57, 63],
+        (p, ...no) => {
+          const list = [p, ...no].sort((a, b) => a - b), how = { 39: '3 × 13', 49: '7 × 7', 51: '3 × 17', 57: '3 × 19', 63: '7 × 9', 69: '3 × 23', 77: '7 × 11', 81: '9 × 9', 87: '3 × 29', 91: '7 × 13', 93: '3 × 31' };
+          const c = no.slice().sort((a, b) => a - b).map((n) => `${n} = ${how[n]}`);
+          return { options: list.map(String), answer: list.indexOf(p), why: `${c[0]}, ${c[1]} and ${c[2]}. ${p} has no factor other than 1 and itself.` };
+        },
+        (r) => [r.pick([41, 43, 47, 53, 59, 61, 67, 71, 73, 79, 83, 89, 97]), ...r.some([39, 49, 51, 57, 63, 69, 77, 81, 87, 91, 93], 3)]),
       { type: 'choice', lesson: 'primes', ask: 'How many factors does a prime number have?', options: ['One', 'Exactly two', 'At least two', 'It depends on the prime'], answer: 1,
         why: 'Exactly two: 1 and the number itself. That is the definition.' },
-      { type: 'number', lesson: 'primes', ask: 'What is the smallest prime number greater than 30?', answer: 31,
-        why: '31 is not divisible by 2, 3 or 5, and 7 × 7 = 49 is already more than 31.' },
-      { type: 'fill', lesson: 'factorise', mathy: true, ask: 'Write 180 in index notation.',
-        template: '180 = 2<sup>{0}</sup> × 3<sup>{1}</sup> × {2}', bank: ['1', '2', '3', '5', '7'], answers: ['2', '2', '5'], keepOrder: true, reuse: true,
-        why: `180 = 2 × 2 × 3 × 3 × 5, which is ${m('2<sup>2</sup> × 3<sup>2</sup> × 5')}.` },
-      { type: 'number', lesson: 'hcf', ask: 'What is the HCF of 48 and 72?', answer: 24,
-        why: `${m('48 = 2<sup>4</sup> × 3')} and ${m('72 = 2<sup>3</sup> × 3<sup>2</sup>')}. Lower powers: ${m('2<sup>3</sup> × 3 = 24')}.` },
-      { type: 'number', lesson: 'lcm', ask: 'What is the LCM of 9 and 12?', answer: 36,
-        why: `${m('9 = 3<sup>2</sup>')} and ${m('12 = 2<sup>2</sup> × 3')}. Higher powers: ${m('2<sup>2</sup> × 3<sup>2</sup> = 36')}.` },
-      { type: 'choice', lesson: 'lcm', text: 'One light flashes every 15 seconds and another every 20 seconds. They flash together now.', ask: 'After how many seconds do they next flash together?',
-        options: ['5', '35', '60', '300'], answer: 2, cols: true,
-        why: 'The LCM of 15 and 20 is 60.' },
-      { type: 'choice', lesson: 'hcf', text: 'A 48 cm ribbon and a 60 cm ribbon are cut into pieces of equal length, as long as possible, with nothing left over.', ask: 'How long is each piece?',
-        options: ['6 cm', '12 cm', '24 cm', '240 cm'], answer: 1, cols: true,
-        why: 'The length must divide both 48 and 60, and be as large as possible: the HCF, 12 cm.' },
-      { type: 'choice', lesson: 'roots', ask: `What is the square root of ${m('2<sup>2</sup> × 3<sup>4</sup> × 5<sup>2</sup>')}?`,
-        options: [m('2 × 3<sup>2</sup> × 5 = 90'), m('2 × 3 × 5 = 30'), m('2<sup>2</sup> × 3<sup>2</sup> × 5<sup>2</sup> = 900')], answer: 0,
-        why: 'Halve every index: 2 × 3² × 5 = 90.' },
-      { type: 'number', lesson: 'roots', ask: `What is the smallest whole number that ${m('2<sup>3</sup> × 5')} must be multiplied by to give a perfect square?`, answer: 10,
-        why: `The 2 needs one more and so does the 5. Multiply by 2 × 5 = 10 to get ${m('2<sup>4</sup> × 5<sup>2</sup> = 400')}.` },
-      { type: 'choice', lesson: 'negatives', ask: 'Which of these is the greatest?', options: [m('−1'), m('−12'), m('−5'), m('−9')], answer: 0, cols: true,
-        why: '−1 is furthest to the right on the number line, so it is the greatest. −12 is the smallest.' },
-      { type: 'number', lesson: 'negatives', text: 'At midnight it was −2 °C. By 6 am the temperature had fallen by 5 °C.', ask: 'What was the temperature at 6 am?', answer: -7, unit: '°C', negative: true,
-        why: `Falling means moving left on the number line. From −2, five steps to the left reaches −7, so ${m('−2 − 5 = −7')}.` },
-      { type: 'number', lesson: 'addsub', ask: `Work out ${m('−6 + (−3)')}.`, answer: -9, negative: true,
-        why: `Adding a negative is taking away: ${m('−6 + (−3) = −6 − 3 = −9')}. With counters, six −1 and three more −1 make nine −1.` },
-      { type: 'choice', lesson: 'addsub', ask: `What is ${m('5 − (−4)')}?`, options: [m('9'), m('1'), m('−9'), m('−1')], answer: 0, cols: true,
-        why: `Taking away a negative is adding: ${m('5 − (−4) = 5 + 4 = 9')}. Each −1 taken out of a zero pair leaves a +1 behind.` },
-      { type: 'number', lesson: 'addsub', text: 'A lift goes from basement B2, which is −2, up to floor 9.', ask: 'How many floors does it rise?', answer: 11, unit: 'floors',
-        why: `The rise is the top minus the bottom: ${m('9 − (−2) = 9 + 2 = 11')}. That is 2 floors up to the ground floor, then 9 more.` },
-      { type: 'number', lesson: 'muldiv', ask: `Work out ${m('(−6) × (−7)')}.`, answer: 42, negative: true,
-        why: 'Two negatives multiplied give a positive: 6 × 7 = 42, so (−6) × (−7) = 42.' },
-      { type: 'choice', lesson: 'muldiv', ask: `What is ${m('(−36) ÷ 4')}?`, options: [m('−9'), m('9'), m('−32'), m('−40')], answer: 0, cols: true,
-        why: `Different signs give a negative answer: ${m('(−36) ÷ 4 = −9')}, since ${m('4 × (−9) = −36')}.` },
-      { type: 'number', lesson: 'muldiv', ask: `Work out ${m('(−2)<sup>4</sup>')}.`, answer: 16, negative: true,
-        why: `${m('(−2) × (−2) × (−2) × (−2) = 4 × 4 = 16')}. Four negative factors pair off, so the answer is positive.` },
-      { type: 'choice', lesson: 'rational', ask: 'Which of these is irrational?', options: [m('√5'), m('√16'), m('0.25'), m(fr(1, 7))], answer: 0, cols: true,
-        why: `${m('√16 = 4')}, ${m(`0.25 = ${fr(1, 4)}`)} and ${m(fr(1, 7))} are all fractions of integers. 5 is not a perfect square, so ${m('√5 = 2.2360679…')} never stops or repeats.` },
-      { type: 'choice', lesson: 'rational', ask: `Which is greater, ${m('−0.6')} or ${m(`−${fr(2, 3)}`)}?`, options: [m('−0.6'), m(`−${fr(2, 3)}`), 'They are equal'], answer: 0,
-        why: `${m(`−${fr(2, 3)} = −0.666…`)}, which is further to the left than −0.6, so −0.6 is the greater.` },
-      { type: 'number', lesson: 'rational', ask: `Use a calculator to work out ${m('(−1.2) × (−2.5) − 4')}.`, answer: -1, negative: true,
-        why: `${m('(−1.2) × (−2.5) = 3')}, and ${m('3 − 4 = −1')}.` },
-      { type: 'number', lesson: 'rounding', ask: 'Round 0.06048 to 3 significant figures.', answer: 0.0605,
-        why: 'The first significant figure is the 6, so keep 6, 0 and 4. The next digit is 8, which is 5 or more, so the 4 rounds up: 0.0605.' },
-      { type: 'choice', lesson: 'rounding', ask: 'Round 12.95 to 1 decimal place.', options: [m('12.9'), m('13'), m('13.0'), m('12.10')], answer: 2, cols: true,
-        why: 'The next digit is 5, so the 9 rounds up and carries: 12.95 becomes 13.0. The zero is written to show 1 decimal place.' },
-      { type: 'choice', lesson: 'rounding', ask: `Estimate ${m('(398 × 0.52) ÷ 19.6')}.`, options: ['1', '10', '20', '100'], answer: 1, cols: true,
-        why: `To 1 significant figure, ${m('400 × 0.5 ÷ 20 = 200 ÷ 20 = 10')}. The exact answer is 10.55….` },
+      vary({ type: 'number', lesson: 'primes' }, [30],
+        (n) => {
+          const isP = (x) => { for (let k = 2; k * k <= x; k++) if (x % k === 0) return false; return x > 1; };
+          let p = n + 1; while (!isP(p)) p++;
+          const small = [2, 3, 5, 7].filter((k) => k * k <= p), q = [3, 5, 7, 11].find((k) => k * k > p);
+          return { ask: `What is the smallest prime number greater than ${n}?`, answer: p, why: `${p} is not divisible by ${small.slice(0, -1).join(', ')} or ${small[small.length - 1]}, and ${q} × ${q} = ${q * q} is already more than ${p}.` };
+        },
+        (r) => [r.pick([19, 20, 24, 26, 30, 32, 38, 44, 48, 50, 54, 60, 62, 68, 74, 80, 84, 90])]),
+      vary({ type: 'fill', lesson: 'factorise', mathy: true, bank: ['1', '2', '3', '5', '7'], keepOrder: true, reuse: true }, [2, 2, 5],
+        (a, b, p) => { const n = 2 ** a * 3 ** b * p; return { ask: `Write ${n} in index notation.`, template: `${n} = 2<sup>{0}</sup> × 3<sup>{1}</sup> × {2}`, answers: [String(a), String(b), String(p)],
+          why: `${n} = ${[...Array(a).fill(2), ...Array(b).fill(3), p].join(' × ')}, which is ${m(F.pw([[2, a], [3, b], [p, 1]]))}.` }; },
+        (r) => [r.pick([2, 3]), r.pick([2, 3]), r.pick([5, 7])]),
+      vary({ type: 'number', lesson: 'hcf' }, [48, 72],
+        (a, b) => { const g = F.gcd(a, b); return { ask: `What is the HCF of ${a} and ${b}?`, answer: g,
+          why: `${m(`${a} = ${F.pw(F.primes(a))}`)} and ${m(`${b} = ${F.pw(F.primes(b))}`)}. ${F.primes(g).length === 1 && F.primes(g)[0][1] === 1 ? `The only prime they share is ${g}.` : `Lower powers: ${m(`${F.pw(F.primes(g))} = ${g}`)}.`}` }; },
+        (r) => { const g = r.pick([6, 8, 9, 12, 14, 15, 16, 18, 20, 24]), [p, q] = r.pick([[2, 3], [3, 4], [3, 5], [2, 5], [4, 5], [2, 7], [3, 7], [5, 6]]); return g * q <= 126 ? [g * p, g * q] : null; }),
+      vary({ type: 'number', lesson: 'lcm' }, [9, 12],
+        (a, b) => { const l = F.lcm(a, b); return { ask: `What is the LCM of ${a} and ${b}?`, answer: l,
+          why: `${m(`${a} = ${F.pw(F.primes(a))}`)} and ${m(`${b} = ${F.pw(F.primes(b))}`)}. Higher powers: ${m(`${F.pw(F.primes(l))} = ${l}`)}.` }; },
+        (r) => { const [a, b] = r.some([6, 8, 9, 10, 12, 14, 15, 16, 18, 20, 21, 24, 25, 30], 2).sort((x, y) => x - y); return F.gcd(a, b) > 1 && b % a && F.lcm(a, b) <= 120 ? [a, b] : null; }),
+      vary({ type: 'choice', lesson: 'lcm', ask: 'After how many seconds do they next flash together?', answer: 2, cols: true }, [15, 20],
+        (a, b) => ({ text: `One light flashes every ${a} seconds and another every ${b} seconds. They flash together now.`,
+          options: [F.gcd(a, b), a + b, F.lcm(a, b), a * b].map(String), why: `The LCM of ${a} and ${b} is ${F.lcm(a, b)}.` }),
+        (r) => { const [a, b] = r.some([6, 8, 9, 10, 12, 14, 15, 16, 18, 20, 24, 25, 30], 2).sort((x, y) => x - y); return F.gcd(a, b) > 1 && b % a && F.lcm(a, b) <= 120 ? [a, b] : null; }),
+      vary({ type: 'choice', lesson: 'hcf', ask: 'How long is each piece?', answer: 1, cols: true }, [48, 60, 6],
+        (a, b, low) => { const g = F.gcd(a, b); return { text: `${F.cap(F.an(a))} ${a} cm ribbon and ${F.an(b)} ${b} cm ribbon are cut into pieces of equal length, as long as possible, with nothing left over.`,
+          options: [low, g, 2 * g, F.lcm(a, b)].map((v) => `${v} cm`), why: `The length must divide both ${a} and ${b}, and be as large as possible: the HCF, ${g} cm.` }; },
+        (r) => { const g = r.pick([8, 9, 12, 14, 15, 16, 18]), [p, q] = r.pick([[2, 3], [3, 4], [3, 5], [4, 5], [2, 5], [5, 6], [3, 7]]); return g * q <= 120 ? [g * p, g * q, g % 2 ? g / 3 : g / 2] : null; }),
+      vary({ type: 'choice', lesson: 'roots', answer: 0 }, [2, 3, 5, 1],
+        (p, q, s, big) => {
+          const ks = [2, 2, 2].map((k, i) => (i === big ? 4 : k)), val = (l) => l.reduce((a, [x, k]) => a * x ** k, 1), of = (idx) => [p, q, s].map((x, i) => [x, idx[i]]);
+          const half = of(ks.map((k) => k / 2)), ones = of([1, 1, 1]), twos = of([2, 2, 2]);
+          return { ask: `What is the square root of ${m(F.pw(of(ks)))}?`, options: [half, ones, twos].map((l) => m(`${F.pw(l)} = ${val(l)}`)), why: `Halve every index: ${m(`${F.pw(half)} = ${val(half)}`)}.` };
+        },
+        (r) => [...r.pick([[2, 3, 5], [2, 3, 7], [2, 5, 7], [2, 3, 11]]), r.int(0, 2)]),
+      vary({ type: 'number', lesson: 'roots' }, [2, 3, 5],
+        (p, a, q) => {
+          const inOrder = (l) => l.sort((x, y) => x[0] - y[0]), full = inOrder([[p, a + 1], [q, 2]]), v = p ** (a + 1) * q * q;
+          return { ask: `What is the smallest whole number that ${m(F.pw(inOrder([[p, a], [q, 1]])))} must be multiplied by to give a perfect square?`, answer: p * q,
+            why: `The ${p} needs one more and so does the ${q}. Multiply by ${p} × ${q} = ${p * q} to get ${m(`${F.pw(full)} = ${v}`)}.` };
+        },
+        (r) => r.pick([[2, 3, 5], [2, 3, 3], [2, 3, 7], [2, 3, 11], [3, 3, 2], [3, 3, 5], [3, 3, 7], [2, 5, 3], [2, 5, 5], [2, 5, 7]])),
+      vary({ type: 'choice', lesson: 'negatives', ask: 'Which of these is the greatest?', answer: 0, cols: true }, [1, 12, 5, 9],
+        (a, b, c, d) => ({ options: [a, b, c, d].map((v) => m(F.num(-v))), why: `−${a} is furthest to the right on the number line, so it is the greatest. −${Math.max(a, b, c, d)} is the smallest.` }),
+        (r) => { const s = r.some([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16], 4), a = Math.min(...s); return [a, ...s.filter((v) => v !== a)]; }),
+      vary({ type: 'number', lesson: 'negatives', ask: 'What was the temperature at 6 am?', unit: '°C', negative: true }, [2, 5],
+        (a, d) => ({ text: `At midnight it was −${a} °C. By 6 am the temperature had fallen by ${d} °C.`, answer: -a - d,
+          why: `Falling means moving left on the number line. From −${a}, ${F.word(d)} steps to the left reaches −${a + d}, so ${m(`−${a} − ${d} = −${a + d}`)}.` }),
+        (r) => { const a = r.int(1, 7), d = r.int(3, 9); return a === d ? null : [a, d]; }),
+      vary({ type: 'number', lesson: 'addsub', negative: true }, [6, 3],
+        (a, b) => ({ ask: `Work out ${m(`−${a} + (−${b})`)}.`, answer: -a - b,
+          why: `Adding a negative is taking away: ${m(`−${a} + (−${b}) = −${a} − ${b} = −${a + b}`)}. With counters, ${F.word(a)} −1 and ${F.word(b)} more −1 make ${F.word(a + b)} −1.` }),
+        (r) => { const [a, b] = r.some([2, 3, 4, 5, 6, 7, 8, 9], 2); return [a, b]; }),
+      vary({ type: 'choice', lesson: 'addsub', answer: 0, cols: true }, [5, 4],
+        (a, b) => ({ ask: `What is ${m(`${a} − (−${b})`)}?`, options: [a + b, a - b, -a - b, b - a].map((v) => m(F.num(v))),
+          why: `Taking away a negative is adding: ${m(`${a} − (−${b}) = ${a} + ${b} = ${a + b}`)}. Each −1 taken out of a zero pair leaves a +1 behind.` }),
+        (r) => r.some([2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], 2)),
+      vary({ type: 'number', lesson: 'addsub', ask: 'How many floors does it rise?', unit: 'floors' }, [2, 9],
+        (b, f) => ({ text: `A lift goes from basement B${b}, which is −${b}, up to floor ${f}.`, answer: f + b,
+          why: `The rise is the top minus the bottom: ${m(`${f} − (−${b}) = ${f} + ${b} = ${f + b}`)}. That is ${b} floors up to the ground floor, then ${f} more.` }),
+        (r) => [r.int(2, 5), r.int(6, 18)]),
+      vary({ type: 'number', lesson: 'muldiv', negative: true }, [6, 7],
+        (a, b) => ({ ask: `Work out ${m(`(−${a}) × (−${b})`)}.`, answer: a * b, why: `Two negatives multiplied give a positive: ${a} × ${b} = ${a * b}, so (−${a}) × (−${b}) = ${a * b}.` }),
+        (r) => [r.int(3, 12), r.int(3, 12)]),
+      vary({ type: 'choice', lesson: 'muldiv', answer: 0, cols: true }, [36, 4],
+        (n, d) => ({ ask: `What is ${m(`(−${n}) ÷ ${d}`)}?`, options: [-n / d, n / d, d - n, -n - d].map((v) => m(F.num(v))),
+          why: `Different signs give a negative answer: ${m(`(−${n}) ÷ ${d} = −${n / d}`)}, since ${m(`${d} × (−${n / d}) = −${n}`)}.` }),
+        (r) => { const d = r.int(3, 9), q = r.int(3, 12); return [d * q, d]; }),
+      vary({ type: 'number', lesson: 'muldiv', negative: true }, [2, 4],
+        (b, n) => {
+          const v = (-b) ** n, pairs = Array(Math.floor(n / 2)).fill(b * b), odd = n % 2;
+          return { ask: `Work out ${m(`(−${b})<sup>${n}</sup>`)}.`, answer: v,
+            why: `${m(Array(n).fill(`(−${b})`).join(' × '))} ${m(`= ${pairs.concat(odd ? [`(−${b})`] : []).join(' × ')}`)} ${m(`= ${F.num(v)}`)}. ${odd ? 'Pair off the negative factors and one is left over, so the answer is negative.' : `${F.cap(F.word(n))} negative factors pair off, so the answer is positive.`}` };
+        },
+        (r) => r.pick([[2, 3], [2, 4], [2, 5], [3, 3], [3, 4], [4, 3], [5, 3], [10, 3], [10, 4]])),
+      vary({ type: 'choice', lesson: 'rational', ask: 'Which of these is irrational?', answer: 0, cols: true }, [5, 4, [0.25, 1, 4], [1, 7]],
+        (s, w, [d, dn, dd], [n, t]) => ({ options: [m(`√${s}`), m(`√${w * w}`), m(String(d)), m(fr(n, t))],
+          why: `${m(`√${w * w} = ${w}`)}, ${m(`${d} = ${fr(dn, dd)}`)} and ${m(fr(n, t))} are all fractions of integers. ${s} is not a perfect square, so ${m(`√${s} = ${Math.sqrt(s).toFixed(12).slice(0, 9)}…`)} never stops or repeats.` }),
+        (r) => [r.pick([2, 3, 5, 6, 7, 8, 10, 11, 13, 15]), r.int(2, 9), r.pick([[0.25, 1, 4], [0.5, 1, 2], [0.75, 3, 4], [0.2, 1, 5], [0.4, 2, 5], [0.6, 3, 5], [0.8, 4, 5], [0.3, 3, 10]]), r.pick([[1, 7], [2, 7], [1, 3], [2, 3], [5, 6], [1, 9], [3, 11]])]),
+      vary({ type: 'choice', lesson: 'rational' }, [0.6, 2, 3, '0.666…'],
+        (d, n, t, long) => {
+          const A = m(`−${d}`), B = m(`−${fr(n, t)}`), less = d < n / t; // −d is the greater when d is the smaller
+          return { ask: `Which is greater, ${A} or ${B}?`, options: [A, B, 'They are equal'], answer: less ? 0 : 1,
+            why: `${m(`−${fr(n, t)} = −${long}`)}, which is further to the ${less ? 'left' : 'right'} than −${d}, so ${less ? `−${d}` : B} is the greater.` };
+        },
+        (r) => r.pick([[0.6, 2, 3, '0.666…'], [0.7, 2, 3, '0.666…'], [0.3, 1, 3, '0.333…'], [0.4, 1, 3, '0.333…'], [0.8, 5, 6, '0.833…'], [0.9, 5, 6, '0.833…'], [0.1, 1, 6, '0.166…'], [0.2, 1, 6, '0.166…'], [0.4, 4, 9, '0.444…'], [0.5, 4, 9, '0.444…']])),
+      vary({ type: 'number', lesson: 'rational', negative: true }, [1.2, 2.5, 4],
+        (a, b, c) => { const p = Math.round(a * b * 100) / 100, v = Math.round((p - c) * 100) / 100; return { ask: `Use a calculator to work out ${m(`(−${a}) × (−${b}) − ${c}`)}.`, answer: v, why: `${m(`(−${a}) × (−${b}) = ${F.num(p)}`)}, and ${m(`${F.num(p)} − ${c} = ${F.num(v)}`)}.` }; },
+        (r) => { const a = r.pick([1.2, 1.4, 1.5, 1.6, 2.4, 2.5, 3.2, 3.5]), b = r.pick([1.5, 2.5, 3.5, 4.5]), c = r.int(4, 15); return a !== b && c - a * b >= 1 && c - a * b <= 7 ? [a, b, c] : null; }),
+      vary({ type: 'number', lesson: 'rounding' }, [6, 0, 4, 8],
+        (a, b, c, d) => { const up = d >= 5, k = up ? c + 1 : c, v = (a * 100 + b * 10 + k) / 10000; return { ask: `Round 0.0${a}${b}${c}${d} to 3 significant figures.`, answer: v,
+          why: `The first significant figure is the ${a}, so keep ${a}, ${b} and ${c}. The next digit is ${d}, which is ${up ? `5 or more, so the ${c} rounds up` : `less than 5, so the ${c} stays`}: 0.0${a}${b}${k}.` }; },
+        (r) => [r.int(1, 9), r.coin() ? 0 : r.int(1, 9), r.int(1, 8), r.pick([1, 2, 3, 4, 6, 7, 8, 9])]),
+      vary({ type: 'choice', lesson: 'rounding', answer: 2, cols: true }, [12, 5],
+        (n, x) => ({ ask: `Round ${n}.9${x} to 1 decimal place.`, options: [m(`${n}.9`), m(`${n + 1}`), m(`${n + 1}.0`), m(`${n}.10`)],
+          why: `The next digit is ${x}, so the 9 rounds up and carries: ${n}.9${x} becomes ${n + 1}.0. The zero is written to show 1 decimal place.` }),
+        (r) => [r.int(3, 48), r.int(5, 9)]),
+      vary({ type: 'choice', lesson: 'rounding', answer: 1, cols: true }, [398, 0.52, 19.6, 400, 0.5, 20],
+        (a, b, c, A, B, C) => { const v = Math.round((A * B) / C); return { ask: `Estimate ${m(`(${a} × ${b}) ÷ ${c}`)}.`, options: [v / 10, v, 2 * v, 10 * v].map((x) => F.num(x)),
+          why: `To 1 significant figure, ${m(`${A} × ${B} ÷ ${C} = ${F.num(A * B)} ÷ ${C} = ${v}`)}. A calculator gives about ${F.num(Number(((a * b) / c).toPrecision(3)))}, so the estimate is sensible.` }; },
+        (r) => {
+          const A = r.pick([200, 300, 400, 600, 800]), B = r.pick([0.2, 0.4, 0.5]), C = r.pick([20, 30, 40]), v = (A * B) / C;
+          if (Math.abs(v - Math.round(v)) > 1e-9 || v < 2) return null;
+          return [A + r.pick([-4, -3, -2, 2, 3, 4]), Math.round((B + r.pick([-0.02, -0.01, 0.01, 0.02])) * 100) / 100, Math.round((C + r.pick([-0.4, -0.3, 0.2, 0.3])) * 10) / 10, A, B, C];
+        }),
     ],
 
     explain: [
