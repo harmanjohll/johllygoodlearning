@@ -668,6 +668,31 @@
         (r) => { const n = r.int(8, 60), d = r.int(3, 30); return [2 * n + d, d]; }),
     ],
 
+    /* A question in parts (app/paper.js). */
+    paper: [
+      { id: 'tables', title: 'Tables in a row', uses: ['nth', 'solve'],
+        stem: 'Square tables are pushed together in a row for a class party. The diagram shows where people can sit, each dot being one seat.',
+        fig: (() => { // tables of 40 × 26 in a row, two seats on each long side and one at each end
+          let g = ''; [[26, 1], [104, 2], [222, 3]].forEach(([x, n]) => {
+            for (let k = 0; k < n; k++) { g += `<rect x="${x + k * 32}" y="34" width="32" height="32" style="fill:var(--bg2);stroke:var(--ink2);stroke-width:1.4"/>`; [8, 24].forEach((d) => { g += `<circle cx="${x + k * 32 + d}" cy="24" r="5" style="fill:var(--subj)"/><circle cx="${x + k * 32 + d}" cy="76" r="5" style="fill:var(--subj)"/>`; }); }
+            g += `<circle cx="${x - 10}" cy="50" r="5" style="fill:var(--subj)"/><circle cx="${x + n * 32 + 10}" cy="50" r="5" style="fill:var(--subj)"/><text x="${x + n * 16}" y="104" text-anchor="middle" style="font:500 13px var(--text);fill:var(--ink)">${n} table${n === 1 ? '' : 's'}</text>`;
+          });
+          return `<svg viewBox="0 0 340 116" role="img" aria-label="Rows of 1, 2 and 3 tables, with 6, 10 and 14 seats: two on each long side of every table and one at each end of the row">${g}</svg>`;
+        })(),
+        parts: [
+          { kind: 'read', marks: 1, type: 'number', lesson: 'nth', unit: 'seats', ask: 'How many people can sit at a row of 4 tables?', answer: 18,
+            slips: [{ v: 24, say: 'Four separate tables would seat 24, but pushing them together loses the seats where they touch.' }],
+            why: 'The rows seat 6, 10 and 14: each extra table adds 4 seats, so 4 tables seat 18.' },
+          { kind: 'work', marks: 2, type: 'fill', lesson: 'nth', mathy: true, ask: `Write an expression for the number of seats at a row of ${M('n')} tables.`, template: '{0}<i>n</i> + {1}', bank: ['1', '2', '4', '6', '10'], answers: ['4', '2'],
+            why: `Each table brings 4 seats on its long sides, ${M('4n')}, and the row has 1 at each end: ${M('4n + 2')}. Check with 1 table: ${M('4 + 2 = 6')}.` },
+          { kind: 'work', marks: 2, type: 'number', lesson: 'solve', unit: 'tables', ask: 'One row must seat exactly 70 people. How many tables does it need?', answer: 17,
+            slips: [{ v: 18, marks: 1, say: 'Dividing by 4 is right, but the 2 end seats are taken off 70 first, not added.' }, { v: 17.5, say: '70 ÷ 4 forgets the 2 seats at the ends.' }],
+            why: `${M('4n + 2 = 70')}, so ${M('4n = 68')} and ${M('n = 17')}.` },
+          { kind: 'explain', marks: 2, type: 'write', lesson: 'solve', ask: 'Can one row seat exactly 100 people, with no empty seats? Explain your answer.',
+            points: ['4n + 2 = 100 gives 4n = 98, so n = 24.5', 'The number of tables must be a whole number, so no row seats exactly 100'],
+            model: 'No. If 4n + 2 = 100, then 4n = 98 and n = 24.5, but there cannot be half a table. A row of 24 tables seats 98 people and a row of 25 seats 102, so none seats exactly 100.' },
+        ] },
+    ],
     explain: [
       { q: `Explain why ${M('3x + 2x')} can be simplified to ${M('5x')}, but ${M('3x + 2y')} cannot be simplified.`, marks: 2,
         points: ['3x and 2x are like terms, with the same letter to the same power, so their coefficients add to give 5x', '3x and 2y are unlike terms, with different letters, so they cannot be combined into one term'],

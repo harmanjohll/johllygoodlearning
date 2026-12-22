@@ -27,7 +27,7 @@ const URL = process.env.STUDIO_URL || 'http://localhost:8780/secondary/index.htm
         if (R.length && W.length) out.push({ id, where, i, type: 'multi', text: txt(s.text), ask: txt(s.ask), o, a: s.answers, l, ratio: mean(R) / mean(W), gap: mean(R) - mean(W), raw: s.options });
       }
     };
-    Object.values(S.TOPICS).forEach((T) => { T.lessons.forEach((L) => L.screens.forEach((s, i) => add(T.id, L.id, i, s))); (T.quiz || []).forEach((s, i) => add(T.id, 'quiz', i, s)); });
+    Object.values(S.TOPICS).forEach((T) => { T.lessons.forEach((L) => L.screens.forEach((s, i) => add(T.id, L.id, i, s))); (T.quiz || []).forEach((s, i) => add(T.id, 'quiz', i, s)); (T.paper || []).forEach((q) => q.parts.forEach((s, i) => add(T.id, 'paper', i, s))); });
     (S.BRIDGES || []).forEach((s, i) => add('bridges', s.id, i, s));
     return out;
   });

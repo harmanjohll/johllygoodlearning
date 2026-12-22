@@ -618,6 +618,23 @@
         why: 'Energy is power × time. The air conditioner saves 1 kW × 2 h = 2 kWh; the lamp saves 0.018 kWh, the charger 0.01 kWh and the kettle about 0.04 kWh. Cutting the long use of a high power appliance saves the most.' },
     ],
 
+    /* A question in parts (app/paper.js). The price of 1 kWh is a round figure for the question, not the current tariff. */
+    paper: [
+      { id: 'bill', title: 'Which one costs the most?', uses: ['power'],
+        stem: 'A family lists four appliances at home, with the power of each and how long it is used each day. Take the price of 1 kWh as $0.30.',
+        fig: { type: 'datatable', cols: ['Appliance', 'Power / W', 'Hours a day'], rows: [['Fan', '50', '8'], ['LED lamp', '10', '6'], ['Air conditioner', '1200', '5'], ['Kettle', '2000', '0.25']] },
+        parts: [
+          { kind: 'read', marks: 1, type: 'choice', lesson: 'power', ask: 'Which appliance converts the most energy each second while it is on?', options: ['Fan', 'LED lamp', 'Air conditioner', 'Kettle'], answer: 3, cols: true, keepOrder: true,
+            why: 'Power is the energy converted each second, and the kettle has the greatest power, 2000 W.' },
+          { kind: 'work', marks: 2, type: 'number', lesson: 'power', unit: 'kWh', ask: 'How much energy does the air conditioner use in one day?', answer: 6, slips: [{ v: 6000, marks: 1, say: 'Power × time is right, but for kWh the power must be in kilowatts: 1200 W is 1.2 kW.' }, { v: 1.2, say: '1.2 kW is its power. It runs for 5 hours.' }],
+            why: `1200 W is 1.2 kW, and ${m('1.2 × 5 = 6')} kWh.` },
+          { kind: 'work', marks: 2, type: 'number', lesson: 'power', unit: 'dollars', ask: 'How much does it cost to run the air conditioner for 30 days?', answer: 54, slips: [{ v: 1.8, marks: 1, say: '$1.80 is the cost of one day.' }, { v: 180, marks: 1, say: '180 kWh is the energy used in 30 days. Each kWh costs $0.30.' }],
+            why: `In 30 days it uses ${m('6 × 30 = 180')} kWh, which costs ${m('180 × $0.30 = $54')}.` },
+          { kind: 'judge', marks: 2, type: 'write', lesson: 'power', ask: 'Someone in the family says, “The kettle has the highest power, so using it less will save the most money.” Use figures to say whether this is right.',
+            points: ['The kettle uses only 2 × 0.25 = 0.5 kWh a day, against 6 kWh for the air conditioner', 'Energy depends on the time as well as the power, so using the air conditioner less saves more'],
+            model: 'This is not right. The kettle has the highest power, but it is on for only a quarter of an hour, so it uses 2 × 0.25 = 0.5 kWh a day. The air conditioner uses 1.2 × 5 = 6 kWh. The energy used depends on the time as well as the power, so using the air conditioner less would save far more.' },
+        ] },
+    ],
     explain: [
       { q: 'The lamps in a shop window must each have their own switch, and the rest must stay lit when one lamp breaks. Explain how the lamps should be connected, and why.', marks: 3,
         points: ['The lamps should be connected in parallel, each in its own branch',

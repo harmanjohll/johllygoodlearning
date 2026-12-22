@@ -116,6 +116,26 @@ vary({ type: 'choice', lesson: 'share', cols: true }, [48, 5, 3],
 - Break a long line of working at its equals signs, each part in its own `m(...)`, so it can wrap on a phone.
 - Add a second way to work it out in `SOLVE` in `tools/freshtest.cjs`, from the words on the screen and by another route than yours, then run it. A question about an idea with nothing to change goes on its `FIXED` list.
 
+Questions in parts. One situation, one table or graph, and three to six parts that build on it, the way a paper asks (`app/paper.js`). A topic lists them in `paper`, before `explain`:
+
+```js
+paper: [{ id: 'cups', title: 'Two cups of tea', uses: ['flow', 'keep'],   // the lessons it needs, all of them
+  stem: '...', fig: { type: 'datagraph', x: { label, to, step, minor }, y: {...}, lines: [{ name, pts, smooth, dots, tag: [x, y] }] },
+  parts: [
+    { kind: 'read', marks: 1, type: 'number', lesson: 'flow', unit: '°C', ask, answer: 50, why, slips: [{ v: 32, say: 'That is cup X.' }] },
+    { kind: 'explain', marks: 2, type: 'write', lesson: 'flow', ask, points: ['...', '...'], model },
+  ] }]
+```
+
+- `kind` is `read` (Read the data), `work` (Work it out), `explain` or `judge` (Judge a claim). Use at least one written part, and begin with something he can read off, so everyone gets a start.
+- Every part needs the figure. If a part can be answered without looking at it, it belongs in the quiz.
+- A later part never needs an earlier answer to be right: give him the value again, or let him find it another way.
+- One point for each mark in a written part, each point something he can tick yes or no.
+- `slips` are wrong numbers with a known cause. Say what went wrong in one sentence. Give `marks: 1` only when the method was right, as an examiner would.
+- Figures: `datatable` `{ cols, rows, title }`, `datagraph` as above (axis labels as quantity / unit; each line named beside it), `sheet` `{ of: [fig, fig] }` for two, or a raw SVG.
+- Made up data must be possible: give the source of the constants in a comment. Data from a real place or time is cited in the stem.
+- Add a second way to each answer in `SOLVE` in `tools/papertest.cjs`, worked from the figure's own numbers, then run it.
+
 ## 5. Interactives (widgets)
 
 Register in `widgets/<file>.js`:
@@ -290,5 +310,7 @@ A static server runs from the repo root (`python3 -m http.server 8780`). The scr
 - `node graphtest.cjs 390 [--dark]` mounts the graph widgets on their own and drives them with real taps and keys: plotting right, swapped, with the wrong sign and with too many points, the keyboard path, exploring, matching a line on the steppers, reveal, and the gradient triangle (its steppers, a falling line, hidden values, and labels that never overlap the axis numbers). `node algtest.cjs 390` does the same for the algebra widgets, `node mixturestest.cjs 390 [--dark] [--shots]` for the mixtures widgets (building a compound and a mixture, the Periodic Table's chips, iron and sulfur from stirring to heating, three dissolving runs, saturating with salt and potassium nitrate, warming and cooling, the separation bench in right and wrong orders, chromatography with both set up mistakes, and distillation with and without cooling water), and `node measuretest.cjs 390 [--dark] [--shots]` for the measurement widgets (sliding the ruler by drag, keys and steppers; parallax above and below the surface; lowering a stone in; zeroing a balance with the beaker on and with a zero error; repeated readings; the displacement can; cubes to make a mass; the float tank, including an egg made to float; the density column)
 
 - `node freshtest.cjs [draws]` draws every Maths quiz question with new numbers several hundred times and works each one out again from the words on the screen: one right option, the marked answer, every line of working true, clean text, enough variety, and every line of maths inside its box at 360 px. `--show=m-rat#5` prints a few draws of one question. `node againtest.cjs 390` tests Try again with new numbers after a quiz and a daily mix.
+
+- `node papertest.cjs [width] [--only=topic] [--shots=DIR]` sits every question in parts: each answer worked out a second way from the table or graph, every part right, every known slip with the marks it should earn, left halfway and taken up again, and the words in each figure checked for overlap.
 
 Look at the screenshots. A screen is not done until it reads well at 390 px in both themes.

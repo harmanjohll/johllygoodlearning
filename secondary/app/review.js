@@ -269,7 +269,7 @@
   /* ---------- the written question: write, then tick the marking points it makes ---------- */
   S.screenTypes.mixwrite = (host, sc, ctx) => {
     const el = S.el;
-    const box = el('div', 'mw', `<div class="mw-marks">${sc.marks || 2} marks</div>
+    const box = el('div', 'mw', `${sc.noMarks ? '' : `<div class="mw-marks">${sc.marks || 2} marks</div>`}
       <div class="row mw-in"><textarea class="field" maxlength="1500" aria-label="Your answer" placeholder="Write your answer in full sentences, as you would in an exam."></textarea><button class="btn mic" type="button" hidden></button></div>
       <div class="row"><button class="btn small" type="button" data-cmp disabled>Compare with the marking points</button><button class="btn quiet small" type="button" data-coach disabled>Ask the Coach</button></div>
       <div class="mw-coach"></div>
@@ -302,6 +302,7 @@
         const n = (sc.points || []).length, ticks = box.querySelectorAll('.mw-pt[aria-pressed=true]').length;
         const ok = ticks >= n - (n >= 4 ? 1 : 0);
         sc._res = { ok, ticks, n, text: ta.value.trim() };
+        if (sc.said) return Object.assign({ neutral: true, ticks }, sc.said(ticks, n)); // a part of a question in parts
         return { neutral: true, head: `${ticks} of ${n} points.`, msg: ok ? 'That counts as recalled: it comes back after a longer gap.' : 'Read the model answer once more. This question comes back in two days, and the points you missed are the ones to aim for.' };
       },
       lock(on) { off = on; ta.readOnly = on || opened; box.querySelectorAll('.mw-pt').forEach((b) => { b.disabled = on; }); upd(); },

@@ -171,7 +171,7 @@
       const parse = (v) => { const t = v.replace(/\s/g, '').replace('−', '-').replace(',', ''); const f = t.match(/^(-?\d+(?:\.\d+)?)\/(\d+(?:\.\d+)?)$/); return f ? +f[1] / +f[2] : (t === '' ? NaN : Number(t)); };
       return {
         ready: () => inp.value.trim() !== '',
-        check() { const v = parse(inp.value); const tol = typeof sc.tol === 'function' ? sc.tol(ctx.lab || {}) : sc.tol || 0; const ok = Number.isFinite(v) && Math.abs(v - want()) <= tol + 1e-9; box.classList.add(ok ? 'right' : 'wrong'); return { ok, msg: Number.isFinite(v) ? '' : 'Type a number.' }; },
+        check() { const v = parse(inp.value); const tol = typeof sc.tol === 'function' ? sc.tol(ctx.lab || {}) : sc.tol || 0; const ok = Number.isFinite(v) && Math.abs(v - want()) <= tol + 1e-9; box.classList.add(ok ? 'right' : 'wrong'); const slip = ok ? null : (sc.slips || []).find((x) => Math.abs(v - x.v) <= (x.tol || 0) + 1e-9); return { ok, msg: Number.isFinite(v) ? '' : 'Type a number.', note: slip ? slip.say : '', part: slip ? slip.marks || 0 : 0 }; },
         retry() { box.classList.remove('wrong'); inp.focus(); },
         reveal() { inp.value = String(want()).replace('-', '−'); box.classList.remove('wrong'); box.classList.add('right'); },
         lock(on) { inp.readOnly = on; },
@@ -270,7 +270,7 @@
 
   /**
    * Run a list of screens full screen.
-   * play(view, { subject, title, screens, mode:'lesson'|'quiz', start, onStep(i), onMark(ok, i), enough(result), onExit(), onDone(result, endHost) })
+   * play(view, { subject, title, screens, mode:'lesson'|'quiz', start, onStep(i), onMark(ok, i, answer), onNote(answer, i), enough(result), onExit(), onDone(result, endHost) })
    * enough: asked after each answer; when it says yes, the round ends there instead of going on.
    */
   S.play = (view, o) => {
@@ -325,12 +325,12 @@
       const sc = o.screens[i];
       let r; try { r = ctl.check() || { ok: false }; } catch (e) { console.error(e); r = { ok: true }; }
       if (r.neutral) { // an open screen: nothing to mark, the answer is noted
-        state = 'correct'; lock(true);
+        state = 'correct'; lock(true); if (o.onNote) o.onNote(r, i);
         foot(fbBox('info', r.head || 'Noted.', r.msg || val(sc.why) || ''));
         return;
       }
       tries++; res.tries++;
-      if (tries === 1 && o.onMark) o.onMark(!!r.ok, i);
+      if (tries === 1 && o.onMark) o.onMark(!!r.ok, i, r);
       if (r.ok) {
         if (tries === 1) res.first++;
         state = 'correct'; lock(true);
@@ -338,7 +338,7 @@
       } else if (quiz) {
         res.missed.push(i); state = 'revealed'; lock(true);
         if (ctl.reveal) ctl.reveal();
-        foot(fbBox('no', 'Not this time.', val(sc.why) || r.msg || ''));
+        foot(fbBox('no', r.part ? `Not this time, but ${r.part === 1 ? 'one mark' : `${r.part} marks`} for the method.` : 'Not this time.', [r.note, val(sc.why) || r.msg].filter(Boolean).join(' ')));
       } else {
         if (tries === 1) res.missed.push(i);
         state = 'wrong'; lock(true);
@@ -367,7 +367,9 @@
       const title = val(sc.title), text = val(sc.text), fig = val(sc.fig), ask = val(sc.ask);
       if (title) s.appendChild(el('div', 'ls-title', title));
       if (text) s.appendChild(el('div', 'ls-text', paras(text)));
+      if (sc.before) s.insertAdjacentHTML('beforeend', sc.before);
       if (fig) { const f = el('div', 'ls-fig'); s.appendChild(f); figCtl = mountFig(f, fig, ctx); }
+      if (sc.after) s.insertAdjacentHTML('beforeend', sc.after);
       if (ask) s.appendChild(el('div', 'ls-ask', ask));
       const c = el('div', 'ls-ctl'); s.appendChild(c);
       body.appendChild(s); body.scrollTop = 0;

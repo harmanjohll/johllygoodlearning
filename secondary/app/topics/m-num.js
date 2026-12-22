@@ -814,6 +814,25 @@
         }),
     ],
 
+    /* A question in parts (app/paper.js). */
+    paper: [
+      { id: 'mountain', title: 'A week on the mountain', uses: ['negatives', 'addsub', 'muldiv'],
+        stem: 'A weather station on a mountain records the temperature at noon and at midnight on five days.',
+        fig: { type: 'datatable', cols: ['Day', 'Noon / °C', 'Midnight / °C'], rows: [['Monday', '3', '−4'], ['Tuesday', '1', '−7'], ['Wednesday', '−2', '−9'], ['Thursday', '4', '−3'], ['Friday', '2', '−5']] },
+        parts: [
+          { kind: 'read', marks: 1, type: 'choice', lesson: 'negatives', ask: 'On which day was midnight the coldest?', options: ['Tuesday', 'Wednesday', 'Thursday', 'Friday'], answer: 1, cols: true, keepOrder: true,
+            why: `${m('−9')} is the furthest to the left on the number line of the five midnight temperatures, so Wednesday was the coldest.` },
+          { kind: 'work', marks: 1, type: 'number', lesson: 'addsub', unit: '°C', ask: 'By how many degrees did the temperature fall from noon to midnight on Tuesday?', answer: 8,
+            slips: [{ v: 6, say: `${m('7 − 1')} would be right if both were above zero, but 1 is above zero and ${m('−7')} is below it.` }, { v: -8, marks: 1, say: 'The size is right. The question asks how far it fell, so the answer is 8.' }],
+            why: `${m('1 − (−7) = 1 + 7 = 8')}: 1 degree down to zero, then 7 more.` },
+          { kind: 'work', marks: 2, type: 'number', lesson: 'muldiv', unit: '°C', negative: true, ask: 'Find the mean of the five midnight temperatures.', answer: -5.6,
+            slips: [{ v: 5.6, marks: 1, say: 'The working is right, but the sign is lost: five temperatures below zero cannot have a mean above it.' }, { v: -28, marks: 1, say: `${m('−28')} is the total. The mean shares it over the 5 days.` }],
+            why: `${m('(−4) + (−7) + (−9) + (−3) + (−5)')} ${m('= −28')}, and ${m('(−28) ÷ 5 = −5.6')}.` },
+          { kind: 'judge', marks: 2, type: 'write', lesson: 'negatives', ask: 'A classmate says, “9 is bigger than 3, so midnight on Wednesday was warmer than midnight on Thursday.” Explain the mistake.',
+            points: ['−9 is to the left of −3 on the number line, so −9 is less than −3', 'So Wednesday’s midnight was colder than Thursday’s, by 6 °C'],
+            model: 'Below zero, the number further from zero is the smaller one: −9 is to the left of −3 on the number line, so −9 is less than −3. Midnight on Wednesday was therefore colder than midnight on Thursday, by 6 °C.' },
+        ] },
+    ],
     explain: [
       { q: 'Explain why 1 is not a prime number.', marks: 2,
         points: ['A prime number has exactly two factors, 1 and itself', '1 has only one factor, which is 1 itself'],

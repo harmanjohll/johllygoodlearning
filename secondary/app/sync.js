@@ -137,6 +137,12 @@
     if (l.shut || r.shut || missed.length > 1) out.shut = true;
     return out;
   }
+  /** A question in parts: the newer go, the best marks and the larger count. */
+  function sat(l, r) {
+    if (!isObj(l)) return r;
+    if (!isObj(r)) return l;
+    return Object.assign({}, (r.at || '') > (l.at || '') ? r : l, { best: Math.max(l.best || 0, r.best || 0), n: Math.max(l.n || 0, r.n || 0) });
+  }
   /** An investigation half done: keep the one further on. */
   const draft = (l, r) => (!isObj(l) ? r : !isObj(r) ? l : (r.i || 0) > (l.i || 0) ? r : l);
   /** The lab book's questions: the union, newest first, minus any deleted on one side and untouched on the other. */
@@ -157,6 +163,7 @@
     if (ns === 'me') return k === 'class' ? newer((x) => x.at || '') : null;
     if (ns === 'lessons') return finished;
     if (ns === 'checks') return checked;
+    if (ns === 'paper') return String(k).startsWith('draft:') ? draft : sat;
     if (ns === 'inquiry') return String(k).startsWith('draft:') ? draft : finished;
     if (ns === 'review') return k === 'wrote' ? null : k === 'last' ? newer((x) => x.day || '') : newer((x) => (x.last || '') + String(1e6 + (x.seen || 0)));
     if (ns === 'quiz') return newer((x) => x.at || '');
