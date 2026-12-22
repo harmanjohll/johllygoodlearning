@@ -322,4 +322,7 @@
     host.appendChild(w);
     return { ready: () => true, check: () => ({ ok: true }), destroy() {} };
   });
+
+  /* What solids.js draws with too. */
+  S.mens = { esc, px, n1, poly, seg, txt, right, dim, stepper, tween, read };
 })();

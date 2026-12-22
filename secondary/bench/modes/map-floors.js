@@ -336,6 +336,7 @@
   X('lb-osmroot', 'lc-diffu', 'Osmosis at the roots is a net movement of water particles into the root hair cells from the dilute water in the soil, through the cell membrane, as diffusion is a net movement from where particles are more concentrated.', 'Why does a pot plant wilt if it is watered with very salty water?');
   X('lp-expand', 'lc-conserve', 'Mass is conserved when a substance expands and when it reacts, because no particles or atoms are created or destroyed.', 'A sealed flask is heated until its contents expand, then until they react. Does the mass change at either stage?');
 
+  X('lm-units', 'lp-dens', 'A density of 1 g/cm³ is also 1000 kg/m³. A cubic metre holds a million cubic centimetres, and a million grams is 1000 kg.', 'Water has a density of 1 g/cm³. What is the mass, in kg, of the water in a tank that is a cube with edges of 1 m?');
   X('lm-comp', 'lb-gut', 'A notch cut into the side of a shape gives it a longer edge, though its area is smaller. Folds in the wall of the small intestine do the same for its surface, so more digested food is absorbed in the same length.', 'A notch 3 cm deep is cut into the middle of one side of a rectangle. By how much does the perimeter grow, and what does a fold do for the small intestine that is like it?');
 
   // History and Geography meet the sciences and Mathematics

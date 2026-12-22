@@ -8,7 +8,7 @@ const DRAWS = +(process.argv.slice(2).find((a) => /^\d+$/.test(a)) || 400);
 const SHOW = (process.argv.find((a) => a.startsWith('--show=')) || '').slice(7), LIST = process.argv.includes('--list');
 
 /** Plain text that can be worked with: 2^3, 3/4, a true minus as -, x and ÷ as they are. */
-const plain = (h) => String(h == null ? '' : h)
+const plain = (h) => String(h == null ? '' : h).replace(/(\d)\u00a0(?=\d{3}(?:\u00a0\d{3})*(?!\d))/g, '$1') // 10 000 is one number
   .replace(/<span class="fr"><span>(.*?)<\/span><span>(.*?)<\/span><\/span>/g, '($1/$2)').replace(/<sup>(.*?)<\/sup>/g, '^$1').replace(/<[^>]+>/g, '').replace(/−/g, '-').replace(/(\d|\))°/g, '$1').replace(/\s+/g, ' ').trim();
 const nums = (s) => (s.match(/-?\d+(?:\.\d+)?/g) || []).map(Number);
 const near = (a, b) => Math.abs(a - b) < 1e-6 * Math.max(1, Math.abs(a), Math.abs(b));
@@ -155,6 +155,12 @@ const SOLVE = {
     7: (q) => { const [w, h] = nums(q.text); return w * h + (w * w * 22) / 7 / 8; },
     8: (q) => { const [w, d, L, T] = nums(q.text), x = (L - w) / 2, p = round([[0, 0], [L, 0], [L, T], [x + w, T], [x + w, T - d], [x, T - d], [x, T], [0, T]]); return (o) => near(nums(o)[0], p); },
     9: (q) => { const [L, T, p] = nums(q.text); return 2 * p * (L + 2 * p) + 2 * p * T; }, // two long strips and two short ones
+    10: (q) => (nums(q.text)[0] * 100) * 100, // a board that long and 1 m high, in centimetres
+    11: (q) => { const e = Math.cbrt(nums(q.text)[0]) / 100; return (o) => near(nums(o)[0], e ** 3); }, // the edge of a cube that holds it, in metres
+    12: (q) => { const [a, b, s] = nums(q.text); return ((a * 100) / s) * ((b * 100) / s); }, // tiles along each side
+    13: (q) => { const { poly, len } = q.fig.parts[0]; return shoelace(poly) * len; },
+    14: (q) => { const [d, h] = nums(q.text), P = 3.14159265; return (o) => near(val(o.replace('²', '^2').replace('π', String(P))), (P * d * d * h) / 4); },
+    15: (q) => { const [a, b, n] = nums(q.text); let d = 0; while (a * b * (d + 0.5) <= n * 1000) d += 0.5; return a * b * d === n * 1000 ? d : NaN; }, // filled half a centimetre at a time
   },
 };
 /** The area inside a list of corners, and the distance round them. */
