@@ -416,6 +416,25 @@
         why: 'A flat part means time passes but the distance from home stays the same: at rest. A constant speed is a straight line that slopes.' },
     ],
 
+    /* A question in parts (app/paper.js). */
+    paper: [
+      { id: 'drive', title: 'A drive north', uses: ['average', 'units', 'graphs'],
+        stem: 'A family drives from home to visit a cousin. The graph shows how far they are from home during the journey.',
+        fig: { type: 'datagraph', x: { label: 'Time / hours', to: 3, step: 0.5 }, y: { label: 'Distance from home / km', to: 140, step: 20, minor: 10 }, lines: [{ pts: [[0, 0], [1, 80], [1.5, 80], [2.5, 130]], dots: true }] },
+        parts: [
+          { kind: 'read', marks: 1, type: 'number', lesson: 'graphs', unit: 'minutes', ask: 'The family stopped for lunch. For how many minutes did they stop?', answer: 30, slips: [{ v: 0.5, say: 'That is in hours. The question asks for minutes.' }],
+            why: 'The line is flat from 1 hour to 1.5 hours, which is half an hour, or 30 minutes.' },
+          { kind: 'work', marks: 2, type: 'number', lesson: 'graphs', unit: 'km/h', ask: 'Find the speed of the car after lunch.', answer: 50, slips: [{ v: 52, say: '130 ÷ 2.5 is the average speed for the whole journey. After lunch the car went from 80 km to 130 km.' }, { v: 130, say: '130 km is how far they were from home by then. They had already gone 80 km before lunch.' }],
+            why: `After lunch the car went ${M('130 − 80 = 50')} km in ${M('2.5 − 1.5 = 1')} hour, so its speed was 50 km/h.` },
+          { kind: 'work', marks: 2, type: 'number', lesson: 'average', unit: 'km/h', ask: 'Find the average speed for the whole journey, lunch included.', answer: 52, slips: [{ v: 65, say: '65 km/h is the mean of 80 and 50, and it is also what you get by leaving lunch out. Average speed is the total distance divided by all the time.' }],
+            why: `${M('130 ÷ 2.5 = 52')} km/h.` },
+          { kind: 'work', marks: 1, type: 'number', lesson: 'units', unit: 'km/h', ask: 'The speed limit on the road after lunch is 15 m/s. Change this to km/h.', answer: 54,
+            why: `${M('15 × 3.6 = 54')} km/h, so on average the car kept within the limit.` },
+          { kind: 'judge', marks: 2, type: 'write', lesson: 'graphs', ask: 'A cousin looks at the graph and says, “You drove up a hill, along the top, then up again.” Explain what is wrong with this.',
+            points: ['The graph shows distance from home against time, not height', 'A rising line means moving away from home, and the flat part means the car was at rest'],
+            model: 'The graph is not a picture of the road. The vertical axis is the distance from home, not the height. A line that goes up shows the car moving away from home, and the flat part shows that it was at rest, for lunch.' },
+        ] },
+    ],
     explain: [
       { q: 'Shop A sells a 2 kg bag of rice for $5.20. Shop B sells a 5 kg bag for $12.50. Which is the better buy? Explain.', marks: 2,
         points: ['Shop A: $5.20 ÷ 2 = $2.60 for each kilogram', 'Shop B: $12.50 ÷ 5 = $2.50 for each kilogram, so Shop B is the better buy, because it costs less for the same mass'],

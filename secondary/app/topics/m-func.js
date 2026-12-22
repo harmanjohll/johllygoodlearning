@@ -494,6 +494,27 @@
         (r) => [r.int(9, 35) * 2, r.int(4, 18) * 5]),
     ],
 
+    /* A question in parts (app/paper.js). */
+    paper: [
+      { id: 'charging', title: 'Two phones charging', uses: ['linear', 'gradient', 'work'],
+        stem: 'Two phones are plugged in at the same moment. The graph shows the charge in each battery, as a percentage, over the next 40 minutes.',
+        fig: { type: 'datagraph', x: { label: 'Time <tspan font-style="italic">x</tspan> / minutes', to: 40, step: 10, minor: 5 }, y: { label: 'Charge <tspan font-style="italic">y</tspan> / %', to: 100, step: 20, minor: 5 },
+          lines: [{ name: 'Phone A', pts: [[0, 20], [40, 80]], tag: [31, 78, 'end'] }, { name: 'Phone B', pts: [[0, 50], [40, 70]], tag: [3, 59] }] },
+        parts: [
+          { kind: 'read', marks: 1, type: 'number', lesson: 'work', unit: '%', ask: 'What was the charge in phone A when it was plugged in?', answer: 20, slips: [{ v: 50, say: '50% is phone B. Phone A is the solid line.' }],
+            why: 'At 0 minutes the line for phone A is at 20%.' },
+          { kind: 'work', marks: 2, type: 'number', lesson: 'gradient', ask: 'Find the gradient of the line for phone A.', answer: 1.5,
+            slips: [{ v: 2, say: `${M('80 ÷ 40')} would be right if the line began at 0, but it begins at 20.` }, { v: 0.5, say: 'That is the gradient of the line for phone B.' }],
+            why: `From ${M('(0, 20)')} to ${M('(40, 80)')} is 40 across and 60 up, so the gradient is ${M('60 ÷ 40 = 1.5')}.` },
+          { kind: 'read', marks: 1, type: 'number', lesson: 'pairs', unit: 'minutes', ask: 'After how many minutes did the two phones have the same charge?', answer: 30, slips: [{ v: 65, say: '65% is the charge they had then. The question asks when.' }],
+            why: 'The lines cross at 30 minutes, when both phones are at 65%.' },
+          { kind: 'work', marks: 2, type: 'fill', lesson: 'linear', mathy: true, ask: 'Complete the equation of the line for phone B.', template: '<i>y</i> = {0}<i>x</i> + {1}', bank: ['0.5', '1.5', '2', '20', '50', '70'], answers: ['0.5', '50'],
+            why: `The line rises 20 in 40 minutes, so its gradient is ${M('20 ÷ 40 = 0.5')}, and it starts at 50: ${M('y = 0.5x + 50')}.` },
+          { kind: 'explain', marks: 2, type: 'write', lesson: 'work', ask: 'For the first 30 minutes, the line for phone A is steeper than the line for phone B but also lower. Explain what each of these tells you about the phones.',
+            points: ['Steeper: phone A gains charge faster, 1.5% each minute against 0.5% for phone B', 'Lower: phone A has less charge than phone B at every moment until 30 minutes'],
+            model: 'How steep a line is shows how fast the charge rises: phone A gains 1.5% each minute, and phone B only 0.5%. How high a line is shows how much charge there is at that moment: phone A started at 20% and phone B at 50%, so phone A has less charge until it catches up at 30 minutes.' },
+        ] },
+    ],
     explain: [
       { q: `Explain why the graph of ${M('y = 3x + 2')} is a straight line.`, marks: 2,
         points: ['Each time x goes up by 1, y goes up by 3', 'y changes by the same amount for every step of 1 in x, so the gradient is the same everywhere and the points lie on a straight line'],

@@ -101,6 +101,9 @@
         if (book.length) { const b = book[day % book.length], t = cat.topic(b.t); qCard = `<a class="sheet hm-q s-${t ? t.subject : 'all'}" href="#/p/${b.t}/${b.i}"><span class="k">From your lab book</span><q>${esc(b.text)}</q><span class="meta">Your own question. Plan how you would test it.</span></a>`; }
       }
     }
+    // One larger piece of work at a time: a question in parts that he is ready for takes turns with an investigation; one half done comes first.
+    const pCard = S.paper ? S.paper.card() : '', half = /half done/.test(pCard);
+    if (pCard && (half || !/in progress/.test(qCard)) && (half || !qCard || Math.floor(Date.now() / 864e5) % 2 === 0)) qCard = pCard;
     const mixCard = S.review ? S.review.card() : '';
     const mixDue = /hm-mix/.test(mixCard);
     let bookLink = '';
@@ -240,6 +243,7 @@
     if (!qs.length && !ex.length) { body.innerHTML = '<div class="empty">The quiz for this topic is being written.</div>'; return; }
     const last = S.store.get('quiz', t.id, null);
     body.innerHTML = `${qs.length ? `<div class="panel"><h3>Quick quiz</h3><p class="meta">${plural(qs.length, 'question')}, one attempt each, with the reason shown after every answer. ${qs.some((q) => q.redraw) ? 'The numbers are new each time. ' : ''}${last ? `Last time: ${last.first} of ${last.questions}.` : ''}</p><div class="row"><a class="btn subj big" href="#/q/${t.id}">${last ? 'Take it again' : 'Start the quiz'}</a></div></div>` : ''}
+      ${S.paper ? S.paper.panel(t.id) : ''}
       ${S.review ? S.review.slipPanel(t.id) : ''}
       ${ex.length ? '<div><h2>Explain it</h2><p class="small" style="margin-top:4px">Written answers, the way an exam asks. The Coach reads yours and asks about the weakest link. This is coaching, not an examiner\'s mark.</p></div>' : ''}`;
     ex.forEach((q, k) => {
@@ -332,6 +336,7 @@
           <p class="ls-text">${res.questions ? (retried ? `You answered ${res.first} of ${res.questions} first time. The ${retried === 1 ? 'one' : retried} you retried ${retried === 1 ? 'is' : 'are'} where the learning happened.` : `All ${res.questions} answered first time. Tomorrow, check that it is still there.`) : ''}</p>
           ${L.takeaways && L.takeaways.length ? `<div><div class="lab">What to carry away</div><ul class="take">${L.takeaways.map((x) => `<li>${x}</li>`).join('')}</ul></div>` : ''}
           ${L.say ? '<div class="sayback"><h3>Before you go: say it back</h3><div class="sb"></div></div>' : ''}
+          ${S.paper ? S.paper.opened(tid, lid) : ''}
           ${S.path.next() ? `<p class="small">${onPath(tid)}</p>` : ''}`;
         if (L.say) S.sayBack(ui.screen.querySelector('.sb'), { prompt: L.say.prompt, ref: L.say.ref, subject: t.subject, context: `The student has just finished the lesson "${L.title}" in ${t.name}.` });
         ui.acts.appendChild(nextL ? ui.btn('Next lesson here', 'quiet', () => { location.hash = `#/l/${tid}/${nextL.id}`; }) : ui.btn('Back to the topic', 'quiet', ui.leave));
@@ -377,6 +382,7 @@
       else if (a === 'l') cleanup = lesson(view, b, c);
       else if (a === 'q') cleanup = quiz(view, b);
       else if (a === 'again') cleanup = S.fresh.view(view);
+      else if (a === 'paper') cleanup = S.paper.view(view, b, c);
       else if (a === 'c' && S.check) cleanup = S.check.view(view, b, c);
       else if (a === 'mix' && S.mix) cleanup = S.mix(view, b, c);
       else if (a === 'i' && S.investigate) cleanup = S.investigate(view, b, c);
@@ -385,8 +391,8 @@
       else if (a === 'map' && S.renderMap) cleanup = S.renderMap(view, b);
       else cleanup = home(view);
     } catch (e) { console.error(e); view.innerHTML = `<div class="wrap page"><p class="lede">This page failed to open: ${esc(e.message)}</p><a class="btn" href="#/">Home</a></div>`; }
-    if (a !== 'l' && a !== 'q' && a !== 'c' && a !== 'i' && a !== 'p' && a !== 'mix' && a !== 'again') window.scrollTo(0, 0);
-    const t = a === 't' || a === 'l' || a === 'q' || a === 'c' || a === 'i' || a === 'p' ? cat.topic(b) : a === 's' ? cat.subject(b) : null;
+    if (a !== 'l' && a !== 'q' && a !== 'c' && a !== 'i' && a !== 'p' && a !== 'mix' && a !== 'again' && a !== 'paper') window.scrollTo(0, 0);
+    const t = a === 't' || a === 'l' || a === 'q' || a === 'c' || a === 'i' || a === 'p' || a === 'paper' ? cat.topic(b) : a === 's' ? cat.subject(b) : null;
     document.title = `${t ? t.name + ' | ' : a === 'map' ? 'The map | ' : a === 'mix' ? 'Today\'s mix | ' : a === 'book' ? 'Lab book | ' : ''}Secondary Studio`;
   }
   S.rerender = route;

@@ -135,12 +135,13 @@ async function open(code) {
   ok(sa.me.class.science === 'p-light' && sb.me.class.science === 'p-light' && !sa.me.class.maths, 'both changed it: the later choice wins on both');
 
   // Shown in a check on one device, gone through on the other: it counts as gone through. Misses in a check add up.
-  await A.evaluate(() => { const S = Studio.store; S.set('lessons', 'm-rat/ratio', { done: '2026-12-24T09:00:00.000Z', known: true, first: 5, questions: 5 }); S.set('checks', 'm-rat/share', { at: '2026-12-24T09:05:00.000Z', missed: [1] }); });
-  await B.evaluate(() => { const S = Studio.store; S.set('lessons', 'm-rat/ratio', { done: '2026-12-24T08:00:00.000Z', first: 7, questions: 8 }); S.set('checks', 'm-rat/share', { at: '2026-12-24T09:06:00.000Z', missed: [4] }); });
+  await A.evaluate(() => { const S = Studio.store; S.set('lessons', 'm-rat/ratio', { done: '2026-12-24T09:00:00.000Z', known: true, first: 5, questions: 5 }); S.set('checks', 'm-rat/share', { at: '2026-12-24T09:05:00.000Z', missed: [1] }); S.set('paper', 'p-tp:cups', { at: '2026-12-24T09:07:00.000Z', got: 5, best: 7, of: 8, parts: [1, 1, 1, 1, 1], n: 2 }); });
+  await B.evaluate(() => { const S = Studio.store; S.set('lessons', 'm-rat/ratio', { done: '2026-12-24T08:00:00.000Z', first: 7, questions: 8 }); S.set('checks', 'm-rat/share', { at: '2026-12-24T09:06:00.000Z', missed: [4] }); S.set('paper', 'p-tp:cups', { at: '2026-12-24T09:08:00.000Z', got: 6, best: 6, of: 8, parts: [1, 1, 1, 2, 1], n: 1 }); });
   await A.evaluate(() => Studio.sync.now()); await B.evaluate(() => Studio.sync.now()); await A.evaluate(() => Studio.sync.now());
   sa = await sec(A); sb = await sec(B);
   ok([sa, sb].every((s) => s.lessons['m-rat/ratio'].done === '2026-12-24T08:00:00.000Z' && !s.lessons['m-rat/ratio'].known), 'known on A, gone through on B: gone through on both');
   ok([sa, sb].every((s) => s.checks['m-rat/share'].shut && s.checks['m-rat/share'].missed.join() === '1,4'), 'one miss in a check on each device: two misses, so it closes on both');
+  ok([sa, sb].every((x) => { const r = x.paper['p-tp:cups']; return r.got === 6 && r.best === 7 && r.n === 2; }), 'a question in parts sat on each device: the newer go, the best marks');
 
   // A write schedules a push by itself, a few seconds later.
   const before = (await open(code)).rev;

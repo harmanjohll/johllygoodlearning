@@ -445,6 +445,26 @@
         why: 'It floats only in a liquid denser than itself. Of these, only the very salty water, at 1.2 g/cm³, is denser than 1.1 g/cm³.' },
     ],
 
+    /* A question in parts (app/paper.js). Densities: aluminium 2.7, iron 7.8, lead 11.4, mercury 13.6 g/cm³. */
+    paper: [
+      { id: 'samples', title: 'Four pieces of metal', uses: ['errors', 'volume', 'density', 'float'],
+        stem: 'A student has four pieces of metal, P, Q, R and S. The student finds the mass of each on a balance, then lowers it into water in a measuring cylinder and reads the volume before and after.',
+        fig: { type: 'datatable', cols: ['Piece', 'Mass / g', 'Before / cm³', 'After / cm³'], rows: [['P', '54.0', '30', '50'], ['Q', '62.4', '30', '38'], ['R', '40.5', '30', '45'], ['S', '114.0', '30', '40']] },
+        parts: [
+          { kind: 'read', marks: 1, type: 'number', lesson: 'volume', unit: 'cm³', ask: 'What is the volume of piece Q?', answer: 8, slips: [{ v: 38, say: '38 cm³ is the water and the metal together.' }],
+            why: `Q pushes the water up from 30 to 38, so its volume is ${m('38 − 30 = 8')} cm³.` },
+          { kind: 'work', marks: 2, type: 'number', lesson: 'density', unit: 'g/cm³', ask: 'Find the density of piece P.', answer: 2.7, slips: [{ v: 1.08, marks: 1, say: 'Mass ÷ volume is right, but 50 cm³ includes the 30 cm³ of water. Use the rise.' }, { v: 0.37, tol: 0.005, say: 'That is volume ÷ mass, upside down.' }],
+            why: `The volume is ${m('50 − 30 = 20')} cm³, so the density is ${m('54.0 ÷ 20 = 2.7')} g/cm³.` },
+          { kind: 'explain', marks: 2, type: 'write', lesson: 'density', ask: 'Which other piece could be made of the same metal as P? Use the data to explain.',
+            points: ['R: its density is 40.5 ÷ 15 = 2.7 g/cm³, the same as P', 'Density depends on the metal, not on the size of the piece'],
+            model: 'R. Its volume is 45 − 30 = 15 cm³, so its density is 40.5 ÷ 15 = 2.7 g/cm³, the same as P. Density depends on the material and not on the size of the piece, so P and R could be the same metal.' },
+          { kind: 'judge', marks: 2, type: 'write', lesson: 'errors', ask: 'The student later sees that the balance reads 0.6 g with nothing on it. Explain what this does to the density worked out for Q.',
+            points: ['Every mass is 0.6 g too large, so the mass of Q is really 61.8 g', 'So the density worked out for Q is too high, as its volume is not affected'],
+            model: 'This is a zero error: every reading is 0.6 g too large, so the true mass of Q is 62.4 − 0.6 = 61.8 g. Its volume is not affected, so a mass that is too large gives a density that is too high.' },
+          { kind: 'judge', marks: 1, type: 'choice', lesson: 'float', ask: 'Mercury is a liquid with a density of 13.6 g/cm³. Which pieces would float on it?', options: ['All four', 'None of them, as metals sink', 'Only P and R', 'Only S, the heaviest'], answer: 0,
+            why: `The densities are 2.7, 7.8, 2.7 and 11.4 g/cm³. Each is less than 13.6 g/cm³, so all four float, even the lead.` },
+        ] },
+    ],
     explain: [
       { q: 'A student reads the volume of water in a measuring cylinder with her eye above the level of the water. Explain why her reading is wrong, and how she should read it.', marks: 2,
         points: ['Her line of sight slopes down to the scale, so it meets the scale above the bottom of the meniscus and her reading is too large: a parallax error',

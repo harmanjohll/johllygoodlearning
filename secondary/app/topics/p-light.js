@@ -550,6 +550,34 @@
         why: 'The colours are already in white light. Each is refracted by a different amount, red least and violet most, so they leave the prism in different directions.' },
     ],
 
+    /* A question in parts (app/paper.js). The readings follow a refractive index of 1.5, rounded to the degree, as a protractor would give. */
+    paper: [
+      { id: 'glass', title: 'A ray into glass', uses: ['refract'],
+        stem: ['A student shines a ray of light from air into a glass block, and measures two angles from the normal: the angle in air and the angle in glass.', 'The student repeats this for four more angles.'],
+        fig: { type: 'sheet', of: [
+          `<svg viewBox="0 0 340 170" role="img" aria-label="A ray in air meets a glass block at 40 degrees to the normal and carries on in the glass at 25 degrees to the normal">
+            <rect x="30" y="84" width="280" height="80" style="fill:var(--soft)"/><path d="M30 84H310" style="stroke:var(--ink2);stroke-width:1.4"/>
+            <path d="M170 12V164" style="stroke:var(--ink3);stroke-width:1.2;stroke-dasharray:4 4"/>
+            <path d="M111.5 14.3L170 84L207 163.5" fill="none" style="stroke:var(--subj);stroke-width:2.4;stroke-linejoin:round"/>
+            <path d="M146.9 56.6L136.4 51.1L143.2 45.3zM192.5 132.4L183.8 124.4L192 120.6z" style="fill:var(--subj)"/>
+            <path d="M170 52a32 32 0 0 0 -20.6 7.5M170 122a38 38 0 0 0 16.1 -3.6" fill="none" style="stroke:var(--ink2);stroke-width:1.2"/>
+            <text x="152" y="44" text-anchor="middle" style="font:500 13px var(--text);fill:var(--ink)">40°</text><text x="194" y="116" style="font:500 13px var(--text);fill:var(--ink)">25°</text>
+            <text x="300" y="74" text-anchor="end" style="font:500 13px var(--text);fill:var(--ink2)">air</text><text x="300" y="104" text-anchor="end" style="font:500 13px var(--text);fill:var(--ink2)">glass</text><text x="178" y="22" style="font:500 13px var(--text);fill:var(--ink2)">normal</text></svg>`,
+          { type: 'datatable', cols: ['Angle in air / °', 'Angle in glass / °'], rows: [['0', '0'], ['20', '13'], ['40', '25'], ['60', '35'], ['80', '41']] },
+        ] },
+        parts: [
+          { kind: 'read', marks: 1, type: 'number', lesson: 'refract', unit: '°', ask: 'The angle in air is 40°. By how many degrees does the ray change direction as it enters the glass?', answer: 15, slips: [{ v: 25, say: '25° is the angle in the glass, measured from the normal, not the change.' }],
+            why: `It arrives at 40° to the normal and carries on at 25°, so it turns by ${m('40° − 25° = 15°')}.` },
+          { kind: 'read', marks: 1, type: 'choice', lesson: 'refract', ask: 'What happens to a ray that enters the glass along the normal?', options: ['It carries straight on, without bending', 'It bends by 13°, the smallest angle in the table', 'It is stopped by the surface of the glass', 'It turns back along its own path'], answer: 0,
+            why: 'The first row shows it: 0° in air gives 0° in glass. The light still slows down, but along the normal it does not change direction.' },
+          { kind: 'explain', marks: 2, type: 'write', lesson: 'refract', ask: 'Explain why the ray at 40° bends as it enters the glass, and say which way it bends.',
+            points: ['Light slows down as it passes from air into glass', 'So it bends towards the normal'],
+            model: 'Light travels more slowly in glass than in air. As the ray enters the glass at an angle, it slows down, and this change of speed makes it change direction: it bends towards the normal, from 40° to 25°.' },
+          { kind: 'judge', marks: 2, type: 'write', lesson: 'refract', ask: 'Another student says, “If I double the angle in air, the angle in glass doubles too.” Use two rows of the table to test this.',
+            points: ['Two rows compared, such as: from 40° to 80° the angle in air doubles', 'The angle in glass goes only from 25° to 41°, which is less than double, so the claim is wrong'],
+            model: 'From 40° to 80° the angle in air doubles, but the angle in glass goes from 25° to 41°, and double 25° would be 50°. The two angles increase together, but the angle in glass does not double, so the claim is wrong.' },
+        ] },
+    ],
     explain: [
       { q: 'A flat mirror and a sheet of white paper both reflect light. Explain why you can see your face in the mirror but not in the paper.', marks: 3,
         points: ['The mirror is smooth, so parallel rays are reflected in one direction (regular reflection) and a clear image is formed',

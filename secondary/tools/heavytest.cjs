@@ -56,6 +56,7 @@ const [part, parts] = (process.env.PART || '1/1').split('/').map(Number);   // P
       ['learn', 'simulate', 'quiz', 'mindmap', 'ideas'].forEach((k) => out.push(`#/t/${t.id}/${k}`));
       (T.lessons || []).forEach((L) => out.push(`#/l/${t.id}/${L.id}`));
       if ((T.quiz || []).length) out.push('#/q/' + t.id);
+      (T.paper || []).forEach((q) => out.push(`#/paper/${t.id}/${q.id}`));
       (T.investigations || []).forEach((I) => { out.push(`#/i/${t.id}/${I.id}`); (I.follow || []).forEach((F) => F && F.id && out.push(`#/i/${t.id}/${F.id}`)); });
       out.push('#/mix/slip/' + t.id);
     });

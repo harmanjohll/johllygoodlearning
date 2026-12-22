@@ -467,6 +467,25 @@
         (r) => { const h = r.int(4, 16) * 5, p = r.pick([10, 15, 20, 25, 30, 35, 40, 45, 60]); return ((h * p) / 100) % 1 === 0 ? [h, p] : null; }),
     ],
 
+    /* A question in parts (app/paper.js). */
+    paper: [
+      { id: 'stall', title: 'The drinks stall', uses: ['ratio', 'change', 'reverse'],
+        stem: 'A canteen stall sells three drinks. The table shows how many cups it sold in one week of Term 1 and one week of Term 2.',
+        fig: { type: 'datatable', cols: ['Drink', 'Term 1', 'Term 2'], rows: [['Barley water', '100', '120'], ['Soya milk', '180', '207'], ['Lime juice', '120', '90']] },
+        parts: [
+          { kind: 'work', marks: 1, type: 'fill', lesson: 'ratio', mathy: true, ask: 'Write the ratio barley water : soya milk : lime juice for Term 1 in its simplest form.', template: '{0} : {1} : {2}', bank: ['3', '5', '6', '9', '10', '12', '18'], answers: ['5', '9', '6'],
+            why: `The HCF of 100, 180 and 120 is 20, so ${M('100 : 180 : 120 = 5 : 9 : 6')}.` },
+          { kind: 'work', marks: 2, type: 'number', lesson: 'change', unit: '%', ask: 'By what percentage did sales of lime juice fall from Term 1 to Term 2?', answer: 25,
+            slips: [{ v: 33.3, tol: 0.1, marks: 1, say: 'The fall of 30 is right, but it is compared with the 90 sold after the change. Compare it with the 120 before.' }, { v: 30, say: '30 is the number of cups, not a percentage of the 120 sold before.' }, { v: 75, marks: 1, say: 'Term 2 is 75% of Term 1. The question asks for the fall.' }],
+            why: `The fall is ${M('120 − 90 = 30')} cups, and ${M(`${fr('30', '120')} × 100% = 25%`)}.` },
+          { kind: 'work', marks: 2, type: 'number', lesson: 'reverse', unit: 'dollars', ask: 'In Term 2 the price of a cup of soya milk is $1.80, which is 20% more than in Term 1. What was the price in Term 1?', answer: 1.5,
+            slips: [{ v: 1.44, say: 'Taking 20% off $1.80 does not undo the rise, because the 20% was a part of the lower price.' }],
+            why: `$1.80 is 120% of the price before, so 1% is ${M('$1.80 ÷ 120 = $0.015')} and 100% is $1.50.` },
+          { kind: 'judge', marks: 2, type: 'write', lesson: 'change', ask: 'The stall holder says, “Soya milk did better than barley water, because it sold 27 more cups and barley water sold only 20 more.” Use percentages to say whether you agree.',
+            points: ['Barley water rose by 20 ÷ 100 × 100% = 20%; soya milk rose by 27 ÷ 180 × 100% = 15%', 'So barley water grew faster for its size, though soya milk sold more extra cups'],
+            model: 'Barley water rose from 100 to 120 cups, an increase of 20%. Soya milk rose from 180 to 207, an increase of 27 ÷ 180 × 100% = 15%. Soya milk sold more extra cups, but compared with what each sold before, barley water grew faster, so I do not agree.' },
+        ] },
+    ],
     explain: [
       { q: 'Mei says that a glass of cordial made in the ratio 4 : 5 tastes the same as one made in the ratio 3 : 4, because one cup was added to each part. Explain whether she is right.', marks: 2,
         points: ['Equivalent ratios come from multiplying or dividing every part by the same number, not from adding the same amount', 'Syrup is 3/7 of the 3 : 4 drink, about 0.43, and 4/9 of the 4 : 5 drink, about 0.44, so the 4 : 5 drink is slightly stronger'],

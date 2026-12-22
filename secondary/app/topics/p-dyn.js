@@ -559,6 +559,25 @@
         why: 'Work is done only when the object moves in the direction of the force. The car does not move, so no work is done on it, however tired he gets.' },
     ],
 
+    /* A question in parts (app/paper.js). Weight of 1 kg: Earth about 10 N, Mars about 3.7 N, the Moon about 1.6 N. */
+    paper: [
+      { id: 'worlds', title: 'One tool, three worlds', uses: ['weight', 'press'],
+        stem: 'The graph shows how the weight of an object depends on its mass, on Earth, on Mars and on the Moon. A tool is built on Earth to be used on Mars, where it weighs 37 N.',
+        fig: { type: 'datagraph', x: { label: 'Mass / kg', to: 10, step: 2, minor: 1 }, y: { label: 'Weight / N', to: 100, step: 20, minor: 4 }, lines: [{ name: 'Earth', pts: [[0, 0], [10, 100]], tag: [6.6, 74, 'end'] }, { name: 'Mars', pts: [[0, 0], [10, 37]], tag: [8.4, 38, 'end'] }, { name: 'The Moon', pts: [[0, 0], [10, 16]], tag: [9.8, 5, 'end'] }] },
+        parts: [
+          { kind: 'read', marks: 1, type: 'number', lesson: 'weight', unit: 'kg', ask: 'What is the mass of the tool?', answer: 10, slips: [{ v: 3.7, say: 'That is the weight on Earth’s scale, read the wrong way round. Find 37 N on the line for Mars, then read down to the mass.' }],
+            why: 'On the line for Mars, a weight of 37 N belongs to a mass of 10 kg.' },
+          { kind: 'read', marks: 1, type: 'number', lesson: 'weight', unit: 'N', ask: 'What would the tool weigh on the Moon?', answer: 16, slips: [{ v: 37, say: 'That is its weight on Mars. The mass stays the same, but the weight does not.' }],
+            why: 'Its mass is still 10 kg, and on the line for the Moon 10 kg weighs 16 N.' },
+          { kind: 'read', marks: 1, type: 'choice', lesson: 'weight', ask: 'What does the gradient of each line tell you?', options: ['The weight of each kilogram on that world', 'The mass of each newton on that world', 'How heavy the world itself is', 'How the mass changes from world to world'], answer: 0,
+            why: 'The gradient is weight ÷ mass: 10 N for each kilogram on Earth, 3.7 N on Mars and 1.6 N on the Moon.' },
+          { kind: 'work', marks: 2, type: 'number', lesson: 'press', unit: 'N/cm²', ask: 'On Mars, the tool stands on a base with an area of 5 cm². Find the pressure it puts on the ground.', answer: 7.4, slips: [{ v: 185, say: 'Pressure is force ÷ area, not force × area.' }, { v: 20, marks: 1, say: 'Force ÷ area is right, but 100 N is its weight on Earth. On Mars it is 37 N.' }, { v: 2, say: '10 is the mass in kilograms. The force on the ground is the weight, 37 N.' }],
+            why: `${m('37 ÷ 5 = 7.4')} N/cm².` },
+          { kind: 'explain', marks: 2, type: 'write', lesson: 'weight', ask: 'An astronaut measures the tool on Mars with a beam balance and with a newton meter. Explain which one gives the same reading as on Earth.',
+            points: ['The beam balance: it compares masses, and the mass of the tool does not change', 'The newton meter measures weight, which is less on Mars, so its reading is smaller'],
+            model: 'The beam balance. It compares the mass of the tool with known masses, and the mass, the amount of matter, is the same on Mars. The newton meter measures weight, the pull of gravity on the tool, which is weaker on Mars, so it reads 37 N instead of 100 N.' },
+        ] },
+    ],
     explain: [
       { q: 'Explain why a person in narrow high heels can dent a wooden floor that flat shoes would not dent.', marks: 2,
         points: ['The person’s weight, the force on the floor, is about the same in both pairs of shoes',

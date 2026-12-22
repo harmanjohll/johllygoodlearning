@@ -525,6 +525,28 @@
         why: 'The brass side grows longer than the iron side, and the longer side of a curve is the outside.' },
     ],
 
+    /* A question in parts (app/paper.js). Made up readings that follow Newton's law of cooling in a room at 25 °C. */
+    paper: [
+      { id: 'cups', title: 'Two cups of tea', uses: ['flow', 'convect', 'keep'],
+        stem: 'Two identical cups hold the same amount of tea at 80 °C, in a room at 25 °C. Cup X is left open. Cup Y is wrapped in wool and has a lid. The graph shows how the tea in each one cools.',
+        fig: { type: 'datagraph', x: { label: 'Time / minutes', to: 60, step: 10 }, y: { label: 'Temperature / °C', from: 20, to: 80, step: 10, minor: 5 }, h: 240, lines: [
+          { name: 'Cup X', pts: [[0, 80], [10, 58], [20, 45], [30, 37], [40, 32], [50, 29], [60, 27]], smooth: true, dots: true, tag: [17, 40, 'end'] },
+          { name: 'Cup Y', pts: [[0, 80], [10, 70], [20, 62], [30, 55], [40, 50], [50, 45.5], [60, 42]], smooth: true, dots: true, tag: [32, 58] }] },
+        parts: [
+          { kind: 'read', marks: 1, type: 'number', lesson: 'flow', unit: '°C', ask: 'What is the temperature of the tea in cup Y after 40 minutes?', answer: 50, slips: [{ v: 32, say: 'That is cup X.' }],
+            why: 'At 40 minutes the dashed line, cup Y, is at 50 °C.' },
+          { kind: 'read', marks: 1, type: 'number', lesson: 'flow', unit: '°C', ask: 'By how many degrees does the tea in cup X cool in the first 20 minutes?', answer: 35, slips: [{ v: 45, say: '45 °C is the temperature after 20 minutes. The question asks how far it fell.' }],
+            why: `It falls from 80 °C to 45 °C: ${m('80 − 45 = 35')} °C.` },
+          { kind: 'explain', marks: 2, type: 'write', lesson: 'flow', ask: 'Cup X cools fast at first, then more and more slowly. Use figures from the graph to describe this, and give the reason.',
+            points: ['Figures: it falls 35 °C in the first 20 minutes, but only about 5 °C in the last 20', 'Reason: as the tea gets closer to the temperature of the room, heat flows out more slowly'],
+            model: 'In the first 20 minutes cup X falls by 35 °C, from 80 °C to 45 °C. In the last 20 minutes it falls by only about 5 °C. Heat flows from the hotter tea to the cooler room, and the smaller the difference between them, the more slowly it flows.' },
+          { kind: 'explain', marks: 3, type: 'write', lesson: 'keep', ask: 'Explain how the wool and the lid keep the tea in cup Y hot for longer.',
+            points: ['The wool traps air', 'Air is a poor conductor of heat, so less heat is lost by conduction', 'The lid stops the warm air above the tea from rising away, so less heat is lost by convection'],
+            model: 'The wool traps air in small pockets. Air is a poor conductor of heat, so less heat leaves through the sides of the cup by conduction. The lid stops the warm air above the tea from rising and being replaced by cooler air, so less heat is lost by convection.' },
+          { kind: 'judge', marks: 1, type: 'choice', lesson: 'flow', ask: 'Both cups are left overnight. What are their temperatures in the morning?', options: ['Both are at 25 °C, like the room', 'Cup Y is still warmer, as it has wool and a lid', 'Cup X is colder than the room, as it cooled faster', 'Both are at 0 °C, with no heat left'], answer: 0,
+            why: 'Heat flows until both are at the same temperature as the room. Wool and a lid slow this down; they do not stop it.' },
+        ] },
+    ],
     explain: [
       { q: 'A metal spoon and a wooden spoon have stood in a hot pot of soup for a minute. Explain why the handle of the metal spoon feels much hotter.', marks: 2,
         points: ['Metal is a good conductor of heat, and wood is a poor conductor, an insulator',
