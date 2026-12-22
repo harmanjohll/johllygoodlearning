@@ -571,5 +571,43 @@
       text: 'One study used pictures taken from the air. It put Costa Rica’s forest at about 67% of the land in 1940, and about 17% in 1983. A headline says, “Costa Rica loses 50% of its forest”.',
       ask: 'By what percentage did the area of forest really shrink? Give the nearest whole number.', answer: 75, tol: 0.7, unit: '%',
       why: `The fall is ${m('67 − 17 = 50')} percentage points, which is where the headline found its 50. A percentage change compares the fall with the value before it (Up or down by a percentage): ${m('50 ÷ 67 × 100% ≈ 75%')}. So three quarters of the forest had gone, not half. In Looking after forests you read a graph of the clearing slowing down. When someone gives you a percentage, ask what it is a percentage of.` },
+
+    { id: 'marked-woodlice', name: 'Too few woodlice', subjects: ['maths', 'biology'], needs: ['m-data/inv:fish', 'b-eco/inv:woodlice'],
+      type: 'choice',
+      text: 'A pupil puts a small dot of paint on 30 woodlice from under a rotting log, then puts them back there. Next day they lift the same log and count 40 woodlice, 24 with a dot. They work out that the whole garden has about 50.',
+      ask: 'Why is that likely to be far too few?',
+      options: ['Woodlice stay where it is damp, so the marked ones never mixed with the rest', 'Woodlice lose paint in damp places, so many of the dots were never counted', 'Woodlice breed fast in damp places, so new ones had joined them by next day', 'Woodlice hide away from light, so many of those under the log were missed'], answer: 0,
+      why: `The working is right: 24 of the 40 have a dot, which is 60%, and ${m('30 ÷ 0.6 = 50')}. But it is right only if a catch is a small copy of the whole garden (How many fish in the pond?). Woodlice gather where it is damp and stay there (Damp or dry?), so most of the marked ones were still under the same log. The pupil has a fair estimate for one log. Lost paint and new woodlice would both make dots rarer, and the estimate too large.` },
+
+    { id: 'racks-zero', name: 'A survey with a zero error', subjects: ['maths', 'physics'], needs: ['m-data/inv:gap', 'p-meas/errors'],
+      type: 'choice',
+      text: 'A balance shows 0.3 g with nothing on it. You weigh a stone ten times. The readings differ a little, and even their mean is 0.3 g too large. Now think of a survey of how pupils come to school.',
+      ask: 'Which fault in a survey is like the zero error?',
+      options: ['Everyone is asked at the bicycle racks', 'Only 25 pupils are asked each time', 'Different pupils are asked each time', 'The results are a few points apart'], answer: 0,
+      why: 'A zero error shifts every reading the same way, so taking more readings leaves it where it was: a consistent error (Good measurements). Asking at the bicycle racks does the same to a survey, since every group you ask there holds too many cyclists, however many you ask. The other three are the work of chance. Some results run high and some low, like an unpredictable error, and asking more people brings them closer together (Ten surveys, ten answers). Chance can be averaged out. A consistent error has to be found and removed.' },
+
+    { id: 'slice-left', name: 'The slice that grew', subjects: ['maths', 'chemistry'], needs: ['m-data/pie', 'c-chg/inv:rustair'],
+      type: 'choice',
+      text: 'The pie chart shows dry air. In a tube of air, damp iron wool rusts until all the oxygen has been used up. You then draw a second pie chart, for the gas that is left.',
+      fig: { type: 'pie', static: true, cats: ['Nitrogen', 'Oxygen', 'Other gases'], vals: [78, 21, 1] },
+      ask: 'What has happened to the slice for nitrogen?',
+      options: ['It has grown, though no nitrogen was added', 'It is the same, as no nitrogen was used up', 'It has shrunk, as the tube holds less gas', 'It has grown, as rusting gives out nitrogen'], answer: 0,
+      why: `Rusting takes only the oxygen (How much of the air does rust use?). Out of every 100 parts of air, the 78 parts of nitrogen are still there, but now the whole is only 79 parts: ${m('78 ÷ 79 ≈ 99%')}. The slice opens from about 281° to about 355°, though the nitrogen itself has not changed. A pie chart shows shares of a whole and never says how large the whole is (Slices of a whole).` },
+
+    { id: 'year-gaps', name: 'The years between the bars', subjects: ['maths', 'history'], needs: ['m-data/mislead', 'h-port/free'],
+      type: 'choice',
+      text: 'Five counts of the people of Singapore, to the nearest thousand. A classmate looks at the bars and says, “The port grew fastest between 1826 and 1849. That is the biggest step.”',
+      fig: { type: 'chart', kind: 'bar', static: true, cats: ['1821', '1824', '1826', '1849', '1860'], vals: [5, 11, 14, 53, 82], y: { label: 'People / thousands', to: 90, step: 15 } },
+      ask: 'What do these bars hide?',
+      options: ['That one step took 23 years, and others only 2 or 3', 'That each number was rounded to the nearest thousand', 'That the scale up the side starts from 0, as it should', 'That nobody counted the people in the years between'], answer: 0,
+      why: `The bars stand the same distance apart, though the years do not. From 1826 to 1849 the port gained 39 thousand people in 23 years, about 1,700 a year. From 1849 to 1860 it gained 29 thousand in 11 years, about 2,600 a year. That was faster. On the graph in A free port fills up, the years are spaced to scale, so the steeper line shows it. Rounding changes little here, and the text tells you about it. Every number in the bars is right, and still they mislead (Diagrams that mislead).` },
+
+    { id: 'line-and-bars', name: 'One graph, two forms', subjects: ['maths', 'geography'], needs: ['m-data/lines', 'g-forest/where'],
+      type: 'choice',
+      text: 'A climograph shows two things for each month: the mean temperature, as a line, and the rainfall, as bars.',
+      fig: { type: 'climes', place: 'mum' },
+      ask: 'Why is it better to draw the rainfall as bars than as a line?',
+      options: ['Each bar is one month’s total, with nothing to read in between', 'Two lines on one graph would cross, so nobody could read them', 'Rainfall is measured in millimetres, which are units of length', 'Rainfall changes more than temperature does through the year'], answer: 0,
+      why: 'The temperature is always there and always changing, so a line that passes from one month to the next means something (Line graphs). A month’s rainfall is a total. Halfway between the June bar and the July bar there is no month, and so no total to read. Two lines can share a graph, as London’s and Singapore’s did. Together, the line and the bars tell you at a glance whether a place is hot and wet enough, all year, for a rainforest (Where they grow).' },
   ];
 })();

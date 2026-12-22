@@ -241,8 +241,8 @@
     return `<svg class="iq-svg" viewBox="0 0 ${GW} ${GH}" role="img" aria-label="${esc(opt.aria || `A graph of ${V.y.label} against ${V.x.label}${two && opt.names ? `, ${opt.names[0]} and ${opt.names[1]}` : ''}`)}">${paper(V)}${opt.fit ? fitPath(V, opt.fit, opt.anim ? 'in' : '') : ''}${pts.map((p) => cross(X(p.x), Y(p.y))).join('')}${b}${two && opt.names ? keyOf(V, opt.names) : ''}${opt.extra || ''}</svg>`;
   }
   /** The line to draw through his points: his own line of best fit once he has drawn one, otherwise the investigation's model. */
-  const lineOf = (lab, inv) => (lab && lab.fit ? (x) => lab.fit.m * x + lab.fit.c : inv && inv.model);
-  const lineOf2 = (lab, inv) => (lab && lab.fit2 ? (x) => lab.fit2.m * x + lab.fit2.c : inv && inv.model2);
+  const lineOf = (lab, inv) => (lab && lab.fit ? (x) => lab.fit.m * x + lab.fit.c : inv && inv.model ? (x) => inv.model(x, lab) : null);
+  const lineOf2 = (lab, inv) => (lab && lab.fit2 ? (x) => lab.fit2.m * x + lab.fit2.c : inv && inv.model2 ? (x) => inv.model2(x, lab) : null);
   /** His graph: his first set as crosses, and a second set (a follow up) as rings, each with its line when fit is on. */
   const labGraph = (inv, lab, opt = {}) => graphSVG(inv.vars, sorted(lab), { fit: opt.fit ? lineOf(lab, inv) : null, pts2: sorted(lab, 'data2'), fit2: opt.fit ? lineOf2(lab, inv) : null, names: inv.sets ? [inv.sets.data, inv.sets.data2] : null, anim: opt.anim, aria: opt.aria });
   /** His tables: one per set, each captioned with its name. */
@@ -563,7 +563,8 @@
   TYPES.verdict = (host, sc, ctx) => {
     const lab = ctx.lab;
     const has = lab.predict != null && lab.predict >= 0;
-    const truth = has && (sc.truth || []).includes(lab.predict);
+    const truth = has && ((typeof sc.truth === 'function' ? sc.truth(lab) : sc.truth) || []).includes(lab.predict); // a function when his own readings decide
+    const say = (t) => (typeof t === 'function' ? t(lab) : t);
     const inv = ctx.inv;
     if (sc.noGraph) { /* the screen shows its own figure */ } else if (inv && inv.vars && !inv.noGraph && (lab.data || []).length) host.appendChild(el('div', '', labGraph(inv, lab, { fit: true })));
     else if (inv && inv.noGraph && (lab.data || []).length) host.appendChild(el('div', '', labTables(inv, lab)));
@@ -574,7 +575,7 @@
       check() {
         if (!has) return { ok: true };
         const r = c.check();
-        return r.ok ? { ok: true, why: truth ? (sc.yes || 'Your prediction held up against the data.') : (sc.no || 'Your data overturned your prediction. That is a result, not a failure: you now know something you did not expect.') }
+        return r.ok ? { ok: true, why: truth ? (say(sc.yes) || 'Your prediction held up against the data.') : (say(sc.no) || 'Your data overturned your prediction. That is a result, not a failure: you now know something you did not expect.') }
           : { ok: false, msg: sc.noGraph ? 'Put your prediction next to the figure above, then decide again.' : 'Put your prediction next to the shape of your graph, then decide again.' };
       },
     });

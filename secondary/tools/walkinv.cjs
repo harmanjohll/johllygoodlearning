@@ -36,7 +36,7 @@ fs.mkdirSync(out, { recursive: true });
     if (r.dash.length) issues.push(`${label}: dash in text: ${JSON.stringify(r.dash)}`);
     if (r.over) issues.push(`${label}: horizontal overflow: ${r.wide.join(' | ')}`);
   };
-  const cur = () => p.evaluate(([t, i]) => { const k = +document.querySelector('.ls-count').textContent.split('/')[0] - 1; const sc = Studio.inq.findInv(t, i).inv.screens[k]; return { k, type: sc.type || 'say', answer: typeof sc.answer === 'function' ? sc.answer(Studio._now.lab) : sc.answer, answers: sc.answers, options: sc.options && sc.options.length, rig: sc.rig && sc.rig.type, auto: sc.auto, need: sc.need }; }, [topic, inv]);
+  const cur = () => p.evaluate(([t, i]) => { const k = +document.querySelector('.ls-count').textContent.split('/')[0] - 1; const sc = Studio.inq.findInv(t, i).inv.screens[k]; return { k, type: sc.type || 'say', answer: typeof sc.answer === 'function' ? sc.answer(Studio._now.lab) : sc.answer, answers: sc.answers, options: sc.options && sc.options.length, rig: sc.rig && sc.rig.type, auto: sc.auto, need: sc.need, guess: !!sc.guess }; }, [topic, inv]);
   const click = (sel) => p.click(sel);
   const main = () => p.$('.ls-acts .btn.main');
 
@@ -119,6 +119,18 @@ fs.mkdirSync(out, { recursive: true });
       }
       return;
     }
+    if (info.rig === 'eyerig') { // judge ten pictures at each difference, missing more of them the closer the two parts are; when wrong, only the easy ones
+      for (const x of wrong ? [3, 5, 8, 2, 8].slice(0, info.need - 1) : info.auto) {
+        await setStep(0, x); await p.click('.rg-ctl [data-go]');
+        for (let q = 0; q < 10; q++) {
+          const big = await p.evaluate(() => Studio.estimate.shown());
+          const miss = await p.evaluate(([x, q]) => Studio._now.sc.rig.form === 'bar' ? x === 1 && q === 4 : q < ({ 1: 4, 2: 3, 3: 2, 5: 1 }[x] || 0), [x, q]);
+          await p.click(`.es-two [data-pick="${miss ? (big === 'A' ? 'B' : 'A') : big}"]`);
+        }
+        await p.click(rec); await p.waitForTimeout(30);
+      }
+      return;
+    }
     const pairs = Array.isArray(info.auto[0]);
     if (wrong && pairs) { // only pairs that share a prime: not every kind
       for (const pr of [[12, 18], [12, 20], [12, 22], [12, 24], [14, 18], [16, 18]].slice(0, info.need)) { await setStep(0, pr[0]); await setStep(1, pr[1]); await p.click(rec); await p.waitForTimeout(30); }
@@ -176,11 +188,11 @@ fs.mkdirSync(out, { recursive: true });
     let label = await (await main()).textContent();
     if (label === 'Continue' || label === 'Finish') { await (await main()).click(); continue; }
     const info = await cur();
-    const tryWrong = WRONG && i % WRONG === 1 && ['choice', 'number', 'aim', 'sort', 'fill', 'trend', 'verdict', 'run', 'multi', 'pick', 'fitline'].includes(info.type) && info.rig !== 'rainrig'; // rainrig: the weather sets the values, so its first few readings are always a fair spread
+    const tryWrong = WRONG && i % WRONG === 1 && ['choice', 'number', 'aim', 'sort', 'fill', 'trend', 'verdict', 'run', 'multi', 'pick', 'fitline'].includes(info.type) && info.rig !== 'rainrig' && !info.guess; // a guess is never wrong; rainrig: the weather sets the values, so its first few readings are always a fair spread
     const solve = async (wrong) => {
       const c = '.ls-ctl';
       if (info.type === 'choice' || info.type === 'trend' || info.type === 'predict') { const k = info.type === 'predict' ? (wrong ? 0 : 1) : wrong ? (info.answer + 1) % info.options : info.answer; await p.click(`${c} .q-opt[data-i="${k}"]`); return; }
-      if (info.type === 'verdict') { const want = await p.evaluate(() => { const l = Studio._now.lab; const sc = Studio._now.sc; return l.predict != null && (sc.truth || []).includes(l.predict) ? 0 : 1; }); await p.click(`${c} .q-opt[data-i="${wrong ? 1 - want : want}"]`); return; }
+      if (info.type === 'verdict') { const want = await p.evaluate(() => { const l = Studio._now.lab; const sc = Studio._now.sc; return l.predict != null && ((typeof sc.truth === 'function' ? sc.truth(l) : sc.truth) || []).includes(l.predict) ? 0 : 1; }); await p.click(`${c} .q-opt[data-i="${wrong ? 1 - want : want}"]`); return; }
       if (info.type === 'number' || info.type === 'aim') { await p.fill(`${c} input`, String(wrong ? info.answer + Math.max(7, Math.round(Math.abs(info.answer) * 0.1)) : info.answer)); return; } // wrong: off by 7, or by a tenth for big answers
       if (info.type === 'sort') { await p.evaluate(([wrong]) => { const sc = Studio._now.sc; document.querySelectorAll('.ls-ctl .q-sortrow').forEach((r, ri) => { const it = sc.items[+r.dataset.i]; const k = wrong && ri === 0 ? (it[1] + 1) % sc.bins.length : it[1]; r.querySelector(`[data-b="${k}"]`).click(); }); }, [wrong]); return; }
       if (info.type === 'fill') { await p.evaluate(([wrong]) => { const sc = Studio._now.sc; const c = document.querySelector('.ls-ctl'); [...c.querySelectorAll('.q-slot.filled')].forEach((x) => x.click()); c.querySelector('.q-slot[data-k="0"]').click(); const used = []; sc.answers.forEach((a, k) => { const want = String(Array.isArray(a) ? a[0] : a); let idx = sc.bank.findIndex((v, bi) => String(v) === want && !used.includes(bi)); if (wrong && k === 0) idx = sc.bank.findIndex((v, bi) => !sc.answers.flat().map(String).includes(String(v)) && !used.includes(bi)); used.push(idx); c.querySelector(`.q-chip[data-i="${idx}"]`).click(); }); }, [wrong]); return; }

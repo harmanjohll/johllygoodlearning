@@ -116,6 +116,7 @@
     say() { return { ready: () => true }; },
 
     choice(host, sc, ctx) {
+      const right = typeof sc.answer === 'function' ? sc.answer(ctx.lab) : sc.answer; // a function when his own readings decide
       let sel = null;
       if (sc.guess) host.appendChild(el('div', 'small', 'Your best guess. It is not marked.'));
       const box = el('div', `q-opts${sc.cols ? ' cols' : ''}`);
@@ -132,11 +133,11 @@
         ready: () => sel != null,
         check() {
           if (sc.guess === 'later') return { neutral: true, head: 'Your guess is noted.', msg: sc.why || '' };
-          if (sc.guess) { btns[sc.answer].classList.add('right'); return guessed(sc, sel === sc.answer, sc.options[sc.answer]); }
-          const ok = sel === sc.answer; btns[sel].classList.add(ok ? 'right' : 'wrong'); return { ok, msg: !ok && sc.wrong ? sc.wrong[sel] : '' };
+          if (sc.guess) { btns[right].classList.add('right'); return guessed(sc, sel === right, sc.options[right]); }
+          const ok = sel === right; btns[sel].classList.add(ok ? 'right' : 'wrong'); return { ok, msg: !ok && sc.wrong ? sc.wrong[sel] : '' };
         },
         retry() { btns.forEach((x) => { x.classList.remove('wrong'); x.setAttribute('aria-pressed', 'false'); }); sel = null; },
-        reveal() { btns.forEach((x, k) => { x.classList.toggle('right', k === sc.answer); x.setAttribute('aria-pressed', 'false'); }); },
+        reveal() { btns.forEach((x, k) => { x.classList.toggle('right', k === right); x.setAttribute('aria-pressed', 'false'); }); },
       };
     },
 
