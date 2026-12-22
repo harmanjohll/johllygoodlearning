@@ -617,6 +617,22 @@ const ok = (name, cond, extra) => res.push(`${cond ? 'PASS' : 'FAIL'} ${name}${e
   for (let k = 0; k < 7; k++) await p.click('.rg-ctl .nw-step[data-d="1"]');
   ok('tinrig: it stops at 6.5 cm', await p.$eval('.rg-ctl .nw-step[data-d="1"]', (e) => e.disabled) && /367/.test(await rd()), await rd());
   ok('tinrig: the least metal is as tall as it is wide, and without a lid as tall as its radius', await p.evaluate(() => { const M = Studio.mensrigs, low = (e) => { let b = 2; for (let r = 2; r < 6.5; r += 0.001) if (M.metal(r, e) < M.metal(b, e)) b = r; return b; }; const a = low(2), c = low(1); return Math.abs(M.high(a) - 2 * a) < 0.02 && Math.abs(M.high(c) - c) < 0.02 && a > 3.7 && a < 3.8 && c > 4.6 && c < 4.8; }));
+  // leafrig: a leaf trapped between two counts of squares
+  await go('#/i/m-mens/leaf', { 'draft:m-mens/leaf': { i: 3, lab: { data: [] } } });
+  ok('leafrig: squares of 2 cm trap it between 20 and 92 cm²', /inside5Crossed by the edge18At least20\.0\s?cm²At most92\.0\s?cm²Gap72\.0/.test(await rd()), await rd());
+  await p.click('.rg-ctl .nw-step[data-d="-1"]');
+  ok('leafrig: one step finer is 1.6 cm, 10 inside and 23 crossed', /inside10Crossed by the edge23/.test(await rd()) && /1\.6/.test(await p.$eval('.rg-ctl .val', (e) => e.textContent)), await rd());
+  for (let k = 0; k < 6; k++) await p.click('.rg-ctl .nw-step[data-d="-1"]');
+  ok('leafrig: it stops at 0.2 cm', await p.$eval('.rg-ctl .nw-step[data-d="-1"]', (e) => e.disabled) && /inside1238Crossed by the edge187/.test(await rd()), await rd());
+  ok('leafrig: the area always lies in the trap, the gap keeps close to one multiple of the side, and the wavy leaf has the larger one', await p.evaluate(() => { const M = Studio.mensrigs, all = M.SIDES.concat([0.1, 0.3]); const near = (k, A, g) => all.every((s) => { const t = M.trap(k, s); return t.lo < A && A < t.hi && Math.abs(t.y / s - g) < 0.055 * g; }); return near('plain', 53.3, 36.3) && near('lobed', 53.3, 51.5) && all.every((s) => M.trap('lobed', s).y > M.trap('plain', s).y); }));
+  ok('leafrig: the circle traps π, and more closely with smaller squares', await p.evaluate(() => { const M = Studio.mensrigs, t = (s) => { const q = M.squares('circle', s); return [q.whole.length * s * s / 25, (q.whole.length + q.crossed.length) * s * s / 25]; }; const a = t(1), b = t(0.5), c = t(0.1); return a[0] === 2.4 && a[1] === 3.52 && [a, b, c].every((x) => x[0] < Math.PI && Math.PI < x[1]) && c[1] - c[0] < b[1] - b[0] && b[1] - b[0] < a[1] - a[0]; }));
+  // bagrig: a jar in a bag, water and a stick
+  await go('#/i/m-mens/jar', { 'draft:m-mens/jar': { i: 2, lab: { data: [] } } });
+  ok('bagrig: 50 cm³ stands 0.8 cm deep in the first jar', /Depth of water0\.8\s?cm/.test(await rd()), await rd());
+  for (let k = 0; k < 11; k++) await p.click('.rg-ctl .nw-step[data-d="1"]');
+  ok('bagrig: 600 cm³ stands 10.0 cm deep, and there is no more water', /Depth of water10\.0\s?cm/.test(await rd()) && await p.$eval('.rg-ctl .nw-step[data-d="1"]', (e) => e.disabled), await rd());
+  ok('bagrig: the bag never shows the jar', await p.$eval('.iq-rig svg', (e) => !e.querySelector('.mr-jar') && /\?/.test(e.textContent)));
+  ok('bagrig: the second jar bends at 400 cm³, 5 cm deep, and every depth holds the water poured in', await p.evaluate(() => { const M = Studio.mensrigs, near = (a, b) => Math.abs(a - b) < 0.051; return near(M.depthOf('two', 400), 5) && near(M.depthOf('two', 600), 15) && near(M.depthOf('one', 420), 7) && [100, 250, 400, 450, 500, 600].every((v) => { const d = M.depthOf('two', v); return Math.abs((d <= 5 ? 80 * d : 400 + 20 * (d - 5)) - v) < 4.1; }); }));
   ok('no console errors', errs.length === 0, errs.slice(0, 3).join(' | '));
   console.log(res.join('\n'));
   await b.close();

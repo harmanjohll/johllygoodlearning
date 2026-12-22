@@ -48,6 +48,21 @@
      ends, which need stiffness (Wikipedia, Drink can, Fabrication
      process, a section that gives no references, read 22 Dec 2026): the
      screen gives no thickness and no measurements of a real can.
+   - How big is a leaf? goes a step beyond the syllabus, which finds the
+     areas of figures with straight sides and of circles: it traps an
+     area between the squares wholly inside and all the squares touched.
+     Both leaves are drawn by a rule, to cover 53.3 cm² with edges of
+     28.7 cm and 38.7 cm, and the squares are counted exactly. That the
+     gap is close to proportional to the side holds for squares that are
+     small beside the leaf. The circle has a radius of 5 cm with its
+     centre where grid lines cross.
+   - The jar in the bag: both jars are made up, and the walls have no
+     thickness. A rain gauge with a funnel of ten times the area of its
+     tube is the standard one of the United States National Weather
+     Service: a funnel 8 in across above a cylinder 2.525 in across, and
+     (8 ÷ 2.525)² = 10.0 (Wikipedia, Rain gauge, read 22 Dec 2026). The
+     screen says only "one standard rain gauge", and its picture is not
+     to scale from top to bottom.
    Copy rule: no hyphens or dashes in any visible text.
    ========================================================= */
 (function () {
@@ -1128,6 +1143,292 @@
 
           { type: 'next', title: 'Ask your next question', ask: 'What would you investigate next?',
             ideas: ['How close are the tins in my kitchen to the best shape?', 'How much metal would be wasted by cutting circles out of a sheet?', 'If a tin holds twice as much, does it need twice the metal?', 'Which shape of any kind holds 330\u00a0cm³ with the least surface?'] },
+        ] },
+
+      { id: 'leaf', shape: 'direct', title: 'How big is a leaf?', mins: 17,
+        question: 'A leaf has no base and no height. How can you find its area, and how sure can you be?',
+        finding: 'Squared paper traps an area between two numbers. The squares wholly inside the leaf give a number that is too small, and adding the ones its edge crosses gives a number that is too large. The gap between the two was directly proportional to the side of the square: half the side, half the gap. A leaf with the same area and a longer edge had larger gaps, because its edge crossed more squares. The same trap closes on the area of a circle, and so on π.',
+        sets: { data: 'smooth leaf', data2: 'wavy leaf' },
+        vars: {
+          x: { label: 'side of each square', unit: 'cm', min: 0, max: 2.4, major: 0.4, minor: 0.1, dp: 1 },
+          y: { label: 'gap', unit: 'cm²', min: 0, max: 120, major: 20, minor: 4, dp: 1, tdp: 0 },
+          cols: [{ k: 'x', label: 'side', unit: 'cm', dp: 1 }, { k: 'lo', label: 'at least', unit: 'cm²', dp: 1 }, { k: 'hi', label: 'at most', unit: 'cm²', dp: 1 }, { k: 'y', label: 'gap', unit: 'cm²', dp: 1 }],
+          key: 'tl',
+        },
+        model: (x) => 36.2 * x, model2: (x) => 51 * x,
+        links: [
+          { to: 'lm-units', text: 'A square with half the side has a quarter of the area, and one with a tenth of the side has a hundredth. That is why 1\u00a0cm² is 100\u00a0mm².' },
+          { to: 'm-prop', text: 'The gap is directly proportional to the side of the square. Your line goes through the origin.' },
+          { to: 'lp-acc', text: 'A finer scale gives a more precise measurement. Here the scale is the paper.' },
+          { to: 'lb-adapt', text: 'Leaves on a dim forest floor are often large. To say how large, somebody has to measure an area with no straight sides.' },
+        ],
+        screens: [
+          { type: 'number', title: 'Too small',
+            text: 'A leaf lies on squared paper. Each square has a side of 2\u00a0cm. The darker squares are wholly inside the leaf.',
+            fig: { type: 'leaffig', of: 'plain', s: 2 },
+            ask: 'What is the area of the darker squares altogether?', unit: 'cm²', answer: 20,
+            hint: 'How many are there? What is the area of one of them?', hint2: 'There are 5, and each is 2\u00a0cm by 2\u00a0cm.',
+            why: `${M('5 × 2 × 2 = 20')}, or 20\u00a0cm². The leaf covers all of these and more, so its area is at least 20\u00a0cm².` },
+
+          { type: 'number', title: 'Too large',
+            text: 'The edge of the leaf crosses 18 more squares. The leaf fits inside those 18 and the 5 darker ones together.',
+            fig: { type: 'leaffig', of: 'plain', s: 2 },
+            ask: 'What is the area of all of these squares together?', unit: 'cm²', answer: 92,
+            hint: 'How many squares is that altogether?', hint2: 'There are 23 squares, and each has an area of 4\u00a0cm².',
+            why: `${M('(5 + 18) × 4 = 92')}, or 92\u00a0cm². So the leaf has an area of at least 20\u00a0cm² and at most 92\u00a0cm². The gap between them is 72\u00a0cm², far too wide to be useful yet.` },
+
+          { type: 'predict', title: 'Wonder',
+            text: 'Smaller squares follow the edge more closely, so the gap should close.',
+            ask: 'You halve the side of the squares. What happens to the gap?',
+            options: ['It falls to about half of what it was', 'It falls to about a quarter of what it was', 'It falls, but by no amount you could predict', 'It stays the same, as the leaf is the same'],
+            after: 'Your prediction is saved. Now change the paper.' },
+
+          { type: 'run', title: 'Change the paper',
+            ask: 'Change the size of the squares and record the gap each time. Take at least six sizes.',
+            rig: { type: 'leafrig' }, need: 6, max: 8,
+            enough: (lab, set) => { const xs = lab[set].map((r) => r.x); return Math.min(...xs) > 0.4 ? 'You have no small squares yet. Try a side of 0.4\u00a0cm or less.' : Math.max(...xs) < 1.6 ? 'You have no large squares yet. Try a side of 2\u00a0cm.' : ''; },
+            start: 'Choose a size and watch which squares the edge crosses. Then record it.', more: 'Change the size and record another.',
+            auto: [2, 1.6, 1.2, 1, 0.8, 0.5, 0.2],
+            why: 'The leaf never changed. Only the squares did, and the two numbers closed in on its area.' },
+
+          { type: 'plot', title: 'Plot it',
+            ask: 'Plot each gap: across to the side of the square, then up to the gap.' },
+
+          { type: 'fitline', title: 'Draw the line of best fit',
+            ask: 'Drag the two ends of the line until it runs through the middle of your crosses.',
+            why: 'The crosses sit a little either side of the line, because the number of squares crossed depends a little on how the paper happens to lie.' },
+
+          { type: 'verdict', title: 'Were you right?',
+            ask: 'Does your graph support your prediction?', truth: [0],
+            yes: 'It supports it. Your line runs through the origin, so the gap is directly proportional to the side of the square. Half the side leaves half the gap.',
+            no: 'It does not. Your line runs through the origin, so the gap is directly proportional to the side of the square. Half the side leaves half the gap.' },
+
+          { type: 'choice', title: 'Why half?',
+            text: 'Half the side makes a square with a quarter of the area. Yet the gap falls only to about half.',
+            fig: { type: 'datatable', cols: ['Side in cm', 'Squares crossed', 'Area of each in cm²', 'Gap in cm²'], rows: [['2', '18', '4', '72'], ['1', '35', '1', '35'], ['0.5', '73', '0.25', '18.25']] },
+            ask: 'Why does it not fall to a quarter?',
+            options: ['The edge now crosses about twice as many squares', 'The edge now crosses about half as many squares', 'The leaf now has twice as many squares inside it', 'The edge crosses the same squares, only cut smaller'], answer: 0,
+            wrong: { 1: 'Read down the second column.', 2: 'Which squares make the gap, the ones inside or the ones on the edge?', 3: 'Read down the second column. Does the number stay the same?' },
+            hint: 'The gap is made of the squares crossed. How many are there at each size?',
+            why: `Along an edge of the same length, squares half as wide are crossed about twice as often. Each has a quarter of the area, and ${M('2 × ¼ = ½')}.` },
+
+          { type: 'number', title: 'Graph paper',
+            text: 'Ordinary graph paper has squares with a side of 1\u00a0mm. With a side of 1\u00a0cm the gap was 35\u00a0cm².',
+            ask: 'About what gap would you expect on graph paper?', unit: 'cm²', answer: 3.5, tol: 0.3,
+            hint: 'How many times smaller is the side of the square?', hint2: '1\u00a0mm is a tenth of 1\u00a0cm.',
+            why: `A tenth of the side leaves about a tenth of the gap: ${M('35 ÷ 10 = 3.5')}, or 3.5\u00a0cm². Counted square by square, it comes to 3.7\u00a0cm².` },
+
+          { type: 'number', title: 'What it costs',
+            text: 'That small gap has a price, because somebody must count the squares. The leaf covers about 53\u00a0cm².',
+            ask: 'About how many squares with a side of 1\u00a0mm does it cover?', answer: 5300, tol: 60,
+            hint: 'How many of these squares fill 1\u00a0cm²?', hint2: '1\u00a0cm² is 10 rows of 10 squares.',
+            why: `1\u00a0cm² is ${M('10 × 10 = 100')} of these squares, so the leaf covers about ${M('53 × 100 = 5300')}. The gap is ten times smaller, and the counting is a hundred times longer.` },
+
+          { type: 'number', title: 'If you must give one number',
+            text: 'With squares of 1\u00a0cm, the area is at least 37\u00a0cm² and at most 72\u00a0cm². A friend asks for one number.',
+            ask: 'What is halfway between the two?', unit: 'cm²', answer: 54.5,
+            hint: 'Add them, then halve.',
+            why: `${M('(37 + 72) ÷ 2 = 54.5')}. Some of the crossed squares are nearly all leaf and others are nearly empty, so taken together about half of them is covered. The leaf really covers 53.3\u00a0cm². Counting only the squares that are more than half covered works for the same reason.` },
+
+          { type: 'aim', title: 'Order your own paper',
+            text: 'You want to trap the area of this leaf with a gap of 11\u00a0cm². A printer can make squares of any size.',
+            ask: 'What side should the squares have? Give it to 1 decimal place.',
+            rig: { type: 'leafrig' }, unit: 'cm', range: [0.2, 2],
+            outside: () => 'The printer makes squares with a side from 0.2\u00a0cm to 2\u00a0cm.',
+            before: 'Work it out from your line first. Then the squares are printed and counted.',
+            answer: 0.3,
+            goal: (row, v) => (Math.abs(row.y - 11) <= 0.6 ? '' : `Squares with a side of ${v}\u00a0cm leave a gap of ${row.y.toFixed(1)}\u00a0cm², which is too ${row.y > 11 ? 'large' : 'small'}.`),
+            hint: 'What gap does your line give for a side of 1\u00a0cm?', hint2: 'The gap is about 36 times the side, so divide 11 by 36.',
+            why: `Your line gives about 36\u00a0cm² of gap for each centimetre of side, and ${M('11 ÷ 36 ≈ 0.3')}. The squares gave 11.1\u00a0cm².` },
+
+          { type: 'choice', title: 'A leaf with bays', guess: 'later',
+            text: 'This leaf covers the same area as the first, to within 0.1\u00a0cm². But its edge goes in and out, so it is about a third longer.',
+            fig: { type: 'leaffig', of: 'lobed', s: 0 },
+            ask: 'How will its gaps compare with those of the first leaf?',
+            options: ['They will be larger, whatever the size of the squares', 'They will be smaller, whatever the size of the squares', 'They will be the same, as the two areas are the same', 'They will be larger, but only with the largest squares'], answer: 0 },
+
+          { type: 'run', title: 'Trap the second leaf', set: 'data2',
+            ask: 'Record the gap for at least five sizes of square.',
+            rig: { type: 'leafrig', leaf: 'lobed' }, need: 5, max: 8,
+            enough: (lab, set) => { const xs = lab[set].map((r) => r.x); return Math.min(...xs) > 0.4 ? 'You have no small squares yet. Try a side of 0.4\u00a0cm or less.' : Math.max(...xs) < 1.6 ? 'You have no large squares yet. Try a side of 2\u00a0cm.' : ''; },
+            start: 'Choose a size, then record the gap.', more: 'Change the size and record another.',
+            auto: [2, 1.6, 1.2, 0.8, 0.4, 0.2],
+            why: 'The same paper and nearly the same area. Only the edge is longer.' },
+
+          { type: 'plot', title: 'Plot them together', set: 'data2',
+            ask: 'Plot the wavy leaf on the same graph.' },
+
+          { type: 'choice', title: 'Compare the two lines',
+            fig: { type: 'iqgraph', fit: true },
+            ask: 'Why is the second line steeper?',
+            options: ['A longer edge crosses more squares, whatever their size', 'A larger leaf covers more squares, whatever their size', 'A longer edge makes each of the squares it crosses larger', 'A wavy leaf leaves more of the paper around it empty'], answer: 0,
+            wrong: { 1: 'How do the areas of the two leaves compare?', 2: 'Is the size of a square decided by the leaf, or by the paper?', 3: 'The gap is made only of the squares that the edge crosses.' },
+            hint: 'What is the same about the two leaves, and what is different?',
+            why: 'Both leaves cover about 53\u00a0cm². But the edge of the first is about 29\u00a0cm long and the edge of the second about 39\u00a0cm. A longer edge crosses more squares, and it is the crossed squares that make the gap.' },
+
+          { type: 'choice', title: 'Trap a circle',
+            text: 'A circle has a radius of 5\u00a0cm. With squares of 1\u00a0cm, 60 are wholly inside it and its edge crosses 28 more. Its area is π × 25.',
+            fig: { type: 'leaffig', of: 'circle', s: 1 },
+            ask: 'What do these squares prove about π?',
+            options: ['It is at least 2.4 and at most 3.52', 'It is at least 1.12 and at most 2.4', 'It is exactly 2.96, which is halfway', 'It is at least 60 and at most 88'], answer: 0,
+            wrong: { 1: 'The edge crosses 28 squares. Does the circle cover only those?', 2: 'Halfway is a good guess. Is it a proof?', 3: 'Those are the areas. How do you get from an area back to π?' },
+            hint: 'The area is at least 60 and at most 88. Divide by 25.',
+            why: `${M('60 ÷ 25 = 2.4')} and ${M('88 ÷ 25 = 3.52')}. Nobody told the squares what π is, and still they caught it. With squares of 1\u00a0mm the trap closes to between 3.05 and 3.21.` },
+
+          { type: 'write', title: 'Explain it', ask: 'How can squared paper find the area of a leaf, and what decides how sure you can be?',
+            placeholder: 'The area of the leaf is at least…',
+            starters: ['The squares wholly inside', 'The squares that the edge crosses', 'If the side of the squares is halved,', 'A leaf with a longer edge'],
+            points: ['A claim: the area lies between the squares wholly inside and all the squares the leaf touches', 'Evidence from your graph: the gap is directly proportional to the side of the square', 'A reason: with half the side, the edge crosses twice as many squares, each a quarter as large'],
+            model: (lab) => { const v = (lab.data || []).slice().sort((a, b) => b.x - a.x), q = (r) => `${r.y}\u00a0cm² with a side of ${r.x}\u00a0cm`; return `The squares wholly inside the leaf give an area that is too small, and adding the squares its edge crosses gives one that is too large. The area is trapped between them. ${v.length > 1 ? `My gap was ${q(v[0])}, and only ${q(v[v.length - 1])}. ` : ''}The gap is directly proportional to the side of the square. With half the side, the edge crosses about twice as many squares, but each has a quarter of the area, so the gap is halved. Smaller squares make me surer, though there are far more of them to count. A leaf with a longer edge has a larger gap, even if its area is the same.`; } },
+
+          { type: 'next', title: 'Ask your next question', ask: 'What would you investigate next?',
+            ideas: ['Does it matter where on the paper the leaf lies?', 'What is the area of my own hand?', 'How long is the edge of a leaf, and does my answer depend on the ruler?', 'How many times larger is a leaf from the shade than one from the sun?'] },
+        ] },
+
+      { id: 'jar', shape: 'direct', title: 'The jar in the bag', mins: 17,
+        question: 'A jar is hidden in a bag. You may only pour in water and dip in a stick. What can you find out about it?',
+        finding: 'The depth of the water drew the jar. In the first jar the depth was directly proportional to the water poured in, so its cross section was the same all the way up: 60\u00a0cm². It turned out to have six sides, and the water could never have said so, because water knows only the area. In the second jar the graph bent at a depth of 5\u00a0cm. Below the bend the cross section was 80\u00a0cm² and above it 20\u00a0cm², so a wide jar with a narrow neck was hidden in the bag. The steeper the graph, the narrower the jar.',
+        sets: { data: 'first jar', data2: 'second jar' },
+        vars: {
+          x: { label: 'water poured in', unit: 'cm³', min: 0, max: 600, major: 100, minor: 20, dp: 0 },
+          y: { label: 'depth', unit: 'cm', min: 0, max: 16, major: 2, minor: 0.5, dp: 1, tdp: 0 },
+          key: 'tl',
+        },
+        model: (x) => x / 60, model2: (x) => (x <= 400 ? x / 80 : 5 + (x - 400) / 20),
+        links: [
+          { to: 'm-vol', text: 'The volume of a prism is the area of its cross section × its height. Here you ran that backwards, from a volume and a height to an area.' },
+          { to: 'm-grad', text: 'The gradient of each part of your graph is the rise for each cm³, and it is steeper where the jar is narrower.' },
+          { to: 'lp-displ', text: 'A measuring cylinder is a jar with the same cross section all the way up, so its marks can be equally spaced.' },
+          { to: 'lg-budget', text: 'A rain gauge catches rain with a wide funnel and measures it in a narrow tube, so that a thin layer of rain stands tall enough to read.' },
+        ],
+        screens: [
+          { type: 'number', title: 'A jar you can see',
+            text: 'A jar has straight sides. Its cross section has an area of 50\u00a0cm² all the way up. You pour in 300\u00a0cm³ of water.',
+            ask: 'How deep is the water?', unit: 'cm', answer: 6,
+            hint: 'The water is a prism. You know its volume and the area of its cross section.', hint2: 'Area of cross section × depth = volume, so 50 × depth = 300.',
+            why: `${M('300 ÷ 50 = 6')}, or 6\u00a0cm. If you know the jar, you can work out the depth. Now let us go the other way.` },
+
+          { type: 'predict', title: 'Wonder',
+            text: 'A jar stands in this bag, and nobody will tell you what it looks like. You may pour in water, and dip in a stick to see how deep it is.',
+            ask: 'What could the water tell you about the jar?',
+            options: ['The area of its cross section at every height', 'Whether its cross section is round or square', 'Only how much water it can hold when it is full', 'Nothing at all, until somebody opens the bag'],
+            after: 'Your prediction is saved. Now pour in some water.' },
+
+          { type: 'run', title: 'Pour and dip',
+            ask: 'Pour in some water and record the depth. Take at least six readings, up to 500\u00a0cm³ or more.',
+            rig: { type: 'bagrig' }, need: 6, max: 13,
+            enough: (lab, set) => { const xs = lab[set].map((r) => r.x); return Math.max(...xs) < 500 ? 'You have only looked at the lower part of the jar. Pour in 500\u00a0cm³ or more.' : Math.min(...xs) > 200 ? 'You have nothing from near the bottom of the jar. Record a depth with 200\u00a0cm³ or less.' : ''; },
+            start: 'Pour in some water, look at the wet part of the stick, then record.', more: 'Pour in more water and record another.',
+            auto: [100, 200, 300, 400, 500, 600],
+            why: 'You have never seen this jar. Everything you know about it is in this table.' },
+
+          { type: 'plot', title: 'Plot it',
+            ask: 'Plot each reading: across to the water poured in, then up to the depth.' },
+
+          { type: 'fitline', title: 'Draw the line of best fit',
+            ask: 'Drag the two ends of the line until it runs through the middle of your crosses.',
+            why: 'The depths are read to the nearest 0.1\u00a0cm, so a cross may sit a hair above or below the line.' },
+
+          { type: 'choice', title: 'What the line says',
+            text: 'Your graph is a straight line through the origin.',
+            fig: { type: 'iqgraph', fit: true },
+            ask: 'What does that tell you about the jar?',
+            options: ['Its cross section is the same all the way up', 'Its cross section gets larger on the way up', 'Its cross section gets smaller on the way up', 'Its cross section is a circle all the way up'], answer: 0,
+            wrong: { 1: 'In a wider part the same water would lift the level less. Does your line flatten out?', 2: 'In a narrower part the same water would lift the level more. Does your line get steeper?', 3: 'Would a square jar give a line that is not straight?' },
+            hint: 'Every 100\u00a0cm³ lifted the water by the same amount. Where would it not?',
+            why: 'Every 100\u00a0cm³ lifts the water by about 1.7\u00a0cm, near the bottom and near the top alike. So there is as much room for water at one height as at any other.' },
+
+          { type: 'number', title: 'How much room?',
+            text: 'The water in the jar is a prism, so its volume is the area of its cross section × its depth.',
+            fig: { type: 'iqgraph', fit: true },
+            ask: 'Use a point on your line. What is the area of the cross section?', unit: 'cm²', answer: 60, tol: 3.5,
+            hint: 'Choose a point far from the origin. You know a volume and a depth.', hint2: 'Divide the volume by the depth.',
+            why: `With 600\u00a0cm³ the water is 10\u00a0cm deep, and ${M('600 ÷ 10 = 60')}. So the cross section is 60\u00a0cm². You have measured a jar that you have never seen.` },
+
+          { type: 'choice', title: 'Out of the bag',
+            text: 'Here are three jars. Each has a cross section of 60\u00a0cm² all the way up.',
+            fig: { type: 'sofig', w: 326, h: 170, parts: [{ poly: [[0, 4.16], [2.4, 0], [7.2, 0], [9.6, 4.16], [7.2, 8.32], [2.4, 8.32]], axis: 'y', len: 12 }, { round: 4.37, axis: 'y', len: 12, at: [14, 0, 0] }, { poly: [[0, 0], [7.75, 0], [7.75, 7.75], [0, 7.75]], axis: 'y', len: 12, at: [28, 0, 0] }], aria: 'Three jars of the same height: one with six sides, one that is round and one that is square' },
+            ask: 'Which of them could be the jar in the bag?',
+            options: ['Any one of the three jars', 'Only the round one', 'Only the square one', 'Only the one with six sides'], answer: 0,
+            wrong: { 1: 'What did the water measure: the outline of the cross section, or its area?', 2: 'What did the water measure: the outline of the cross section, or its area?', 3: 'What did the water measure: the outline of the cross section, or its area?' },
+            hint: 'Pour 60\u00a0cm³ into each. How far does the water rise?',
+            why: 'In each of them 60\u00a0cm³ lifts the water by 1\u00a0cm, so all three draw the same line. The bag comes off, and yours has six sides. It is a honey jar, and no amount of water could have told you.' },
+
+          { type: 'aim', title: 'Exactly 7\u00a0cm deep',
+            text: 'The honey jar goes back into its bag. This time you want the water to be exactly 7.0\u00a0cm deep.',
+            ask: 'How much water must you pour in?',
+            rig: { type: 'bagrig' }, unit: 'cm³', range: [0, 600], whole: true, notWhole: 'Give a whole number of cubic centimetres.',
+            outside: () => 'You have 600\u00a0cm³ of water, and no more.',
+            before: 'Work it out first. Then your water is poured in and measured.',
+            answer: 420,
+            goal: (row, v) => (Math.abs(row.y - 7) < 0.05 ? '' : `With ${v}\u00a0cm³ the water is ${row.y.toFixed(1)}\u00a0cm deep, which is too ${row.y > 7 ? 'deep' : 'shallow'}.`),
+            hint: 'How much water does each centimetre of depth need?', hint2: 'The water is a prism with a cross section of 60\u00a0cm² and a height of 7\u00a0cm.',
+            why: `${M('60 × 7 = 420')}, or 420\u00a0cm³.` },
+
+          { type: 'run', title: 'A second bag', set: 'data2',
+            ask: 'Another jar, in another bag. Record at least eight depths, and pour in all 600\u00a0cm³.',
+            rig: { type: 'bagrig', jar: 'two' }, need: 8, max: 13,
+            enough: (lab, set) => { const xs = lab[set].map((r) => r.x); return Math.max(...xs) < 600 ? 'Keep pouring until all 600\u00a0cm³ is in.' : xs.filter((x) => x > 400).length < 3 ? 'Something changed near the top. Record a depth at every 50\u00a0cm³ from 400\u00a0cm³ up.' : xs.filter((x) => x < 400).length < 3 ? 'You have few readings from the lower part. Record some with less than 400\u00a0cm³.' : ''; },
+            start: 'Pour in some water, then record the depth.', more: 'Pour in more water and record another.',
+            auto: [100, 200, 300, 400, 450, 500, 550, 600],
+            why: 'Compare the last few readings with the first few. Something happened inside that bag.' },
+
+          { type: 'plot', title: 'Plot them together', set: 'data2',
+            ask: 'Plot the second jar on the same graph.' },
+
+          { type: 'choice', title: 'The bend',
+            text: 'The second graph is two straight lines. They meet at 400\u00a0cm³, where the water is 5\u00a0cm deep.',
+            fig: { type: 'iqgraph', fit: true },
+            ask: 'What is the jar like above 5\u00a0cm?',
+            options: ['It is narrower than it is below', 'It is wider than it is below', 'It is the same as it is below', 'It has a hole that lets water out'], answer: 0,
+            wrong: { 1: 'In a wider part, would the same water lift the level more or less?', 2: 'Then why does the line bend?', 3: 'If water were leaking out, would the level rise faster or more slowly?' },
+            hint: 'After the bend, does each 50\u00a0cm³ lift the water more than before, or less?',
+            why: `Below the bend the cross section is ${M('400 ÷ 5 = 80')}, or 80\u00a0cm². Above it, the same water climbs much further, so there is less room for it at each height.` },
+
+          { type: 'number', title: 'How narrow?',
+            text: 'The last 200\u00a0cm³ of water lifted the level from 5\u00a0cm to 15\u00a0cm.',
+            ask: 'What is the area of the cross section above the bend?', unit: 'cm²', answer: 20,
+            hint: 'How far did that 200\u00a0cm³ lift the water?', hint2: 'Use only the water poured in after the bend, and only the depth that it added.',
+            why: `That water filled a prism 10\u00a0cm high, and ${M('200 ÷ 10 = 20')}, so the cross section is 20\u00a0cm². Dividing all 600\u00a0cm³ by all 15\u00a0cm gives 40\u00a0cm², which is true of neither part.` },
+
+          { type: 'choice', title: 'Draw it from the water', keepOrder: true, cols: true,
+            text: 'Four jars, seen from the side.',
+            fig: { type: 'jarfig', jars: [{ name: 'A', p: [[2.52, 0], [2.52, 5], [5.05, 5], [5.05, 15]] }, { name: 'B', p: [[3.6, 0], [3.6, 15]] }, { name: 'C', p: [[5.05, 0], [5.05, 5], [2.52, 5], [2.52, 15]] }, { name: 'D', p: [[5.05, 0], [2.52, 15]] }], aria: 'Four jars from the side. A is narrow at the bottom and wide above. B has straight sides. C is wide at the bottom and narrow above. D narrows smoothly from the bottom to the top' },
+            ask: 'Which one was in the second bag?',
+            options: ['Jar A', 'Jar B', 'Jar C', 'Jar D'], answer: 2,
+            wrong: { 0: 'Which part filled slowly, the bottom or the top?', 1: 'A jar with straight sides gives one straight line. Yours has a bend.', 3: 'This one narrows all the way up. Would its graph have any straight part?' },
+            hint: 'Two straight parts mean two parts with straight sides. Which part is wider?',
+            why: 'Jar C is wide for the first 5\u00a0cm and narrow after that, with straight sides in both parts. Jar D narrows all the way up, so its graph would be a curve that gets steeper and steeper.' },
+
+          { type: 'verdict', title: 'Were you right?',
+            ask: 'Think back to your prediction. Did the water tell you what you expected?', truth: [0],
+            yes: 'It did. Each slope of your graph gives the area of the cross section at that height, though never its outline.',
+            no: 'It told you something else. Each slope of your graph gives the area of the cross section at that height, though never its outline.' },
+
+          { type: 'choice', title: 'A vase',
+            text: 'Water runs into this vase at a steady rate. The vase is narrow at the bottom and gets wider all the way up.',
+            fig: { type: 'jarfig', k: 11, jars: [{ p: [[1.6, 0], [6, 14]], wet: 4 }], aria: 'A vase that is narrow at the bottom and widens smoothly to the top, with a little water in it' },
+            ask: 'What would its graph of depth against water look like?',
+            options: ['A curve that is steep at first, then less and less steep', 'A curve that is gentle at first, then more and more steep', 'A straight line through the origin, as the flow is steady', 'Two straight lines that meet at a bend halfway up it'], answer: 0,
+            wrong: { 1: 'Is the vase narrower near the bottom or near the top?', 2: 'The flow is steady. Is the area of the cross section?', 3: 'A bend needs a sudden change in width. Is there one here?' },
+            hint: 'Where does 50\u00a0cm³ lift the water most?',
+            why: 'Near the bottom there is little room, so the water climbs fast. Higher up, the same water spreads over a wider cross section and lifts the level less and less.' },
+
+          { type: 'number', title: 'A rain gauge',
+            text: 'One standard rain gauge catches rain in a wide funnel. The rain runs down into a narrow tube, whose cross section has a tenth of the area of the funnel. One night, 8\u00a0mm of rain falls.',
+            fig: { type: 'jarfig', k: 9, jars: [{ p: [[1.6, 0], [1.6, 12], [5.06, 15], [5.06, 17]] }], aria: 'A rain gauge from the side: a wide funnel above a narrow tube' },
+            ask: 'How deep is the water in the tube?', unit: 'mm', answer: 80,
+            hint: 'The volume of water is the same. What happens to its depth in a smaller cross section?', hint2: 'A tenth of the area needs ten times the depth.',
+            why: 'The same water with a tenth of the room stands ten times as deep: 80\u00a0mm. A thin layer of rain that would be hard to measure in a bucket is easy to read in the tube.' },
+
+          { type: 'write', title: 'Explain it', ask: 'How can water show you the shape of a jar that you cannot see, and what can it never show you?',
+            placeholder: 'The depth of the water shows…',
+            starters: ['A straight line means', 'Where the graph is steeper,', 'The area of the cross section is', 'The water cannot show'],
+            points: ['A claim: the graph of depth against water gives the area of the cross section at every height', 'Evidence: 60\u00a0cm² for the first jar, and 80\u00a0cm² then 20\u00a0cm² for the second', 'A reason: the narrower the jar, the further the same water rises', 'A limit: jars with the same area give the same graph, whatever their outline'],
+            model: () => 'The graph of depth against water gives the area of the jar’s cross section at every height. The first jar gave a straight line through the origin, so its cross section is the same all the way up, and 600 ÷ 10 = 60\u00a0cm². The second graph bends at a depth of 5\u00a0cm. Below it the cross section is 400 ÷ 5 = 80\u00a0cm², and above it 200 ÷ 10 = 20\u00a0cm². The graph is steeper there because in a narrower part the same water has to rise further. But water measures only an area. A round jar, a square jar and a jar with six sides would all give the same line if their cross sections had the same area.' },
+
+          { type: 'next', title: 'Ask your next question', ask: 'What would you investigate next?',
+            ideas: ['What would the graph of my own water bottle look like?', 'If I drop in marbles, does the level rise by the same amount in both jars?', 'Which shape of glass looks the fullest with the same drink in it?', 'Could I draw a jar for any graph that a friend gives me?'] },
         ] },
     ],
 
