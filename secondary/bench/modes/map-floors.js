@@ -265,6 +265,7 @@
     ['lg-wman', 'Managing water', 'Water is managed by laws against pollution to improve its quality, conservation to use less, technologies such as desalination, and imports agreed with other countries.', 'Geography, Topic 1.1'],
   ]);
   add('g-forest', [
+    ['lg-chars', 'What the two forests are like', 'Tropical rainforests and mangroves are evergreen, with many plant species; a rainforest grows in layers (undergrowth, canopy, emergent), and a mangrove changes from the sea to the land in zones.', 'Geography, Topic 1.2'],
     ['lg-tropic', 'Where rainforests and mangroves grow', 'Tropical rainforests grow between the Tropics of Cancer and Capricorn, where the rainfall and mean temperature are high all year, as a climograph shows; mangroves grow on sheltered tropical coasts and river mouths.', 'Geography, Topic 1.2'],
     ['lg-adapt', 'How their plants are adapted', 'Rainforest trees have drip tip leaves and buttress roots; mangroves have roots that take in air above the mud and leaves that secrete salt.', 'Geography, Topic 1.2'],
     ['lg-forfn', 'What forests do', 'Rainforests and mangroves are habitats, store carbon, give out oxygen and protect the soil and coast from erosion.', 'Geography, Topic 1.2'],

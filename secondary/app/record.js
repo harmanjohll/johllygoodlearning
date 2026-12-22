@@ -42,7 +42,9 @@
   const day = (iso) => new Date(`${iso}T12:00:00`);
   const shift = (iso, n) => { const d = day(iso); d.setDate(d.getDate() + n); return P.iso(d); };
   const monday = (iso) => shift(iso, -((day(iso).getDay() + 6) % 7));
-  const short = (iso) => day(iso).toLocaleDateString('en-SG', { day: 'numeric', month: 'short' });
+  // Written out by hand: asking the browser to format a date sets up a formatter each time, and this page writes about 35.
+  const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sept', 'Oct', 'Nov', 'Dec'];
+  const short = (iso) => { const [, m, d] = iso.split('-').map(Number); return `${d} ${MONTHS[m - 1]}`; };
   const subjName = (id) => { const s = S.cat.subject(id); return s ? s.name : id; };
 
   /* ---------- the counts ---------- */

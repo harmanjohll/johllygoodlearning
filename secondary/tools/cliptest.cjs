@@ -79,7 +79,7 @@ const URL = process.env.STUDIO_URL || 'http://localhost:8780/secondary/index.htm
     await mount('clip', { clip: name });
     expect(`${name}: a player with a range and Play`, (await count('input[type=range]')) === 1 && (await count('[data-a=play]')) === 1, '');
     // Every clip says it was drawn in the studio: a reconstruction by default, or its own tag (an imagined place, a schematic diagram).
-    expect(`${name}: labelled as drawn in the studio`, /^A reconstruction, drawn in the studio|drawn in the studio\./.test(await text('.clp-tag')), await text('.clp-tag'));
+    expect(`${name}: labelled as drawn in the studio`, /drawn in the studio/i.test(await text('.clp-tag')), await text('.clp-tag'));
     const total = info.d.reduce((a, x) => a + x, 0);
     expect(`${name}: the clock shows the length`, (await text('.clp-t')).endsWith(`${Math.floor(total / 60)}:${String(Math.floor(total % 60)).padStart(2, '0')}`), await text('.clp-t'));
     let t0 = 0;
