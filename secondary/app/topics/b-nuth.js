@@ -549,6 +549,30 @@
         why: 'With little fibre the remains move slowly, so the large intestine has longer to take back water, and the faeces become hard and dry.' },
     ],
 
+    /* A question in parts (app/paper.js). Made up readings that follow the usual pattern of a sugar drink test: a healthy level
+       stays within about 4 to 8 mmol per litre, and in diabetes it starts high, rises further and falls slowly. */
+    paper: [
+      { id: 'sugar', title: 'After a sweet drink', uses: ['why', 'enzymes', 'health'],
+        stem: ['Two people, P and Q, each drink the same glucose drink. Their blood is tested every half an hour, and the graph shows how much sugar it holds. The unit, mmol per litre, measures concentration.', 'In a healthy person the level stays between about 4 and 8.'],
+        fig: { type: 'datagraph', x: { label: 'Time after the drink / minutes', to: 180, step: 30 }, y: { label: 'Sugar in the blood / mmol per litre', to: 16, step: 2, minor: 1 }, lines: [
+          { name: 'P', pts: [[0, 5], [30, 8], [60, 7], [90, 6.5], [120, 6], [150, 5.5], [180, 5]], smooth: true, dots: true, tag: [150, 3.8] },
+          { name: 'Q', pts: [[0, 8.5], [30, 12], [60, 15], [90, 14.5], [120, 13], [150, 11.5], [180, 10]], smooth: true, dots: true, tag: [142, 13] }] },
+        parts: [
+          { kind: 'read', marks: 1, type: 'number', lesson: 'health', unit: 'mmol per litre', ask: 'What is the highest level that P’s blood reaches?', answer: 8, slips: [{ v: 15, say: 'That is Q, the dashed line.' }],
+            why: 'P’s line is highest at 30 minutes, at 8 mmol per litre.' },
+          { kind: 'read', marks: 1, type: 'number', lesson: 'health', unit: 'mmol per litre', ask: 'How much higher is Q’s level than P’s, 120 minutes after the drink?', answer: 7, slips: [{ v: 13, say: '13 is Q’s level. The question asks how much higher it is than P’s.' }],
+            why: 'At 120 minutes Q is at 13 and P is at 6: 13 − 6 = 7.' },
+          { kind: 'explain', marks: 2, type: 'write', lesson: 'health', ask: 'One of the two has diabetes. Say who, and give two pieces of evidence from the graph.',
+            points: ['Q: the level is above the healthy range before the drink, at 8.5', 'It rises much higher, to 15, or it is still above 8 after three hours, while P stays in the range'],
+            model: 'Q. Before the drink Q’s level is already 8.5, above the healthy range. It then rises to 15 and is still at 10 after three hours, while P’s never goes above 8 and is back to 5. Q’s body cannot bring the sugar down to a healthy level.' },
+          { kind: 'explain', marks: 2, type: 'write', lesson: 'why', ask: 'P’s level has risen a great deal within half an hour of the drink. Explain why glucose can enter the blood so quickly.',
+            points: ['Glucose is already a small, soluble molecule, so it does not need to be digested', 'It is absorbed through the wall of the small intestine straight into the blood'],
+            model: 'Glucose is already a small, soluble molecule, so it needs no digestion. As soon as it reaches the small intestine it can be absorbed through the wall into the blood.' },
+          { kind: 'explain', marks: 2, type: 'write', lesson: 'enzymes', ask: 'On another day P eats brown rice instead. Predict how P’s line would differ from this one, and explain why.',
+            points: ['It would rise more slowly, and not as high', 'Starch must first be broken down into sugar by enzymes, and fibre slows this, so the sugar enters the blood little by little'],
+            model: 'The line would rise more slowly and not reach as high. The starch in rice is made of large molecules, which carbohydrases must first break down into sugar, and the fibre in brown rice slows this down. The sugar enters the blood little by little instead of all at once.' },
+        ] },
+    ],
     explain: [
       { q: 'Explain why the starch in a slice of bread must be digested before the body can use it.', marks: 3,
         points: ['Starch is made of large molecules that do not dissolve',

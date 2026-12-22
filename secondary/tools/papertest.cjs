@@ -5,6 +5,7 @@
 const { chromium } = require('playwright');
 const APP = 'http://localhost:8780/secondary/index.html';
 const W = +(process.argv.slice(2).find((a) => /^\d+$/.test(a)) || 390);
+const [PN, PM] = (process.env.PART || '1/1').split('/').map(Number); // PART=1/3: one question in three, to run them side by side
 const arg = (k) => (process.argv.find((a) => a.startsWith(`--${k}=`)) || '').slice(k.length + 3);
 const shots = arg('shots'), only = arg('only');
 let bad = 0, n = 0; const ok = (c, m, more) => { n++; if (!c) { bad++; console.log('FAIL ' + m + (more ? ': ' + String(more).slice(0, 300) : '')); } };
@@ -22,6 +23,15 @@ const SOLVE = {
   'p-meas/samples': [(r) => r[1][3] - r[1][2], (r) => r[0][1] / (r[0][3] - r[0][2]), null, null, (r) => (r.every((x) => x[1] / (x[3] - x[2]) < 13.6) ? 0 : -1)],
   'p-dyn/worlds': [(_, l) => 37 / (l[1].pts[1][1] / l[1].pts[1][0]), (_, l) => at(l[2], 10), null, () => 37 / 5],
   'p-tp/cups': [(_, l) => at(l[1], 40), (_, l) => at(l[0], 0) - at(l[0], 20)],
+  'c-exp/three': [(r) => r[0][1] - r[1][1], (r) => (r[2][1] / r[0][1]) * 100],
+  'c-part/four': [(r) => r.findIndex((x) => x[1] > 25), (r) => r[2][2] - r[2][1]],
+  'c-chg/nails': [(r) => r.findIndex((x) => x[1] === r[0][1] && x[2] === 'no') - 1, (r) => ((r[0][3] - 8) / 8) * 100],
+  'b-cell/count': [(r) => r[1][1] - r[2][1]],
+  'b-nuth/sugar': [(_, l) => Math.max(...l[0].pts.map((x) => x[1])), (_, l) => at(l[1], 120) - at(l[0], 120)],
+  'b-trs/muscle': [(r) => r[0][1] - r[0][2], (r) => (r[0][1] - r[0][3]) * (3000 / 100)],
+  'b-repro/lining': [(_, l) => l[0].pts.reduce((a, b) => (b[1] < a[1] ? b : a))[0], (_, l) => at(l[0], 14) - at(l[0], 5)],
+  'b-eco/reef': [null, (r) => Math.max(...r.map((x) => x[1])) - r[0][1]],
+  'g-water/person': [(r) => (near(r[4][1] / r[3][1], 1 / 3) ? 0 : -1), (r) => (r[1][1] - r[2][1]) * 4 * 30],
   'p-elec/bill': [(r) => r.map((x) => x[1]).indexOf(Math.max(...r.map((x) => x[1]))), (r) => (r[2][1] / 1000) * r[2][2], (r) => (r[2][1] / 1000) * r[2][2] * 30 * 0.3],
 };
 (async () => {
@@ -29,7 +39,7 @@ const SOLVE = {
   const ctx = await b.newContext({ viewport: { width: W, height: W < 600 ? 844 : 1100 }, deviceScaleFactor: shots ? 2 : 1 });
   const p = await ctx.newPage(); p.on('pageerror', (e) => errs.push(e.message)); p.on('console', (m) => { if (m.type() === 'error') errs.push(m.text()); });
   await p.goto(APP); await p.waitForSelector('.hm-hello');
-  const all = await p.evaluate((o) => Object.values(Studio.TOPICS).flatMap((T) => (T.paper || []).map((q) => ({ t: T.id, q: JSON.parse(JSON.stringify(q)), lessons: T.lessons.map((L) => L.id) }))).filter((e) => !o || e.t === o), only);
+  const all = await p.evaluate((o) => Object.values(Studio.TOPICS).flatMap((T) => (T.paper || []).map((q) => ({ t: T.id, q: JSON.parse(JSON.stringify(q)), lessons: T.lessons.map((L) => L.id) }))).filter((e) => !o || e.t === o), only).then((a) => a.filter((_, i) => i % PM === PN - 1));
   const go = async (h) => { await p.evaluate((x) => { location.hash = x; }, h); await p.waitForTimeout(140); };
   const store = () => p.evaluate(() => JSON.parse(localStorage.getItem('jgl.sec') || '{}').paper || {});
   const scan = async (tag) => {
@@ -103,7 +113,7 @@ const SOLVE = {
     for (let k = 1; k < q.parts.length; k++) { await answer(); await next(); } rec = (await store())[`${t}:${q.id}`]; ok(rec.got === total, `${id}: marks from before are kept`, JSON.stringify(rec));
   }
   // Offered on the home page once every lesson it needs is done, and again after the lesson that completes them.
-  if (!only) {
+  if (!only && PN === 1) {
     await p.evaluate(() => { const L = {}, T = Studio.TOPICS['p-tp']; T.lessons.forEach((x) => { L['p-tp/' + x.id] = { done: '2026-01-05T08:00:00.000Z', first: 5, questions: 5 }; }); localStorage.setItem('jgl.sec', JSON.stringify({ lessons: L })); }); await p.goto(APP + '#/'); await p.reload(); await p.waitForSelector('.hm-hello');
     ok(await p.evaluate(() => Studio.paper.waiting().map((w) => w.tid).join()) === 'p-tp' && /A question in parts/.test(await p.evaluate(() => Studio.paper.card())), 'home: the one he is ready for');
     ok(/Two cups of tea/.test(await p.evaluate(() => Studio.paper.opened('p-tp', 'keep'))) && (await p.evaluate(() => Studio.paper.opened('p-tp', 'expand'))) === '', 'after a lesson: offered only by a lesson it uses');

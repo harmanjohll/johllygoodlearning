@@ -577,6 +577,25 @@
         why: 'Acid rain reacts with the calcium carbonate, forming a salt, water and carbon dioxide, so the stone is slowly eaten away: a harm caused by a chemical change.' },
     ],
 
+    /* A question in parts (app/paper.js). The four tubes are those of the lesson; the masses are made up to read clearly. */
+    paper: [
+      { id: 'nails', title: 'Weighing the rust', uses: ['mass', 'kinds'],
+        stem: 'Four iron nails, each of mass 8.00 g, are left in four tubes for two weeks. Each nail is then dried, with any rust still on it, and weighed again.',
+        fig: { type: 'datatable', cols: ['Tube', 'Air', 'Water', 'Mass after / g'], rows: [['A', 'yes', 'yes', '8.12'], ['B', 'yes', 'no', '8.00'], ['C', 'no', 'yes', '8.00'], ['D', 'yes', 'yes, salty', '8.31']] },
+        parts: [
+          { kind: 'read', marks: 1, type: 'choice', lesson: 'kinds', ask: 'Which tube, compared with tube A, shows that iron needs water in order to rust?', options: ['Tube B', 'Tube C', 'Tube D', 'Tubes C and D together'], answer: 0,
+            why: 'A fair comparison changes one thing. Tube B differs from tube A only in having no water, and its nail did not rust.' },
+          { kind: 'work', marks: 2, type: 'number', lesson: 'mass', unit: '%', ask: 'By what percentage did the mass of the nail in tube A increase?', answer: 1.5,
+            slips: [{ v: 0.12, marks: 1, say: '0.12 g is the increase in mass. Compare it with the 8.00 g at the start to make a percentage.' }, { v: 12, say: 'The increase is 0.12 g, not 12 g, and it is compared with 8.00 g.' }, { v: 1.48, tol: 0.005, marks: 1, say: 'The increase is right, but compare it with the mass before, 8.00 g, not after.' }],
+            why: 'The increase is 8.12 − 8.00 = 0.12 g, and 0.12 ÷ 8.00 × 100% = 1.5%.' },
+          { kind: 'explain', marks: 2, type: 'write', lesson: 'mass', ask: 'In a chemical reaction no atoms are made. Explain why the nail in tube A still gained mass.',
+            points: ['The iron combined with oxygen, and with water, from around the nail to make rust', 'The atoms that joined the nail have mass; the total mass of everything that reacted did not change'],
+            model: 'As the nail rusted, iron combined with oxygen from the air and with water. Those atoms were already in the tube, but not in the nail, so when they joined it the nail gained their mass. Count the iron, the oxygen and the water together, and the total mass is the same before and after.' },
+          { kind: 'judge', marks: 2, type: 'write', lesson: 'kinds', ask: 'A student concludes, “The nail in tube D rusted the most, so iron needs salt in order to rust.” Use the table to say what is right and what is wrong in this.',
+            points: ['Wrong: the nail in tube A rusted with no salt, so salt is not needed', 'Right: tube D gained more, 0.31 g against 0.12 g, so salt makes iron rust faster'],
+            model: 'It is right that the nail in tube D rusted the most: it gained 0.31 g against 0.12 g in tube A. But the nail in tube A rusted with no salt at all, so salt is not needed. Salt makes rusting faster; air and water are what iron needs.' },
+        ] },
+    ],
     explain: [
       { q: 'A candle is left in a warm room until its wax melts. Another candle is lit and burns. Explain which is a chemical change.', marks: 2,
         points: ['Burning forms new substances, carbon dioxide and water, so it is a chemical change',

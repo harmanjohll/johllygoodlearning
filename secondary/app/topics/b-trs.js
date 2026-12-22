@@ -522,6 +522,26 @@
         why: 'Every organ, the brain among them, depends on the blood the heart pumps for oxygen and digested food. Harm to the heart harms every organ it supplies.' },
     ],
 
+    /* A question in parts (app/paper.js). Typical textbook figures for 100 cm³ of blood: oxygen about 20 cm³ in an artery and
+       15 in a vein at rest, carbon dioxide about 48 and 52. The figures for hard running are typical of a working muscle. */
+    paper: [
+      { id: 'muscle', title: 'Through a leg muscle', uses: ['vessels', 'exchange'],
+        stem: 'The table shows how much oxygen and carbon dioxide are carried in 100 cm³ of blood as it enters a leg muscle, and as it leaves, at rest and while the person is running.',
+        fig: { type: 'datatable', title: 'Gas in 100 cm³ of blood / cm³', cols: ['', 'Entering', 'Leaving, at rest', 'Leaving, running'], rows: [['Oxygen', '20', '15', '5'], ['Carbon dioxide', '48', '52', '61']] },
+        parts: [
+          { kind: 'read', marks: 1, type: 'number', lesson: 'exchange', unit: 'cm³', ask: 'At rest, how much oxygen does each 100 cm³ of blood give to the muscle?', answer: 5, slips: [{ v: 15, say: '15 cm³ is what is still in the blood when it leaves.' }],
+            why: 'It arrives with 20 cm³ and leaves with 15 cm³, so 5 cm³ passed into the muscle.' },
+          { kind: 'work', marks: 2, type: 'number', lesson: 'exchange', unit: 'cm³', ask: 'While the person runs, 3000 cm³ of blood flows through the muscle each minute. How much oxygen does the muscle take from it in one minute?', answer: 450,
+            slips: [{ v: 150, marks: 1, say: 'The method is right, but 5 cm³ from each 100 cm³ is the figure at rest. While running it is 20 − 5 = 15 cm³.' }, { v: 600, say: '600 cm³ is all the oxygen that arrives. Some of it is still in the blood when it leaves.' }, { v: 15, marks: 1, say: 'That is what each 100 cm³ gives. In a minute 30 times as much blood flows through.' }],
+            why: 'Each 100 cm³ gives 20 − 5 = 15 cm³, and 3000 cm³ is 30 lots of 100 cm³: 30 × 15 = 450 cm³.' },
+          { kind: 'explain', marks: 2, type: 'write', lesson: 'exchange', ask: 'Explain why the blood leaves the muscle with more carbon dioxide than it brought.',
+            points: ['The muscle cells make carbon dioxide in respiration, so it is more concentrated in the cells than in the blood', 'So it diffuses from the cells into the blood in the capillaries'],
+            model: 'The muscle cells respire, which makes carbon dioxide, so there is more of it in the cells than in the blood arriving in the capillaries. It diffuses from where it is more concentrated to where it is less, out of the cells and into the blood, which carries it away.' },
+          { kind: 'judge', marks: 2, type: 'write', lesson: 'vessels', ask: 'A classmate says, “It must be a vein that takes the blood away, because a vein is a vessel with no oxygen in its blood.” What is right here, and what is wrong?',
+            points: ['Right: it is a vein, because it carries blood towards the heart; that is what the name means', 'Wrong: the blood still holds oxygen, 15 cm³ in each 100 cm³ at rest and 5 cm³ when running'],
+            model: 'It is a vein, but not for that reason. A vein is a vessel that carries blood towards the heart, whatever the blood holds. And its blood does have oxygen: the table shows 15 cm³ in each 100 cm³ at rest, and still 5 cm³ while running.' },
+        ] },
+    ],
     explain: [
       { q: 'An amoeba is a single cell that lives in pond water and has no transport system. Explain why a human needs a transport system but an amoeba does not.', marks: 3,
         points: ['An amoeba is so small that every part of it is close to its surface, so oxygen and food reach all of it quickly by diffusion',

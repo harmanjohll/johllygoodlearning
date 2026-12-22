@@ -133,6 +133,7 @@ paper: [{ id: 'cups', title: 'Two cups of tea', uses: ['flow', 'keep'],   // the
 - One point for each mark in a written part, each point something he can tick yes or no.
 - `slips` are wrong numbers with a known cause. Say what went wrong in one sentence. Give `marks: 1` only when the method was right, as an examiner would.
 - Figures: `datatable` `{ cols, rows, title }`, `datagraph` as above (axis labels as quantity / unit; each line named beside it), `sheet` `{ of: [fig, fig] }` for two, or a raw SVG.
+- History: `sources: true`, figures `{ type: 'source', static: true, sources: [...] }` from the topic's own verified sources, lettered in `title` and `short`. Give each part its own `fig` with only the sources it needs, so the question is not lost under them.
 - Made up data must be possible: give the source of the constants in a comment. Data from a real place or time is cited in the stem.
 - Add a second way to each answer in `SOLVE` in `tools/papertest.cjs`, worked from the figure's own numbers, then run it.
 

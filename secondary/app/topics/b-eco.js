@@ -599,6 +599,28 @@
         why: 'The trees were food, shelter and shade for a great many other organisms, and kept the forest floor dark and humid. Clearing them changes the physical conditions and breaks the food webs, so many kinds are lost.' },
     ],
 
+    /* A question in parts (app/paper.js). An imagined reef, its readings made up to follow the pattern of real bleaching: it
+       begins a degree or so above the usual warmest temperature, and goes on for some weeks after the peak. */
+    paper: [
+      { id: 'reef', title: 'A warm year on the reef', uses: ['ecosystem', 'together', 'conserve'],
+        stem: ['Healthy corals are brown because of the tiny algae living inside them. When the algae leave, the coral turns white: it has bleached.', 'A team measures the water at an imagined reef each month, and counts how many of the corals are white.'],
+        fig: { type: 'datatable', cols: ['Month', 'Water / °C', 'White corals / %'], rows: [['April', '29.0', '4'], ['May', '30.0', '10'], ['June', '31.5', '45'], ['July', '31.0', '60'], ['August', '30.0', '52']] },
+        parts: [
+          { kind: 'read', marks: 1, type: 'choice', lesson: 'ecosystem', ask: 'Which of these is an abiotic factor of the reef?', options: ['The warmth of the water', 'The algae in the corals', 'The number of corals', 'The fish that feed there'], answer: 0,
+            why: 'Abiotic factors are physical conditions, such as temperature. Algae, corals and fish are living things, so they are biotic.' },
+          { kind: 'read', marks: 1, type: 'number', lesson: 'ecosystem', unit: '°C', ask: 'By how many degrees did the water warm from April to its warmest month?', answer: 2.5, slips: [{ v: 2, say: 'That is from April to July. The warmest month is June, at 31.5 °C.' }],
+            why: 'The warmest month is June: 31.5 − 29.0 = 2.5 °C.' },
+          { kind: 'explain', marks: 2, type: 'write', lesson: 'conserve', ask: 'Describe how the share of white corals changes from April to August, and how it follows the temperature. Use figures.',
+            points: ['It rises from 4% in April to 60% in July, as the water warms from 29.0 °C to above 31 °C, then begins to fall', 'It is highest in July, a month after the water was warmest, in June'],
+            model: 'The share of white corals rises from 4% in April to 60% in July, as the water warms from 29.0 °C to above 31 °C, and falls to 52% in August as the water cools. The peak comes in July, a month after the water was warmest, so the bleaching follows the heat.' },
+          { kind: 'explain', marks: 2, type: 'write', lesson: 'together', ask: 'Explain why a coral that has lost its algae may starve, and name the relationship that has broken down.',
+            points: ['The algae make food by photosynthesis and pass much of it to the coral', 'The relationship is mutualism: both partners benefited'],
+            model: 'The algae inside the coral make food by photosynthesis and pass much of it to the coral, which gives them shelter in return. Both benefit, so this is mutualism. Without the algae the coral loses most of its food, and if the water stays warm it may starve.' },
+          { kind: 'judge', marks: 2, type: 'write', lesson: 'conserve', ask: 'Someone says, “Only the corals are in danger. The fish can swim, so the rest of the reef will be fine.” Do you agree? Explain.',
+            points: ['Many organisms depend on the corals for food or shelter, so they are harmed too', 'The loss passes along the food web, and the reef loses biodiversity'],
+            model: 'I do not agree. Many fish and other animals feed on the corals or shelter among them, so when the corals die they lose food and safety. The animals that eat those fish are affected next. The loss passes along the food web, and the reef is left with fewer kinds of organism.' },
+        ] },
+    ],
     explain: [
       { q: 'Ferns grow on the shaded floor of a forest, but not in a nearby open field. Using the idea of physical factors, explain why.', marks: 3,
         points: ['Under the trees the light intensity is lower and the air is more humid',

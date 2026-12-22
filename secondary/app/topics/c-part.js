@@ -756,6 +756,29 @@
         why: `${fm('O3')}, ozone, has three atoms of one element, oxygen. The others each have two elements chemically combined, so they are compounds.` },
     ],
 
+    /* A question in parts (app/paper.js). Melting and boiling points at normal pressure, rounded to the degree: oxygen −219 and
+       −183, ethanol −114 and 78, mercury −39 and 357, sulfur 115 and 445. */
+    paper: [
+      { id: 'four', title: 'Solid, liquid or gas?', uses: ['states', 'heat', 'change'],
+        stem: 'The table shows the temperatures at which four pure substances melt and boil. Ethanol is the alcohol in many hand sanitisers.',
+        fig: { type: 'datatable', cols: ['Substance', 'Melts at / °C', 'Boils at / °C'], rows: [['Oxygen', '−219', '−183'], ['Ethanol', '−114', '78'], ['Mercury', '−39', '357'], ['Sulfur', '115', '445']] },
+        parts: [
+          { kind: 'read', marks: 1, type: 'choice', lesson: 'change', ask: 'Which of the four is a solid in a room at 25 °C?', options: ['Oxygen', 'Ethanol', 'Mercury', 'Sulfur'], answer: 3, cols: true, keepOrder: true,
+            why: 'Sulfur melts at 115 °C, and 25 °C is below that, so it is still a solid. Oxygen is a gas, and ethanol and mercury are liquids.' },
+          { kind: 'work', marks: 2, type: 'number', lesson: 'change', unit: '°C', ask: 'Over how many degrees is mercury a liquid, from the temperature at which it melts to the temperature at which it boils?', answer: 396,
+            slips: [{ v: 318, marks: 1, say: 'The difference is the right idea, but mercury melts at 39 degrees below zero, so the 39 is added, not taken away.' }],
+            why: '357 − (−39) = 357 + 39 = 396: 39 degrees up to zero, then 357 more.' },
+          { kind: 'explain', marks: 2, type: 'write', lesson: 'change', ask: 'Ethanol at 100 °C is cooled to 25 °C. Describe how the arrangement and the movement of its particles change.',
+            points: ['Arrangement: from far apart to closely packed, though not in an orderly pattern', 'Movement: from moving quickly in all directions to sliding past one another, as they have lost energy'],
+            model: 'At 100 °C ethanol is a gas: its particles are far apart and move quickly and randomly in all directions. As it cools below 78 °C it becomes a liquid. The particles lose energy and come close together, in no orderly pattern, and slide past one another.' },
+          { kind: 'judge', marks: 2, type: 'write', lesson: 'change', ask: 'An explorer takes a mercury thermometer to a place where the night falls to −30 °C. A friend warns, “The mercury will freeze.” Use the table to say whether the friend is right.',
+            points: ['Mercury freezes at the temperature at which it melts, −39 °C', '−30 °C is warmer than −39 °C, so the mercury stays liquid and the friend is wrong'],
+            model: 'Mercury melts, and so also freezes, at −39 °C. A night at −30 °C is warmer than that, so the mercury stays a liquid. The friend is wrong, though the thermometer would fail if the night fell below −39 °C.' },
+          { kind: 'judge', marks: 2, type: 'write', lesson: 'heat', ask: 'A classmate says, “Sulfur melts because its particles get bigger and softer.” Explain what is wrong, and what happens to the particles.',
+            points: ['The particles themselves do not change: not their size, and they do not become soft', 'They gain energy and break away from their fixed positions, so they can slide past one another'],
+            model: 'The particles stay the same size and do not soften. As sulfur is heated its particles gain energy and vibrate more, until at 115 °C they break away from their fixed positions and slide past one another. That is why the sulfur flows.' },
+        ] },
+    ],
     explain: [
       { q: 'A coloured crystal is placed at the bottom of a beaker of still water. After several days all the water is evenly coloured, although nobody has stirred it. Use the particulate nature of matter to explain this.', marks: 3,
         points: ['The particles of the crystal and of the water are in constant, random motion', 'At the start the concentration of the coloured particles is higher near the crystal than further away', 'There is a net movement of coloured particles from the region of higher concentration to the region of lower concentration: this is diffusion', 'It goes on until the coloured particles are evenly spread through the water'],

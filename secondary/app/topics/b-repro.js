@@ -623,6 +623,24 @@
         why: 'Alcohol is absorbed into the mother’s blood, and the foetus gets its food and oxygen from her blood, so the alcohol reaches it too. It can harm the growing brain.' },
     ],
 
+    /* A question in parts (app/paper.js). A usual 28 day cycle; the thickness of the lining is typical, rounded to read clearly. */
+    paper: [
+      { id: 'lining', title: 'The lining, day by day', uses: ['fertilise', 'cycle'],
+        stem: 'The graph shows the thickness of the lining of the uterus during one menstrual cycle of 28 days. Day 1 is the first day of menstruation. An egg is released on day 14, and it is not fertilised.',
+        fig: { type: 'datagraph', x: { label: 'Day of the cycle', to: 28, step: 7, minor: 1 }, y: { label: 'Thickness of the lining / mm', to: 14, step: 2, minor: 1 }, lines: [{ pts: [[1, 11], [2, 8], [3, 5], [4, 3], [5, 2], [8, 4], [11, 6], [14, 8], [17, 9.8], [20, 11.1], [24, 12], [28, 12]], smooth: true }] },
+        parts: [
+          { kind: 'read', marks: 1, type: 'number', lesson: 'cycle', ask: 'On which day is the lining thinnest?', answer: 5,
+            why: 'The line is lowest on day 5, at 2 mm. Menstruation is ending, and the lining is about to be rebuilt.' },
+          { kind: 'read', marks: 1, type: 'number', lesson: 'cycle', unit: 'mm', ask: 'By how much does the lining thicken from day 5 to the day the egg is released?', answer: 6, slips: [{ v: 8, say: '8 mm is its thickness on day 14. It was 2 mm on day 5.' }, { v: 9, say: 'That is the number of days, from day 5 to day 14.' }],
+            why: 'It is 2 mm on day 5 and 8 mm on day 14: 8 − 2 = 6 mm.' },
+          { kind: 'judge', marks: 2, type: 'write', lesson: 'fertilise', ask: 'A classmate expects the lining to be thickest on day 14, “because that is when the egg is released”. Use the graph and what you know to explain why it is thickest later.',
+            points: ['The graph shows 8 mm on day 14, still rising to 12 mm by day 24', 'A fertilised egg takes days to move along the oviduct to the uterus, so that is when a thick lining is needed'],
+            model: 'On day 14 the lining is only 8 mm thick, and it goes on thickening to 12 mm by day 24. An egg is fertilised in the oviduct, not in the uterus. If it is fertilised it takes several days to reach the uterus, and that is when a thick lining is needed to receive it.' },
+          { kind: 'explain', marks: 2, type: 'write', lesson: 'cycle', ask: 'Suppose the egg had been fertilised and had settled in the uterus. Describe how the line would go on after day 28, and explain why.',
+            points: ['The lining would stay thick instead of falling back to 2 mm', 'It protects the developing baby and supplies what it needs, so there is no menstruation during a pregnancy'],
+            model: 'The line would stay high instead of dropping. The ball of cells has sunk into the lining, which protects it and supplies the food and oxygen it needs, so the lining does not break down. That is why menstruation stops during a pregnancy.' },
+        ] },
+    ],
     explain: [
       { q: 'Describe the path that sperm take from where they are made to the outside of the body, and say what is added to them on the way.', marks: 3,
         points: ['Sperm are made in the testes, which hang outside the body in the scrotum',
