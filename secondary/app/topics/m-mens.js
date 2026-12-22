@@ -9,7 +9,8 @@
    as a fraction of a circle (G5.7) come later still, and all are left
    out: only halves and quarters of a circle are used, as in Primary Six.
    Interactives are in widgets/mensure.js (flat figures) and
-   widgets/solids.js (solids).
+   widgets/solids.js (solids); the apparatus for the investigations is in
+   widgets/mensrigs.js.
    Lessons: Parallelograms, Trapeziums, Composite figures, Units of area
    and volume, Prisms and cylinders, Surface area, Composite solids.
    Flagged:
@@ -32,6 +33,21 @@
      proof.
    - 1 cm³ of water has a mass of 1 g: Measurement and density, and given
      again on the screen that uses it.
+   - Count the pegs: the rule for an area from its pegs, i + b/2 − 1, is
+     Pick's theorem, first described by Georg Alexander Pick in 1899. It
+     goes beyond the syllabus, and the screen says so. That it needs one
+     more for every hole, and that the smallest triangles all have an area
+     of a half, are given, not proved (Wikipedia, Pick's theorem, read
+     22 Dec 2026). The board counts the pegs inside one by one and finds
+     the area from the corners, so it never uses the rule he is after. The
+     lake is made up.
+   - The tin that uses least metal: areas are exact, for metal of one
+     thickness with no overlaps. That the best radius is where the slope
+     is zero is Additional Mathematics, so here it is found from a graph
+     and by trying radii. The side of a drinks can is thinner than its
+     ends, which need stiffness (Wikipedia, Drink can, Fabrication
+     process, a section that gives no references, read 22 Dec 2026): the
+     screen gives no thickness and no measurements of a real can.
    Copy rule: no hyphens or dashes in any visible text.
    ========================================================= */
 (function () {
@@ -825,6 +841,294 @@
         prompts: ['In the net of the prism, why must the long rectangle be as long as the perimeter of the triangle?', 'Fold the net of the box in your mind. Which two edges meet to close it?'] },
       { title: 'Cut a piece out', intro: 'Cut a small cube out of a corner, an edge or a face, and watch the volume and the surface area.', widget: { type: 'chip' },
         prompts: ['A cube cut from a corner leaves the surface area unchanged. Would a cuboid cut from a corner do the same?', 'You may cut out several small cubes. How would you give the solid as much surface as you can?'] },
+    ],
+
+    investigations: [
+      { id: 'pegs', shape: 'linear', title: 'Count the pegs', mins: 17,
+        question: 'Can you find the area of a shape just by counting pegs?',
+        finding: 'Yes, for any shape made with one loop of band on pegs 1\u00a0cm apart. With the number of pegs inside kept the same, the area rose by ½\u00a0cm² for every extra peg on the edge, a straight line. Each peg inside added 1\u00a0cm². Together: halve the pegs on the edge, add the pegs inside, take away 1. It works because any such shape can be cut into triangles of ½\u00a0cm² with pegs only at their corners. A shape with a hole needs a second band, and there the count comes out 1 short.',
+        sets: { data: 'no pegs inside', data2: '3 pegs inside' },
+        vars: {
+          x: { label: 'pegs on the edge', min: 0, max: 14, major: 2, minor: 1, dp: 0 },
+          y: { label: 'area', unit: 'cm²', min: 0, max: 10, major: 2, minor: 0.5, dp: 1, tdp: 0 },
+          key: 'tl',
+        },
+        model: (x) => x / 2 - 1, model2: (x) => x / 2 + 2,
+        links: [
+          { to: 'lm-area', text: 'The formulas for triangles, parallelograms and trapeziums give the same areas as counting pegs does.' },
+          { to: 'lm-comp', text: 'Any shape with straight sides can be cut into triangles. That is why one rule fits them all.' },
+          { to: 'lm-linf', text: 'With the pegs inside kept the same, area against pegs on the edge is a straight line with a gradient of ½.' },
+        ],
+        screens: [
+          { type: 'number', title: 'Between the pegs',
+            text: 'A pegboard has rows of pegs 1\u00a0cm apart. A rubber band stretched round some of them makes a trapezium.',
+            fig: { type: 'pegfig', cols: 6, rows: 4, plain: true, shapes: [{ pts: [[1, 1], [5, 1], [4, 3], [2, 3]] }], aria: 'A trapezium on a pegboard. Its lower side is 4 spaces long, its upper side is 2 spaces long, and it is 2 spaces high' },
+            ask: 'What is its area?', unit: 'cm²', answer: 6,
+            hint: 'Find the two parallel sides first. Count the spaces between pegs, not the pegs.', hint2: 'The parallel sides are 4\u00a0cm and 2\u00a0cm, and they are 2\u00a0cm apart.',
+            why: `The parallel sides are 4\u00a0cm and 2\u00a0cm, and the height is 2\u00a0cm. So the area is ${M('½ × (4 + 2) × 2 = 6')}, or 6\u00a0cm². You counted spaces to get lengths. Could you count the pegs themselves, and skip the lengths?` },
+
+          { type: 'number', title: 'Two kinds of peg',
+            text: ['A peg is on the edge if the band touches it, at a corner or on the way along a side. A peg is inside if the band goes all round it without touching.', 'A long side can pass over a peg.'],
+            fig: { type: 'pegfig', cols: 6, rows: 4, plain: true, shapes: [{ pts: [[1, 1], [5, 1], [5, 3]] }], aria: 'A right angled triangle on a pegboard. Its base is 4 spaces long and its upright side is 2 spaces long' },
+            ask: 'How many pegs are on the edge of this triangle?', unit: 'pegs', answer: 8,
+            hint: 'Start at one corner and go round once. Watch the sloping side.', hint2: 'The sloping side goes up 2 while it goes across 4, so it passes over the peg halfway.',
+            why: 'There are 5 along the base, 2 more up the side, and 1 halfway down the slope: 8 on the edge. Just one peg is inside.' },
+
+          { type: 'predict', title: 'Wonder',
+            text: 'Some shapes have no formula of their own. If the pegs alone could tell you the area, that would not matter. Begin with shapes that have no pegs inside, so that only the edge changes.',
+            ask: 'As a shape touches more pegs, what happens to its area?',
+            options: ['It rises by the same amount for every extra peg', 'It rises by more and more for every extra peg', 'It depends on the shape, so counting is no use', 'It hardly changes, as there are no pegs inside'],
+            after: 'Your prediction is saved. Now stretch some bands and find out.' },
+
+          { type: 'run', title: 'Nothing inside',
+            ask: 'Make shapes of your own with no pegs inside, and record each one. You need at least five, from a few pegs on the edge to many. Slanting sides and odd shapes are welcome.',
+            rig: { type: 'pegrig', inside: 0 }, need: 5, max: 12,
+            again: (r, old) => (r.y === old.y ? `Another shape with ${r.x} pegs on its edge, and its area is ${r.y}\u00a0cm² as well.` : ''),
+            enough: (lab, set) => { const xs = lab[set].map((r) => r.x); return Math.max(...xs) - Math.min(...xs) < 6 ? `Your shapes touch between ${Math.min(...xs)} and ${Math.max(...xs)} pegs. Make some that touch many more, or far fewer, so that the pattern has room to show.` : ''; },
+            start: 'Tap pegs in turn to stretch the band. Tap the first one again to close the shape, then record it.', more: 'Make one that touches a different number of pegs.',
+            auto: [3, 5, 6, 8, 10, 13],
+            why: 'Every shape was different, and not one had a peg inside. Only the number of pegs on the edge changed.' },
+
+          { type: 'plot', title: 'Plot it',
+            ask: 'Plot each shape: across to its pegs on the edge, then up to its area.' },
+
+          { type: 'verdict', title: 'Were you right?',
+            ask: 'Does your graph support your prediction?', truth: [0],
+            yes: 'It supports it. Your crosses lie along a straight line, whatever the shapes looked like. Each extra peg on the edge adds the same area.',
+            no: 'It does not. Your crosses lie along a straight line, whatever the shapes looked like. Each extra peg on the edge adds the same area.' },
+
+          { type: 'number', title: 'One more peg',
+            text: 'A straight line means equal steps.', fig: { type: 'iqgraph', fit: true },
+            ask: 'By how much does the area rise for each extra peg on the edge?', unit: 'cm²', answer: 0.5,
+            hint: 'Take two of your shapes. How many more pegs has one than the other, and how much more area?', hint2: 'From 6 pegs to 8 pegs, the area goes from 2\u00a0cm² to 3\u00a0cm².',
+            why: 'Two more pegs add 1\u00a0cm², so one more peg adds ½\u00a0cm². That is the gradient of the line.' },
+
+          { type: 'choice', title: 'Where the line begins',
+            text: 'Follow the line down to the bottom axis. It gets there at 2 pegs, where the area is 0.', fig: { type: 'iqgraph', fit: true },
+            ask: 'What would a band that touches just 2 pegs look like?',
+            options: ['A straight line from one peg to the other', 'A tiny triangle, too small to see clearly', 'A square that has lost two of its corners', 'Nothing, as a line on a graph means nothing there'], answer: 0,
+            wrong: { 1: 'How many corners has a triangle? The band turns at a peg at every corner.', 2: 'Hook a band on 2 pegs in your mind, and pull it tight.', 3: 'Hook a band on 2 pegs in your mind, and pull it tight. What is inside it?' },
+            hint: 'Hook a band on 2 pegs in your mind, and pull it tight.',
+            why: 'The band is pulled flat, with no space inside it, so the area really is 0. The line is right even at a place where you made no shape.' },
+
+          { type: 'choice', title: 'Put it into symbols',
+            text: `Let ${M('b')} be the number of pegs on the edge, and ${M('A')} the area in cm². There are no pegs inside.`, fig: { type: 'iqtable', set: 'data' },
+            ask: 'Which rule gives every area in your table?',
+            options: [M('A = b/2 − 1'), M('A = b/2'), M('A = b − 3'), M('A = (b − 1)/2')], answer: 0,
+            wrong: { 1: 'Try it with 2 pegs. What should the area be?', 2: 'It works for 4 pegs. Does it work for the next shape in your table?', 3: 'Try it with 2 pegs. What should the area be?' },
+            hint: 'Test each rule on two different rows of your table.',
+            why: `Half the pegs, take away 1. The ${M('b/2')} is the step of ½\u00a0cm² for each peg, and the ${M('− 1')} makes the area 0 at 2 pegs.` },
+
+          { type: 'run', title: 'Three inside', set: 'data2',
+            text: 'So far the pegs inside were kept at none. Now keep them at 3.',
+            ask: 'Record at least five shapes that have exactly 3 pegs inside, from a few pegs on the edge to many.',
+            rig: { type: 'pegrig', inside: 3 }, need: 5, max: 12,
+            again: (r, old) => (r.y === old.y ? `Another shape with ${r.x} pegs on its edge, and its area is ${r.y}\u00a0cm² as well.` : ''),
+            enough: (lab, set) => { const xs = lab[set].map((r) => r.x); return Math.max(...xs) - Math.min(...xs) < 5 ? `Your shapes touch between ${Math.min(...xs)} and ${Math.max(...xs)} pegs. Make some that touch many more, or far fewer.` : ''; },
+            start: 'Stretch a band round 3 pegs without touching them, then record it.', more: 'Keep 3 inside, and change how many the band touches.',
+            auto: [4, 6, 8, 10, 12, 14],
+            why: 'Now every shape has 3 pegs inside. Once again only the edge changed, so the two sets can be compared fairly.' },
+
+          { type: 'plot', title: 'Plot them together', set: 'data2',
+            ask: 'Plot the shapes with 3 pegs inside on the same graph.' },
+
+          { type: 'choice', title: 'Compare the two lines',
+            fig: { type: 'iqgraph', fit: true },
+            ask: 'What did 3 pegs inside do to the graph?',
+            options: ['They moved the whole line up by 3\u00a0cm²', 'They made the whole line 3 times as steep', 'They made each area 3 times as large', 'They bent the line, so it is now a curve'], answer: 0,
+            wrong: { 1: 'Do the two lines meet anywhere, or stay the same distance apart?', 2: 'Compare the two areas at 8 pegs. Then compare them at 12 pegs.', 3: 'Lay a ruler along the rings.' },
+            hint: 'Go up from 8 on the bottom axis. How far apart are the two lines? Now try 12.',
+            why: 'The lines are parallel, so a peg on the edge is still worth ½\u00a0cm². The 3 pegs inside added 3\u00a0cm² at every step, so each peg inside is worth 1\u00a0cm².' },
+
+          { type: 'choice', title: 'One rule for all of them',
+            text: `Now let ${M('i')} be the number of pegs inside.`,
+            ask: 'Which rule fits every shape you have made?',
+            options: [M('A = b/2 + i − 1'), M('A = b/2 + 3i − 1'), M('A = b/2 − i + 1'), M('A = (b + i)/2 − 1')], answer: 0,
+            wrong: { 1: 'With 3 pegs inside, this would add 9\u00a0cm².', 2: 'Does a peg inside make the area larger or smaller?', 3: 'This makes a peg inside worth ½\u00a0cm². What was it worth on your graph?' },
+            hint: 'What is each peg inside worth? Then check the rule on one shape from each table.',
+            why: 'Halve the pegs on the edge, add the pegs inside, take away 1. Georg Alexander Pick described this rule in 1899. It goes beyond Secondary 1, and you have found it from your own shapes.' },
+
+          { type: 'choice', title: 'Why does it work?',
+            text: 'Here three shapes are cut into the smallest triangles the board allows, with pegs only at their corners. However they slant, triangles like these all have an area of ½\u00a0cm².',
+            fig: { type: 'pegfig', cols: 3, rows: 2, shapes: [
+              { label: '6 on the edge', pts: [[0, 0], [2, 0], [2, 1], [0, 1]], tris: [[[0, 0], [1, 0], [0, 1]], [[1, 0], [1, 1], [0, 1]], [[1, 0], [2, 0], [1, 1]], [[2, 0], [2, 1], [1, 1]]] },
+              { label: '7 on the edge', pts: [[0, 0], [3, 0], [2, 1], [0, 1]], tris: [[[0, 0], [1, 0], [0, 1]], [[1, 0], [1, 1], [0, 1]], [[1, 0], [2, 0], [1, 1]], [[2, 0], [2, 1], [1, 1]], [[2, 0], [3, 0], [2, 1]]] },
+              { label: '6, and 1 inside', pts: [[0, 0], [1, 0], [2, 1], [2, 2], [1, 2], [0, 1]], tris: [[[0, 0], [1, 0], [0, 1]], [[1, 0], [1, 1], [0, 1]], [[1, 0], [2, 1], [1, 1]], [[1, 1], [2, 1], [2, 2]], [[1, 1], [2, 2], [1, 2]], [[1, 1], [1, 2], [0, 1]]] },
+            ], aria: 'Three shapes cut into triangles. The first has 6 pegs on its edge and 4 triangles. The second has 7 pegs on its edge and 5 triangles. The third has 6 pegs on its edge, 1 peg inside and 6 triangles' },
+            ask: 'Count the triangles. What does an extra peg do?',
+            options: ['On the edge it adds one triangle, and inside it adds two', 'On the edge it adds two triangles, and inside it adds one', 'It adds one triangle, whether on the edge or inside', 'It makes every triangle smaller, but adds none of them'], answer: 0,
+            wrong: { 1: 'Compare the first shape with the second. Then compare the first with the third.', 2: 'How many triangles has the third shape?', 3: 'How many triangles has the first shape? And the second?' },
+            hint: 'The first shape has 4 triangles. Count the other two.',
+            why: 'The shapes have 4, 5 and 6 triangles. One triangle is ½\u00a0cm² and two are 1\u00a0cm², which is just what your graph said a peg on the edge and a peg inside are worth.' },
+
+          { type: 'aim', title: 'Use it, then test it',
+            text: 'You want a shape with exactly 2 pegs inside and an area of 6\u00a0cm².',
+            ask: 'How many pegs must be on its edge?',
+            rig: { type: 'pegrig', inside: 2 }, unit: 'pegs', range: [3, 14], whole: true,
+            outside: (v) => (v < 3 ? 'A shape has at least 3 corners, so its band touches at least 3 pegs.' : 'The board has no shape ready with that many pegs on its edge. Check your working.'), notWhole: 'The band touches a whole number of pegs.',
+            answer: 10,
+            goal: (row) => (row.y === 6 ? '' : `This shape has 2 pegs inside, ${row.x} on its edge and an area of ${row.y}\u00a0cm².`),
+            hint: 'Put 6 and 2 into your rule, then find the number that is missing.', hint2: '6 = b/2 + 2 − 1, so b/2 is 5.',
+            why: `${M('6 = b/2 + 2 − 1')} gives ${M('b/2 = 5')}, so ${M('b = 10')}. The board used a rectangle 3\u00a0cm by 2\u00a0cm. Any other shape with 10 pegs on its edge and 2 inside would have the same area.` },
+
+          { type: 'number', title: 'A lake on a map',
+            text: 'A lake is drawn on a grid of points 1\u00a0km apart, with its shore made of straight pieces. The shore touches 11 points, and 26 points lie in the water.',
+            fig: { type: 'pegfig', cols: 8, rows: 6, u: 34, shapes: [{ pts: [[0, 2], [2, 0], [4, 1], [6, 0], [8, 3], [7, 5], [5, 4], [3, 6], [1, 5]] }], aria: 'A lake with nine straight pieces of shore, drawn on a grid of points 1 km apart' },
+            ask: 'What is the area of the lake?', unit: 'km²', answer: 30.5,
+            hint: 'Your rule does not mind what the points are. Which are on the edge, and which inside?', hint2: '11 ÷ 2 + 26 − 1.',
+            why: `${M('11/2 + 26 − 1 = 30.5')}, so the area is 30.5\u00a0km². With formulas, you would first have to cut the lake into triangles and measure each one.` },
+
+          { type: 'choice', title: 'Where the rule stops',
+            text: ['A frame is a square of side 4\u00a0cm with a square hole of side 2\u00a0cm. Its edges touch 24 pegs, and none lie inside the frame, so the rule gives 11\u00a0cm².', 'But its area is 16 − 4 = 12\u00a0cm².'],
+            fig: { type: 'pegfig', cols: 4, rows: 4, u: 34, shapes: [{ pts: [[0, 0], [4, 0], [4, 4], [0, 4]], hole: [[1, 1], [3, 1], [3, 3], [1, 3]] }], aria: 'A square frame 4 cm wide with a square hole 2 cm wide in the middle' },
+            ask: 'Why does the rule go wrong here?',
+            options: ['It was found with one band, and this shape needs two', 'It was found on small shapes, and this one is too large', 'It counts the pegs at the corners once instead of twice', 'It is a rule for slanting sides, and these are all straight'], answer: 0,
+            wrong: { 1: 'The lake was far larger. What is different about the frame?', 2: 'All your shapes had corners, and each was counted once.', 3: 'Did you ever make a rectangle? Did the rule work?' },
+            hint: 'How many rubber bands would it take to make this frame?',
+            why: 'All your evidence came from shapes with one loop of band. A rule can be trusted where it was tested, and a hole is somewhere new. Mathematicians have worked it out: every hole adds 1 to the area the rule gives.' },
+
+          { type: 'write', title: 'Explain it', ask: 'Can you find the area of a shape just by counting pegs? Explain what you found, and why it works.',
+            placeholder: 'The area can be found by…',
+            starters: ['When the pegs inside stayed the same,', 'Each peg inside', 'This works because the shape can be cut into', 'The rule fails when'],
+            points: ['A claim: halve the pegs on the edge, add the pegs inside and take away 1', 'Evidence from your graph: straight, parallel lines that rise ½\u00a0cm² for each peg on the edge, one 3\u00a0cm² above the other', 'A reason: the shape is made of triangles of ½\u00a0cm², and a peg adds one on the edge or two inside', 'A limit: a shape with a hole does not fit the rule'],
+            model: (lab) => { const v = (lab.data || []).slice().sort((a, b) => a.x - b.x), q = (r) => `a shape touching ${r.x} pegs had an area of ${r.y}\u00a0cm²`; return `Yes. The area in cm² is half the number of pegs on the edge, plus the number inside, minus 1. ${v.length > 1 ? `With no pegs inside, ${q(v[0])} and ${q(v[v.length - 1])}. ` : ''}Each extra peg on the edge added ½\u00a0cm², along a straight line. With 3 pegs inside, the line was parallel to the first and 3\u00a0cm² higher, so each peg inside added 1\u00a0cm². This works because the shape can be cut into triangles of ½\u00a0cm² with pegs only at their corners. An extra peg on the edge adds one of these triangles, and an extra peg inside adds two. The rule was tested on shapes made with one band, and it fails for a shape with a hole.`; } },
+
+          { type: 'next', title: 'Ask your next question', ask: 'What would you investigate next?',
+            ideas: ['What if the pegs stood in triangles instead of squares?', 'How close would this get to the area of a lake with a curved shore?', 'Is there a rule like this for the volume of a solid?', 'What happens if the band crosses over itself?'] },
+        ] },
+
+      { id: 'tin', shape: 'curve', title: 'The tin that uses least metal', mins: 17,
+        question: 'A tin must hold 330\u00a0cm³. Which shape uses the least metal?',
+        finding: 'As the tin was made wider, the metal it needed fell, reached a lowest point and rose again. A narrow tin has a huge side, and a wide one has huge ends. The least was about 264\u00a0cm², at a radius of about 3.75\u00a0cm, and that tin is as tall as it is wide. Without a lid, the lowest point moved to a wider and shorter cup. The same idea makes a cube the best box with a square base.',
+        sets: { data: 'with a lid', data2: 'no lid' },
+        vars: {
+          x: { label: 'radius', unit: 'cm', min: 0, max: 7, major: 1, minor: 0.5, dp: 1, tdp: 0 },
+          y: { label: 'metal', unit: 'cm²', min: 0, max: 400, major: 100, minor: 20, dp: 0 },
+          key: 'bl',
+        },
+        model: (x) => 2 * Math.PI * x * x + 660 / x, model2: (x) => Math.PI * x * x + 660 / x, fitFrom: 1.2,
+        links: [
+          { to: 'm-vol', text: 'Two solids can have one volume and very different surface areas. Here you found the smallest that a tin can have.' },
+          { to: 'm-prop', text: 'The area of the side is inversely proportional to the radius: twice as wide, half the side.' },
+          { to: 'lb-decomp', text: 'Small pieces have more surface for their volume, so decomposers work through them faster.' },
+        ],
+        screens: [
+          { type: 'number', title: 'How tall must it be?',
+            text: 'A factory makes closed tins that hold 330\u00a0cm³. One design has a radius of 5\u00a0cm.',
+            fig: { type: 'canfig', r: 5, h: 4.2, rText: '5\u00a0cm', hText: '?', w: 170, aria: 'A tin with a radius of 5 cm. Its height is not given' },
+            ask: 'How tall must it be? Take π as 3.142, and give your answer to 1 decimal place.', unit: 'cm', answer: 4.2, tol: 0.05,
+            hint: 'You know the volume and can find the area of the base. What is the height?', hint2: 'The base is 3.142 × 5 × 5 = 78.55\u00a0cm². Divide 330 by it.',
+            why: `The base is ${M('3.142 × 5 × 5 = 78.55')}, in cm². The height is ${M('330 ÷ 78.55 ≈ 4.2')}, or 4.2\u00a0cm. Choose the radius, and the volume decides the height for you.` },
+
+          { type: 'number', title: 'And how much metal?',
+            text: 'Here is the same tin, and its metal laid out flat. The radius is 5\u00a0cm and the height is 4.2\u00a0cm. Leave out the overlaps where the metal is joined.',
+            fig: { type: 'tinfig', r: 5 },
+            ask: 'What area of metal does it take, to the nearest cm²? Take π as 3.142.', unit: 'cm²', answer: 289, tol: 1.6,
+            hint: 'Two circles and a rectangle. How long is the rectangle?', hint2: 'The circles are 78.55\u00a0cm² each. The rectangle is 31.42\u00a0cm by 4.2\u00a0cm.',
+            why: `The two ends are ${M('2 × 78.55 = 157.1')}. The side is ${M('2 × 3.142 × 5 × 4.2 ≈ 132')}. Together that is about 289\u00a0cm².` },
+
+          { type: 'predict', title: 'Wonder',
+            text: 'The factory can choose any radius it likes. All these tins hold exactly 330\u00a0cm³, but metal costs money.',
+            fig: { type: 'tinfig', rs: [2, 3, 4.5, 6.5] },
+            ask: 'As the tin is made wider, what happens to the metal it needs?',
+            options: ['It falls at first, and then it rises again', 'It falls all the way, as the tin gets shorter', 'It rises all the way, as the ends get larger', 'It stays the same, as the volume is the same'],
+            after: 'Your prediction is saved. Now make some tins.' },
+
+          { type: 'run', title: 'Make some tins',
+            ask: 'Change the radius and record the metal each time. Take at least seven tins, from narrow to wide.',
+            rig: { type: 'tinrig' }, need: 7, max: 10,
+            enough: (lab, set) => { const xs = lab[set].map((r) => r.x); return Math.min(...xs) > 2.5 ? 'You have no narrow tin. Try a radius of 2\u00a0cm.' : Math.max(...xs) < 6 ? 'You have no wide tin. Try a radius of 6\u00a0cm or more.' : xs.filter((x) => x >= 3 && x <= 5).length < 2 ? 'The middle of your table is nearly empty. Add a tin or two between 3\u00a0cm and 5\u00a0cm.' : ''; },
+            start: 'Choose a radius, and look at the metal laid out flat. Then record it.', more: 'Change the radius and record another.',
+            auto: [2, 2.5, 3, 3.5, 4, 5, 6, 6.5],
+            why: 'Only the radius was yours to choose. The volume stayed at 330\u00a0cm³, so the height had to follow.' },
+
+          { type: 'plot', title: 'Plot it',
+            ask: 'Plot each tin: across to its radius, then up to the metal it needs.' },
+
+          { type: 'verdict', title: 'Were you right?',
+            ask: 'Does your graph support your prediction?', truth: [0],
+            yes: 'It supports it. The curve comes down, turns, and climbs again. Somewhere in the middle is a tin that needs less metal than any other.',
+            no: 'It does not. The curve comes down, turns, and climbs again. Somewhere in the middle is a tin that needs less metal than any other.' },
+
+          { type: 'choice', title: 'Pulling two ways',
+            text: 'The metal has two parts, so look at them one at a time.',
+            fig: { type: 'datatable', cols: ['Radius in cm', 'Side in cm²', 'Two ends in cm²', 'Metal in cm²'], rows: [['2', '330', '25', '355'], ['4', '165', '101', '266'], ['6', '110', '226', '336']] },
+            ask: 'Why does the metal fall and then rise?',
+            options: ['At first the side shrinks fast, and later the ends grow fast', 'At first the ends shrink fast, and later the side grows fast', 'At first the tin holds less, and later it holds more and more', 'At first both parts shrink, and later both of them grow'], answer: 0,
+            wrong: { 1: 'Read down the column for the two ends. Do they ever shrink?', 2: 'What was kept the same for every tin?', 3: 'Read down each column by itself. Does either one turn round?' },
+            hint: 'Work out how much each part changes from the first row to the second, then from the second to the third.',
+            why: 'From 2\u00a0cm to 4\u00a0cm the side loses 165\u00a0cm² and the ends gain only 76\u00a0cm². From 4\u00a0cm to 6\u00a0cm the side loses 55\u00a0cm² and the ends gain 125\u00a0cm². The curve turns where the loss and the gain balance.' },
+
+          { type: 'number', title: 'A pattern in the side',
+            text: 'Look at the side by itself: 330\u00a0cm² at a radius of 2\u00a0cm, 165\u00a0cm² at 4\u00a0cm, and 110\u00a0cm² at 6\u00a0cm.',
+            ask: 'What is the area of the side when the radius is 3\u00a0cm?', unit: 'cm²', answer: 220, tol: 0.5,
+            hint: 'Multiply each radius by its side.', hint2: 'The radius times the side is 660 every time.',
+            why: `The radius times the side is always 660, so the side is ${M('660 ÷ 3 = 220')}, or 220\u00a0cm². It is inversely proportional to the radius. And 660 is twice 330, the volume.` },
+
+          { type: 'aim', title: 'Find the best tin',
+            text: 'A radius of 3.5\u00a0cm takes 266\u00a0cm² of metal, and so does a radius of 4\u00a0cm. The curve is lowest somewhere between them.',
+            ask: 'Which radius takes the least metal? Give it to 1 decimal place.',
+            rig: { type: 'tinrig', dp: 1 }, unit: 'cm', range: [2, 6.5],
+            outside: () => 'The machine makes tins with a radius from 2\u00a0cm to 6.5\u00a0cm.',
+            before: 'Work it out first. Then the machine makes your tin and measures its metal.',
+            answer: 3.7,
+            goal: (row, v) => (row.y < 264.45 ? '' : `With a radius of ${v}\u00a0cm the tin takes ${row.y.toFixed(1)}\u00a0cm². There is a tin that takes less.`),
+            hint: 'Two tins that take equal metal stand on opposite sides of the lowest point.', hint2: 'Try halfway between 3.5\u00a0cm and 4\u00a0cm.',
+            why: 'Radii of 3.7\u00a0cm and 3.8\u00a0cm both take 264.4\u00a0cm², to 1 decimal place. No tin that holds 330\u00a0cm³ can be made with less.' },
+
+          { type: 'number', title: 'What shape is it?',
+            text: 'Take the best radius as 3.75\u00a0cm, halfway between those two.', fig: { type: 'tinfig', r: 3.75 },
+            ask: 'How tall is this tin? Take π as 3.142, and give your answer to 1 decimal place.', unit: 'cm', answer: 7.5, tol: 0.05,
+            hint: 'Find the area of its base, as you did for the first tin.', hint2: '330 ÷ (3.142 × 3.75 × 3.75).',
+            why: `${M('330 ÷ 44.18 ≈ 7.5')}, so it is 7.5\u00a0cm tall. How wide is it? ${M('2 × 3.75 = 7.5')}. The best tin is exactly as tall as it is wide, so from the side it looks like a square.` },
+
+          { type: 'choice', title: 'Take the lid away', guess: 'later',
+            text: 'A cup is a tin with no lid. It must hold the same 330\u00a0cm³, filled to the brim.',
+            ask: 'How will the best cup compare with the best tin?',
+            options: ['It will be wider and shorter than the best tin', 'It will be narrower and taller than the best tin', 'It will be the same shape, only with less metal', 'It will be the same height, but a little wider'], answer: 0 },
+
+          { type: 'run', title: 'Make some cups', set: 'data2',
+            ask: 'Record at least six cups, from narrow to wide.',
+            rig: { type: 'tinrig', lid: false }, need: 6, max: 10,
+            enough: (lab, set) => { const xs = lab[set].map((r) => r.x); return Math.min(...xs) > 2.5 ? 'You have no narrow cup. Try a radius of 2\u00a0cm.' : Math.max(...xs) < 6 ? 'You have no wide cup. Try a radius of 6\u00a0cm or more.' : xs.filter((x) => x >= 4 && x <= 5.5).length < 2 ? 'Add a cup or two between 4\u00a0cm and 5.5\u00a0cm.' : ''; },
+            start: 'Choose a radius, then record the metal.', more: 'Change the radius and record another.',
+            auto: [2, 3, 4, 4.5, 5, 6, 6.5],
+            why: 'The volume is the same 330\u00a0cm³. Only the lid has gone.' },
+
+          { type: 'plot', title: 'Plot them together', set: 'data2',
+            ask: 'Plot the cups on the same graph.' },
+
+          { type: 'choice', title: 'Compare the two curves',
+            fig: { type: 'iqgraph', fit: true },
+            ask: 'What did taking the lid away do?',
+            options: ['The lowest point moved to a wider cup, nearly 5\u00a0cm in radius', 'The lowest point moved to a narrower cup, about 3\u00a0cm in radius', 'The whole curve moved straight down, by the same amount', 'The curve now falls all the way, so there is no lowest point'], answer: 0,
+            wrong: { 1: 'Find the lowest ring on your graph and go down to the bottom axis.', 2: 'How far apart are the curves at 2\u00a0cm? And at 6\u00a0cm?', 3: 'What happens to your last few rings?' },
+            hint: 'Find the lowest ring, then go straight down to the bottom axis.',
+            why: 'A cup has only one end to pay for, so being wide costs less than it did. The lowest point moves to a radius of about 4.7\u00a0cm. That cup is about 4.8\u00a0cm tall, so its height is close to its radius.' },
+
+          { type: 'choice', title: 'So why are drinks cans tall?',
+            text: 'A drinks can is taller than it is wide. Its two ends have to be stiff, so they are made of thicker metal than its side.',
+            ask: 'How does that explain its shape?',
+            options: ['Each cm² of end costs more, so smaller ends save metal', 'Each cm² of side costs more, so a smaller side saves metal', 'A taller can holds more drink for the same area of metal', 'Thicker ends are heavier, so the can must be tall to stand'], answer: 0,
+            wrong: { 1: 'Which part is made of the thicker metal?', 2: 'Your graph says which shape holds 330\u00a0cm³ with the least area. Was it a tall one?', 3: 'Would a heavy base need a tall can to hold it up? Think about what the metal costs.' },
+            hint: 'Taking the lid away made the ends cheaper, and the best shape became wider. What if the ends cost more?',
+            why: 'It is the cup turned round. When the ends cost less, the best shape is wider. When they cost more, it is narrower and taller. A can must also fit a hand, a machine and a shelf, so metal is only part of the story.' },
+
+          { type: 'number', title: 'The best box',
+            text: 'Tea is sold in a closed box with a square base. It must hold 1000\u00a0cm³, and the factory wants to use as little card as it can.',
+            ask: 'What is the least area of card it can take, leaving out the overlaps?', unit: 'cm²', answer: 600,
+            hint: 'The best tin was as tall as it was wide. What would the best box be?', hint2: 'A box as tall as it is wide is a cube. Which cube holds 1000\u00a0cm³?',
+            why: `The best box is a cube, with a side of 10\u00a0cm and an area of ${M('6 × 10 × 10 = 600')}, or 600\u00a0cm². A base of 8\u00a0cm would need 628\u00a0cm², and a base of 12.5\u00a0cm would need 632.5\u00a0cm².` },
+
+          { type: 'write', title: 'Explain it', ask: 'Which tin holds 330\u00a0cm³ with the least metal, and why is there a best one at all?',
+            placeholder: 'The tin that needs the least metal is…',
+            starters: ['As the radius increases,', 'A narrow tin needs', 'A wide tin needs', 'The least metal is'],
+            points: ['A claim: a radius of about 3.75\u00a0cm, which makes the tin as tall as it is wide', 'Evidence from your graph: the metal falls, reaches about 264\u00a0cm², and rises again', 'A reason: in a narrow tin the side is very large, and in a wide tin the two ends are'],
+            model: (lab) => { const v = (lab.data || []).slice().sort((a, b) => a.x - b.x), q = (r) => `${r.y}\u00a0cm² at a radius of ${r.x}\u00a0cm`; return `The best tin has a radius of about 3.75\u00a0cm and is about 7.5\u00a0cm tall, so it is as tall as it is wide. ${v.length > 1 ? `My tins took ${q(v[0])} and ${q(v[v.length - 1])}, but the lowest point of the curve was about 264\u00a0cm². ` : ''}There is a best one because two areas change in opposite ways. A narrow tin has to be very tall, so its side is very large. A wide tin is short, but its two circular ends are very large. In between, the side has stopped falling quickly and the ends have not yet grown much, so the total is least.`; } },
+
+          { type: 'next', title: 'Ask your next question', ask: 'What would you investigate next?',
+            ideas: ['How close are the tins in my kitchen to the best shape?', 'How much metal would be wasted by cutting circles out of a sheet?', 'If a tin holds twice as much, does it need twice the metal?', 'Which shape of any kind holds 330\u00a0cm³ with the least surface?'] },
+        ] },
     ],
 
     mindmap: {
