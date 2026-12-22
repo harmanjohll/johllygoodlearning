@@ -7,8 +7,9 @@
 (function () {
   'use strict';
   window.Studio.VERSION = {
-    n: 142, date: '22 Dec 2026',
+    n: 143, date: '22 Dec 2026',
     log: [
+      [143, '22 Dec 2026', 'Two investigations for Data. Ten honest surveys of one town give ten different answers: measure the gap between them, find what asking more people buys, then try a country a hundred times as large. And a page with no name on it: count the lengths of 1000 real words by Lewis Carroll and by Charles Darwin, check that the method works, and use it to name the writer of a page you have not read. A guess in an investigation can now wait for your own readings to answer it.'],
       [142, '22 Dec 2026', 'Mathematics: Data for Secondary One is complete. Draw a pie chart by dragging its edges, choose the diagram that answers the question, and make a true diagram mislead, so that you can spot one that does. Two questions in parts, more written questions and a mind map.'],
       [141, '22 Dec 2026', 'Mathematics: Data and probability opens. Sort people’s own words into a table, build bar graphs, pictograms and line graphs by hand, and tell what was measured from what is only estimated.'],
       [140, '22 Dec 2026', 'Mathematics: Mensuration is complete in its lessons, with surface area and composite solids. Unfold a box and unroll a tin, glue two cubes together, cut a piece out of one, and build the topic’s mind map'],

@@ -103,7 +103,8 @@
   /**
    * A guess (guess: true on a choice or multi screen): asked before the idea is taught, so that he thinks first and the answer
    * lands on a question he already holds. Any answer is accepted and nothing is marked; the right one is shown at once, with
-   * the reason (the pretesting effect works only when the answer follows straight away).
+   * the reason (the pretesting effect works only when the answer follows straight away). In an investigation, guess: 'later'
+   * keeps the answer back, for his own readings to give a screen or two on.
    */
   function guessed(sc, right, answer) {
     const why = typeof sc.why === 'function' ? '' : sc.why || '';
@@ -130,6 +131,7 @@
       return {
         ready: () => sel != null,
         check() {
+          if (sc.guess === 'later') return { neutral: true, head: 'Your guess is noted.', msg: sc.why || '' };
           if (sc.guess) { btns[sc.answer].classList.add('right'); return guessed(sc, sel === sc.answer, sc.options[sc.answer]); }
           const ok = sel === sc.answer; btns[sel].classList.add(ok ? 'right' : 'wrong'); return { ok, msg: !ok && sc.wrong ? sc.wrong[sel] : '' };
         },
