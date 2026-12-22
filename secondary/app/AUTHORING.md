@@ -256,6 +256,8 @@ investigations: [
       x: { label, unit, min, max, major, minor, dp, tol? },   // what he changes; tol widens the plot tolerance
       y: { label, unit, min, max, major, minor, dp, tol?, tdp? },   // what he measures; tdp: decimals on the axis labels (default 0)
       list?: { label },                                       // an optional text column (a row carries r.list)
+      guide?: { fn: (x) => y, at, label },                    // a faint dotted line to compare with, its label ending at x = at
+      legend?: 'A is Avicennia, ...',                         // added to the caption of every results table
       cols?: [{ k, label, unit?, dp?, text?, html? }],        // or name every column yourself; html(row) draws a text cell from the row (decimals with recurring dots), and r[k] stays the plain text the Coach reads
     },
     model: (x) => 2 * x,          // the true relation; the line of best fit
@@ -277,7 +279,7 @@ Screen types added by the engine (the lesson types in section 4 also work):
 | `plot` | `after` | He taps each point onto graph paper; a point lands only within tolerance. Keyboard: arrows and Enter. After two misses he may ask for it to be placed. |
 | `fitline` | `tol?` | He drags the two ends of a ruler (or uses the arrow keys) to draw his own line of best fit; each end must lie within `tol` of the least squares line (default: three quarters of a minor division, or 3.5% of the y range). Only for straight line graphs. His line is kept as `lab.fit = { m, c }`, and the trend, the verdict, `iqgraph` figures and the end screen then draw his line instead of the model; questions about the graph should read from `lab.fit` (see `thLine` in `c-part.js`). |
 | `trend` | as `choice` | His graph above a choice; a correct answer draws the fit (his own line, if he drew one). |
-| `verdict` | `truth: [prediction indices]`, `yes`, `no` | Marked against his own prediction, so either answer can be right. |
+| `verdict` | `truth: [prediction indices]`, `yes`, `no`, `noGraph?` | Marked against his own prediction, so either answer can be right. With `noGraph` it shows its own `fig` in place of his graph. |
 | `pick` | `label(row)`, `rule(row)` | A `multi` built from his rows. |
 | `write` | `starters`, `points`, `model` | Claim, Evidence, Reasoning. The Coach reads it with his own readings; offline he sees the points. Never marked. |
 | `next` | `ideas` | His next question, saved to his lab book. |
@@ -308,6 +310,8 @@ A follow up starts from his own first readings: `lab.data` (and `lab.fit`) are c
 The one thing changed usually lives in the rig's own config, so the rig is shared and the follow up only passes an option: `coolrig` takes `bath: 'water'`, `agarrig` takes `warm: true` (dye at 45 °C), `mirrorrig` takes `i0` (the ray box's angle to the first normal, 20° by default), and `foldrig` takes `cut: 3` (cut into three and stack, at most four cuts). Each option changes the small print under the rig, so the change is stated on screen.
 
 Screens take `set: 'data2'` to work on the second set: `run` records into it, `plot` plots it as rings with the first set faint behind, `fitline` keeps the line as `lab.fit2`, `trend` checks against it. `iqgraph` draws both sets with a key (crosses and rings, solid and dashed lines); `{ type: 'iqtable', set: 'data2' }` shows one table and `{ type: 'iqtable', both: true }` shows both. `enough(lab, set)` receives the set it checks. The finished record keeps both sets and both lines, and the lab book redraws them.
+
+Fieldwork rigs live in `widgets/field.js` (Geography, from v135), and export their numbers on `Studio.field`. `rainrig` (`site` 'old' or 'young'; ten rains that come in a fixed order, a rain gauge in a clearing and ten under the trees) gives `{ x: rain in the open, y: mean of the ten, list: 'least to most', g: [the ten] }`, and `null` while it rains. `transrig` (a rope from the sea inland, a post every 50 m from 0 to 600) gives `{ x: metres, y: hours under water a day, a, r, b }`, the trees of three kinds counted in a plot. Their still figures are `pots` (`x`, `site`: the eleven gauges after one rain) and `belt3` (his own counts as three rows of bars). In History and Geography the engine says Explore for Simulate, and calls the work fieldwork.
 
 ## 7. Testing
 

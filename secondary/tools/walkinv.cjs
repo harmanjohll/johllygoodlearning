@@ -66,7 +66,7 @@ fs.mkdirSync(out, { recursive: true });
       }
       return;
     }
-    if (info.rig === 'coolrig' || info.rig === 'foldrig' || info.rig === 'warmrig' || info.rig === 'salerig' || info.rig === 'rustrig' || info.rig === 'woodrig' || info.rig === 'litterrig' || info.rig === 'duckrig' || info.rig === 'coilrig' || info.rig === 'eggrig' || info.rig === 'tuberig' || info.rig === 'jellyrig' || info.rig === 'raisinrig' || info.rig === 'combirig' || info.rig === 'poprig') { // record, then wait a minute, from wherever the clock stands; when wrong, stop after `need` readings, short of the end
+    if (info.rig === 'coolrig' || info.rig === 'foldrig' || info.rig === 'warmrig' || info.rig === 'salerig' || info.rig === 'rustrig' || info.rig === 'woodrig' || info.rig === 'litterrig' || info.rig === 'duckrig' || info.rig === 'coilrig' || info.rig === 'eggrig' || info.rig === 'tuberig' || info.rig === 'jellyrig' || info.rig === 'raisinrig' || info.rig === 'combirig' || info.rig === 'poprig' || info.rig === 'rainrig') { // record, then wait a minute, from wherever the clock stands; when wrong, stop after `need` readings, short of the end
       for (let n = 0; n < 12; n++) {
         await p.waitForFunction(() => { const b = document.querySelector('.iq-rec [data-rec]'); return b && !b.disabled; }, null, { timeout: 8000 });
         await p.click(rec); await p.waitForTimeout(30);
@@ -173,7 +173,7 @@ fs.mkdirSync(out, { recursive: true });
     let label = await (await main()).textContent();
     if (label === 'Continue' || label === 'Finish') { await (await main()).click(); continue; }
     const info = await cur();
-    const tryWrong = WRONG && i % WRONG === 1 && ['choice', 'number', 'aim', 'sort', 'fill', 'trend', 'verdict', 'run', 'multi', 'pick', 'fitline'].includes(info.type);
+    const tryWrong = WRONG && i % WRONG === 1 && ['choice', 'number', 'aim', 'sort', 'fill', 'trend', 'verdict', 'run', 'multi', 'pick', 'fitline'].includes(info.type) && info.rig !== 'rainrig'; // rainrig: the weather sets the values, so its first few readings are always a fair spread
     const solve = async (wrong) => {
       const c = '.ls-ctl';
       if (info.type === 'choice' || info.type === 'trend' || info.type === 'predict') { const k = info.type === 'predict' ? (wrong ? 0 : 1) : wrong ? (info.answer + 1) % info.options : info.answer; await p.click(`${c} .q-opt[data-i="${k}"]`); return; }
