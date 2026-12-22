@@ -94,6 +94,13 @@
      imagined.
    - The voices on the shore and in the haze are imagined models and
      are labelled so. The three source cards are real.
+   - Investigations: both are fieldwork on models, and each rig says so.
+     The rain gauges' numbers are illustrative; the pattern (a canopy
+     that must be wetted first, drips that make single gauges
+     misleading) is standard. Interception is named once; it is not in
+     the syllabus. The mangrove walk is an imagined shore: its hours
+     under water and its three trees are fitted to the classes and to
+     the transect in the paper by van Loon and others below.
    Sources, all read 22 December 2026:
    - Wikipedia: Tropical rainforest; Evergreen; Mangrove; Avicennia;
      Sonneratia; Bruguiera; Rhizophora; Aerial root; Buttress root;
@@ -125,6 +132,14 @@
      pounds of wood a day, from Cantley's report of 1883; Wallace's
      letter of 1854; Thomson's temperatures; the reserves of the
      1880s).
+   - Rain under trees: Wikipedia, Throughfall; Canopy interception;
+     Interception (water); Stemflow; Rain gauge; Transect.
+   - A. F. van Loon, B. te Brake, M. H. J. van Huijgevoort and
+     R. Dijksma, Hydrological Classification, a Practical Tool for
+     Mangrove Restoration, PLoS ONE, 2016, doi 10.1371/
+     journal.pone.0150302 (Table 2, trees by minutes under water a
+     day; the 2007 transect at Can Gio, plots A3 and A4: 254 and 149
+     minutes; planting that often fails when the water is disregarded).
    - Land outline: Natural Earth, public domain.
    Copy rule: no hyphens or dashes in visible text. Uses NBSP before
    units. "Secrete" and "exclude" are the syllabus's words for salt.
@@ -137,6 +152,12 @@
   const F = () => window.Studio.forest;
   const term = (t) => `<b>${t}</b>`;
   const fx = (n) => Math.round(n * 10) / 10;
+  const rainLine = (lab) => lab.fit || { m: 0.9, c: -2 }; // his own line of best fit in What gets through the leaves?, or the model's
+  /** A walk in from the sea: halfway between the hours at the last post where Avicennia leads and the first where another kind does. */
+  const hoursLine = (lab) => {
+    const d = S.inq.sorted(lab), k = d.findIndex((r) => r.r > r.a || r.b > r.a);
+    return k > 0 ? Math.round((d[k - 1].y + d[k].y) * 5) / 10 : 8;
+  };
   const TAG = 'Drawn in the studio from the facts in this lesson’s sources. It shows no one real forest.';
 
   /* ---------- sources ---------- */
@@ -1477,6 +1498,236 @@
         prompts: ['How many of the five arrows of heat get out in each case?', 'Which part of the diagram would change if a great many forests were planted?'] },
       { title: 'A forest plan', intro: 'Any strategies you like, over 30 years, on an imagined island. Nothing is marked.', widget: { type: 'forestplan', pick: ['teach'], year: 30 },
         prompts: ['Which single strategy keeps the most forest of any kind after 30 years?', 'Which looks better after 5 years than after 30? Who might be tempted by it?'] },
+    ],
+
+    investigations: [
+      /* ten rain gauges under old trees and one in the open: how much of each rain gets through, and why not all of it */
+      { id: 'gauge', shape: 'linear', title: 'What gets through the leaves?', mins: 16,
+        question: 'How much of the rain that falls on a rainforest reaches the ground beneath the trees?',
+        finding: 'Almost none of a light shower got through, and most of a heavy rain did. The mean under the trees rose in a straight line that met the rain axis at about 2 mm, not at 0: the first 2 mm only wets the leaves, and dries off them later. The ten gauges disagreed a good deal, because leaves drip onto some places and shelter others, so the mean of many was needed. Young planted trees held back far less.',
+        sets: { data: 'old rainforest', data2: 'young trees' },
+        vars: {
+          x: { label: 'rain in the open', unit: 'mm', min: 0, max: 60, major: 10, minor: 2, dp: 0 },
+          y: { label: 'mean under the trees', unit: 'mm', min: 0, max: 60, major: 10, minor: 2, dp: 1 },
+          list: { label: 'least to most', unit: 'mm' },
+          guide: { fn: (x) => x, at: 47, label: 'if every drop got through' },
+          key: 'br',
+        },
+        fitFrom: 2,
+        model: (x) => Math.max(0, 0.9 * x - 2), model2: (x) => Math.max(0, 0.97 * x - 0.5),
+        links: [
+          { to: 'lg-forfn', text: 'Leaves that catch the rain and break its fall are part of how a forest protects the soil beneath it.' },
+          { to: 'lg-cycle', text: 'Water held on the leaves goes back into the air by evaporation and never reaches the ground. It is a short cut in the hydrological cycle.' },
+          { to: 'lg-forman', text: 'Young trees hold back less rain than old ones, so a forest that is planted again takes many years to do the work of the one that was lost.' },
+          { to: 'lm-linf', text: 'The mean under the trees is a linear function of the rain in the open, and its line misses the origin.' },
+        ],
+        screens: [
+          { type: 'predict', title: 'Wonder',
+            text: 'Rain falls on a rainforest, but the first thing it lands on is a leaf, high above the ground. Some rains are light and some are heavy.',
+            ask: 'How much of a rain do you think reaches the forest floor?',
+            options: ['The same share of every rain, light or heavy', 'Almost none of a light shower, but most of a heavy rain', 'Most of a light shower, but little of a heavy rain', 'All of it, every time'],
+            after: 'Your prediction is saved. First, plan where to measure.' },
+
+          { type: 'choice', title: 'Where do the gauges stand?',
+            text: 'A rain gauge is a tube that catches rain. The depth of water in it is the rain that fell there. One gauge will stand in a clearing, with nothing above it. You have ten more for the ground under the trees.',
+            ask: 'Where should the ten stand?',
+            options: ['At ten places picked by drawing random numbers', 'At the ten places where the leaves are thickest', 'In a row beside the path, where they are easy to read', 'At the ten places where the most rain seems to fall'], answer: 0,
+            wrong: { 1: 'What would that do to your answer: make it too high, or too low?', 2: 'Is the ground beside a path like the rest of the forest? What has been cut there?', 3: 'You would find what you were looking for. Would it be true of the whole forest?' },
+            hint: 'You want ten places that can speak for the whole forest, not for one kind of spot.',
+            why: 'Drawing numbers gives every spot the same chance, so the ten together can stand for the whole forest. Choosing the spots yourself would tilt the answer before the first drop fell. Measuring at separate points like this is called spot sampling.' },
+
+          { type: 'run', title: 'Read the gauges',
+            ask: 'Record the gauges after each rain, then wait for the next. Take at least eight rains.',
+            rig: { type: 'rainrig', site: 'old' }, need: 8, max: 10, spread: 30,
+            start: 'It rained last night. Record the gauges now.', more: 'Wait for the next rain, then record it.',
+            auto: [24, 6, 38, 1, 12, 52, 3, 18, 30, 45],
+            why: 'You took the rains as they came, light and heavy, and read all eleven gauges each time. That is what fieldwork is like: the weather sets the values, not you.' },
+
+          { type: 'choice', title: 'More than the rain itself?',
+            text: 'These are the gauges after a rain of 52 mm.',
+            fig: { type: 'pots', x: 52 },
+            ask: 'Four of the gauges under the trees caught more than the one in the open. How can that be?',
+            options: ['Leaves gather the rain and drip it onto some places', 'More rain falls over a forest than over a clearing', 'Water rises out of the wet soil into those gauges', 'Those four must be broken, so leave them out'], answer: 0,
+            wrong: { 1: 'Look at the other six. Did the same rain fall over them?', 2: 'A gauge has a solid base. Where else can water come from?', 3: 'A surprising reading is not a wrong one. What is above those four gauges?' },
+            hint: 'Think of standing under a tree after rain. Do the drips fall everywhere?',
+            why: 'Leaves and branches gather rain from all round and let it fall from their tips. Some spots get a double share, and others stay nearly dry. One gauge might have told you 17 mm, or 71 mm. The mean of ten, 45.2 mm, is a far better guide.' },
+
+          { type: 'plot', title: 'Plot your readings',
+            ask: 'Plot each rain as a cross: across to the rain in the open, then up to the mean under the trees. On the dotted line, every drop would have got through.' },
+
+          { type: 'fitline', title: 'Draw the line of best fit',
+            ask: 'Drag the two ends of the line until it runs through the middle of your crosses.',
+            why: 'All your crosses lie below the dotted line, so some of every rain was held back. Your line shows how much.' },
+
+          { type: 'trend', title: 'The pattern',
+            ask: 'Which describes your crosses best?',
+            options: ['A straight line that starts from the origin', 'A straight line that starts a little to the right of 0 mm', 'A curve that rises quickly and then levels off', 'Crosses scattered with no pattern in them'], answer: 1,
+            wrong: { 0: 'Follow your line down to the bottom axis. Does it get there at 0 mm of rain?', 2: 'Is the step from 38 mm to 52 mm smaller than you would expect from the rest?', 3: 'Cover any one cross. Do the others lie near one line?' },
+            why: 'Your line meets the bottom axis at about 2 mm. Below that, hardly any rain reaches the ground. Above it, each extra 10 mm of rain brings about 9 mm more to the forest floor.' },
+
+          { type: 'verdict', ask: 'Do your readings support your prediction?', truth: [1],
+            yes: 'They support it. When 1 mm fell, nothing came through. When 52 mm fell, about 45 mm did.',
+            no: 'They overturned it. When 1 mm fell, nothing came through. When 52 mm fell, about 45 mm did, so the share rises with the rain.' },
+
+          { type: 'choice', title: 'The first two millimetres',
+            text: 'When only 1 mm of rain fell in the clearing, all ten gauges under the trees were empty.',
+            ask: 'What happened to that rain?',
+            options: ['It wet the leaves, then dried off them into the air', 'It sank into the soil before the gauges could catch it', 'It blew sideways, and fell in the clearing instead', 'It was drawn in by the leaves and used to make food'], answer: 0,
+            wrong: { 1: 'To reach the soil it had to pass the gauges. Did it get that far?', 2: 'The clearing had 1 mm. What did the crowns above the gauges have?', 3: 'Where does a plant take in most of its water?' },
+            hint: 'Every leaf must be wet all over before it can start to drip.',
+            why: 'It takes about 2 mm of rain to wet all those leaves and branches. Then the water evaporates and is back in the air without ever having touched the ground. Geographers call this catching of the rain interception.' },
+
+          { type: 'number', title: 'A rain of 40 mm',
+            text: 'You did not have a rain of exactly 40 mm. Your line can tell you about it.',
+            ask: 'How much of it would you expect under the trees, on average?', fig: { type: 'iqgraph', fit: true },
+            answer: (lab) => Math.round(rainLine(lab).m * 40 + rainLine(lab).c), tol: 1.5, unit: 'mm',
+            hint: 'Go up from 40 mm to your line, then across.', hint2: 'Each small square is 2 mm.',
+            why: (lab) => { const v = rainLine(lab).m * 40 + rainLine(lab).c; return `Your line gives about ${Math.round(v)} mm, so about ${40 - Math.round(v)} mm would not fall through. Some of that dries off the leaves, and some runs down the trunks, which these gauges miss. Good fieldwork says what it did not measure.`; } },
+
+          { type: 'run', set: 'data2', title: 'Now under young trees',
+            text: 'Close by, a hillside was cleared, and trees were planted on it five years ago. The same ten rains fell on it.',
+            ask: 'Record at least five of the rains, light and heavy, with ten gauges under the young trees.',
+            rig: { type: 'rainrig', site: 'young' }, need: 5, max: 10, spread: 30,
+            start: 'It rained last night. Record the gauges now.', more: 'Wait for the next rain, then record it.',
+            auto: [24, 6, 38, 1, 12, 52],
+            why: 'The same rains and the same number of gauges, so the trees are the only thing that differs.' },
+
+          { type: 'plot', set: 'data2', title: 'Plot them on the same graph',
+            ask: 'Your readings from the old forest are there as crosses. Plot each rain on the young trees as a ring.' },
+
+          { type: 'multi', title: 'Old forest, young trees',
+            fig: { type: 'iqgraph', fit: true },
+            ask: 'Which of these do your readings support?',
+            options: ['The young trees held back less of every rain', 'The young trees have fewer leaves to wet, in fewer layers', 'Five years after planting, a forest does its old work again', 'The old forest let more rain through than the young trees did'], answers: [0, 1],
+            wrong: { 2: 'Put a ring beside the cross for the same rain. Are they together?', 3: 'Which marks lie closer to the dotted line?' },
+            hint: 'The dotted line is every drop getting through. Which set of marks is closer to it?',
+            why: 'The rings lie close to the dotted line: nearly everything gets through. Young trees are better than bare ground, but holding back the rain takes many layers of leaves, and those take many years to grow. Keeping an old forest is worth more than planting a new one in its place.' },
+
+          { type: 'choice', title: 'Use it: caught by a shower',
+            text: 'A light shower catches you in a park. You step under a big old tree. After a while the rain gets heavy, and later it stops.',
+            ask: 'What should you expect under the tree?',
+            options: ['Dry at first, then drips, which go on after the rain stops', 'Drips at first, then dry for as long as the rain lasts', 'Dry the whole time, however heavy the rain becomes', 'As wet as in the open, from the first drop to the last'], answer: 0,
+            wrong: { 1: 'What must happen to the leaves before they can drip?', 2: 'What did your line do once the rain passed 2 mm?', 3: 'What did the gauges under the trees hold after 1 mm of rain?' },
+            hint: 'Follow the water: onto the leaves, then off them.',
+            why: 'The leaves hold the first of the rain, so you stay dry. Once they are full they drip, and they go on dripping after the sky has cleared. In a thunderstorm, though, never shelter under a tree: lightning often strikes tall things. Go indoors.' },
+
+          { type: 'write', title: 'Write your conclusion',
+            ask: 'Say how much of the rain reaches the forest floor and how that changes with the size of the rain. Use your readings, and explain why.',
+            placeholder: 'What you found, then evidence from your readings, then the reason.',
+            starters: ['When little rain fell,', 'When a lot of rain fell,', 'This is because the leaves', 'Under the young trees,'],
+            points: ['Little or none of a light shower reaches the ground, and most of a heavy rain does.', 'Evidence: readings from a light rain and a heavy rain, in mm.', 'The leaves and branches must be wetted first; about 2 mm is held there, then evaporates.', 'Young trees hold back less, because they have fewer leaves in fewer layers.'],
+            model: (lab) => { const d = Studio.inq.sorted(lab), a = d[0], b = d[d.length - 1], n = (v) => v.toFixed(1); return `How much of the rain reaches the forest floor depends on how much falls.${a && b && a !== b ? ` When ${a.x} mm fell in the open, ${a.y ? `the mean under the trees was only ${n(a.y)} mm` : 'nothing reached the gauges under the trees'}. When ${b.x} mm fell, it was ${n(b.y)} mm.` : ''} This is because the leaves and branches must be wetted first. They hold about 2 mm, which later evaporates, and only then do they drip. Young trees let more through, because they have fewer leaves in fewer layers. I used the mean of ten gauges, since drips made some places much wetter than others.`; } },
+
+          { type: 'next', title: 'Your next question',
+            ask: 'What would you find out next?',
+            ideas: ['How much of the rain runs down the trunks, where the gauges miss it?', 'Does a tree with small leaves let more rain through than one with large leaves?', 'For how long does a tree go on dripping after the rain stops?', 'How many gauges are enough to trust the mean?'] },
+        ] },
+
+      /* a transect through a mangrove: the zones of the diagram, met on the ground, and the hours under water behind them */
+      { id: 'transect', shape: 'curve', title: 'A walk in from the sea', mins: 14,
+        question: 'How do the trees of a mangrove change between the sea and dry land, and what else changes with them?',
+        finding: 'One kind of tree faded out as the next came in. Avicennia was the most common near the sea, then Rhizophora, then Bruguiera, and the three overlapped, with no sharp line between them. The hours under water each day fell along the same walk, quickly at first and then gently. The two go together, but the walk alone cannot show that one causes the other, since salt and mud change along it too.',
+        vars: {
+          x: { label: 'distance from the sea', unit: 'm', min: 0, max: 600, major: 100, minor: 50, dp: 0 },
+          y: { label: 'time under water each day', unit: 'h', min: 0, max: 14, major: 2, minor: 0.5, dp: 1 },
+          cols: [{ k: 'x', label: 'from the sea', unit: 'm', dp: 0 }, { k: 'y', label: 'under water', unit: 'h', dp: 1 }, { k: 'a', label: 'A', dp: 0 }, { k: 'r', label: 'R', dp: 0 }, { k: 'b', label: 'B', dp: 0 }],
+          legend: 'Trees counted: A is Avicennia, R is Rhizophora, B is Bruguiera',
+        },
+        model: (x) => S.field.tideHours(x),
+        links: [
+          { to: 'lg-chars', text: 'The zones of a mangrove, counted on the ground. The drawing in a book is a tidy version of this.' },
+          { to: 'lg-adapt', text: 'Each kind of tree is common where its roots suit the hours it spends under water.' },
+          { to: 'lg-forman', text: 'Whoever plants a mangrove again should first find out how long the mud is under water.' },
+          { to: 'lm-int', text: 'Your graph falls steeply, then gently. The gradient is different at every point of a curve.' },
+        ],
+        screens: [
+          { type: 'predict', title: 'Wonder',
+            text: 'In the lesson Two forests, a mangrove was drawn in three zones, with a line between each zone and the next. You are about to walk through one and count.',
+            ask: 'What do you think the trees will really do along the way?',
+            options: ['Each kind stops sharply where the next one begins', 'One kind fades out while the next one comes in', 'All three kinds are mixed evenly, all the way along', 'One kind is the most common all the way along'],
+            after: 'Your prediction is saved. First, decide where to count.' },
+
+          { type: 'choice', title: 'Where will you count?',
+            text: 'There are thousands of trees, and only a few hours before the tide comes back. You have a long rope, and string to mark out plots on the mud.',
+            ask: 'Which plan would show how the trees change from the sea to dry land?',
+            options: ['Lay the rope from the sea inland, and count at equal steps', 'Lay the rope along the water’s edge, and count at equal steps', 'Mark out one big plot in the part with the finest trees', 'Walk about, and stop to count wherever the trees change'], answer: 0,
+            wrong: { 1: 'Along the water’s edge, how much further from the sea do you get?', 2: 'One place can tell you about that place. How would you see a change?', 3: 'You would find changes because you went looking for them. How could you be fair to the places in between?' },
+            hint: 'The rope should run the way the change runs.',
+            why: 'The change you are after runs from the sea to the land, so the rope must too. A line you sample along is called a transect. Equal steps, here a post every 50 m, stop you from choosing only the places that suit you.' },
+
+          { type: 'run', title: 'Walk the line',
+            ask: 'At each post, count the trees in your plot and read the logger. Record at least eight posts, from the sea to dry land.',
+            rig: { type: 'transrig' }, need: 8, max: 13, spread: 500,
+            start: 'You are at the edge of the sea. Record this post.', more: 'Walk to another post and record it.',
+            auto: [0, 50, 100, 150, 200, 250, 300, 350, 400, 450, 500, 550, 600],
+            why: 'Posts from the sea to dry land, with every tree in each plot counted. Now see what the counts say.' },
+
+          { type: 'verdict', title: 'The trees along the line', noGraph: true,
+            text: 'Each row shows one kind of tree. The taller the bar, the more of them you counted at that post.',
+            fig: { type: 'belt3' },
+            ask: 'Do your counts support your prediction?', truth: [1],
+            yes: 'They support it. Each kind rises, has its place and fades, while the next is already growing among it.',
+            no: 'They do not. Each kind rises, has its place and fades, while the next is already growing among it. The sharp lines in a drawing are there to help you see the idea.' },
+
+          { type: 'number', title: 'One overtakes another',
+            ask: 'Walking in from the sea, at which of your posts did you first count more Rhizophora than Avicennia?',
+            fig: { type: 'iqtable', caption: 'Your results' },
+            answer: (lab) => (Studio.inq.sorted(lab).find((r) => r.r > r.a) || { x: 150 }).x, unit: 'm',
+            hint: 'Go down your table. In each row, compare A with R.',
+            why: (lab) => { const r = Studio.inq.sorted(lab).find((q) => q.r > q.a) || { x: 150, r: 6, a: 5, y: 7.6 }; return `At ${r.x} m you counted ${r.r} Rhizophora and ${r.a} Avicennia. The mud there is under water for ${r.y.toFixed(1)} hours a day. Before that post, Avicennia was the more common of the two.`; } },
+
+          { type: 'plot', title: 'Now the water',
+            ask: 'Plot the time under water at each post: across to the distance from the sea, then up to the hours.' },
+
+          { type: 'trend', title: 'The pattern',
+            ask: 'How does the time under water change along the walk?',
+            options: ['It falls quickly at first, then more and more gently', 'It falls by the same amount for every 100 m you walk', 'It stays high for most of the way, then drops suddenly', 'It rises steadily from the sea towards the dry land'], answer: 0,
+            wrong: { 1: 'Compare the fall over the first 100 m with the fall over the last 100 m.', 2: 'Look at your first few crosses. Do they stay level?', 3: 'Which end of your graph is the sea?' },
+            why: 'It falls about 4 hours in the first 100 m, and less than 1 hour in the last 100 m. Near the sea this shore rises steeply, so each step lifts you well clear of the tide. Further in the mud is almost flat.' },
+
+          { type: 'number', title: 'How many hours?',
+            text: 'Put the two halves of your fieldwork together: the trees, and the time under water.',
+            fig: { type: 'iqtable', caption: 'Your results' },
+            ask: 'Avicennia was the most common tree only where the mud was under water for more than about how many hours a day?',
+            answer: (lab) => hoursLine(lab), tol: 1, unit: 'h',
+            hint: 'Find the last post where A is the largest count, and the next post after it. Read the hours at both.', hint2: 'Your answer lies between those two readings.',
+            why: 'About 8 hours. In real mangroves of Southeast Asia, too, the trees that stand the longest floods grow nearest the water. Avicennia is one of them. It takes in oxygen through hundreds of pencil roots each time the tide goes out.' },
+
+          { type: 'choice', title: 'Is it the water?',
+            text: 'Your classmate looks at the table and says, “More hours under water, more Avicennia. So the water decides where it grows.”',
+            ask: 'What is the best reply?',
+            options: ['It may do, but the salt and the mud change along the line too', 'You are right, for two things that change together are cause and effect', 'You are wrong, for trees do not need water in a place this wet', 'We cannot say anything at all from just one walk'], answer: 0,
+            wrong: { 1: 'What else changes between the sea and dry land?', 2: 'What does being under water stop a root from getting?', 3: 'You found a clear pattern. What can it tell you, and what can it not?' },
+            hint: 'Name two more things that would be different at the two ends of the rope.',
+            why: 'Your walk shows a link, and the link makes sense, since roots under water get no air. But how salty the mud is, and how firm, change along the rope as well. To pull these apart you would look for two places where only one of them differs.' },
+
+          { type: 'choice', title: 'Two real plots',
+            text: 'In 2007, scientists measured plots in the mangrove forest of Cần Giờ, in Vietnam. Two of them stood the same distance from the river that brings the tide in.',
+            fig: { type: 'datatable', cols: ['Plot', 'Distance from the river / m', 'Height of the ground / cm', 'Under water each day / h'], rows: [['3', '330', '104', '4.2'], ['4', '330', '114', '2.5']] },
+            ask: 'Why was one plot under water for longer than the other?',
+            options: ['Its ground is lower, so the tide covers it sooner and leaves later', 'It is closer to the river, so the tide gets there first', 'It has more trees, and they hold the water in', 'It was measured in a wetter year than the other'], answer: 0,
+            wrong: { 1: 'Read the second column again.', 2: 'The table says nothing about trees. What does it tell you?', 3: 'Both were measured in the same year. What differs between the rows?' },
+            hint: 'One column is the same for both. Look at the next one.',
+            why: 'Only 10 cm of height makes a difference of 1.7 hours a day. On your walk the distance worked well, because the ground rose all the way. It was standing in for something else: how high the ground is, and so how long the water stays.' },
+
+          { type: 'sort', title: 'Use it: plant it again',
+            text: 'Prawns were once farmed on this shore. Now four stretches of bare mud are to be planted, and someone has measured how long each is under water.',
+            ask: 'Use your table. What should be planted on each?', bins: ['Avicennia', 'Rhizophora', 'Bruguiera', 'Nothing yet'],
+            items: [['Under water for 10 hours a day', 0], ['Under water for 5 hours a day', 1], ['Under water for 2 hours a day', 2], ['Under water for 18 hours a day', 3]],
+            hint: 'Find each time in your table, and see which tree was the most common there. One of the four is far outside your readings.',
+            why: 'No mangrove tree lives under water for 18 hours a day. There the tide must be able to drain away before anything is planted. The scientists who measured Cần Giờ warn that planting often fails when nobody finds out about the water first.' },
+
+          { type: 'write', title: 'Write your conclusion',
+            ask: 'Say how the trees change from the sea to dry land and what changes with them. Use your counts, and say how sure you can be of the reason.',
+            placeholder: 'What you found, then evidence from your counts, then what it does and does not show.',
+            starters: ['Near the sea,', 'Further inland,', 'The time under water', 'This does not prove that'],
+            points: ['The most common tree changes from Avicennia to Rhizophora to Bruguiera, going inland.', 'The kinds overlap; there is no sharp line between them.', 'Evidence: counts and hours under water from posts near both ends of the line.', 'The time under water falls along the same line. That is a link and a likely reason, not proof, since salt and mud change too.'],
+            model: (lab) => { const d = Studio.inq.sorted(lab), a = d[0], b = d[d.length - 1]; const top = (r) => (r.a >= r.r && r.a >= r.b ? `${r.a} Avicennia` : r.r >= r.b ? `${r.r} Rhizophora` : `${r.b} Bruguiera`); return `The most common tree changes from Avicennia near the sea, to Rhizophora, to Bruguiera near dry land. The kinds overlap, so there is no sharp line between the zones.${a && b && a !== b ? ` At ${a.x} m I counted ${top(a)}, and the mud was under water for ${a.y.toFixed(1)} hours a day. At ${b.x} m I counted ${top(b)}, and it was under water for ${b.y.toFixed(1)} hours.` : ''} The time under water is a likely reason, because roots get no air when they are covered. My walk does not prove it, since the salt and the mud change along the line as well.`; } },
+
+          { type: 'next', title: 'Your next question',
+            ask: 'What would you find out next?',
+            ideas: ['Would a second line, 200 m along the shore, show the same pattern?', 'How does the saltiness of the water in the mud change along the line?', 'Do young trees grow in the same places as old trees of their kind?', 'Do the crabs change along the line as the trees do?'] },
+        ] },
     ],
 
     mindmap: {

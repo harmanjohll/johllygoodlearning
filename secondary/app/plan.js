@@ -129,10 +129,10 @@
     if (P.dir != null && btns[P.dir]) btns[P.dir].click();
     box.addEventListener('click', () => { const k = [...btns].findIndex((b) => b.getAttribute('aria-pressed') === 'true'); if (k !== -1) { P.dir = k; P.dirText = String(opts[k]).replace(/<[^>]+>/g, ''); } });
     const w = el('div', 'pl'); host.appendChild(w);
-    const f = field(w, 'Because…', P.because, 'what you expect to happen, and the science behind it', (v) => { P.because = v; ctx.changed(); }, { area: true, max: 400 });
+    const f = field(w, 'Because…', P.because, 'what you expect to happen, and the cause behind it', (v) => { P.because = v; ctx.changed(); }, { area: true, max: 400 });
     return {
       ready: c.ready,
-      check: () => ({ neutral: true, head: 'Prediction noted.', msg: (P.because || '').trim().length >= 10 ? 'The readings will test what happens; your reason will be tested when you explain them.' : 'A prediction is stronger with a reason: the science you expect to be at work. Add one if you can.' }),
+      check: () => ({ neutral: true, head: 'Prediction noted.', msg: (P.because || '').trim().length >= 10 ? 'The readings will test what happens; your reason will be tested when you explain them.' : 'A prediction is stronger with a reason: the cause you expect to be at work. Add one if you can.' }),
       retry() {}, reveal() {}, lock(on) { f.readOnly = on; btns.forEach((b) => { b.disabled = on; }); },
     };
   };

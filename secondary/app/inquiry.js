@@ -59,6 +59,8 @@
 .iq-svg .o.bad{stroke:var(--shu)}
 .iq-svg .fit.b{stroke-dasharray:7 4}
 .iq-svg .faint{opacity:.5}
+.iq-svg .same{stroke:var(--ink2);stroke-width:1.3;stroke-dasharray:1.5 4;stroke-linecap:round;fill:none}
+.iq-svg text.samet{font:500 12px var(--text);fill:var(--ink2);stroke:var(--paper);stroke-width:3.2;paint-order:stroke;stroke-linejoin:round}
 .iq-svg .key rect{fill:var(--paper);stroke:var(--line2);stroke-width:1}
 .iq-svg .key text{font:500 12px var(--text);fill:var(--ink)}
 .iq-svg .fit{stroke:var(--ink);stroke-width:1.7;fill:none;opacity:.75;stroke-linecap:round}
@@ -178,7 +180,7 @@
     const cols = [...colsOf(V), ...[].concat(opt.extra || []).map((c) => ['extra', c])];
     const cell = (r, [k, c]) => (c.html ? `<td class="list dl">${c.html(r)}</td>` : c.text ? `<td class="list">${esc(r[k] || '')}</td>` : `<td>${fx(k === 'extra' ? c.fn(r) : r[k], c.dp)}</td>`);
     const what = (r) => (r.key != null ? r.list || r.key : `${fx(r.x, V.x.dp)}${un(V.x)}`);
-    return `<div class="iq-tblw"><table class="iq-tbl">${opt.caption ? `<caption>${opt.caption}</caption>` : ''}<thead><tr>${cols.map(([, c]) => `<th class="${c.text ? 'list' : ''}" scope="col">${head(c)}</th>`).join('')}${opt.rm ? '<th><span hidden>Remove</span></th>' : ''}</tr></thead>
+    return `<div class="iq-tblw"><table class="iq-tbl">${opt.caption ? `<caption>${opt.caption}${V.legend ? `. ${V.legend}` : ''}</caption>` : ''}<thead><tr>${cols.map(([, c]) => `<th class="${c.text ? 'list' : ''}" scope="col">${head(c)}</th>`).join('')}${opt.rm ? '<th><span hidden>Remove</span></th>' : ''}</tr></thead>
       <tbody>${rows.map((r) => `<tr class="${opt.fresh === rid(r) ? 'new' : ''}${opt.hi && opt.hi(r) ? ' odd' : ''}">${cols.map((c) => cell(r, c)).join('')}${opt.rm ? `<td class="rmc"><button class="rm" type="button" data-rm="${esc(rid(r))}" aria-label="Remove the reading for ${esc(what(r))}">${RM}</button></td>` : ''}</tr>`).join('')}</tbody></table></div>`;
   }
 
@@ -203,6 +205,10 @@
     lines(V.y, (v, maj) => { h += `<line class="${maj ? 'gmaj' : 'gmin'}" x1="${GL}" y1="${Y(v)}" x2="${GW - GR}" y2="${Y(v)}"/>`; if (maj) h += `<text x="${GL - 6}" y="${Y(v) + 4}" text-anchor="end">${fx(v, tdpOf(V.y))}</text>`; });
     if (V.y.min < 0 && V.y.max > 0) h += `<line class="ax0" x1="${GL}" y1="${Y(0)}" x2="${GW - GR}" y2="${Y(0)}"/>`;
     h += `<line class="ax" x1="${GL}" y1="${GH - GB}" x2="${GW - GR}" y2="${GH - GB}"/><line class="ax" x1="${GL}" y1="${GT}" x2="${GL}" y2="${GH - GB}"/>`;
+    if (V.guide) { // a line to compare with, such as y = x: { fn, label, at: where its label ends, along x }
+      const g = V.guide, a = V.x.min, b = V.x.max;
+      h += `<path class="same" d="M${X(a)} ${Y(g.fn(a))}L${X(b)} ${Y(g.fn(b))}"/><text class="samet" x="${X(g.at) - 10}" y="${Y(g.fn(g.at)) + 2}" text-anchor="end">${esc(g.label)}</text>`;
+    }
     h += `<text class="al" x="${(GL + GW - GR) / 2}" y="${GH - 6}" text-anchor="middle">${head(V.x)}</text><text class="al" x="6" y="16">${head(V.y)}</text>`;
     return h;
   }
@@ -559,7 +565,7 @@
     const has = lab.predict != null && lab.predict >= 0;
     const truth = has && (sc.truth || []).includes(lab.predict);
     const inv = ctx.inv;
-    if (inv && inv.vars && !inv.noGraph && (lab.data || []).length) host.appendChild(el('div', '', labGraph(inv, lab, { fit: true })));
+    if (sc.noGraph) { /* the screen shows its own figure */ } else if (inv && inv.vars && !inv.noGraph && (lab.data || []).length) host.appendChild(el('div', '', labGraph(inv, lab, { fit: true })));
     else if (inv && inv.noGraph && (lab.data || []).length) host.appendChild(el('div', '', labTables(inv, lab)));
     host.appendChild(el('div', 'iq-you', `<span>You predicted</span>${has ? esc(lab.predictText || '') : 'No prediction was saved for this run.'}`));
     const s2 = Object.assign({}, sc, { options: sc.options || ['Yes, my readings support my prediction', 'No, my readings do not support it'], answer: has ? (truth ? 0 : 1) : 0 });
@@ -569,7 +575,7 @@
         if (!has) return { ok: true };
         const r = c.check();
         return r.ok ? { ok: true, why: truth ? (sc.yes || 'Your prediction held up against the data.') : (sc.no || 'Your data overturned your prediction. That is a result, not a failure: you now know something you did not expect.') }
-          : { ok: false, msg: 'Put your prediction next to the shape of your graph, then decide again.' };
+          : { ok: false, msg: sc.noGraph ? 'Put your prediction next to the figure above, then decide again.' : 'Put your prediction next to the shape of your graph, then decide again.' };
       },
     });
   };
@@ -602,7 +608,7 @@
       coach.disabled = true; out.innerHTML = '<div class="cb"></div>';
       const rows = sorted(lab).map((r) => colsOf(V).map(([k, c]) => `${c.label} ${c.text ? r[k] : fx(r[k], c.dp)}${un(c)}`).join(', ')).join('; ');
       const r = await S.probe(out.querySelector('.cb'), {
-        system: S.VOICE + `\n\nThe student has just carried out an investigation and is writing a conclusion in the form Claim, Evidence, Reasoning. Check three things in this order: is the claim a clear relationship between the two variables; does the evidence quote actual readings from the student's own table, with units; does the reasoning explain the result with the science, not just restate it. Name, in one sentence, what the conclusion already does precisely. Then ask one question about the weakest of the three. Do not write the conclusion for the student.`,
+        system: S.VOICE + `\n\nThe student has just carried out an investigation and is writing a conclusion in the form Claim, Evidence, Reasoning. Check three things in this order: is the claim a clear relationship between the two variables; does the evidence quote actual readings from the student's own table, with units; does the reasoning explain the result with the ${humOf(ctx.tid) ? S.cat.topic(ctx.tid).subject : 'science'}, not just restate it. Name, in one sentence, what the conclusion already does precisely. Then ask one question about the weakest of the three. Do not write the conclusion for the student.`,
         prompt: `Investigation question: ${strip(inv.question)}\nThe student's readings (${V.x.label} against ${V.y.label}): ${rows}\nPoints a strong conclusion makes: ${(sc.points || []).map(strip).join(' | ')}\n\nThe student's conclusion: "${ta.value.trim().slice(0, 1500)}"`,
         fallback: () => '', label: 'Coach',
       });
@@ -641,13 +647,14 @@
         const entry = { t: tid, i: iid, text: lab.next, at: new Date().toISOString() };
         if (k === -1) book.unshift(entry); else book[k] = entry;
         S.store.set('notebook', 'list', book.slice(0, 60));
-        return { neutral: true, head: 'Saved to your lab book.', msg: sc.after || 'Every real investigation starts with a question like this one. You will find it on the Simulate tab.' };
+        return { neutral: true, head: 'Saved to your lab book.', msg: sc.after || `Every real investigation starts with a question like this one. You will find it on the ${humOf(ctx.tid) ? 'Explore' : 'Simulate'} tab.` };
       },
       retry() {}, reveal() {},
       lock(on) { ta.readOnly = on; },
     };
   };
 
+  const humOf = (tid) => { const t = S.cat.topic(tid); return !!t && S.isHum(t.subject); };
   const OPEN = new Set(['predict', 'plot', 'write', 'next']);
 
   /* ---------- running an investigation ---------- */
@@ -703,7 +710,7 @@
     const list = (T && T.investigations) || [];
     if (!list.length) return false;
     const mins = list.map((i) => i.mins || 10), lo = Math.min(...mins), hi = Math.max(...mins);
-    const sec = el('section', 'iq-sec', `<div><h2>Investigate</h2><p class="small" style="margin-top:4px">Real enquiries: you plan a fair test, predict, take the readings, find the pattern and explain it. About ${lo === hi ? lo : `${lo} to ${hi}`} minutes each.</p></div><div class="iq-cards"></div>`);
+    const sec = el('section', 'iq-sec', `<div><h2>Investigate</h2><p class="small" style="margin-top:4px">${S.isHum(t.subject) ? 'Fieldwork on models: you plan what to measure, predict, take the readings, find the pattern and explain it.' : 'Real enquiries: you plan a fair test, predict, take the readings, find the pattern and explain it.'} About ${lo === hi ? lo : `${lo} to ${hi}`} minutes each.</p></div><div class="iq-cards"></div>`);
     const cards = sec.querySelector('.iq-cards');
     list.forEach((inv, k) => {
       const key = `${t.id}/${inv.id}`;
@@ -720,7 +727,7 @@
     if (book.length) {
       const names = Object.fromEntries(list.flatMap((i) => [[i.id, i.title], ...(i.follow || []).map((f) => [f.id, f.title])]));
       const planned = (e) => S.store.get('notebook', `plan:${e.t}/${e.i}`, null);
-      body.appendChild(el('section', 'iq-sec', `<div><h2>Your lab book</h2><p class="small" style="margin-top:4px">The questions you asked at the end of each investigation. Any of them could be your next experiment: plan one, and the plan is kept here.</p></div><ul class="iq-book">${book.map((e) => { const pl = planned(e); return `<li><span>After ${esc(names[e.i] || 'an investigation')}</span>${esc(e.text)}<div class="pl-book"><a class="btn small ${pl && pl.done ? 'quiet' : 'subj'}" href="#/p/${esc(e.t)}/${esc(e.i)}">${pl && pl.done ? 'Open your plan' : pl ? 'Go on with your plan' : 'Plan it'}</a>${pl && pl.done ? '<span class="tag">Planned</span>' : ''}</div></li>`; }).join('')}</ul><a class="hm-link" href="#/book">Your whole lab book, across every subject</a>`));
+      body.appendChild(el('section', 'iq-sec', `<div><h2>Your lab book</h2><p class="small" style="margin-top:4px">The questions you asked at the end of each investigation. Any of them could be your next investigation: plan one, and the plan is kept here.</p></div><ul class="iq-book">${book.map((e) => { const pl = planned(e); return `<li><span>After ${esc(names[e.i] || 'an investigation')}</span>${esc(e.text)}<div class="pl-book"><a class="btn small ${pl && pl.done ? 'quiet' : 'subj'}" href="#/p/${esc(e.t)}/${esc(e.i)}">${pl && pl.done ? 'Open your plan' : pl ? 'Go on with your plan' : 'Plan it'}</a>${pl && pl.done ? '<span class="tag">Planned</span>' : ''}</div></li>`; }).join('')}</ul><a class="hm-link" href="#/book">Your whole lab book, across every subject</a>`));
     }
     return true;
   };

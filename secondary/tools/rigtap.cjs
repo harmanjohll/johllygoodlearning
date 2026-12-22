@@ -516,6 +516,25 @@ const ok = (name, cond, extra) => res.push(`${cond ? 'PASS' : 'FAIL'} ${name}${e
   await p.click('.rg-ctl .nw-step[data-d="1"]');
   ok('echorig: moving means clapping again', await p.$eval(recBtn, (e) => e.disabled) && /wall120 m/.test(await rd()), await rd());
   ok('echorig: 2d ÷ 340 with a small fixed error, distances 10 to 300 m', await p.evaluate(() => { const r = Studio.rigs.echorig(document.createElement('div'), {}, { changed() {} }); return r.set(85).y === 0.5 && r.set(200).y === 1.176 && r.set(5) === null && r.set(301) === null; }));
+  // rainrig: the first rain is in the gauges already; then he waits, with motion on, for the next
+  await go('#/i/g-forest/gauge', { 'draft:g-forest/gauge': { i: 2, lab: { data: [] } } });
+  ok('rainrig: 24 mm in the open, a mean of 19.5 mm under the trees, ready to record', /1 of 10In the open24 mm.*19\.5 mm/.test(await rd()) && !(await p.$eval(recBtn, (e) => e.disabled)), await rd());
+  await p.click(recBtn);
+  await p.click('.rg-ctl [data-go]');
+  await p.waitForTimeout(250);
+  ok('rainrig: record disabled while it rains', await p.$eval(recBtn, (e) => e.disabled) && /2 of 10/.test(await rd()), await rd());
+  await p.waitForFunction((s) => !document.querySelector(s).disabled, recBtn, { timeout: 8000 });
+  ok('rainrig: 6 mm in the open, 3.2 mm under the trees', /In the open6 mm.*3\.2 mm/.test(await rd()), await rd());
+  await p.click(recBtn);
+  ok('rainrig: two rains in his table', (await p.$$('table tbody tr')).length === 2);
+  ok('rainrig: the ten gauges give the mean, for every rain at both places', await p.evaluate(() => ['old', 'young'].every((s) => Studio.field.RAINS.every((x) => { const r = Studio.field.rainRow(s, x); return r.g.length === 10 && Math.abs(r.g.reduce((a, b) => a + b, 0) / 10 - r.y) < 0.051 && r.y <= x; }))));
+  // transrig: a walk in steps of 50 m
+  await go('#/i/g-forest/transect', { 'draft:g-forest/transect': { i: 2, lab: { data: [] } } });
+  ok('transrig: at the edge of the sea, 13.0 hours and 6 Avicennia', /0 mUnder water each day13\.0 hAvicennia6Rhizophora0Bruguiera0/.test(await rd()) && !(await p.$eval(recBtn, (e) => e.disabled)), await rd());
+  for (let k = 0; k < 6; k++) await p.click('.rg-ctl .nw-step[data-d="1"]');
+  ok('transrig: 300 m in, 4.6 hours, then 1, 7 and 4 trees', /300 mUnder water each day4\.6 hAvicennia1Rhizophora7Bruguiera4/.test(await rd()), await rd());
+  await p.click(recBtn);
+  ok('transrig: the hours fall at every post, all the way to 600 m', await p.evaluate(() => { let last = 99; for (let x = 0; x <= 600; x += 50) { const r = Studio.field.transRow(x); if (!(r.y < last)) return false; last = r.y; } return true; }));
   ok('no console errors', errs.length === 0, errs.slice(0, 3).join(' | '));
   console.log(res.join('\n'));
   await b.close();
