@@ -535,6 +535,24 @@ const ok = (name, cond, extra) => res.push(`${cond ? 'PASS' : 'FAIL'} ${name}${e
   ok('transrig: 300 m in, 4.6 hours, then 1, 7 and 4 trees', /300 mUnder water each day4\.6 hAvicennia1Rhizophora7Bruguiera4/.test(await rd()), await rd());
   await p.click(recBtn);
   ok('transrig: the hours fall at every post, all the way to 600 m', await p.evaluate(() => { let last = 99; for (let x = 0; x <= 600; x += 50) { const r = Studio.field.transRow(x); if (!(r.y < last)) return false; last = r.y; } return true; }));
+  // plotrig: a hectare, one strip at a time
+  await go('#/i/g-forest/species', { 'draft:g-forest/species': { i: 3, lab: { data: [] } } });
+  ok('plotrig: one strip of rainforest, 51 trees of 42 kinds, ready to record', /Trees counted51New kinds in the last strip42Kinds on your list42/.test(await rd()) && !(await p.$eval(recBtn, (e) => e.disabled)), await rd());
+  for (let k = 0; k < 3; k++) await p.click('.rg-ctl .nw-step[data-d="1"]');
+  ok('plotrig: four strips, 198 trees of 118 kinds', /Trees counted198New kinds in the last strip21Kinds on your list118/.test(await rd()), await rd());
+  await p.click(recBtn);
+  ok('plotrig: every tree is drawn, and the filled dots are the kinds', await p.evaluate(() => { const g = document.querySelector('.iq-rig svg'); return g.querySelectorAll('.fd-new circle').length === 118 && g.querySelectorAll('.fd-old circle').length === 80; }));
+  ok('plotrig: the rainforest gains with every strip, less each time; the mangrove stops at 8', await p.evaluate(() => { const R = (s) => [...Array(10)].map((_, i) => Studio.field.plotRow(s, (i + 1) / 10)); const f = R('forest'), m = R('mangrove'); return f[9].y === 196 && f[9].n === 500 && f.every((r, i) => !i || (r.y > f[i - 1].y && r.add < f[i - 1].add)) && m[4].y === 8 && m[9].y === 8 && m[9].n === 820 && f.every((r) => Math.abs(r.y - Studio.field.kindsAt('forest', r.x)) < 2.5); }));
+  // askrig: nobody asked yet, then five and twenty at a time
+  await go('#/i/g-forest/survey', { 'draft:g-forest/survey': { i: 2, lab: { data: [] } } });
+  ok('askrig: nothing to record before anyone is asked', await p.$eval(recBtn, (e) => e.disabled) && /People asked0/.test(await rd()), await rd());
+  await p.click('.rg-ctl [data-go]'); await p.click(recBtn);
+  ok('askrig: 5 people, 4 yes, 80%', /People asked5Said yes4Said yes, as a percentage80%/.test(await rd()), await rd());
+  for (let k = 0; k < 4; k++) await p.click('.rg-ctl [data-more]');
+  ok('askrig: 85 people, 60%, and twenty more would be too many', /People asked85Said yes51.*60%/.test(await rd()) && await p.$eval('.rg-ctl [data-more]', (e) => e.disabled), await rd());
+  await p.click('.rg-ctl [data-again]');
+  ok('askrig: Start again empties the park but keeps his table', /People asked0/.test(await rd()) && (await p.$$('table tbody tr')).length === 1, await rd());
+  ok('askrig: the gate settles near 60 and the hut near 88', await p.evaluate(() => { const F = Studio.field, near = (a, v) => [...Array(13)].every((_, i) => Math.abs(F.askRow(a, 40 + i * 5).y - v) <= 3); return near('gate', 60) && near('hut', 88) && F.askRow('gate', 100).c === 61 && F.askRow('hut', 100).c === 88; }));
   ok('no console errors', errs.length === 0, errs.slice(0, 3).join(' | '));
   console.log(res.join('\n'));
   await b.close();

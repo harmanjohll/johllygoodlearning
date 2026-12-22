@@ -5,6 +5,10 @@
               to count and a water logger to read at every 50 m
    pots       the eleven gauges after one of those rains, as a still figure
    belt3      the same walk as a still figure: the trees counted along the line
+   plotrig    a hectare from above, roped off one strip at a time, in a rainforest or a mangrove
+   askrig     a survey in an imagined park, five or twenty people at a time, at the gate or at a hut
+   polls      twenty classes' surveys, ten people each and a hundred each, as a still figure
+   parkmap    the imagined park from above, as a still figure
    Every reading here is modelled, and each rig says so in its small print.
    Loads after rigs.js (Studio.rig and the rg- classes), clip.js and
    forest.js (it uses their drawings).
@@ -38,6 +42,25 @@
 .rg-svg .fd-l.w{fill:var(--on)}
 .fd-zero{stroke:var(--line2);stroke-width:1}
 .fd-now{fill:var(--shu);opacity:.13}
+.fd-plot.g{fill:color-mix(in srgb,#8A7355 13%,var(--paper));stroke:var(--line2);stroke-width:1}
+.fd-rope{fill:none;stroke:var(--shu);stroke-width:2.2}
+.fd-strip{stroke:var(--line2);stroke-width:.8;fill:none}
+.fd-crowns .rf-leaf{stroke-width:.7}
+.fd-old circle{fill:var(--paper);stroke:var(--ink3);stroke-width:1}
+.fd-new circle{fill:var(--geography,#2E6763);stroke:var(--ink);stroke-width:.9}
+.rg-svg .fd-n.on{font-weight:600;fill:var(--shu)}
+.fd-yes{fill:var(--geography,#2E6763);stroke:var(--geography,#2E6763);stroke-width:1.1;stroke-linejoin:round}
+.fd-no{fill:var(--paper);stroke:var(--ink2);stroke-width:1.1;stroke-linejoin:round}
+.fd-wood{fill:color-mix(in srgb,#7A5C3E 62%,var(--paper));stroke:var(--ink2);stroke-width:1}
+.fd-sign{fill:var(--paper);stroke:var(--ink2);stroke-width:1.1}
+.fd-path{fill:color-mix(in srgb,#8A7355 22%,var(--paper));stroke:none}
+.fd-hut{fill:color-mix(in srgb,#7A5C3E 26%,var(--paper));stroke:var(--ink2);stroke-width:1.1}
+.fd-roof{fill:color-mix(in srgb,#7A5C3E 58%,var(--paper));stroke:var(--ink2);stroke-width:1.1;stroke-linejoin:round}
+.fd-door{fill:color-mix(in srgb,var(--ink) 34%,var(--paper));stroke:var(--ink2);stroke-width:.9}
+.fd-pot{fill:color-mix(in srgb,var(--shu) 46%,var(--paper));stroke:var(--ink2);stroke-width:.9}
+.fd-park{fill:color-mix(in srgb,#6B5B4B 12%,var(--paper));stroke:var(--line2);stroke-width:1.2}
+.fd-walk{fill:none;stroke:color-mix(in srgb,#7A5C3E 70%,var(--paper));stroke-width:5;stroke-linejoin:round;stroke-linecap:round}
+.fd-shut{fill:color-mix(in srgb,var(--shu) 9%,transparent);stroke:var(--shu);stroke-width:1.6;stroke-dasharray:6 4}
 `);
 
   /* a minus and plus control with a value between them, 44 px targets */
@@ -256,5 +279,184 @@
     return { ready: () => true, check: () => ({ ok: true }) };
   });
 
-  S.field = { rainMean, gauges, rainRow, tideHours, transRow, RAINS };
+  /* ---------- plotrig: how many kinds of tree does the ground hold? ---------- */
+  // One hectare, counted in ten strips of 10 m by 100 m. The rainforest's list grows as a log series with an alpha of 120
+  // (kinds = 120 × ln(1 + trees ÷ 120)), a rule often fitted to rainforest trees; the mangrove's stops at 8. Both are
+  // illustrative, and the small print says so. Trees counted are those with a trunk over 10 cm across.
+  const PLOT = {
+    forest: { stems: [51, 48, 52, 47, 50, 53, 49, 50, 46, 54], fresh: [42, 31, 24, 21, 17, 15, 13, 12, 11, 10], name: 'an old rainforest' },
+    mangrove: { stems: [84, 79, 88, 81, 76, 85, 80, 83, 78, 86], fresh: [5, 1, 1, 0, 1, 0, 0, 0, 0, 0], name: 'a mangrove' },
+  };
+  const sumTo = (a, k) => a.slice(0, k).reduce((p, q) => p + q, 0);
+  /** What x hectares hold: { x, n: trees, y: kinds, add: kinds first met in the last strip }. */
+  function plotRow(site, x) { const P = PLOT[site], k = Math.round(x * 10); return { x: k / 10, n: sumTo(P.stems, k), y: sumTo(P.fresh, k), add: P.fresh[k - 1] }; }
+  const kindsAt = (site, x) => (site === 'mangrove' ? 8 * (1 - Math.exp(-x / 0.1)) : 120 * Math.log(1 + (500 * x) / 120));
+  const PX0 = 42, PY0 = 26, PS = 280, PW = PS / 10;
+  const dotsOf = {};
+  /** The trees of one strip from above: those of a kind met for the first time are filled. */
+  function stripDots(site, k) {
+    const key = site + k; if (dotsOf[key]) return dotsOf[key];
+    const P = PLOT[site], n = P.stems[k], cols = 3, rows = Math.ceil(n / cols) + 1, small = site === 'mangrove';
+    const cells = [...Array(cols * rows)].map((_, i) => i).sort((p, q) => hsh(p + 3, k + 11) - hsh(q + 3, k + 11)).slice(0, n);
+    let old = '', neu = '';
+    cells.forEach((c, i) => {
+      const cx = PX0 + k * PW + 1.6 + ((c % cols) + 0.5) * ((PW - 3.2) / cols) + (hsh(c, k + 5) - 0.5) * 2, cy = PY0 + 3 + (Math.floor(c / cols) + 0.5) * ((PS - 6) / rows) + (hsh(c, k + 8) - 0.5) * 3;
+      const d = `<circle cx="${f(cx)}" cy="${f(cy)}" r="${small ? 2.9 : 3.5}"/>`;
+      if (i < P.fresh[k]) neu += d.replace(small ? '2.9' : '3.5', small ? '4' : '3.9'); else old += d;
+    });
+    return (dotsOf[key] = `<g class="fd-old">${old}</g><g class="fd-new">${neu}</g>`);
+  }
+  const crownsOf = {};
+  function crowns(site) { // the leaves from above, over the ground not yet counted
+    if (crownsOf[site]) return crownsOf[site];
+    let g = ''; const r = site === 'mangrove' ? 13 : 18, st = r * 1.45;
+    for (let y = 0, j = 0; y <= PS + st; y += st, j++) for (let x = j % 2 ? st / 2 : 0, i = 0; x <= PS + st; x += st, i++) g += R.leafy(PX0 + x + (hsh(i, j) - 0.5) * 6, PY0 + y + (hsh(j, i) - 0.5) * 6, r * (0.82 + hsh(i, j + 4) * 0.4), r * (0.82 + hsh(i + 4, j) * 0.4), ['', 'b', 'c'][Math.floor(hsh(i + 2, j + 2) * 3)], 8, i * 7 + j);
+    return (crownsOf[site] = g);
+  }
+  function hectare(site, k) {
+    const id = `fd-h${Math.random().toString(36).slice(2, 7)}`, P = PLOT[site], X = PX0 + k * PW;
+    let g = `<rect class="fd-plot g" x="${PX0}" y="${PY0}" width="${PS}" height="${PS}"/>`;
+    if (k < 10) g += `<clipPath id="${id}"><rect x="${X}" y="${PY0}" width="${PX0 + PS - X}" height="${PS}"/></clipPath><g clip-path="url(#${id})" class="fd-crowns">${crowns(site)}</g>`;
+    for (let i = 0; i < k; i++) g += stripDots(site, i);
+    for (let i = 1; i < k; i++) g += `<path class="fd-strip" d="M${PX0 + i * PW} ${PY0}V${PY0 + PS}"/>`;
+    g += `<rect class="fd-rope" x="${PX0}" y="${PY0}" width="${f(k * PW)}" height="${PS}"/>`;
+    g += `<text class="fd-s" x="${PX0 + PS / 2}" y="16" text-anchor="middle">100 m</text><path class="rf-axis" d="M${PX0} 12H${PX0 + PS / 2 - 24}M${PX0 + PS / 2 + 24} 12H${PX0 + PS}M${PX0} 8v8M${PX0 + PS} 8v8"/>`;
+    g += `<text class="fd-s" transform="translate(24 ${PY0 + PS / 2}) rotate(-90)" text-anchor="middle">100 m</text><path class="rf-axis" d="M20 ${PY0}V${PY0 + PS / 2 - 24}M20 ${PY0 + PS / 2 + 24}V${PY0 + PS}M16 ${PY0}h8M16 ${PY0 + PS}h8"/>`;
+    for (let i = 0; i < k; i++) g += `<text class="fd-n${i === k - 1 ? ' on' : ''}" x="${PX0 + (i + 0.5) * PW}" y="${PY0 + PS + 17}" text-anchor="middle">${P.fresh[i]}</text>`;
+    return g + `<text class="fd-s" x="${PX0}" y="${PY0 + PS + 34}">new kinds met in each strip</text>`;
+  }
+  const plotKey = '<div class="rf-key"><span><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" style="display:inline-block;vertical-align:-3px;margin-right:5px"><g class="fd-new"><circle cx="8" cy="8" r="6"/></g></svg>a kind not met before</span><span><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" style="display:inline-block;vertical-align:-3px;margin-right:5px"><g class="fd-old"><circle cx="8" cy="8" r="6"/></g></svg>a kind already on the list</span></div>';
+
+  S.rig('plotrig', (host, cfg, api) => {
+    const site = cfg.site === 'mangrove' ? 'mangrove' : 'forest';
+    let x = 0.1;
+    const w = el('div', 'rg'); host.appendChild(w);
+    w.innerHTML = `<div class="rg-stage"><svg class="rg-svg clp-svg" viewBox="0 0 340 342" role="img"></svg></div>${plotKey}`;
+    const svg = w.querySelector('svg');
+    const read = el('div', 'rg-read'); read.setAttribute('aria-live', 'polite'); w.appendChild(read);
+    const st = stepper(w, { label: 'Ground roped off', fmt: (v) => `${v.toFixed(1)} ha`, min: 0.1, max: 1, step: 0.1, value: x, minus: 'Take one strip away', plus: 'Rope off one more strip', onChange: (v) => { x = Math.round(v * 10) / 10; draw(); api.changed(); } });
+    w.appendChild(el('div', 'rg-small', `One hectare (1 ha) of ${PLOT[site].name}, from above. Each strip is 10 m by 100 m, or 0.1 ha. A dot is a tree with a trunk more than 10 cm across. Modelled, not measured.`));
+    function draw() {
+      const r = plotRow(site, x), k = Math.round(x * 10);
+      svg.innerHTML = hectare(site, k);
+      svg.setAttribute('aria-label', `${x.toFixed(1)} hectares roped off, holding ${r.n} trees of ${r.y} kinds. New kinds in each strip: ${PLOT[site].fresh.slice(0, k).join(', ')}.`);
+      read.innerHTML = `<span>Trees counted</span><b>${r.n}</b><span>New kinds in the last strip</span><b>${r.add}</b><span>Kinds on your list</span><b>${r.y}</b>`;
+    }
+    draw();
+    return {
+      read: () => plotRow(site, x),
+      at: (v) => plotRow(site, v),
+      set(v) { const k = Math.round(v * 10); if (k < 1 || k > 10 || Math.abs(v * 10 - k) > 1e-6) return null; x = k / 10; st.set(x); draw(); return plotRow(site, x); },
+      lock(on) { st.lock(on); },
+      destroy() {},
+    };
+  });
+
+  /* ---------- askrig: how many people must you ask, and where? ---------- */
+  // An imagined park with 2,000 visitors in a week, of whom 60% would say yes. Everyone passes the main gate; the people at
+  // the volunteers' hut came to plant trees. The answers come five at a time, in a fixed order.
+  const ASK = {
+    gate: [4, 1, 2, 4, 4, 4, 3, 2, 2, 3, 3, 4, 4, 3, 2, 3, 3, 4, 3, 3],
+    hut: [5, 4, 4, 5, 4, 4, 5, 5, 4, 4, 4, 5, 5, 4, 4, 4, 5, 4, 5, 4],
+  };
+  const PLACE = { gate: 'the main gate', hut: 'the volunteers’ hut' };
+  function askRow(at, n) { const c = sumTo(ASK[at], n / 5); return { x: n, c, y: Math.round((100 * c) / n) }; }
+  /** A visitor who has answered, standing on (x, y): filled for yes, open for no. */
+  const folk = (x, y, yes) => `<path class="${yes ? 'fd-yes' : 'fd-no'}" d="M${f(x - 4.6)} ${y}v-5.4a4.6 4.6 0 0 1 9.2 0V${y}Z"/><circle class="${yes ? 'fd-yes' : 'fd-no'}" cx="${f(x)}" cy="${y - 13.4}" r="3.2"/>`;
+  function gateScene() {
+    let g = '<rect class="sky" width="340" height="96"/>';
+    [[18, 58, 19, 13], [58, 46, 16, 11], [286, 50, 17, 12], [322, 62, 20, 14]].forEach(([x, h, rx, ry], i) => { g += R.rtree(x, 84, h, rx, ry, { w: 4, cls: i % 2 ? 'b' : '', n: 8, seed: i + 3 }); });
+    g += '<path class="rf-soil" d="M-2 84H342V98H-2Z"/><path class="fd-path" d="M96 98L128 84H212L244 98Z"/>';
+    g += '<rect class="fd-wood" x="116" y="28" width="7" height="57"/><rect class="fd-wood" x="217" y="28" width="7" height="57"/><rect class="fd-sign" x="108" y="20" width="124" height="20" rx="2"/><text class="fd-k" x="170" y="34.5" text-anchor="middle">Mangrove Park</text>';
+    return g + K.person(148, 88, 1.15) + K.person(164, 87, 0.95) + K.person(196, 89, 1.1) + K.person(250, 90, 1.05) + K.person(82, 91, 1.05);
+  }
+  function hutScene() {
+    let g = '<rect class="sky" width="340" height="96"/><path class="rf-soil" d="M-2 84H342V98H-2Z"/>';
+    [[26, 'prop'], [300, 'prop'], [326, 'pencil']].forEach(([x, k]) => { g += R.mtree(k, x, () => 84, 0.62); });
+    g += '<rect class="fd-hut" x="92" y="44" width="78" height="41"/><path class="fd-roof" d="M82 46L131 18L180 46Z"/><rect class="fd-door" x="121" y="56" width="19" height="29"/><rect class="fd-sign" x="86" y="37" width="90" height="17" rx="2"/><text class="fd-k" x="131" y="49.5" text-anchor="middle">Volunteers</text>';
+    for (let i = 0; i < 6; i++) { const x = 200 + i * 11; g += `<path class="fd-pot" d="M${x - 3.6} 77h7.2l-1.2 8h-4.8z"/><path class="rf-trunk" d="M${x - 0.5} 77v-9h1v9z"/>${R.leafy(x, 65, 3.6, 5, i % 2 ? 'b' : '', 6, i + 2)}`; }
+    return g + K.person(110, 90, 1.05) + K.person(186, 91, 1.05) + K.person(276, 89, 1.1);
+  }
+  function crowd(at, n, y0) { // the answers so far: a column for every five people
+    const P = 15.6, x0 = 21; let g = '';
+    for (let c = 0; c < 20; c++) {
+      const cx = x0 + c * P;
+      if (c >= n / 5) { g += `<path class="fd-zero" d="M${f(cx - 5)} ${y0 + 5 * 19}h10"/>`; continue; }
+      const cells = [0, 1, 2, 3, 4].sort((p, q) => hsh(p + 2, c + (at === 'hut' ? 40 : 7)) - hsh(q + 2, c + (at === 'hut' ? 40 : 7)));
+      cells.forEach((r, i) => { g += folk(cx, y0 + (r + 1) * 19, i < ASK[at][c]); });
+    }
+    [5, 20, 40, 60, 80, 100].forEach((m) => { g += `<text class="rf-tick" x="${f(x0 + (m / 5 - 1) * P)}" y="${y0 + 111}" text-anchor="middle">${m}</text>`; });
+    return g + `<text class="fd-s" x="170" y="${y0 + 127}" text-anchor="middle">people asked, five in each column</text>`;
+  }
+  function shareBar(y0, r) { // the share of yes so far, on a bar from 0 to 100%
+    const x0 = 20, wd = 300; let g = `<rect class="fd-tube" x="${x0}" y="${y0}" width="${wd}" height="20" rx="3"/>`;
+    if (r) g += `<rect class="fd-yes" x="${x0}" y="${y0}" width="${f((r.y / 100) * wd)}" height="20" rx="3"/>`;
+    g += [0, 20, 40, 60, 80, 100].map((m) => `<path class="rf-axis" d="M${x0 + m * 3} ${y0 + 20}v4"/><text class="rf-tick" x="${x0 + m * 3}" y="${y0 + 37}" text-anchor="middle">${m}%</text>`).join('');
+    return g;
+  }
+  const askKey = '<div class="rf-key"><span><svg width="13" height="18" viewBox="0 0 13 18" aria-hidden="true" style="display:inline-block;vertical-align:-4px;margin-right:5px">' + folk(6.5, 17.4, true) + '</svg>said yes</span><span><svg width="13" height="18" viewBox="0 0 13 18" aria-hidden="true" style="display:inline-block;vertical-align:-4px;margin-right:5px">' + folk(6.5, 17.4, false) + '</svg>said no</span></div>';
+
+  S.rig('askrig', (host, cfg, api) => {
+    const at = cfg.at === 'hut' ? 'hut' : 'gate';
+    let n = 0, off = false;
+    const w = el('div', 'rg'); host.appendChild(w);
+    w.innerHTML = `<div class="rg-stage"><svg class="rg-svg clp-svg" viewBox="0 0 340 284" role="img"></svg></div>${askKey}`;
+    const svg = w.querySelector('svg'), SCENE = at === 'hut' ? hutScene() : gateScene();
+    const read = el('div', 'rg-read'); read.setAttribute('aria-live', 'polite'); w.appendChild(read);
+    const row = el('div', 'rg-ctl', '<button class="btn" type="button" data-go>Ask 5 more</button><button class="btn" type="button" data-more>Ask 20 more</button><button class="btn quiet small" type="button" data-again>Start again</button>'); w.appendChild(row);
+    const go = row.querySelector('[data-go]'), more = row.querySelector('[data-more]'), again = row.querySelector('[data-again]');
+    w.appendChild(el('div', 'rg-small', `“Should this corner stay closed for two years while young trees grow?” You ask it at ${PLACE[at]}. An imagined park, and modelled answers.`));
+    function draw() {
+      const r = n ? askRow(at, n) : null;
+      svg.innerHTML = SCENE + crowd(at, n, 98) + shareBar(238, r);
+      svg.setAttribute('aria-label', r ? `${n} people asked at ${PLACE[at]}. ${r.c} said yes, which is ${r.y}%.` : `Nobody asked yet at ${PLACE[at]}.`);
+      read.innerHTML = `<span>People asked</span><b>${n}</b><span>Said yes</span><b>${r ? r.c : '…'}</b><span>Said yes, as a percentage</span><b>${r ? `${r.y}%` : '…'}</b>`;
+      go.disabled = off || n >= 100; more.disabled = off || n > 80; again.disabled = off || n === 0;
+      go.textContent = n ? 'Ask 5 more' : 'Ask 5 people';
+    }
+    const ask = (k) => { if (off || n + k > 100) return; n += k; draw(); api.changed(); };
+    go.addEventListener('click', () => ask(5));
+    more.addEventListener('click', () => ask(20));
+    again.addEventListener('click', () => { if (off) return; n = 0; draw(); api.changed(); });
+    draw();
+    return {
+      read: () => (n ? askRow(at, n) : null),
+      at: (v) => askRow(at, v),
+      lock(on) { off = on; draw(); },
+      destroy() {},
+    };
+  });
+
+  /* ten classes who each asked 10 visitors, and ten who each asked 100: a dot for each class's percentage */
+  const POLLS = { 10: [30, 40, 50, 50, 60, 60, 60, 70, 70, 90], 100: [52, 55, 57, 59, 60, 60, 61, 63, 65, 68] };
+  S.widget('polls', (host) => {
+    const X = (v) => 24 + v * 2.92; let g = '';
+    [[10, 72, 'Each class asked 10 people'], [100, 164, 'Each class asked 100 people']].forEach(([n, y, t]) => {
+      g += `<text class="fd-k" x="24" y="${y - 52}">${t}</text><path class="rf-axis" d="M24 ${y}H316"/>`;
+      const put = []; // each dot sits as low as it can without covering another
+      POLLS[n].forEach((v) => { let h = 0; while (put.some(([a, b]) => b === h && Math.abs(X(a) - X(v)) < 10.6)) h++; put.push([v, h]); g += `<circle class="fd-yes" cx="${f(X(v))}" cy="${y - 7 - h * 11}" r="5"/>`; });
+      for (let m = 0; m <= 100; m += 20) g += `<path class="rf-axis" d="M${X(m)} ${y}v4"/><text class="rf-tick" x="${X(m)}" y="${y + 17}" text-anchor="middle">${m}%</text>`;
+    });
+    const w = el('div', 'rg'); host.appendChild(w);
+    w.innerHTML = `<div class="rg-stage"><svg class="rg-svg clp-svg" viewBox="0 0 340 188" role="img" aria-label="Ten classes who asked 10 people each got ${POLLS[10].join(', ')} per cent. Ten classes who asked 100 people each got ${POLLS[100].join(', ')} per cent.">${g}</svg></div>`;
+    return { ready: () => true, check: () => ({ ok: true }) };
+  });
+
+  /* the park from above: gate, boardwalk, hut, and the corner that might be closed */
+  S.widget('parkmap', (host) => {
+    let g = '<rect class="fd-park" x="1" y="1" width="338" height="198" rx="6"/><path class="rf-water" d="M1 1H339V34C300 44 262 28 220 38S130 46 92 36S30 30 1 42Z" style="opacity:.55"/>';
+    const spots = [[34, 72], [62, 60], [98, 66], [28, 106], [124, 82], [156, 62], [150, 108], [186, 78], [92, 100], [120, 126], [60, 132], [26, 146]];
+    spots.forEach(([x, y], i) => { g += R.leafy(x, y, 12 + (i % 3) * 2, 10 + (i % 2) * 2, ['', 'b', 'c'][i % 3], 8, i + 1); });
+    g += '<path class="fd-shut" d="M218 52H326V126H218Z"/>';
+    [[236, 72], [262, 66], [290, 76], [312, 64], [244, 108], [274, 112], [304, 108]].forEach(([x, y], i) => { g += R.leafy(x, y, 4.5, 5, i % 2 ? 'b' : '', 6, i + 4); });
+    g += '<path class="fd-walk" d="M170 186V150H74V88H138V48H206V150H170"/><path class="fd-walk" d="M206 138H272V150"/>';
+    g += '<rect class="fd-hut" x="256" y="150" width="32" height="20"/><path class="fd-roof" d="M252 152L272 139L292 152Z"/><rect class="fd-wood" x="156" y="180" width="6" height="18"/><rect class="fd-wood" x="178" y="180" width="6" height="18"/>';
+    const lab = (x, y, t, a = 'middle') => `<text class="fd-k halo" x="${x}" y="${y}" text-anchor="${a}">${t}</text>`;
+    g += lab(170, 20, 'sea') + lab(148, 194, 'main gate', 'end') + lab(272, 186, 'volunteers’ hut') + lab(272, 94, 'the corner to close') + lab(104, 153, 'boardwalk', 'start').replace('y="153"', 'y="168"');
+    const w = el('div', 'rg'); host.appendChild(w);
+    w.innerHTML = `<div class="rg-stage"><svg class="rg-svg clp-svg" viewBox="0 0 340 200" role="img" aria-label="An imagined mangrove park beside the sea. Visitors come in at the main gate and follow a boardwalk round it. A volunteers’ hut stands beside the corner that may be closed.">${g}</svg></div>`;
+    return { ready: () => true, check: () => ({ ok: true }) };
+  });
+
+  S.field = { rainMean, gauges, rainRow, tideHours, transRow, RAINS, plotRow, kindsAt, askRow, POLLS };
 })();

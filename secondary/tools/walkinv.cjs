@@ -66,11 +66,14 @@ fs.mkdirSync(out, { recursive: true });
       }
       return;
     }
-    if (info.rig === 'coolrig' || info.rig === 'foldrig' || info.rig === 'warmrig' || info.rig === 'salerig' || info.rig === 'rustrig' || info.rig === 'woodrig' || info.rig === 'litterrig' || info.rig === 'duckrig' || info.rig === 'coilrig' || info.rig === 'eggrig' || info.rig === 'tuberig' || info.rig === 'jellyrig' || info.rig === 'raisinrig' || info.rig === 'combirig' || info.rig === 'poprig' || info.rig === 'rainrig') { // record, then wait a minute, from wherever the clock stands; when wrong, stop after `need` readings, short of the end
+    if (info.rig === 'coolrig' || info.rig === 'foldrig' || info.rig === 'warmrig' || info.rig === 'salerig' || info.rig === 'rustrig' || info.rig === 'woodrig' || info.rig === 'litterrig' || info.rig === 'duckrig' || info.rig === 'coilrig' || info.rig === 'eggrig' || info.rig === 'tuberig' || info.rig === 'jellyrig' || info.rig === 'raisinrig' || info.rig === 'combirig' || info.rig === 'poprig' || info.rig === 'rainrig' || info.rig === 'askrig') { // record, then wait a minute, from wherever the clock stands; when wrong, stop after `need` readings, short of the end
+      if (info.rig === 'askrig' && await p.$eval(rec, (e) => e.disabled)) await p.click('.rg-ctl [data-go]'); // nobody has been asked yet
       for (let n = 0; n < 12; n++) {
         await p.waitForFunction(() => { const b = document.querySelector('.iq-rec [data-rec]'); return b && !b.disabled; }, null, { timeout: 8000 });
         await p.click(rec); await p.waitForTimeout(30);
         if (wrong && n + 1 >= info.need) break;
+        const more = !wrong && n >= 3 && await p.$('.rg-ctl [data-more]:not([disabled])'); // askrig: four small groups, then twenty at a time
+        if (more) { await more.click(); continue; }
         if (await p.$eval('.rg-ctl [data-go]', (e) => e.disabled)) break;
         await p.click('.rg-ctl [data-go]');
       }
