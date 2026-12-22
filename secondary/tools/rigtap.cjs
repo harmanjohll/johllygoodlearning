@@ -553,6 +553,21 @@ const ok = (name, cond, extra) => res.push(`${cond ? 'PASS' : 'FAIL'} ${name}${e
   await p.click('.rg-ctl [data-again]');
   ok('askrig: Start again empties the park but keeps his table', /People asked0/.test(await rd()) && (await p.$$('table tbody tr')).length === 1, await rd());
   ok('askrig: the gate settles near 60 and the hut near 88', await p.evaluate(() => { const F = Studio.field, near = (a, v) => [...Array(13)].every((_, i) => Math.abs(F.askRow(a, 40 + i * 5).y - v) <= 3); return near('gate', 60) && near('hut', 88) && F.askRow('gate', 100).c === 61 && F.askRow('hut', 100).c === 88; }));
+  // gaprig: ten surveys of one size, and the gap between them
+  await go('#/i/m-data/gap', { 'draft:m-data/gap': { i: 3, lab: { data: [] } } });
+  ok('gaprig: nothing to record before the surveys are run', await p.$eval(recBtn, (e) => e.disabled) && /Gap between them…/.test(await rd()), await rd());
+  await p.click('.rg-ctl [data-go]'); await p.waitForFunction(() => !document.querySelector('.iq-rec [data-rec]').disabled);
+  ok('gaprig: ten surveys of 10 pupils run from 10% to 60%, a gap of 50', /Lowest result10%Highest result60%Gap between them50Share of all pupils in one survey0\.05%/.test(await rd()) && (await p.$$('.iq-rig .sv-dot')).length === 10, await rd());
+  await p.click(recBtn); await p.click('.rg-ctl .nw-step[data-d="1"]');
+  ok('gaprig: a new size has to be run before it can be recorded', await p.$eval(recBtn, (e) => e.disabled) && /Gap between them…/.test(await rd()), await rd());
+  ok('gaprig: ten possible results at every size, on both sides of 40%, close to the rule', await p.evaluate(() => { const V = Studio.survey; return ['town', 'country'].every((pl) => V.SIZES.every((n) => { const v = V.resultsAt(pl, n), r = V.gapRow(pl, n); return v.length === 10 && v.every((q) => Math.abs(q - 100 * Math.round(q * n / 100) / n) <= 0.5) && r.lo < 40 && r.hi > 40 && r.y === r.hi - r.lo && Math.abs(r.y - V.gapAt(n)) <= 1.5; })); }));
+  ok('gaprig: 1600 pupils give a gap of 4, and no size leaves its dots off the scale', await p.evaluate(() => { const V = Studio.survey; return V.gapRow('town', 1600).y === 4 && V.gapRow('town', 400).y === 8 && [2, 3, 7, 40, 999, 20000].every((n) => { const r = V.gapRow('town', n); return r.lo >= 0 && r.hi <= 100 && r.lo < 40 && r.hi > 40; }); }));
+  // wordrig: real pages, their words counted by length
+  await go('#/i/m-data/author', { 'draft:m-data/author': { i: 4, lab: { data: [] } } });
+  for (let k = 0; k < 4; k++) await p.click('.rg-ctl .nw-step[data-d="1"]');
+  ok('wordrig: 115 words of 5 letters in Alice, four of them in the opening line', /5 letters, out of 1000115/.test(await rd()) && (await p.$$eval('.iq-rig .sv-text b', (e) => e.map((x) => x.textContent).join(' '))) === 'cried Alice quite speak', await rd());
+  ok('wordrig: every page holds 1000 words, and the figures quoted are its own', await p.evaluate(() => { const V = Studio.survey; return Object.keys(V.PAGES).every((k) => V.lensOf(k).length === 1000 && V.lensOf(k).every((n) => n > 0)) && V.longer('alice', 9) === 21 && V.longer('origin', 9) === 111 && 1000 - V.longer('alice', 5) === 728 && 1000 - V.longer('origin', 5) === 585; }));
+  ok('wordrig: two pages of Alice lie closer than Alice and Darwin, and each unknown page lies nearer its own writer', await p.evaluate(() => { const V = Studio.survey, d = (a, b) => [...Array(20)].reduce((t, _, i) => t + Math.abs(V.wordsOf(a, i + 1) - V.wordsOf(b, i + 1)), 0); return d('alice', 'alice2') * 2 < d('alice', 'origin') && d('glass', 'alice') * 2 < d('glass', 'origin') && d('beagle', 'origin') < d('beagle', 'alice'); }));
   ok('no console errors', errs.length === 0, errs.slice(0, 3).join(' | '));
   console.log(res.join('\n'));
   await b.close();

@@ -7,7 +7,8 @@
    disadvantages of each; explaining why a given diagram misleads.
    Dot diagrams, histograms, stem and leaf diagrams, averages and
    probability are Secondary Two, and are left out.
-   Interactives are in widgets/data.js.
+   Interactives are in widgets/data.js, and the apparatus for the
+   investigations in widgets/survey.js.
    Lessons: From answers to a table, Bars and pictures, Line graphs,
    Slices of a whole, Which diagram?, Diagrams that mislead.
    Flagged:
@@ -18,6 +19,17 @@
      Secondary Two and is not mentioned.
    - Choosing whom to ask is met as common sense, without the words
      sample or bias, which the syllabus does not name.
+   - Investigations. Ten surveys, ten answers goes beyond Secondary 1, and
+     its first screen says so: how far apart repeated surveys fall is
+     Upper Secondary and beyond. It uses only percentages, a graph and
+     counting, and never the word sample. The town and the country are
+     imagined, and a computer drew the names (widgets/survey.js).
+   - A page with no name on it uses real pages, counted by a script from
+     the texts on Wikisource (named in widgets/survey.js). Read on
+     Wikipedia, 22 Dec 2026: Robert Galbraith and the two professors
+     (The Cuckoo's Calling), and T. C. Mendenhall's counts of 1887 and
+     1901, with his sentence on Marlowe (Thomas Corwin Mendenhall). What
+     the professors' programs counted is not claimed.
    - Monthly rainfall in Singapore, and mean temperatures in Singapore
      and London (Heathrow), are climate means for 1991 to 2020 from the
      weather boxes on Wikipedia, the same figures as in g-forest.js. The
@@ -754,6 +766,275 @@
         widget: { type: 'enlarge', names: ['Last year', 'This year'], times: 3, s: 3 },
         prompts: ['How much larger must the picture be for its area to match the number?', 'Which of the two ways would you put on a poster, and which would you believe?'] },
     ],
+    investigations: [
+      { id: 'gap', shape: 'curve', title: 'Ten surveys, ten answers', mins: 15,
+        question: 'How far apart can honest surveys of the same people be, and what do you gain by asking more of them?',
+        finding: 'Ten honest surveys gave ten different answers, because each one happened to ask different people. The more people each survey asked, the closer together the answers came, but the gain grew smaller: it took four times as many people to halve the gap. A country a hundred times as large as the town gave almost the same gaps. So what matters is how many you ask, and that chance picks them, far more than how many people there are.',
+        sets: { data: 'the town', data2: 'the country' },
+        vars: {
+          x: { label: 'pupils asked', min: 0, max: 400, major: 100, minor: 25, dp: 0 },
+          y: { label: 'gap', unit: 'points', min: 0, max: 60, major: 20, minor: 5, dp: 0 },
+          cols: [{ k: 'x', label: 'pupils asked', dp: 0 }, { k: 'lo', label: 'lowest', unit: '%', dp: 0 }, { k: 'hi', label: 'highest', unit: '%', dp: 0 }, { k: 'y', label: 'gap', unit: 'points', dp: 0 }],
+          key: 'tr',
+        },
+        fitFrom: 8,
+        model: (x) => S.survey.gapAt(x), model2: (x) => S.survey.gapAt(x),
+        links: [
+          { to: 'lm-table', text: 'Every table of answers comes from somebody who was asked. Now you know how much it could change if others had been asked instead.' },
+          { to: 'lg-inquiry', text: 'A geographer who asks visitors in a park has the same choice to make: how many people, and how to pick them.' },
+          { to: 'lm-chance', text: 'Names drawn by chance give results that differ, yet not in just any way. Probability is the mathematics of that.' },
+          { to: 'lm-linf', text: 'Your graph falls, but not in a straight line. Equal steps along it bring smaller and smaller falls.' },
+        ],
+        screens: [
+          { type: 'choice', title: 'Two honest surveys',
+            text: 'Two groups want to know what percentage of the pupils in a town walk to school. Each group asks 25 pupils, and lets chance pick the names. One group gets 28%. The other gets 52%.',
+            ask: 'What is the likeliest reason for the difference?',
+            options: ['Each group happened to ask different pupils', 'One of the groups must have added up wrongly', 'Some of the pupils did not give a true answer', 'More pupils began to walk between the surveys'], answer: 0,
+            wrong: { 1: 'It could happen. But would two careful groups always agree?', 2: 'Suppose that every pupil told the truth. Would the two groups then get the same answer?', 3: 'Suppose that both groups asked on the same morning. Would they then agree?' },
+            hint: 'There are 20,000 pupils in the town. How many of them did both groups ask?',
+            why: 'The town has 20,000 pupils, so the two groups almost certainly asked 50 different ones. Nobody has made a mistake. The question is how far apart such answers can fall, and that is what you will measure. It goes beyond Secondary 1 Mathematics, though it needs nothing you have not met.' },
+
+          { type: 'number', title: 'Measure the gap',
+            text: 'Percentages are compared in percentage points, or points for short. From 28% to 52% is a gap of 24 points.',
+            fig: { type: 'tensurveys', vals: [25, 30, 35, 35, 40, 40, 45, 45, 50, 60], n: 20 },
+            ask: 'What is the gap between the lowest and the highest of these ten surveys?', unit: 'points',
+            answer: 35, hint: 'Find the first dot and the last dot on the scale.', hint2: 'The lowest is 25% and the highest is 60%.',
+            why: 'It runs from 25% to 60%, which is 35 points. A small gap means that any one of the ten surveys would have told you much the same thing.' },
+
+          { type: 'predict', title: 'Wonder',
+            text: 'In an imagined town, exactly 40% of the 20,000 pupils walk to school. The people who run the surveys do not know that. You will run ten surveys of the same size, then ten larger ones, and so on, and measure the gap each time.',
+            ask: 'What will happen to the gap each time you ask twice as many pupils?',
+            options: ['It will halve each time, since twice as many were asked', 'It will shrink each time, though by less than half', 'It will stay the same, since the town has not changed', 'It will grow, since more pupils give more answers'],
+            after: 'Your prediction is saved. Now send out the surveys.' },
+
+          { type: 'run', title: 'Survey the town',
+            ask: 'Choose how many pupils each survey asks, run ten of them, and record the gap. Take at least six readings, from very small surveys up to 400.',
+            rig: { type: 'gaprig', place: 'town' }, need: 6, max: 9,
+            enough: (lab, set) => { const xs = lab[set].map((r) => r.x); return Math.max(...xs) < 400 ? 'Go on up to 400 pupils. What the gap does at the far end matters as much as what it does at the start.' : Math.min(...xs) > 25 ? 'You have no very small survey. Go back and try 10 or 25 pupils.' : ''; },
+            start: 'Run ten surveys, then record the gap.', more: 'Change how many are asked, and run ten more.',
+            auto: [10, 25, 50, 100, 200, 300, 400],
+            why: 'From 10 pupils in each survey to 400, with the same question and the same town. Only the number asked has changed.' },
+
+          { type: 'plot', title: 'Plot it',
+            ask: 'Plot the gap for each size of survey: across to the number of pupils asked, then up to the gap.' },
+
+          { type: 'verdict', title: 'Were you right?',
+            ask: 'Does your graph support your prediction?', truth: [1],
+            yes: 'It supports it. The gap falls quickly at first, then more and more slowly, and twice as many pupils never quite halve it.',
+            no: 'It does not. The gap falls quickly at first, then more and more slowly, and twice as many pupils never quite halve it.' },
+
+          { type: 'choice', title: 'What does it cost to halve it?',
+            text: 'Here are three sizes from the town. Each asks four times as many pupils as the one before.',
+            fig: { type: 'datatable', cols: ['Pupils asked', 'Gap'], rows: [['25', '32 points'], ['100', '16 points'], ['400', '8 points']] },
+            ask: 'What happens to the gap each time?',
+            options: ['It is divided by 2', 'It is divided by 4', 'It falls by 8 points', 'It falls by 16 points'], answer: 0,
+            wrong: { 1: 'A quarter of 32 is 8. Is that the gap for 100 pupils?', 2: 'Check the first step as well. From 32 to 16 is how many points?', 3: 'Check the second step as well. From 16 to 8 is how many points?' },
+            hint: 'Compare 32 with 16, then 16 with 8.',
+            why: '32 ÷ 2 = 16, and 16 ÷ 2 = 8. To halve the gap you must ask four times as many people. If the gap were inversely proportional to the number asked, twice as many would have been enough.' },
+
+          { type: 'choice', title: 'Why does asking more help?',
+            text: 'Think of one survey of 100 pupils as four surveys of 25, put together. In the whole town, 40% walk.',
+            fig: { type: 'datatable', cols: ['Part', 'Pupils', 'Walk'], rows: [['First', '25', '8, or 32%'], ['Second', '25', '13, or 52%'], ['Third', '25', '9, or 36%'], ['Fourth', '25', '11, or 44%'], ['All four', '100', '41, or 41%']] },
+            ask: 'Why is the result for all 100 closer to the truth than any of its parts?',
+            options: ['Parts that ran high and parts that ran low partly cancel', 'Pupils give truer answers when more of them are asked', 'The last part to be asked puts right the ones before it', 'A hundred pupils are nearly all of the pupils in the town'], answer: 0,
+            wrong: { 1: 'Every one of these pupils told the truth, in all four parts. What else could it be?', 2: 'Look at the fourth part. Did it know what the others had found?', 3: 'What fraction is 100 out of 20,000?' },
+            hint: 'Which parts lie above 40%, and which below?',
+            why: 'Chance sent too few walkers into the first and third parts, and too many into the second and fourth. Put together, most of that cancels. It seldom cancels completely, which is why the gap shrinks but never reaches 0.' },
+
+          { type: 'aim', title: 'Use it, then test it',
+            text: 'The town will build new paths if the surveys can be trusted. It wants ten surveys to fall within a gap of 4 points. Ten surveys of 400 pupils gave a gap of 8 points.',
+            ask: 'What is the smallest number of pupils that each survey should ask?',
+            rig: { type: 'gaprig', place: 'town' }, unit: 'pupils', range: [2, 5000], whole: true,
+            outside: (v) => (v > 5000 ? 'The town cannot pay for a survey of more than 5000 pupils. Try a smaller number.' : 'A survey needs at least 2 pupils.'), notWhole: 'You cannot ask part of a pupil. Type a whole number.',
+            answer: 1600,
+            goal: (row, v) => (row.y > 4 ? `The gap is ${row.y} points. The town wants 4 or less.` : v > 1800 ? `The gap is ${row.y} points, which is small enough, but you have asked more pupils than you needed.` : ''),
+            hint: 'The gap has to halve, from 8 points to 4.', hint2: 'To halve the gap, ask four times as many. What is 4 × 400?',
+            why: 'Four times 400 is 1600. The second halving cost 1200 more pupils in each survey, when the one before it cost 300. In the end somebody has to decide that the answer is good enough.' },
+
+          { type: 'choice', title: 'A whole country', guess: 'later',
+            text: 'Now an imagined country of 2,000,000 pupils, a hundred times as many as in the town. Again, 40% of them walk to school.',
+            ask: 'How many pupils must each survey ask, to bring the gap down to 8 points here?',
+            options: ['400, the same as in the town', '4000, or 10 times as many', '40,000, or 100 times as many', 'Every one of the 2,000,000'], answer: 0,
+            why: 'Hold on to it. You are about to run the surveys that will settle it.' },
+
+          { type: 'run', title: 'Survey the country', set: 'data2',
+            text: 'The question is the same, and chance picks the names again.',
+            ask: 'Record at least five sizes, from very small surveys up to 400 pupils.',
+            rig: { type: 'gaprig', place: 'country' }, need: 5, max: 9,
+            enough: (lab, set) => { const xs = lab[set].map((r) => r.x); return Math.max(...xs) < 400 ? 'Go on up to 400 pupils, so that you can compare the country with the town.' : Math.min(...xs) > 25 ? 'You have no very small survey. Go back and try 10 or 25 pupils.' : ''; },
+            start: 'Run ten surveys, then record the gap.', more: 'Change how many are asked, and run ten more.',
+            auto: [10, 25, 50, 100, 200, 400],
+            why: 'The same sizes, the same question and the same share of walkers. Only the number of pupils to choose from has changed.' },
+
+          { type: 'choice', title: 'Town and country',
+            text: 'A survey of 400 asked 2% of the town, and only 0.02% of the country.',
+            fig: { type: 'iqgraph', fit: true },
+            ask: 'What do your two sets of readings show?',
+            options: ['The gap depends on how many are asked, not on what share', 'The gap depends on what share is asked, not on how many', 'The country needs far more pupils for the same small gap', 'The country gives smaller gaps, as it has more to pick from'], answer: 0,
+            wrong: { 1: 'At 400, the shares are 2% and 0.02%. Are the two gaps very different?', 2: 'Compare the cross with the ring at 400.', 3: 'Compare the crosses with the rings all the way along. Does one set keep below the other?' },
+            hint: 'Pick one size of survey, and read off both gaps.',
+            why: 'The crosses and the rings lie along the same curve, so 400 pupils were enough for a gap of 8 points in both. One spoonful tells you whether soup is too salty, whether it came from a bowl or from a huge pot, as long as the soup has been stirred. Drawing names by chance is the stirring.' },
+
+          { type: 'choice', title: 'Use it: the headline',
+            text: 'A survey asks 100 people, picked by chance, which of two snacks they prefer. Next day a headline says: “Rice crackers beat banana chips, 52% to 48%.”',
+            ask: 'What do your readings tell you about that headline?',
+            options: ['Another 100 people might easily have put banana chips first', 'Rice crackers did win, as 52% of a hundred is more than half', 'Banana chips must have won, as surveys get these things wrong', 'A hundred people are too few to tell us anything whatever'], answer: 0,
+            wrong: { 1: 'They won among those 100 people. How far apart were your ten surveys of 100?', 2: 'Your surveys scattered on both sides of the truth. Does that make each one wrong?', 3: 'Suppose the result had been 90% to 10%. Would you still learn nothing?' },
+            hint: 'What was the gap when each of your surveys asked 100?',
+            why: 'Ten surveys of 100 can fall some 16 points apart, so 52% in this one could be 47% in the next. The survey cannot tell which snack is ahead. A result of 90% to 10% would have been another matter.' },
+
+          { type: 'choice', title: 'Use it: which would you trust?',
+            text: 'The town asks whether its library should open on Sundays. Survey A drew 400 names by chance, and visited every one of them. Survey B put the question on the library’s own web page, and 50,000 people clicked an answer.',
+            ask: 'Which gives the better picture of what the town thinks, and why?',
+            options: ['A, as chance picked its people and it left nobody out', 'B, as 50,000 answers have a far smaller gap than 400', 'A, as people who are visited at home always tell the truth', 'B, as people who use the library know the most about it'], answer: 0,
+            wrong: { 1: 'If B were run ten times, the gap would be tiny. But would all ten be close to the truth?', 2: 'Perhaps not always. What else sets the two surveys apart?', 3: 'The question was what the town thinks. Who never visits that page?' },
+            hint: 'Your gaps came from names drawn by chance. How did people come to be in survey B?',
+            why: 'The rule you found works only when chance does the picking. Those who visit the library’s page are mostly those who already use it. Ask a million of them, and you will know very well what library users think.' },
+
+          { type: 'write', title: 'Write your conclusion',
+            ask: 'A friend wants to know what percentage of your school’s 1200 pupils cycle, and asks how many to survey. Advise them, using your readings.',
+            placeholder: 'Your advice, then evidence from your readings, then the reason.',
+            starters: ['I would ask', 'In the town,', 'To halve the gap', 'The names should'],
+            points: ['Two honest surveys can differ, because they ask different people.', 'The more people a survey asks, the smaller the gap between repeated surveys.', 'Evidence: the gaps for a small and a large survey.', 'It takes about four times as many people to halve the gap, so each gain costs more than the last.', 'Chance should pick the names, or the rule does not hold.'],
+            model: (lab) => { const d = Studio.inq.sorted(lab), a = d[0], b = d[d.length - 1]; return `I would ask about 200 pupils, and draw their names by chance from the lists of every class. ${a && b && a !== b ? `In the town, ten surveys of ${a.x} pupils fell ${a.y} points apart, but ten surveys of ${b.x} fell only ${b.y} points apart. ` : ''}Asking more people helps because parts that run high and parts that run low partly cancel. The gain gets smaller, though: to halve the gap you must ask about four times as many, so beyond 200 the extra work buys little. If the names are not picked by chance, for example if you ask only at the bicycle racks, asking more people will not mend it.`; } },
+
+          { type: 'next', title: 'Your next question',
+            ask: 'What would you find out next?',
+            ideas: ['Would the gaps be smaller if only 5% of the pupils walked?', 'How many of my own level must I ask before two surveys agree within 10 points?', 'How many people do real opinion surveys in the news ask, and do they say so?', 'If I toss a coin 10 times, and then 40 times, how far from half do the heads fall?'] },
+        ] },
+
+      { id: 'author', shape: 'curve', title: 'A page with no name on it', mins: 15,
+        question: 'Can you tell who wrote a page without reading a single word of it?',
+        finding: 'Count how many words of each length a writer uses in 1000, and the counts make a curve. Two pages of Alice gave nearly the same curve, while Darwin’s had a lower peak and about five times as many words of nine letters or more. The curve gave away an unknown page by Lewis Carroll. It is only a clue: Darwin’s curve moved when he wrote for other readers, and two writers can have curves that match.',
+        sets: { data: 'Alice', data2: 'Origin of Species' },
+        vars: {
+          x: { label: 'letters in the word', min: 0, max: 14, major: 2, minor: 1, dp: 0 },
+          y: { label: 'words in 1000', min: 0, max: 300, major: 100, minor: 20, dp: 0, tol: 14 },
+          key: 'tr',
+        },
+        fitFrom: 1, fitTo: 13,
+        model: (x) => S.survey.curveAt('alice', x), model2: (x) => S.survey.curveAt('origin', x),
+        links: [
+          { to: 'lm-table', text: 'A count of words by their length is a frequency table. Sorting threw away every word, and still kept something of the writer.' },
+          { to: 'lm-graphs', text: 'The lines between your points only guide the eye. No word has three and a half letters.' },
+          { to: 'lh-evid', text: 'Historians ask of every source who made it. When nobody signed it, how it is written becomes part of the evidence.' },
+          { to: 'm-ratio', text: 'Counting in every 1000 words lets a short page be compared with a whole book.' },
+        ],
+        screens: [
+          { type: 'choice', title: 'A writer in hiding',
+            text: ['In 2013 a crime novel came out by a writer nobody knew, Robert Galbraith. A newspaper heard that J. K. Rowling had written it, and asked two professors to help it find out. Their computer programs compared the novel with her other books, and with books by other writers.', 'It was hers. A writer’s habits had stayed the same under another name.'],
+            ask: 'Which of these is most likely to be a habit of the writer, whatever the story is about?',
+            options: ['How often the writer uses words of each length', 'How often the name of the main character turns up', 'How many chapters there are before the story ends', 'How many of the words are to do with the police'], answer: 0,
+            wrong: { 1: 'Would the same name turn up in the writer’s next story?', 2: 'Would a short story and a long one by the same writer have as many?', 3: 'What if the next book were about a school for wizards?' },
+            hint: 'Which one would the writer carry, without noticing, from one book into the next?',
+            why: 'Names, chapters and police belong to one story. A leaning towards short words or long ones is a habit, and few writers notice their own. In 1887 the American scientist T. C. Mendenhall counted words of each length by hand to see whether they would tell writers apart. You will do the same, with a little help.' },
+
+          { type: 'number', title: 'Rules for counting',
+            text: ['Count letters only. Skip an apostrophe, so “don’t” has 4 letters.', 'This is how chapter 2 of Lewis Carroll’s book about Alice opens: “Curiouser and curiouser!” cried Alice (she was so much surprised, that for the moment she quite forgot how to speak good English)'],
+            ask: 'How many words here have exactly 5 letters?',
+            answer: 4, hint: 'Go along the line slowly. The first one comes just after “curiouser”.', hint2: 'Two of them are “cried” and “Alice”. There are two more later on.',
+            why: 'They are cried, Alice, quite and speak. A rule that two people would follow in the same way is what makes a count worth keeping.' },
+
+          { type: 'choice', title: 'A fair comparison',
+            text: 'You will compare Alice with Charles Darwin’s On the Origin of Species, which changed how we think about living things.',
+            fig: { type: 'datatable', cols: ['Chapter', 'Words', 'Of 3 letters'], rows: [['Alice, chapter 2', '2113', '567'], ['Origin, chapter 3', '6151', '1115']] },
+            ask: 'How should you compare the two writers fairly?',
+            options: ['Count the same number of words from each writer', 'Count both whole chapters and compare the totals', 'Count one page of each, however large the pages are', 'Count the part of each chapter with the longest words'], answer: 0,
+            wrong: { 1: 'Darwin has more words of 3 letters here. Is it because he likes them, or because his chapter is longer?', 2: 'What if one book has large print and the other small?', 3: 'Would that part stand for the rest of the chapter?' },
+            hint: 'Why does Darwin’s chapter have more words of 3 letters?',
+            why: 'Darwin’s chapter is nearly three times as long, so his totals are larger for almost every length. With the first 1000 words of each chapter, a difference in the counts is a difference between the writers.' },
+
+          { type: 'predict', title: 'Wonder',
+            text: 'Lewis Carroll’s Alice came out in 1865, for children. Darwin’s Origin came out in 1859, for grown readers. Both were written in English, and in England.',
+            ask: 'How will the two counts compare?',
+            options: ['Almost the same, since both men wrote in English', 'Darwin will have more long words, and Carroll more short ones', 'Carroll will have more long words, and Darwin more short ones', 'No pattern in either, as writers never think of word length'],
+            after: 'Your prediction is saved. Start with Alice.' },
+
+          { type: 'run', title: 'Count Alice',
+            ask: 'Choose a length, see how many words have it, and record the count. Take at least eight lengths, with 2, 3 and 4 among them and one of 9 letters or more.',
+            rig: { type: 'wordrig', page: 'alice' }, need: 8, max: 13,
+            enough: (lab, set) => { const xs = lab[set].map((r) => r.x); return [2, 3, 4].some((v) => !xs.includes(v)) ? 'Go back for the words of 2, 3 and 4 letters. Together they fill most of the page.' : Math.max(...xs) < 9 ? 'Count some longer words too, of 9 letters or more.' : ''; },
+            start: 'Record the words of 1 letter to begin.', more: 'Change the length and record another.',
+            auto: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
+            why: 'A page of a thousand words is now a short table of counts.' },
+
+          { type: 'plot', title: 'Plot it',
+            ask: 'Plot the count for each length: across to the letters in the word, then up to the number of words.' },
+
+          { type: 'trend', title: 'The shape of a page',
+            ask: 'Which words describe the graph best?',
+            options: ['It climbs quickly to a peak at 3, then falls away in a long tail', 'It climbs slowly to a peak at 7, then falls away just as slowly', 'It starts at its highest point, at 1, then falls all the way', 'It stays about level, as each length turns up as often'], answer: 0,
+            wrong: { 1: 'Which length has the highest point?', 2: 'How many words have only 1 letter?', 3: 'Compare the point at 3 with the point at 10.' },
+            hint: 'Find the highest point first, then look on each side of it.',
+            why: 'More than half of the words have 2, 3 or 4 letters, and the little ones, such as the, and, she and was, do most of the work. The lines that join the points are only there to help you compare two pages. No word has three and a half letters.' },
+
+          { type: 'run', title: 'Count Darwin', set: 'data2',
+            ask: 'Now count the Origin of Species. Take at least six lengths, with 2 and 3 among them and one of 9 letters or more.',
+            rig: { type: 'wordrig', page: 'origin' }, need: 6, max: 13,
+            enough: (lab, set) => { const xs = lab[set].map((r) => r.x); return [2, 3].some((v) => !xs.includes(v)) ? 'Go back for the words of 2 and 3 letters. That is where Alice had her peak.' : Math.max(...xs) < 9 ? 'Count some longer words too, of 9 letters or more.' : ''; },
+            start: 'Record the words of 1 letter to begin.', more: 'Change the length and record another.',
+            auto: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
+            why: 'The same rules and the same number of words. Only the writer has changed.' },
+
+          { type: 'verdict', title: 'Were you right?',
+            ask: 'Do your two sets of counts support your prediction?', truth: [1],
+            yes: 'They support it. Darwin does have more words of 2 letters, such as of, to and in. But of every 1000 words, Carroll has 728 with 4 letters or fewer and Darwin only 585, and from 6 letters on Darwin’s curve is the higher one.',
+            no: 'They do not. Darwin does have more words of 2 letters, such as of, to and in. But of every 1000 words, Carroll has 728 with 4 letters or fewer and Darwin only 585, and from 6 letters on Darwin’s curve is the higher one.' },
+
+          { type: 'number', title: 'How much longer?',
+            text: 'In the first 1000 words, count every word of 9 letters or more. Alice has 21 of them, and the Origin has 111.',
+            ask: 'About how many times as many does Darwin use? Give the nearest whole number.', unit: 'times',
+            answer: 5, hint: 'Compare them by dividing.', hint2: 'Work out 111 ÷ 21, then round it.',
+            why: '111 ÷ 21 is about 5.3, so he uses about 5 times as many. Existence, selection and individual are words his subject needs, and they are also words he was at ease with.' },
+
+          { type: 'choice', title: 'One more check',
+            text: 'Before you use this to name a writer, you count the next 1000 words of Alice as well.',
+            fig: { type: 'lettercurves', pages: ['alice', 'origin', 'alice2'], names: ['Alice', 'Origin of Species', 'Alice, the next 1000 words'] },
+            ask: 'What does this check show?',
+            options: ['Two pages by one writer differ less than two writers do', 'Two pages by one writer always give the very same counts', 'The first 1000 words of Alice must have been miscounted', 'The curve depends on the page, and not on the writer'], answer: 0,
+            wrong: { 1: 'Compare the two pages of Alice at 3 letters. Are they exactly the same?', 2: 'They differ a little. Would you expect any two pages to be exactly alike?', 3: 'Which two lines keep close together, and which one goes its own way?' },
+            hint: 'Compare the space between the two Alice lines with the space between Alice and Darwin.',
+            why: 'The two pages of Alice are not identical, and no two pages ever are. But they keep much closer to each other than to Darwin. If they had not, the method would be useless, and it is better to find that out before you accuse anybody.' },
+
+          { type: 'choice', title: 'The unknown page',
+            text: 'Here are 1000 words by one of the two men, from another book. The words are hidden, and only their lengths are left.',
+            fig: { type: 'lettercurves', pages: ['alice', 'origin', 'glass'], sheet: true },
+            ask: 'Who wrote it, and what tells you?',
+            options: ['Carroll, as it keeps close to his line nearly all the way', 'Darwin, as both of the lines fall away after their peaks', 'Carroll, as both of the pages are exactly 1000 words long', 'Darwin, as the page has words of 2 letters and of 9 letters'], answer: 0,
+            wrong: { 1: 'All three lines do that. Which one does the unknown page keep close to?', 2: 'All three pages are 1000 words long, because that is how many were counted. What else could you use?', 3: 'So does Alice. How many of each does it have?' },
+            hint: 'Look at 3 letters, where the two men are furthest apart.',
+            why: 'It is how Through the Looking Glass begins, a book Carroll brought out six years after Alice: “One thing was certain, that the white kitten had had nothing to do with it”. You named him without reading any of that.' },
+
+          { type: 'choice', title: 'A harder page',
+            text: 'This page is by one of the two men as well.',
+            fig: { type: 'lettercurves', pages: ['alice', 'origin', 'beagle'] },
+            ask: 'What is the most honest thing to say?',
+            options: ['Probably Darwin, but it is less certain than last time', 'Certainly Darwin, as it touches his line at 4 letters', 'Certainly Carroll, as his line also has its peak at 3', 'Neither man, as it leaves both lines at 5 and 7 letters'], answer: 0,
+            wrong: { 1: 'It does. Is it as close to his line at 5 and at 7?', 2: 'How high is that peak? Whose line is nearer to it?', 3: 'You were told that it is by one of them. Which is it nearer to for most of the way?' },
+            hint: 'Go along from length to length, and ask each time which line is nearer.',
+            why: 'It is Darwin, in the journal of his voyage on the Beagle: “We arrived in view of the Keeling or Cocos Islands, situated in the Indian Ocean, and about six hundred miles distant from the coast of Sumatra.” He was describing places there, not arguing a case, and he used fewer long words. The writer shapes the curve, and so do the subject and the reader.' },
+
+          { type: 'choice', title: 'Use it: Shakespeare',
+            text: ['Some people have believed that Francis Bacon wrote the plays of Shakespeare. One of them paid for the words to be counted, and in 1901 Mendenhall reported that the counts did not support the idea.', 'Then came a surprise. Christopher Marlowe, another writer of plays, “agrees with Shakespeare about as well as Shakespeare agrees with himself”.'],
+            ask: 'Does that show that Marlowe wrote Shakespeare’s plays?',
+            options: ['No, as two different writers may have curves that match', 'No, as counting words can never tell us anything of use', 'Yes, as each writer has a curve that nobody else can have', 'Yes, as the counts went against Bacon and fitted Marlowe'], answer: 0,
+            wrong: { 1: 'You named Carroll by counting. So what can it do, and what can it not do?', 2: 'Has anyone checked the curves of all the writers there have ever been?', 3: 'That leaves out one writer. Does it leave only one?' },
+            hint: 'Two people can take the same size of shoe.',
+            why: 'If a footprint is far too big, the shoe is not yours. If it fits, it could be yours, or it could belong to anyone else with feet that size. In the same way, a curve that does not match is good evidence against a writer, while a curve that does match only leaves the writer on the list. Programs today count many habits at once, so that fewer names are left.' },
+
+          { type: 'write', title: 'Write your conclusion',
+            ask: 'Say how the two writers’ counts differed, how you used them to name the unknown page, and how sure anyone can be of such a verdict.',
+            placeholder: 'What you found, then evidence from both counts, then how sure you are.',
+            starters: ['In every 1000 words,', 'The unknown page', 'This is because', 'It cannot prove'],
+            points: ['Carroll used more words of 3 and 4 letters, and Darwin more long words.', 'Evidence: a count for each writer at the same length.', 'Two pages of Alice were closer to each other than to Darwin.', 'The unknown page kept close to Carroll’s curve.', 'A match is a clue and not proof, as other writers may have the same curve, and one writer’s curve moves with the subject and the reader.'],
+            model: (lab) => { const g = (s, x) => { const r = (lab[s] || []).find((q) => q.x === x); return r ? r.y : null; }, a = g('data', 3), b = g('data2', 3); return `In every 1000 words, Carroll used more short words and Darwin more long ones.${a != null && b != null ? ` I counted ${a} words of 3 letters in Alice and only ${b} in the Origin.` : ''} Of words with 9 letters or more, Alice had 21 and the Origin 111. The unknown page kept close to Carroll’s curve nearly all the way, so of the two men he is the likelier writer. This works because two pages of Alice were much closer to each other than to Darwin. It cannot prove who wrote a page, as another writer could have the same curve, and Darwin’s own curve moved when he wrote about his travels.`; } },
+
+          { type: 'next', title: 'Your next question',
+            ask: 'What would you find out next?',
+            ideas: ['Do my messages to friends and my school essays have the same curve?', 'Has my own curve changed since Primary 4?', 'Does a chatbot have a curve of its own, or does it borrow one?', 'What shape is the curve for a page of Malay, or of Tamil written in English letters?'] },
+        ] },
+    ],
+
     mindmap: {
       root: 'Data',
       nodes: ['Question', 'Survey', 'Frequency table', 'Bar graph', 'Pictogram', 'Key', 'Line graph', 'Estimate', 'Pie chart', 'Sector', 'Whole', 'Scale', 'Misleading diagram', 'Area'],

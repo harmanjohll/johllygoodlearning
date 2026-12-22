@@ -213,7 +213,7 @@ fs.mkdirSync(out, { recursive: true });
     await (await main()).click(); await p.waitForTimeout(100);
     const fb = await p.$eval('.ls-fbwrap', (e) => e.innerText).catch(() => '');
     log.push(`screen ${i + 1} (${info.type}): ${fb.replace(/\n/g, ' ').slice(0, 160)}`);
-    if (!/Correct|Noted|noted|Saved|Plotted/.test(fb)) {
+    if (!/Correct|Noted|noted|Saved|Plotted|guess/.test(fb)) {
       issues.push(`screen ${i + 1} (${info.type}): answer not accepted: "${fb.slice(0, 120)}"`);
       for (let z = 0; z < 4; z++) { const sm = await p.$('.ls-acts .btn.quiet'); if (sm) { await sm.click(); break; } const m = await main(); if ((await m.textContent()) === 'Try again') { await m.click(); await p.waitForTimeout(40); const m2 = await main(); if (!(await m2.isDisabled())) await m2.click(); } }
     }
