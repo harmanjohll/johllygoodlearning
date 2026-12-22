@@ -1,6 +1,7 @@
 // The mensuration widgets of mensure.js, with real clicks, drags and keys: the leaning parallelogram (and its end cut off), the
 // trapezium and its copy, the L shape measured three ways, and the bite out of a rectangle; and those of solids.js: the square and
-// the cube being filled, the prism built in slices, and the cross section to tap; then every figure of the topic.
+// the cube being filled, the prism built in slices, the cross section to tap, the solid opened out
+// flat, the two cubes glued together, and the cube with a piece cut out; then every figure of the topic.
 // Each widget is mounted on its own over the studio page, as the lesson player would mount it.
 // usage: node mensuretest.cjs [width] [--dark] [--shots]
 const { chromium } = require('playwright');
@@ -113,6 +114,37 @@ const URL = process.env.STUDIO_URL || 'http://localhost:8780/secondary/index.htm
   await mount('slices', { sec: 'ell', goal: { volume: 60 } }); await fits('slices'); expect('slices: not ready yet', (await call('ready')) === false && /12 × 1 = 12 cm³/.test(await sum()), await sum());
   await step('Slices', 1, 3); r = await call('check'); expect('slices: 48 is not enough', !r.ok && /48 cm³/.test(r.msg), JSON.stringify(r));
   await step('Slices', 1); expect('slices: 60', (await call('check')).ok && /12 × 5 = 60 cm³/.test(await sum()), await sum()); await fits('slices five');
+  /* a solid opened out flat */
+  await mount('unfold', { solid: 'tri', goal: { count: true } }); await fits('unfold shut'); expect('unfold: not ready while shut', (await call('ready')) === false && !(await text('[data-f]')));
+  await press('Unfold it'); await fits('unfold flat'); expect('unfold: flat, and asks for the faces', /Tap each face/.test(await sum()) && (await p.$$('#mt-host [data-f]')).length === 5);
+  await click('[data-f="s0"]'); await click('[data-f="top"]'); r = await call('check'); expect('unfold: two of five', !r.ok && /2 of the 5/.test(r.msg) && /24 \+ 6 = 30/.test(await sum()), JSON.stringify(r));
+  await press('Fold it up'); expect('unfold: folded, it keeps its count', /30/.test(await sum()) && !(await p.$$('#mt-host [data-f]')).length); await press('Unfold it');
+  for (const f of ['s1', 's2', 'bottom']) { await p.focus(`#mt-host [data-f="${f}"]`); await p.keyboard.press('Enter'); }
+  expect('unfold: all five by keys', (await call('check')).ok && /= 84/.test(await sum()), await sum()); await fits('unfold counted');
+  await mount('unfold', { solid: 'tri', goal: { count: true } }); await call('reveal'); expect('unfold: shown from left to right', /30 \+ 24 \+ 18 \+ 6 \+ 6 = 84/.test(await sum()), await sum());
+  await mount('unfold', { solid: 'can', q: true, goal: { open: true } }); await fits('unfold can'); expect('unfold can: shut', !(await call('check')).ok); await press('Unroll it'); expect('unfold can: unrolled', (await call('check')).ok && /\?/.test(await text('svg'))); await fits('unfold can flat');
+  { // free: every solid, its counted faces against its surface area worked out here
+    await mount('unfold', {}, { free: true }); const want = { Prism: 84, Box: 94, Cylinder: 2 * Math.PI * 2 * 5 + 2 * Math.PI * 4 };
+    for (const [name, a] of Object.entries(want)) { await press(name); await press(name === 'Cylinder' ? 'Unroll it' : 'Unfold it'); for (const f of await p.$$eval('#mt-host [data-f]', (l) => l.map((e) => e.dataset.f))) await click(`[data-f="${f}"]`); const v = +(await sum()).match(/([\d.]+) cm²$/)[1]; expect(`unfold ${name}: every face counted`, Math.abs(v - a) < 0.06, `${v} for ${a}`); await fits(`unfold ${name}`); }
+    for (const solid of ['tri', 'box', 'can']) for (const at of [0.85, 0.6, 0.35, 0.1]) { await mount('unfold', { solid, at }); await fits(`unfold ${solid} at ${at}`); }
+  }
+
+  /* two cubes, apart and glued */
+  await mount('joinup', { goal: true }); await fits('joinup apart'); expect('joinup: apart', (await call('ready')) === false && /72.*120/.test(await read()), await read());
+  await press('On top'); await fits('joinup top'); r = await call('check'); expect('joinup: one place is not enough', !r.ok && /at the side/.test(r.msg) && /96 \+ 24 − 2 × 4 = 112/.test(await sum()), JSON.stringify(r));
+  await press('At the side'); await fits('joinup side'); expect('joinup: both places', (await call('check')).ok && /72.*112/.test(await read()), await read());
+
+  /* a cube with a piece cut out: its areas counted square by square */
+  await mount('chip', { goal: true }); await fits('chip'); expect('chip: not ready yet', (await call('ready')) === false);
+  for (const [name, want] of [['At a corner', 600], ['On an edge', 632], ['In a face', 664]]) {
+    if (name === 'In a face') { r = await call('check'); expect('chip: still one to try', !r.ok && /in a face/.test(r.msg), JSON.stringify(r)); }
+    await press(name); await fits(`chip ${name}`); const c = await p.evaluate((name) => { // unit cubes: count the faces with nothing beside them
+      const E = 10, s = 4, m = 3, lo = { 'At a corner': [E - s, E - s, 0], 'On an edge': [m, E - s, 0], 'In a face': [m, m, 0] }[name], solid = (x, y, z) => x >= 0 && y >= 0 && z >= 0 && x < E && y < E && z < E && !(x >= lo[0] && x < lo[0] + s && y >= lo[1] && y < lo[1] + s && z < s);
+      let a = 0, v = 0; for (let x = 0; x < E; x++) for (let y = 0; y < E; y++) for (let z = 0; z < E; z++) if (solid(x, y, z)) { v++; [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]].forEach(([i, j, k]) => { if (!solid(x + i, y + j, z + k)) a++; }); } return [v, a]; }, name);
+    expect(`chip ${name}: ${want}`, c[0] === 936 && c[1] === want && new RegExp(`936.*${want}`).test(await read()), `${c} ${await read()}`); }
+  expect('chip: all three tried', (await call('check')).ok);
+  await mount('chip', { at: 'through', static: true, dims: true, out: false }); await fits('chip through'); { const a = await text('svg'); await call('reveal'); expect('chip: a still figure stays as it is', (await text('svg')) === a); }
+
   { // every solid drawn: the front face is to scale, its area on the page in proportion to the area it states
     const k = [];
     for (const [n, a, v] of [['L shape', 12, '12 × 8 = 96'], ['Triangle', 6, '6 × 8 = 48'], ['Trapezium', 12, '12 × 8 = 96'], ['Circle', 12.6, 'π × 2² × 8 ≈ 100.5']]) {
@@ -135,7 +167,7 @@ const URL = process.env.STUDIO_URL || 'http://localhost:8780/secondary/index.htm
     expect('face: all found', (await call('check')).ok); }
 
   /* every figure of the topic, still and in its box */
-  const figs = await p.evaluate(() => { const T = Studio.TOPICS['m-mens'], l = []; T.lessons.forEach((L) => L.screens.forEach((s, i) => { const f = s.fig || s.widget; if (f && f.type) l.push([`${L.id} ${i + 1}`, f]); })); return l; });
+  const figs = await p.evaluate(() => { const T = Studio.TOPICS['m-mens'], l = []; T.lessons.forEach((L) => L.screens.forEach((s, i) => { const f = s.fig || s.widget; if (f && f.type) l.push([`${L.id} ${i + 1}`, f]); })); T.paper.forEach((q) => l.push([q.id, q.fig])); return l; });
   for (const [t, f] of figs) { await mount(f.type, f); await fits(t); await call('reveal').catch(() => {}); }
   /* and of its quiz, drawn many times */
   const n = await p.evaluate(() => Studio.TOPICS['m-mens'].quiz.length);
@@ -145,17 +177,18 @@ const URL = process.env.STUDIO_URL || 'http://localhost:8780/secondary/index.htm
   const drawn = await p.evaluate(() => {
     const T = Studio.TOPICS['m-mens'], out = [], len = (s) => { const m = String(s).match(/^([\d.]+)/); return m ? +m[1] : null; };
     const look = (t, f) => { if (!f || f.type !== 'mfig') return; const ks = []; (f.dims || []).forEach((d) => { const v = len(d.text); if (v == null) return; const l = Math.hypot(d.a[0] - d.b[0], d.a[1] - d.b[1]); ks.push([l / v, d]); }); const k0 = Math.max(...ks.map((x) => x[0])); ks.forEach(([k, d]) => { if (Math.abs(k / k0 - 1) > 0.012 && !d.at && !d.part) out.push(`${t}: ${d.text} drawn as ${(k / k0).toFixed(3)} of its length`); }); };
-    T.lessons.forEach((L) => L.screens.forEach((s, i) => look(`${L.id} ${i + 1}`, s.fig))); T.quiz.forEach((q, i) => { for (let k = 0; k < 40; k++) look(`quiz ${i + 1}`, Studio.fresh(q).fig); }); return [...new Set(out)];
+    T.paper.forEach((q) => look(q.id, q.fig)); T.lessons.forEach((L) => L.screens.forEach((s, i) => look(`${L.id} ${i + 1}`, s.fig))); T.quiz.forEach((q, i) => { for (let k = 0; k < 40; k++) look(`quiz ${i + 1}`, Studio.fresh(q).fig); }); return [...new Set(out)];
   });
   expect('every marked length is to scale', !drawn.length, drawn.slice(0, 6).join(' | '));
 
   /* and so are those on the still solids: measured in three dimensions for a prism, against r and h for a can */
   const solid = await p.evaluate(() => {
-    const T = Studio.TOPICS['m-mens'], out = [], len = (s) => { const m = String(s || '').match(/^([\d.]+)/); return m ? +m[1] : null; }, near = (a, b) => Math.abs(a - b) < 0.011 * Math.max(1, b);
+    const T = Studio.TOPICS['m-mens'], out = [], len = (s, cm) => { const m = String(s || '').match(/^([\d.]+)\s*(c?m)?/); return m ? +m[1] * (cm && m[2] === 'm' ? 100 : 1) : null; }, near = (a, b) => Math.abs(a - b) < 0.011 * Math.max(1, b);
     const look = (t, f) => { if (!f) return;
-      if (f.type === 'sofig') (f.dims || []).forEach((d) => { const v = len(d.text), l = Math.hypot(...d.a.map((x, i) => x - d.b[i])); if (v != null && !near(l, v)) out.push(`${t}: ${d.text} is drawn ${l}`); });
+      const dims = Array.isArray(f.dims) ? f.dims : [], cm = dims.some((d) => /cm/.test(d.text)); // a metre is 100 where the rest is in cm
+      if (f.type === 'sofig') dims.forEach((d) => { const v = len(d.text, cm), l = Math.hypot(...d.a.map((x, i) => x - d.b[i])); if (v != null && !near(l, v)) out.push(`${t}: ${d.text} is drawn ${l}`); });
       if (f.type === 'canfig') [[f.rText, f.r], [f.dText, 2 * f.r], [f.hText, f.h], [f.levelText, f.level]].forEach(([s, l]) => { const v = len(s); if (v != null && !near(l, v)) out.push(`${t}: ${s} is drawn ${l}`); }); };
-    T.lessons.forEach((L) => L.screens.forEach((s, i) => look(`${L.id} ${i + 1}`, s.fig))); T.quiz.forEach((q, i) => { for (let k = 0; k < 40; k++) look(`quiz ${i + 1}`, Studio.fresh(q).fig); }); return [...new Set(out)];
+    T.paper.forEach((q) => look(q.id, q.fig)); T.lessons.forEach((L) => L.screens.forEach((s, i) => look(`${L.id} ${i + 1}`, s.fig))); T.quiz.forEach((q, i) => { for (let k = 0; k < 40; k++) look(`quiz ${i + 1}`, Studio.fresh(q).fig); }); return [...new Set(out)];
   });
   expect('every marked length on a solid is to scale', !solid.length, solid.slice(0, 6).join(' | '));
 

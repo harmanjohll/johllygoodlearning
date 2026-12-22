@@ -161,6 +161,12 @@ const SOLVE = {
     13: (q) => { const { poly, len } = q.fig.parts[0]; return shoelace(poly) * len; },
     14: (q) => { const [d, h] = nums(q.text), P = 3.14159265; return (o) => near(val(o.replace('²', '^2').replace('π', String(P))), (P * d * d * h) / 4); },
     15: (q) => { const [a, b, n] = nums(q.text); let d = 0; while (a * b * (d + 0.5) <= n * 1000) d += 0.5; return a * b * d === n * 1000 ? d : NaN; }, // filled half a centimetre at a time
+    16: (q) => { const { poly, len } = q.fig.parts[0]; return 2 * shoelace(poly) + round(poly) * len; },
+    17: (q) => { const [r, h] = nums(q.text), P = 3.14159265; return (o) => near(val(o.replace('²', '^2').replace('π', String(P))), P * (2 * r) * h); },
+    18: (q) => { const [r, h] = nums(q.text), d = 2 * r, k = 22 / 7; return k * d * h + (k * d * d) / 4; },
+    19: (q) => { const [b, a] = nums(q.text); return 2 * a * a + 4 * (a * a + b * b); }, // the six views of the solid with the small cube on top
+    20: (q) => { const [L, W, H, r] = nums(q.text), P = 3.14159265; return (o) => near(val(o.replace('²', '^2').replace('π', String(P))), (L * W - P * r * r) * H); },
+    21: (q) => { const [L, a, b, n] = nums(q.text), s = (z) => 2 * (a * b + b * z + a * z); return n * s(L / n) - s(L); },
   },
 };
 /** The area inside a list of corners, and the distance round them. */
