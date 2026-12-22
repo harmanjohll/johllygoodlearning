@@ -609,5 +609,39 @@
       ask: 'Why is it better to draw the rainfall as bars than as a line?',
       options: ['Each bar is one month’s total, with nothing to read in between', 'Two lines on one graph would cross, so nobody could read them', 'Rainfall is measured in millimetres, which are units of length', 'Rainfall changes more than temperature does through the year'], answer: 0,
       why: 'The temperature is always there and always changing, so a line that passes from one month to the next means something (Line graphs). A month’s rainfall is a total. Halfway between the June bar and the July bar there is no month, and so no total to read. Two lines can share a graph, as London’s and Singapore’s did. Together, the line and the bars tell you at a glance whether a place is hot and wet enough, all year, for a rainforest (Where they grow).' },
+
+    { id: 'roof-rain', name: 'Rain on the roof', subjects: ['maths', 'geography'], needs: ['m-mens/units', 'g-water/budget'],
+      type: 'number',
+      text: 'In one storm, 50\u00a0mm of rain falls on a flat roof with an area of 80\u00a0m². All of the rain from the roof runs into a tank. Remember that 1\u00a0m³ holds 1000 litres.',
+      ask: 'How many litres of rain reach the tank?', answer: 4000, unit: 'litres',
+      why: `50\u00a0mm is 0.05\u00a0m, so the rain is a prism only 0.05\u00a0m high on a base of 80\u00a0m². Its volume is ${m('80 × 0.05 = 4')}, or 4\u00a0m³, and that is 4000 litres (Units of area and volume). There is a quicker way. Rain 1\u00a0mm deep on 1\u00a0m² is exactly 1 litre, so ${m('80 × 50 = 4000')}. This is why a catchment’s budget can be kept in millimetres (The water budget): the same depth falls on a roof and on a whole valley, and the area turns that depth into water.` },
+
+    { id: 'gold-leaf', name: 'Beaten thin', subjects: ['maths', 'chemistry'], needs: ['m-mens/units', 'c-part/atom'],
+      type: 'choice',
+      text: 'Gold leaf is gold beaten until it is only about 0.0001\u00a0mm thick, which is 0.000\u00a001\u00a0cm. A gold atom is about 0.000\u00a0000\u00a03\u00a0mm across. A goldbeater starts with 1\u00a0cm³ of gold.',
+      ask: 'What can you say about the leaf it makes?',
+      options: ['It covers about 10\u00a0m² and is still hundreds of atoms thick', 'It covers about 10\u00a0m² and every one of its atoms is flatter', 'It covers about 1000\u00a0m² and is only a single atom thick', 'It covers about 1000\u00a0m² and is still hundreds of atoms thick'], answer: 0,
+      why: `The volume stays at 1\u00a0cm³, so the area is ${m('1 ÷ 0.000\u00a001 = 100\u00a0000')}, in cm². Each square metre is 10\u00a0000\u00a0cm², so that is 10\u00a0m² (Units of area and volume). Dividing by 100 gives 1000, which forgets that an area has two directions. The leaf is ${m('0.0001 ÷ 0.000\u00a0000\u00a03 ≈ 330')} atoms thick. Beating never squashes an atom. It pushes the atoms past one another into a thinner layer, and each still has its 79 protons, so it is still gold (Inside an atom).` },
+
+    { id: 'root-hair', name: 'One root hair', subjects: ['maths', 'biology'], needs: ['m-mens/solids', 'b-trs/plants'],
+      type: 'choice',
+      text: 'A root hair is like a thin cylinder standing on the root, about 0.015\u00a0mm across and 1\u00a0mm long. Water enters it through its surface.',
+      ask: 'How much surface does one hair add to the root?',
+      options: ['Its curved surface, about 270 times the patch it covers', 'Its curved surface and tip, about twice the patch it covers', 'Only its tip, which is as large as the patch it covers', 'None, as it covers as much of the root as it adds to it'], answer: 0,
+      why: `The hair covers a small circle of the root, but its tip is another circle of the same size. They balance, so what it adds is its curved surface, as with the cylinder on the wooden stand (Composite solids). That is ${m('π × 0.015 × 1 ≈ 0.047')}, in mm², and the patch it covers is only about 0.00018\u00a0mm². So where one hair stands, the root has about 270 times as much surface. Water enters the root hair cells by osmosis through their membranes (Transport in plants), and more surface lets more water in each second.` },
+
+    { id: 'thin-cylinder', name: 'Wide or narrow?', subjects: ['maths', 'physics'], needs: ['m-mens/inv:jar', 'p-meas/volume'],
+      type: 'choice',
+      text: 'You want the volume of a pebble, by displacement. It is about 3\u00a0cm³. One measuring cylinder has a cross section of 5\u00a0cm², and another has 50\u00a0cm². On either one, your eye can read a level to about 0.05\u00a0cm.',
+      ask: 'Which one should you use?',
+      options: ['The narrow one: the level rises 0.6\u00a0cm, not 0.06\u00a0cm', 'The wide one: the pebble can push more water aside', 'Either one: the level rises by the same height in both', 'The narrow one: the pebble pushes more water aside'], answer: 0,
+      why: `The pebble pushes aside 3\u00a0cm³ of water in either cylinder (Volume by displacement). What changes is how far that water has to climb. In the narrow one the level rises ${m('3 ÷ 5 = 0.6')}\u00a0cm. In the wide one it rises ${m('3 ÷ 50 = 0.06')}\u00a0cm, hardly more than your eye can read. The narrower the jar, the steeper its graph of depth against water (The jar in the bag). So use the narrowest cylinder that the pebble will fit into.` },
+
+    { id: 'soup-tins', name: 'Four tins of soup', subjects: ['maths', 'physics'], needs: ['m-mens/inv:tin', 'p-tp/keep'],
+      type: 'choice',
+      text: 'Four closed tins each hold 330\u00a0cm³ of hot soup. They are made of the same metal and stand in the same cool room.',
+      ask: 'Which soup stays hot for longest?', keepOrder: true,
+      options: ['Radius 2.5\u00a0cm, height 16.8\u00a0cm', 'Radius 3.8\u00a0cm, height 7.3\u00a0cm', 'Radius 5.5\u00a0cm, height 3.5\u00a0cm', 'Radius 6.5\u00a0cm, height 2.5\u00a0cm'], answer: 1,
+      why: 'Heat leaves the soup through the surface of the tin. With the same soup inside, the tin with the least surface loses heat most slowly (Keeping heat in or out). In order, the surfaces are about 303, 264, 310 and 367\u00a0cm². The least belongs to the tin that is about as tall as it is wide: 7.3\u00a0cm high and 7.6\u00a0cm across (The tin that uses least metal). The tall tin and the third one look nothing alike, yet they have nearly the same surface, so their soup cools at about the same rate. Pour the same soup onto a wide plate, and it goes cold much faster.' },
   ];
 })();

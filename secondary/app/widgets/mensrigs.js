@@ -9,8 +9,15 @@
               row of them
    tinrig     a tin that always holds 330 cm³, beside its metal laid out flat
               to the same scale, with a lid or without one
+   leafrig    a leaf on squared paper: he chooses the side of the squares, and
+              the ones wholly inside and the ones its edge crosses are counted
+   leaffig    a leaf, or a circle, on squared paper, still
+   bagrig     a jar hidden in a bag: he pours in water and reads its depth from
+              a stick
+   jarfig     jars seen from the side, still
    Nothing here is modelled with scatter: areas and volumes are worked out
-   exactly and then rounded for the screen.
+   exactly and then rounded for the screen. A depth is read from the stick to
+   the nearest 0.1 cm.
    Loads after rigs.js (Studio.rig and the rg- classes) and mensure.js.
    Class prefix: mr-. Copy rule: no hyphens or dashes in visible text.
    ========================================================= */
@@ -45,6 +52,22 @@
 .mr-key i{width:15px;height:15px;border-radius:3px;border:1.3px solid var(--ink)}
 .mr-key .e{background:color-mix(in srgb,var(--subj) 62%,var(--paper))}
 .mr-key .s{background:color-mix(in srgb,var(--subj) 20%,var(--paper))}
+.mr-sheet{fill:var(--paper);stroke:var(--line2);stroke-width:1.2}
+.mr-grid{fill:none;stroke:var(--line2)}
+.mr-crossed{fill:color-mix(in srgb,var(--subj) 20%,var(--paper));stroke:none}
+.mr-whole{fill:color-mix(in srgb,var(--subj) 62%,var(--paper));stroke:none}
+.mr-leaf{fill:none;stroke:var(--ink);stroke-width:2;stroke-linejoin:round}
+.mr-leaf.solid{fill:color-mix(in srgb,var(--subj) 24%,var(--paper))}
+.mr-rib{fill:none;stroke:var(--ink2);stroke-width:1.1;stroke-linecap:round;opacity:.7}
+.mr-bag{fill:color-mix(in srgb,var(--ink) 14%,var(--paper));stroke:var(--ink2);stroke-width:1.6;stroke-linejoin:round}
+.mr-fold{fill:none;stroke:var(--ink3);stroke-width:1;opacity:.7}
+.rg-svg text.mr-q{font:600 46px var(--display);fill:var(--ink2);text-anchor:middle}
+.mr-stick{fill:color-mix(in srgb,var(--ink) 5%,var(--paper));stroke:var(--ink2);stroke-width:1.3}
+.mr-wet{fill:color-mix(in srgb,var(--physics) 52%,var(--paper))}
+.mr-mark{stroke:var(--ink2);stroke-width:1.1}
+.mr-n{font:500 12.5px var(--mono);fill:var(--ink2)}
+.mr-jar{fill:none;stroke:var(--ink);stroke-width:2.4;stroke-linejoin:round;stroke-linecap:round}
+.mr-bench{stroke:var(--line2);stroke-width:1.4}
 `);
 
   /* ---------- shapes whose corners are pegs, in whole centimetres ---------- */
@@ -233,5 +256,136 @@
     return { ready: () => true, check: () => ({ ok: true }) };
   });
 
-  S.mensrigs = { EX, count, edgeOf, insideOf, areaOf, canGo, high, metal, VOL, RS };
+  /* ---------- leafrig: an area trapped between two counts of squares ---------- */
+  const SHEET = { plain: [14.4, 10], lobed: [14.4, 10], circle: [12, 12] }; // the paper, in cm: large enough that no square he counts is cut off. A circle has a radius of 5 cm and its centre where grid lines cross
+  /** A leaf drawn by a rule, its corners to the nearest 0.1 mm: two edges that swell from the stalk and close at the tip, and bays cut into the edge of the second. */
+  function outline(kind) {
+    const b = kind === 'lobed', len = b ? 12.8 : 12.2, wide = b ? 7.65 : 6.8, tilt = b ? 0.08 : 0.16, cx = 7.2, cy = b ? 4.1 : 4.3, n = b ? 90 : 60, P = [];
+    const at = (t, s) => {
+      const swell = Math.sin(Math.PI * Math.pow(t, 0.8)), y = s * (wide / 2) * Math.pow(swell, b ? 0.7 : 0.92) * (b ? 1 - 0.5 * (1 - Math.pow(Math.sin(4 * Math.PI * t), 2)) : s > 0 ? 1 : 0.92) + 0.35 * Math.sin(Math.PI * t), x = (t - 0.5) * len;
+      return [cx + x * Math.cos(tilt) - y * Math.sin(tilt), cy + x * Math.sin(tilt) + y * Math.cos(tilt)].map((v) => Math.round(v * 100) / 100);
+    };
+    for (let i = 0; i <= n; i++) P.push(at(i / n, 1)); for (let i = n - 1; i > 0; i--) P.push(at(i / n, -1));
+    const rib = []; for (let i = 0; i <= 20; i++) { const t = i / 20, x = (t - 0.5) * len * 0.94, y = 0.35 * Math.sin(Math.PI * t); rib.push([cx + x * Math.cos(tilt) - y * Math.sin(tilt), cy + x * Math.sin(tilt) + y * Math.cos(tilt)]); }
+    return { P, rib };
+  }
+  const LEAF = {}, COUNTS = {}; const leafOf = (k) => LEAF[k] || (LEAF[k] = outline(k));
+  /** The squares of side s that lie wholly inside, and the ones the edge passes through, each as [across, up]. */
+  function squares(kind, s) {
+    const key = `${kind}/${s}`; if (COUNTS[key]) return COUNTS[key];
+    const whole = [], crossed = [], [W, H] = SHEET[kind], e = 1e-9;
+    if (kind === 'circle') {
+      const R = 5, cx = 6, cy = 6, n = Math.ceil(R / s);
+      for (let i = -n; i < n; i++) for (let j = -n; j < n; j++) { const X = [Math.min(Math.abs(i), Math.abs(i + 1)) * s, Math.max(Math.abs(i), Math.abs(i + 1)) * s], Y = [Math.min(Math.abs(j), Math.abs(j + 1)) * s, Math.max(Math.abs(j), Math.abs(j + 1)) * s], q = [cx + i * s, cy + j * s]; if (Math.hypot(X[1], Y[1]) <= R + e) whole.push(q); else if (Math.hypot(X[0], Y[0]) < R - e) crossed.push(q); }
+      return (COUNTS[key] = { whole, crossed });
+    }
+    const p = leafOf(kind).P, on = new Set();
+    p.forEach((a, i) => { // cut each short side of the outline where it meets a grid line: the middle of every piece lies in a square the edge crosses
+      const b = p[(i + 1) % p.length], ts = [0, 1];
+      [0, 1].forEach((k) => { const u = a[k] / s, v = b[k] / s; if (u !== v) for (let g = Math.ceil(Math.min(u, v)); g <= Math.max(u, v); g++) ts.push((g - u) / (v - u)); });
+      ts.sort((x, y) => x - y);
+      for (let j = 1; j < ts.length; j++) if (ts[j] - ts[j - 1] > e) { const t = (ts[j] + ts[j - 1]) / 2; on.add(`${Math.floor((a[0] + (b[0] - a[0]) * t) / s + 1e-12)},${Math.floor((a[1] + (b[1] - a[1]) * t) / s + 1e-12)}`); }
+    });
+    for (let j = 0; j * s < H; j++) for (let i = 0; i * s < W; i++) {
+      if (on.has(`${i},${j}`)) { crossed.push([i * s, j * s]); continue; }
+      const x = (i + 0.5) * s, y = (j + 0.5) * s; let c = false;
+      p.forEach((a, k) => { const b = p[(k + 1) % p.length]; if ((a[1] > y) !== (b[1] > y) && x < ((b[0] - a[0]) * (y - a[1])) / (b[1] - a[1]) + a[0]) c = !c; });
+      if (c) whole.push([i * s, j * s]);
+    }
+    return (COUNTS[key] = { whole, crossed });
+  }
+  const r1 = (v) => +(Math.round(v * 10 + 1e-9) / 10).toFixed(1), tenth = (v) => v.toFixed(1);
+  /** What the squares say: the least and the most the area can be, in cm², to 1 decimal place, and the gap between those two numbers. */
+  const trap = (kind, s) => { const q = squares(kind, s), a = s * s, n = q.whole.length, m = q.crossed.length, lo = r1(n * a), hi = r1((n + m) * a); return { x: s, n, m, lo, hi, y: r1(hi - lo) }; };
+  /** The paper, its squares and the shape on it, in a box 340 wide; s = 0 leaves the squares out. */
+  function paperSVG(kind, s) {
+    const [W, H] = SHEET[kind], k = kind === 'circle' ? 18.5 : 23.4, ox = (340 - W * k) / 2, X = (v) => +(ox + v * k).toFixed(2), Y = (v) => +(2 + (H - v) * k).toFixed(2), D = (p) => p.map((q) => `${X(q[0])} ${Y(q[1])}`).join('L');
+    let g = `<rect class="mr-sheet" x="${f(ox)}" y="2" width="${f(W * k)}" height="${f(H * k)}"/>`;
+    if (s) {
+      const q = squares(kind, s), d = +(s * k).toFixed(2), block = (l) => l.map((c) => `M${X(c[0])} ${Y(c[1])}h${d}v${-d}h${-d}z`).join(''), o = kind === 'circle' ? 6 % s : 0;
+      let lines = ''; for (let x = o; x < W - 0.001; x += s) if (x > 0.001) lines += `M${X(x)} 2V${f(2 + H * k)}`; for (let y = o; y < H - 0.001; y += s) if (y > 0.001) lines += `M${f(ox)} ${Y(y)}H${f(ox + W * k)}`;
+      g += `<path class="mr-crossed" d="${block(q.crossed)}"/><path class="mr-whole" d="${block(q.whole)}"/><path class="mr-grid" style="stroke-width:${s >= 1 ? 1 : s >= 0.5 ? 0.7 : 0.4}" d="${lines}"/>`;
+    }
+    if (kind === 'circle') g += `<circle class="mr-leaf" cx="${X(6)}" cy="${Y(6)}" r="${5 * k}"/>`;
+    else { const l = leafOf(kind); g += `<path class="mr-leaf${s ? '' : ' solid'}" d="M${D(l.P)}Z"/>${s ? '' : `<path class="mr-rib" d="M${D(l.rib)}"/>`}`; }
+    return { g, H: Math.ceil(H * k + 4) };
+  }
+  const SIDES = [0.2, 0.4, 0.5, 0.8, 1, 1.2, 1.6, 2], NAMES = { plain: 'A leaf with a smooth edge', lobed: 'A leaf with bays cut into its edge', circle: `A circle with a radius of 5${NB}cm` };
+  const squareKey = '<span><i class="e"></i>wholly inside</span><span><i class="s"></i>crossed by the edge</span>';
+  S.rig('leafrig', (host, cfg, api) => {
+    const kind = cfg.leaf || 'plain'; let s = cfg.s || 2, off = false;
+    const w = el('div', 'rg'); host.appendChild(w);
+    w.innerHTML = `<div class="rg-stage"><svg class="rg-svg" viewBox="0 0 340 ${paperSVG(kind, 0).H}" role="img"></svg></div>`;
+    const svg = w.querySelector('svg');
+    w.appendChild(el('div', 'mr-key', squareKey));
+    const read = el('div', 'rg-read'); read.setAttribute('aria-live', 'polite'); w.appendChild(read);
+    w.appendChild(el('div', 'rg-small', 'Side of each square'));
+    const ctl = el('div', 'rg-ctl', '<button class="nw-step" type="button" data-d="-1" aria-label="Smaller squares">−</button><span class="val" aria-live="polite"></span><button class="nw-step" type="button" data-d="1" aria-label="Larger squares">+</button>'); w.appendChild(ctl);
+    w.appendChild(el('div', 'rg-small', 'Kept the same: the leaf, and where it lies on the paper. The studio counts the squares for you, one by one.'));
+    function draw() {
+      const t = trap(kind, s);
+      svg.innerHTML = paperSVG(kind, s).g;
+      svg.setAttribute('aria-label', `${NAMES[kind]} on squared paper. The squares have a side of ${s}${NB}cm. ${t.n} lie wholly inside it, and its edge crosses ${t.m}.`);
+      read.innerHTML = `<span>Wholly inside</span><b>${t.n}</b><span>Crossed by the edge</span><b>${t.m}</b><span>At least</span><b>${tenth(t.lo)}${NB}cm²</b><span>At most</span><b>${tenth(t.hi)}${NB}cm²</b><span>Gap</span><b>${tenth(t.y)}${NB}cm²</b>`;
+      ctl.querySelector('.val').textContent = `${s}${NB}cm`;
+      const [dn, up] = ctl.querySelectorAll('.nw-step'); dn.disabled = off || s <= SIDES[0]; up.disabled = off || s >= SIDES[SIDES.length - 1];
+    }
+    ctl.addEventListener('click', (ev) => { const b = ev.target.closest('[data-d]'); if (!b || off) return; const j = SIDES.indexOf(s) + +b.dataset.d; if (j < 0 || j >= SIDES.length) return; s = SIDES[j]; draw(); api.changed(); });
+    draw();
+    return { read: () => trap(kind, s), at: (v) => trap(kind, v), set(v) { if (!(v >= SIDES[0] && v <= 2)) return null; s = v; draw(); return trap(kind, v); }, lock(on) { off = on; draw(); }, destroy() {} };
+  });
+  /* The same paper, still. cfg: { of: 'plain' | 'lobed' | 'circle', s: the side of a square in cm, or 0 for the shape alone } */
+  S.widget('leaffig', (host, cfg) => {
+    const { g, H } = paperSVG(cfg.of, cfg.s || 0), t = cfg.s ? trap(cfg.of, cfg.s) : null, w = el('div', 'rg'); host.appendChild(w);
+    w.innerHTML = `<div class="rg-stage"><svg class="rg-svg" viewBox="0 0 340 ${H}" role="img" aria-label="${S.esc(`${NAMES[cfg.of]}${t ? ` on squared paper, with squares of side ${cfg.s}${NB}cm. ${t.n} lie wholly inside it, and its edge crosses ${t.m}` : ''}.`)}">${g}</svg></div>${t ? `<div class="mr-key">${squareKey}</div>` : ''}`;
+    return { ready: () => true, check: () => ({ ok: true }) };
+  });
+
+  /* ---------- bagrig: a jar nobody can see ---------- */
+  /** Each jar from the bottom up: [area of the cross section in cm², the height it goes up to in cm]. */
+  const JARS = { one: [[60, 17]], two: [[80, 5], [20, 17]] };
+  const FULL = 600, POUR = 50;
+  function depthOf(jar, v) { let y = 0; for (const [a, top] of JARS[jar]) { const room = a * (top - y); if (v <= room) return y + v / a; v -= room; y = top; } return y; }
+  S.rig('bagrig', (host, cfg, api) => {
+    const jar = cfg.jar || 'one'; let v = cfg.start || POUR, off = false;
+    const w = el('div', 'rg'); host.appendChild(w);
+    w.innerHTML = '<div class="rg-stage"><svg class="rg-svg" viewBox="0 0 340 212" role="img"></svg></div>';
+    const svg = w.querySelector('svg');
+    const read = el('div', 'rg-read'); read.setAttribute('aria-live', 'polite'); w.appendChild(read);
+    w.appendChild(el('div', 'rg-small', 'Water poured in so far'));
+    const ctl = el('div', 'rg-ctl', `<button class="nw-step" type="button" data-d="-1" aria-label="Take out ${POUR} cubic centimetres">−</button><span class="val" aria-live="polite"></span><button class="nw-step" type="button" data-d="1" aria-label="Pour in ${POUR} cubic centimetres more">+</button>`); w.appendChild(ctl);
+    w.appendChild(el('div', 'rg-small', `The stick goes straight down to the bottom of the jar, and comes out wet. Read it to the nearest 0.1${NB}cm.`));
+    const row = (x) => ({ x, y: r1(depthOf(jar, x)) });
+    function draw() {
+      const y0 = 198, k = 10.4, d = row(v).y, sx = 248;
+      let g = `<path class="mr-bench" d="M14 ${y0}H326"/><path class="mr-bag" d="M34 ${y0}L42 30l12 8 12 -8 12 8 12 -8 12 8 12 -8 12 8 12 -8 12 8 12 -8 12 8L180 30L188 ${y0}Z"/><path class="mr-fold" d="M41 46H181M40 58H182"/><text class="mr-q" x="111" y="142">?</text>`;
+      g += `<rect class="mr-stick" x="${sx}" y="${y0 - 17 * k}" width="20" height="${17 * k}" rx="2"/>`;
+      if (d > 0) g += `<rect class="mr-wet" x="${sx + 0.8}" y="${f(y0 - d * k)}" width="18.4" height="${f(d * k - 0.8)}"/><path class="mr-mark" style="stroke-width:2" d="M${sx - 7} ${f(y0 - d * k)}H${sx + 20}"/>`;
+      for (let c = 0; c <= 16; c++) g += `<path class="mr-mark" d="M${sx + 20} ${f(y0 - c * k)}h${c % 2 ? 5 : 9}"/>${c % 2 ? '' : `<text class="mr-n" x="${sx + 33}" y="${f(y0 - c * k + 4)}">${c}</text>`}`;
+      g += `<text class="mr-t" x="${sx - 12}" y="${f(S.clamp(y0 - d * k + 5, 24, y0 - 6))}" style="text-anchor:end">wet</text>`;
+      svg.innerHTML = g;
+      svg.setAttribute('aria-label', `A jar hidden in a paper bag. Beside it, a stick marked in centimetres that has been dipped to the bottom of the jar. It is wet up to ${tenth(d)}${NB}cm.`);
+      read.innerHTML = `<span>Depth of water</span><b>${tenth(d)}${NB}cm</b>`;
+      ctl.querySelector('.val').textContent = `${v}${NB}cm³`;
+      const [dn, up] = ctl.querySelectorAll('.nw-step'); dn.disabled = off || v <= 0; up.disabled = off || v >= FULL;
+    }
+    ctl.addEventListener('click', (ev) => { const b = ev.target.closest('[data-d]'); if (!b || off) return; v = S.clamp(v + POUR * +b.dataset.d, 0, FULL); draw(); api.changed(); });
+    draw();
+    return { read: () => row(v), at: row, set(x) { if (!(x >= 0 && x <= FULL)) return null; v = x; draw(); return row(x); }, lock(on) { off = on; draw(); }, destroy() {} };
+  });
+  /* Jars from the side, still. cfg: { jars: [{ p: [[half its width, height], ..] from the bottom up, in cm, name?, wet? }], k?: pixels for each cm, aria } */
+  S.widget('jarfig', (host, cfg) => {
+    const L = cfg.jars, slot = 340 / L.length, most = Math.max(...L.flatMap((j) => j.p.map((q) => q[1]))), wide = Math.max(...L.flatMap((j) => j.p.map((q) => q[0]))), k = Math.min(cfg.k || 9, (slot - 14) / (2 * wide)), y0 = Math.ceil(most * k + 8), named = L.some((j) => j.name); let g = `<path class="mr-bench" d="M8 ${y0}H332"/>`;
+    L.forEach((j, i) => {
+      const cx = slot * (i + 0.5), pt = (q, s) => `${f(cx + s * q[0] * k)} ${f(y0 - q[1] * k)}`, side = (p, s) => p.map((q) => pt(q, s));
+      if (j.wet) { const low = j.p.filter((q) => q[1] < j.wet), n = low.length, a = low[n - 1], b = j.p[n], r = a[0] + ((b[0] - a[0]) * (j.wet - a[1])) / (b[1] - a[1]), p = low.concat([[r, j.wet]]); g += `<path class="mr-wet" d="M${side(p, -1).join('L')}L${side(p, 1).reverse().join('L')}Z"/>`; }
+      g += `<path class="mr-jar" d="M${side(j.p, -1).reverse().join('L')}L${side(j.p, 1).join('L')}"/>`;
+      if (j.name) g += `<text class="mr-t" x="${f(cx)}" y="${y0 + 19}">${S.esc(j.name)}</text>`;
+    });
+    const w = el('div', 'rg'); host.appendChild(w);
+    w.innerHTML = `<div class="rg-stage"><svg class="rg-svg" viewBox="0 0 340 ${y0 + (named ? 26 : 6)}" role="img" aria-label="${S.esc(cfg.aria || '')}">${g}</svg></div>`;
+    return { ready: () => true, check: () => ({ ok: true }) };
+  });
+
+  S.mensrigs = { EX, count, edgeOf, insideOf, areaOf, canGo, high, metal, VOL, RS, SIDES, squares, trap, leafOf, JARS, depthOf };
 })();
