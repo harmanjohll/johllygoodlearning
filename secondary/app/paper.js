@@ -21,6 +21,8 @@
      he ticks the ones his answer makes: one point, one mark.
    - The table or graph stays on the screen for every part. The opening
      text folds away after the first screen, one tap away.
+   - `sources: true` marks a question built on historical sources; a part
+     may carry its own `fig`, with only the sources it needs.
    Route: #/paper/<topic>/<id>. Storage: paper/<topic>:<id> (the last
    go, the best, how many) and paper/draft:<topic>:<id> (half done).
 
@@ -31,6 +33,7 @@
   'use strict';
   const S = window.Studio, P = S.progress, el = S.el, esc = S.esc;
   const KIND = { read: 'Read the data', work: 'Work it out', explain: 'Explain', judge: 'Judge a claim' };
+  const label = (q, p) => (q.sources && p.kind === 'read' ? 'Read the source' : KIND[p.kind]);
   const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
   const letter = (k) => `(${'abcdefgh'[k]})`;
   const strip = (h) => String(h).replace(/<[^>]+>/g, '');
@@ -56,7 +59,7 @@
   function panel(tid) {
     const qs = list(tid); if (!qs.length) return '';
     const T = S.TOPICS[tid];
-    return `<div class="panel pp-panel"><h3>${qs.length === 1 ? 'A question in parts' : 'Questions in parts'}</h3><p class="meta">The way a paper asks: ${qs.length === 1 ? 'one situation' : 'each on one situation'}, a table or a graph, and parts that build on it. One go at each part.</p>
+    return `<div class="panel pp-panel"><h3>${qs.length === 1 ? 'A question in parts' : 'Questions in parts'}</h3><p class="meta">The way a paper asks: ${qs.length === 1 ? 'one situation' : 'each on one situation'}, ${qs[0].sources ? 'with sources to read' : 'with a table or a graph'}, and parts that build on it. One go at each part.</p>
       ${qs.map((q) => {
     const r = rec(tid, q.id), d = draftOf(tid, q.id), need = (q.uses || []).filter((l) => !P.done(tid, l)).map((l) => (T.lessons.find((L) => L.id === l) || {}).title).filter(Boolean);
     return `<div class="pp-row"><div><b>${esc(q.title)}</b><span class="small">${plural(q.parts.length, 'part')}, ${plural(total(q), 'mark')}, about ${mins(q)} minutes.${r ? ` Last time: ${r.got} of ${total(q)}.${r.best > r.got ? ` Best: ${r.best}.` : ''}` : ''}${need.length && !r ? ` It uses ${need.length === 1 ? 'a lesson' : 'lessons'} you have not done yet: ${need.map(esc).join(', ')}.` : ''}</span></div><a class="btn ${need.length && !r ? '' : 'subj'}" href="#/paper/${tid}/${q.id}">${d ? 'Continue' : r ? 'Take it again' : 'Start'}</a></div>`;
@@ -112,8 +115,8 @@
         const sum = sumOf();
         const less = [...new Set(q.parts.filter((p, k) => got[k] < p.marks).map((p) => p.lesson).filter(Boolean))].map((l) => T.lessons.find((L) => L.id === l)).filter(Boolean);
         ui.screen.innerHTML = `<div><div class="ls-title">${esc(t.name)} · question in parts</div><h1>${sum} of ${all}</h1></div>
-          <p class="ls-text">${sum === all ? 'Full marks. You read the data, used it and put the reason into words, which is what a paper asks for.' : 'Marks go one at a time in a paper too. Look at which part cost you, and why.'}${was && was.best < sum ? ` That is ${plural(sum - was.best, 'mark')} better than before.` : ''}</p>
-          <ul class="pp-res">${q.parts.map((p, k) => `<li class="${got[k] === p.marks ? 'full' : ''}"><span class="l">${letter(k)}</span><span><b>${KIND[p.kind]}</b><span class="small">${strip(p.ask)}</span></span><span class="m1">${got[k]} of ${p.marks}</span></li>`).join('')}</ul>
+          <p class="ls-text">${sum === all ? 'Full marks. You read the evidence, used it and put the reasoning into words, which is what a paper asks for.' : 'Marks go one at a time in a paper too. Look at which part cost you, and why.'}${was && was.best < sum ? ` That is ${plural(sum - was.best, 'mark')} better than before.` : ''}</p>
+          <ul class="pp-res">${q.parts.map((p, k) => `<li class="${got[k] === p.marks ? 'full' : ''}"><span class="l">${letter(k)}</span><span><b>${label(q, p)}</b><span class="small">${strip(p.ask)}</span></span><span class="m1">${got[k]} of ${p.marks}</span></li>`).join('')}</ul>
           ${less.length ? `<div><div class="lab">Worth going through again</div><ul class="take">${less.map((L) => `<li><a href="#/l/${tid}/${L.id}">${esc(L.title)}</a></li>`).join('')}</ul></div>` : ''}`;
         ui.acts.appendChild(ui.btn('Back to the topic', 'subj main', ui.leave));
       },

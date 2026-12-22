@@ -486,6 +486,28 @@
         why: 'Different parts carry out different functions, so all the functions are done well and at the same time. The cell as a whole works efficiently.' },
     ],
 
+    /* A question in parts (app/paper.js). Counts made up to show the usual pattern: most chloroplasts near the top of the leaf,
+       none in its clear skin or in the root. */
+    paper: [
+      { id: 'count', title: 'Counting chloroplasts', uses: ['parts', 'compare', 'labour'],
+        stem: 'A student looks at cells from four parts of one plant under a microscope and finds the average number of chloroplasts in a cell. The skin of a leaf is a clear layer on its outside, one cell thick.',
+        fig: { type: 'datatable', cols: ['Where the cells are', 'Chloroplasts in a cell'], rows: [['Skin of the leaf', '0'], ['Upper part of the leaf', '46'], ['Lower part of the leaf', '18'], ['Root', '0']] },
+        parts: [
+          { kind: 'read', marks: 1, type: 'number', lesson: 'parts', unit: 'chloroplasts', ask: 'On average, how many more chloroplasts does a cell in the upper part of the leaf have than a cell in the lower part?', answer: 28,
+            why: '46 − 18 = 28.' },
+          { kind: 'read', marks: 1, type: 'choice', lesson: 'compare', ask: 'Which of these would the student find in all four kinds of cell, but not in an animal cell?', options: ['A cell wall', 'A chloroplast', 'A nucleus', 'A cell membrane'], answer: 0, cols: true,
+            why: 'Every plant cell has a cell wall and no animal cell does. Two of these four kinds have no chloroplasts, and animal cells have a nucleus and a cell membrane too.' },
+          { kind: 'explain', marks: 2, type: 'write', lesson: 'parts', ask: 'Explain why it helps the plant to have most of its chloroplasts in the upper part of the leaf.',
+            points: ['Chloroplasts contain chlorophyll, which traps light for photosynthesis', 'The upper part of the leaf gets the most light, so more food can be made there'],
+            model: 'Chloroplasts contain chlorophyll, which traps light for photosynthesis. Light falls on the top of the leaf, so the upper part gets the most. Having most of the chloroplasts there lets the plant trap more light and make more food.' },
+          { kind: 'explain', marks: 2, type: 'write', lesson: 'labour', ask: 'Root cells have no chloroplasts. Suggest why this is no loss to the plant, and name the idea that this shows.',
+            points: ['Roots are in the dark soil, so chloroplasts there would have no light to trap; the leaves make the food for them', 'Division of labour: different parts carry out different functions, and depend on one another'],
+            model: 'Roots grow in dark soil, so chloroplasts there would have no light to trap. The leaves make food for the whole plant while the roots take in water and mineral salts. This is division of labour: each part does its own job, and depends on the others.' },
+          { kind: 'judge', marks: 2, type: 'write', lesson: 'labour', ask: 'A classmate says, “The skin of the leaf has no chloroplasts, so it does nothing for photosynthesis.” Explain why this is not right.',
+            points: ['The skin is clear, so light passes through it to the cells below, which have the chloroplasts', 'If it were full of chloroplasts it would block some of that light; it does a different job, covering and protecting the leaf'],
+            model: 'The skin is clear, so it lets light through to the cells below, where the chloroplasts are. If it had many chloroplasts of its own, less light would reach them. It has a different job, covering and protecting the leaf, and that helps photosynthesis too.' },
+        ] },
+    ],
     explain: [
       { q: 'State two differences between a typical plant cell and a typical animal cell, and one way in which they are the same.', marks: 3,
         points: ['A plant cell has a cell wall and an animal cell does not', 'A plant cell has chloroplasts, or one large central vacuole, and an animal cell does not', 'Both have a cell membrane, cytoplasm or a nucleus'],

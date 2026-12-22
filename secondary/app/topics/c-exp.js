@@ -455,6 +455,24 @@
         why: 'Ink would dissolve and run up the paper with the spots, and spots below the solvent would dissolve into the solvent in the beaker instead of travelling up the paper.' },
     ],
 
+    /* A question in parts (app/paper.js). Masses made up to read clearly: 12.0 g of iron, 23.0 g of sand and 15.0 g of salt. */
+    paper: [
+      { id: 'three', title: 'Three solids in one jar', uses: ['separating'],
+        stem: ['A jar holds a mixture of iron filings, sand and salt. A student passes a magnet through it, then stirs what is left into water and filters it. The solid on the filter paper is dried and weighed. The liquid that passed through is heated until all the water has gone.', 'The table shows the mass found at each step.'],
+        fig: { type: 'datatable', cols: ['What was weighed', 'Mass / g'], rows: [['The mixture at the start', '50.0'], ['What the magnet left behind', '38.0'], ['Dry solid on the filter paper', '23.0'], ['Dry solid after heating', '14.4']] },
+        parts: [
+          { kind: 'read', marks: 1, type: 'number', lesson: 'separating', unit: 'g', ask: 'What mass of iron filings did the magnet remove?', answer: 12, slips: [{ v: 38, say: '38.0 g is what the magnet left behind.' }],
+            why: 'The magnet took out only the iron: 50.0 − 38.0 = 12.0 g.' },
+          { kind: 'work', marks: 2, type: 'number', lesson: 'separating', unit: '%', ask: 'What percentage of the mixture was sand?', answer: 46, slips: [{ v: 60.5, tol: 0.1, marks: 1, say: 'The mass of sand is right, but it is compared with the 38.0 g left after the magnet. The question asks about the whole mixture, 50.0 g.' }, { v: 23, say: '23 is the mass of the sand in grams.' }, { v: 76, say: '38.0 g is the sand and the salt together.' }],
+            why: 'Sand does not dissolve, so it is the solid on the filter paper: 23.0 ÷ 50.0 × 100% = 46%.' },
+          { kind: 'explain', marks: 2, type: 'write', lesson: 'separating', ask: 'Explain why the student stirred the sand and the salt into water before filtering.',
+            points: ['Salt dissolves in water and sand does not', 'So the salt solution passes through the filter paper, and the sand is held back'],
+            model: 'Dry sand and dry salt would both stay on the filter paper. Salt dissolves in water but sand does not, so after stirring, the salt solution passes through the paper while the sand is held back.' },
+          { kind: 'judge', marks: 2, type: 'write', lesson: 'separating', ask: 'The student expected 15.0 g of salt but collected only 14.4 g, and says, “The heat must have destroyed the other 0.6 g.” Explain why this is wrong, and suggest where the salt went.',
+            points: ['Heating drives off only the water; the salt is left behind, not destroyed', 'Some salt was lost on the way, such as solution left in the wet sand or on the glass, or drops that jumped out while boiling'],
+            model: 'Heating drives off the water and leaves the salt behind; it does not destroy it. The missing 0.6 g was lost on the way: some solution stayed in the wet sand and on the glass, and drops may have jumped out as it boiled.' },
+        ] },
+    ],
     explain: [
       { q: 'Iron filings and sulfur are mixed, and a magnet separates them. The mixture is then heated strongly to form iron sulfide. Explain why a magnet can no longer separate the iron from the sulfur.', marks: 3,
         points: ['In the mixture the iron and sulfur are not chemically combined, so the iron keeps its property of being attracted to a magnet',

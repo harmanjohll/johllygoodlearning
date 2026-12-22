@@ -1225,6 +1225,33 @@
         why: 'The Riau garrison was agreed in November 1818, the treaty at Singapore signed on 6 February 1819, the treaty in London on 17 March 1824, and the Straits Settlements formed in 1826.' },
     ],
 
+    /* A question in parts (app/paper.js), on three of the sources above. What they say is unchanged; each has a letter, and Source A says who wrote it. */
+    paper: (() => {
+      const A = Object.assign({}, TRADE, { short: 'Source A', title: 'Source A: Wang Dayuan on trade', origin: 'Wang Dayuan, a traveller from China, visited the island about 1330. From his account of the places he saw, the Daoyi Zhilüe, finished about 1349.' });
+      const B = Object.assign({}, GOLD, { short: 'Source B', title: 'Source B: gold ornaments from Fort Canning Hill' });
+      const C = Object.assign({}, STONE, { short: 'Source C', title: 'Source C: the Singapore Stone' });
+      const show = (...s) => ({ type: 'source', static: true, sources: s });
+      return [
+        { id: 'port', title: 'What kind of place was Temasek?', uses: ['sources', 'routes'], sources: true,
+          stem: 'Study Sources A, B and C, then answer the questions. Tap a letter to change source.',
+          fig: show(A, B, C),
+          parts: [
+            { kind: 'read', marks: 1, type: 'choice', lesson: 'routes', fig: show(A), ask: 'According to Source A, which of these came from the island itself?', options: ['Tin', 'Porcelain', 'Blue satin', 'Iron pots'], answer: 0, cols: true,
+              why: 'Source A lists tin and lakawood as the island’s own products. The porcelain, satin and iron pots were goods traded there, brought from elsewhere.' },
+            { kind: 'explain', marks: 2, type: 'write', lesson: 'routes', fig: show(A), ask: 'What can you infer from Source A about how Temasek made its living? Support your answer with a detail from the source.',
+              points: ['An inference: it lived mainly by trade, as a port where goods from many places changed hands', 'A detail that supports it, such as the gold, satin, porcelain and iron pots traded there, or the Chinese traders from Quanzhou'],
+              model: 'I can infer that Temasek lived mainly by trade, as a port where goods from other lands changed hands. Source A names only two products of the island itself, lakawood and tin, but a long list of goods traded there, such as gold, satin and porcelain, and it says that the people traded with Chinese from Quanzhou.' },
+            { kind: 'explain', marks: 2, type: 'write', lesson: 'sources', fig: show(A, B), ask: 'Sources A and B each show a link between Temasek and another land. Compare the two links, and explain why it helps a historian to have both sources.',
+              points: ['Source A shows trade with China, through Quanzhou; Source B shows a link with Java, in the style of the ornaments', 'One is a written account and the other an object, from different makers, so together they give a fuller and more believable picture'],
+              model: 'Source A shows a link with China: the people traded with Chinese from Quanzhou. Source B shows a link with Java, because the ornaments are in a Javanese style. One is a traveller’s account and the other an object from the ground, made by different people for different reasons. Both point to a port with links overseas, so each makes the other more believable, and together they show more than one link.' },
+            { kind: 'judge', marks: 2, type: 'write', lesson: 'sources', fig: show(A), ask: 'A classmate reads about the pirates in Source A and says, “So traders must have kept away from Temasek.” Do you agree? Use the source.',
+              points: ['The same source describes trade going on there, with Chinese from Quanzhou and many kinds of goods', 'So many pirates suggest that the junks passing by carried goods worth taking: the source shows danger, not an end to trade'],
+              model: 'I do not agree. The same source says that the people traded with Chinese from Quanzhou, and it lists the goods. Pirates in two to three hundred boats would gather only where ships carried goods worth taking. The source shows that the voyage home was dangerous, not that the traders stayed away.' },
+            { kind: 'read', marks: 1, type: 'choice', lesson: 'sources', fig: show(A, B, C), ask: 'Which question can none of the three sources answer?', options: ['What was the island’s ruler called?', 'Did goods from China reach the island?', 'Did anyone there own costly things?', 'Did anyone there carve writing in stone?'], answer: 0,
+              why: 'Source A tells of trade with China, Source B is costly gold, and Source C is carved with writing. None of them names a ruler, and a historian says so rather than guess.' },
+          ] },
+      ];
+    })(),
     explain: [
       { q: 'Study Wang Dayuan’s account of about 1330. What can you infer from it about life on the island? Explain, using details from the source.', marks: 3,
         points: ['An inference, such as: the island had close contact with China, or it depended on the sea for food', 'A detail that supports it, such as “The natives and Chinese dwell side by side”, or “there is little padi”', 'An explanation of the step: Chinese living there shows regular voyages from China; barren fields mean rice was brought in by sea'],

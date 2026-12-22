@@ -1269,6 +1269,25 @@
         why: 'The fall was 10 litres, and 10 ÷ 165 × 100 ≈ 6.1%. Singapore aims for 140 litres by 2030.' },
     ],
 
+    /* A question in parts (app/paper.js). The figures are those of lesson 9, from the Wikipedia articles named on the screen. */
+    paper: [
+      { id: 'person', title: 'How much water does one person need?', uses: ['manage'],
+        stem: ['The table shows how much water one person uses in a day, in different places and years.', '<span class="small">Rounded figures from the Wikipedia articles Water supply and sanitation in Singapore and Cape Town water crisis, read in December 2026.</span>'],
+        fig: { type: 'datatable', cols: ['Place', 'Litres a person a day'], rows: [['Singapore, 2003', '165'], ['Singapore, 2009', '155'], ['Singapore, its aim for 2030', '140'], ['United Kingdom, on average', '150'], ['Cape Town’s limit in its drought, 2018', '50']] },
+        parts: [
+          { kind: 'read', marks: 1, type: 'choice', lesson: 'manage', ask: 'In its drought, Cape Town asked each person to live on about what share of the average in the United Kingdom?', options: ['A third', 'A half', 'A quarter', 'Two thirds'], answer: 0, cols: true,
+            why: '50 is a third of 150.' },
+          { kind: 'work', marks: 2, type: 'number', lesson: 'manage', unit: 'litres', ask: 'A family of four in Singapore cuts its use from the level of 2009 to the aim for 2030. How much water does the family save in 30 days?', answer: 1800,
+            slips: [{ v: 3000, marks: 1, say: 'The method is right, but it starts from the level of 2003, 165 litres.' }, { v: 60, marks: 1, say: '60 litres is what the family saves in one day.' }, { v: 450, marks: 1, say: '450 litres is what one person saves in 30 days. There are four in the family.' }, { v: 15, say: '15 litres is what one person saves in one day.' }],
+            why: 'Each person saves 155 − 140 = 15 litres a day. For four people that is 60 litres a day, and in 30 days 60 × 30 = 1800 litres.' },
+          { kind: 'explain', marks: 2, type: 'write', lesson: 'manage', ask: 'Give two ways a government can get people to use less water, and say how each one works.',
+            points: ['One way and how it works, such as a tax that raises the price, so that people waste less', 'A second way and how it works, such as labels that show which taps and washing machines use less, or a campaign, or a limit in a drought'],
+            model: 'A government can tax water. The higher price makes people notice what they use, so they fix dripping taps and take shorter showers. It can also put labels on taps and washing machines that show how much water each one uses, so that people can choose the ones that use less.' },
+          { kind: 'judge', marks: 3, type: 'write', lesson: 'manage', ask: '“If everyone in Singapore used less water, it would not need desalination or reclaimed water.” How far do you agree?',
+            points: ['For: saving water costs little, works at once and leaves more in store', 'Against: it makes no new water, and rain and imports can fall short, while desalination and reclaimed water do not depend on rain or on another country', 'A judgement with a reason, such as: saving should go with new sources, not replace them'],
+            model: 'Saving water costs little and works at once, so it is worth doing: if each person used 15 litres less a day, the stores would last longer. But saving makes no new water. A dry year cuts what the catchments collect, and the agreement with Johor ends in 2061. Desalination works whatever the rain, and reclaimed water uses the same water again. So I agree only in part: using less means that fewer costly plants are needed, but it cannot replace them.' },
+        ] },
+    ],
     explain: [
       { q: 'A power company wants to dam a river to make electricity; a naturalist wants the valley left as it is. Explain how their views of the river differ.', marks: 4,
         points: ['The company takes a human centred view: the river is valuable because something can be obtained from it, electricity from its falling water', 'The naturalist takes a nature centred view: the river and its forest are valuable in themselves, whether or not anyone uses them', 'The nature centred view calls for preservation; the human centred view leads to extraction', 'Extraction can bring environmental degradation, such as a forest drowned by the lake or fish blocked by the dam'],
