@@ -1,0 +1,653 @@
+/* =========================================================
+   Secondary Studio: History, Unit 2, A port city under the British
+   Scope: MOE Lower Secondary History syllabus (G2/G3, 2021), Unit 2,
+   Singapore's development as a port city under the British (1819 to
+   1942), taught in Sec 1: the shift from an East India Company
+   settlement to a Crown Colony; law and order; economic and social
+   policies (the free port, education, public health); why migrants
+   came, and what the communities gave; trade and industry (the Suez
+   Canal, rubber and tin, the Great Depression); and the fall of
+   Singapore. Concepts: accounts, causation, change and continuity,
+   chronology, diversity, evidence.
+   This file holds the first three of eight lessons: the free port, who
+   ruled, and why people came. The rest are listed in `coming`.
+   Interactives: widgets/port.js (entrepot, chain, arrivals); the clips
+   and the voice screen are in widgets/clip.js.
+
+   Beyond the syllabus's words, and used only as detail: the offices in
+   the chain of command, the junk captain of 1821, the rickshaw
+   puller's month.
+
+   SOURCES (all read on 22 Dec 2026)
+   Quoted:
+   - Isabella L. Bird, The Golden Chersonese and the Way Thither (1883),
+     Letter VII, Singapore, 19 January 1879; Wikisource. Her note gives
+     exports and imports of 2,120,000 pounds in 1823 and 23,050,000 in
+     1880, and the census of 1881: 139,208 people, 105,423 males and
+     33,785 females. Her letters also hold slurs and sweeping remarks
+     about peoples; the passages used here have none, and her point of
+     view is asked about.
+   - Munshi Abdullah, Hikayat Abdullah, translated by A. H. Hill
+     (Singapore: Oxford University Press, 1969), p. 160, as quoted in
+     BiblioAsia, vol. 4, issue 1 (April 2008). He came to Singapore about
+     four months after February 1819 and wrote from 1840 to 1843.
+   - Ang Kian Teck, an early immigrant, quoted in Chou and Lim (1990),
+     p. 28, as given in Jaclyn Teo, BiblioAsia, vol. 6, issue 1 (April
+     2010). No date is given for his words or his arrival.
+   - The notice of February 1843 on the police (The Singapore Free
+     Press, 9 February 1843), as quoted in BiblioAsia, vol. 11, issue 3.
+   Facts:
+   - BiblioAsia: History of the Singapore police force (vol. 11, issue
+     3): the night watch of 1821, one jemadar and nine peons; 18 men in
+     1831; about 1841, 14 officers and 110 policemen besides those in
+     charge; George Wahab's report of 1856 (printed there as Wahad) that
+     none of the officers understood Chinese; the debate of 1872, in
+     which Whampoa spoke; the Chinese Protectorate, 1877. Triads,
+     Coolies and Pimps (vol. 11, issue 3): nearly 7,000 labourers in the
+     junk season of 1830; free and credit coolies; the puller's month of
+     1924. Convict labour (vol. 11, issue 3): the Horatio, 25 April 1825,
+     about 80 convicts from Madras by way of Bencoolen. Indian migration
+     (vol. 3, issue 3). Four Taps (vol. 14, issue 1): 10,683 people in
+     1824 and 81,734 in 1860; Tan Kim Seng's gift; Bengal's refusal.
+     Sailing to the Horizon (2018): no tariffs and low port fees; the
+     captains' right to give no gifts; the captain from Amoy put in the
+     stocks in 1821; Penang's fees dropped in December 1826; Governor
+     Blundell in 1856 on Malay ships and customs houses. Singapore and
+     1819 (vol. 23, issue 1): the rulers' share of duties, which brought
+     little. Continuities and Changes (vol. 1, issue 1): the three
+     networks of trade. The Great Depression (vol. 22, issue 3).
+   - Wikipedia: Straits Settlements; History of Singapore (4,727 people
+     in 1821 is from BiblioAsia, vol. 3, issue 3; Penang passed by
+     1824); Secret societies in Singapore (133 police in 1843, 385 in
+     1865; its count of Chinese residents in 1843 is larger than the
+     census of 1849 allows, so it is not used); Malay Singaporeans (Bugis cargoes, Arong Bilawa's 500);
+     Chinese Singaporeans; William A. Pickering; Fall of Singapore.
+   - Bugis homeward cargoes and China's demand for trepang: NLB
+     Infopedia, Bugis trade (read in a search summary, not in full).
+
+   Two things the sources disagree on, and this file says so where it
+   matters: how many policemen there were about 1850 (twelve officers,
+   or 133 personnel in 1843), which is what lesson 2 asks about.
+   The clips are reconstructions drawn in code. The voices on the last
+   screens of lesson 3 are imagined, and shown as models, not sources.
+   ========================================================= */
+(function () {
+  'use strict';
+  const term = (s) => `<b>${s}</b>`;
+
+  /* ---------- sources ---------- */
+  const BIRD = {
+    type: 'source', short: 'Isabella Bird', kind: 'Letter', when: '1879',
+    title: 'A traveller on the port of Singapore',
+    origin: 'Isabella Bird, an English traveller and writer, wrote this in a letter from Singapore on 19 January 1879. Her letters were published as a book in 1883.',
+    quote: ['Like Victoria, Singapore is a free port', 'the island itself, though its soil looks rich from its redness, only produces pepper and gambier. It is a great entrepot, a gigantic distributing point.'],
+    text: '<span class="small">Victoria: the town of Hong Kong, another British port. gambier: a plant used in tanning and dyeing.</span>',
+    cite: 'Isabella L. Bird, The Golden Chersonese and the Way Thither (1883), Letter VII. The ellipsis marks sentences left out, among them a list of 17 kinds of export.',
+    lens: {
+      origin: 'Written in January 1879 by Isabella Bird, an English visitor who stayed a short time.',
+      nature: 'A letter written during her journey, later made into a travel book.',
+      purpose: 'To describe the places she saw for readers in Britain.',
+      content: 'The port is free of duties, the island grows only two crops, and yet it is a great entrepôt, sending goods on to other places.',
+    },
+  };
+  const ABDULLAH = {
+    type: 'source', short: 'Munshi Abdullah', kind: 'Written account', when: '1840 to 1843',
+    title: 'Munshi Abdullah on the road to Kampong Gelam',
+    origin: 'Munshi Abdullah, a teacher and writer from Melaka, came to Singapore about four months after the British trading post began. He wrote his life story, in Malay, between 1840 and 1843.',
+    quote: 'Every day without fail, murders took place along the road to Kampong Gelam. There were policemen on duty but they themselves were often murdered.',
+    cite: 'Hikayat Abdullah, translated from the Malay by A. H. Hill (Singapore: Oxford University Press, 1969), page 160.',
+    lens: {
+      origin: 'Written by Munshi Abdullah, who lived in Singapore in its first years, about twenty years after the events.',
+      nature: 'A life story: the writer’s own memories, read here in an English translation from Malay.',
+      purpose: 'To record what he had seen in his life for people who would read Malay.',
+      content: 'Murders on the road to Kampong Gelam, and policemen who were not safe there either.',
+    },
+  };
+  const ANG = {
+    type: 'source', short: 'Ang Kian Teck', kind: 'Spoken memory', when: 'published 1990',
+    title: 'An early immigrant remembers',
+    origin: 'Ang Kian Teck, an early immigrant from China, told historians how new arrivals found work. The book that quotes him came out in 1990. We are not told when he arrived.',
+    quote: 'when you first arrive in Singapore, you find out what your relatives are doing and you follow suit. If your relatives are rickshaw pullers, then you too would become one. My elder brother was already in Singapore working as chap he tiam shopkeeper, so I joined him',
+    text: '<span class="small">chap he tiam: a shop selling mixed goods. follow suit: do the same.</span>',
+    cite: 'Quoted in Chou and Lim (1990), page 28, and given by Jaclyn Teo in BiblioAsia, vol. 6, issue 1 (April 2010).',
+    lens: {
+      origin: 'The words of Ang Kian Teck, an early immigrant from China, in a book of 1990.',
+      nature: 'A spoken memory, written down by historians many years later.',
+      purpose: 'To help historians understand how people from one place came to do one kind of work.',
+      content: 'New arrivals joined their relatives’ line of work. He joined his brother in a shop.',
+    },
+  };
+  const NOTICE = {
+    type: 'source', short: 'Notice of 1843', kind: 'Public notice', when: 'February 1843',
+    title: 'A meeting about the police',
+    origin: 'The government asked residents to come to a public meeting in February 1843.',
+    quote: 'take into consideration the present state of the local police and other matters connected therewith ... as the subject is one of much importance as regards the security of the Community both in their lives and persons.',
+    cite: 'The Singapore Free Press, 9 February 1843, as quoted in BiblioAsia, vol. 11, issue 3 (October to December 2015).',
+    lens: {
+      origin: 'From the government in Singapore, in February 1843.',
+      nature: 'A public notice, printed in a newspaper.',
+      purpose: 'To bring residents to a meeting about the police.',
+      content: 'The state of the police matters to the safety of people’s “lives and persons”.',
+    },
+  };
+
+  /* ---------- clips (drawn in code with the kit of widgets/clip.js) ---------- */
+  const CK = window.Studio.clipKit, H0 = 200;
+  const clip = (name, def) => { if (window.Studio.clip) window.Studio.clip(name, def); };
+  const bob = (t, k = 0) => Math.sin(t * 1.7 + k) * 1.3;
+  const yr = (s, op) => CK.text(12, 28, s, 'big', 'start', op), yrR = (s) => CK.text(328, 28, s, 'big', 'end');
+  /** A European sailing ship, facing right (dir −1: left). */
+  function ship(x, y, s = 1, dir = 1) {
+    return `<g transform="translate(${CK.f(x)} ${CK.f(y)}) scale(${CK.f(s * dir * 100) / 100} ${s})"><path class="pap" d="M-36 -22H-21V-12H25L37 -17L29 -1Q0 8 -30 -1Z"/><path class="ink" d="M0 -12V-56M18 -12V-46M-27 -22V-46"/><path class="subs" d="M-11 -52H11Q14 -40 11 -27H-11Q-8 -40 -11 -52Z"/><path class="subs" d="M10 -42H26Q28 -33 26 -25H10Q12 -33 10 -42Z"/><path class="subs" d="M-27 -46L-18 -27H-35Z"/></g>`;
+  }
+  /** A steamship, with smoke that drifts with t. */
+  function steamer(x, y, s = 1, dir = 1, t = 0) {
+    let smoke = '';
+    for (let i = 0; i < 4; i++) { const u = (t * 0.35 + i / 4) % 1; smoke += `<circle class="dark" cx="${CK.f(2 - 34 * u)}" cy="${CK.f(-38 - 12 * u)}" r="${CK.f(3 + 6 * u)}" opacity="${CK.f(0.32 * (1 - u) * 100) / 100}"/>`; }
+    return `<g transform="translate(${CK.f(x)} ${CK.f(y)}) scale(${CK.f(s * dir * 100) / 100} ${s})">${smoke}<path class="pap" d="M-40 -11H42L34 1Q0 7 -34 1Z"/><rect class="pap" x="-16" y="-20" width="34" height="9"/><rect class="sub" x="-3" y="-36" width="9" height="16"/><path class="ink" d="M-26 -11V-36M28 -11V-36"/><path class="thin" d="M-10 -15.5H13"/></g>`;
+  }
+  /** A godown, a warehouse with arched doors; x is its left edge, y the ground. */
+  const godown = (x, y, s = 1) => `<g transform="translate(${CK.f(x)} ${CK.f(y)}) scale(${s})"><rect class="pap" x="0" y="-32" width="70" height="32"/><path class="subs" d="M-5 -31L8 -45H62L75 -31Z"/>${[8, 29, 50].map((d) => `<path class="dark" d="M${d} 0V-15Q${d + 6} -23 ${d + 12} -15V0Z" opacity=".4"/>`).join('')}</g>`;
+  /** A shophouse of two floors, with a covered way below. */
+  const shop = (x, y, s = 1) => `<g transform="translate(${CK.f(x)} ${CK.f(y)}) scale(${s})"><rect class="pap" x="0" y="-38" width="24" height="38"/><path class="subs" d="M-2 -37L4 -46H20L26 -37Z"/><path class="thin" d="M0 -18H24"/><rect class="thin" x="4" y="-33" width="6" height="10"/><rect class="thin" x="14" y="-33" width="6" height="10"/><rect class="dark" x="5" y="-14" width="14" height="14" opacity=".35"/></g>`;
+  const row = (x, y, n, s = 1) => { let g = ''; for (let i = 0; i < n; i++) g += shop(x + i * 24 * s, y, s); return g; };
+  const box = (x, y, cls = 'pap') => `<rect class="${cls}" x="${CK.f(x)}" y="${CK.f(y)}" width="11" height="9"/><path class="thin" d="M${CK.f(x)} ${CK.f(y + 4.5)}h11"/>`;
+  /** The river mouth from the side: sea to the left, the town's shore to the right. */
+  const quay = (t, name = 'Singapore') => CK.bg(H0, 104) + CK.waves(t, 104, H0, 0, 136) + CK.shore(H0, 140, 150) + CK.text(250, 26, name, 'lab2');
+
+  // A rough outline of the lands from Britain to China, for the scenes about distance. Simplified, and not for measuring.
+  const LX = (lon) => (lon + 20) * 2.55, LY = (lat) => (62 - lat) * 1.95;
+  const OLD = {
+    africa: [[-6, 35], [10, 37], [11, 33], [20, 31], [32, 31], [35, 27], [37, 21], [43, 12], [51, 12], [47, 4], [40, -4], [40, -15], [35, -22], [32, -28], [26, -34], [18, -34], [14, -24], [12, -16], [13, -6], [9, 1], [8, 4], [0, 5], [-8, 4], [-13, 9], [-17, 15], [-16, 22], [-10, 30]],
+    asia: [[-9, 37], [-9, 43], [-2, 44], [-3, 48], [3, 51], [8, 54], [9, 63], [115, 63], [115, 22], [108, 21], [106, 18], [109, 12], [105, 9], [101, 13], [100, 8], [103.6, 1.6], [101, 3], [98, 8], [97, 16], [92, 21], [87, 21], [80, 14], [77, 8], [73, 18], [70, 22], [62, 25], [57, 26], [50, 30], [48, 29], [51, 25], [56, 25], [59, 22], [52, 16], [43, 13], [39, 21], [34.6, 28], [34, 31], [36, 36], [28, 37], [26, 40], [23, 37], [19, 41], [13, 45], [18, 40], [16, 38], [10, 44], [3, 43], [0, 39], [-2, 37]],
+    britain: [[-5, 50], [1, 51.5], [-1, 54.5], [-3, 58.5], [-6, 57], [-3, 54]],
+    sumatra: [[95, 5.5], [101, 1.5], [106, -4], [105, -6], [100, -1]],
+    borneo: [[109, 1], [115, 5], [115, -3.6], [110, -2.8]],
+  };
+  const lands = (H = H0) => `<rect class="sea" width="340" height="${H}"/>` + Object.values(OLD).map((p) => `<path class="land" d="M${p.map(([a, b]) => `${CK.f(LX(a))} ${CK.f(LY(b))}`).join('L')}Z"/>`).join('');
+  const way = (pts) => pts.map(([a, b]) => [+LX(a).toFixed(1), +LY(b).toFixed(1)]);
+  const LONDON = [LX(0), LY(51)], CALCUTTA = [LX(88.4), LY(22.3)], SING = [LX(103.9), LY(1.2)];
+  const ROUND = () => way([[0, 50], [-8, 47], [-14, 36], [-21, 18], [-18, 5], [-2, -10], [10, -28], [18, -38], [32, -36], [50, -22], [75, -4], [94, -1], [97, 4], [103.9, 1.2]]);
+  const CANAL = () => way([[0, 50], [-8, 47], [-11, 38], [-5.5, 35.8], [6, 38.5], [12, 36.5], [24, 33.6], [32.5, 31], [34.5, 26], [38.5, 19], [43, 12.4], [53, 12.6], [76, 6], [95, 6], [101, 2.6], [103.9, 1.2]]);
+  const dot = (p, name, dx, dy, a) => `<circle class="pt" cx="${CK.f(p[0])}" cy="${CK.f(p[1])}" r="3"/>` + CK.text(p[0] + dx, p[1] + dy, name, 'lab', a);
+
+  clip('hp-glance', {
+    title: 'A port city, 1819 to 1942',
+    after: 'the story of this unit, from the first free port to the fall of Singapore, drawn from its sources',
+    scenes: [
+      { d: 7, cap: 'In 1819 Farquhar, left in charge of the new trading post, is told to charge ships no duties. Traders come, and people follow. The first census, in 1824, counts 10,683 of them.',
+        draw: (p, K, t) => {
+          const u = K.ease(K.seg(p, 0, 0.6)), v = K.ease(K.seg(p, 0.1, 0.8));
+          let g = quay(t) + yr(p < 0.55 ? '1819' : '1824') + K.hut(166, 152, 0.8);
+          const gd = K.ease(K.seg(p, 0.12, 0.38)); if (gd > 0.02) g += `<g opacity="${K.f(gd * 100) / 100}">${godown(188, 150, 0.95)}</g>`;
+          for (let i = 0; i < 3; i++) { const h = K.ease(K.seg(p, 0.35 + i * 0.12, 0.55 + i * 0.12)); if (h > 0.02) g += `<g opacity="${K.f(h * 100) / 100}">${shop(264 + i * 24, 150)}</g>`; }
+          return g + ship(K.lerp(6, 44, u), 146 + bob(t), 0.66) + K.junk(K.lerp(-110, 98, v), 158 + bob(t, 1), 0.55) + K.boat(K.lerp(-40, 118, v), 184 + bob(t, 2), 0.8, 1, { crew: 2 })
+            + K.crowd(176, 188, Math.round(2 + 9 * K.seg(p, 0.3, 1)), 0.85, {}, 14);
+        } },
+      { d: 7.5, cap: 'Junks bring silk and earthenware from China. Bugis boats bring trepang and birds’ nests from the islands. British ships bring cloth. Each sells, buys what the others brought, and sails home full.',
+        draw: (p, K, t) => {
+          const inn = K.ease(K.seg(p, 0.08, 0.4)), out = K.ease(K.seg(p, 0.5, 0.82));
+          let g = quay(t) + godown(232, 150, 1.15) + K.junk(48, 132 + bob(t), 0.62) + ship(100, 152 + bob(t, 1), 0.56) + K.boat(44, 184 + bob(t, 2), 1.05, 1, { crew: 2 });
+          const from = [[56, 116], [104, 140], [50, 172]], to = [[172, 141], [188, 141], [204, 141]];
+          from.forEach(([x, y], i) => { if (p < 0.5) g += box(K.lerp(x, to[i][0], inn), K.lerp(y, to[i][1], inn) - 16 * Math.sin(Math.PI * inn), i === 1 ? 'sub' : i ? 'leaf' : 'pap'); else { const j = (i + 1) % 3; g += box(K.lerp(to[i][0], from[j][0], out), K.lerp(to[i][1], from[j][1], out) - 16 * Math.sin(Math.PI * out), i === 1 ? 'sub' : i ? 'leaf' : 'pap'); } });
+          return g + K.person(218, 188, 1, { robe: true, face: -1, arms: 'point' }) + K.person(188, 190, 0.95, { arms: 'out' }) + K.person(256, 190, 0.95, { face: -1 });
+        } },
+      { d: 6.5, cap: 'The town outgrows its police. Merchants pay for a night watch in 1821. Ten years later there are still only 18 policemen for the whole settlement.',
+        draw: (p, K, t) => {
+          const w = K.ease(K.seg(p, 0.1, 0.95)), x = K.lerp(40, 250, w), r = K.ease(K.seg(p, 0.35, 0.8));
+          return K.bg(H0, null) + '<rect class="dark" width="340" height="200" opacity=".14"/><path class="land" d="M-2 156H342V202H-2Z"/>' + K.moon(296, 40, 13, 0.32) + yr('1821 to 1831') + row(18, 156, 5, 1.05) + K.tree(182, 156, 1.1) + row(220, 156, 4, 1.05)
+            + `<circle class="glow" cx="${K.f(x + 13)}" cy="168" r="17"/>` + K.person(x, 186, 1.05, { arms: 'give', step: w * 26 }) + `<rect class="fire" x="${K.f(x + 9)}" y="166" width="6" height="8"/>`
+            + K.person(K.lerp(150, 356, r), 180, 0.9, { step: r * 34, bow: true });
+        } },
+      { d: 7, cap: 'Those who decide are far away: the East India Company’s government, in Calcutta. In 1857 European residents ask to be ruled from London. In 1867 they are, and Singapore becomes a Crown Colony.',
+        draw: (p, K, t) => {
+          const a = K.seg(p, 0.05, 0.4), b = K.ease(K.seg(p, 0.5, 0.95)), late = p > 0.48;
+          const first = [SING, [LX(97), LY(6)], CALCUTTA], direct = ROUND().slice().reverse();
+          let g = lands() + dot(LONDON, 'London', 6, -6, 'start') + dot(SING, 'Singapore', -4, 27, 'end') + yrR(late ? '1867' : 'before 1867');
+          g += `<g opacity="${late ? 0.45 : 1}">${dot(CALCUTTA, 'Calcutta', 0, -8, 'middle')}</g>`;
+          const pts = late ? direct : first, u = late ? b : K.ease(a), [x, y] = K.along(pts, u);
+          return g + K.route(pts, u) + K.letter(x, y, 1.25);
+        } },
+      { d: 7, cap: 'Every year, when the northeast wind blows, junks bring thousands of men from south China to look for work. Others come from India, Java and the islands: some by choice, some in debt, some as convicts.',
+        draw: (p, K, t) => {
+          const u = K.ease(K.seg(p, 0, 0.35));
+          let g = quay(t) + row(236, 150, 4) + K.junk(K.lerp(14, 74, u), 156 + bob(t), 1.05) + K.junk(K.lerp(-60, 22, u), 136 + bob(t, 2), 0.5);
+          for (let i = 0; i < 9; i++) { const w = K.seg(p, 0.33 + i * 0.05, 0.62 + i * 0.05); if (w > 0) g += K.person(K.lerp(106, 312 - i * 18, w), 188 - (i % 2) * 3, 0.92, { step: w * 18 + i, fade: Math.min(1, w * 6) }); }
+          return g;
+        } },
+      { d: 7, cap: 'In 1869 the Suez Canal opens. Ships from Europe no longer have to sail round Africa, and steamships, which need no monsoon, crowd the harbour.',
+        draw: (p, K, t) => {
+          const a = K.ease(K.seg(p, 0, 0.42)), b = K.ease(K.seg(p, 0.5, 0.95)), late = p > 0.48, R = ROUND(), C = CANAL(), [x, y, d] = K.along(late ? C : R, late ? b : a);
+          return lands() + `<g opacity="${late ? 0.35 : 1}">${K.route(R, a)}</g>` + (late ? K.route(C, b) : '') + dot(LONDON, 'London', 6, -6, 'start') + dot(SING, 'Singapore', -4, 27, 'end')
+            + (late ? dot([LX(32.5), LY(30)], 'Suez', 8, 1, 'start') : '') + yrR(late ? '1869' : 'before 1869') + (late ? steamer(x, y + 2, 0.36, d, t) : ship(x, y + 3, 0.36, d));
+        } },
+      { d: 6.5, cap: 'In 1877 the government opens the Chinese Protectorate. Its head, William Pickering, speaks Hokkien and Mandarin. He is to protect new arrivals, and to deal with the secret societies.',
+        draw: (p, K, t) => {
+          let g = K.bg(H0, null) + '<path class="land" d="M-2 160H342V202H-2Z"/>' + yr('1877');
+          g += '<rect class="pap" x="196" y="66" width="126" height="94"/><path class="subs" d="M188 67L202 46H316L330 67Z"/><rect class="pap" x="210" y="76" width="98" height="18"/>' + K.text(259, 89, 'Protectorate', 'lab') + '<rect class="dark" x="238" y="106" width="42" height="54" opacity=".25"/>';
+          g += K.person(262, 162, 1.15, { robe: true, face: -1, arms: 'out' }) + '<path class="pap" d="M228 146H250V150H228Z"/><path class="ink" d="M231 150V164M247 150V164"/>';
+          for (let i = 0; i < 6; i++) { const w = K.ease(K.seg(p, i * 0.06, 0.5 + i * 0.07)); g += K.person(K.lerp(-20 - i * 20, 214 - i * 28, w), 188 - (i % 2) * 4, 0.95, { step: (1 - w) * 20 + i, arms: i === 0 && p > 0.6 ? 'give' : 'down' }); }
+          return g;
+        } },
+      { d: 7, cap: 'Tin and rubber from Malaya pour through the port. Then, from 1929, the world buys far less. Prices crash, shops close, and many people lose their work.',
+        draw: (p, K, t) => {
+          const boom = p < 0.5, fall = K.ease(K.seg(p, 0.52, 0.8));
+          let g = quay(t) + yr(boom ? 'by 1929' : 'after 1929') + godown(232, 150, 1.2) + steamer(boom ? K.lerp(-60, 72, K.ease(K.seg(p, 0, 0.3))) : K.lerp(72, -80, K.ease(K.seg(p, 0.6, 1))), 152 + bob(t), 0.95, boom ? 1 : -1, t);
+          const n = boom ? Math.round(6 * K.seg(p, 0.1, 0.45)) : 6;
+          for (let i = 0; i < n; i++) g += `<ellipse class="${i % 2 ? 'sub' : 'dark'}" cx="${164 + (i % 3) * 18}" cy="${146 - Math.floor(i / 3) * 9}" rx="8" ry="4.5"${i % 2 ? '' : ' opacity=".5"'}/>`;
+          g += K.crowd(178, 190, 7, 0.92, boom ? { arms: 'out' } : { bow: true }, 19);
+          if (!boom) g += `<path class="rt" d="M70 58L104 52L130 ${K.f(K.lerp(54, 74, fall))}L160 ${K.f(K.lerp(54, 88, fall))}"/>` + K.text(64, 50, 'prices', 'lab2', 'end');
+          return g;
+        } },
+      { d: 6.5, cap: 'Japan grows stronger. In 1923 Britain announces a great naval base on the north of the island, finished only in 1939. But Britain’s main fleet stays in Europe.',
+        draw: (p, K, t) => {
+          const h = K.ease(K.seg(p, 0.1, 0.6));
+          let g = quay(t) + yr(p < 0.6 ? '1923' : '1939') + '<rect class="pap" x="150" y="134" width="180" height="16"/><path class="thin" d="M150 142H330"/>';
+          [180, 236, 292].forEach((x, i) => { const y = K.lerp(134, 72 + i * 8, h); g += `<path class="ink" d="M${x} 134V${K.f(y)}M${x + 10} 134V${K.f(y)}M${x - 22} ${K.f(y)}H${x + 24}M${x - 18} ${K.f(y)}V${K.f(y + 16)}"/>`; });
+          if (p > 0.62) g += K.text(70, 128, 'no fleet', 'lab2', 'middle', K.seg(p, 0.62, 0.8)) + '<path class="wv" d="M34 146h72"/>';
+          return g + K.crowd(190, 190, 5, 0.9, { arms: 'out' }, 24);
+        } },
+      { d: 7, cap: 'On the night of 8 February 1942 Japanese troops cross from Johor in small boats. A week later, on 15 February, the British surrender. Singapore has been a British port for 123 years.',
+        draw: (p, K, t) => {
+          const u = K.ease(K.seg(p, 0, 0.55)), over = K.seg(p, 0.6, 0.85);
+          let g = quay(t) + yr(p < 0.6 ? '8 February 1942' : '15 February 1942') + row(244, 150, 4);
+          for (let i = 0; i < 4; i++) g += K.boat(K.lerp(-40 - i * 34, 126 - i * 30, u), 164 + (i % 2) * 18 + bob(t, i), 0.8, 1, { crew: 3 }).replace(/<path class="ink" d="M3 -3V-26"\/><path class="subs" d="M4 -25L17 -6H4Z"\/>/, '');
+          g += K.fire(268, 104, 0.9, t) + K.fire(318, 106, 0.7, t + 1.4);
+          if (over > 0) g += `<g opacity="${K.f(over * 100) / 100}">${K.person(196, 188, 1.05, { bow: true })}<path class="ink" d="M206 188V146"/><path class="pap" d="M206 147H226V160H206Z"/></g>`;
+          return g;
+        } },
+    ],
+  });
+  clip('hp-stocks', {
+    title: 'A captain in the stocks, 1821',
+    after: 'a few lines about it in a historian’s article',
+    scenes: [
+      { d: 4.5, cap: '1821. A junk captain from Amoy, in China, comes ashore. He brings Sultan Hussein no gift.',
+        draw: (p, K, t) => {
+          const w = K.ease(K.seg(p, 0.15, 0.8));
+          return quay(t) + yr('1821') + K.junk(66, 154 + bob(t), 0.9) + K.palace(292, 150, 0.95) + K.person(262, 188, 1.1, { crown: true, face: -1, arms: 'out' }) + K.person(284, 190, 0.95, { spear: true, face: -1 }) + K.person(K.lerp(116, 206, w), 188, 1, { robe: 'pap', step: w * 16 });
+        } },
+      { d: 5, cap: 'The Sultan has him put in the stocks, a wooden frame that locks a person in place, in front of everyone.',
+        draw: (p, K, t) => quay(t) + yr('1821') + K.palace(292, 150, 0.95) + K.person(262, 188, 1.1, { crown: true, face: -1, arms: 'point' }) + K.person(286, 190, 0.95, { spear: true, face: -1 })
+          + K.person(192, 184, 1.1, { sit: true, bow: true }) + '<path class="pap" d="M200 172H216V190H200Z"/><path class="ink" d="M198 190V168M218 190V168"/><circle class="dark" cx="208" cy="181" r="2.6" opacity=".6"/>' + K.crowd(140, 194, 3, 0.8, { face: 1 }, 14) },
+      { d: 4.5, cap: 'Shortly after, Farquhar, who runs the settlement for the Company, sets him free.',
+        draw: (p, K, t) => {
+          const w = K.ease(K.seg(p, 0.1, 0.5)), o = K.ease(K.seg(p, 0.5, 0.95));
+          return quay(t) + yr('1821') + K.junk(66, 154 + bob(t), 0.9) + K.palace(292, 150, 0.95) + K.person(272, 188, 1.1, { crown: true, face: -1 }) + K.person(K.lerp(330, 226, w), 190, 1.1, { robe: true, face: -1, arms: 'point', step: w * 14 })
+            + '<path class="ink" d="M198 190V168M218 190V168"/>' + (o < 0.05 ? K.person(192, 184, 1.1, { sit: true, bow: true }) : K.person(K.lerp(190, 124, o), 188, 1, { robe: 'pap', face: -1, step: o * 14 }));
+        } },
+    ],
+  });
+
+  const PEOPLE = { type: 'datagraph', x: { label: 'Year', from: 1820, to: 1860, step: 10 }, y: { label: 'People / thousands', from: 0, to: 90, step: 15 }, lines: [{ name: '', dots: true, pts: [[1821, 4.7], [1824, 10.7], [1826, 13.8], [1849, 52.9], [1860, 81.7]] }] };
+
+  window.Studio.topic({
+    id: 'h-port', subject: 'history', floor: 1,
+    unit: 'Sec 1: Unit 2, 1819 to 1942',
+    blurb: 'A trading post of a few hundred people became one of the great ports of the world, and then fell in a week. Who came, who ruled, and who paid the price? You will load ships at a free port, follow a letter to those in charge, and find out why people crossed the sea to get here.',
+    coming: ['Keeping people well', 'What the communities built', 'Steam, tin and rubber', 'War clouds', 'The fall of Singapore'],
+    storyIntro: 'Ten moments, from the free port of 1819 to the fall of 1942. Read them before the lessons or after them.',
+    story: [
+      { y: '1819 to 1824', title: 'A free port fills up', lesson: 'free', clip: 'hp-glance', scene: 0,
+        text: 'Farquhar is told to charge ships no duties. Traders come from the ports around, and settlers follow. By 1821 there are 4,727 people; in 1824 the first census counts 10,683.' },
+      { y: 'From the 1820s', title: 'Everyone’s warehouse', lesson: 'free', clip: 'hp-glance', scene: 1,
+        text: 'Goods from China, the islands, India and Britain meet at Singapore and leave again in each other’s ships. The island makes almost none of them. It is an entrepôt.' },
+      { y: '1821 to 1843', title: 'Too few policemen', lesson: 'rule', clip: 'hp-glance', scene: 2,
+        text: 'Merchants pay for a night watch in 1821. In 1831 the whole police force is 18 men. In 1843 residents are called to a meeting about the safety of their “lives and persons”.' },
+      { y: '1867', title: 'A Crown Colony', lesson: 'rule', clip: 'hp-glance', scene: 3,
+        text: 'Until now Singapore has been ruled through India. On 1 April 1867 it passes, with Penang and Melaka, to the Colonial Office in London.' },
+      { y: 'Every year', title: 'The junk season', lesson: 'came', clip: 'hp-glance', scene: 4,
+        text: 'Junks bring labourers from south China: nearly 7,000 in the season of 1830 alone. Tamils, Javanese, Boyanese, Bugis, Arabs and Europeans come too, for many different reasons.' },
+      { y: '1869', title: 'The Suez Canal opens', clip: 'hp-glance', scene: 5,
+        text: 'The way from Europe to Asia no longer goes round Africa. Steamships take the short way through the canal, and call at Singapore for coal and cargo.' },
+      { y: '1877', title: 'A Protector of Chinese', lesson: 'rule', clip: 'hp-glance', scene: 6,
+        text: 'William Pickering, who speaks Hokkien and Mandarin, opens the Chinese Protectorate. It watches over new arrivals, and sees that the secret societies register.' },
+      { y: '1929 to 1933', title: 'Boom, then slump', clip: 'hp-glance', scene: 7,
+        text: 'Tin and rubber have made the port rich. In the Great Depression their prices collapse. Rubber falls from about 34 cents a pound in 1929 to under 5 cents in June 1932.' },
+      { y: '1923 to 1939', title: 'A base without a fleet', clip: 'hp-glance', scene: 8,
+        text: 'To guard against Japan, Britain builds a huge naval base on the north of the island. The plan is to send a fleet from Europe when it is needed.' },
+      { y: 'February 1942', title: 'The fall of Singapore', clip: 'hp-glance', scene: 9,
+        text: 'Japanese forces land on 8 February, after coming down the Malay Peninsula. On 15 February the British surrender.' },
+    ],
+    lessons: [
+      /* ---------------- 1 ---------------- */
+      {
+        id: 'free', title: 'A free port fills up', mins: 9, ideas: ['lh-colony', 'lh-tradegrow'],
+        goal: 'See the whole story once, then find out why traders and settlers came so fast after 1819, and who gained and who lost when a port charged no duties.',
+        screens: [
+          { type: 'say', title: 'A hundred and twenty three years',
+            text: ['Here is the whole story of this unit first, from a new trading post in 1819 to the fall of Singapore in 1942. It takes just over a minute.',
+              'As you watch, keep one question in mind: who was this port for? The lessons go back over each scene and ask how we know it.'],
+            fig: { type: 'clip', clip: 'hp-glance' } },
+          { type: 'choice', title: 'People follow the ships',
+            text: 'A census is an official count of the people in a place. This graph joins five counts of the people of Singapore.',
+            fig: PEOPLE,
+            ask: 'What does the graph show about the years from 1821 to 1860?',
+            options: ['The population rose between every two counts', 'The population rose until 1849, then fell', 'The population barely changed before 1849', 'The population doubled once, then stopped rising'], answer: 0,
+            wrong: { 1: 'Compare the last two dots. Which is higher?', 2: 'Read the dots for 1826 and 1849 against the scale. How far apart are they?', 3: 'Follow the line to 1860. Does it ever go level?' },
+            hint: 'Go from dot to dot. Does the line ever come down?',
+            why: 'Each count is higher than the last: about 5 thousand in 1821, 11 thousand in 1824, 53 thousand in 1849 and 82 thousand in 1860. The graph shows how fast people came. It cannot tell us why.' },
+          { type: 'say', title: 'A port without duties',
+            text: [`A ${term('duty')} is a tax on goods brought into or out of a port. The Dutch charged British ships heavy duties, and rulers and customs officers along these coasts expected fees and gifts.`,
+              `Raffles told Farquhar to charge no duties at Singapore. That made it a ${term('free port')}: a trader could land goods, sell them and sail away, and keep what the tax would have taken.`],
+            fig: { type: 'clip', clip: 'hp-glance', scenes: [0] } },
+          { type: 'widget', title: 'Three ships',
+            text: 'Three webs of trade met here: China’s, the islands’, and Europe’s trade with India. Each ship has sold what it brought. Now it needs a cargo for home.',
+            ask: 'Load each ship with two goods that will sell at home.',
+            widget: { type: 'entrepot' },
+            why: 'Each ship went home with goods that others had brought in or that grew nearby. Of the eight kinds of goods, only the pepper could have been grown on the island itself.' },
+          { type: 'choice', title: 'A visitor’s view',
+            text: 'Sixty years after Raffles, the port still charged no duties. Isabella Bird, a traveller from England, described it in a letter.',
+            fig: Object.assign({ static: true }, BIRD),
+            ask: 'What did she mean by “a gigantic distributing point”?',
+            options: ['Goods came in from many places and were sent out again', 'The island grew many crops and sold them abroad', 'Factories on the island supplied the whole region', 'British goods were stored there for people on the island'], answer: 0,
+            wrong: { 1: 'How many crops does she say the island produced?', 2: 'She says nothing of factories. What did the island itself produce?', 3: 'To distribute is to share out, or send on. Send on to where?' },
+            hint: 'To distribute something is to send it out to many places.',
+            why: `She lists 17 kinds of goods leaving the port, and says the island grew only two. The rest had come from elsewhere, to be sent on. A port that lives by this trade is an ${term('entrepôt')}, the word she uses.` },
+          { type: 'number', title: 'How big did it grow?',
+            text: 'Bird’s book adds the figures. Goods in and out of Singapore were worth £2,120,000 in 1823, and £23,050,000 in 1880.',
+            ask: 'About how many times as large was the trade in 1880? Give the nearest whole number.', answer: 11, unit: 'times',
+            hint: 'Divide the later value by the earlier one.',
+            hint2: '£2 million goes into £23 million between 11 and 12 times. Now use the exact values.',
+            why: '23,050,000 ÷ 2,120,000 is about 10.9, so the trade was about 11 times as large. Part of that growth came after 1869, when the Suez Canal opened. You will meet it in a later lesson.' },
+          { type: 'sort', title: 'Who gains, who loses?',
+            text: 'No duties was good news for many, and not for all. The Sultan and the Temenggong had been promised a share of the duties. The settlement still had to pay for police and roads.',
+            ask: 'Put each person where they belong in the 1820s.',
+            bins: ['Gains from no duties', 'Loses by it'],
+            items: [['A Bugis captain, tired of Dutch rules', 0], ['The Sultan, promised a share of duties', 1], ['A merchant with silk from Fujian', 0], ['Farquhar, who must find money for police', 1], ['A Malay shipowner, weary of customs officers', 0]],
+            hint: 'Ask of each: did this person pay duties, or live on them?',
+            why: 'Those who paid duties gained. Those who lived on them, or had to run a town without them, lost. Farquhar raised money by selling licences for gambling and opium, which Raffles thought wrong.' },
+          { type: 'choice', title: 'A captain in the stocks',
+            text: 'In 1821 one man’s arrest showed two ideas of a port at odds. Watch what happened.',
+            fig: { type: 'clip', clip: 'hp-stocks' },
+            ask: 'How might the Sultan have explained what he did?',
+            options: ['By custom, a captain who trades here owes the ruler a gift', 'A captain who calls at a free port should pay nothing to anyone', 'The captain had not paid the duty that Farquhar charges', 'Ships from China should be kept away from the island'], answer: 0,
+            wrong: { 1: 'That is closer to how Farquhar saw it. What did the Sultan expect the captain to bring?', 2: 'Farquhar charged no duties. What was missing when the captain came ashore?', 3: 'He wanted something from the captain, so he gained when such ships came.' },
+            hint: 'What did the captain fail to bring?',
+            why: 'Gifts from captains were a right that rulers here had long held, and they helped a ruler to reward his followers. To Farquhar, the same custom would drive traders away. Each acted by rules that made sense to him.' },
+          { type: 'multi', title: 'Was it only the price?',
+            text: 'Penang, at the north end of the strait, had been a British port since 1786. Until 1826 it still charged junks and perahu a fee. Yet by 1824 Singapore’s trade had passed Penang’s.',
+            ask: 'Which of these help to explain it?',
+            options: ['Singapore lies where the routes from China, India and the islands meet', 'It cost a captain less to call at Singapore', 'Singapore had been a British port for longer', 'Singapore had more goods of its own to sell'], answers: [0, 1],
+            wrong: { 2: 'When did each become a British port?', 3: 'What did Isabella Bird say the island itself produced?' },
+            hint: 'Check each one against what you have read: is it true, and would it draw ships?',
+            why: 'Place and price worked together. The free port drew traders because Singapore already lay on their way. The other two are not true: Penang was British for 33 years longer, and Singapore grew little of its own.' },
+          { type: 'choice', title: 'A port somewhere else',
+            text: 'Suppose a government builds a new port on an empty coast, far from any shipping route, and charges no duties at all.',
+            ask: 'What does Singapore’s story suggest will happen?',
+            options: ['Few ships will come, since the port is on the way to nowhere', 'It will fill within five years, just as Singapore did', 'It will fill as soon as captains are asked for gifts', 'It will do well only if the country grows its own goods'], answer: 0,
+            wrong: { 1: 'Singapore had something besides low costs. What was it?', 2: 'Would that bring captains in, or keep them out?', 3: 'Did Singapore grow the goods it traded?' },
+            hint: 'What did Singapore have that this port lacks?',
+            why: 'No duties makes a good place better. It does not make a place good. Historians look for causes that worked together, and ask what would have happened if one of them had been missing.' },
+        ],
+        takeaways: [
+          'A free port charges no duties. From 1819 Singapore charged none, while Dutch ports and local rulers did, so traders came, and settlers followed: 10,683 people by 1824.',
+          'Singapore was an entrepôt: goods from China, the islands, India and Britain were brought in and sent out again. The island grew little but pepper and gambier.',
+          'The free port worked because Singapore already lay where the routes met. Traders gained; the Sultan and the Temenggong lost duties and gifts, and the settlement had to find money elsewhere.',
+        ],
+        say: { prompt: 'Explain why so many traders came to Singapore in the years after 1819.',
+          ref: 'Singapore was a free port, so traders paid no duties there, while the Dutch charged heavy duties and local rulers expected fees and gifts. It also lay at the southern end of the strait, where the routes from China, India and the islands meet, so it was already on the traders’ way. Because so many came, each could sell what he brought and buy a cargo for home from the others. The port became an entrepôt.' },
+      },
+
+      /* ---------------- 2 ---------------- */
+      {
+        id: 'rule', title: 'From settlement to Crown Colony', mins: 10, ideas: ['lh-colony'],
+        goal: 'Judge evidence about crime and the police, follow a letter to those who ruled Singapore, and say what changed in 1867 and what did not.',
+        screens: [
+          { type: 'say', title: 'A town outgrows its rulers',
+            text: ['By 1850 nearly sixty thousand people lived in the town. Someone had to keep order among them, and someone had to decide who ruled.',
+              'This part of the story has three scenes: too few policemen, a change of rulers in 1867, and an official who could speak to the people he governed.'],
+            fig: { type: 'clip', clip: 'hp-glance', scenes: [2, 3, 6] } },
+          { type: 'choice', title: 'The road to Kampong Gelam',
+            text: 'Munshi Abdullah lived through the first years of the settlement. He wrote about them some twenty years later.',
+            fig: Object.assign({ static: true }, ABDULLAH),
+            ask: 'What can we fairly take from his words?',
+            options: ['People feared the road, and the police could not make it safe', 'Exactly one person was murdered on that road on each day of the year', 'Singapore had no policemen in its first years', 'The policemen on the road were killing travellers'], answer: 0,
+            wrong: { 1: '“Every day without fail” is a way of speaking. Could he have kept count, and remembered it for twenty years?', 2: 'Read his second sentence again.', 3: 'What does he say happened to the policemen themselves?' },
+            hint: 'Think how someone talks when a place frightens them. Which parts are a count, and which are a feeling?',
+            why: 'He was there, so he knew how the road was feared. But he wrote from memory, and “every day without fail” sounds like strong feeling, not a tally. Use him for how unsafe the town felt, and look elsewhere for numbers.' },
+          { type: 'number', title: 'Counting policemen',
+            text: 'In 1831 there were 18 policemen in Singapore. By 1865 there were 385. In about the same years, the number of people grew to roughly four times what it had been.',
+            ask: 'About how many times as many policemen were there in 1865 as in 1831? Give the nearest whole number.', answer: 21, unit: 'times',
+            hint: 'Divide the later number by the earlier one.',
+            why: '385 ÷ 18 is about 21. The police grew about 21 times while the people grew about four times, so on paper the force was far stronger. Yet historians say it still did little to stop the secret societies. Something other than numbers was wrong.' },
+          { type: 'choice', title: 'Twelve, or 133?',
+            text: 'One history says that in 1850 only twelve police officers kept order in a city of nearly 60,000. Another counts 133 police in 1843.',
+            ask: 'What is the most likely reason the two numbers differ so much?',
+            options: ['One counts officers, the other every man in the force', 'Most of the force had been killed in the years before 1850', 'One of the two historians has made up a number', 'The city was much smaller in 1850 than in 1843'], answer: 0,
+            wrong: { 1: 'Losing ten men in every eleven would have been the talk of the town. Look at the words “officers” and “police”.', 2: 'That is possible, but look for a simpler reason first. Do both numbers count the same thing?', 3: 'You saw the population graph. Which way was it going?' },
+            hint: 'Compare the exact words: “police officers” and “police”.',
+            why: 'A report from about 1841 lists 14 officers and 110 policemen, besides the men in charge. So about twelve officers and more than a hundred men can both be right. Before using a number, ask what was counted.' },
+          { type: 'widget', title: 'Follow the letter',
+            text: 'A merchant wants more police, and the money to pay them. Who has to agree? Choose a year and follow a letter from Singapore to those in charge.',
+            ask: 'Find the year in which a letter from Singapore first goes to London without passing through India.',
+            widget: { type: 'chain', mode: 'find', era: 1819, answer: 1867, wrong: { 1819: 'In 1819 the letter goes by way of Bencoolen and Calcutta. Calcutta is in India.', 1826: 'In 1826 it goes to Penang, then Calcutta, in India.', 1832: 'Penang has dropped out by 1832, but Calcutta, in India, has not.', 1858: 'The Company’s rule has ended by 1858, but the government in Calcutta still stands in between.' } },
+            hint: 'Calcutta is in India. Look for a year in which the line misses it.',
+            why: 'From 1867 the Governor of Singapore wrote straight to the Colonial Office in London. Before that, for nearly fifty years, every great decision had to pass through people in India.' },
+          { type: 'choice', title: 'Water has to wait',
+            text: ['By 1857 the wells and streams were foul. Tan Kim Seng, a merchant, gave 13,000 dollars towards clean water. The plan’s cost grew to 100,000 dollars.',
+              'The Bengal government, in Calcutta, refused to approve it. The work waited until 1862, when Calcutta agreed to pay half.'],
+            ask: 'How could a merchant use this story to argue for rule from London?',
+            options: ['Rulers in India put off what the town badly needs', 'London has already promised to pay for the whole plan', 'Merchants should pay for whatever the town needs', 'The town could manage without the clean water'], answer: 0,
+            wrong: { 1: 'Nothing here says that London promised money. Who had the power to say no?', 2: 'That is no reason to change rulers. Who held the plan up?', 3: 'What does the story say about the wells and streams?' },
+            hint: 'Who said no, and where were they?',
+            why: 'The town needed water, a local merchant had offered money, and the decision still lay with people far away in Calcutta. An example like this made a complaint hard to ignore.' },
+          { type: 'multi', title: 'The petition of 1857',
+            text: ['In 1857 European residents of the Straits Settlements sent a petition to Parliament in London, asking to be ruled from there directly.',
+              'A petition is a written request, signed by many people. Its writers choose facts that help their case.'],
+            ask: 'Which facts would help their case against rule from India?',
+            options: ['Officials sent from India know little of the languages here', 'The population has grown fast, but the number of officials has not', 'India sends its convicts to the Straits Settlements', 'Ships pay no duties at Singapore'], answers: [0, 1, 2],
+            wrong: { 3: 'The merchants liked having no duties. A petition lists what its writers want changed.' },
+            hint: 'Ask of each: is this something they would want to change?',
+            why: 'All three are given by historians as faults of rule from India. The free port was something the merchants wished to keep. A petition is good evidence of what its writers wanted. It is not a balanced report.' },
+          { type: 'sort', title: 'Change and continuity',
+            text: `On 1 April 1867 the Straits Settlements became a ${term('Crown Colony')}: a land ruled for the British Crown by the Colonial Office in London. A Governor ruled with a Legislative Council, which made laws. No member was elected. One was Hoo Ah Kay, a merchant known as Whampoa.`,
+            ask: 'What changed in 1867, and what stayed the same?',
+            bins: ['Changed', 'Stayed'],
+            items: [['Whom the Governor answered to', 0], ['Ships paid no duties', 1], ['A council in Singapore made the laws', 0], ['The British ruled', 1], ['Ordinary people had no vote', 1]],
+            hint: 'Compare the letter’s path before and after 1867. Then ask what a boatman on the river would notice.',
+            why: 'The rulers’ address changed, and laws could now be made in Singapore. But it was still British rule, still a free port, and still a place where most people had no say. Historians call the first change, and the second continuity.' },
+          { type: 'choice', title: 'An official who could listen',
+            text: ['In 1856 a police report said that none of the officers understood Chinese. Many Chinese residents turned to secret societies for help and safety, and feared them too.',
+              'In 1877 the government opened the Chinese Protectorate. Its head, William Pickering, was the first official here who spoke fluent Mandarin and Hokkien.'],
+            ask: 'Why could his small office do what a larger police force had not?',
+            options: ['People could bring their troubles to him instead of to a society', 'It had more men than the whole police force', 'It stopped the ships from China from landing their passengers', 'The secret societies had already broken up'], answer: 0,
+            wrong: { 1: 'The text calls it a small office. What could Pickering do that the officers could not?', 2: 'Its work was to protect new arrivals, so they were still arriving.', 3: 'They were banned only in 1889, twelve years later.' },
+            hint: 'What had the report of 1856 said was missing?',
+            why: 'Order rests on more than numbers. When an official could speak with people, protect new arrivals and settle quarrels, fewer needed a secret society. The societies had to register, and were banned in 1889.' },
+          { type: 'choice', title: 'Who noticed?',
+            text: 'It is the evening of 1 April 1867, the first day of the new Crown Colony.',
+            ask: 'Whose life has probably changed least today?',
+            options: ['A labourer who unloads boats on the river', 'A clerk who writes the reports that went to Calcutta', 'A merchant hoping for a seat on the new council', 'The Governor, who has new masters in London'], answer: 0,
+            wrong: { 1: 'Where will the reports go tomorrow?', 2: 'Was there such a council to join last month?', 3: 'Whom did a Governor answer to before today?' },
+            hint: 'For each person, picture tomorrow morning. What is different?',
+            why: 'The labourer has the same work, the same pay and the same lack of a vote. Textbooks give 1867 a heading because of who ruled. Seen from the river, it was a day like the one before.' },
+          { type: 'choice', title: 'A line in a guidebook',
+            text: ['A guidebook says: “In 1867 Singapore became a Crown Colony, and from then on it was a safe and orderly place.”',
+              'You know that the societies were banned only in 1889. In 1887 a man sent by one of them wounded Pickering with an axe, in his own office.'],
+            ask: 'How well does the evidence support the guidebook?',
+            options: ['The first part is sound, but the second claims far too much', 'Both parts are sound, and the dates support them', 'Neither part is sound, since 1867 is the wrong year', 'The second part is sound, but the first is not'], answer: 0,
+            wrong: { 1: 'Would a safe and orderly place have an attack like the one of 1887?', 2: 'Check the date in the first part against the letter’s path.', 3: 'Test each part again: the date first, then the claim about order.' },
+            hint: 'Split the sentence at the comma, and test each half on its own.',
+            why: 'The date is right. But an attack in 1887, and societies strong enough to need banning in 1889, show that order came slowly. A sentence can be half true, so test each claim by itself.' },
+        ],
+        takeaways: [
+          'The town grew faster than its police, who were few, badly paid and unable to speak with most of the people. Many turned to secret societies.',
+          'Until 1867 Singapore was ruled through India, first by the East India Company and then for the Crown. European residents asked in 1857 to be ruled from London, and on 1 April 1867 it became a Crown Colony.',
+          'In 1867 the chain of command changed and laws could be made in Singapore. British rule, the free port and the lack of a vote did not change. Order came slowly, helped by the Chinese Protectorate of 1877.',
+        ],
+        say: { prompt: 'Explain why European residents wanted Singapore to be ruled from London, and what changed when it was.',
+          ref: 'Singapore was ruled through Calcutta, in India. The officials sent from there knew little of the languages here, their number did not grow with the population, and money for things the town needed, such as clean water, could be refused far away. In 1857 European residents asked Parliament for direct rule. On 1 April 1867 the Straits Settlements became a Crown Colony under the Colonial Office, with a Governor and a council that made laws in Singapore. It stayed a free port under British rule, and ordinary people still had no vote.' },
+      },
+
+      /* ---------------- 3 ---------------- */
+      {
+        id: 'came', title: 'Why they came', mins: 10, ideas: ['lh-migrant'],
+        goal: 'Find out where the people of early Singapore came from, sort what pushed them out from what pulled them here, and tell the story of a first night in another person’s voice.',
+        screens: [
+          { type: 'say', title: 'The junk season',
+            text: ['In the season of 1830 alone, junks brought nearly 7,000 labourers from China to Singapore. That was almost as many as all the Chinese already living here.',
+              'They were not the only ones. Watch them land, then meet the others. Almost everyone in Singapore had come from somewhere else.'],
+            fig: { type: 'clip', clip: 'hp-glance', scenes: [4] } },
+          { type: 'widget', title: 'Six ways here',
+            text: 'The lines on the map lead to Singapore from six parts of the world.',
+            ask: 'Open all six places. Notice who chose to come, and who did not.',
+            widget: { type: 'arrivals', mode: 'tour' },
+            why: 'Traders came for profit and labourers for wages. Soldiers were posted here, and convicts were sent. One town, and many different reasons for being in it.' },
+          { type: 'sort', title: 'Push and pull',
+            text: `A ${term('push factor')} drives people out of a place. A ${term('pull factor')} draws them to another. These are reasons historians give for people leaving south China in the 19th century.`,
+            ask: 'Sort the reasons.',
+            bins: ['Push', 'Pull'],
+            items: [['Too little rice for too many people', 0], ['Work in the port and on plantations', 1], ['High rents and land taxes', 0], ['Anyone could enter, until 1933', 1], ['The Taiping Rebellion, a long civil war', 0], ['A brother already in Singapore', 1]],
+            hint: 'Ask of each: is this true of the place he leaves, or of the place he goes to?',
+            why: 'Hunger, rents and war were troubles at home, so they push. Work, open entry and family were waiting in Singapore, so they pull. Most people who left had some of each.' },
+          { type: 'choice', title: 'You follow suit',
+            text: 'Historians seldom have the words of ordinary migrants. Here are some.',
+            fig: Object.assign({ static: true }, ANG),
+            ask: 'According to him, what decided a new arrival’s work?',
+            options: ['The work his relatives already did', 'The work he had done at home in China', 'The work that paid the best at the time', 'The work the government chose for him'], answer: 0,
+            wrong: { 1: 'He does not mention work in China. Whom does he say you ask?', 2: 'Pulling a rickshaw paid little. Why would a man take it up?', 3: 'Who told him what to do: an official, or his family?' },
+            hint: 'Look at the word “relatives”.',
+            why: 'A new arrival went to people who spoke his language, and took up what they did. That is why people from one place in China often filled one kind of work. It is one man’s memory, but historians find the same pattern elsewhere.' },
+          { type: 'choice', title: 'Who paid the fare?',
+            text: [`Labourers who came to do heavy, badly paid work were called ${term('coolies')}. The word is an insult today, so we use it only for that time.`,
+              'Free coolies paid their own fare. Credit coolies had no money: someone else paid, and on landing they had to sign a contract with an employer to work off the debt. Both came in crowded ships.'],
+            ask: 'On the day he lands, what can a free coolie do that a credit coolie cannot?',
+            options: ['Choose which work to take', 'Look back on a comfortable voyage', 'Expect high wages for light work', 'Go home at the government’s expense'], answer: 0,
+            wrong: { 1: 'Read the last sentence again.', 2: 'Both did heavy work for little pay.', 3: 'Nothing here says the government paid. What did the credit coolie have to sign?' },
+            hint: 'What must a credit coolie do as soon as he lands?',
+            why: 'The free coolie owes nobody, so he may choose. The credit coolie has a debt, and it chooses for him. Some were kept on board ship until an employer agreed to take on what they owed.' },
+          { type: 'number', title: 'A puller’s month',
+            text: 'In 1924 a rickshaw puller made about 20 to 24 dollars a month. Living cost him about 12 to 14 dollars. What was left could go home to his family.',
+            ask: 'A puller earns 22 dollars a month and spends 13. How much could he send home in a year?', answer: 108, unit: 'dollars',
+            hint: 'Find what is left in one month first.',
+            why: '22 − 13 = 9 dollars a month, and 9 × 12 = 108 dollars a year. That is if he is never ill, never out of work and owes nothing. An average hides the bad months.' },
+          { type: 'choice', title: 'Three men to every woman',
+            text: 'The census of 1881 counted the people of Singapore.',
+            fig: { type: 'datatable', cols: ['Census of 1881', 'People'], rows: [['Male', '105,423'], ['Female', '33,785'], ['Total', '139,208']] },
+            ask: 'Which inference fits these numbers best?',
+            options: ['Many men had come to work, and had left their families behind', 'Most people had come with a husband or wife and children', 'Most people had been born on the island', 'The census takers had not counted the women'], answer: 0,
+            wrong: { 1: 'If whole families had come, how would the two numbers compare?', 2: 'Among babies born in a place, boys and girls are about equal in number.', 3: 'They counted 33,785 of them. Look for a reason in the lives of the men.' },
+            hint: 'In a town of families, about how many men would there be for each woman?',
+            why: 'About three males to each female is what we expect of a town of workers whose families are elsewhere. Many did mean to go home. The table alone does not prove it, but the wages that men sent home point the same way.' },
+          { type: 'sort', title: 'Free, or bound?',
+            text: 'Not everyone who came was free to stay away, or free to leave.',
+            ask: 'How did each of these come to Singapore?',
+            bins: ['Free to choose', 'Debt or orders'],
+            items: [['A cloth merchant from south India', 0], ['A convict shipped from Bencoolen', 1], ['A labourer whose fare was lent to him', 1], ['An Arab merchant from Hadhramaut', 0], ['A soldier posted with his regiment', 1], ['A labourer who paid his own fare', 0]],
+            hint: 'Could this person have said no, or walked away on landing?',
+            why: 'The merchants and the free labourer could choose. The convict and the soldier were under orders. The labourer with a debt may have chosen to leave home, but he was bound from the day he landed.' },
+          { type: 'voice', title: 'A first night ashore', open: true, btn: 'Done',
+            text: 'Choose someone who has just landed, and tell in three or four sentences what they feel and hope on their first night, and why.',
+            event: 'A first night in Singapore, in the years when the port was young. The town is crowded and loud. There are few policemen, and many languages.',
+            topic: 'arriving in Singapore in the 19th century',
+            voices: [
+              { name: 'A credit coolie from Fujian', note: 'You could not pay your fare. A contract waits for you, and your family waits for money.',
+                model: 'We were packed so close on the junk that I could not lie down, and now the ground still seems to move. Tomorrow I must sign a paper I cannot read, and work until my fare is paid. At home the rent took most of our rice, so I had nothing to lose by coming. I have heard men here speaking as my village speaks. In the morning I will look for them.' },
+              { name: 'An Indian convict, 1825', note: 'You came on the brig Horatio, by way of Bencoolen. You did not choose this place, and you may never go home.',
+                model: 'They sent me first to Bencoolen, and now to this island, and nobody asked me. To cross the black water is to lose my place among my own people, and that is a harder sentence than the work. They say we are to clear ground and build roads. I will do as I am told, for I have heard that a man who behaves well may be put in charge of others.' },
+              { name: 'A Bugis trader from Riau', note: 'You have fought the Dutch, and lost your port. You have your own boat, and goods to sell.',
+                model: 'The Dutch have shut me out of Riau, but they cannot shut the sea. Here no one asked for a duty when I tied up my boat. I have trepang and tortoiseshell, and I hear that the Chinese merchants by the river are paying well. If the price is good I will be back with the next wind, and I will bring my cousins.' },
+            ],
+            points: ['Stays inside what the sources allow: how they came, what they owed, what waited for them', 'Shows whether this person chose to come, and lets that shape what they feel', 'Gives a hope or a fear that a person of the time could have had'],
+            after: 'A telling in someone else’s voice is never marked. Three people could land on the same day and see three different towns.' },
+          { type: 'choice', title: 'The letter that cannot be',
+            text: 'A dealer offers a museum four letters. He says that all of them were sent from Singapore in 1830.',
+            ask: 'Which line shows that its letter must be later?',
+            options: ['“Steamers from Europe come to us now by way of the canal.”', '“Our junk ran down before the north wind, and we came in by the river.”', '“There are few policemen here, and I do not walk out at night.”', '“Men from our village have found me a bed, and work.”'], answer: 0,
+            wrong: { 1: 'Junks came every year on the northeast monsoon. What happens in the other letters?', 2: 'In 1831 there were 18 policemen, so this fits. Try the others.', 3: 'People already looked to others from home in 1830. Try the others.' },
+            hint: 'Look for something in a letter that had not happened yet in 1830.',
+            why: 'The Suez Canal opened in 1869, so no one could write of it in 1830. A thing in a source that did not yet exist gives the source away. Historians check for this before they trust a date.' },
+          { type: 'choice', title: 'A nurse moves, today',
+            text: 'A nurse leaves a small town with few jobs. She moves to a city where hospitals are short of staff, pay is higher, and her cousin already lives.',
+            ask: 'Which part of her story is a push factor?',
+            options: ['Few jobs in her own town', 'Hospitals short of staff', 'Higher pay in the city', 'A cousin who lives there'], answer: 0,
+            wrong: { 1: 'Is that true of the place she leaves, or the place she goes to?', 2: 'Is that true of the place she leaves, or the place she goes to?', 3: 'Whom does that remind you of? It drew Ang Kian Teck here.' },
+            hint: 'A push factor belongs to the place she leaves.',
+            why: 'Few jobs at home pushes her out. Vacancies, better pay and a cousin pull her to the city. The cousin does what Ang Kian Teck’s brother did: people still go where someone they know has gone before.' },
+        ],
+        takeaways: [
+          'People came to Singapore from south China, India, Java, Bawean, Sulawesi, Melaka, Arabia and Europe. Traders came for profit and labourers for wages; soldiers were posted here and convicts were sent.',
+          'Push factors in south China included hunger, high rents and war. Pull factors included work, open entry and relatives already here, who helped new arrivals to find a place.',
+          'Life was hard: crowded voyages, debts to work off, and little left to send home. Most were men on their own, with about three males to each female in the census of 1881.',
+        ],
+        say: { prompt: 'Explain why many people left south China for Singapore in the 19th century, and what they found when they arrived.',
+          ref: 'They were pushed by troubles at home: too little rice for too many people, high rents and taxes, and war. They were pulled by work in the port and on plantations, by open entry, and by relatives already in Singapore. The voyage was crowded, and those who had borrowed the fare had to sign a contract and work off the debt. The work was heavy and the pay low, so most lived with little and sent home what they could. People from their own village or language group helped them to find a bed and a job.' },
+      },
+    ],
+    keyIdeas: [
+      { id: 'freeport', text: 'A <b>free port</b> charges no duties on goods. Singapore was one from 1819, while Dutch ports charged British ships heavily.', say: 'What is a free port, and why did it draw traders to Singapore?' },
+      { id: 'entrepot', text: 'An <b>entrepôt</b> is a port where goods are brought in from many places and sent out again. Singapore grew little of its own, yet its trade was about eleven times as large in 1880 as in 1823.', say: 'What is an entrepôt, and what shows that Singapore was one?' },
+      { id: 'place', text: 'Place and price worked together. No duties drew traders because Singapore already lay where the routes from China, India and the islands met.', say: 'Why is the free port not enough, by itself, to explain Singapore’s growth?' },
+      { id: 'numbers', text: 'Before using a <b>number</b> from a source, ask what was counted, by whom and when. Twelve police officers and more than a hundred police can both be true.', say: 'What should you ask before using a number from a source?' },
+      { id: 'crown', text: 'Singapore was ruled through India until <b>1 April 1867</b>, when the Straits Settlements became a <b>Crown Colony</b> under the Colonial Office in London.', say: 'What happened on 1 April 1867, and who had asked for it?' },
+      { id: 'cc', text: '<b>Change and continuity</b>: in 1867 the chain of command changed, but British rule, the free port and the lack of a vote stayed the same.', say: 'What changed in 1867, and what stayed the same?' },
+      { id: 'pushpull', text: 'A <b>push factor</b> drives people out of a place; a <b>pull factor</b> draws them to another. Most migrants had some of each.', say: 'Give two push factors and two pull factors for people leaving south China for Singapore.' },
+      { id: 'bound', text: 'Not all migrants were free. A <b>credit coolie</b> had to work off his fare, soldiers were posted here, and convicts were sent.', say: 'How did a free coolie differ from a credit coolie?' },
+    ],
+    glossary: [
+      { term: 'duty', def: 'A tax on goods brought into or out of a port.' },
+      { term: 'free port', def: 'A port that charges no duties on goods.' },
+      { term: 'entrepôt', def: 'A port where goods are brought in from many places, stored, and sent out again.' },
+      { term: 'census', def: 'An official count of the people in a place.' },
+      { term: 'godown', def: 'A warehouse in an Asian port.' },
+      { term: 'Straits Settlements', def: 'Penang, Melaka and Singapore, joined under one British government in 1826.' },
+      { term: 'Crown Colony', def: 'A land ruled for the British Crown by the Colonial Office in London, through a Governor.' },
+      { term: 'Legislative Council', def: 'The body that made laws for the colony. Its members were officials, or were named by the Governor; none was elected.' },
+      { term: 'petition', def: 'A written request to those in power, signed by many people.' },
+      { term: 'secret society', def: 'A group whose members swore loyalty to one another. Some gave newcomers help and work; many were also part of crime.' },
+      { term: 'Chinese Protectorate', def: 'The government office, opened in 1877, that dealt with Chinese residents, new arrivals and secret societies.' },
+      { term: 'migrant', def: 'A person who moves from one place to live or work in another.' },
+      { term: 'push factor', def: 'Something about a place that drives people to leave it.' },
+      { term: 'pull factor', def: 'Something about a place that draws people to it.' },
+      { term: 'coolie', def: 'A word used at the time for a labourer hired for heavy, badly paid work. It is an insult today.' },
+      { term: 'continuity', def: 'What stays the same while other things change.' },
+    ],
+    quiz: [
+      { lesson: 'free', type: 'choice', ask: 'A captain lands cloth at a free port in 1825. What does he not have to pay?',
+        options: ['A duty on the cloth', 'Wages for his crew', 'The price of his next cargo', 'The cost of mending his sails'], answer: 0,
+        why: 'A free port charges no duties, the tax on goods brought in or out. Everything else he still pays.' },
+      { lesson: 'free', type: 'choice', ask: 'Which of these best shows that Singapore was an entrepôt?',
+        options: ['Tin from the peninsula left Singapore for Europe', 'Pepper grown on the island was eaten by people on the island', 'Soldiers from India were posted to Singapore', 'The first census was taken in 1824'], answer: 0,
+        why: 'The tin came from elsewhere and was sent on elsewhere. That is what an entrepôt does.' },
+      { lesson: 'free', type: 'multi', ask: 'Who lost income because Singapore charged no duties?',
+        options: ['The Sultan', 'The Temenggong', 'A trader from Fujian', 'A Bugis captain'], answers: [0, 1],
+        why: 'The Sultan and the Temenggong had been promised a share of the duties. Traders and captains were the ones who would have paid them.' },
+      { lesson: 'rule', type: 'order', ask: 'Put these events in order, from the earliest to the latest.',
+        items: ['Singapore, Penang and Melaka become the Straits Settlements', 'Singapore becomes the capital of the Straits Settlements', 'European residents send a petition to Parliament', 'The Straits Settlements become a Crown Colony', 'The Chinese Protectorate opens'],
+        why: '1826, 1832, 1857, 1867 and 1877.' },
+      { lesson: 'rule', type: 'choice', ask: 'Which of these stayed the same when Singapore became a Crown Colony in 1867?',
+        options: ['Ships paid no duties', 'Letters to the government went to Calcutta', 'Laws were made in India', 'The Governor answered to the government of India'], answer: 0,
+        why: 'Singapore stayed a free port. After 1867 the Governor answered to London, and a council in Singapore made the laws.' },
+      { lesson: 'rule', type: 'choice', ask: 'A report of 1856 says that none of the police officers understood Chinese. Which inference fits it best?',
+        options: ['Many residents had trouble telling the police about a crime', 'There was no crime among the Chinese residents', 'The police did not want to stop crime', 'Most people in the town spoke English'], answer: 0,
+        why: 'The Chinese were the largest community, so officers who could not follow them would miss much. The report says nothing about how much crime there was, or what the officers wanted.' },
+      { lesson: 'came', type: 'choice', ask: 'Which of these is a push factor for a farmer in south China in the 1850s?',
+        options: ['A civil war near his village', 'Wages on the docks in Singapore', 'An uncle with a shop in Singapore', 'A port that lets anyone in'], answer: 0,
+        why: 'A push factor is about the place he leaves. The other three are about Singapore, so they pull.' },
+      { lesson: 'came', type: 'number', ask: 'In 1881 there were 105,423 males and 33,785 females in Singapore. About how many males were there for each female? Give the nearest whole number.', answer: 3, unit: 'males',
+        why: '105,423 ÷ 33,785 is about 3.1, so about 3 males for each female. Many men had come to work without their families.' },
+      { lesson: 'came', type: 'choice', ask: 'Why was a credit coolie less free than a free coolie?',
+        options: ['He had to work for one employer to repay his fare', 'He had been sent to Singapore as a punishment for a crime', 'He had to join the army when he landed', 'He was not allowed to send money to his family'], answer: 0,
+        why: 'Someone else had paid for his voyage, so he had to sign a contract on landing and work off the debt. Convicts, not coolies, were sent as a punishment.' },
+    ],
+    explain: [
+      { q: 'Explain why Singapore’s trade grew quickly after 1819.', marks: 4,
+        points: ['It was a free port, so traders paid no duties, unlike at Dutch ports', 'It lay where the routes from China, India and the islands meet', 'Traders could sell their goods and buy a cargo for home from one another: it was an entrepôt', 'It shows how the causes worked together, for example that the free port drew ships already passing by'],
+        model: 'Singapore’s trade grew because of its place and its price. It lay at the southern end of the strait, where the routes from China, India and the islands meet, so many ships already passed it. It was also a free port, so traders paid no duties there, while Dutch ports charged British ships heavily. Because so many came, a trader could sell what he brought and buy a cargo for home from the others, and Singapore became an entrepôt. The free port alone would not have been enough, since ships had to be passing for low costs to draw them in.' },
+      { q: 'How useful is Munshi Abdullah’s account to a historian studying crime in Singapore in the 1820s? Explain, using the source.', marks: 3,
+        points: ['Useful: he lived in Singapore in those years, so he knew how unsafe the road was felt to be', 'A detail from the source, such as policemen who “themselves were often murdered”', 'A limit: he wrote about twenty years later, or “every day without fail” sounds like strong feeling and not a count, so numbers must come from elsewhere'],
+        model: 'It is useful, with care. Abdullah lived in Singapore in those years, so he can tell us how dangerous the road to Kampong Gelam was felt to be, and he says that even policemen “themselves were often murdered”. But he wrote about twenty years later, from memory, and “every day without fail” sounds like strong feeling and not a count. A historian should use it for how people felt, and check numbers against police records or newspapers of the time.' },
+    ],
+    simulate: [
+      { title: 'The harbour', intro: 'Three ships at a free port. Load them again, in other ways.', widget: { type: 'entrepot' },
+        prompts: ['Which goods could two different ships have taken home?', 'What would happen to this trade if ships from China stopped coming?'] },
+      { title: 'Who ruled Singapore?', intro: 'Follow a letter from Singapore to those in charge, from 1819 to 1867.', widget: { type: 'chain', mode: 'explore' },
+        prompts: ['In which year is the chain longest? What might that do to a quick decision?', 'Who is missing from every one of these chains?'] },
+      { title: 'Where people came from', intro: 'Tap a place to read who came, why and how.', widget: { type: 'arrivals', mode: 'explore' },
+        prompts: ['Which group had the least choice about coming?', 'Which two groups had the most alike reasons?'] },
+      { title: 'Sources', intro: 'Four sources from this unit. Choose one, then ask it four questions.', widget: { type: 'source', sources: [ABDULLAH, NOTICE, BIRD, ANG] },
+        prompts: ['Which two of these are about keeping people safe? Do they agree?', 'Bird stayed a short time, and Abdullah lived here for years. What might each see that the other would miss?'] },
+    ],
+  });
+})();

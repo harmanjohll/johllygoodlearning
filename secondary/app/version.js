@@ -7,8 +7,9 @@
 (function () {
   'use strict';
   window.Studio.VERSION = {
-    n: 126, date: '22 Dec 2026',
+    n: 127, date: '22 Dec 2026',
     log: [
+      [127, '22 Dec 2026', 'History Unit 2 opens: A port city under the British. Load three ships at a free port, follow a letter to those in charge, and find out why people crossed the sea to get here.'],
       [126, '22 Dec 2026', 'Geometry is complete: special quadrilaterals, polygons and constructions join it, with written questions, a question in parts and a mind map.'],
       [125, '22 Dec 2026', 'Geometry opens with three lessons: angles, parallel lines and triangles. Every figure is drawn to its true angles, and every step asks for its reason.'],
       [124, '22 Dec 2026', 'A record of what has stuck. The new Record page counts the questions you still remembered after a gap of four days or more, week by week and topic by topic, and says which ones keep slipping. It adds up your written marks by what each part asks for, so you can see whether reading, working out, explaining or judging costs you the most, and it shows your minutes a day and by subject. You can also save a copy of your whole record to a file, and bring it back on any device without losing newer work.'],

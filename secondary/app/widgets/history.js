@@ -339,7 +339,8 @@
     Object.values(LAND).forEach((p) => { g += `<path class="land" d="${smooth(p)}"/>`; });
     g += '</g>';
     const T = (x, y, cls, s, a) => `<text class="${cls} halo" x="${x}" y="${y}"${a ? ` style="text-anchor:${a}"` : ''}>${s}</text>`;
-    g += T(205, 34, 'ln', 'China') + T(34, 40, 'ln', 'India') + T(178, 214, 'ln', 'Sumatra') + T(238, 256, 'ln', 'Java') + T(282, 190, 'ln', 'Borneo');
+    // opts.hide: names of lands to leave out, where a caller's own label would sit on top of one.
+    [[205, 34, 'China'], [34, 40, 'India'], [178, 214, 'Sumatra'], [238, 256, 'Java'], [282, 190, 'Borneo']].forEach(([x, y, n]) => { if (!(opts.hide || []).includes(n)) g += T(x, y, 'ln', n); });
     g += T(76, 112, 'sn', 'Bay of Bengal') + T(262, 150, 'sn', 'South China Sea') + T(84, 236, 'sn', 'Indian Ocean');
     if (opts.routes) Object.entries(ROUTES).forEach(([k, r]) => { if (opts.routes.includes(k)) g += `<path class="route${opts.on === k ? ' on' : ''}" d="${smooth(r, false)}"/>`; });
     const wind = opts.month == null ? null : windOf(opts.month);
