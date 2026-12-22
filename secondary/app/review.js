@@ -17,6 +17,8 @@
      too. Ticking every point (all but one, when there are four or more)
      counts as recalled.
      Written questions come back after 2, 7, 14, 30, then 60 days.
+   - A question is known by its wording. When a version rewords one, app/rekey.js
+     lists the key it had before, so the schedule he has built up carries over.
    Route: #/mix. Storage: review/<topic>:<lesson>:<hash> and review/write:<topic>:<hash>
    = { s, gap, due, seen, ok, last, miss }, review/last = { day, first, questions }, review/wrote = day.
    ========================================================= */
@@ -34,6 +36,12 @@
   const plain = (v) => (typeof v === 'string' ? v : '');
   /** A key that survives questions being added or reordered: the topic, the lesson, and the wording. */
   const keyOf = (tid, q) => `${tid}:${q.lesson || ''}:${hash([plain(q.text), plain(q.ask), (q.options || []).map(plain).join('|')].join('#'))}`;
+  /** A question's schedule. If its wording has changed since he last saw it, the schedule it had under its old key still holds. */
+  const recOf = (key) => {
+    const r = S.store.get('review', key, null); if (r) return r;
+    for (const k of (S.REKEY && S.REKEY[key]) || []) { const o = S.store.get('review', k, null); if (o) return o; }
+    return null;
+  };
   const addDays = (iso, n) => { const d = new Date(`${iso}T12:00:00`); d.setDate(d.getDate() + n); return P.iso(d); };
   const cmp = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
   const subjName = (id) => { const s = S.cat.subject(id); return s ? s.name : id; };
@@ -67,7 +75,7 @@
         if (!L || !L.done) return;
         let key = keyOf(T.id, q); if (taken[key]) key += `:${i}`; taken[key] = 1;
         const Lsn = (T.lessons || []).find((l) => l.id === q.lesson);
-        out.push({ key, q, i, T, t, subject: t.subject, group: T.id, unit: q.lesson, doneDay: P.iso(new Date(L.done)), rec: S.store.get('review', key, null),
+        out.push({ key, q, i, T, t, subject: t.subject, group: T.id, unit: q.lesson, doneDay: P.iso(new Date(L.done)), rec: recOf(key),
           tag: `${esc(subjName(t.subject))} · ${esc(t.name)}`, line: Lsn ? esc(Lsn.title) : '', back: Lsn ? [{ href: `#/l/${T.id}/${Lsn.id}`, title: Lsn.title, tag: t.name, subject: t.subject }] : [] });
       });
     });
@@ -135,7 +143,7 @@
 
   /** Move one question along its schedule. */
   function step(e, ok, today = P.today()) {
-    const r = S.store.get('review', e.key, null), G = e.write ? WGAPS : GAPS;
+    const r = recOf(e.key), G = e.write ? WGAPS : GAPS;
     // A second success on the same day does not climb the ladder: spacing needs a gap.
     const s = ok ? (r ? (r.last === today && r.ok ? r.s : Math.min(G.length - 1, r.s + 1)) : 1) : 0;
     const rec = { s, gap: G[s], due: addDays(today, G[s]), seen: ((r && r.seen) || 0) + 1, ok, last: today, miss: ((r && r.miss) || 0) + (ok ? 0 : 1) };
