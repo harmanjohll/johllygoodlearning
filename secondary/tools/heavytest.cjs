@@ -6,6 +6,7 @@ const { chromium } = require('playwright');
 const base = process.argv[2] || 'http://localhost:8780/secondary/index.html';
 const cpu = +(process.argv[3] || 4);
 const frac = +(process.argv[4] || 1);
+const [part, parts] = (process.env.PART || '1/1').split('/').map(Number);   // PART=1/3 runs a third of the pages, so parts can run side by side
 (async () => {
   const b = await chromium.launch();
   const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
@@ -61,7 +62,7 @@ const frac = +(process.argv[4] || 1);
     (D.ideas || []).forEach((i) => out.push('#/map/' + i.id));
     out.push('#/p/p-light/shadow');
     return [...new Set(out)];
-  });
+  }).then((all) => all.filter((r, i) => i % parts === part - 1 || r === '#/'));
   
   const times = [];
   for (const r of routes) {

@@ -43,7 +43,7 @@ const URL = process.env.STUDIO_URL || 'http://localhost:8780/secondary/index.htm
       const wide = [...host.querySelectorAll('*')].filter((e) => !e.ownerSVGElement).filter((e) => { const b = e.getBoundingClientRect(); return b.width && (b.right > hb.right + 1 || b.left < hb.left - 1); }).map((e) => `${e.tagName}.${e.className}`).slice(0, 4);
       const outside = [], over = [];
       let nan = false;
-      host.querySelectorAll('svg.cl-svg').forEach((svg) => {
+      host.querySelectorAll('svg.clp-svg').forEach((svg) => {
         if (/NaN|undefined|Infinity/.test(svg.innerHTML)) nan = true;
         const sb = svg.getBoundingClientRect();
         const labs = [...svg.querySelectorAll('text')].map((e) => ({ t: e.textContent, b: e.getBoundingClientRect(), op: +getComputedStyle(e).opacity * +(e.getAttribute('opacity') || 1) })).filter((l) => l.b.width && l.op > 0.15);
@@ -53,7 +53,9 @@ const URL = process.env.STUDIO_URL || 'http://localhost:8780/secondary/index.htm
           if (a.left < c.right - 1 && c.left < a.right - 1 && a.top < c.bottom - 1 && c.top < a.bottom - 1) over.push(`${labs[i].t}/${labs[j].t}`);
         }
       });
-      host.querySelectorAll('.cl').forEach((c) => { const st = c.querySelector('.cl-stage').getBoundingClientRect(), bar = c.querySelector('.cl-bar').getBoundingClientRect(); if (bar.left < st.left - 1 || bar.right > st.right + 1) wide.push('cl-bar wider than the picture'); });
+      host.querySelectorAll('.clp').forEach((c) => { const st = c.querySelector('.clp-stage').getBoundingClientRect(), bar = c.querySelector('.clp-bar').getBoundingClientRect(); if (bar.left < st.left - 1 || bar.right > st.right + 1) wide.push('clp-bar wider than the picture'); });
+      // the picture fills its frame (until v118 it stopped at 330 px, leaving a third of the frame blank on an iPad)
+      host.querySelectorAll('.clp-stage').forEach((st) => { const g = st.querySelector('svg'); if (g && st.clientWidth - g.getBoundingClientRect().width > 4) wide.push(`picture ${Math.round(g.getBoundingClientRect().width)} px in a frame of ${st.clientWidth} px`); });
       const small = [...host.querySelectorAll('button')].filter((e) => { const b = e.getBoundingClientRect(); return b.width && (b.width < 43.5 || b.height < 43.5); }).map((e) => `${e.textContent.trim() || e.getAttribute('aria-label')} ${Math.round(e.getBoundingClientRect().width)}x${Math.round(e.getBoundingClientRect().height)}`).slice(0, 4);
       return { wide, outside: outside.slice(0, 4), small, over: over.slice(0, 4), nan };
     });
@@ -77,14 +79,14 @@ const URL = process.env.STUDIO_URL || 'http://localhost:8780/secondary/index.htm
     await mount('clip', { clip: name });
     expect(`${name}: a player with a range and Play`, (await count('input[type=range]')) === 1 && (await count('[data-a=play]')) === 1, '');
     // Every clip says it was drawn in the studio: a reconstruction by default, or its own tag (an imagined place, a schematic diagram).
-    expect(`${name}: labelled as drawn in the studio`, /^A reconstruction, drawn in the studio|drawn in the studio\./.test(await text('.cl-tag')), await text('.cl-tag'));
+    expect(`${name}: labelled as drawn in the studio`, /^A reconstruction, drawn in the studio|drawn in the studio\./.test(await text('.clp-tag')), await text('.clp-tag'));
     const total = info.d.reduce((a, x) => a + x, 0);
-    expect(`${name}: the clock shows the length`, (await text('.cl-t')).endsWith(`${Math.floor(total / 60)}:${String(Math.floor(total % 60)).padStart(2, '0')}`), await text('.cl-t'));
+    expect(`${name}: the clock shows the length`, (await text('.clp-t')).endsWith(`${Math.floor(total / 60)}:${String(Math.floor(total % 60)).padStart(2, '0')}`), await text('.clp-t'));
     let t0 = 0;
     for (let k = 0; k < info.n; k++) {
       for (const f of [0.02, 0.25, 0.5, 0.75, 0.999]) {
         await p.evaluate((x) => window.__w.player.seek(x), t0 + info.d[k] * f);
-        const cap = await text('.cl-cap');
+        const cap = await text('.clp-cap');
         if (f === 0.5) expect(`${name} scene ${k + 1}: its caption shows`, cap.length > 10 && cap === info.caps[k].replace(/<[^>]+>/g, '').replace(/ /g, ' ').replace(/\s+/g, ' ').trim(), cap);
         await fits(`${name} scene ${k + 1} at ${f}`, f > 0.9);
       }
@@ -100,15 +102,15 @@ const URL = process.env.STUDIO_URL || 'http://localhost:8780/secondary/index.htm
   /* a clip really plays */
   await mount('clip', { clip: 'fall-annals', watch: true });
   expect('play: not ready before it is watched', !(await p.evaluate(() => window.__w.ready())), '');
-  const before = await text('.cl-t');
+  const before = await text('.clp-t');
   await click('[data-a=play]');
   await p.waitForTimeout(1600);
-  expect('play: the clock moves', (await text('.cl-t')) !== before, `${before} then ${await text('.cl-t')}`);
+  expect('play: the clock moves', (await text('.clp-t')) !== before, `${before} then ${await text('.clp-t')}`);
   expect('play: the button reads Pause', (await p.$eval('#mt-host [data-a=play]', (e) => e.getAttribute('aria-label'))) === 'Pause', '');
   await click('[data-a=play]');
-  const paused = await text('.cl-t');
+  const paused = await text('.clp-t');
   await p.waitForTimeout(600);
-  expect('play: Pause holds the clock', (await text('.cl-t')) === paused, `${paused} then ${await text('.cl-t')}`);
+  expect('play: Pause holds the clock', (await text('.clp-t')) === paused, `${paused} then ${await text('.clp-t')}`);
   await p.$eval('#mt-host input[type=range]', (e) => { e.value = 1000; e.dispatchEvent(new Event('input', { bubbles: true })); });
   expect('play: dragging to the end counts as the end only when played there', true);
   await p.evaluate(() => window.__w.player.seek(1e9));
@@ -116,7 +118,7 @@ const URL = process.env.STUDIO_URL || 'http://localhost:8780/secondary/index.htm
   expect('play: watching tells the screen', (await p.evaluate(() => window.__changed)) >= 1, '');
   await click('[data-a=again]');
   await p.waitForTimeout(500);
-  expect('play: Start again plays from the start', /^0:0/.test(await text('.cl-t')), await text('.cl-t'));
+  expect('play: Start again plays from the start', /^0:0/.test(await text('.clp-t')), await text('.clp-t'));
   await p.evaluate(() => window.__w.player.pause());
   // a stop pauses once at a scene's end
   await mount('clip', { clip: 'fall-pires', stops: [0] });
@@ -130,35 +132,35 @@ const URL = process.env.STUDIO_URL || 'http://localhost:8780/secondary/index.htm
   const n = await p.evaluate(() => Studio.clips['fall-annals'].scenes.length);
   expect('still: Back and Next, no range', (await count('input[type=range]')) === 0 && (await count('[data-a=next]')) === 1, '');
   expect('still: Back is off on the first scene', await p.$eval('#mt-host [data-a=back]', (e) => e.disabled), '');
-  expect('still: scene 1 of n', (await text('.cl-n')) === `Scene 1 of ${n}`, await text('.cl-n'));
+  expect('still: scene 1 of n', (await text('.clp-n')) === `Scene 1 of ${n}`, await text('.clp-n'));
   for (let i = 1; i < n; i++) { await click('[data-a=next]'); await fits(`still scene ${i + 1}`); }
   expect('still: Next is off on the last scene', await p.$eval('#mt-host [data-a=next]', (e) => e.disabled), '');
   expect('still: the last scene counts as watched', await p.evaluate(() => window.__w.player.watched()), '');
   await p.keyboard.press('Shift+Tab');
   await click('[data-a=back]');
-  expect('still: Back goes back', (await text('.cl-n')) === `Scene ${n - 1} of ${n}`, await text('.cl-n'));
+  expect('still: Back goes back', (await text('.clp-n')) === `Scene ${n - 1} of ${n}`, await text('.clp-n'));
 
   /* tellers */
   await mount('tellers', { tellers: 'TELLERS', watch: true });
-  expect('tellers: two to choose', (await count('.cl-pick button')) === 2, '');
-  expect('tellers: the court first, with who, when and for', /Court historians/.test(await text('.cl-who')) && /1612/.test(await text('.cl-who')) && /Johor/.test(await text('.cl-who')), await text('.cl-who'));
-  expect('tellers: the gate counts 0 of 2', /0 of 2 watched/.test(await text('.cl-need')), await text('.cl-need'));
+  expect('tellers: two to choose', (await count('.clp-pick button')) === 2, '');
+  expect('tellers: the court first, with who, when and for', /Court historians/.test(await text('.clp-who')) && /1612/.test(await text('.clp-who')) && /Johor/.test(await text('.clp-who')), await text('.clp-who'));
+  expect('tellers: the gate counts 0 of 2', /0 of 2 watched/.test(await text('.clp-need')), await text('.clp-need'));
   expect('tellers: not ready yet', !(await p.evaluate(() => window.__w.ready())), '');
   await fits('tellers, the court');
   await p.evaluate(() => window.__w.player.seek(1e9));
-  expect('tellers: one watched', /1 of 2 watched/.test(await text('.cl-need')) && /watched/.test(await text('.cl-pick button[data-i="0"]')), await text('.cl-need'));
-  await click('.cl-pick button[data-i="1"]');
-  expect('tellers: Pires, with who, when and for', /apothecary/.test(await text('.cl-who')) && /1511/.test(await text('.cl-who')), await text('.cl-who'));
-  expect('tellers: the clip changes', /Palembang|Java/.test(await text('.cl-cap')), await text('.cl-cap'));
+  expect('tellers: one watched', /1 of 2 watched/.test(await text('.clp-need')) && /watched/.test(await text('.clp-pick button[data-i="0"]')), await text('.clp-need'));
+  await click('.clp-pick button[data-i="1"]');
+  expect('tellers: Pires, with who, when and for', /apothecary/.test(await text('.clp-who')) && /1511/.test(await text('.clp-who')), await text('.clp-who'));
+  expect('tellers: the clip changes', /Palembang|Java/.test(await text('.clp-cap')), await text('.clp-cap'));
   await fits('tellers, Pires');
   if (SHOTS) await (await p.$('#mt-host')).screenshot({ path: path.join(out, `clip-tellers-${sfx}.png`) });
   expect('tellers: still not ready', !(await p.evaluate(() => window.__w.ready())), '');
   await p.evaluate(() => window.__w.player.seek(1e9));
-  expect('tellers: ready once both are watched', await p.evaluate(() => window.__w.ready()) && /every telling/.test(await text('.cl-need')), await text('.cl-need'));
-  await click('.cl-pick button[data-i="0"]');
+  expect('tellers: ready once both are watched', await p.evaluate(() => window.__w.ready()) && /every telling/.test(await text('.clp-need')), await text('.clp-need'));
+  await click('.clp-pick button[data-i="0"]');
   expect('tellers: switching back keeps what was watched', await p.evaluate(() => window.__w.ready()), '');
   await mount('tellers', { tellers: 'TELLERS', static: true, watch: true });
-  expect('tellers, still: ready at once, no gate', await p.evaluate(() => window.__w.ready()) && (await count('.cl-need')) === 0, '');
+  expect('tellers, still: ready at once, no gate', await p.evaluate(() => window.__w.ready()) && (await count('.clp-need')) === 0, '');
 
   /* the voice screen */
   const sc = await p.evaluate(() => { const t = Studio.TOPICS['h-temasek']; return t.lessons.find((x) => x.id === 'tellers').screens.find((s) => s.type === 'voice'); });
@@ -170,13 +172,13 @@ const URL = process.env.STUDIO_URL || 'http://localhost:8780/secondary/index.htm
     document.body.appendChild(host); window.__changed = 0;
     window.__w = Studio.screenTypes.voice(host, sc, { subject: 'history', changed() { window.__changed++; } });
   }, sc);
-  expect('voice: two voices to choose', (await count('.cl-as button')) === 2, '');
-  expect('voice: the sailor first, with a note', /sail and fish/.test(await text('.cl-vn')), await text('.cl-vn'));
+  expect('voice: two voices to choose', (await count('.clp-as button')) === 2, '');
+  expect('voice: the sailor first, with a note', /sail and fish/.test(await text('.clp-vn')), await text('.clp-vn'));
   expect('voice: Compare is off while empty', await p.$eval('#mt-host [data-cmp]', (e) => e.disabled), '');
   await p.fill('#mt-host textarea', 'I saw the ships.');
   expect('voice: Compare is off under 40 characters', await p.$eval('#mt-host [data-cmp]', (e) => e.disabled), '');
-  await click('.cl-as button[data-v="1"]');
-  expect('voice: the trader is chosen', /porcelain/.test(await text('.cl-vn')), await text('.cl-vn'));
+  await click('.clp-as button[data-v="1"]');
+  expect('voice: the trader is chosen', /porcelain/.test(await text('.clp-vn')), await text('.clp-vn'));
   await p.fill('#mt-host textarea', 'I came south on the winds with porcelain, and now no one buys because the warships came.');
   expect('voice: Compare is on from 40 characters', !(await p.$eval('#mt-host [data-cmp]', (e) => e.disabled)), '');
   expect('voice: not ready before comparing', !(await p.evaluate(() => window.__w.ready())), '');
@@ -188,7 +190,7 @@ const URL = process.env.STUDIO_URL || 'http://localhost:8780/secondary/index.htm
   expect('voice: a point ticks', (await p.$eval('#mt-host .mw-pt[data-k="1"]', (e) => e.getAttribute('aria-pressed'))) === 'true', '');
   await click('[data-model]');
   expect('voice: the model is the trader’s', /Quanzhou/.test(await text('.mw-model')) && /as a trader from quanzhou/i.test(await text('.mw-model')), await text('.mw-model'));
-  await click('.cl-as button[data-v="0"]');
+  await click('.clp-as button[data-v="0"]');
   expect('voice: changing voice changes the model', /mangroves/.test(await text('.mw-model')), await text('.mw-model'));
   const c = await p.evaluate(() => window.__w.check());
   expect('voice: the check is neutral', c && c.neutral === true && /Not marked/.test(c.head), JSON.stringify(c));

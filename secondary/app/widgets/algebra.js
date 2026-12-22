@@ -103,16 +103,16 @@
 .ag-svg text i,.ag-svg tspan.v{font-style:italic}
 .ag-svg .in{fill:var(--on);font-size:13px}
 .ag-svg .brace{fill:none;stroke:var(--ink3);stroke-width:1.3}
-.ms-svg{width:100%;max-width:460px;height:auto}
-.ms-svg .st{stroke:var(--ink3);stroke-width:4.2;stroke-linecap:round}
-.ms-svg .st.g0{stroke:var(--ink)}
-.ms-svg .st.g1{stroke:var(--subj)}
-.ms-svg .st.g2{stroke:color-mix(in srgb,var(--subj) 55%,var(--paper))}
-.ms-svg .hd{fill:var(--shu)}
-.ms-tab{border-collapse:collapse;font:500 15px var(--mono);color:var(--ink)}
-.ms-tab th{font:500 13px var(--text);color:var(--ink2);text-align:left;padding:4px 10px 4px 0}
-.ms-tab td{min-width:30px;text-align:center;padding:4px 4px;border-left:1px solid var(--line)}
-.ms-tab td.now{color:var(--subj);font-weight:700}
+.mstk-svg{width:100%;max-width:460px;height:auto}
+.mstk-svg .st{stroke:var(--ink3);stroke-width:4.2;stroke-linecap:round}
+.mstk-svg .st.g0{stroke:var(--ink)}
+.mstk-svg .st.g1{stroke:var(--subj)}
+.mstk-svg .st.g2{stroke:color-mix(in srgb,var(--subj) 55%,var(--paper))}
+.mstk-svg .hd{fill:var(--shu)}
+.mstk-tab{border-collapse:collapse;font:500 15px var(--mono);color:var(--ink)}
+.mstk-tab th{font:500 13px var(--text);color:var(--ink2);text-align:left;padding:4px 10px 4px 0}
+.mstk-tab td{min-width:30px;text-align:center;padding:4px 4px;border-left:1px solid var(--line)}
+.mstk-tab td.now{color:var(--subj);font-weight:700}
 .sb-tab{border-collapse:collapse;width:100%;max-width:420px;font-size:15.5px}
 .sb-tab td{padding:7px 6px;border-bottom:1px solid var(--line);vertical-align:baseline}
 .sb-tab td:last-child{text-align:right;font:500 18px var(--math);white-space:nowrap}
@@ -398,7 +398,7 @@
     let n = cfg.n || 1, grow = !!cfg.grow;
     const seen = new Set([n]);
     const w = el('div', 'nw');
-    w.innerHTML = `<svg class="ms-svg" role="img"></svg><div class="nw-note"></div><div class="nw-ctl"></div><div class="al-btns"></div><div class="ms-wrap"></div>`;
+    w.innerHTML = `<svg class="mstk-svg" role="img"></svg><div class="nw-note"></div><div class="nw-ctl"></div><div class="al-btns"></div><div class="ms-wrap"></div>`;
     host.appendChild(w);
     const svg = w.querySelector('svg'), note = w.querySelector('.nw-note'), ctl = w.querySelector('.nw-ctl'), btns = w.querySelector('.al-btns'), tab = w.querySelector('.ms-wrap');
     function paint() {
@@ -415,7 +415,7 @@
       note.textContent = cfg.hideCount ? `Pattern ${n}` : grow ? `Pattern ${n}: ${K.first} stick to start, then ${n} lot${n > 1 ? 's' : ''} of ${K.per}. ${K.first} + ${K.per} × ${n} = ${c} matchsticks.` : `Pattern ${n}: ${c} matchsticks.`;
       if (cfg.table && !cfg.hideCount) {
         const ns = [...seen].sort((p, q) => p - q);
-        tab.innerHTML = `<table class="ms-tab"><tr><th>Pattern</th>${ns.map((v) => `<td class="${v === n ? 'now' : ''}">${v}</td>`).join('')}</tr><tr><th>Matchsticks</th>${ns.map((v) => `<td class="${v === n ? 'now' : ''}">${S.alg.sticksCount(kind, v)}</td>`).join('')}</tr></table>`;
+        tab.innerHTML = `<table class="mstk-tab"><tr><th>Pattern</th>${ns.map((v) => `<td class="${v === n ? 'now' : ''}">${v}</td>`).join('')}</tr><tr><th>Matchsticks</th>${ns.map((v) => `<td class="${v === n ? 'now' : ''}">${S.alg.sticksCount(kind, v)}</td>`).join('')}</tr></table>`;
       }
     }
     if (!cfg.static) {

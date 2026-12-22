@@ -124,6 +124,16 @@ async function open(code) {
   sa = await sec(A);
   ok(sa.review['m-num:primes:abc'].s === 0, 'a miss on B resets the card on A too');
 
+  // What his class is doing travels, and the later choice wins.
+  await A.evaluate(() => Studio.store.set('me', 'class', { science: 'b-cell', at: '2026-12-22T08:00:00.000Z' }));
+  await A.evaluate(() => Studio.sync.now()); await B.evaluate(() => Studio.sync.now());
+  ok((await sec(B)).me.class.science === 'b-cell', 'his class topic set on A reaches B');
+  await A.evaluate(() => Studio.store.set('me', 'class', { science: 'c-exp', maths: 'm-num', at: '2026-12-23T08:00:00.000Z' }));
+  await B.evaluate(() => Studio.store.set('me', 'class', { science: 'p-light', at: '2026-12-24T08:00:00.000Z' }));
+  await A.evaluate(() => Studio.sync.now()); await B.evaluate(() => Studio.sync.now()); await A.evaluate(() => Studio.sync.now());
+  sa = await sec(A); sb = await sec(B);
+  ok(sa.me.class.science === 'p-light' && sb.me.class.science === 'p-light' && !sa.me.class.maths, 'both changed it: the later choice wins on both');
+
   // A write schedules a push by itself, a few seconds later.
   const before = (await open(code)).rev;
   await B.evaluate(() => Studio.store.set('explain', 'p-light:0', 'Light travels in straight lines, so the card blocks it.'));
