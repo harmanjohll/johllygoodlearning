@@ -9,18 +9,32 @@
    Canal, rubber and tin, the Great Depression); and the fall of
    Singapore. Concepts: accounts, causation, change and continuity,
    chronology, diversity, evidence.
-   This file holds five of eight lessons: the free port, who ruled, why
-   people came, health and schooling, and what the communities built.
-   The rest are listed in `coming`.
-   Interactives: widgets/port.js (entrepot, chain, arrivals) and
-   widgets/town.js (spread, street); the clips and the voice screen are
-   in widgets/clip.js.
+   This file holds seven of eight lessons: the free port, who ruled, why
+   people came, health and schooling, what the communities built, steam
+   and tin and rubber, and the years before the war. The last, the fall
+   of Singapore, is listed in `coming`.
+   Interactives: widgets/port.js (entrepot, chain, arrivals),
+   widgets/town.js (spread, street) and widgets/empire.js (coal,
+   advance, fleet); the clips and the voice screen are in
+   widgets/clip.js.
 
    Beyond the syllabus's words, and used only as detail: the offices in
    the chain of command, the junk captain of 1821, the rickshaw
    puller's month, how cholera spreads, the steamship Milton, the wages
-   of women on building sites. Public health is an optional topic in
-   the syllabus.
+   of women on building sites, coaling stations and the ports named on
+   the coal map, the smelter on Pulau Brani, Ridley and the tapping of
+   rubber, the years and days of the fleet's plan. Public health, rubber
+   and tin, and the Great Depression are optional topics in the
+   syllabus. That tin lines food tins and that rubber went into tyres is
+   general knowledge, not taken from a source below.
+
+   Supposed or measured by the studio, and said so on screen: the 4,000
+   km of coal a steamer carries; the estate that must earn 68 dollars.
+   Distances are measured by the studio (great circles, between the
+   points of the route drawn for ships, and rounded). The land shaded
+   on the map of Japan's advance is only roughly drawn. The gains and
+   costs in One fleet, three seas are the studio's summary of the
+   planners' reasoning; the days are theirs.
 
    SOURCES (all read on 22 Dec 2026)
    Quoted:
@@ -82,6 +96,35 @@
      dollars owed, 50 to 60 cents a day.
    - Naraina Pillai, Hajjah Fatimah, Syed Omar Aljunied, Tan Kim Seng,
      Seah Eu Chin: Wikipedia.
+   - Lucky Star, "Slump Time", Malaya Tribune, 25 February 1933, p. 2,
+     as quoted in Darren Seow, BiblioAsia, vol. 22, issue 3 (October to
+     December 2026). The Chiefs of Staff, 1940, and the notice of
+     September 1941 (Christabel Khoo and Mark Wong, BiblioAsia, vol. 18,
+     issue 4, January to March 2023, which also gives the four memories
+     of lesson 7, from interviews of the National Archives of
+     Singapore): the first is as quoted in Wikipedia, Singapore strategy.
+   Facts for lessons 6 and 7:
+   - The canal and the docks: BiblioAsia, vol. 13, issue 2, and vol. 15,
+     issue 2 (P&O from 1845, coal at New Harbour from 1852, the Tanjong
+     Pagar Dock Company 1864, Victoria Dock 1868, a profit within a year
+     of the canal); Wikipedia: Suez Canal, Fuelling station (the
+     coaling stations named), Singapore in the Straits Settlements (80
+     per cent of goods by steamship in 1880).
+   - Tin and rubber: Wikipedia: Straits Trading Company, Pulau Brani (the
+     smelter of 1890), Henry Nicholas Ridley (tapping, "Mad Ridley", Tan
+     Chay Yan's 40 acres); BiblioAsia, vol. 12, issue 4 (Tan Chay Yan,
+     grandson of Tan Tock Seng), vol. 1, issue 1 (the staple port), vol.
+     20, issue 2 (the causeway, 17 September 1923).
+   - The slump: BiblioAsia, vol. 22, issue 3: prices, 84 and 68 per cent,
+     500 shops, 50 and 170 labourers, 443,000, W. G. Huff's "safety
+     valve", the amahs' wages, the hawkers' fines (eased from late
+     1931), the limits on landing from August 1930.
+   - The base and the plan: Wikipedia: Singapore strategy (42, 70, 90 and
+     180 days; 5,000 workmen; the promise of November 1939; 336 aircraft
+     asked for and 164 there; 31 of 48 battalions), HMNB Singapore,
+     Force Z; BiblioAsia, vol. 15, issue 2 (Manchuria and the base).
+   - Japan's advance: Wikipedia: Second Sino Japanese War, Empire of
+     Japan (the embargoes), Japanese invasion of French Indochina.
    Facts:
    - BiblioAsia: History of the Singapore police force (vol. 11, issue
      3): the night watch of 1821, one jemadar and nine peons; 18 men in
@@ -117,7 +160,7 @@
    and how many policemen there were about 1850 (twelve officers,
    or 133 personnel in 1843), which is what lesson 2 asks about.
    The clips are reconstructions drawn in code. The voices on the last
-   screens of lesson 3 and in lesson 4 are imagined, and shown as
+   screens of lesson 3 and in lessons 4, 6 and 7 are imagined, and shown as
    models, not sources. The guidebook, the park, the plaque and the
    cruise ship of the last screens are made up.
    ========================================================= */
@@ -297,7 +340,7 @@
       { d: 7, cap: 'In 1869 the Suez Canal opens. Ships from Europe no longer have to sail round Africa, and steamships, which need no monsoon, crowd the harbour.',
         draw: (p, K, t) => {
           const a = K.ease(K.seg(p, 0, 0.42)), b = K.ease(K.seg(p, 0.5, 0.95)), late = p > 0.48, R = ROUND(), C = CANAL(), [x, y, d] = K.along(late ? C : R, late ? b : a);
-          return lands() + `<g opacity="${late ? 0.35 : 1}">${K.route(R, a)}</g>` + (late ? K.route(C, b) : '') + dot(LONDON, 'London', 6, -6, 'start') + dot(SING, 'Singapore', -4, 27, 'end')
+          return lands() + `<g opacity="${late ? 0.35 : 1}">${K.route(R, a)}</g>` + (late ? K.route(C, b) : '') + dot(LONDON, 'London', 22, -4, 'start') + dot(SING, 'Singapore', -4, 27, 'end')
             + (late ? dot([LX(32.5), LY(30)], 'Suez', 8, 1, 'start') : '') + yrR(late ? '1869' : 'before 1869') + (late ? steamer(x, y + 2, 0.36, d, t) : ship(x, y + 3, 0.36, d));
         } },
       { d: 6.5, cap: 'In 1877 the government opens the Chinese Protectorate. Its head, William Pickering, speaks Hokkien and Mandarin. He is to protect new arrivals, and to deal with the secret societies.',
@@ -507,14 +550,171 @@
     ],
   });
 
+  /* ---------- clips of lessons 6 and 7 ---------- */
+  /** A motor car of the 1920s, facing right. */
+  const car = (x, y, s = 1, op = 1) => `<g transform="translate(${CK.f(x)} ${CK.f(y)}) scale(${s})" opacity="${CK.f(op * 100) / 100}"><path class="pap" d="M-22 -6V-15H-10L-8 -27H10V-15H21L24 -6Z"/><path class="thin" d="M-5 -24H6V-16H-6Z"/><circle class="sub" cx="-13" cy="-5" r="6"/><circle class="sub" cx="14" cy="-5" r="6"/><circle class="pap" cx="-13" cy="-5" r="2"/><circle class="pap" cx="14" cy="-5" r="2"/></g>`;
+  /** Slabs of rubber (dark) or bars of tin (light), stacked n high from x, y. */
+  const pile = (x, y, n, tin) => { let g = ''; for (let i = 0; i < n; i++) { const c = x + (i % 3) * 19, r = y - Math.floor(i / 3) * 9; g += tin ? `<path class="pap" d="M${c - 8} ${r}L${c - 5} ${r - 7}H${c + 6}L${c + 9} ${r}Z"/>` : `<ellipse class="dark" cx="${c}" cy="${r - 4}" rx="8.5" ry="4.5" opacity=".6"/>`; } return g; };
+  const plume = (x, y, t, n = 5) => { let g = ''; for (let i = 0; i < n; i++) { const u = (t * 0.22 + i / n) % 1; g += `<circle class="dark" cx="${CK.f(x + 40 * u)}" cy="${CK.f(y - 30 * u)}" r="${CK.f(4 + 8 * u)}" opacity="${CK.f(0.3 * (1 - u) * 100) / 100}"/>`; } return g; };
+
+  clip('hp-boom', {
+    title: 'Tin and rubber, 1890 to 1929',
+    after: 'accounts of the smelter on Pulau Brani and of Henry Ridley at the Botanic Gardens',
+    scenes: [
+      { d: 6.5, cap: '1890. On Pulau Brani, an island beside the harbour, a new works begins to smelt tin. Ore from Malaya comes in, and bars of metal go out.',
+        draw: (p, K, t) => {
+          const u = K.ease(K.seg(p, 0, 0.4)), n = Math.round(9 * K.seg(p, 0.45, 0.95));
+          let g = K.bg(H0, 104) + K.waves(t, 104, H0, 0, 340) + yr('1890') + '<path class="land" d="M118 168Q132 142 170 138H300Q334 142 342 160V202H118Z"/>';
+          g += plume(271, 44, t) + '<rect class="sub" x="263" y="46" width="13" height="92"/><rect class="pap" x="186" y="96" width="74" height="42"/><path class="subs" d="M178 97L223 74L268 97Z"/><rect class="fire" x="212" y="114" width="20" height="24"/><path class="ink" d="M212 138V114H232V138" fill="none"/>';
+          return g + K.boat(K.lerp(-30, 82, u), 172 + bob(t), 1.15, 1, { crew: 2 }) + pile(150, 176, n, true) + K.person(228, 180, 1, { face: -1, arms: 'give' }) + K.person(256, 184, 1, { arms: 'out' }) + K.text(223, 88, 'smelter', 'lab');
+        } },
+      { d: 7, cap: 'Rubber begins as latex, a white liquid under the bark of a tree. In 1895, at the Botanic Gardens, Henry Ridley improves a way to cut the bark so that the tree lives and can be cut again.',
+        draw: (p, K, t) => {
+          const u = K.seg(p, 0.1, 0.55), cup = K.seg(p, 0.45, 1);
+          let g = K.bg(H0, null) + '<path class="land" d="M-2 170H342V202H-2Z"/>' + yr('1895') + K.tree(40, 170, 1.3) + K.tree(300, 172, 1.2);
+          g += '<path class="sub" d="M134 -4H206L212 176H126Z"/><path class="ink" d="M170 56V132"/>';
+          for (let i = 0; i < 4; i++) { const v = Math.min(1, Math.max(0, u * 4 - i)); if (v > 0) g += `<path d="M${K.f(170 - 26 * v)} ${K.f(66 + i * 17 - 13 * v)}L170 ${66 + i * 17}" stroke="var(--paper)" stroke-width="3" fill="none"/>`; }
+          if (cup > 0) { const d = (t * 0.8) % 1; g += `<path d="M170 60V134" stroke="var(--paper)" stroke-width="3" fill="none"/><circle class="pap" cx="170" cy="${K.f(134 + 12 * d)}" r="2.4"/>`; }
+          return g + '<path class="pap" d="M158 146H182L178 162H162Z"/>' + K.person(236, 186, 1.5, { face: -1, arms: 'point' }) + (cup > 0.1 ? K.text(170, 177, 'latex', 'lab', 'middle') : '');
+        } },
+      { d: 7, cap: 'Some call him Mad Ridley, because he cannot stop talking about rubber. Then, from 1898, Tan Chay Yan, a grandson of Tan Tock Seng, grows 40 acres of it. Other planters follow.',
+        draw: (p, K) => {
+          let g = K.bg(H0, null) + '<path class="land" d="M-2 96H342V202H-2Z"/>' + yr('from 1898');
+          for (let r = 0; r < 3; r++) for (let i = 0; i < 7; i++) { const h = K.ease(K.seg(p, 0.08 + (i + r * 3) * 0.035, 0.45 + (i + r * 3) * 0.035)); if (h > 0.04) g += K.tree(34 + i * 46 + (r % 2) * 14, 112 + r * 26, (0.5 + r * 0.14) * h); }
+          return g + K.person(70, 192, 1.15, { robe: true, arms: 'point' }) + K.person(104, 192, 1.1, { face: -1 }) + K.person(238, 192, 1.1, { arms: 'out' }) + K.person(268, 192, 1.1, { face: -1, arms: 'give' });
+        } },
+      { d: 7.5, cap: 'Motor cars need tyres, and tins for food need tin. By rail and road, Malaya’s rubber and tin pour into Singapore. Ships carry them to America and Europe.',
+        draw: (p, K, t) => {
+          const n = Math.round(9 * K.seg(p, 0.05, 0.6)), go = K.ease(K.seg(p, 0.66, 1));
+          let g = quay(t, '') + yr('the 1920s') + steamer(K.lerp(72, -70, go), 152 + bob(t), 1.05, -1, t) + godown(262, 150, 1.05) + pile(158, 149, Math.max(0, n - Math.round(6 * go)), false) + pile(212, 149, Math.max(0, n - Math.round(6 * go)), true);
+          g += K.text(176, 116, 'rubber', 'lab', 'middle') + K.text(232, 116, 'tin', 'lab', 'middle');
+          for (let i = 0; i < 5; i++) g += K.person(K.lerp(330, 172, (t * 0.09 + i / 5) % 1), 188 - (i % 2) * 3, 0.95, { face: -1, step: t * 4 + i, arms: 'give' });
+          return g;
+        } },
+    ],
+  });
+  clip('hp-slump', {
+    title: 'The slump, 1929 to 1933',
+    after: 'an article on Singapore in the Great Depression, and its figures',
+    scenes: [
+      { d: 6.5, cap: 'In 1929 a slump begins, the Great Depression. In America far fewer people buy cars, so factories need far less rubber.',
+        draw: (p, K, t) => {
+          let g = K.bg(H0, null) + '<path class="land" d="M-2 150H342V202H-2Z"/>' + yr('from 1929') + K.text(328, 28, 'America', 'lab2', 'end');
+          g += (p < 0.55 ? plume(66, 50, t, 4) : '') + '<rect class="sub" x="58" y="54" width="13" height="46"/><path class="pap" d="M24 150V104L48 90V104L72 90V104L96 90V150Z"/><path class="dark" d="M50 150V124H74V150Z" opacity=".4"/>';
+          for (let i = 0; i < 4; i++) g += car(K.lerp(130, 146 + i * 54, K.ease(K.seg(p, 0, 0.3))), 178, 1, 1 - 0.86 * K.ease(K.seg(p, 0.45 + (3 - i) * 0.1, 0.6 + (3 - i) * 0.1)));
+          return g;
+        } },
+      { d: 7, cap: 'In 1929 a pound of rubber sold for about 34 cents. In June 1932 it sells for less than 5 cents. The price of tin falls too.',
+        draw: (p, K) => {
+          const u = K.ease(K.seg(p, 0.2, 0.75)), c = K.lerp(34, 4.95, u), y0 = 168, h = (v) => v * 3.2;
+          let g = K.bg(H0, null) + `<path class="ink" d="M58 ${y0}H290"/>` + K.text(170, 24, 'The price of a pound of rubber', 'lab2', 'middle');
+          g += `<rect class="sub" x="88" y="${y0 - h(34)}" width="54" height="${h(34)}"/><rect x="206" y="${K.f(y0 - h(c))}" width="54" height="${K.f(h(c))}" fill="var(--shu)"/>`;
+          return g + K.text(115, y0 - h(34) - 7, '34 cents', 'lab', 'middle') + K.text(233, y0 - h(c) - 7, u > 0.98 ? 'under 5 cents' : `${Math.round(c)} cents`, 'lab', 'middle') + K.text(115, y0 + 18, '1929', 'lab', 'middle') + K.text(233, y0 + 18, 'June 1932', 'lab', 'middle');
+        } },
+      { d: 7.5, cap: 'In Singapore there is less to carry, pack and sell. Shops close, and many people lose their work. Ships that brought labourers now take them home.',
+        draw: (p, K, t) => {
+          const go = K.ease(K.seg(p, 0.55, 1));
+          let g = quay(t, '') + yr('1930 to 1933') + row(196, 150, 6);
+          for (let i = 0; i < 6; i++) { const o = K.ease(K.seg(p, 0.06 + i * 0.07, 0.18 + i * 0.07)); if (o > 0 && i !== 2) g += `<g opacity="${K.f(o * 100) / 100}"><rect class="sub" x="${200 + i * 24}" y="135" width="16" height="15"/><path class="ink" d="M${200 + i * 24} 135l16 15m0 -15l-16 15"/></g>`; }
+          for (let i = 0; i < 6; i++) { const w = K.seg(p, 0.12 + i * 0.05, 0.5 + i * 0.03); if (w < 1) g += K.person(K.lerp(320 - i * 22, 144, w), 188 - (i % 2) * 3, 0.95, { face: -1, bow: true, step: w * 16 + i, fade: Math.min(1, (1 - w) * 6) }); }
+          return g + steamer(K.lerp(74, -70, go), 154 + bob(t), 1.1, -1, t) + K.person(300, 190, 1, { bow: true }) + K.person(274, 190, 1, { robe: true, face: -1, bow: true });
+        } },
+    ],
+  });
+  clip('hp-base', {
+    title: 'A base without a fleet, 1923 to 1939',
+    after: 'accounts of the naval base at Sembawang and of Britain’s plans for war',
+    scenes: [
+      { d: 7, cap: '1923. Britain’s government tells Parliament of a plan for a great naval base at Sembawang, on the north of the island. Its main fleet will stay at home, and sail out if Japan attacks.',
+        draw: (p, K) => {
+          const u = K.ease(K.seg(p, 0.35, 0.95)), C = CANAL(), [x, y, d] = K.along(C, u);
+          return lands() + yrR('1923') + K.route(C, u) + dot(LONDON, 'home', 26, -4, 'start') + dot(SING, 'the base', -4, 27, 'end') + steamer(x, y + 2, 0.4, d, p * 7) + (u > 0.05 ? steamer(K.along(C, Math.max(0, u - 0.07))[0], K.along(C, Math.max(0, u - 0.07))[1] + 2, 0.32, d, p * 7 + 1) : '');
+        } },
+      { d: 7, cap: 'It costs a great deal, and Britain’s governments stop the work and start it again. When Japan seizes Manchuria in 1931, it becomes urgent. About 5,000 men dig and build.',
+        draw: (p, K, t) => {
+          const stop = p > 0.3 && p < 0.55, late = p >= 0.55, h = K.ease(K.seg(p, 0, 0.3)) * 0.3 + K.ease(K.seg(p, 0.55, 0.95)) * 0.7;
+          let g = K.bg(H0, 104) + K.waves(t, 104, H0, 0, 110) + '<path class="land" d="M104 202L116 132H342V202Z"/>' + yr(late ? 'from 1931' : 'the 1920s') + `<path class="sea" d="M150 132V${K.f(132 + 28 * h)}H318V132Z"/><path class="ink" d="M150 132V${K.f(132 + 28 * h)}H318V132" fill="none"/>`;
+          [176, 236, 296].forEach((x, i) => { const y = K.lerp(132, 66 + i * 7, h); g += `<path class="ink" d="M${x} 132V${K.f(y)}M${x + 10} 132V${K.f(y)}M${x - 22} ${K.f(y)}H${x + 24}M${x - 18} ${K.f(y)}V${K.f(y + 14)}"/>`; });
+          if (stop) return g + K.text(234, 60, 'work stops', 'lab2', 'middle');
+          for (let i = 0; i < 7; i++) g += K.person(142 + i * 27, 194, 0.95, { arms: 'out', step: t * 3 + i, face: i % 2 ? 1 : -1 });
+          return g;
+        } },
+      { d: 6.5, cap: '14 February 1938. The King George VI Dock opens, one of the largest in the world. There is fuel for a whole fleet, and heavy guns guard the sea.',
+        draw: (p, K, t) => {
+          let g = K.bg(H0, 104) + K.waves(t, 104, H0, 0, 340) + '<path class="land" d="M96 150H342V202H96Z"/><path class="sea" d="M130 150V166H300V150Z"/><path class="ink" d="M130 150V166H300V150" fill="none"/>' + yr('1938');
+          [0, 1, 2, 3, 4, 5, 6, 7].forEach((i) => { g += `<path class="ink" d="M${132 + i * 23} 150V136"/><path class="${i % 2 ? 'subs' : 'fire'}" d="M${132 + i * 23} 136l12 3.5l-12 3.5Z"/>`; });
+          g += '<rect class="pap" x="306" y="122" width="24" height="28"/><ellipse class="pap" cx="318" cy="122" rx="12" ry="4"/>' + K.text(318, 112, 'fuel', 'lab', 'middle');
+          g += '<g transform="translate(108 150)"><path class="sub" d="M-10 0V-10H10V0Z"/><path class="ink" d="M-4 -9L-34 -22M-3 -6L-33 -19"/></g>' + K.text(80, 114, 'guns', 'lab', 'middle');
+          return g + K.crowd(140, 198, 12, 0.95, { arms: p > 0.5 ? 'up' : 'down' }, 14);
+        } },
+      { d: 7, cap: 'One thing is missing. The fleet is in Europe. In 1923 it was to reach Singapore in about 42 days. By September 1939 the estimate is 180 days.',
+        draw: (p, K, t) => {
+          const a = K.ease(K.seg(p, 0.15, 0.4)), b = K.ease(K.seg(p, 0.45, 0.9));
+          let g = K.bg(H0, 88) + K.waves(t, 88, 128, 0, 340) + '<path class="land" d="M-2 128H342V202H-2Z"/><path class="ink" d="M60 128V108M120 128V108M220 128V108M280 128V108"/>' + K.text(170, 70, 'no fleet', 'lab2', 'middle');
+          g += `<rect class="sub" x="92" y="146" width="${K.f(170 * 42 / 180 * a)}" height="14"/><rect x="92" y="172" width="${K.f(170 * b)}" height="14" fill="var(--shu)"/>`;
+          return g + K.text(84, 157, '1923', 'lab', 'end') + K.text(84, 183, '1939', 'lab', 'end') + (a > 0.9 ? K.text(140, 157, '42 days', 'lab', 'start') : '') + (b > 0.95 ? K.text(270, 183, '180 days', 'lab', 'start') : '');
+        } },
+    ],
+  });
+
+  const LUCKY = {
+    type: 'source', short: 'Lucky Star', kind: 'Newspaper', when: 'February 1933',
+    title: 'A reader looks at the shops',
+    origin: 'Someone who signed as “Lucky Star” wrote this for the Malaya Tribune, a newspaper read in Singapore, more than three years after the slump began. We do not know the writer’s real name.',
+    quote: ['how sad it is to see so many shops which, before the slump, used to be full of all sorts of valuable goods, are now closed', 'I wonder whether you will be moved with pity and sympathy, when you see these rows and rows of vacant shops.', 'Oh, what a sad place Singapore is!'],
+    text: '<span class="small">vacant: empty. slump: a time when trade falls and many people lose their work.</span>',
+    cite: 'Lucky Star, “Slump Time”, Malaya Tribune, 25 February 1933, page 2, as quoted by Darren Seow in BiblioAsia, vol. 22, issue 3 (October to December 2026).',
+    lens: {
+      origin: 'Written in February 1933 by someone living through the slump, under a made up name.',
+      nature: 'A piece in a newspaper, giving what the writer saw and felt.',
+      purpose: 'To move readers to feel pity for people who had lost their living.',
+      content: 'Many shops that had been full of goods were closed, in “rows and rows”.',
+    },
+  };
+  const CHIEFS = {
+    type: 'source', short: 'The Chiefs of Staff', kind: 'Secret report', when: '1940, after France fell',
+    title: 'Britain’s commanders change the plan',
+    origin: 'The heads of Britain’s navy, army and air force wrote this for their government after Germany defeated France in June 1940.',
+    quote: ['Now if we move the Mediterranean fleet to the Far East there is nothing to contain the Italian fleet', 'We must therefore retain in European waters sufficient naval forces to watch both the German and Italian fleets, and we cannot do this and send a fleet to the Far East.'],
+    text: '<span class="small">contain: hold back. retain: keep. the Far East: what the British then called East and Southeast Asia, seen from Europe.</span>',
+    cite: 'Report of the Chiefs of Staff Committee, 1940, as quoted in Wikipedia, Singapore strategy. Between the two passages the report says what the Italian fleet might then do.',
+    lens: {
+      origin: 'From Britain’s highest commanders, in 1940, soon after the defeat of France.',
+      nature: 'A report for the government, not meant for the public to read.',
+      purpose: 'To tell the government plainly what the navy could no longer do.',
+      content: 'The navy cannot watch Germany and Italy and also send a fleet to Singapore.',
+    },
+  };
+  const CALMER = {
+    type: 'source', short: 'Notice of 1941', kind: 'Public notice', when: 'September 1941',
+    title: 'No cause for alarm',
+    origin: 'The government in Singapore put out this notice to explain what to do in an air raid, and why there were no public shelters. Three months later the first bombs fell.',
+    quote: ['it does not mean that Government is expecting war to break out in this part of the world at present. On the contrary, the position in the Far East at the moment is calmer than it has been for several months past.'],
+    text: '<span class="small">on the contrary: the opposite is true.</span>',
+    cite: 'The Singapore Free Press, 13 September 1941, as quoted by Christabel Khoo and Mark Wong in BiblioAsia, vol. 18, issue 4 (January to March 2023).',
+    lens: {
+      origin: 'From the government of Singapore, in September 1941.',
+      nature: 'A public notice, printed in a newspaper for everyone to read.',
+      purpose: 'To tell people what to do in an air raid without frightening them.',
+      content: 'The government says it does not expect war at present, and that things are “calmer”.',
+    },
+  };
+  // Four people who lived through the last months, from interviews recorded many years later. Their words are quoted only where shown.
+  const READY = [
+    { name: 'Soh Guan Bee', facts: [['Then', 'a boy of 13'], ['Did', 'ate tinned sardines, day after day'], ['Said', '“Till today I dare not eat sardine, I see sardine I get sad.”']] },
+    { name: 'Abdealli Motiwalla', facts: [['Then', 'worked in his grandfather’s shop at Raffles Place'], ['Did', 'rented a bungalow for his family at Yio Chu Kang, and built a brick shelter there that neighbours used too'], ['But', 'went back to the shop every day']] },
+    { name: 'Chu Shuen Choo', facts: [['Then', 'a teacher with a baby, in Katong'], ['Did', 'had no land for a shelter'], ['Said', '“my shelter was just underneath the staircase and a table”']] },
+    { name: 'Rajabali Jumabhoy', facts: [['Then', 'a merchant, and head of the Indian Chamber of Commerce'], ['Did', 'asked India for ships once the war began. Four came, and about 5,000 people left on them'], ['Noticed', 'that most who left were well off']] },
+  ];
+
   const PEOPLE = { type: 'datagraph', x: { label: 'Year', from: 1820, to: 1860, step: 10 }, y: { label: 'People / thousands', from: 0, to: 90, step: 15 }, lines: [{ name: '', dots: true, pts: [[1821, 4.7], [1824, 10.7], [1826, 13.8], [1849, 52.9], [1860, 81.7]] }] };
 
   window.Studio.topic({
     id: 'h-port', subject: 'history', floor: 1,
     unit: 'Sec 1: Unit 2, 1819 to 1942',
-    blurb: 'A trading post of a few hundred people became one of the great ports of the world, and then fell in a week. Who came, who ruled, and who paid the price? You will load ships at a free port, follow a letter to those in charge, and find out why people crossed the sea to get here and what they built.',
-    coming: ['Steam, tin and rubber', 'War clouds', 'The fall of Singapore'],
-    storyIntro: 'Thirteen moments, from the free port of 1819 to the fall of 1942. Read them before the lessons or after them.',
+    blurb: 'A trading post of a few hundred people became one of the great ports of the world, and then fell in a week. Who came, who ruled, and who paid the price? You will load ships at a free port, follow a letter to those in charge, find out why people crossed the sea to get here and what they built, take a steamer from one coal port to the next, and ask where one fleet should be when three seas are in danger.',
+    coming: ['The fall of Singapore'],
+    storyIntro: 'Fifteen moments, from the free port of 1819 to the fall of 1942. Read them before the lessons or after them.',
     story: [
       { y: '1819 to 1824', title: 'A free port fills up', lesson: 'free', clip: 'hp-glance', scene: 0,
         text: 'Farquhar is told to charge ships no duties. Traders come from the ports around, and settlers follow. By 1821 there are 4,727 people; in 1824 the first census counts 10,683.' },
@@ -530,16 +730,21 @@
         text: 'Tan Tock Seng gives 5,000 dollars for a hospital. The government uses the building as a jail at first, and the sick move in only in 1849.' },
       { y: '1867', title: 'A Crown Colony', lesson: 'rule', clip: 'hp-glance', scene: 3,
         text: 'Until now Singapore has been ruled through India. On 1 April 1867 it passes, with Penang and Melaka, to the Colonial Office in London.' },
-      { y: '1869', title: 'The Suez Canal opens', clip: 'hp-glance', scene: 5,
+      { y: '1869', title: 'The Suez Canal opens', lesson: 'steam', clip: 'hp-glance', scene: 5,
         text: 'The way from Europe to Asia no longer goes round Africa. Steamships take the short way through the canal, and call at Singapore for coal and cargo.' },
       { y: '1873', title: 'Cholera comes ashore', lesson: 'well', clip: 'hp-cholera', scene: 2,
         text: 'A ship from Bangkok brings cholera. In three months 448 people die. Two years later there is a station for sick passengers on St John’s Island, and in 1877 a reservoir begins to send the town clean water.' },
       { y: '1877', title: 'A Protector of Chinese', lesson: 'rule', clip: 'hp-glance', scene: 6,
         text: 'William Pickering, who speaks Hokkien and Mandarin, opens the Chinese Protectorate. It watches over new arrivals, and sees that the secret societies register.' },
-      { y: '1929 to 1933', title: 'Boom, then slump', clip: 'hp-glance', scene: 7,
+      { y: '1890 to 1929', title: 'Tin and rubber', lesson: 'steam', clip: 'hp-boom', scene: 0,
+        text: 'Tin from Malaya is smelted on Pulau Brani, beside the harbour. After 1898 rubber estates spread across Malaya, and motor cars want tyres. Both goods go out to the world through Singapore.' },
+      { y: '1929 to 1933', title: 'Boom, then slump', lesson: 'steam', clip: 'hp-slump', scene: 1,
         text: 'Tin and rubber have made the port rich. In the Great Depression their prices collapse. Rubber falls from about 34 cents a pound in 1929 to under 5 cents in June 1932.' },
-      { y: '1923 to 1939', title: 'A base without a fleet', clip: 'hp-glance', scene: 8,
+      { y: '1923 to 1939', title: 'A base without a fleet', lesson: 'clouds', clip: 'hp-base', scene: 1,
         text: 'To guard against Japan, Britain builds a huge naval base on the north of the island. The plan is to send a fleet from Europe when it is needed.' },
+      { y: '1940 to 1941', title: 'Japan comes nearer', lesson: 'clouds', alt: 'A map of East Asia in July 1941: Japan’s forces are in French Indochina, about 1,100 km from Singapore.', h: 296,
+        draw: () => (window.Studio.advanceMap ? `<g class="em-svg">${window.Studio.advanceMap(1941)}</g>` : ''),
+        text: 'France falls to Germany in June 1940, and Britain can no longer spare its main fleet. Japan’s troops enter northern Indochina that September, and the south in July 1941.' },
       { y: 'February 1942', title: 'The fall of Singapore', clip: 'hp-glance', scene: 9,
         text: 'Japanese forces land on 8 February, after coming down the Malay Peninsula. On 15 February the British surrender.' },
     ],
@@ -991,6 +1196,193 @@
         say: { prompt: 'Explain how the different communities helped to build Singapore, and why some of their work is easy to forget.',
           ref: 'Each community built places of worship near where it landed, such as Thian Hock Keng and Al Abrar Mosque on Telok Ayer Street. These also helped newcomers with work, burials and quarrels, because the government left communities to look after themselves. Rich people such as Tan Kim Seng and Syed Omar Aljunied gave money or land for water, a hospital and schools. Indian convicts made roads and built St Andrew’s Church, and labourers carried the goods of the port. We remember the givers more, because their names are on buildings and in letters, while most labourers left little in writing.' },
       },
+      /* ---------------- 6 ---------------- */
+      {
+        id: 'steam', title: 'Steam, tin and rubber', mins: 11, ideas: ['lh-tradegrow'],
+        goal: 'See how a canal, two goods and a slump far away each changed the port, and who gained and who paid.',
+        screens: [
+          { type: 'say', title: 'A shorter way',
+            text: ['In 1869 the Suez Canal opened between the Mediterranean and the Red Sea. Ships from Europe no longer had to sail round Africa.',
+              'Steamships used it most. They need no wind, but they burn coal, and a ship can carry only so much.'],
+            fig: { type: 'clip', clip: 'hp-glance', scenes: [5] } },
+          { type: 'widget', title: 'Where would you stop for coal?',
+            text: 'Take a steamer from London to Hong Kong. It can carry coal for 4,000 km and fill up wherever it stops. Each stop costs time.',
+            widget: { type: 'coal', mode: 'plan' },
+            ask: 'Reach Hong Kong with as few stops as you can.',
+            hint: 'If the coal runs out, look at the last port you passed without stopping.',
+            why: 'Only Malta can be left out. From Colombo to Hong Kong is about 5,500 km, so a steamer for China filled up at Singapore. Singapore had been a coaling station, a port where ships took on coal, since the 1840s. Now far more steamers came by.' },
+          { type: 'choice', title: 'How do we know?',
+            text: 'The Tanjong Pagar Dock Company was formed in 1864 to build docks where steamers could load coal and cargo. A historian says that the canal brought it more ships.',
+            ask: 'Which fact supports the historian best?',
+            options: ['The docks began to make a profit by 1870', 'The canal took ten years to dig', 'P&amp;O steamers had stopped each month from 1845', 'The company’s Victoria Dock opened in 1868'], answer: 0,
+            wrong: { 1: 'That is about the canal. What do we need to know about the docks?', 2: 'When did the canal open? Could it have caused something in 1845?', 3: 'Did the dock open before the canal or after it?' },
+            hint: 'Find a fact about the docks, and check that it comes after November 1869.',
+            why: 'The profit came within a year of the canal’s opening, so the dates fit. That does not prove the canal was the only cause, since the docks themselves were new. By 1880 steamships carried about 80 in every 100 tons of goods through the port.' },
+          { type: 'choice', title: 'Two goods the world wanted',
+            text: 'Now watch what those ships came to carry.',
+            fig: { type: 'clip', clip: 'hp-boom' },
+            ask: 'Why was Malaya’s tin ore taken to Pulau Brani before it went to Europe?',
+            options: ['To be smelted into metal', 'To be taxed by the government', 'To be mixed with rubber', 'To be sold to miners'], answer: 0,
+            wrong: { 1: 'Singapore was a free port. What did the works on the island do with the ore?', 2: 'Rubber came from trees and was used in tyres. What was the chimney for?', 3: 'The miners dug it up. What did the works on the island do with the ore?' },
+            hint: 'Ore came in. What went out?',
+            why: 'Ore is rock with metal in it. Smelting heats the ore until the metal runs out. This is new for Singapore: goods were now worked on here before being sent on. A port that handles the main goods of the land behind it is called a <b>staple port</b>.' },
+          { type: 'sort', title: 'Tin, rubber or both?',
+            ask: 'Which of the two does each fact fit?',
+            bins: ['Tin', 'Rubber', 'Both'],
+            items: [['Dug out of the ground in Malaya', 0], ['Begins as a white liquid under bark', 1], ['Smelted on Pulau Brani', 0], ['Wanted most by makers of motor cars', 1], ['Reached Singapore by road and rail', 2], ['Sold mainly to buyers far away', 2]],
+            hint: 'One is a metal and one comes from a tree. Two of the facts are about the trade, whatever the goods.',
+            why: 'The last two facts matter most for what comes next. Both goods passed through Singapore, and both were sold mainly to the same faraway buyers. When those buyers stopped, the port had little else to fall back on.' },
+          { type: 'order', title: 'A slump travels',
+            text: 'From 1929 a slump, the Great Depression, spread from America round the world. Watch how it reached Singapore.',
+            fig: { type: 'clip', clip: 'hp-slump' },
+            ask: 'Put the links of the chain in order, from the first to the last.',
+            items: ['People in America buy fewer cars', 'Factories need less rubber', 'The price of rubber falls', 'Less money passes through the port', 'Shops in Singapore close'],
+            hint: 'Begin with the people farthest from Singapore, and ask what each change would do next.',
+            why: 'Each link causes the next. Nobody in Singapore had done anything to start it. Between 1929 and 1932 the value of rubber sent out from Singapore fell by 84 per cent, and of tin by 68 per cent.' },
+          { type: 'number', title: 'What a price does',
+            text: 'Suppose a small estate must earn 68 dollars to pay its workers. At 34 cents a pound, the price of 1929, it needs to sell 200 pounds of rubber.',
+            ask: 'How many pounds must it sell in June 1932, when the price is about 5 cents?', answer: 1360, unit: 'pounds',
+            hint: '68 dollars is 6,800 cents. How many lots of 5 cents is that?',
+            why: '6,800 ÷ 5 = 1,360, nearly seven times as much rubber for the same money. The trees cannot give that much more, so estates sent workers away or closed. The estate here is made up. The prices are real, and the real price in June 1932 was 4.95 cents.' },
+          { type: 'choice', title: 'Rows and rows of vacant shops',
+            fig: Object.assign({ static: true }, LUCKY),
+            ask: 'Which part of this source could a historian check against other records?',
+            options: ['That many shops were closed', 'That it was sad to see them', 'That readers would feel pity', 'That Singapore was a sad place'], answer: 0,
+            wrong: { 1: 'That is how the writer felt. What did the writer see?', 2: 'The writer only wonders about that. What did the writer see?', 3: 'That is a feeling about the whole town. Which part could be counted?' },
+            hint: 'Which one could you count, if you walked down the street?',
+            why: 'Closed shops can be counted, and another source counts them: about 500 closed in a few months of 1930. The feelings cannot be counted, but they are evidence too. They tell us how the slump seemed to someone who lived through it.' },
+          { type: 'choice', title: 'The people who were not counted',
+            text: 'Before the slump about 50 labourers a year were sent back to China because they could not support themselves. In one week of June 1930, 170 left within two days. From 1931 to 1933 about 443,000 more Chinese people left Singapore than arrived.',
+            ask: 'A historian counts the people without work in Singapore in 1933. What would the number miss?',
+            options: ['Those who had lost their work and gone', 'Those who had found work on new estates', 'Those who had come to Singapore in 1929', 'Those who had opened shops in the slump'], answer: 0,
+            wrong: { 1: 'Were estates growing in the slump? Look at the large number in the text.', 2: 'If they were still here in 1933, they would be counted. Who would not be?', 3: 'Shopkeepers had work. Who is not in Singapore to be counted?' },
+            hint: 'To be counted in Singapore, a person has to be in Singapore.',
+            why: 'One historian calls this leaving a “safety valve”: it kept the town from disaster. For the labourers it could mean going home with nothing. The same fact looks different from the Governor’s desk and from the deck of the ship.' },
+          { type: 'voice', title: 'What would you ask for?', open: true, btn: 'Done',
+            text: 'Three people, in three years of the slump. Choose one, and say in three or four sentences how it has reached you, and what you would ask the government to do.',
+            event: 'The price of rubber has fallen from about 34 cents a pound in 1929 to under 5 cents in June 1932. Rows of shops are closed. In 1931 the police still arrest and fine people who sell in the street without a licence, and are gentler only from the end of that year. Since August 1930 the government has limited the number of Chinese men who may land.',
+            topic: 'what the government should do in the slump, 1931 to 1933',
+            voices: [
+              { name: 'An amah, 1933', note: 'You keep house for a European family. Some years ago your wages were 30 dollars a month. Now you would take 10.',
+                model: 'I looked after two children and earned 30 dollars. Then the family had to save, and they let me go. Now I ask only for ten dollars, a bed and a roof, and there are three other women at every door. I send money to my mother, and this month there was none to send. Let the government see that there is a place for us to sleep until the work comes back.' },
+              { name: 'A hawker, 1931', note: 'You lost your job on the docks. You now sell iced drinks in the street, and you have just been fined two dollars.',
+                model: 'I did not choose to be a hawker. The docks had no work, so I bought a block of ice and some cups. Now I am fined two dollars, which is more than I earn in days. If I cannot sell, I must beg or steal. Let us sell in the street until the bad times are over, and send your police after thieves.' },
+              { name: 'A rubber dealer, 1932', note: 'Your godown is full of rubber that nobody wants. You employ thirty people.',
+                model: 'I bought this rubber at a good price, and today I would lose money on every pound. I have thirty people to pay and nothing coming in. People say I am rich, but my money is lying in that godown. If every country agreed to grow less rubber, the price might rise, so let the government talk to the others.' },
+            ],
+            points: ['Says how this person was hurt, with a detail from the time', 'Asks for something this person would want, and gives a reason', 'Shows what this person may not see, such as how the slump hurts others'],
+            after: 'A telling in someone else’s voice is never marked. These three ask for different things. If the government could do only one of them, whom would you help first, and what would you say to the other two?' },
+          { type: 'choice', title: 'An island that lives on visitors',
+            text: 'A made up island today earns nearly all its money from people who fly in for holidays. One year a sickness spreads far away, and the planes stop.',
+            ask: 'Which lesson from Singapore in 1929 to 1933 fits this island best?',
+            options: ['Relying on one kind of buyer brings risk', 'A free port is safe from trouble abroad', 'Islands should not trade with other lands', 'A slump is caused by the people it hurts'], answer: 0,
+            wrong: { 1: 'Singapore was a free port in 1929. Was it safe?', 2: 'Trade made Singapore rich for years. What was the weak point?', 3: 'Who in Singapore caused people in America to stop buying cars?' },
+            hint: 'What did tin and rubber have in common, besides Malaya?',
+            why: 'Tin, rubber and holidays are very different things, but each depends on buyers far away who may all stop at once. The trade brought wealth and risk together. Selling several things to several places spreads the risk.' },
+        ],
+        takeaways: [
+          'The Suez Canal of 1869 shortened the way from Europe. Steamships needed coal, and Singapore was where ships bound for China filled up.',
+          'Malaya’s tin and rubber came to Singapore to be smelted, packed and shipped. The port grew rich by serving the land behind it and buyers far away.',
+          'The Great Depression reached Singapore through those same buyers. Prices fell, shops closed, and hundreds of thousands of people left.',
+        ],
+        say: { prompt: 'Explain how events far away both helped and hurt Singapore’s trade between 1869 and 1933.',
+          ref: 'In 1869 the Suez Canal opened, so ships from Europe no longer had to go round Africa. Steamships used it, and because they had to take on coal, many stopped at Singapore. Then the world wanted tin and rubber, for things such as motor car tyres, and Malaya’s tin and rubber came through Singapore to be smelted, packed and shipped. But this meant that the port depended on buyers far away. When the Great Depression began in 1929 people in America bought fewer cars, so the price of rubber fell from about 34 cents a pound to under 5. Trade shrank, shops closed, and many people lost their work and left.' },
+      },
+      /* ---------------- 7 ---------------- */
+      {
+        id: 'clouds', title: 'War clouds', mins: 11, ideas: ['lh-fall'],
+        goal: 'Follow Britain’s plan to defend Singapore and Japan’s advance towards it, and judge what people could have known at the time.',
+        screens: [
+          { type: 'say', title: 'A plan made in peace',
+            text: ['After the First World War Japan had a strong navy, and Britain ruled lands all over Asia. Britain could not afford a second great fleet in the east.',
+              'So its planners built a base in Singapore for the fleet it had. Watch for what the plan depends on.'],
+            fig: { type: 'clip', clip: 'hp-base' } },
+          { type: 'widget', title: 'Year by year',
+            text: 'The dashed line runs from Singapore to the nearest place that Japan’s forces held.',
+            widget: { type: 'advance', mode: 'tour', year: 1923 },
+            ask: 'Open all five years. When does the line begin to shorten?',
+            hint: 'Tap each year above the map, and read the distance at the foot of it.',
+            why: 'The seizing of Manchuria and the war in China were terrible for the people there, but they brought Japan no nearer to Singapore than Taiwan was. The line shortens in 1940 and again in 1941, when Japan’s troops enter French Indochina. From there its aircraft could reach the seas off Malaya.' },
+          { type: 'choice', title: 'What did Japan’s leaders want?',
+            text: ['Japan’s ships, aircraft and factories ran on oil, metals and rubber from abroad. Most of these came from the United States.',
+              'In July 1941 the United States, Britain and the Dutch stopped selling it oil, to make it leave Indochina and China.'],
+            ask: 'How did Japan’s leaders see their choice after that?',
+            options: ['Give up the war in China, or take the oil by force', 'Buy oil from Britain, or buy it from the Dutch', 'Fight Germany, or fight Italy', 'Sell their ships, or sell their factories'], answer: 0,
+            wrong: { 1: 'Both had just stopped selling. What was left?', 2: 'Germany and Italy were on Japan’s side. Whose oil could it reach?', 3: 'The ships and factories were what they wanted to keep running. How could they get oil for them?' },
+            hint: 'Without new oil the ships and aircraft could not keep going. Where was oil to be found nearby?',
+            why: 'Southeast Asia had oil, rubber and tin, and Singapore’s base guarded the way to them. To explain why leaders chose war is not to excuse them. They had a second choice, which was to leave the lands they had invaded.' },
+          { type: 'widget', title: 'One fleet, three seas',
+            text: 'Britain has one main fleet. Red seas are under threat.',
+            widget: { type: 'fleet', mode: 'tour', year: 1923 },
+            ask: 'In each of the four years, choose where you would keep the fleet. Read what you gain and what it costs.',
+            hint: 'Move through the years with the buttons at the top, and choose once in each.',
+            why: 'There is no single right place, because each choice has a cost. In 1923 sending the fleet cost little. Each year after that it cost more, and it took longer. The base stayed the same while the world around the plan changed.' },
+          { type: 'choice', title: 'The commanders think again',
+            fig: Object.assign({ static: true }, CHIEFS),
+            ask: 'What had changed, so that the fleet could no longer be sent?',
+            options: ['France’s fleet no longer held back Italy’s', 'Japan had sunk Britain’s Mediterranean fleet', 'The base at Singapore was still not finished', 'Britain had made peace with Germany and Italy'], answer: 0,
+            wrong: { 1: 'Japan and Britain were not yet at war. What does the report say about Italy?', 2: 'The base was ready by 1939. What is happening in European waters?', 3: 'The report wants both their fleets watched. Would you watch a friend?' },
+            hint: 'The report was written just after Germany defeated France. Whose job had the French fleet been doing?',
+            why: 'The plan had always relied on a friend. While France watched the Mediterranean, Britain’s ships could be spared. Once France fell, they could not. In November 1939 Britain had promised Australia and New Zealand that Singapore would not be allowed to fall.' },
+          { type: 'choice', title: 'What people were told',
+            fig: Object.assign({ static: true }, CALMER),
+            ask: 'Which is the most careful thing to say about this notice?',
+            options: ['It shows what the government wanted people to believe', 'It proves that the government expected no war at all', 'It proves that everyone in Singapore felt calm and safe', 'It is useless, because the first bombs fell in December'], answer: 0,
+            wrong: { 1: 'It shows what the government said. What did Britain’s commanders know by 1940?', 2: 'It says what the government told people. Who here speaks for the people?', 3: 'A mistaken source can still tell us something. What can we learn from what it chose to say?' },
+            hint: 'Ask what the notice was for, and who would read it.',
+            why: 'Its purpose was to keep people calm while telling them about air raids. It may also show what some officials believed. To know which, a historian would look for letters and reports that were not meant for the public.' },
+          { type: 'sort', title: 'Said in public, known in private',
+            text: 'In 1940 commanders judged that without a fleet Malaya and Singapore needed at least 336 modern aircraft. When war came in December 1941 there were 164, and the fighters were out of date.',
+            ask: 'Who could have known each of these in September 1941?',
+            bins: ['Anyone with a newspaper', 'Only a few in charge'],
+            items: [['The government says the position is “calmer”', 0], ['No main fleet can be spared for Singapore', 1], ['Japan’s troops are in Indochina', 0], ['Malaya has half the aircraft it needs', 1], ['There are no public air raid shelters', 0], ['The first plan’s 42 days had grown to 180', 1]],
+            hint: 'Which facts would a government at war keep out of a newspaper, so that an enemy could not read them?',
+            why: 'Numbers of ships and aircraft were secret, for a good reason: Japan would have liked to know them. But the secret also kept the people of Singapore from knowing how much danger they were in, so they could not choose for themselves.' },
+          { type: 'choice', title: 'Four people get ready',
+            text: 'These four lived through the last months of 1941 and the start of 1942. Historians recorded their memories many years later.',
+            fig: { type: 'tellers', tellers: READY, label: 'Remembered by', noun: 'memory' },
+            ask: 'What do the four memories show when they are put side by side?',
+            options: ['What a person could do depended on what they had', 'Everyone in Singapore had a shelter of their own', 'Most families were able to leave by ship', 'Nobody thought that the war would come'], answer: 0,
+            wrong: { 1: 'Read Chu Shuen Choo again. Where was the shelter?', 2: 'How many people left on the four ships? Half a million lived here.', 3: 'Look at what each of them did. Why would they do it?' },
+            hint: 'Compare the shelter made of bricks with the one under a staircase.',
+            why: 'Land, money and position gave some people choices that others did not have. Rajabali Jumabhoy noticed it at the time: most who left were well off. No one memory shows this. It appears when we set several together.' },
+          { type: 'voice', title: 'Go or stay?', open: true, btn: 'Done',
+            text: 'It is the week after the first bombs, in December 1941. Choose someone, and say in three or four sentences what you will do, and why.',
+            event: 'Bombs fell on the town on 8 December. The newspapers say that Singapore is strong. The Japanese army has landed far to the north, in Malaya. Some families are packing. Many shops still open each day.',
+            topic: 'whether to leave Singapore in December 1941',
+            voices: [
+              { name: 'A shopkeeper in Chinatown', note: 'You have sent money to help China in its war with Japan. Your shop is all you own.',
+                model: 'I have read what happened in Nanjing, and I gave money for the people there, so I do not think Japan’s soldiers would forget my name. But where would I go? The ships are for people with money and papers. I shall send my sons to my cousin’s farm outside the town. I shall stay with the shop and keep the door barred.' },
+              { name: 'The wife of a British official', note: 'You have been offered a place on a ship to Australia with your two children. Your husband must stay.',
+                model: 'They tell us that Singapore cannot fall, yet they are asking the women and children to go. I do not know which to believe. I am ashamed to leave, because our cook has children too, and nobody has offered them a cabin. But if I stay and something happens to mine, I could not bear it. We sail on Thursday.' },
+              { name: 'A volunteer in an air raid squad', note: 'You are 19. You have had a short course in putting out fires and helping the hurt.',
+                model: 'I was afraid on the first night, and I think all of us were. But I know this street, and I know which houses have old people in them. If everyone who is trained goes away, who will put out the fires? I shall stay for now. My mother wants me to come with her to Changi village, and I have told her that I will visit on Sunday.' },
+            ],
+            points: ['Says what this person will do, with a reason that fits their life', 'Uses what was known that week, such as the first bombs, the landings in the north or the talk that Singapore was strong', 'Does not know how the story ends'],
+            after: 'A telling in someone else’s voice is never marked. You know what happened in February 1942, and they did not. Which of your reasons would have seemed sensible in that week?' },
+          { type: 'choice', title: 'One fire engine',
+            text: 'Three made up villages share one fire engine. It is kept in the largest, half a day’s drive from the other two. A smart new fire station, with no engine, stands in the smallest.',
+            ask: 'Which hidden belief does this plan share with Britain’s plan for Singapore?',
+            options: ['That trouble will come to one place at a time', 'That a fire station costs less than an engine', 'That the smallest village matters more', 'That an engine can be built in half a day'], answer: 0,
+            wrong: { 1: 'That may be true, but would it make the plan fail? Think of two fires on one night.', 2: 'Where is the engine kept? What does that say about who comes first?', 3: 'Nobody thinks so. What would go wrong if two villages caught fire?' },
+            hint: 'When does one engine work well, and when does it fail?',
+            why: 'One engine is enough if there is one fire. Britain’s plan worked on paper in 1923, when Europe was at peace. By 1940 there was trouble in three seas at once. To judge a plan, look for what it takes for granted, and ask whether that is still true.' },
+          { type: 'choice', title: 'Was it bound to fall?',
+            text: 'Imagine that it is 7 December 1941. The base is finished. No main fleet is coming, though two large warships arrived five days ago. There are too few aircraft, and about two thirds of the soldiers that the commanders asked for.',
+            ask: 'What can fairly be said on that day, using only what is known by then?',
+            options: ['Singapore is weaker than its defenders planned', 'Singapore is certain to fall within ten weeks', 'Singapore cannot be attacked by land', 'Singapore has no way to defend itself'], answer: 0,
+            wrong: { 1: 'We know that because we know the ending. Does anyone know it on 7 December?', 2: 'Which way does Malaya lie? What is there to stop an army?', 3: 'Look again at the soldiers and the warships. Is that nothing?' },
+            hint: 'Cover up what you know about February 1942. What is left?',
+            why: 'It is easy to think that what happened had to happen. In fact choices made after this day mattered too: where troops were placed, what was reported and who was believed. The next lesson follows them, day by day.' },
+        ],
+        takeaways: [
+          'Britain built a great naval base in Singapore, but planned to send its fleet from Europe only when it was needed.',
+          'Japan’s forces came closer each time Europe was in trouble, and from July 1941 they were in the south of Indochina, about 1,100 km away. Southeast Asia had the oil, rubber and tin they wanted.',
+          'After France fell in 1940 no main fleet could be spared. Britain’s commanders knew it, and most people in Singapore did not.',
+        ],
+        say: { prompt: 'Explain why Britain’s plan to defend Singapore no longer worked by 1941.',
+          ref: 'Britain could not afford a second great fleet, so it built a naval base at Singapore and planned to send its main fleet from Europe if Japan attacked. The plan took for granted that Europe would be at peace, or that France would help to watch Italy. In 1939 war began with Germany, and in 1940 France was defeated and Italy joined Germany, so the fleet was needed at home and in the Mediterranean. Meanwhile Japan, which needed oil and rubber, moved into French Indochina in 1940 and 1941, much closer to Malaya. There were also too few aircraft to take the place of the ships. So Singapore had a great base with no main fleet.' },
+      },
     ],
     keyIdeas: [
       { id: 'freeport', text: 'A <b>free port</b> charges no duties on goods. Singapore was one from 1819, while Dutch ports charged British ships heavily.', say: 'What is a free port, and why did it draw traders to Singapore?' },
@@ -1007,6 +1399,12 @@
       { id: 'shore', text: 'New arrivals built places of worship where they landed. By 1830 two Chinese temples and two Muslim places of worship stood on <b>Telok Ayer Street</b>.', say: 'Who built places of worship on Telok Ayer Street, and why there?' },
       { id: 'clans', text: 'Temples and <b>clan associations</b> found people work, settled quarrels and buried the dead, because the government left each community to look after its own.', say: 'What did temples and clan associations do for new arrivals, and why was it left to them?' },
       { id: 'missing', text: 'Sources name the rich more often than the labourers and convicts who did the work. A <b>silence</b> in the sources is not proof that nobody was there.', say: 'Why do we know more about rich merchants than about labourers in early Singapore?' },
+      { id: 'suez', text: 'The <b>Suez Canal</b> of 1869 shortened the way from Europe. Steamships had to take on coal, and Singapore was a <b>coaling station</b> between Colombo and China.', say: 'How did the Suez Canal and steamships help Singapore’s trade?' },
+      { id: 'staple', text: 'Malaya’s <b>tin and rubber</b> came to Singapore to be smelted, packed and shipped. A port that handles the main goods of the land behind it is a <b>staple port</b>.', say: 'What did Singapore do with Malaya’s tin and rubber?' },
+      { id: 'slump', text: 'In the <b>Great Depression</b> America bought fewer cars, so rubber fell from about 34 cents a pound in 1929 to under 5 in June 1932. A port that relies on faraway buyers shares their trouble.', say: 'How did a slump in America come to close shops in Singapore?' },
+      { id: 'plan', text: 'Britain’s <b>Singapore strategy</b>: a great naval base, and a fleet sent from Europe if Japan attacked. The estimate for it to arrive grew from 42 days to 180.', say: 'What was Britain’s plan for defending Singapore, and what did it take for granted?' },
+      { id: 'threeseas', text: 'After France fell in June 1940 Britain had to watch Germany and Italy, so <b>no main fleet</b> could be spared. Japan’s troops entered Indochina in 1940 and 1941.', say: 'Why could Britain’s main fleet not come to Singapore after June 1940?' },
+      { id: 'hindsight', text: '<b>Hindsight</b> is knowing how the story ends. To judge people fairly, ask what they could have known on the day they chose.', say: 'What is hindsight, and why must a historian watch for it?' },
     ],
     glossary: [
       { term: 'duty', def: 'A tax on goods brought into or out of a port.' },
@@ -1032,6 +1430,15 @@
       { term: 'clan association', def: 'A group formed by people from the same place, or with the same family name, to help one another.' },
       { term: 'convict', def: 'A person found guilty of a crime and serving a sentence.' },
       { term: 'land reclamation', def: 'Making new land by filling in part of the sea or a swamp.' },
+      { term: 'coaling station', def: 'A port where steamships filled up with coal.' },
+      { term: 'smelting', def: 'Heating ore to get the metal out of it.' },
+      { term: 'staple port', def: 'A port that handles the main goods of the land behind it.' },
+      { term: 'latex', def: 'The white liquid from a rubber tree, from which rubber is made.' },
+      { term: 'slump', def: 'A time when trade falls, prices drop and many people lose their work.' },
+      { term: 'Great Depression', def: 'The slump that spread round the world from 1929.' },
+      { term: 'naval base', def: 'A port where warships are kept, mended and filled with fuel.' },
+      { term: 'strategy', def: 'A plan for winning a war, or for keeping a place safe.' },
+      { term: 'hindsight', def: 'Knowing how things turned out, which the people of the time did not.' },
     ],
     quiz: [
       { lesson: 'free', type: 'choice', ask: 'A captain lands cloth at a free port in 1825. What does he not have to pay?',
@@ -1078,6 +1485,24 @@
       { lesson: 'built', type: 'choice', ask: 'Why did temples and clan associations take on work such as finding jobs and burying the dead?',
         options: ['The government left that to each community', 'The law of 1867 ordered every temple to do it', 'The East India Company paid them to do it', 'The merchants would not let the police do it'], answer: 0,
         why: 'The government kept out of most of it, so people from one place, or with one family name, looked after one another.' },
+      { lesson: 'steam', type: 'choice', ask: 'Why did many steamers going from Europe to China stop at Singapore in the 1870s?',
+        options: ['To fill up with coal', 'To wait for the monsoon', 'To pay a duty on their goods', 'To change to sailing ships'], answer: 0,
+        why: 'A steamer burns coal and can carry only so much. Singapore was a coaling station on the long way between Ceylon and China. Steamers need no monsoon, and a free port asks for no duty.' },
+      { lesson: 'steam', type: 'order', ask: 'Put these events in order, from the earliest to the latest.',
+        items: ['The Suez Canal opens', 'A tin smelter opens on Pulau Brani', 'Tan Chay Yan plants 40 acres of rubber', 'The causeway opens to goods trains', 'The price of rubber falls below 5 cents a pound'],
+        why: '1869, 1890, 1898, 1923 and 1932.' },
+      { lesson: 'steam', type: 'choice', ask: 'In 1932 the owner of a shop near the docks says, “I sold no rubber, so why did I lose my shop?” Which answer explains it best?',
+        options: ['His customers had lost the wages they spent there', 'Rubber had become too dear for him to buy', 'The government had closed every shop by the docks', 'He should have moved his shop to an estate'], answer: 0,
+        why: 'Less rubber and tin meant less work at the docks and godowns. People without wages buy less, so the slump reached shops that had never sold a pound of rubber.' },
+      { lesson: 'clouds', type: 'choice', ask: 'What did Britain’s plan of 1923 need, besides the naval base?',
+        options: ['A fleet that could sail from Europe', 'A promise of peace from Japan', 'A second base in Australia', 'An army larger than Japan’s'], answer: 0,
+        why: 'The base was a place to mend and fuel the ships. The ships themselves were in Europe, and were to sail when they were needed.' },
+      { lesson: 'clouds', type: 'order', ask: 'Put these events in order, from the earliest to the latest.',
+        items: ['Britain announces a naval base at Sembawang', 'Japan seizes Manchuria', 'The King George VI Dock opens', 'France is defeated by Germany', 'Japan’s troops enter the south of Indochina'],
+        why: '1923, 1931, February 1938, June 1940 and July 1941.' },
+      { lesson: 'clouds', type: 'multi', ask: 'Which of these made Singapore harder to defend by 1941?',
+        options: ['Italy had joined the war on Germany’s side', 'Malaya had fewer aircraft than its commanders asked for', 'Japan’s troops were in Indochina', 'The King George VI Dock had opened'], answers: [0, 1, 2],
+        why: 'The first kept Britain’s fleet in Europe, the second left the skies weak, and the third brought Japan closer. The dock was meant to help, but a dock needs ships.' },
     ],
     explain: [
       { q: 'Explain why Singapore’s trade grew quickly after 1819.', marks: 4,
@@ -1092,6 +1517,12 @@
       { q: 'How did the communities help Singapore to grow in the 19th century? Explain, using two examples.', marks: 4,
         points: ['A first example with a detail, such as Tan Tock Seng’s 5,000 dollars for a hospital in 1844', 'How it helped the town or its people', 'A second example from a different group, such as Indian convicts and the roads from 1833', 'How that helped the town or its people'],
         model: 'The communities helped by giving money and by giving labour. In 1844 Tan Tock Seng gave 5,000 dollars towards a hospital for the poor. This helped because sick people who had nobody to care for them could be treated, at a time when the government had not provided a place. Indian convicts helped in another way. From 1833 they made roads such as Serangoon Road and Bukit Timah Road, which joined the town to the rest of the island, so goods and people could move more easily. The merchant chose to help and the convicts did not, but the town needed both.' },
+      { q: 'Explain how the Great Depression affected the people of Singapore.', marks: 4,
+        points: ['It began abroad: people in America bought fewer cars, so less rubber was needed', 'The price of rubber fell, for example from about 34 cents a pound in 1929 to under 5 cents in June 1932, so less money came through the port', 'A first effect on people, such as shops closing, wages falling or people taking to selling food in the street', 'A second effect on a different group, such as labourers who lost their work and went back to China'],
+        model: 'The Great Depression reached Singapore through its trade. From 1929 people in America bought fewer motor cars, so factories needed less rubber, and the price fell from about 34 cents a pound to under 5 cents in June 1932. Less money came through the port, and this hurt many people. Shopkeepers lost their customers, and about 500 shops closed in a few months of 1930. Amahs who had earned 30 dollars a month were willing to work for 10. Many labourers lost their work altogether, and between 1931 and 1933 about 443,000 more Chinese people left Singapore than arrived.' },
+      { q: '“Britain’s plan for the defence of Singapore was a bad one from the start.” How far do you agree? Explain.', marks: 4,
+        points: ['A reason to disagree, such as that in 1923 Europe was at peace, so a fleet could be sent', 'A reason to agree, such as that the plan took for granted trouble in only one sea, or left Singapore without a fleet of its own', 'How things changed, with a detail such as France’s defeat in June 1940 or the estimate growing from 42 days to 180', 'A judgement that weighs the two sides'],
+        model: 'I agree only in part. In 1923 the plan made sense. Britain could not pay for two great fleets, Germany had been defeated, and the main fleet was expected to reach Singapore in about 42 days. But it had a weakness from the start, because it took for granted that trouble would come in only one sea. When war began in Europe in 1939 the estimate grew to 180 days, and after France was defeated in June 1940 no main fleet could be spared at all. So the plan was reasonable when it was made, and the greater mistake was to rely on it after the world had changed.' },
     ],
     simulate: [
       { title: 'The harbour', intro: 'Three ships at a free port. Load them again, in other ways.', widget: { type: 'entrepot' },
@@ -1104,7 +1535,13 @@
         prompts: ['Which measure is of no use once the ship has landed?', 'If you could pay for only one of these in 1851, which would you choose, and whom would it upset?'] },
       { title: 'Telok Ayer Street', intro: 'Move through the years from 1824 to 1885, and open each place.', widget: { type: 'street', mode: 'explore' },
         prompts: ['What changes most between 1842 and 1885? What stays the same?', 'A person lands here in 1830. What would they see that might make them feel less far from home?'] },
-      { title: 'Sources', intro: 'Six sources from this unit. Choose one, then ask it four questions.', widget: { type: 'source', sources: [ABDULLAH, NOTICE, NAPIER, PERREAU, BIRD, ANG] },
+      { title: 'Coal for a steamer', intro: 'Choose where to stop between London and Hong Kong, then set sail.', widget: { type: 'coal', mode: 'explore' },
+        prompts: ['Which one port matters most? Leave each out in turn, and see where the ship stops.', 'If ships could carry coal for 6,000 km, what might happen to the smaller coal ports?'] },
+      { title: 'Japan’s advance', intro: 'Move through the years from 1923 to 1941.', widget: { type: 'advance', mode: 'explore', year: 1931 },
+        prompts: ['What was happening in Europe each time Japan moved closer?', 'Who lived in the shaded lands? What does a map like this leave out?'] },
+      { title: 'One fleet, three seas', intro: 'Place Britain’s main fleet in each of four years.', widget: { type: 'fleet', mode: 'explore', year: 1939 },
+        prompts: ['How would someone in London, in Sydney and in Singapore each choose?', 'Would sending half the fleet have been better or worse?'] },
+      { title: 'Sources', intro: 'Nine sources from this unit. Choose one, then ask it four questions.', widget: { type: 'source', sources: [ABDULLAH, NOTICE, NAPIER, PERREAU, BIRD, LUCKY, CHIEFS, CALMER, ANG] },
         prompts: ['Napier and Perreau both wrote to a newspaper’s readers. What did each want those readers to do?', 'Which two of these are about keeping people safe? Do they agree?', 'Bird stayed a short time, and Abdullah lived here for years. What might each see that the other would miss?'] },
     ],
   });
