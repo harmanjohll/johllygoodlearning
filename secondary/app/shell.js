@@ -230,13 +230,18 @@
     const inv = S.investigations ? S.investigations(body, t, T) : false;
     if (!sims.length) { if (!inv) body.innerHTML = '<div class="empty">The interactive for this topic is being built.</div>'; return; }
     body.appendChild(el('div', 'iq-sec', `${inv ? '<h2>Free play</h2>' : ''}<p class="lede">${t.subject === 'geography' ? 'Explore it freely. Nothing here is marked. Ask what each diagram or view shows, and what it leaves out.' : S.isHum(t.subject) ? 'Explore it freely. Nothing here is marked. Ask what each map, timeline or source can tell you, and what it cannot.' : 'Play with it freely. Nothing here is marked. Change one thing at a time and watch what follows.'}</p>`));
-    const ctls = [];
+    const ctls = [], todo = [];
     sims.forEach((sim) => {
       const p = el('div', 'panel', `<h3>${esc(sim.title)}</h3>${sim.intro ? `<p class="meta">${sim.intro}</p>` : ''}<div class="ls-fig"></div>${sim.prompts && sim.prompts.length ? `<div><div class="lab">Observe and infer</div><ul class="prompts">${sim.prompts.map((q) => `<li>${q}</li>`).join('')}</ul></div>` : ''}`);
       body.appendChild(p);
-      ctls.push(S.mountFig(p.querySelector('.ls-fig'), Object.assign({ free: true }, sim.widget), { subject: t.subject, free: true }));
+      todo.push(() => ctls.push(S.mountFig(p.querySelector('.ls-fig'), Object.assign({ free: true }, sim.widget), { subject: t.subject, free: true })));
     });
-    return () => ctls.forEach((c) => { if (c && c.destroy) c.destroy(); });
+    // The first two are drawn at once and the rest one at a time after, so a tab of ten still opens quickly on a phone.
+    let timer = 0;
+    const next = () => { if (!todo.length) return; todo.shift()(); timer = setTimeout(next, 16); };
+    if (todo.length) todo.shift()();
+    next();
+    return () => { clearTimeout(timer); todo.length = 0; ctls.forEach((c) => { if (c && c.destroy) c.destroy(); }); };
   }
 
   function tabQuiz(body, t, T) {

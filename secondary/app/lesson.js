@@ -371,9 +371,9 @@
       const title = val(sc.title), text = val(sc.text), fig = val(sc.fig), ask = val(sc.ask);
       if (title) s.appendChild(el('div', 'ls-title', title));
       if (text) s.appendChild(el('div', 'ls-text', paras(text)));
-      if (sc.before) s.insertAdjacentHTML('beforeend', sc.before);
+      if (sc.above) s.insertAdjacentHTML('beforeend', sc.above); // HTML above and below the figure, used by paper.js; `after` belongs to the open screens and shows only once answered
       if (fig) { const f = el('div', 'ls-fig'); s.appendChild(f); figCtl = mountFig(f, fig, ctx); }
-      if (sc.after) s.insertAdjacentHTML('beforeend', sc.after);
+      if (sc.below) s.insertAdjacentHTML('beforeend', sc.below);
       if (ask) s.appendChild(el('div', 'ls-ask', ask));
       const c = el('div', 'ls-ctl'); s.appendChild(c);
       body.appendChild(s); body.scrollTop = 0;

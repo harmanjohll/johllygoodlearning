@@ -85,13 +85,13 @@
     const got = q.parts.map((_, k) => (d && d.got ? d.got[k] : null)), n0 = got.findIndex((g) => g == null);
     const stem = [].concat(q.stem);
     const intro = { type: 'say', title: `${esc(t.name)} · ${plural(total(q), 'mark')}`, text: stem, fig: q.fig,
-      after: `<div class="pp-parts"><div class="lab">Read every part before you start</div><ol>${q.parts.map((p, k) => `<li><span class="l">${letter(k)}</span><span>${p.ask}</span><span class="m1">${plural(p.marks, 'mark')}</span></li>`).join('')}</ol></div>` };
+      below: `<div class="pp-parts"><div class="lab">Read every part before you start</div><ol>${q.parts.map((p, k) => `<li><span class="l">${letter(k)}</span><span>${p.ask}</span><span class="m1">${plural(p.marks, 'mark')}</span></li>`).join('')}</ol></div>` };
     const screens = [intro].concat(q.parts.map((p, k) => Object.assign({}, p, {
       type: p.type === 'write' ? 'mixwrite' : p.type, open: p.type === 'write' || undefined,
       title: `Part ${letter(k)} · ${plural(p.marks, 'mark')}`,
-      text: null, before: `<details class="pp-stem"><summary>Read the opening again</summary>${stem.map((x) => `<p>${x}</p>`).join('')}</details>`,
+      text: null, above: `<details class="pp-stem"><summary>Read the opening again</summary>${stem.map((x) => `<p>${x}</p>`).join('')}</details>`,
       fig: p.fig || q.fig, noMarks: true, topic: t.name, subjectName: S.cat.subject(t.subject).name,
-      after: undefined,
+      below: undefined,
       said: (ticks) => { const m = Math.min(ticks, p.marks); return { head: `${m} of ${plural(p.marks, 'mark')}.`, msg: m === p.marks ? 'Every marking point is there.' : `Compare with a full answer: ${p.model}` }; },
     })));
     const save = (i) => S.store.set('paper', 'draft:' + key(tid, id), { i, got: got.slice() });
