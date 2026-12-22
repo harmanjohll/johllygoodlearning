@@ -22,6 +22,7 @@
    ========================================================= */
 (function () {
   'use strict';
+  const vary = window.Studio.vary, F = window.Studio.fresh; // quiz questions with new numbers each time (app/fresh.js)
   const term = (s) => `<span class="term">${s}</span>`;
   const M = (s) => `<span class="m">${s}</span>`;
   // Mei's trip: 12 km to a park in 1 hour from 9 am, a rest of 1.5 hours, 12 km home in 1.5 hours.
@@ -367,28 +368,49 @@
     ],
 
     quiz: [
-      { lesson: 'rates', type: 'number', ask: 'A machine fills 240 bottles in 8 minutes. How many bottles does it fill per minute?', answer: 30, unit: 'bottles per minute',
-        why: '240 ÷ 8 = 30 bottles per minute.' },
-      { lesson: 'rates', type: 'choice', ask: 'Shop A sells 6 eggs for $1.80. Shop B sells 10 eggs for $2.90. Which is cheaper for each egg?',
-        options: ['Shop B: 29 cents an egg against 30 cents', 'Shop A: 30 cents an egg against 29 cents', 'Shop A, because $1.80 is less than $2.90', 'They cost the same for each egg'], answer: 0,
-        why: '$1.80 ÷ 6 = 30 cents an egg; $2.90 ÷ 10 = 29 cents an egg. Shop B is cheaper for each egg, though it costs more in all.' },
-      { lesson: 'speed', type: 'number', ask: 'A swimmer swims 100 m in 80 s. What is the swimmer’s average speed?', answer: 1.25, unit: 'm/s',
-        why: '100 ÷ 80 = 1.25 m/s.' },
-      { lesson: 'speed', type: 'choice', ask: 'How far does a car travel in 45 minutes at 72 km/h?',
-        options: [M('32.4 km'), M('54 km'), M('60 km'), M('3240 km')], answer: 1, cols: true,
-        why: '45 minutes is 0.75 hours, and 72 × 0.75 = 54 km. Using 0.45 hours gives 32.4 km, and using 45 hours gives 3240 km.' },
-      { lesson: 'average', type: 'number', ask: 'A cyclist rides 12 km in 40 minutes, rests for 20 minutes, then rides 18 km in 1 hour. What is the average speed for the whole trip, in km/h?', answer: 15, unit: 'km/h',
-        why: '30 km in 2 hours, the rest included: 30 ÷ 2 = 15 km/h.' },
-      { lesson: 'average', type: 'choice', ask: 'A car goes 90 km at 45 km/h, then 90 km at 90 km/h. What is its average speed?',
-        options: [M('55 km/h'), M('60 km/h'), M('67.5 km/h'), M('135 km/h')], answer: 1, cols: true,
-        why: 'The times are 90 ÷ 45 = 2 hours and 90 ÷ 90 = 1 hour, so 180 km take 3 hours: 60 km/h. The mean of the speeds, 67.5 km/h, ignores that the slow stage lasts twice as long.' },
-      { lesson: 'units', type: 'number', ask: 'A car travels at 54 km/h. What is its speed in m/s?', answer: 15, unit: 'm/s',
-        why: '54 ÷ 3.6 = 15 m/s.' },
-      { lesson: 'units', type: 'choice', ask: 'Which is faster: a scooter at 20 m/s or a car at 70 km/h?',
-        options: ['The scooter: 20 m/s is 72 km/h', 'The car, because 70 is more than 20', 'The car: 70 km/h is 252 m/s', 'They go at the same speed'], answer: 0,
-        why: '20 × 3.6 = 72 km/h, a little faster than the car’s 70 km/h. Speeds can only be compared in the same unit.' },
-      { lesson: 'graphs', type: 'number', ask: 'On a travel graph, a cyclist’s line rises 15 km in 45 minutes. What is the cyclist’s speed in km/h?', answer: 20, unit: 'km/h',
-        why: '45 minutes is 0.75 hours, and 15 ÷ 0.75 = 20 km/h.' },
+      vary({ lesson: 'rates', type: 'number', unit: 'bottles per minute' }, [30, 8],
+        (v, t) => ({ ask: `A machine fills ${v * t} bottles in ${t} minutes. How many bottles does it fill per minute?`, answer: v, why: `${v * t} ÷ ${t} = ${v} bottles per minute.` }),
+        (r) => [r.int(12, 60), r.int(3, 15)]),
+      vary({ lesson: 'rates', type: 'choice', answer: 0 }, [6, 30, 10, 29, false],
+        (n, u, N, U, swap) => {
+          const small = { n, u, c: F.cash((n * u) / 100) }, big = { n: N, u: U, c: F.cash((N * U) / 100) }, [a, b] = swap ? [big, small] : [small, big], [B, A] = swap ? ['A', 'B'] : ['B', 'A'];
+          return { ask: `Shop A sells ${a.n} eggs for ${a.c}. Shop B sells ${b.n} eggs for ${b.c}. Which is cheaper for each egg?`,
+            options: [`Shop ${B}: ${U} cents an egg against ${u} cents`, `Shop ${A}: ${u} cents an egg against ${U} cents`, `Shop ${A}, because ${small.c} is less than ${big.c}`, 'They cost the same for each egg'],
+            why: `${a.c} ÷ ${a.n} = ${a.u} cents an egg; ${b.c} ÷ ${b.n} = ${b.u} cents an egg. Shop ${B} is cheaper for each egg, though it costs more in all.` };
+        },
+        (r) => { const [n, N] = r.pick([[6, 10], [6, 12], [10, 12], [10, 15], [6, 15], [10, 30], [12, 30], [12, 15], [15, 30]]), u = r.int(24, 45); return [n, u, N, u - r.int(1, 3), r.coin()]; }),
+      vary({ lesson: 'speed', type: 'number', unit: 'm/s' }, [100, 80],
+        (d, t) => ({ ask: `A swimmer swims ${d} m in ${t} s. What is the swimmer’s average speed?`, answer: d / t, why: `${d} ÷ ${t} = ${F.num(d / t)} m/s.` }),
+        (r) => r.pick([[50, 40], [100, 80], [100, 125], [200, 160], [200, 125], [200, 250], [400, 320], [400, 250], [400, 500], [150, 120], [300, 240], [300, 250], [120, 100], [180, 150]])),
+      vary({ lesson: 'speed', type: 'choice', answer: 1, cols: true }, [45, 72, 60],
+        (t, v, x) => {
+          const h = t / 60, km = (n) => M(`${F.num(n)} km`), divided = Math.abs(x - v / h) < 1e-6;
+          return { ask: `How far does a car travel in ${t} minutes at ${v} km/h?`, options: [km((v * t) / 100), km(v * h), km(x), km(v * t)],
+            why: `${t} minutes is ${F.num(h)} hours, and ${v} × ${F.num(h)} = ${F.num(v * h)} km. Using 0.${t} hours gives ${F.num((v * t) / 100)} km, and using ${t} hours gives ${v * t} km.${divided ? ` Dividing by ${F.num(h)} gives ${F.num(x)} km.` : ''}` };
+        },
+        (r) => { const t = r.pick([12, 15, 18, 24, 30, 36, 42, 45, 48]), v = r.int(16, 30) * 3, x = (v * 60) / t, y = (v * t) / 60; return (x * 10) % 1 < 1e-9 && (y * 10) % 1 < 1e-9 ? [t, v, x] : null; }),
+      vary({ lesson: 'average', type: 'number', unit: 'km/h' }, [12, 40, 18, 1],
+        (a, t, b, h) => ({ ask: `A cyclist rides ${a} km in ${t} minutes, rests for ${60 - t} minutes, then rides ${b} km in ${h} hour${h === 1 ? '' : 's'}. What is the average speed for the whole trip, in km/h?`, answer: (a + b) / (1 + h),
+          why: `${a + b} km in ${1 + h} hours, the rest included: ${a + b} ÷ ${1 + h} = ${F.num((a + b) / (1 + h))} km/h.` }),
+        (r) => { const t = r.pick([30, 40, 45, 50]), h = r.int(1, 2), a = r.int(7, 18), b = r.int(12, 22) * h, v = (a * 60) / t; return v >= 12 && v <= 24 && (a + b) % (1 + h) === 0 && a !== b ? [a, t, b, h] : null; }),
+      vary({ lesson: 'average', type: 'choice', answer: 1, cols: true }, [90, 45, 90],
+        (d, v, w) => {
+          const t = d / v, u = d / w, avg = (2 * d) / (t + u), km = (n) => M(`${F.num(n)} km/h`), hr = (n) => `${F.num(n)} hour${n === 1 ? '' : 's'}`;
+          return { ask: `A car goes ${d} km at ${v} km/h, then ${d} km at ${w} km/h. What is its average speed?`, options: [km(avg - 5), km(avg), km((v + w) / 2), km(v + w)],
+            why: `The times are ${d} ÷ ${v} = ${hr(t)} and ${d} ÷ ${w} = ${hr(u)}, so ${2 * d} km take ${hr(t + u)}: ${F.num(avg)} km/h. The mean of the speeds, ${F.num((v + w) / 2)} km/h, ignores that the slow stage lasts ${t === 2 * u ? 'twice as long' : 'longer'}.` };
+        },
+        (r) => r.pick([[90, 45, 90], [120, 40, 60], [60, 30, 60], [180, 60, 90], [120, 30, 60], [120, 40, 120], [90, 30, 90], [180, 45, 90], [240, 40, 120], [150, 50, 75], [240, 60, 120], [210, 70, 105], [60, 20, 60], [72, 36, 72]])),
+      vary({ lesson: 'units', type: 'number', unit: 'm/s' }, [54],
+        (k) => ({ ask: `A car travels at ${k} km/h. What is its speed in m/s?`, answer: Math.round((k / 3.6) * 10) / 10, why: `${k} ÷ 3.6 = ${F.num(Math.round((k / 3.6) * 10) / 10)} m/s.` }),
+        (r) => [r.pick([18, 27, 36, 45, 54, 63, 72, 81, 90, 99, 108])]),
+      vary({ lesson: 'units', type: 'choice', answer: 0 }, ['scooter', 20, 'car', 70],
+        (a, m1, b, k) => { const v = F.num(m1 * 3.6); return { ask: `Which is faster: a ${a} at ${m1} m/s or a ${b} at ${k} km/h?`,
+          options: [`The ${a}: ${m1} m/s is ${v} km/h`, `The ${b}, because ${k} is more than ${m1}`, `The ${b}: ${k} km/h is ${F.num(k * 3.6)} m/s`, 'They go at the same speed'],
+          why: `${m1} × 3.6 = ${v} km/h, a little faster than the ${b}’s ${k} km/h. Speeds can only be compared in the same unit.` }; },
+        (r) => r.pick([['scooter', 20, 'car', 70], ['scooter', 15, 'car', 50], ['train', 25, 'van', 85], ['cyclist', 10, 'bus', 35], ['runner', 5, 'cyclist', 15], ['motorcycle', 17.5, 'van', 60], ['scooter', 12.5, 'bus', 40], ['train', 22.5, 'car', 80], ['bus', 14, 'lorry', 50], ['cyclist', 7.5, 'scooter', 25]])),
+      vary({ lesson: 'graphs', type: 'number', unit: 'km/h' }, [15, 45],
+        (d, t) => ({ ask: `On a travel graph, a cyclist’s line rises ${d} km in ${t} minutes. What is the cyclist’s speed in km/h?`, answer: (60 * d) / t, why: `${t} minutes is ${F.num(t / 60)} hours, and ${d} ÷ ${F.num(t / 60)} = ${F.num((60 * d) / t)} km/h.` }),
+        (r) => { const t = r.pick([12, 15, 18, 24, 30, 36, 42, 45, 48]), v = r.int(10, 25); return ((v * t) / 60) % 1 === 0 ? [(v * t) / 60, t] : null; }),
       { lesson: 'graphs', type: 'choice', ask: 'On a graph of distance from home against time, what does a flat part mean?',
         options: ['At rest, the same distance from home', 'Moving at a constant speed along the road', 'Moving fast, so little time passes', 'Going home, along a level road'], answer: 0,
         why: 'A flat part means time passes but the distance from home stays the same: at rest. A constant speed is a straight line that slopes.' },

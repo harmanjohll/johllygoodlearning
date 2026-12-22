@@ -147,6 +147,8 @@
 .gp-val{font:500 19px var(--math);min-width:96px;text-align:center}
 .gp-val i{font-style:italic}
 .gp .nw-note i{font-style:italic}
+/* A graph that is only looked at has nothing to report, so it leaves no empty lines under itself. */
+.gp .gp-svg[role="img"]+.nw-note:empty,.gp .nw-line:empty:has(+.gp-ctl:empty){display:none}
 .gp-run{stroke:var(--ink);stroke-width:2}
 .gp-rise{stroke:var(--shu);stroke-width:2.4}
 .gp-tl{font:600 13px var(--text);fill:var(--ink);paint-order:stroke;stroke:var(--paper);stroke-width:4px;stroke-linejoin:round}

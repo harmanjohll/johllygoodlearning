@@ -239,7 +239,7 @@
     const qs = (T && T.quiz) || [], ex = (T && T.explain) || [];
     if (!qs.length && !ex.length) { body.innerHTML = '<div class="empty">The quiz for this topic is being written.</div>'; return; }
     const last = S.store.get('quiz', t.id, null);
-    body.innerHTML = `${qs.length ? `<div class="panel"><h3>Quick quiz</h3><p class="meta">${plural(qs.length, 'question')}, one attempt each, with the reason shown after every answer. ${last ? `Last time: ${last.first} of ${last.questions}.` : ''}</p><div class="row"><a class="btn subj big" href="#/q/${t.id}">${last ? 'Take it again' : 'Start the quiz'}</a></div></div>` : ''}
+    body.innerHTML = `${qs.length ? `<div class="panel"><h3>Quick quiz</h3><p class="meta">${plural(qs.length, 'question')}, one attempt each, with the reason shown after every answer. ${qs.some((q) => q.redraw) ? 'The numbers are new each time. ' : ''}${last ? `Last time: ${last.first} of ${last.questions}.` : ''}</p><div class="row"><a class="btn subj big" href="#/q/${t.id}">${last ? 'Take it again' : 'Start the quiz'}</a></div></div>` : ''}
       ${S.review ? S.review.slipPanel(t.id) : ''}
       ${ex.length ? '<div><h2>Explain it</h2><p class="small" style="margin-top:4px">Written answers, the way an exam asks. The Coach reads yours and asks about the weakest link. This is coaching, not an examiner\'s mark.</p></div>' : ''}`;
     ex.forEach((q, k) => {
@@ -344,7 +344,7 @@
     const T = S.TOPICS[tid]; const t = cat.topic(tid);
     if (!T || !T.quiz || !T.quiz.length) { location.hash = `#/t/${tid}/quiz`; return; }
     return S.play(view, {
-      subject: t.subject, title: 'Quiz', screens: T.quiz, mode: 'quiz',
+      subject: t.subject, title: 'Quiz', screens: T.quiz.map((q) => S.fresh(q)), mode: 'quiz',
       onExit: () => { location.hash = `#/t/${tid}/quiz`; },
       onDone(res, ui) {
         S.store.set('quiz', tid, { first: res.first, questions: res.questions, at: new Date().toISOString() });
@@ -353,6 +353,8 @@
         ui.screen.innerHTML = `<div><div class="ls-title">${esc(t.name)} · quiz</div><h1>${res.first} of ${res.questions}</h1></div>
           <p class="ls-text">${res.first === res.questions ? 'Every one right. Come back in a few days and see whether it has stayed.' : 'The ones you missed are the useful part: they show exactly what to go over.'}</p>
           ${again.length ? `<div><div class="lab">Worth going through again</div><ul class="take">${again.map((l) => `<li><a href="#/l/${tid}/${l.id}">${esc(l.title)}</a></li>`).join('')}</ul></div>` : ''}`;
+        const more = S.fresh.button(ui, { subject: t.subject, name: t.name, back: `#/t/${tid}/quiz`, qs: res.missed.map((i) => T.quiz[i]) });
+        if (more) ui.acts.appendChild(more);
         ui.acts.appendChild(ui.btn('Back to the topic', 'subj main', ui.leave));
       },
     });
@@ -374,6 +376,7 @@
       else if (a === 't') cleanup = topic(view, b, c);
       else if (a === 'l') cleanup = lesson(view, b, c);
       else if (a === 'q') cleanup = quiz(view, b);
+      else if (a === 'again') cleanup = S.fresh.view(view);
       else if (a === 'c' && S.check) cleanup = S.check.view(view, b, c);
       else if (a === 'mix' && S.mix) cleanup = S.mix(view, b, c);
       else if (a === 'i' && S.investigate) cleanup = S.investigate(view, b, c);
@@ -382,7 +385,7 @@
       else if (a === 'map' && S.renderMap) cleanup = S.renderMap(view, b);
       else cleanup = home(view);
     } catch (e) { console.error(e); view.innerHTML = `<div class="wrap page"><p class="lede">This page failed to open: ${esc(e.message)}</p><a class="btn" href="#/">Home</a></div>`; }
-    if (a !== 'l' && a !== 'q' && a !== 'c' && a !== 'i' && a !== 'p' && a !== 'mix') window.scrollTo(0, 0);
+    if (a !== 'l' && a !== 'q' && a !== 'c' && a !== 'i' && a !== 'p' && a !== 'mix' && a !== 'again') window.scrollTo(0, 0);
     const t = a === 't' || a === 'l' || a === 'q' || a === 'c' || a === 'i' || a === 'p' ? cat.topic(b) : a === 's' ? cat.subject(b) : null;
     document.title = `${t ? t.name + ' | ' : a === 'map' ? 'The map | ' : a === 'mix' ? 'Today\'s mix | ' : a === 'book' ? 'Lab book | ' : ''}Secondary Studio`;
   }

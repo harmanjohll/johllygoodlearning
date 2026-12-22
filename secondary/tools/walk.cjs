@@ -33,9 +33,11 @@ fs.mkdirSync(out, { recursive: true });
       const wide = []; if (over) document.querySelectorAll('body *').forEach((e) => { const r2 = e.getBoundingClientRect(); if (r2.right > window.innerWidth + 1 && r2.width > 0) wide.push(e.className || e.tagName); });
       // Maths that runs past the edge of its option, chip or panel (a .m span does not wrap, so it can be clipped without any page overflow).
       const clip = []; document.querySelectorAll('.ls .m, .ls .fr').forEach((e) => { const box = e.closest('.q-opt,.q-pick,.q-sortrow,.q-chip,.q-slot,.ls-fb,.figbox,.ls-screen'); if (!box) return; const a = e.getBoundingClientRect(), b = box.getBoundingClientRect(); if (a.width && a.right > b.right + 1) clip.push(e.textContent.slice(0, 32)); });
-      return { dash, over, wide: wide.slice(0, 5), clip: clip.slice(0, 3) };
+      const btn = [...document.querySelectorAll('.ls-acts .btn')].filter((e) => e.scrollWidth > e.clientWidth + 1).map((e) => e.textContent);
+      return { dash, over, wide: wide.slice(0, 5), clip: clip.slice(0, 3), btn };
     });
     if (r.dash.length) issues.push(`${tag}: dash in text: ${JSON.stringify(r.dash)}`);
+    if (r.btn.length) issues.push(`${tag}: a button's words do not fit: ${JSON.stringify(r.btn)}`);
     if (r.clip.length) issues.push(`${tag}: maths runs past its box: ${JSON.stringify(r.clip)}`);
     if (r.over) issues.push(`${tag}: horizontal overflow: ${r.wide.join(' | ')}`);
   };
@@ -43,7 +45,7 @@ fs.mkdirSync(out, { recursive: true });
   const solve = (wrong) => p.evaluate(([t, l, q, wrong]) => {
     const screens = window.__screens;
     const i = +document.querySelector('.ls-count').textContent.split('/')[0] - 1;
-    const sc = screens[i]; const c = document.querySelector('.ls-ctl');
+    const sc = (Studio._now && Studio._now.sc) || screens[i]; const c = document.querySelector('.ls-ctl'); // the screen as shown: a Maths question may have new numbers
     const click = (e) => e && e.dispatchEvent(new MouseEvent('click', { bubbles: true }));
     const N = Studio.num;
     if (!sc.type || sc.type === 'say') return 'say';

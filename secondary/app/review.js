@@ -17,6 +17,8 @@
      too. Ticking every point (all but one, when there are four or more)
      counts as recalled.
      Written questions come back after 2, 7, 14, 30, then 60 days.
+   - A Maths question comes back with new numbers (app/fresh.js); its place in the
+     schedule belongs to the question as first written.
    - A question is known by its wording. When a version rewords one, app/rekey.js
      lists the key it had before, so the schedule he has built up carries over.
    Route: #/mix. Storage: review/<topic>:<lesson>:<hash> and review/write:<topic>:<hash>
@@ -237,7 +239,7 @@
     if (!items.length) { location.hash = '#/'; S.toast('Nothing is due for review today'); return null; }
     const screens = items.map((e) => (e.write
       ? { type: 'mixwrite', open: true, subject: e.subject, title: e.tag, ask: e.q.q, marks: e.q.marks, points: e.q.points, model: e.q.model, topic: e.t.name, subjectName: subjName(e.subject) }
-      : Object.assign({}, e.q, { subject: e.subject, title: typeof e.q.title === 'string' ? `${e.tag} · ${e.q.title}` : e.tag })));
+      : Object.assign({}, S.fresh(e.q), { subject: e.subject, title: typeof e.q.title === 'string' ? `${e.tag} · ${e.q.title}` : e.tag })));
     return S.play(view, {
       subject: items[0].subject, title: 'Today\'s mix', screens, mode: 'quiz',
       onExit: () => { location.hash = back; },
@@ -256,6 +258,8 @@
           <div><div class="lab">When each comes back</div><ul class="mx-list">${items.map((e, k) => `<li class="s-${e.subject}${recs[k].ok ? '' : ' miss'}">${e.write ? `<i class="s-${e.subject} wr"></i>` : dot(e)}<span><b>${e.tag}</b><span>${e.line}</span></span><span class="w">${recs[k].ok ? '' : e.write ? 'Points missed, ' : 'Missed, '}${when(recs[k])}${recs[k].miss >= 2 && !recs[k].ok ? '. It keeps slipping: go back to the lesson' : ''}</span></li>`).join('')}</ul></div>
           ${again.length ? `<div><div class="lab">Worth going through again</div><ul class="take">${again.map((x) => `<li class="s-${x.subject}"><a href="${x.href}">${esc(x.title)}</a> <span class="small">${esc(x.tag)}</span></li>`).join('')}</ul></div>` : ''}
           ${after.held ? `<p class="small">${after.held} question${after.held === 1 ? '' : 's'} now recalled after a gap of four days or more.</p>` : ''}`;
+        const anew = S.fresh.button(ui, { subject: 'maths', name: 'Mathematics', back, qs: items.filter((e, k) => missed.has(k) && !e.write).map((e) => e.q) });
+        if (anew) ui.acts.appendChild(anew);
         if (more && !slip) ui.acts.appendChild(ui.btn(`Another round (${Math.min(more, ROUND)})`, 'quiet', () => S.rerender()));
         ui.acts.appendChild(ui.btn(slip ? 'Back to the topic' : 'Home', 'subj main', ui.leave));
       },
