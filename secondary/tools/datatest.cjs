@@ -1,5 +1,6 @@
 // The data widgets of data.js, with real clicks, drags and keys: answers tapped into groups with their tallies, a bar graph and a
-// line graph built by dragging, a pictogram built from its buttons, and the slider that says what is measured and what is estimated;
+// line graph built by dragging, a pictogram built from its buttons, the slider that says what is measured and what is estimated, a pie
+// chart shared out round its rim, the best form to be left on the screen, a scale made to start above 0 and a picture made larger;
 // then every figure of the topic, whose bars, points and pictures are measured against the numbers they stand for.
 // usage: node datatest.cjs [width] [--dark] [--shots]
 const { chromium } = require('playwright');
@@ -70,7 +71,7 @@ const URL = process.env.STUDIO_URL || 'http://localhost:8780/secondary/index.htm
   expect('tally: ten journeys', JSON.stringify(await p.$$eval('#mt-host [data-g] b', (e) => e.map((x) => +x.textContent))) === '[2,4,3,1]' && (await call('check')).ok); await fits('tally journeys');
   await mount('tallyup', L[0][1]); await call('lock'); // the player locks with lock(true)
   const SIM = await p.evaluate(() => Studio.TOPICS['m-data'].simulate.map((s) => s.widget));
-  await mount('tallyup', SIM[0], { free: true });
+  await mount('tallyup', SIM[0], { free: true, figure: true });
   for (const it of SIM[0].items) await click(`[data-g="${it.g[0]}"]`);
   const by = await p.$$eval('#mt-host [data-g] b', (e) => e.map((x) => +x.textContent)); await click('[data-k="1"]');
   expect('tally: a new sort starts empty', (await text('.tot b')) === '0'); for (const it of SIM[0].items) await click(`[data-g="${it.g[1]}"]`);
@@ -106,20 +107,68 @@ const URL = process.env.STUDIO_URL || 'http://localhost:8780/secondary/index.htm
   await mount('chart', F); await call('reveal'); expect('slider: reveal is right', (await call('check')).ok && (await call('ready')));
 
   /* one set of numbers in three forms */
-  await mount('chart', SIM[1], { free: true }); await fits('forms bar'); await drag(0, 16); await fits('forms bar at the top'); await drag(0, SIM[1].vals[0]); const tot = await read();
+  await mount('chart', SIM[1], { free: true, figure: true }); await fits('forms bar'); await drag(0, 16); await fits('forms bar at the top'); await drag(0, SIM[1].vals[0]); const tot = await read();
   await press('Pictogram'); expect('forms: same total', (await read()) === tot && (await pics()).join() === SIM[1].vals.map((v) => v / 2).join(), await read()); await fits('forms pictogram'); await row(0, 1, 1);
   await press('Line graph'); expect('forms: a change is kept', (await vals())[0] === SIM[1].vals[0] + 1, `${await vals()}`); await drag(3, 3); await press('Bar graph'); expect('forms: and drawn', (await vals())[3] === 3); await fits('forms bar again');
   await press('Pictogram'); expect('forms: an odd piece is named or shown', /Total|Could anyone/.test(await read()));
 
+  /* a pie chart, its edges dragged round the rim */
+  const span = () => p.$$eval('#mt-host path.q:not(.w)', (e) => e.map((x) => { const n = x.getAttribute('d').match(/-?[\d.]+/g).map(Number), a = (px, py) => Math.atan2(px - n[0], n[1] - py), d = ((a(n[9], n[10]) - a(n[2], n[3])) * 180) / Math.PI; return (d + 360) % 360; }));
+  const edge = async (i, f) => { const q = await p.evaluate(([i]) => { const h = document.querySelector(`#mt-host .hit[data-e="${i}"]`).getBoundingClientRect(), c = document.querySelector('#mt-host .rim').getBoundingClientRect(); return [h.left + h.width / 2, h.top + h.height / 2, c.left + c.width / 2, c.top + c.height / 2, c.width / 2]; }, [i]);
+    const from = Math.atan2(q[0] - q[2], q[3] - q[1]), to = f * 2 * Math.PI; let d = to - from; if (d > Math.PI) d -= 2 * Math.PI; if (d < -Math.PI) d += 2 * Math.PI;
+    await p.mouse.move(q[0], q[1]); await p.mouse.down(); for (let k = 1; k <= 8; k++) { const a = from + (d * k) / 8; await p.mouse.move(q[2] + q[4] * Math.sin(a), q[3] - q[4] * Math.cos(a)); } await p.mouse.up(); };
+  for (const [k, cfg] of L[3].map((x, i) => [['pupils', 'day', 'money'][i], x])) {
+    const T = cfg.vals.reduce((a, b) => a + b, 0), cum = cfg.vals.slice(0, -1).map((x, i) => cfg.vals.slice(0, i + 1).reduce((a, b) => a + b, 0));
+    await mount('pie', cfg); expect(`pie ${k}: not ready at first`, !(await call('ready'))); await fits(`pie ${k} start`);
+    await edge(0, (cum[0] + (cfg.snap || 1) * 2) / T); const c = await call('check'); expect(`pie ${k}: a wrong share is told`, (await call('ready')) && !c.ok && c.msg.length > 20 && !/undefined|NaN/.test(c.msg), JSON.stringify(c));
+    for (let i = cum.length - 1; i >= 0; i--) await edge(i, cum[i] / T); for (let i = 0; i < cum.length; i++) await edge(i, cum[i] / T);
+    expect(`pie ${k}: dragged to the table`, (await call('check')).ok && (await span()).every((x, i) => Math.abs(x - (cfg.vals[i] / T) * 360) < 0.6), `${await span()}`); await fits(`pie ${k} built`);
+    await p.focus('#mt-host .hit[data-e="0"]'); await p.keyboard.press('ArrowRight'); expect(`pie ${k}: arrow keys`, !(await call('check')).ok); await p.keyboard.press('ArrowLeft'); expect(`pie ${k}: and back`, (await call('check')).ok);
+    await edge(0, 0.97); expect(`pie ${k}: an edge pushes the others along`, (await p.$$eval('#mt-host .hit', (e) => e.map((x) => +x.getAttribute('aria-valuenow')))).every((x, i, a) => !i || x >= a[i - 1])); await fits(`pie ${k} pushed`);
+    await mount('pie', cfg); await call('reveal'); expect(`pie ${k}: reveal is right`, (await call('check')).ok && (await call('ready')));
+  }
+  await mount('pie', SIM[3], { free: true, figure: true }); await fits('pie free'); const one = await span(); await press('Double every number');
+  expect('pie: doubled, the same shape', (await span()).join() === one.join() && nums(await read())[0] === 2 * SIM[3].vals.reduce((a, b) => a + b, 0), await read());
+  await press('Start again'); await click('[data-i="0"][data-d="1"]'); expect('pie: one more changes every angle', (await span()).every((x, i) => Math.abs(x - one[i]) > 0.5) && /31 pupils/.test(await read()), await read()); await fits('pie free changed');
+  for (let i = 0; i < 4; i++) await times(`[data-i="${i}"][data-d="-1"]`, SIM[3].vals[i] + (i ? 0 : 1)); expect('pie: nothing left to share', /nothing yet/.test(await read()) && !/NaN/.test(await p.$eval('#mt-host', (e) => e.innerHTML)), await read());
+
+  /* the form that answers the question */
+  for (const cfg of L[4]) {
+    const t = `best ${cfg.best[0]}`, press2 = (k) => click(`[data-kind="${k}"]`); await mount('chart', cfg); expect(`${t}: look at another first`, !(await call('ready'))); await fits(`${t} at first`);
+    for (const k of cfg.kinds.filter((x) => !cfg.best.includes(x))) { await press2(k); await fits(`${t} as ${k}`); const c = await call('check'); expect(`${t}: ${k} is told why not`, !c.ok && c.msg === cfg.no[k], JSON.stringify(c)); }
+    await press2(cfg.best[0]); expect(`${t}: right`, (await call('ready')) && (await call('check')).ok); await fits(`${t} right`); await mount('chart', cfg); await call('reveal'); expect(`${t}: reveal is right`, (await call('check')).ok && (await call('ready')));
+  }
+
+  /* a scale that starts above 0, and a picture made larger */
+  const slide = (v) => p.$eval('#mt-host input[type=range]', (e, v) => { e.value = v; e.dispatchEvent(new Event('input', { bubbles: true })); }, v);
+  const tall = () => p.$$eval('#mt-host path.b0', (e) => e.map((x) => x.getBBox().height)), Z = L[5][0]; await mount('stretch', Z); await fits('stretch at 0');
+  expect('stretch: at 0 the bars are honest', !(await call('ready')) && Math.abs((await tall())[0] / (await tall())[1] - 1.3) < 0.02, `${await tall()}`);
+  await slide(30); expect('stretch: not enough yet', !(await call('check')).ok && /2\.2 times/.test((await call('check')).msg), JSON.stringify(await call('check')));
+  await slide(36); expect('stretch: four times', (await call('check')).ok && Math.abs((await tall())[0] / (await tall())[1] - 4) < 0.05 && /looks 4 times/.test(await read()), await read()); await fits('stretch at 36');
+  await slide(38); await fits('stretch at 38'); await mount('stretch', Z); await call('reveal'); expect('stretch: reveal is right', (await call('check')).ok);
+  await mount('stretch', SIM[4], { free: true, figure: true }); for (const d of SIM[4].data) { await press(d.name); for (const v of [0, d.max]) { await slide(v); await fits(`stretch ${d.name} ${v}`); const h = await tall(), a = Math.max(...d.vals), z = Math.min(...d.vals); expect(`stretch ${d.name}: true from ${v}`, Math.abs(Math.max(...h) / Math.min(...h) - (a - v) / (z - v)) < 0.06 * ((a - v) / (z - v)), `${h}`); } }
+  const G = L[5][1], size = () => p.$$eval('#mt-host svg.da-svg g', (e) => e.map((x) => { const r = x.getBoundingClientRect(); return r.width * r.height; })); await mount('enlarge', G); await fits('enlarge at 2');
+  expect('enlarge: twice as tall and wide is too much', !(await call('ready')) && /4 times the area, which is too much/.test((await call('check')).msg) && Math.abs((await size())[1] / (await size())[0] - 4) < 0.25, `${await size()}`);
+  await slide(1.2); expect('enlarge: too little', /too little/.test((await call('check')).msg)); await slide(1.4); expect('enlarge: twice the area', (await call('check')).ok && /1\.96/.test(await read()), await read()); await fits('enlarge at 1.4');
+  await mount('enlarge', G); await call('reveal'); expect('enlarge: reveal is right', (await call('check')).ok); await mount('enlarge', SIM[5], { free: true, figure: true }); await fits('enlarge free'); await slide(1); await fits('enlarge free 1'); await press('The same picture, repeated'); expect('enlarge: three of the same', (await size()).length === 4); await fits('enlarge repeated');
+
+  /* the Simulate tab, as he finds it: every panel has something to press, drag or slide */
+  await p.evaluate(() => { window.__w.destroy(); document.querySelector('#mt-host').remove(); location.hash = '#/t/m-data/simulate'; });
+  await p.waitForFunction((n) => document.querySelectorAll('.da-svg, .da-raw').length >= n, SIM.length, { timeout: 20000 }).catch(() => 0);
+  const live = await p.evaluate(() => [...document.querySelectorAll('.panel > .ls-fig')].map((f) => [...f.querySelectorAll('button, input, [role=slider]')].filter((e) => e.getBoundingClientRect().width > 0).length));
+  expect('simulate: every panel can be used', live.length >= SIM.length && live.every((x) => x > 0), live.join());
+
   /* every figure of the topic, measured: heights against the scale, pictures against the key */
-  const figs = await p.evaluate(() => { const T = Studio.TOPICS['m-data'], l = []; T.lessons.forEach((q) => q.screens.forEach((s, i) => s.fig && l.push([`${q.id} ${i + 1}`, s.fig]))); T.quiz.forEach((q, i) => q.fig && l.push([`quiz ${i}`, q.fig])); return l; });
+  const figs = await p.evaluate(() => { const T = Studio.TOPICS['m-data'], l = []; T.lessons.forEach((q) => q.screens.forEach((s, i) => s.fig && l.push([`${q.id} ${i + 1}`, s.fig]))); T.quiz.forEach((q, i) => q.fig && l.push([`quiz ${i}`, q.fig])); T.paper.forEach((q) => l.push([`paper ${q.id}`, q.fig])); return l.flatMap(([t, f]) => (f.type === 'sheet' ? f.of.map((x, k) => [`${t} ${'ab'[k]}`, x]) : [[t, f]])); });
   for (const [tag, f] of figs) {
-    if (!['chart', 'tallyup'].includes(f.type)) continue;
+    if (!['chart', 'tallyup', 'pie', 'stretch', 'enlarge'].includes(f.type)) continue;
     await mount(f.type, f, { figure: true }); await fits(`fig ${tag}`);
     expect(`fig ${tag}: nothing to press`, !(await p.$('#mt-host button, #mt-host .hit')));
+    if (f.type === 'pie' && !f.pies && !f.tilt) { const T = f.vals.reduce((a, b) => a + b, 0), got = await span(); expect(`fig ${tag}: angles`, got.every((x, i) => Math.abs(x - (f.vals[i] / T) * 360) < 0.8), `${got}`); (f.tags || []).forEach((t, i) => { if (/^[\d.]+°$/.test(t)) expect(`fig ${tag}: ${t} is drawn`, Math.abs(parseFloat(t) - (f.vals[i] / T) * 360) < 0.01); }); }
+    if (f.type === 'stretch') { const h = await tall(); expect(`fig ${tag}: bars`, h.every((x, i) => Math.abs(x / h[0] - (f.vals[i] - f.from) / (f.vals[0] - f.from)) < 0.02), `${h}`); }
     if (f.type !== 'chart') continue;
     if (f.kind === 'pict') { const got = await pics(); expect(`fig ${tag}: pictures`, got.every((x, i) => Math.abs(x - f.vals[i] / f.key.each) < 0.02), `${got}`); continue; }
-    const got = await p.evaluate((kind) => { const s = document.querySelector('#mt-host svg.da-svg'), t = [...s.querySelectorAll('.t')].map((e) => [+e.textContent.replace(/\s/g, ''), +e.getAttribute('y') - 4]), v = (y) => t[0][0] + ((y - t[0][1]) / (t[t.length - 1][1] - t[0][1])) * (t[t.length - 1][0] - t[0][0]); return kind === 'bar' ? [...s.querySelectorAll('.b0, .b1')].map((e) => { const b = e.getBBox(); return v(b.y); }) : [...s.querySelectorAll('.d')].map((e) => v(+e.getAttribute('cy'))); }, f.kind);
+    const got = await p.evaluate((kind) => { const s = document.querySelector('#mt-host svg.da-svg'), t = [...s.querySelectorAll('.t')].map((e) => [+e.textContent.replace(/\s/g, '').replace('−', '-'), +e.getAttribute('y') - 4]), v = (y) => t[0][0] + ((y - t[0][1]) / (t[t.length - 1][1] - t[0][1])) * (t[t.length - 1][0] - t[0][0]); return kind === 'bar' ? [...s.querySelectorAll('.b0, .b1')].map((e) => { const b = e.getBBox(); return v(b.y); }) : [...s.querySelectorAll('.d')].map((e) => v(+e.getAttribute('cy'))); }, f.kind);
     const want = f.sets ? f.sets.flatMap((s) => s.vals) : f.vals, tol = (f.y.to - (f.y.from || 0)) / 300;
     expect(`fig ${tag}: true to scale`, got.length === want.length && got.every((x, i) => Math.abs(x - want[i]) < tol), `${got.map((x) => x.toFixed(1))} for ${want}`);
   }
