@@ -10,16 +10,19 @@
    out: only halves and quarters of a circle are used, as in Primary Six.
    Interactives are in widgets/mensure.js (flat figures) and
    widgets/solids.js (solids).
-   Lessons so far: Parallelograms, Trapeziums, Composite figures, Units
-   of area and volume, Prisms and cylinders.
+   Lessons: Parallelograms, Trapeziums, Composite figures, Units of area
+   and volume, Prisms and cylinders, Surface area, Composite solids.
    Flagged:
    - Every figure is drawn to scale, so an answer can be checked by eye.
    - The running track: in lane 1 of a standard track a lap is 400.000 m,
      measured at a radius of 36.80 m, 0.30 m out from the inner edge
      (Wikipedia, Running track, the lane table, read 22 Dec 2026). The
      straights of 84.39 m follow from those two figures.
-   - The parking bays, the drain, the roof, the lawn, the tent and the
-     pool are made up, with sizes chosen to be believable.
+   - The parking bays, the drain, the roof, the lawn, the tents, the
+     pool, the pipe, the steps, the trough, the cake and the heat sink
+     are made up, with sizes chosen to be believable.
+   - Metal and cardboard are taken as having no overlaps, and the screens
+     that depend on it say so.
    - The syllabus names cm² and m², and cm³ and m³. Square and cubic
      millimetres are used only to fill a square and a cube small enough
      to count, and litres because Primary Five taught them.
@@ -58,20 +61,24 @@
   const arch = (w, h, o = {}) => ({ type: 'mfig', shapes: [{ d: [[0, h], [0, 0], [w, 0], [w, h], ['A', w / 2, 0, 0, h]] }], reach: [[0, h + w / 2]], dash: [[[0, h], [w, h]]],
     dims: [dim([0, 0], [w, 0], `${num(w)} ${o.u || 'cm'}`, -15), dim([0, 0], [0, h], `${num(h)} ${o.u || 'cm'}`, 16)], w: 200, h: o.H || 170, aria: `A rectangle ${num(w)} by ${num(h)} with a semicircle on its top side` });
 
-  /** A triangular prism lying down: base b, height h and length len, in u, with its cross section coloured. */
-  const wedge = (b, h, len, o = {}) => { const u = o.u || 'cm', at = o.at == null ? b / 2 : o.at; return { type: 'sofig', parts: [{ poly: [[0, 0], [b, 0], [at, h]], len, hi: !o.plain }], dash: [[[at, 0, 0], [at, h, 0]]],
-    dims: [{ a: [0, 0, 0], b: [b, 0, 0], text: `${num(b)}\u00a0${u}`, off: -15 }, { a: [b, 0, 0], b: [b, 0, len], text: `${num(len)}\u00a0${u}`, off: -14 }, { plain: true, a: [at, 0, 0], b: [at, h, 0], text: `${num(h)}\u00a0${u}` }],
+  /** A triangular prism lying down: base b, height h and length len, in u, with its cross section coloured; slant names a sloping side. */
+  const wedge = (b, h, len, o = {}) => { const u = o.u || 'cm', at = o.at == null ? b / 2 : o.at; return { type: 'sofig', parts: [{ poly: [[0, 0], [b, 0], [at, h]], len, hi: !o.plain }], dash: at === 0 ? [] : [[[at, 0, 0], [at, h, 0]]],
+    dims: [{ a: [0, 0, 0], b: [b, 0, 0], text: `${num(b)}\u00a0${u}`, off: -15 }, { a: [b, 0, 0], b: [b, 0, len], text: `${num(len)}\u00a0${u}`, off: -14 }, { plain: true, a: [at, 0, 0], b: [at, h, 0], text: `${num(h)}\u00a0${u}`, dx: at === 0 ? -24 : 0 }].concat(!o.slant ? [] : at === 0 ? [{ plain: true, a: [b, 0, 0], b: [0, h, 0], text: o.slant, dx: -20, dy: 12 }] : [{ plain: true, a: [0, 0, 0], b: [at, h, 0], text: o.slant, dx: -20, dy: -5 }]),
     w: 230, h: 140, aria: `A triangular prism. Its cross section is a triangle with a base of ${num(b)}\u00a0${u} and a height of ${num(h)}\u00a0${u}, and the prism is ${num(len)}\u00a0${u} long` }; };
   /** A pool: the long side is a trapezium, L long, a deep at one end and b at the other, and the pool is w wide. */
   const pool = (L, a, b, w) => ({ type: 'sofig', parts: [{ poly: [[0, b], [L, b], [L, 0], [0, b - a]], len: w }],
     dims: [{ a: [0, b, 0], b: [0, b - a, 0], text: `${num(a)}\u00a0m`, off: -18 }, { a: [L, b, w], b: [L, 0, w], text: `${num(b)}\u00a0m`, off: 18 }, { a: [0, b, w], b: [L, b, w], text: `${num(L)}\u00a0m`, off: 14 }, { a: [0, b, 0], b: [0, b, w], text: `${num(w)}\u00a0m`, off: 14 }],
     w: 250, h: 140, aria: `A pool ${num(L)}\u00a0m long and ${num(w)}\u00a0m wide. It is ${num(a)}\u00a0m deep at one end and ${num(b)}\u00a0m deep at the other, with a bottom that slopes evenly` });
 
+  /** A square block with a cylinder standing on it. */
+  const STAND = { type: 'sofig', parts: [{ poly: [[0, 0], [20, 0], [20, 5], [0, 5]], len: 20 }, { round: 7, axis: 'y', len: 10, at: [3, 5, 3] }],
+    dims: [{ a: [0, 0, 0], b: [20, 0, 0], text: '20\u00a0cm', off: -15 }, { a: [20, 0, 0], b: [20, 0, 20], text: '20\u00a0cm', off: -14 }, { a: [0, 0, 0], b: [0, 5, 0], text: '5\u00a0cm', off: 15 }, { a: [3, 5, 10], b: [3, 15, 10], text: '10\u00a0cm', off: 14 }, { plain: true, a: [3, 15, 10], b: [17, 15, 10], text: '14\u00a0cm' }],
+    w: 220, h: 170, aria: 'A block 20\u00a0cm by 20\u00a0cm and 5\u00a0cm high, with a cylinder standing on it. The cylinder is 14\u00a0cm across and 10\u00a0cm high' };
+
   S.topic({
     id: 'm-mens', subject: 'maths', floor: 1,
     unit: 'Sec 1: area, volume and surface area',
-    blurb: 'New formulas here grow out of ones you know. A parallelogram is a rectangle with one end moved, a trapezium is half a parallelogram, and most of the shapes around you are simple ones put together or cut away. A prism is one slice repeated. You will find areas, perimeters and volumes by seeing how each figure is made.',
-    coming: ['Surface area', 'Composite solids'],
+    blurb: 'New formulas here grow out of ones you know. A parallelogram is a rectangle with one end moved, a trapezium is half a parallelogram, and most of the shapes around you are simple ones put together or cut away. A prism is one slice repeated. Unfolded, it is a row of rectangles with two ends. You will find areas, volumes and surface areas by seeing how each thing is made.',
 
     lessons: [
       /* ---------------- 1 ---------------- */
@@ -462,6 +469,167 @@
         say: { prompt: 'Why does one rule, area of cross section × length, work for a box, a tent and a tin?',
           ref: 'Each of them has the same cross section all the way along. Cut into slices 1\u00a0cm thick, every slice holds the same volume, and that volume in cm³ is the same number as the area of the cross section in cm². The length in cm says how many slices there are.' },
       },
+
+      /* ---------------- 6 ---------------- */
+      {
+        id: 'surface', title: 'Surface area', mins: 8, ideas: ['m-vol'],
+        goal: 'Find the surface area of a prism or a cylinder by opening it out flat.',
+        screens: [
+          { type: 'widget', title: 'How much cardboard?',
+            text: 'This box is a triangular prism, folded from one sheet of cardboard. Unfold it to see how much cardboard it takes.',
+            ask: 'Unfold the box, then tap every face to count its area.',
+            widget: { type: 'unfold', solid: 'tri', goal: { count: true } },
+            hint: 'There are five faces. Three are rectangles and two are triangles.',
+            why: `From left to right, the rectangles are ${M('5 × 6 = 30')}, ${M('4 × 6 = 24')} and ${M('3 × 6 = 18')}, and each triangle is ${M('½ × 4 × 3 = 6')}. That is ${M('30 + 24 + 18 + 6 + 6 = 84')}, or 84\u00a0cm² of cardboard.` },
+          { type: 'say', title: 'Surface area',
+            text: [`The ${term('surface area')} of a solid is the total area of its outside. The flat shape that folds up to make it is its ${term('net')}.`,
+              'In the net of a prism, the side faces lie in a row and make one large rectangle. It is as long as the perimeter of the cross section. The two ends are left over.'],
+            fig: { type: 'unfold', static: true, solid: 'tri', at: 0 } },
+          { type: 'number', title: 'The sides in one go',
+            text: 'This box has a cross section 4\u00a0cm by 3\u00a0cm, and it is 5\u00a0cm high.',
+            fig: { type: 'unfold', static: true, solid: 'box', at: 0 },
+            ask: 'What is its surface area?', answer: 94, unit: 'cm²',
+            hint: 'How long is the row of four side faces?',
+            hint2: 'The row is 14\u00a0cm long and 5\u00a0cm high. Then add the two ends.',
+            why: `The perimeter of the cross section is ${M('4 + 3 + 4 + 3 = 14')}, so the four sides together are ${M('14 × 5 = 70')}. Each end is ${M('4 × 3 = 12')}. The surface area is ${M('70 + 12 + 12 = 94')}, or 94\u00a0cm².` },
+          { type: 'choice', title: 'A tent with no floor',
+            text: 'A tent is open to the ground, so it has two sloping sides and two ends, but no floor.',
+            fig: wedge(2.4, 1.6, 3, { u: 'm', slant: '2\u00a0m' }),
+            ask: 'Which working gives the area of canvas it needs, in m²?',
+            options: ['2 × (2 × 3) + 2 × (½ × 2.4 × 1.6)', '2 × (1.6 × 3) + 2 × (½ × 2.4 × 1.6)', '2 × (2 × 3) + 2.4 × 3 + 2 × (½ × 2.4 × 1.6)', '½ × 2.4 × 1.6 × 3'], answer: 0,
+            wrong: { 1: 'The 1.6\u00a0m is the height inside the tent. How wide is a sloping side?', 2: 'One of those rectangles is lying on the ground. Is it made of canvas?', 3: 'That is the volume of air inside the tent.' },
+            hint: 'Picture the canvas laid out flat. Which pieces are there?',
+            why: `Each sloping side is a rectangle 2\u00a0m by 3\u00a0m, and each end is a triangle. The canvas is ${M('2 × 6 + 2 × 1.92 = 15.84')}, or 15.84\u00a0m². Before you add, ask which faces are really there.` },
+          { type: 'widget', title: 'A tin, unrolled',
+            text: 'A tin has a radius of 2\u00a0cm and is 5\u00a0cm high. Its side is curved, so it has no flat face to measure.',
+            ask: 'Unroll the tin, and watch where the curved side goes.',
+            widget: { type: 'unfold', solid: 'can', q: true, goal: { open: true } },
+            why: 'Flat, the curved side is a rectangle, with a circle above and a circle below. The height of the rectangle is the height of the tin. Its other side was wrapped round the tin.' },
+          { type: 'choice', title: 'The other side',
+            fig: { type: 'unfold', static: true, solid: 'can', at: 0, q: true },
+            ask: 'Which length is marked with the question mark, in cm?',
+            options: ['2 × π × 2, once round the rim', 'π × 2 × 2, the space inside the rim', '2 × 2, straight across the rim', 'π × 2, halfway round the rim'], answer: 0,
+            wrong: { 1: 'That is the area of a circle. We need a length.', 2: 'That goes across the tin. The side of the rectangle was wrapped round it.', 3: 'Press the two ends of the rectangle together again. How far round does it reach?' },
+            hint: 'Roll the rectangle up again in your mind. Which part of the circle does its edge touch?',
+            why: `The edge of the rectangle fits exactly once round the circle, so it is the circumference: ${M('2 × π × 2 ≈ 12.6')}, or about 12.6\u00a0cm.` },
+          { type: 'say', title: 'A rectangle and two circles',
+            text: [`The ${term('curved surface')} of a cylinder unrolls into a rectangle ${M('2πr')} by ${M('h')}, so its area is ${M('2πrh')}.`,
+              `A closed tin also has two circles, each with an area of ${M('πr²')}. The whole surface is ${M('2πrh + 2πr²')}. If you forget it, sketch the net.`],
+            fig: { type: 'unfold', static: true, solid: 'can', at: 0, letters: true } },
+          { type: 'number', title: 'The biscuit tin again',
+            text: 'The biscuit tin from the last lesson is 14\u00a0cm across and 10\u00a0cm high, with a lid. Leave out the small overlaps where the metal is joined.',
+            fig: { type: 'canfig', r: 7, h: 10, dText: '14\u00a0cm', hText: '10\u00a0cm', aria: 'A cylinder 14\u00a0cm across and 10\u00a0cm high' },
+            ask: 'What area of metal does it take? Take π as 22/7.', answer: 748, unit: 'cm²', tol: 1.5,
+            hint: 'Find the rectangle first, then the two circles.',
+            hint2: 'The rectangle is 44\u00a0cm by 10\u00a0cm, and each circle is 154\u00a0cm².',
+            why: `Once round the tin is ${M('2 × 22/7 × 7 = 44')}, so the curved surface is ${M('44 × 10 = 440')}. Each circle is ${M('22/7 × 7 × 7 = 154')}. Together they make ${M('440 + 154 + 154 = 748')}, or 748\u00a0cm².` },
+          { type: 'sort', title: 'Which parts are there?', text: 'Real things often have a part missing, so decide what to count before you calculate.',
+            ask: 'For the outside of each one, which areas would you add?', bins: ['Curved surface only', 'Curved surface and one circle', 'Curved surface and two circles'],
+            items: [['The paper label round a tin', 0], ['A sealed tin of soup', 2], ['A paper cup with straight sides', 1], ['A cardboard tube, open at both ends', 0], ['A new candle', 2], ['A bucket shaped like a cylinder', 1]],
+            hint: 'Does it have a lid? Does it have a base?',
+            why: 'A label or an open tube is only the rectangle. A cup or a bucket has a base but no lid. A closed tin or a candle has both circles.' },
+          { type: 'choice', title: 'Same volume, same metal?',
+            text: 'Two closed tins hold exactly the same amount. One has a radius of 5\u00a0cm and is 16\u00a0cm high. The other has a radius of 10\u00a0cm and is 4\u00a0cm high.',
+            ask: 'Which tin takes less metal?',
+            options: ['The one with a radius of 5\u00a0cm', 'The one with a radius of 10\u00a0cm', 'Both take the same, as their volumes are equal', 'We cannot tell without the thickness of the metal'], answer: 0,
+            wrong: { 1: 'It is short, but its two circles are large. Work out both areas as a number times π.', 2: 'The volumes are both 400 × π. Work out the areas before you decide.', 3: 'Suppose the metal is equally thick. Then the areas decide it.' },
+            hint: 'Leave π in your working, and find 2 × π × r × h + 2 × π × r² for each tin.',
+            why: `The narrow tin has ${M('160 × π + 50 × π = 210 × π')}, about 660\u00a0cm². The wide one has ${M('80 × π + 200 × π = 280 × π')}, about 880\u00a0cm². Equal volumes can have very different surface areas.` },
+          { type: 'number', title: 'How many turns?',
+            text: 'A paint roller is a cylinder 7\u00a0cm across and 25\u00a0cm long. It rolls without slipping, and no strip of wall is painted twice.',
+            fig: { type: 'sofig', parts: [{ round: 3.5, len: 25 }], dims: [{ a: [0, 0, 0], b: [7, 0, 0], text: '7\u00a0cm', off: -15 }, { a: [7, 0, 0], b: [7, 0, 25], text: '25\u00a0cm', off: -12 }], w: 190, h: 110, aria: 'A roller lying on its side, 7\u00a0cm across and 25\u00a0cm long' },
+            ask: 'How many full turns does it take to paint 1.1\u00a0m² of wall? Take π as 22/7.', answer: 20, unit: 'turns', tol: 0.05,
+            hint: 'What shape of paint does one full turn leave on the wall?',
+            hint2: 'One turn leaves a rectangle 22\u00a0cm by 25\u00a0cm. How many cm² is 1.1\u00a0m²?',
+            why: `One turn prints the curved surface on the wall: ${M('22/7 × 7 × 25 = 550')}, or 550\u00a0cm². The wall is ${M('1.1 × 10\u00a0000 = 11\u00a0000')}, in cm², so it takes ${M('11\u00a0000 ÷ 550 = 20')} turns.` },
+        ],
+        takeaways: [
+          'The surface area of a solid is the area of its net: every face on the outside, added up.',
+          'The side faces of a prism make one rectangle, as long as the perimeter of its cross section.',
+          'The curved surface of a cylinder unrolls into a rectangle 2πr by h, so its area is 2πrh. Each circle adds πr².',
+        ],
+        say: { prompt: 'Why is the curved surface of a cylinder 2πrh?',
+          ref: 'Cut the curved side straight down and unroll it, and it becomes a rectangle. One side of the rectangle is the height, h. The other side went exactly once round the circle, so it is the circumference, 2πr. The area is 2πr × h, which is 2πrh.' },
+      },
+
+      /* ---------------- 7 ---------------- */
+      {
+        id: 'solids', title: 'Composite solids', mins: 8, ideas: ['m-vol'],
+        goal: 'Find the volume and the surface area of a solid made by joining simpler ones or cutting pieces away.',
+        screens: [
+          { type: 'widget', title: 'Glue them together',
+            text: 'Two cubes have edges of 4\u00a0cm and 2\u00a0cm. Apart, their surface areas are 96\u00a0cm² and 24\u00a0cm².',
+            ask: 'Glue the small cube on top, then at the side. What happens to the volume, and to the surface area?',
+            widget: { type: 'joinup', goal: true },
+            hint: 'Each time, look for the faces you can no longer touch.',
+            why: `The volume stays at ${M('64 + 8 = 72')}, in cm³, wherever the small cube goes. The surface area falls by ${M('2 × 4 = 8')}, in cm², because the glue hides one square of 4\u00a0cm² on each cube.` },
+          { type: 'say', title: 'Volume and surface',
+            text: [`A ${term('composite solid')} is made from simpler ones, joined together or with pieces cut away.`,
+              'For its volume, add the parts or take away what is missing. For its surface area, walk round the outside in your mind and count only what you could touch. Where two parts meet, both faces are hidden.'],
+            fig: { type: 'joinup', static: true, at: 'top', out: false } },
+          { type: 'number', title: 'A stand for a trophy',
+            text: 'A wooden stand is a square block with a cylinder on top. The cylinder is 14\u00a0cm across and 10\u00a0cm high.',
+            fig: STAND, ask: 'What is the volume of wood? Take π as 22/7.', answer: 3540, unit: 'cm³', tol: 1.5,
+            hint: 'Find the block and the cylinder one at a time.',
+            why: `The block is ${M('20 × 20 × 5 = 2000')}. The radius of the cylinder is 7\u00a0cm, so its volume is ${M('22/7 × 7 × 7 × 10 = 1540')}. Together they make ${M('2000 + 1540 = 3540')}, or 3540\u00a0cm³.` },
+          { type: 'choice', title: 'Its surface area',
+            text: 'The block alone has a surface area of 1200\u00a0cm². The curved surface of the cylinder is 440\u00a0cm², and each of its circles is 154\u00a0cm².',
+            fig: STAND, ask: 'Which working gives the surface area of the whole stand, in cm²?',
+            options: ['1200 + 440', '1200 + 440 + 154', '1200 + 440 + 154 + 154', '1200 + 440 − 154'], answer: 0, cols: true,
+            wrong: { 1: 'You counted the top of the cylinder. What did the cylinder hide on the block?', 2: 'The circle underneath the cylinder cannot be touched. It hides a circle on the block as well.', 3: 'You took away the circle hidden on the block. Now look at the very top.' },
+            hint: 'The cylinder hides a circle on the block. What does it give back at the top?',
+            why: `The cylinder covers 154\u00a0cm² of the block, but its own top is another 154\u00a0cm². They balance, so only the curved surface is extra: ${M('1200 + 440 = 1640')}, or 1640\u00a0cm².` },
+          { type: 'widget', title: 'Cut a piece out',
+            text: 'A cube with edges of 10\u00a0cm has a surface area of 600\u00a0cm². Cut one small cube, with edges of 4\u00a0cm, out of it. There are three places to try.',
+            ask: 'Try all three. In which one does the surface area stay at 600\u00a0cm²?',
+            widget: { type: 'chip', goal: true },
+            hint: 'The coloured faces are new. How many squares went, and how many came?',
+            why: 'At a corner, three squares go and three new ones appear, so the area stays the same. On an edge two go and four appear, and in a face one goes and five appear. The volume falls by 64\u00a0cm³ every time.' },
+          { type: 'number', title: 'Right through',
+            text: 'Now a square hole, 4\u00a0cm by 4\u00a0cm, is cut right through the 10\u00a0cm cube from front to back.',
+            fig: { type: 'chip', static: true, at: 'through', dims: true, out: false },
+            ask: 'What is the surface area now?', answer: 728, unit: 'cm²',
+            hint: 'What went from the front and the back? What is there inside the hole?',
+            hint2: 'Inside the hole are four rectangles, each 4\u00a0cm by 10\u00a0cm.',
+            why: `The front and the back each lose a square of ${M('4 × 4 = 16')}. The hole has four walls of ${M('4 × 10 = 40')}. So the surface area is ${M('600 − 32 + 160 = 728')}, or 728\u00a0cm². This hole takes away volume and adds surface.` },
+          { type: 'number', title: 'Cut into pieces',
+            text: 'A bar of soap is 24\u00a0cm long, with a cross section 4\u00a0cm by 5\u00a0cm. It is sliced straight across into three pieces.',
+            fig: { type: 'sofig', parts: [0, 11, 22].map((x) => ({ poly: [[0, 0], [4, 0], [4, 5], [0, 5]], axis: 'x', len: 8, at: [x, 0, 0], hi: x < 22 })), w: 270, h: 110, aria: 'A bar cut straight across into three pieces, pulled a little apart. The new faces are coloured' },
+            ask: 'By how much does the total surface area grow?', answer: 80, unit: 'cm²',
+            hint: 'Each cut is glue working backwards. How many new faces does one cut make?',
+            hint2: 'Two cuts make four new faces, each 4\u00a0cm by 5\u00a0cm.',
+            why: `Each cut makes two new faces of ${M('4 × 5 = 20')}. Two cuts make four, so the surface grows by ${M('4 × 20 = 80')}, or 80\u00a0cm², while the volume stays the same. This is why sugar dissolves sooner as small grains than as a cube.` },
+          { type: 'choice', title: 'A concrete pipe',
+            text: 'A pipe is 1\u00a0m long. It is 20\u00a0cm across on the outside and 16\u00a0cm across on the inside.',
+            fig: { type: 'sofig', parts: [{ round: 10, len: 100, bore: 8 }], dims: [{ a: [0, 0, 0], b: [20, 0, 0], text: '20\u00a0cm', off: -15 }, { plain: true, a: [2, 10, 0], b: [18, 10, 0], text: '16\u00a0cm' }, { a: [20, 0, 0], b: [20, 0, 100], text: '1\u00a0m', off: -10 }], w: 230, h: 150, aria: 'A hollow pipe lying down, 1\u00a0m long, 20\u00a0cm across on the outside and 16\u00a0cm across on the inside' },
+            ask: 'Which working gives the volume of concrete, in cm³?',
+            options: ['π × 10² × 100 − π × 8² × 100', 'π × (10 − 8)² × 100', 'π × 20² × 100 − π × 16² × 100', 'π × 10² × 1 − π × 8² × 1'], answer: 0,
+            wrong: { 1: 'That is a thin solid rod with a radius of 2\u00a0cm. Work out both and compare them.', 2: 'Are 20\u00a0cm and 16\u00a0cm the radii?', 3: 'The length must be in centimetres too.' },
+            hint: 'Fill the pipe in to make a solid cylinder. What would you then have to drill out?',
+            why: `Take the inner cylinder away from the outer one: ${M('π × 100 × 100 − π × 64 × 100 = 3600 × π')}, about 11\u00a0300\u00a0cm³. Squaring the difference, ${M('(10 − 8)²')}, gives only 4 in place of ${M('100 − 64 = 36')}.` },
+          { type: 'number', title: 'Tiles on the steps',
+            text: 'Three concrete steps are 1\u00a0m wide. Each step is 20\u00a0cm high and 30\u00a0cm deep. The top and the front of every step will be tiled.',
+            fig: { type: 'sofig', parts: [{ poly: [[0, 0], [90, 0], [90, 20], [60, 20], [60, 40], [30, 40], [30, 60], [0, 60]], len: 100, on: ['s1', 's2', 's3', 's4', 's5', 's6'] }], dims: [{ a: [0, 0, 0], b: [90, 0, 0], text: '90\u00a0cm', off: -15 }, { a: [0, 0, 0], b: [0, 60, 0], text: '60\u00a0cm', off: 15 }, { a: [90, 0, 0], b: [90, 0, 100], text: '1\u00a0m', off: -14 }], w: 240, h: 150, aria: 'Three steps, 90\u00a0cm deep and 60\u00a0cm high altogether and 1\u00a0m wide. The tops and the fronts are coloured' },
+            ask: 'What area of tiles is needed?', answer: 1.5, unit: 'm²',
+            hint: 'Lay the tiled strip out flat. How long is it from the floor to the back of the top step?',
+            hint2: 'The three tops make 90\u00a0cm and the three fronts make 60\u00a0cm.',
+            why: `The strip is ${M('3 × 30 + 3 × 20 = 150')}, or 150\u00a0cm long, which is 1.5\u00a0m. It is 1\u00a0m wide, so the area is ${M('1.5 × 1 = 1.5')}, or 1.5\u00a0m². The steps are a prism, and this is part of its row of side faces.` },
+          { type: 'number', title: 'Fins on a heat sink',
+            text: 'A block of aluminium cools a computer chip. Thin fins stand on it so that more metal touches the air. Each fin is 10\u00a0cm long, 4\u00a0cm high and 0.5\u00a0cm thick.',
+            fig: { type: 'sofig', parts: [{ poly: [[0, 0], [10, 0], [10, 2], [0, 2]], len: 10 }].concat([0, 1, 2, 3, 4].map((i) => ({ poly: [[0, 0], [0.5, 0], [0.5, 4], [0, 4]], len: 10, at: [i * 2.375, 2, 0] }))), w: 220, h: 150, aria: 'A flat square block with five thin upright fins standing on it, from front to back' },
+            ask: 'How much surface area does one fin add to the block?', answer: 84, unit: 'cm²',
+            hint: 'It hides a strip of the block. What does it give back at the top?',
+            hint2: 'Two large sides of 10\u00a0cm by 4\u00a0cm, and two narrow ends of 0.5\u00a0cm by 4\u00a0cm.',
+            why: `The top of the fin makes up for the strip it hides. Its sides add ${M('2 × 10 × 4 = 80')} and its ends ${M('2 × 0.5 × 4 = 4')}, so it adds 84\u00a0cm². The block alone has 280\u00a0cm², and five fins take it to 700\u00a0cm² with only a little more metal.` },
+        ],
+        takeaways: [
+          'The volume of a composite solid is the sum of its parts, less any piece cut away.',
+          'Its surface area counts only the outside. Where two parts meet, a face is hidden on each of them.',
+          'Cutting a solid up, or making a hole through it, can give it more surface though its volume is no larger.',
+        ],
+        say: { prompt: 'Two solids are glued together. Why can you add their volumes but not their surface areas?',
+          ref: 'Each solid takes up the same space as before, so the volumes add. But where they meet, a face of each one is covered and is no longer on the outside. So the surface area is the two surface areas added, less the hidden area twice, once for each solid.' },
+      },
     ],
 
     keyIdeas: [
@@ -473,6 +641,9 @@
       { id: 'units', text: 'Since 1\u00a0m = 100\u00a0cm, <b>1\u00a0m² = 10\u00a0000\u00a0cm² and 1\u00a0m³ = 1\u00a0000\u00a0000\u00a0cm³</b>: the 100 is used twice for an area and three times for a volume.', say: 'How many cm² are in 1\u00a0m², how many cm³ are in 1\u00a0m³, and why?' },
       { id: 'prism', text: 'The volume of a <b>prism</b> is area of cross section × length, because its cross section is the same all the way along.', say: 'What is the volume of a prism, and why?' },
       { id: 'cylinder', text: `The volume of a <b>cylinder</b> is ${M('πr²h')}: the area of its circular cross section, ${M('πr²')}, times its height or length, ${M('h')}.`, say: 'What is the volume of a cylinder, and where does each part come from?' },
+      { id: 'surf', text: 'The <b>surface area</b> of a solid is the area of its net: every face on the outside, added up. In a prism the side faces make one rectangle, perimeter of cross section × length.', say: 'What is the surface area of a solid, and what is the quick way with a prism?' },
+      { id: 'curved', text: `The <b>curved surface</b> of a cylinder unrolls into a rectangle, so its area is ${M('2πrh')}. A closed cylinder has two circles as well: ${M('2πrh + 2πr²')}.`, say: 'What is the surface area of a closed cylinder, and why?' },
+      { id: 'solids', text: 'For a <b>composite solid</b>, volumes add or take away. Surface area counts only the outside, so where two parts meet, a face is hidden on each of them.', say: 'How do you find the volume and the surface area of a composite solid?' },
     ],
     glossary: [
       { term: 'area', def: 'How much surface a flat shape covers, measured in squares such as cm² or m².' },
@@ -486,7 +657,11 @@
       { term: 'volume', def: 'How much space a solid takes up, measured in cubes such as cm³ or m³.' },
       { term: 'cross section', def: 'The shape you see when you cut straight across a solid.' },
       { term: 'prism', def: 'A solid with flat faces whose cross section is the same all the way along.' },
-      { term: 'cylinder', def: 'A solid whose cross section is the same circle all the way along, such as a tin or a pipe.' },
+      { term: 'cylinder', def: 'A solid whose cross section is the same circle all the way along, such as a tin or a rod.' },
+      { term: 'surface area', def: 'The total area of the outside of a solid, measured in squares such as cm² or m².' },
+      { term: 'net', def: 'The flat shape that folds up to make a solid.' },
+      { term: 'curved surface (of a cylinder)', def: 'The side of a cylinder, without its circles. Unrolled, it is a rectangle 2πr by h.' },
+      { term: 'composite solid', def: 'A solid made from simpler ones, joined together or with pieces cut away.' },
     ],
 
     quiz: [
@@ -554,6 +729,69 @@
         (n, a, b) => ({ text: `A glass tank has a rectangular base, ${a}\u00a0cm by ${b}\u00a0cm. It is empty at first, and ${n} litres of water are poured in.`, ask: 'How deep is the water? Remember that 1 litre = 1000\u00a0cm³.', answer: (n * 1000) / (a * b),
           why: `The base is ${M(`${a} × ${b} = ${a * b}`)}, or ${a * b}\u00a0cm², and ${n} litres is ${big(n * 1000)}\u00a0cm³. Base area × depth is the volume, so the depth is ${M(`${big(n * 1000)} ÷ ${a * b} = ${num((n * 1000) / (a * b))}`)}, or ${num((n * 1000) / (a * b))}\u00a0cm.` }),
         (r) => { const b = r.pick([10, 15, 20, 25, 30]), a = b + r.pick([5, 10, 15, 20]), n = r.int(2, 12), d = (n * 1000) / (a * b); return Number.isInteger(d * 2) && d >= 4 && d <= 30 ? [n, a, b] : null; }),
+
+      vary({ lesson: 'surface', type: 'number', unit: 'cm²', ask: 'What is the surface area of this prism?' }, [4, 3, 5, 8],
+        (b, h, c, len) => ({ text: 'The cross section of this prism is a triangle with a right angle.', fig: wedge(b, h, len, { plain: true, at: 0, slant: `${num(c)}\u00a0cm` }), answer: b * h + (b + h + c) * len,
+          why: `The three side faces make a rectangle ${M(`${num(b)} + ${num(h)} + ${num(c)} = ${num(b + h + c)}`)}\u00a0cm long, so together they are ${M(`${num(b + h + c)} × ${len} = ${num((b + h + c) * len)}`)}. The two triangles together are ${M(`${num(b)} × ${num(h)} = ${num(b * h)}`)}. The surface area is ${M(`${num((b + h + c) * len)} + ${num(b * h)} = ${num(b * h + (b + h + c) * len)}`)}, or ${num(b * h + (b + h + c) * len)}\u00a0cm².` }),
+        (r) => { const [b, h, c] = r.pick([[4, 3, 5], [3, 4, 5], [8, 6, 10], [6, 8, 10], [12, 5, 13], [4.5, 6, 7.5], [6, 4.5, 7.5]]); return [b, h, c, r.int(5, 14)]; }),
+      vary({ lesson: 'surface', type: 'choice', answer: 0, cols: true }, [4, 11],
+        (r, h) => ({ text: `A paper label goes once round a tin and covers all of its curved side, with no overlap. The tin has a radius of ${r}\u00a0cm and is ${h}\u00a0cm high.`, ask: 'Which working gives the area of the label, in cm²?', options: [`2 × π × ${r} × ${h}`, `π × ${r}² × ${h}`, `π × ${r} × ${h}`, `2 × π × ${r}²`],
+          why: `Laid flat, the label is a rectangle. Its height is ${h}\u00a0cm, and its length went once round the tin, so it is the circumference, ${M(`2 × π × ${r}`)}. The area is ${M(`2 × π × ${r} × ${h}`)}.` }),
+        (r) => { const a = r.int(3, 8), h = r.int(7, 16); return a !== h ? [a, h] : null; }),
+      vary({ lesson: 'surface', type: 'number', unit: 'cm²', tol: 2 }, [7, 20],
+        (r, h) => ({ text: `A bucket is a cylinder with a base but no lid. Its radius is ${r}\u00a0cm and it is ${h}\u00a0cm high.`, ask: 'What is the area of its outside? Take π as 22/7.', answer: (44 * r * h) / 7 + (22 * r * r) / 7,
+          why: `Once round the bucket is ${M(`2 × (22 ÷ 7) × ${r} = ${(44 * r) / 7}`)}, so the curved surface is ${M(`${(44 * r) / 7} × ${h} = ${(44 * r * h) / 7}`)}. The base is ${M(`(22 ÷ 7) × ${r} × ${r} = ${(22 * r * r) / 7}`)}. With no lid, the area is ${M(`${(44 * r * h) / 7} + ${(22 * r * r) / 7} = ${(44 * r * h + 22 * r * r) / 7}`)}, or ${(44 * r * h + 22 * r * r) / 7}\u00a0cm².` }),
+        (r) => { const a = r.pick([7, 14]); return [a, r.int(a + 2, a === 7 ? 24 : 30)]; }),
+
+      vary({ lesson: 'solids', type: 'number', unit: 'cm²' }, [6, 3],
+        (a, b) => ({ text: `A cube with edges of ${b}\u00a0cm is glued onto the middle of one face of a cube with edges of ${a}\u00a0cm.`, ask: 'What is the surface area of the solid they make?', answer: 6 * a * a + 4 * b * b,
+          why: `Apart, the cubes have ${M(`6 × ${a * a} = ${6 * a * a}`)} and ${M(`6 × ${b * b} = ${6 * b * b}`)}, in cm². The glue hides a square of ${b * b}\u00a0cm² on each of them, so the surface area is ${M(`${6 * a * a} + ${6 * b * b} − 2 × ${b * b} = ${6 * a * a + 4 * b * b}`)}, or ${6 * a * a + 4 * b * b}\u00a0cm².` }),
+        (r) => { const a = r.int(4, 10); return [a, r.int(2, a - 1)]; }),
+      vary({ lesson: 'solids', type: 'choice', answer: 0 }, [12, 10, 5, 3],
+        (L, W, H, r) => ({ text: `A wooden block is ${L}\u00a0cm by ${W}\u00a0cm, and ${H}\u00a0cm high. A round hole with a radius of ${r}\u00a0cm is drilled straight down through it.`, ask: 'Which working gives the volume of wood that is left, in cm³?', options: [`${L} × ${W} × ${H} − π × ${r}² × ${H}`, `${L} × ${W} × ${H} − 2 × π × ${r} × ${H}`, `${L} × ${W} × ${H} − π × ${2 * r}² × ${H}`, `${L} × ${W} × ${H} − π × ${r}²`],
+          why: `The hole is a cylinder with a radius of ${r}\u00a0cm, and it is as long as the block is high, ${H}\u00a0cm. Take its volume, ${M(`π × ${r}² × ${H}`)}, away from the volume of the block, ${M(`${L} × ${W} × ${H} = ${L * W * H}`)}.` }),
+        (r) => { const q = r.int(3, 5), W = 2 * q + r.int(2, 6), L = W + r.int(1, 6), H = r.int(4, 12); return H !== q && H !== 2 * q ? [L, W, H, q] : null; }),
+      vary({ lesson: 'solids', type: 'number', unit: 'cm²' }, [6, 4, 24, 4],
+        (a, b, L, n) => ({ text: `A wooden bar is ${L}\u00a0cm long, with a cross section ${a}\u00a0cm by ${b}\u00a0cm. It is sawn straight across into ${n} equal pieces.`, ask: 'By how much does the total surface area grow?', answer: 2 * (n - 1) * a * b,
+          why: `It takes ${n - 1} ${n === 2 ? 'cut' : 'cuts'} to make ${n} pieces, and each cut makes two new faces of ${M(`${a} × ${b} = ${a * b}`)}, in cm². The surface grows by ${M(`2 × ${n - 1} × ${a * b} = ${2 * (n - 1) * a * b}`)}, or ${2 * (n - 1) * a * b}\u00a0cm².` }),
+        (r) => { const b = r.int(2, 6), a = b + r.int(1, 4), n = r.int(3, 6); return [a, b, n * r.int(4, 9), n]; }),
+    ],
+
+    paper: [
+      { id: 'trough', title: 'A water trough', uses: ['trap', 'units', 'prism', 'surface'],
+        stem: 'A farmer bends sheet metal to make a drinking trough 2\u00a0m long, open at the top. Every cross section is the same trapezium, 60\u00a0cm wide at the top and 30\u00a0cm wide at the bottom.',
+        fig: { type: 'sofig', parts: [{ poly: [[15, 0], [45, 0], [60, 36], [0, 36]], len: 200, hi: true, wet: ['s2'] }], dash: [[[45, 0, 0], [45, 36, 0]]],
+          dims: [{ a: [0, 36, 0], b: [60, 36, 0], text: '60\u00a0cm', off: 12 }, { a: [15, 0, 0], b: [45, 0, 0], text: '30\u00a0cm', off: -15 }, { plain: true, a: [45, 0, 0], b: [45, 36, 0], text: '36\u00a0cm', dx: -24 }, { a: [15, 0, 0], b: [0, 36, 0], text: '39\u00a0cm', off: 17 }, { a: [45, 0, 0], b: [45, 0, 200], text: '2\u00a0m', off: -34 }],
+          w: 270, h: 190, aria: 'A trough full of water, 2\u00a0m long. Its end is a trapezium 60\u00a0cm wide at the top, 30\u00a0cm wide at the bottom and 36\u00a0cm deep, with slanted sides of 39\u00a0cm' },
+        parts: [
+          { kind: 'read', marks: 1, type: 'number', lesson: 'trap', unit: 'cm', ask: 'What is the height of the trapezium?', answer: 36, slips: [{ v: 39, say: 'That is a slanted side. The height is at a right angle to the parallel sides.' }],
+            why: 'The height is the distance between the two parallel sides, measured at a right angle to them. That is the dashed line, 36\u00a0cm.' },
+          { kind: 'work', marks: 2, type: 'number', lesson: 'trap', unit: 'cm²', ask: 'Find the area of the cross section.', answer: 1620, slips: [{ v: 1755, say: 'That uses the slanted side, 39\u00a0cm, as the height. How far apart are the two parallel sides?' }, { v: 2160, say: 'That is a rectangle 60\u00a0cm wide all the way down.' }, { v: 3240, say: 'That is the parallelogram that two copies make. The trapezium is half of it.' }],
+            why: `The parallel sides are 60\u00a0cm and 30\u00a0cm, and they are 36\u00a0cm apart: ${M('½ × (60 + 30) × 36 = 1620')}, or 1620\u00a0cm².` },
+          { kind: 'work', marks: 2, type: 'number', lesson: 'units', unit: 'm³', ask: 'The cross section is 1620\u00a0cm². How much water does the full trough hold, in m³?', answer: 0.324, slips: [{ v: 324000, marks: 1, say: 'That is in cm³. How many cm³ make 1\u00a0m³?' }, { v: 3240, say: 'The area is in cm² and the length in metres. Put them in the same unit first.' }, { v: 32.4, say: 'To change cm³ into m³, divide by 100 three times, not twice.' }, { v: 3.24, say: 'Check the change of units: 1\u00a0m³ is 1\u00a0000\u00a0000\u00a0cm³.' }],
+            why: `The trough is 200\u00a0cm long, so it holds ${M('1620 × 200 = 324\u00a0000')}, in cm³. Divide by 1\u00a0000\u00a0000 to get 0.324\u00a0m³, which is 324 litres.` },
+          { kind: 'work', marks: 3, type: 'number', lesson: 'surface', unit: 'cm²', ask: 'What area of sheet metal does it take? Leave out any overlaps.', answer: 24840, slips: [{ v: 36840, marks: 2, say: 'You have given it a lid. The trough is open at the top.' }, { v: 21600, marks: 1, say: 'That is the bottom and the two slanted sides. What closes the ends?' }, { v: 23220, marks: 2, say: 'It has two ends, and you have counted one.' }, { v: 23640, marks: 1, say: 'The sides slant, so they are wider than the trough is deep.' }],
+            why: `The bottom and the two slanted sides make one strip ${M('39 + 30 + 39 = 108')}, or 108\u00a0cm wide, with an area of ${M('108 × 200 = 21\u00a0600')}. The two ends add ${M('2 × 1620 = 3240')}. In all, ${M('21\u00a0600 + 3240 = 24\u00a0840')}, or 24\u00a0840\u00a0cm².` },
+          { kind: 'judge', marks: 2, type: 'write', lesson: 'prism', ask: 'The farmer says, “When the water is 18\u00a0cm deep, the trough is half full.” Is the farmer right? Explain.',
+            points: ['No: the trough is narrower at the bottom, so the lower half of the depth holds less than the upper half', 'A supporting figure: at 18\u00a0cm deep the water is 45\u00a0cm wide at the top, so its cross section is ½ × (30 + 45) × 18 = 675\u00a0cm², less than half of 1620\u00a0cm², which is 810\u00a0cm²'],
+            model: 'The farmer is wrong. The trough is narrower at the bottom, so the lower 18\u00a0cm holds less than the upper 18\u00a0cm. At that depth the water is 45\u00a0cm wide at its surface, and its cross section is ½ × (30 + 45) × 18 = 675\u00a0cm². Half of the full cross section would be 810\u00a0cm², so the trough is less than half full.' },
+        ] },
+      { id: 'cake', title: 'A cake with two tiers', uses: ['prism', 'surface', 'solids'],
+        stem: 'A baker stacks two cylinders of cake, with the smaller one in the middle of the larger. The larger tier is 28\u00a0cm across and 10\u00a0cm high. The smaller is 14\u00a0cm across and 8\u00a0cm high.',
+        fig: { type: 'sofig', parts: [{ round: 14, axis: 'y', len: 10 }, { round: 7, axis: 'y', len: 8, at: [7, 10, 7] }], dims: [{ plain: true, a: [7, 18, 14], b: [21, 18, 14], text: '14\u00a0cm' }, { a: [0, 0, 14], b: [28, 0, 14], text: '28\u00a0cm', off: -48 }, { a: [-0.6, 0, 14], b: [-0.6, 10, 14], text: '10\u00a0cm', off: 20 }, { a: [6.4, 10, 14], b: [6.4, 18, 14], text: '8\u00a0cm', off: 14 }], w: 200, h: 170, aria: 'A cake of two tiers. The lower tier is 28\u00a0cm across and 10\u00a0cm high, and the upper tier is 14\u00a0cm across and 8\u00a0cm high' },
+        parts: [
+          { kind: 'read', marks: 1, type: 'number', lesson: 'prism', unit: 'cm', ask: 'What is the radius of the larger tier?', answer: 14, slips: [{ v: 28, say: 'That is the whole way across, which is the diameter.' }, { v: 7, say: 'That is the radius of the smaller tier.' }],
+            why: 'The larger tier is 28\u00a0cm across, so its radius is half of that, 14\u00a0cm.' },
+          { kind: 'work', marks: 2, type: 'number', lesson: 'prism', unit: 'cm³', tol: 5, ask: 'What is the volume of the whole cake? Take π as 22/7.', answer: 7392, slips: [{ v: 29568, say: 'Are 28\u00a0cm and 14\u00a0cm the radii?' }, { v: 6160, say: 'That is the larger tier alone.' }],
+            why: `The radii are 14\u00a0cm and 7\u00a0cm. The tiers are ${M('22/7 × 14 × 14 × 10 = 6160')} and ${M('22/7 × 7 × 7 × 8 = 1232')}, in cm³. Together they make ${M('6160 + 1232 = 7392')}, or 7392\u00a0cm³.` },
+          { kind: 'work', marks: 3, type: 'number', lesson: 'solids', unit: 'cm²', tol: 3, ask: 'The baker ices every part that can be seen, but not underneath. What area is iced? Take π as 22/7.', answer: 1848, slips: [{ v: 2002, marks: 2, say: 'That counts the circle under the smaller tier, which nobody can see.' }, { v: 1232, marks: 1, say: 'Those are the two curved sides. What do you see from above?' }, { v: 2464, marks: 2, say: 'The baker does not ice underneath the cake.' }],
+            why: `The curved sides are ${M('88 × 10 = 880')} and ${M('44 × 8 = 352')}. From above, the ring and the small circle make up one full circle with a radius of 14\u00a0cm, which is ${M('22/7 × 14 × 14 = 616')}. In all, ${M('880 + 352 + 616 = 1848')}, or 1848\u00a0cm².` },
+          { kind: 'work', marks: 2, type: 'number', lesson: 'solids', unit: 'cm²', ask: 'The cake is cut in half, straight down through the middle. What area of cut cake shows on one of the halves?', answer: 392, slips: [{ v: 784, marks: 1, say: 'That is both halves together.' }, { v: 280, say: 'That is the larger tier. The smaller one is cut as well.' }, { v: 196, say: 'The cut goes through the middle, so it is as wide as the whole diameter.' }],
+            why: `The cut shows two rectangles, one on the other: ${M('28 × 10 + 14 × 8 = 392')}, or 392\u00a0cm².` },
+          { kind: 'judge', marks: 2, type: 'write', lesson: 'units', ask: 'For a party, the baker doubles every length of the cake, and decides to make twice as much icing. Is that enough? Explain.',
+            points: ['No: the area to be iced becomes 4 times as large', 'Because an area uses a length twice, and each length is doubled: 2 × 2 = 4'],
+            model: 'It is not enough. An area is found by multiplying two lengths, and both of them are doubled, so every area on the cake becomes 2 × 2 = 4 times as large. The baker needs four times as much icing at the same thickness.' },
+        ] },
     ],
 
     explain: [
@@ -563,6 +801,15 @@
       { q: 'Show how the area of a trapezium with parallel sides a and b, a distance h apart, comes to ½ × (a + b) × h.', marks: 3,
         points: ['Two copies of the trapezium, one turned round, fit together to make a parallelogram', 'The parallelogram has base a + b and height h, so its area is (a + b) × h', 'One trapezium is half of it, so its area is ½ × (a + b) × h'],
         model: 'Take two copies of the trapezium and turn one round through 180°. They fit together along a slanted side to make a parallelogram. Its base is a + b and its height is h, so its area is (a + b) × h. The trapezium is half of this, so its area is ½ × (a + b) × h.' },
+      { q: 'A classmate writes 2.5\u00a0m² = 250\u00a0cm². Explain the mistake, and give the correct area in cm².', marks: 2,
+        points: ['1\u00a0m² is a square 100\u00a0cm by 100\u00a0cm, so it is 10\u00a0000\u00a0cm², not 100\u00a0cm²', '2.5\u00a0m² = 2.5 × 10\u00a0000 = 25\u00a0000\u00a0cm²'],
+        model: 'The classmate multiplied by 100, which changes a length and not an area. A square metre is 100\u00a0cm by 100\u00a0cm, so it is 100 × 100 = 10\u00a0000\u00a0cm². The area is 2.5 × 10\u00a0000 = 25\u00a0000\u00a0cm².' },
+      { q: 'Explain why the curved surface of a cylinder with radius r and height h has an area of 2πrh.', marks: 2,
+        points: ['Cut straight down and unrolled, the curved surface is a rectangle with a height of h', 'Its length went once round the circle, so it is the circumference, 2πr, and the area is 2πr × h'],
+        model: 'Cut the curved surface straight down and unroll it, and it becomes a rectangle. The height of the rectangle is h. Its length went exactly once round the circle, so it is the circumference, 2πr. The area is 2πr × h = 2πrh.' },
+      { q: 'A small cube is cut out of one corner of a large wooden cube. A classmate says, “A piece has gone, so both the volume and the surface area must be smaller.” Explain what is right and what is wrong in this.', marks: 3,
+        points: ['The volume is smaller, because the wood of the small cube has gone', 'Three squares of the old surface have gone, but three new squares of the same size now face outwards', 'So the surface area stays the same'],
+        model: 'The volume is smaller, by the volume of the small cube, so that part is right. The surface area is not smaller. Cutting out the corner takes away three squares of the old surface, but it uncovers three new squares of exactly the same size, so the surface area stays the same.' },
     ],
 
     simulate: [
@@ -574,6 +821,24 @@
         prompts: ['How deep must a bite in the middle be to add 8\u00a0cm to the perimeter?', 'Could a figure with a tiny area have a huge perimeter? How would you cut it?'] },
       { title: 'A prism, slice by slice', intro: 'Choose a cross section, then add slices 1\u00a0cm thick.', widget: { type: 'slices', sec: 'ell', len: 3 },
         prompts: ['The L shape and the trapezium have the same area. What does that tell you about the two solids?', 'How many slices of the triangle hold as much as 4 slices of the trapezium?'] },
+      { title: 'Open it out flat', intro: 'Unfold a prism, a box or a cylinder into its net, and tap the faces to add up its surface area.', widget: { type: 'unfold', solid: 'box' },
+        prompts: ['In the net of the prism, why must the long rectangle be as long as the perimeter of the triangle?', 'Fold the net of the box in your mind. Which two edges meet to close it?'] },
+      { title: 'Cut a piece out', intro: 'Cut a small cube out of a corner, an edge or a face, and watch the volume and the surface area.', widget: { type: 'chip' },
+        prompts: ['A cube cut from a corner leaves the surface area unchanged. Would a cuboid cut from a corner do the same?', 'You may cut out several small cubes. How would you give the solid as much surface as you can?'] },
     ],
+
+    mindmap: {
+      root: 'Mensuration',
+      nodes: ['Area', 'Perimeter', 'Rectangle', 'Parallelogram', 'Trapezium', 'Composite figure', 'Circle', 'Volume', 'Cross section', 'Prism', 'Cylinder', 'Net', 'Surface area', 'Composite solid', 'Square centimetre'],
+      links: [['Mensuration', 'Area', 'measures'], ['Mensuration', 'Volume', 'measures']],
+      required: ['Area', 'Perimeter', 'Rectangle', 'Parallelogram', 'Trapezium', 'Composite figure', 'Circle', 'Volume', 'Cross section', 'Prism', 'Cylinder', 'Net', 'Surface area', 'Composite solid', 'Square centimetre'],
+      model: [
+        ['Parallelogram', 'Rectangle', 'can be cut and rearranged into a'], ['Trapezium', 'Parallelogram', 'is half of a'], ['Rectangle', 'Area', 'has length × breadth for its'], ['Area', 'Square centimetre', 'is measured in units such as the'],
+        ['Composite figure', 'Area', 'adds or takes away parts to find its'], ['Composite figure', 'Perimeter', 'counts only its outside edge for its'], ['Prism', 'Cross section', 'has all the way along the same'], ['Cylinder', 'Circle', 'has a cross section that is a'],
+        ['Cross section', 'Volume', 'has an area that is multiplied by the length to give the'], ['Prism', 'Net', 'unfolds into a'], ['Net', 'Surface area', 'lays out flat the whole'], ['Surface area', 'Area', 'adds up every outside'],
+        ['Cylinder', 'Rectangle', 'has a curved surface that unrolls into a'], ['Perimeter', 'Surface area', 'of a cross section, times the length, gives the side faces in the'], ['Composite solid', 'Volume', 'adds or takes away parts to find its'], ['Composite solid', 'Surface area', 'hides joined faces from its'],
+        ['Composite solid', 'Prism', 'may be made from more than one'], ['Circle', 'Surface area', 'is counted twice in a closed cylinder’s'],
+      ],
+    },
   });
 })();

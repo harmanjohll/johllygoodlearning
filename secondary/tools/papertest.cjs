@@ -15,10 +15,14 @@ const near = (a, b) => Math.abs(a - b) < 1e-6;
 const at = (l, x) => { const p = l.pts, k = p.findIndex((q, i) => i && x <= q[0]); const a = p[k - 1], b = p[k]; return a[1] + ((x - a[0]) / (b[0] - a[0])) * (b[1] - a[1]); };
 /** The angle at b, from the corners the figure is drawn with, to the nearest degree. */
 const corner = (f, a, b, c) => { const d = (p) => Math.atan2(f.pts[p][1] - f.pts[b][1], f.pts[p][0] - f.pts[b][0]), v = Math.abs(d(a) - d(c)) * 180 / Math.PI; return Math.round(v > 180 ? 360 - v : v); };
+const shoe = (p) => Math.abs(p.reduce((s, a, i) => { const b = p[(i + 1) % p.length]; return s + a[0] * b[1] - b[0] * a[1]; }, 0)) / 2;
 const SOLVE = {
   'm-num/mountain': [(r) => r.map((x) => x[0]).slice(1).indexOf(r.reduce((a, b) => (b[2] < a[2] ? b : a))[0]), (r) => r[1][1] - r[1][2], (r) => r.reduce((a, x) => a + x[2], 0) / 5],
   'm-rat/stall': [(r) => { const g = (a, b) => (b ? g(b, a % b) : a), h = r.map((x) => x[1]).reduce(g); return r.map((x) => String(x[1] / h)); }, (r) => ((r[2][1] - r[2][2]) / r[2][1]) * 100, () => 1.8 / 1.2],
   'm-geo/panel': [(r, l, f) => corner(f, 'A', 'D', 'B'), (r, l, f) => corner(f, 'B', 'D', 'C'), (r, l, f) => corner(f, 'D', 'B', 'C')],
+  'm-mens/trough': [(r, l, f) => Math.max(...f.parts[0].poly.map((p) => p[1])), (r, l, f) => shoe(f.parts[0].poly), (r, l, f) => shoe(f.parts[0].poly.map((p) => p.map((x) => x / 100))) * (f.parts[0].len / 100),
+    (r, l, f) => { const { poly, len } = f.parts[0]; return poly.reduce((a, p, i) => { const q = poly[(i + 1) % poly.length], top = p[1] === 36 && q[1] === 36; return a + (top ? 0 : Math.hypot(p[0] - q[0], p[1] - q[1]) * len); }, 2 * shoe(poly)); }],
+  'm-mens/cake': [(r, l, f) => f.parts[0].round, (r, l, f) => f.parts.reduce((a, p) => a + (22 / 7) * p.round ** 2 * p.len, 0), (r, l, f) => f.parts.reduce((a, p) => a + (22 / 7) * 2 * p.round * p.len, (22 / 7) * f.parts[0].round ** 2), (r, l, f) => f.parts.reduce((a, p) => a + 2 * p.round * p.len, 0)],
   'm-alg/tables': [() => 4 * 4 + 2, () => ['4', '2'], () => (70 - 2) / 4],
   'm-func/charging': [(_, l) => l[0].pts[0][1], (_, l) => (at(l[0], 30) - at(l[0], 10)) / 20, (_, l) => { for (let x = 1; x < 40; x++) if (near(at(l[0], x), at(l[1], x))) return x; return NaN; }, (_, l) => [String(at(l[1], 1) - at(l[1], 0)), String(at(l[1], 0))]],
   'm-speed/drive': [(_, l) => (l[0].pts[2][0] - l[0].pts[1][0]) * 60, (_, l) => at(l[0], 2.5) - at(l[0], 1.5), (_, l) => l[0].pts[3][1] / l[0].pts[3][0], () => (15 * 3600) / 1000],
