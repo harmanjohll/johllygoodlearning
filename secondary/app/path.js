@@ -31,6 +31,8 @@
   }
   /** When a topic was last worked on: the newest finish of any of its lessons, or ''. */
   const touched = (T) => T.lessons.reduce((a, L) => { const r = P.get(T.id, L.id); const x = r ? r.again || r.done || '' : ''; return x > a ? x : a; }, '');
+  /** When a topic was last learnt from: the same, leaving out lessons he only showed he knew (app/check.js). */
+  const learnt = (T) => T.lessons.reduce((a, L) => { const r = P.get(T.id, L.id); const x = r && !r.known ? r.again || r.done || '' : ''; return x > a ? x : a; }, '');
   const classNow = () => S.store.get('me', 'class', null) || {};
 
   /** The next lesson of one strand, or null when every lesson in it is done. */
@@ -42,7 +44,7 @@
     const T = cls || begun || open[0];
     return { T, k: P.nextIndex(T), strand: st, inClass: !!cls };
   }
-  const lastDone = (st) => topicsOf(st).reduce((a, T) => { const x = touched(T); return x > a ? x : a; }, '');
+  const lastDone = (st) => topicsOf(st).reduce((a, T) => { const x = learnt(T); return x > a ? x : a; }, '');
 
   /** Every strand with a lesson left, the one left longest first; a strand not yet begun has waited longest of all. */
   function line() {
@@ -78,7 +80,7 @@
     if (!up.begun) return '';
     return up.last ? `You last did ${up.strand.name} ${ago(up.last)}.` : `Your first ${up.strand.name} lesson here.`;
   }
-  /** Did he finish a lesson today? */
+  /** Did he finish a lesson today? One he only showed he knew does not count: there is still time for a new one. */
   const doneToday = () => STRANDS.some((st) => { const x = lastDone(st); return x && P.iso(new Date(x)) === P.today(); });
 
   /* ---------- on the home page ---------- */

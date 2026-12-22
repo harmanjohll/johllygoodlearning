@@ -195,6 +195,12 @@
     });
   }
 
+  /** A lesson's check (app/check.js) counts as a review of its quiz questions. `list` is [{ quiz: index, ok }]. */
+  function fromCheck(tid, list) {
+    const ok = new Map(list.map((x) => [x.quiz, x.ok])), today = P.today();
+    pool().filter((e) => !e.bridge && e.T.id === tid && ok.has(e.i)).forEach((e) => { if (!(e.rec && e.rec.last === today)) step(e, ok.get(e.i), today); });
+  }
+
   /** What the home page needs to know. */
   function today() {
     const d = split(), last = S.store.get('review', 'last', null);
@@ -309,7 +315,7 @@
       <div class="row"><a class="btn subj" href="#/mix/slip/${tid}">Practise ${list.length === 1 ? 'it' : `these ${Math.min(list.length, ROUND)}`} now</a></div></div>`;
   }
 
-  S.review = { pool, split, pick, interleave, spread, step, fromQuiz, today, card, keyOf, writePool, pickWrite, slipping, slipPanel, GAPS, WGAPS, ROUND };
+  S.review = { pool, split, pick, interleave, spread, step, fromQuiz, fromCheck, today, card, keyOf, writePool, pickWrite, slipping, slipPanel, GAPS, WGAPS, ROUND };
 
   S.css('review', `
 .hm-mix{display:grid;gap:8px;padding:18px 20px;text-decoration:none;color:var(--ink);border-left:4px solid var(--ink)}

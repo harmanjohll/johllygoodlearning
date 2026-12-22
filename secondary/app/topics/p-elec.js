@@ -213,7 +213,7 @@
             text: [`The ${term('potential difference')} (p.d.) across a part is the electrical energy converted into other forms, such as light and heat, for each unit of charge that passes through it. Its SI unit is the ${term('volt')} (V).`, 'It is measured with a voltmeter connected across the part, in parallel with it.'] },
 
           { type: 'widget', title: 'Place the voltmeter',
-            text: 'Tap a part to connect the voltmeter across it.',
+            nocheck: true, text: 'Tap a part to connect the voltmeter across it.',
             ask: 'Measure the p.d. across a lamp, then across the battery.',
             widget: { type: 'circuit', layout: 'series', cells: 2, parts: { r: 'lamp', bl: 'lamp' }, names: { r: 'P', bl: 'Q' }, moveV: true, goal: { seenV: ['lamp', 'cell'] }, solution: { seenV: ['r', 'cell'] } },
             hint: 'Tap one of the lamps, then tap the battery at the top.',
@@ -346,7 +346,7 @@
           { type: 'say', title: 'The magnetic effect',
             text: [`A current in a coil of wire makes it a magnet. With an iron core inside, it is an ${term('electromagnet')}: magnetic while the current flows, and not when it stops. This is the ${term('magnetic effect')} of a current.`, 'A larger current, or more turns in the coil, makes it stronger.', 'Electromagnets work scrapyard cranes, electric bells and magnetic door locks, and the same effect turns the motors in fans and washing machines.'] },
           { type: 'widget', title: 'Coat the key',
-            text: 'An iron key and a copper strip stand in copper sulfate solution, joined to a cell. You met this in Chemical changes.',
+            nocheck: true, text: 'An iron key and a copper strip stand in copper sulfate solution, joined to a cell. You met this in Chemical changes.',
             ask: 'Switch on, and leave the current on until the key is coated.',
             widget: { type: 'plate', goal: { coat: true } },
             hint: 'Switch on, and wait until the key has changed colour all over.',

@@ -869,7 +869,7 @@
             hint: 'A point of view is a reason to check a source. Is it a reason to throw it away?',
             why: 'Every teller has a point of view. Pires’s telling suited the newcomers who had just taken Melaka, so a historian checks it. But he may simply have written down what his informants told him, perhaps from Java, a rival of the Malay kings. A point of view is a reason to check a source, not to throw it away.' },
           { type: 'multi', title: 'Whose voice is missing?',
-            text: 'Both tellings follow kings, princes and officials.',
+            nocheck: true, text: 'Both tellings follow kings, princes and officials.',
             ask: 'Whose side of the story does neither give? Choose all that fit.',
             options: ['The Orang Laut, who served the kings at sea', 'Traders waiting in port for the wind', 'Townspeople who went hungry in the siege', 'The last king of Singapura, who fled', 'An official of the king’s own court'], answers: [0, 1, 2],
             hint: 'Who appears in the story only as a crowd, or not at all?',

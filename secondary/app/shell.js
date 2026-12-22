@@ -82,6 +82,7 @@
         <span class="meta">Lesson ${up.k + 1} of ${up.T.lessons.length} · about ${L.mins || 6} minutes${why ? `<br>${esc(why)}` : ''}</span>
         <span class="go">${up.resumed ? 'Continue' : 'Begin'}</span>
       </a>`;
+      if (S.check.offer(up.T, L)) nextCard = `<div class="hm-nx">${nextCard}${S.check.link(up.T, L)}</div>`;
     } else if (Object.keys(S.TOPICS).length) {
       nextCard = `<div class="sheet" style="padding:22px"><h2>Every lesson so far is done</h2><p class="small" style="margin-top:6px">More are being written. Until then, the quizzes, the key ideas and the map are the best use of your time.</p></div>`;
     }
@@ -189,9 +190,10 @@
     const items = T.lessons.map((L, i) => {
       const done = P.done(T.id, L.id), open = P.isOpen(T, i), next = i === nx || (nx === -1 && false);
       const meta = `${plural(L.screens.length, 'step')} · about ${L.mins || 6} minutes`;
-      if (done) return `<li class="done"><span class="num">✓</span><a class="card" href="#/l/${T.id}/${L.id}"><b>${esc(L.title)}</b><span>${esc(L.goal || meta)}</span><span class="small">Done. Tap to go through it again.</span></a></li>`;
-      if (open) return `<li class="${next ? 'next' : ''}"><span class="num">${i + 1}</span><a class="card" href="#/l/${T.id}/${L.id}"><b>${esc(L.title)}</b><span>${esc(L.goal || '')}</span><span class="small">${meta}</span><span class="btn subj go">${S.store.get('me', 'resume', {}).l === L.id ? 'Continue' : 'Start'}</span></a></li>`;
-      return `<li class="locked"><span class="num">${i + 1}</span><div class="card"><b>${esc(L.title)}</b><span class="lk">${LOCK}Opens after lesson ${i}</span></div></li>`;
+      if (done) return `<li class="done"><span class="num">✓</span><a class="card" href="#/l/${T.id}/${L.id}"><b>${esc(L.title)}</b><span>${esc(L.goal || meta)}</span><span class="small">${P.get(T.id, L.id).known ? `You showed you know this${P.get(T.id, L.id).first < S.check.SIZE ? '' : ', with every answer right,'} on ${S.check.day(P.get(T.id, L.id).done)}. Tap to go through the lesson.` : 'Done. Tap to go through it again.'}</span></a></li>`;
+      const known = S.check.offer(T, L), rs = S.store.get('me', 'resume', null), resumed = !!rs && rs.t === T.id && rs.l === L.id;
+      if (open) return `<li class="${next ? 'next' : ''}"><span class="num">${i + 1}</span><div class="kn"><a class="card" href="#/l/${T.id}/${L.id}"><b>${esc(L.title)}</b><span>${esc(L.goal || '')}</span><span class="small">${meta}</span><span class="btn subj go">${resumed ? 'Continue' : 'Start'}</span></a>${known ? S.check.link(T, L, true) : ''}</div></li>`;
+      return `<li class="locked"><span class="num">${i + 1}</span><div class="card"><b>${esc(L.title)}</b><span class="lk">${LOCK}Opens after lesson ${i}${known ? `, or <a class="kn-link" href="${S.check.href(T, L)}">show that you know it</a>` : ''}</span></div></li>`;
     }).join('');
     const soon = (T.coming || []).map((c, k) => `<li class="soon"><span class="num">${T.lessons.length + k + 1}</span><div class="card"><b>${esc(c)}</b><span class="small">Being written</span></div></li>`).join('');
     const story = T.story && T.story.length;
@@ -314,11 +316,15 @@
     S.store.set('me', 'last', tid);
     return S.play(view, {
       subject: t.subject, title: L.title, screens: L.screens, start,
-      onStep: (i) => S.store.set('me', 'resume', { t: tid, l: lid, i }),
+      onStep: (i) => {
+        S.store.set('me', 'resume', { t: tid, l: lid, i });
+        const s = i === 0 && S.check.offer(T, L) && view.querySelector('.ls-screen');
+        if (s) s.insertAdjacentHTML('beforeend', S.check.link(T, L));
+      },
       onExit: () => { location.hash = `#/t/${tid}`; },
       onDone(res, ui) {
         const was = P.get(tid, lid);
-        S.store.set('lessons', P.key(tid, lid), { done: (was && was.done) || new Date().toISOString(), again: was && was.done ? new Date().toISOString() : undefined, first: res.first, questions: res.questions, tries: res.tries });
+        S.store.set('lessons', P.key(tid, lid), { done: (was && !was.known && was.done) || new Date().toISOString(), again: was && was.done && !was.known ? new Date().toISOString() : undefined, first: res.first, questions: res.questions, tries: res.tries });
         S.store.set('me', 'resume', null);
         const nextL = T.lessons[k + 1];
         const retried = res.questions - res.first;
@@ -368,6 +374,7 @@
       else if (a === 't') cleanup = topic(view, b, c);
       else if (a === 'l') cleanup = lesson(view, b, c);
       else if (a === 'q') cleanup = quiz(view, b);
+      else if (a === 'c' && S.check) cleanup = S.check.view(view, b, c);
       else if (a === 'mix' && S.mix) cleanup = S.mix(view, b, c);
       else if (a === 'i' && S.investigate) cleanup = S.investigate(view, b, c);
       else if (a === 'p' && S.plan) cleanup = S.plan(view, b, c);
@@ -375,8 +382,8 @@
       else if (a === 'map' && S.renderMap) cleanup = S.renderMap(view, b);
       else cleanup = home(view);
     } catch (e) { console.error(e); view.innerHTML = `<div class="wrap page"><p class="lede">This page failed to open: ${esc(e.message)}</p><a class="btn" href="#/">Home</a></div>`; }
-    if (a !== 'l' && a !== 'q' && a !== 'i' && a !== 'p' && a !== 'mix') window.scrollTo(0, 0);
-    const t = a === 't' || a === 'l' || a === 'q' || a === 'i' || a === 'p' ? cat.topic(b) : a === 's' ? cat.subject(b) : null;
+    if (a !== 'l' && a !== 'q' && a !== 'c' && a !== 'i' && a !== 'p' && a !== 'mix') window.scrollTo(0, 0);
+    const t = a === 't' || a === 'l' || a === 'q' || a === 'c' || a === 'i' || a === 'p' ? cat.topic(b) : a === 's' ? cat.subject(b) : null;
     document.title = `${t ? t.name + ' | ' : a === 'map' ? 'The map | ' : a === 'mix' ? 'Today\'s mix | ' : a === 'book' ? 'Lab book | ' : ''}Secondary Studio`;
   }
   S.rerender = route;

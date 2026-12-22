@@ -190,7 +190,7 @@
             why: `The tickets cost ${M('2x + 3y')} dollars, and the change is what is left of 50: ${M('50 − (2x + 3y)')}. The bracket makes sure the whole cost is taken away.` },
           { type: 'fill', title: 'Use it: why the trick works',
             fig: trick(false),
-            ask: 'Finish the trick in algebra.',
+            nocheck: true, ask: 'Finish the trick in algebra.',
             template: `Halve ${M('2n + 6')}: {0}<br>Take away ${M('n')}: {1}`,
             bank: [M('n + 3'), M('n + 6'), M('2n + 3'), M('3'), M('6'), M('n')],
             answers: [M('n + 3'), M('3')],

@@ -1,11 +1,13 @@
 #!/bin/bash
 # Walk every lesson and the quiz of the given topics at 390 px, no screenshots, summarise.
+# With CHECKS=1 it walks each lesson's check (Show you know it) instead.
 cd "$(dirname "$0")"
 for t in "$@"; do
   ls=$(cd .. && node -e "
 global.window=global; const S={TOPICS:{},topic(t){S.TOPICS[t.id]=t},widget(){},css(){},el(){},esc:s=>s,onTheme(){},reducedMotion(){return true},shuffled:a=>a,clamp:(v,a,b)=>Math.max(a,Math.min(b,v)),decHTML:()=>0,decRow:()=>({}),longDiv:()=>({}),potato:{},alg:{it:s=>s}}; window.Studio=S;
 require('./app/topics/$t.js'); console.log(S.TOPICS['$t'].lessons.map(l=>l.id).join(' '));")
-  for l in $ls quiz; do
+  if [ -n "$CHECKS" ]; then ls=$(for x in $ls; do echo "c:$x"; done); else ls="$ls quiz"; fi
+  for l in $ls; do
     out=$(timeout 180 node walk.cjs "$t" "$l" 390 0 2>&1)
     echo "$out" | python3 -c "
 import sys,json

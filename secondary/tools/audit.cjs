@@ -32,7 +32,7 @@ const base = (args.find((a) => a.startsWith('--base=')) || '--base=http://localh
       const T = S.TOPICS[t.id];
       if (!T) return;
       ['learn', 'simulate', 'quiz', 'mindmap', 'ideas'].forEach((k) => out.push(`#/t/${t.id}/${k}`));
-      (T.lessons || []).forEach((L) => out.push(`#/l/${t.id}/${L.id}`));
+      (T.lessons || []).forEach((L) => out.push(`#/l/${t.id}/${L.id}`, `#/c/${t.id}/${L.id}`));
       if ((T.quiz || []).length) out.push('#/q/' + t.id);
       (T.investigations || []).forEach((I) => { out.push(`#/i/${t.id}/${I.id}`); (I.follow || []).forEach((F) => F && F.id && out.push(`#/i/${t.id}/${F.id}`)); });
       out.push('#/mix/slip/' + t.id);

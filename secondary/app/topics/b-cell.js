@@ -348,7 +348,7 @@
             hint: 'Each of the three is an organ. What do organs working together form?',
             why: 'Each of them is an organ. Different organs working together to carry out a function form a system.' },
           { type: 'choice', text: 'An amoeba is a single cell. It feeds, moves and reproduces.',
-            ask: 'Where does an amoeba sit on the ladder?',
+            nocheck: true, ask: 'Where does an amoeba sit on the ladder?',
             options: ['It is a tissue, since it does more than one job', 'It is not an organism, because it has no tissues, organs or systems', 'It is both a cell and an organism, with no tissues or organs'], answer: 2,
             hint: 'Which rungs need more than one cell?',
             why: 'Tissues, organs and systems describe multicellular organisms. A unicellular organism is one cell that does everything.' },

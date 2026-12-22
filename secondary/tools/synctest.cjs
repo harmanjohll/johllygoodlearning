@@ -134,6 +134,14 @@ async function open(code) {
   sa = await sec(A); sb = await sec(B);
   ok(sa.me.class.science === 'p-light' && sb.me.class.science === 'p-light' && !sa.me.class.maths, 'both changed it: the later choice wins on both');
 
+  // Shown in a check on one device, gone through on the other: it counts as gone through. Misses in a check add up.
+  await A.evaluate(() => { const S = Studio.store; S.set('lessons', 'm-rat/ratio', { done: '2026-12-24T09:00:00.000Z', known: true, first: 5, questions: 5 }); S.set('checks', 'm-rat/share', { at: '2026-12-24T09:05:00.000Z', missed: [1] }); });
+  await B.evaluate(() => { const S = Studio.store; S.set('lessons', 'm-rat/ratio', { done: '2026-12-24T08:00:00.000Z', first: 7, questions: 8 }); S.set('checks', 'm-rat/share', { at: '2026-12-24T09:06:00.000Z', missed: [4] }); });
+  await A.evaluate(() => Studio.sync.now()); await B.evaluate(() => Studio.sync.now()); await A.evaluate(() => Studio.sync.now());
+  sa = await sec(A); sb = await sec(B);
+  ok([sa, sb].every((s) => s.lessons['m-rat/ratio'].done === '2026-12-24T08:00:00.000Z' && !s.lessons['m-rat/ratio'].known), 'known on A, gone through on B: gone through on both');
+  ok([sa, sb].every((s) => s.checks['m-rat/share'].shut && s.checks['m-rat/share'].missed.join() === '1,4'), 'one miss in a check on each device: two misses, so it closes on both');
+
   // A write schedules a push by itself, a few seconds later.
   const before = (await open(code)).rev;
   await B.evaluate(() => Studio.store.set('explain', 'p-light:0', 'Light travels in straight lines, so the card blocks it.'));

@@ -68,7 +68,8 @@
     /** Index of the first lesson not yet done, or -1 when every lesson is done. */
     nextIndex(topic) { return topic.lessons.findIndex((l) => !P.done(topic.id, l.id)); },
     count(topic) { return topic.lessons.filter((l) => P.done(topic.id, l.id)).length; },
-    isOpen(topic, i) { return S.store.get('me', 'openAll', false) || i === 0 || P.done(topic.id, topic.lessons[i - 1].id); },
+    /** Open when the one before it is done, or it is itself: he may have shown he knew it out of turn (app/check.js). */
+    isOpen(topic, i) { return S.store.get('me', 'openAll', false) || i === 0 || P.done(topic.id, topic.lessons[i - 1].id) || P.done(topic.id, topic.lessons[i].id); },
     /** A date as YYYY-MM-DD in local time, so a day starts at his midnight, not at midnight in Greenwich. */
     iso: (d) => new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10),
     today: () => P.iso(new Date()),
@@ -269,7 +270,8 @@
 
   /**
    * Run a list of screens full screen.
-   * play(view, { subject, title, screens, mode:'lesson'|'quiz', start, onStep(i), onExit(), onDone(result, endHost) })
+   * play(view, { subject, title, screens, mode:'lesson'|'quiz', start, onStep(i), onMark(ok, i), enough(result), onExit(), onDone(result, endHost) })
+   * enough: asked after each answer; when it says yes, the round ends there instead of going on.
    */
   S.play = (view, o) => {
     const quiz = o.mode === 'quiz';
@@ -302,6 +304,8 @@
     const val = (v) => (typeof v === 'function' ? v(ctx.lab, ctx) : v);
     const btn = (label, cls, fn, disabled) => { const b = el('button', `btn big ${cls}`, label); b.type = 'button'; b.disabled = !!disabled; b.addEventListener('click', fn); return b; };
 
+    /** Nothing more to ask: this is the last screen, or the round has seen enough. */
+    const last = () => i >= o.screens.length - 1 || !!(o.enough && o.enough(res));
     function foot(fb) {
       const sc = o.screens[i];
       acts.innerHTML = '';
@@ -312,7 +316,7 @@
       } else if (state === 'wrong') {
         if (tries >= 2) acts.appendChild(btn('Show me', 'quiet', reveal));
         acts.appendChild(btn('Try again', 'subj main', retry));
-      } else acts.appendChild(btn(i === o.screens.length - 1 ? 'Finish' : 'Continue', 'subj main', next));
+      } else acts.appendChild(btn(last() ? 'Finish' : 'Continue', 'subj main', next));
     }
     const fbBox = (kind, head, text) => el('div', `ls-fb ${kind}`, `<b>${head}</b>${text ? `<span>${text}</span>` : ''}`);
     const lock = (on) => { const c = body.querySelector('.ls-ctl'); if (c) c.classList.toggle('locked', on); if (ctl && ctl.lock) ctl.lock(on); };
@@ -326,6 +330,7 @@
         return;
       }
       tries++; res.tries++;
+      if (tries === 1 && o.onMark) o.onMark(!!r.ok, i);
       if (r.ok) {
         if (tries === 1) res.first++;
         state = 'correct'; lock(true);
@@ -346,7 +351,7 @@
 
     function next() {
       P.effort(Date.now() - t0); t0 = Date.now();
-      if (i >= o.screens.length - 1) return finish();
+      if (last()) return finish();
       i++; show();
     }
 
