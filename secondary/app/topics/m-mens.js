@@ -8,22 +8,35 @@
    cones and spheres (G5.6) are Secondary Two, arc length and sector area
    as a fraction of a circle (G5.7) come later still, and all are left
    out: only halves and quarters of a circle are used, as in Primary Six.
-   Interactives are in widgets/mensure.js.
-   Lessons so far: Parallelograms, Trapeziums, Composite figures.
+   Interactives are in widgets/mensure.js (flat figures) and
+   widgets/solids.js (solids).
+   Lessons so far: Parallelograms, Trapeziums, Composite figures, Units
+   of area and volume, Prisms and cylinders.
    Flagged:
    - Every figure is drawn to scale, so an answer can be checked by eye.
    - The running track: in lane 1 of a standard track a lap is 400.000 m,
      measured at a radius of 36.80 m, 0.30 m out from the inner edge
      (Wikipedia, Running track, the lane table, read 22 Dec 2026). The
      straights of 84.39 m follow from those two figures.
-   - The parking bays, the drain, the roof and the lawn are made up, with
-     sizes chosen to be believable.
+   - The parking bays, the drain, the roof, the lawn, the tent and the
+     pool are made up, with sizes chosen to be believable.
+   - The syllabus names cm² and m², and cm³ and m³. Square and cubic
+     millimetres are used only to fill a square and a cube small enough
+     to count, and litres because Primary Five taught them.
+   - Only right prisms and right cylinders are met. That a slanting stack
+     keeps its volume is left out. A prism with more and more sides stands
+     in for the cylinder: a picture of why the rule still holds, not a
+     proof.
+   - 1 cm³ of water has a mass of 1 g: Measurement and density, and given
+     again on the screen that uses it.
    Copy rule: no hyphens or dashes in any visible text.
    ========================================================= */
 (function () {
   'use strict';
   const S = window.Studio, vary = S.vary, F = S.fresh; // quiz questions with new numbers each time (app/fresh.js)
   const it = S.alg.it, num = F.num;
+  /** A number with its thousands spaced from 10 000 up, as in the syllabus. */
+  const big = (v) => (Math.abs(v) < 10000 ? num(v) : num(v).replace(/\B(?=(\d{3})+$)/g, '\u00a0'));
   const term = (s) => `<span class="term">${s}</span>`;
   const M = (s) => `<span class="m">${it(s)}</span>`;
   /** An upright or level length in a still figure: its label sits outside. */
@@ -45,11 +58,20 @@
   const arch = (w, h, o = {}) => ({ type: 'mfig', shapes: [{ d: [[0, h], [0, 0], [w, 0], [w, h], ['A', w / 2, 0, 0, h]] }], reach: [[0, h + w / 2]], dash: [[[0, h], [w, h]]],
     dims: [dim([0, 0], [w, 0], `${num(w)} ${o.u || 'cm'}`, -15), dim([0, 0], [0, h], `${num(h)} ${o.u || 'cm'}`, 16)], w: 200, h: o.H || 170, aria: `A rectangle ${num(w)} by ${num(h)} with a semicircle on its top side` });
 
+  /** A triangular prism lying down: base b, height h and length len, in u, with its cross section coloured. */
+  const wedge = (b, h, len, o = {}) => { const u = o.u || 'cm', at = o.at == null ? b / 2 : o.at; return { type: 'sofig', parts: [{ poly: [[0, 0], [b, 0], [at, h]], len, hi: !o.plain }], dash: [[[at, 0, 0], [at, h, 0]]],
+    dims: [{ a: [0, 0, 0], b: [b, 0, 0], text: `${num(b)}\u00a0${u}`, off: -15 }, { a: [b, 0, 0], b: [b, 0, len], text: `${num(len)}\u00a0${u}`, off: -14 }, { plain: true, a: [at, 0, 0], b: [at, h, 0], text: `${num(h)}\u00a0${u}` }],
+    w: 230, h: 140, aria: `A triangular prism. Its cross section is a triangle with a base of ${num(b)}\u00a0${u} and a height of ${num(h)}\u00a0${u}, and the prism is ${num(len)}\u00a0${u} long` }; };
+  /** A pool: the long side is a trapezium, L long, a deep at one end and b at the other, and the pool is w wide. */
+  const pool = (L, a, b, w) => ({ type: 'sofig', parts: [{ poly: [[0, b], [L, b], [L, 0], [0, b - a]], len: w }],
+    dims: [{ a: [0, b, 0], b: [0, b - a, 0], text: `${num(a)}\u00a0m`, off: -18 }, { a: [L, b, w], b: [L, 0, w], text: `${num(b)}\u00a0m`, off: 18 }, { a: [0, b, w], b: [L, b, w], text: `${num(L)}\u00a0m`, off: 14 }, { a: [0, b, 0], b: [0, b, w], text: `${num(w)}\u00a0m`, off: 14 }],
+    w: 250, h: 140, aria: `A pool ${num(L)}\u00a0m long and ${num(w)}\u00a0m wide. It is ${num(a)}\u00a0m deep at one end and ${num(b)}\u00a0m deep at the other, with a bottom that slopes evenly` });
+
   S.topic({
     id: 'm-mens', subject: 'maths', floor: 1,
     unit: 'Sec 1: area, volume and surface area',
-    blurb: 'New formulas here grow out of ones you know. A parallelogram is a rectangle with one end moved, a trapezium is half a parallelogram, and most of the shapes around you are simple ones put together or cut away. You will find areas and perimeters by seeing how each figure is made.',
-    coming: ['Units of area and volume', 'Prisms and cylinders', 'Surface area', 'Composite solids'],
+    blurb: 'New formulas here grow out of ones you know. A parallelogram is a rectangle with one end moved, a trapezium is half a parallelogram, and most of the shapes around you are simple ones put together or cut away. A prism is one slice repeated. You will find areas, perimeters and volumes by seeing how each figure is made.',
+    coming: ['Surface area', 'Composite solids'],
 
     lessons: [
       /* ---------------- 1 ---------------- */
@@ -276,6 +298,170 @@
         say: { prompt: 'A small square is cut from the corner of a rectangle. What happens to the area and to the perimeter, and why?',
           ref: 'The area gets smaller by the area of the square. The perimeter stays the same, because the two new edges are exactly as long as the two pieces of edge that were cut away.' },
       },
+
+      /* ---------------- 4 ---------------- */
+      {
+        id: 'units', title: 'Units of area and volume', mins: 7, ideas: ['lm-units'],
+        goal: 'Change between cm² and m², and between cm³ and m³, and say why the numbers are so large.',
+        screens: [
+          { type: 'widget', title: 'Fill a square',
+            text: 'This square has sides of 1\u00a0cm, drawn very large. Since 1\u00a0cm = 10\u00a0mm, you can fill it with squares that have sides of 1\u00a0mm.',
+            ask: 'Fill it one step at a time, and count the small squares.',
+            widget: { type: 'fillup', dims: 2, goal: true },
+            hint: 'Start with a row. How many rows fit?',
+            why: `There are 10 rows with 10 squares in each, so 1\u00a0cm² is ${M('10 × 10 = 100')} square millimetres. The sides are 10 times as long in millimetres, but the area takes 100 times as many squares.` },
+          { type: 'choice', title: 'A square metre',
+            text: 'Now think of a square with sides of 1\u00a0m, about the size of a small table top. Remember that 1\u00a0m = 100\u00a0cm.',
+            fig: { type: 'mfig', shapes: [{ d: [[0, 0], [10, 0], [10, 10], [0, 10]] }], dims: [dim([0, 0], [10, 0], '1\u00a0m', -15), dim([0, 0], [0, 10], '1\u00a0m', 15)], w: 150, h: 140, aria: 'A square with sides of 1\u00a0m' },
+            ask: 'How many squares with sides of 1\u00a0cm would cover it?',
+            options: ['10\u00a0000', '1000', '100', '200'], answer: 0, cols: true,
+            wrong: { 1: 'How many fit along one row, and how many rows are there?', 2: 'That is one row, along one side. How many rows are there?', 3: 'That adds the two sides. Each row holds 100, so how many are in 100 rows?' },
+            hint: 'Fill one row first, then count the rows.',
+            why: `One row holds 100 squares, and there are 100 rows: ${M('100 × 100 = 10\u00a0000')}. So 1\u00a0m² is 10\u00a0000\u00a0cm², although 1\u00a0m is only 100\u00a0cm.` },
+          { type: 'say', title: 'Use the number twice',
+            text: [`An area has two directions, so the 100 is used twice: 1\u00a0m² = 100 × 100\u00a0cm² = 10\u00a0000\u00a0cm².`,
+              'Going to the smaller unit you need more of them, so multiply. Going to the larger unit you need fewer, so divide.'],
+            fig: { type: 'unitpair', rows: [{ a: 'm²', b: 'cm²', k: '10\u00a0000' }] } },
+          { type: 'number', title: 'A desk top',
+            text: 'The top of a desk has an area of 0.72\u00a0m².',
+            ask: 'What is its area in cm²?', answer: 7200, unit: 'cm²',
+            hint: 'How many cm² are in each m²?',
+            why: `${M('0.72 × 10\u00a0000 = 7200')}, so the area is 7200\u00a0cm². You can check it with the sides: a desk 1.2\u00a0m by 0.6\u00a0m is 120\u00a0cm by 60\u00a0cm, and ${M('120 × 60 = 7200')}.` },
+          { type: 'choice', title: 'Does it make sense?',
+            text: 'A phone screen has an area of 90\u00a0cm². A classmate changes this to m² by working out 90 ÷ 100, and writes 0.9\u00a0m².',
+            ask: 'How could the classmate see at once that this is wrong?',
+            options: ['A phone does not cover almost a whole square metre', 'An area in square metres has to be a whole number', 'A change to a larger unit has to give a larger number', 'A phone screen has to be measured in millimetres'], answer: 0,
+            wrong: { 1: 'An area may be any size, 0.5\u00a0m² for example.', 2: 'With a larger unit you need fewer of them. Which way should the number go?', 3: 'Any unit of area will do, as long as it is changed correctly.' },
+            hint: 'Picture an area of 0.9\u00a0m². What is about that size?',
+            why: `0.9\u00a0m² is about the size of a small table top. The classmate divided by 100 only once. The screen is ${M('90 ÷ 10\u00a0000 = 0.009')}, or 0.009\u00a0m².` },
+          { type: 'widget', title: 'Now fill a cube',
+            text: 'Every edge of this cube is 1\u00a0cm, or 10\u00a0mm. The small cubes have edges of 1\u00a0mm.',
+            ask: 'Fill it one step at a time: a row, a layer, then the whole cube.',
+            widget: { type: 'fillup', dims: 3, goal: true },
+            hint: 'How many rows make a layer? How many layers fill the cube?',
+            why: `A row holds 10, a layer holds ${M('10 × 10 = 100')}, and ten layers hold ${M('10 × 10 × 10 = 1000')}. The 10 is used three times, once for each direction.` },
+          { type: 'choice', title: 'A cubic metre',
+            text: 'This crate is a cube with edges of 1\u00a0m, which is 100\u00a0cm.',
+            fig: { type: 'sofig', parts: [{ poly: [[0, 0], [1, 0], [1, 1], [0, 1]], len: 1 }], dims: [{ a: [0, 0, 0], b: [1, 0, 0], text: '1\u00a0m', off: -15 }, { a: [0, 0, 0], b: [0, 1, 0], text: '1\u00a0m', off: 15 }, { a: [1, 0, 0], b: [1, 0, 1], text: '1\u00a0m', off: -14 }], w: 170, h: 140, aria: 'A cube with edges of 1\u00a0m' },
+            ask: 'How many cubes with edges of 1\u00a0cm would fill it?',
+            options: ['1\u00a0000\u00a0000', '10\u00a0000', '100\u00a0000', '300'], answer: 0, cols: true,
+            wrong: { 1: 'That is one layer on the bottom. How many layers are there?', 2: 'One layer holds 10\u00a0000. How many layers fill a height of 100\u00a0cm?', 3: 'That adds the three edges. Fill a row, then a layer, then stack the layers.' },
+            hint: 'One layer covers the bottom of the crate. How many cubes is that?',
+            why: `A layer holds ${M('100 × 100 = 10\u00a0000')} cubes, and there are 100 layers, which makes 1\u00a0000\u00a0000. A million centimetre cubes fit in one crate.` },
+          { type: 'say', title: 'Three times for volume',
+            text: [`A volume has three directions, so the 100 is used three times: 1\u00a0m³ = 100 × 100 × 100\u00a0cm³ = 1\u00a0000\u00a0000\u00a0cm³.`,
+              'You also know that 1 litre = 1000\u00a0cm³. So 1\u00a0m³ holds 1000 litres.'],
+            fig: { type: 'unitpair', rows: [{ a: 'm²', b: 'cm²', k: '10\u00a0000' }, { a: 'm³', b: 'cm³', k: '1\u00a0000\u00a0000' }] } },
+          { type: 'number', title: 'A tank on the roof',
+            text: 'A water tank on a roof holds 2.5\u00a0m³ of water when it is full. Remember that 1\u00a0m³ holds 1000 litres.',
+            ask: 'How many buckets of 10 litres could it fill?', answer: 250, unit: 'buckets',
+            hint: 'Change the volume to litres first.',
+            why: `The tank holds ${M('2.5 × 1000 = 2500')} litres, and ${M('2500 ÷ 10 = 250')}, so it fills 250 buckets.` },
+          { type: 'number', title: 'Bags of soil',
+            text: 'A planter box is 1\u00a0m long, 0.5\u00a0m wide and 0.4\u00a0m deep. Soil is sold in bags of 25\u00a0000\u00a0cm³.',
+            ask: 'How many bags will fill the box?', answer: 8, unit: 'bags',
+            hint: 'The box and the bags must be measured in the same unit.',
+            hint2: 'Try the box in centimetres: 100\u00a0cm by 50\u00a0cm by 40\u00a0cm.',
+            why: `In centimetres the box is ${M('100 × 50 × 40 = 200\u00a0000')}, so 200\u00a0000\u00a0cm³, and ${M('200\u00a0000 ÷ 25\u00a0000 = 8')} bags. In metres it is 0.2\u00a0m³, which is the same volume.` },
+          { type: 'choice', title: 'How heavy is a cube of water?',
+            text: 'Each 1\u00a0cm³ of water has a mass of 1\u00a0g. Picture a tank that is a cube with edges of 1\u00a0m, full of water.',
+            ask: 'What is the mass of the water in it?',
+            options: ['1000\u00a0kg', '100\u00a0kg', '10\u00a0kg', '1\u00a0kg'], answer: 0, cols: true,
+            wrong: { 1: 'How many cm³ are in 1\u00a0m³? Each one is 1\u00a0g.', 2: 'That is 10\u00a0000\u00a0g, the mass of one layer only 1\u00a0cm deep.', 3: 'That is 1000\u00a0g, the mass of 1 litre of water. How many litres does the tank hold?' },
+            hint: 'Find the number of cm³ first, then change grams to kilograms.',
+            why: `1\u00a0m³ is 1\u00a0000\u00a0000\u00a0cm³, so the water is 1\u00a0000\u00a0000\u00a0g, which is 1000\u00a0kg: about as heavy as a small car. This is why the density of water is 1\u00a0g/cm³ and also 1000\u00a0kg/m³.` },
+        ],
+        takeaways: [
+          '1\u00a0m² = 100 × 100\u00a0cm² = 10\u00a0000\u00a0cm², because 100 rows of 100 cover it.',
+          '1\u00a0m³ = 100 × 100 × 100\u00a0cm³ = 1\u00a0000\u00a0000\u00a0cm³, because 100 layers of 10\u00a0000 fill it.',
+          'Multiply to change to the smaller unit and divide to change to the larger one, then picture the size to check.',
+        ],
+        say: { prompt: 'There are 100\u00a0cm in 1\u00a0m. Why are there not 100\u00a0cm² in 1\u00a0m²?',
+          ref: 'A square metre is 100\u00a0cm along both sides. One row along the bottom holds 100 squares of 1\u00a0cm², and 100 of these rows are needed to cover it, so 1\u00a0m² is 100 × 100, or 10\u00a0000\u00a0cm².' },
+      },
+
+      /* ---------------- 5 ---------------- */
+      {
+        id: 'prism', title: 'Prisms and cylinders', mins: 8, ideas: ['m-vol'],
+        goal: 'Find the volume of any prism or cylinder from the area of its cross section and its length.',
+        screens: [
+          { type: 'widget', title: 'One slice at a time',
+            text: 'The front of this solid is an L shape that covers 12 centimetre squares. The slice is 1\u00a0cm thick, so it holds 12 cubes of 1\u00a0cm³.',
+            ask: 'Add slices until the volume is 60\u00a0cm³.',
+            widget: { type: 'slices', sec: 'ell', goal: { volume: 60 } },
+            hint: 'Watch how much the volume grows with each slice.',
+            why: `Every slice is the same, so each one adds 12\u00a0cm³. Five of them make ${M('12 × 5 = 60')}. You had no formula for a solid like this, and you did not need one.` },
+          { type: 'say', title: 'Prisms',
+            text: [`Cut straight across a loaf and you see its ${term('cross section')}. A ${term('prism')} is a solid with flat faces whose cross section is the same all the way along.`,
+              `Its volume is ${M('area of cross section × length')}: what one slice holds, times the number of slices.`],
+            fig: { type: 'slices', static: true, sec: 'trap', len: 6, out: false } },
+          { type: 'widget', title: 'Find the cross section',
+            text: 'A prism may lie on its side, stand on its end or be turned round. The length always runs straight through, at a right angle to the cross section.',
+            ask: 'Tap the face that is the cross section. There are three solids.',
+            widget: { type: 'facepick', goal: true, solids: [
+              { poly: [[0, 0], [4.6, 0], [2.3, 3]], axis: 'x', len: 7, name: 'solid lying on its side, with a triangle at each end', yes: 'Yes. The triangle at the end is the same all the way along. The length runs from left to right.', no: 'Slices parallel to that face would not all be the same size.' },
+              { poly: [[3.2, 0], [1.6, 2.77], [-1.6, 2.77], [-3.2, 0], [-1.6, -2.77], [1.6, -2.77]], axis: 'y', len: 3, name: 'box standing up, with six sides', yes: 'Yes. Every slice across it is the same hexagon. Here the length is the height of the box.', no: 'Slices parallel to that face would get wider and then narrower.' },
+              { poly: [[0, 3], [8, 3], [8, 0], [0, 2]], axis: 'z', len: 5, name: 'pool of water with a sloping bottom', yes: 'Yes. The side of the pool is a trapezium, the same all the way across. The length runs from front to back.', no: 'Slices parallel to that face would change, because the bottom slopes.' }] },
+            hint: 'Imagine slicing the solid like bread, with every slice the same. Which face would you cut parallel to?',
+            why: 'The cross section can be at the end, on the top or at the side. Look for the face that stays the same however far you cut, and measure the length at a right angle to it.' },
+          { type: 'number', title: 'A tent',
+            text: 'A tent is a prism. Its end is a triangle 2\u00a0m wide and 1.5\u00a0m high, and the tent is 3\u00a0m long.',
+            fig: wedge(2, 1.5, 3, { u: 'm' }),
+            ask: 'What is the volume of air inside it?', answer: 4.5, unit: 'm³',
+            hint: 'Which face is the cross section? Find its area first.',
+            why: `The triangle has an area of ${M('½ × 2 × 1.5 = 1.5')}, or 1.5\u00a0m². The volume is ${M('1.5 × 3 = 4.5')}, or 4.5\u00a0m³.` },
+          { type: 'choice', title: 'A sloping pool',
+            text: 'A pool is 12\u00a0m long and 5\u00a0m wide. The bottom slopes evenly, from 1\u00a0m deep at one end to 2\u00a0m at the other.',
+            fig: pool(12, 1, 2, 5),
+            ask: 'Which working gives the volume of a full pool, in m³?',
+            options: ['½ × (1 + 2) × 12 × 5', '½ × (1 + 2) × 5', '12 × 5 × 2', '½ × (12 + 5) × 2'], answer: 0, cols: true,
+            wrong: { 1: 'Which face is the trapezium? Its parallel sides are 1\u00a0m and 2\u00a0m, but how far apart are they?', 2: 'That would be a pool 2\u00a0m deep all the way along.', 3: 'The 12\u00a0m and the 5\u00a0m are not the parallel sides of a trapezium.' },
+            hint: 'The side of the pool stays the same all the way across. What shape is it?',
+            why: `The side is a trapezium with an area of ${M('½ × (1 + 2) × 12 = 18')}, or 18\u00a0m², and it is the same across all 5\u00a0m. The volume is ${M('18 × 5 = 90')}, or 90\u00a0m³.` },
+          { type: 'widget', title: 'More and more sides',
+            text: 'The corners of this cross section all lie on a circle with a radius of 5\u00a0cm. So far it has three sides.',
+            ask: 'Add sides until its area is less than 1\u00a0cm² short of the circle.',
+            widget: { type: 'slices', reg: { r: 5 }, goal: { near: 1 } },
+            hint: 'Compare the two areas under the drawing after each step.',
+            why: 'With 24 sides you can hardly tell the prism from a cylinder. However many sides there are, its volume is the area of the cross section times the length, so the same rule carries over to a circle.' },
+          { type: 'say', title: 'Cylinders',
+            text: [`A ${term('cylinder')} has the same circle all the way along. Its cross section has an area of ${M('πr²')}, so its volume is ${M('πr²h')}.`,
+              `Here ${M('h')} is the height of a tin that stands up, or the length of a pipe that lies down.`],
+            fig: { type: 'canfig', r: 4, h: 7, rText: 'r', hText: 'h', aria: 'A cylinder with its radius marked r and its height marked h' } },
+          { type: 'number', title: 'A tin of biscuits',
+            text: 'A tin measures 14\u00a0cm across the top and is 10\u00a0cm high.',
+            fig: { type: 'canfig', r: 7, h: 10, dText: '14\u00a0cm', hText: '10\u00a0cm', aria: 'A cylinder 14\u00a0cm across and 10\u00a0cm high' },
+            ask: 'What is its volume? Take π as 22/7.', answer: 1540, unit: 'cm³', tol: 1.5,
+            hint: 'Is the 14\u00a0cm the radius?',
+            hint2: 'The radius is 7\u00a0cm, so the circle is 22/7 × 7 × 7.',
+            why: `The radius is half of 14\u00a0cm, which is 7\u00a0cm. The circle is ${M('22/7 × 7 × 7 = 154')}, or 154\u00a0cm², and the volume is ${M('154 × 10 = 1540')}, or 1540\u00a0cm³.` },
+          { type: 'choice', title: 'Wider or taller?',
+            text: 'A cup is a cylinder. A designer wants a larger cup, and may either double its radius or double its height.',
+            ask: 'Which change gives the larger cup?',
+            options: ['Doubling the radius, since it holds 4 times as much', 'Doubling the height, since a taller cup is a deeper one', 'Neither, since each of them makes it hold twice as much', 'It depends on whether the cup was wide or narrow at first'], answer: 0,
+            wrong: { 1: 'Try numbers: a radius of 3 and a height of 10, then double one of them.', 2: 'In πr²h, the radius is multiplied by itself. What does doubling it do?', 3: 'Try a wide cup and a narrow one. Does the answer change?' },
+            hint: 'Look at the formula. How many times is r used?',
+            why: `The radius is used twice in ${M('πr²h')}, so doubling it makes the volume ${M('2 × 2 = 4')} times as large. The height is used once, so doubling it makes the volume twice as large.` },
+          { type: 'number', title: 'How deep is the water?',
+            text: 'A jar is a cylinder, and the area of its base is 40\u00a0cm². Half a litre of water is poured in. Remember that 1 litre = 1000\u00a0cm³.',
+            ask: 'How deep is the water?', answer: 12.5, unit: 'cm',
+            hint: 'The water is a cylinder too. Write base area × depth = volume.',
+            why: `Half a litre is 500\u00a0cm³. So ${M('40 × d = 500')} and ${M('d = 500 ÷ 40 = 12.5')}. The water is 12.5\u00a0cm deep.` },
+          { type: 'number', title: 'A drain in a storm',
+            text: 'A straight concrete drain has a cross section of 1.44\u00a0m². In a storm it is full, and the water flows along it at 2 metres each second.',
+            ask: 'What volume of water flows out of the end each second?', answer: 2.88, unit: 'm³',
+            hint: 'Which water will reach the end in the next second? What shape is it?',
+            hint2: 'It is a prism of water, 2\u00a0m long.',
+            why: `In one second, all the water within 2\u00a0m of the end flows out. That is a prism with a volume of ${M('1.44 × 2 = 2.88')}, or 2.88\u00a0m³, which is 2880 litres every second.` },
+        ],
+        takeaways: [
+          'A prism has the same cross section all the way along, so its volume is area of cross section × length.',
+          'A cylinder follows the same rule with a circle, so its volume is πr²h.',
+          'The length is measured at a right angle to the cross section, whichever way the solid is turned.',
+        ],
+        say: { prompt: 'Why does one rule, area of cross section × length, work for a box, a tent and a tin?',
+          ref: 'Each of them has the same cross section all the way along. Cut into slices 1\u00a0cm thick, every slice holds the same volume, and that volume in cm³ is the same number as the area of the cross section in cm². The length in cm says how many slices there are.' },
+      },
     ],
 
     keyIdeas: [
@@ -284,6 +470,9 @@
       { id: 'trap', text: `The area of a <b>trapezium</b> is ${M('½ × (a + b) × h')}, half of the parallelogram that two copies make. ${M('a')} and ${M('b')} are the parallel sides, and ${M('h')} is the distance between them.`, say: 'What is the area of a trapezium, and where does the ½ come from?' },
       { id: 'comp', text: 'For the area of a <b>composite figure</b>, add the simpler parts, or take away the part that is missing.', say: 'What are the two ways of finding the area of a composite figure?' },
       { id: 'edge', text: 'The <b>perimeter</b> is the length of the outside edge only. Lines inside the figure do not count, and missing sides must be worked out first.', say: 'What counts towards the perimeter of a composite figure?' },
+      { id: 'units', text: 'Since 1\u00a0m = 100\u00a0cm, <b>1\u00a0m² = 10\u00a0000\u00a0cm² and 1\u00a0m³ = 1\u00a0000\u00a0000\u00a0cm³</b>: the 100 is used twice for an area and three times for a volume.', say: 'How many cm² are in 1\u00a0m², how many cm³ are in 1\u00a0m³, and why?' },
+      { id: 'prism', text: 'The volume of a <b>prism</b> is area of cross section × length, because its cross section is the same all the way along.', say: 'What is the volume of a prism, and why?' },
+      { id: 'cylinder', text: `The volume of a <b>cylinder</b> is ${M('πr²h')}: the area of its circular cross section, ${M('πr²')}, times its height or length, ${M('h')}.`, say: 'What is the volume of a cylinder, and where does each part come from?' },
     ],
     glossary: [
       { term: 'area', def: 'How much surface a flat shape covers, measured in squares such as cm² or m².' },
@@ -294,6 +483,10 @@
       { term: 'composite figure', def: 'A figure made from simpler ones, put together or with parts cut away.' },
       { term: 'circumference', def: 'The distance round a circle: 2πr, or π × the diameter.' },
       { term: 'semicircle', def: 'Half of a circle, cut along a diameter.' },
+      { term: 'volume', def: 'How much space a solid takes up, measured in cubes such as cm³ or m³.' },
+      { term: 'cross section', def: 'The shape you see when you cut straight across a solid.' },
+      { term: 'prism', def: 'A solid with flat faces whose cross section is the same all the way along.' },
+      { term: 'cylinder', def: 'A solid whose cross section is the same circle all the way along, such as a tin or a pipe.' },
     ],
 
     quiz: [
@@ -336,6 +529,31 @@
         (L, T, p) => ({ text: `A rectangular pond is ${L}\u00a0m by ${T}\u00a0m. A path ${p}\u00a0m wide goes all the way round the outside of it.`, ask: 'What is the area of the path?', answer: (L + 2 * p) * (T + 2 * p) - L * T,
           why: `The path adds ${p}\u00a0m at both ends, so the outer rectangle is ${L + 2 * p}\u00a0m by ${T + 2 * p}\u00a0m. The path is ${M(`${L + 2 * p} × ${T + 2 * p} − ${L} × ${T} = ${(L + 2 * p) * (T + 2 * p) - L * T}`)}, or ${(L + 2 * p) * (T + 2 * p) - L * T}\u00a0m².` }),
         (r) => { const T = r.int(5, 12), L = T + r.int(2, 8); return [L, T, r.int(1, 3)]; }),
+
+      vary({ lesson: 'units', type: 'number', unit: 'cm²' }, [1.5],
+        (v) => ({ text: `A notice board has an area of ${num(v)}\u00a0m².`, ask: 'What is its area in cm²?', answer: v * 10000,
+          why: `1\u00a0m² is ${M('100 × 100 = 10\u00a0000')}, in cm². So the area is ${M(`${num(v)} × 10\u00a0000 = ${big(v * 10000)}`)}, or ${big(v * 10000)}\u00a0cm².` }),
+        (r) => { const n = r.int(11, 48); return n % 10 ? [n / 10] : null; }),
+      vary({ lesson: 'units', type: 'choice', answer: 0, cols: true }, [240],
+        (k) => ({ text: `A fish tank holds ${big(k * 1000)}\u00a0cm³ of water.`, ask: 'What is this volume in m³?', options: [`${num(k / 1000)}\u00a0m³`, `${num(k / 10)}\u00a0m³`, `${num(k * 10)}\u00a0m³`, `${num(k)}\u00a0m³`],
+          why: `1\u00a0m³ is ${M('100 × 100 × 100 = 1\u00a0000\u00a0000')}, in cm³. Changing to the larger unit, divide: ${M(`${big(k * 1000)} ÷ 1\u00a0000\u00a0000 = ${num(k / 1000)}`)}, or ${num(k / 1000)}\u00a0m³. That is less than a cube with edges of 1\u00a0m, which is right for a fish tank.` }),
+        (r) => [r.int(3, 45) * 10]),
+      vary({ lesson: 'units', type: 'number', unit: 'tiles' }, [3, 2, 20],
+        (a, b, s) => ({ text: `A floor is ${a}\u00a0m by ${b}\u00a0m. It is covered with square tiles that have sides of ${s}\u00a0cm.`, ask: 'How many tiles are needed?', answer: (a * b * 10000) / (s * s),
+          why: `The floor is ${M(`${a} × ${b} = ${a * b}`)}, or ${a * b}\u00a0m², which is ${big(a * b * 10000)}\u00a0cm². Each tile is ${M(`${s} × ${s} = ${s * s}`)}, or ${s * s}\u00a0cm². So ${M(`${big(a * b * 10000)} ÷ ${s * s} = ${(a * b * 10000) / (s * s)}`)} tiles.` }),
+        (r) => { const b = r.int(2, 5), a = b + r.int(1, 3); return [a, b, r.pick([20, 25, 50])]; }),
+
+      vary({ lesson: 'prism', type: 'number', unit: 'cm³', ask: 'What is the volume of this prism?' }, [6, 4, 10],
+        (b, h, len) => ({ fig: wedge(b, h, len, { plain: true }), answer: (b * h * len) / 2, why: `The cross section is a triangle with an area of ${M(`½ × ${b} × ${h} = ${num((b * h) / 2)}`)}, or ${num((b * h) / 2)}\u00a0cm². It is the same for ${len}\u00a0cm, so the volume is ${M(`${num((b * h) / 2)} × ${len} = ${num((b * h * len) / 2)}`)}, or ${num((b * h * len) / 2)}\u00a0cm³.` }),
+        (r) => { const b = r.int(4, 9), h = r.int(3, 7), len = r.int(8, 14); return (b * h) % 2 === 0 ? [b, h, len] : null; }),
+      vary({ lesson: 'prism', type: 'choice', answer: 0, cols: true, ask: 'Which working gives its volume, in cm³?' }, [8, 12],
+        (d, h) => ({ text: `A tin is ${d}\u00a0cm across the top and ${h}\u00a0cm high.`, fig: { type: 'canfig', r: d / 2, h, dText: `${d}\u00a0cm`, hText: `${h}\u00a0cm`, hh: 130, aria: `A cylinder ${d}\u00a0cm across and ${h}\u00a0cm high` }, options: [`π × ${d / 2}² × ${h}`, `π × ${d}² × ${h}`, `2 × π × ${d / 2} × ${h}`, `π × ${d} × ${h}²`],
+          why: `The radius is half of ${d}\u00a0cm, which is ${d / 2}\u00a0cm. The cross section is a circle, ${M(`π × ${d / 2}²`)}, and it is the same all the way up, so multiply by the height, ${h}\u00a0cm.` }),
+        (r) => { const d = 2 * r.int(3, 7), h = r.int(6, 18); return h !== d && h !== d / 2 ? [d, h] : null; }),
+      vary({ lesson: 'prism', type: 'number', unit: 'cm' }, [3, 25, 20],
+        (n, a, b) => ({ text: `A glass tank has a rectangular base, ${a}\u00a0cm by ${b}\u00a0cm. It is empty at first, and ${n} litres of water are poured in.`, ask: 'How deep is the water? Remember that 1 litre = 1000\u00a0cm³.', answer: (n * 1000) / (a * b),
+          why: `The base is ${M(`${a} × ${b} = ${a * b}`)}, or ${a * b}\u00a0cm², and ${n} litres is ${big(n * 1000)}\u00a0cm³. Base area × depth is the volume, so the depth is ${M(`${big(n * 1000)} ÷ ${a * b} = ${num((n * 1000) / (a * b))}`)}, or ${num((n * 1000) / (a * b))}\u00a0cm.` }),
+        (r) => { const b = r.pick([10, 15, 20, 25, 30]), a = b + r.pick([5, 10, 15, 20]), n = r.int(2, 12), d = (n * 1000) / (a * b); return Number.isInteger(d * 2) && d >= 4 && d <= 30 ? [n, a, b] : null; }),
     ],
 
     explain: [
@@ -354,6 +572,8 @@
         prompts: ['Make a trapezium, a triangle and a parallelogram that all have an area of 12\u00a0cm².', 'Add 1\u00a0cm to the top side, or 1\u00a0cm to the base. Does it matter which?'] },
       { title: 'A bite out of a rectangle', intro: 'Take a bite from the corner or from the middle of a side.', widget: { type: 'bite', L: 10, T: 6, w: 3, d: 2 },
         prompts: ['How deep must a bite in the middle be to add 8\u00a0cm to the perimeter?', 'Could a figure with a tiny area have a huge perimeter? How would you cut it?'] },
+      { title: 'A prism, slice by slice', intro: 'Choose a cross section, then add slices 1\u00a0cm thick.', widget: { type: 'slices', sec: 'ell', len: 3 },
+        prompts: ['The L shape and the trapezium have the same area. What does that tell you about the two solids?', 'How many slices of the triangle hold as much as 4 slices of the trapezium?'] },
     ],
   });
 })();

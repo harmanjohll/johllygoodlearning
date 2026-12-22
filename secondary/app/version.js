@@ -7,8 +7,9 @@
 (function () {
   'use strict';
   window.Studio.VERSION = {
-    n: 138, date: '22 Dec 2026',
+    n: 139, date: '22 Dec 2026',
     log: [
+      [139, '22 Dec 2026', 'Mensuration goes into three dimensions. Fill a square and a cube to see why a square metre is 10 000 cm², then build prisms slice by slice until you can find the volume of a tent, a pool or a tin.'],
       [138, '22 Dec 2026', 'Mathematics gains Mensuration: parallelograms, trapeziums and composite figures, with ten quiz questions that draw fresh numbers.'],
       [137, '22 Dec 2026', 'Five new questions join Geography to Biology, Chemistry, Physics and Maths. Each one turns up in the daily mix once both of its lessons are done.'],
       [136, '22 Dec 2026', 'Two more Geography investigations in Rainforests and mangroves: rope off a forest to count its kinds of tree, and ask the visitors to a park what they think.'],
