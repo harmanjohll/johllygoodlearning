@@ -123,7 +123,12 @@
      asked for and 164 there; 31 of 48 battalions), HMNB Singapore,
      Force Z; BiblioAsia, vol. 15, issue 2 (Manchuria and the base).
    - Japan's advance: Wikipedia: Second Sino Japanese War, Empire of
-     Japan (the embargoes), Japanese invasion of French Indochina.
+     Japan (the embargoes), Japanese invasion of French Indochina;
+     Hainan Island Operation (landings from 9 February 1939). Sanya is
+     about 1,980 km from Singapore, nearer than Hanoi, about 2,200 km,
+     so Hainan is the place shown for 1940 (checked 22 Dec 2026).
+     Small reefs that Japan claimed in the South China Sea are left
+     out: the screen says the nearest large place.
    Facts:
    - BiblioAsia: History of the Singapore police force (vol. 11, issue
      3): the night watch of 1821, one jemadar and nine peons; 18 men in
@@ -384,10 +389,10 @@
           if (!boom) g += `<path class="rt" d="M70 58L104 52L130 ${K.f(K.lerp(54, 74, fall))}L160 ${K.f(K.lerp(54, 88, fall))}"/>` + K.text(64, 50, 'prices', 'lab2', 'end');
           return g;
         } },
-      { d: 6.5, cap: 'Japan grows stronger. In 1923 Britain announces a great naval base on the north of the island, finished only in 1939. But Britain’s main fleet stays in Europe.',
+      { d: 6.5, cap: 'Japan grows stronger. In 1923 Britain announces a great naval base on the north of the island, opened only in 1938. But Britain’s main fleet stays in Europe.',
         draw: (p, K, t) => {
           const h = K.ease(K.seg(p, 0.1, 0.6));
-          let g = quay(t) + yr(p < 0.6 ? '1923' : '1939') + '<rect class="pap" x="150" y="134" width="180" height="16"/><path class="thin" d="M150 142H330"/>';
+          let g = quay(t) + yr(p < 0.6 ? '1923' : '1938') + '<rect class="pap" x="150" y="134" width="180" height="16"/><path class="thin" d="M150 142H330"/>';
           [180, 236, 292].forEach((x, i) => { const y = K.lerp(134, 72 + i * 8, h); g += `<path class="ink" d="M${x} 134V${K.f(y)}M${x + 10} 134V${K.f(y)}M${x - 22} ${K.f(y)}H${x + 24}M${x - 18} ${K.f(y)}V${K.f(y + 16)}"/>`; });
           if (p > 0.62) g += K.text(70, 128, 'no fleet', 'lab2', 'middle', K.seg(p, 0.62, 0.8)) + '<path class="wv" d="M34 146h72"/>';
           return g + K.crowd(190, 190, 5, 0.9, { arms: 'out' }, 24);
@@ -457,7 +462,7 @@
           for (let i = 0; i < n; i++) { const x = 26 + (i % 18) * 17, y = 62 + Math.floor(i / 18) * 24; g += `<g class="${i < dead ? 'dark' : 'pap'}"${i < dead ? '' : ' style="opacity:1"'}><circle cx="${x}" cy="${y - 8}" r="3.4"/><path d="M${x - 5} ${y + 8}Q${x - 5} ${y - 3} ${x} ${y - 3}Q${x + 5} ${y - 3} ${x + 5} ${y + 8}Z"/></g>`; }
           return g + (p > 0.55 ? K.text(26, 190, `${p > 0.92 ? '448' : dead * 10} died`, 'lab', 'start') : '') + K.text(314, 190, `${p > 0.55 ? '857' : n * 10} fell ill`, 'lab', 'end');
         } },
-      { d: 7, cap: 'Doctors blame bad air, rising from anything that rots. It is the wrong place to look. Cholera is in the water, and no one finds the germ until 1883.',
+      { d: 7, cap: 'Doctors blame bad air, rising from anything that rots. It is the wrong place to look. Cholera is in the water, but few doctors accept that a germ causes it until after 1883.',
         draw: (p, K, t) => {
           let g = quay(t, '') + row(236, 150, 4);
           g += '<path class="land" d="M206 188Q214 172 226 176Q236 166 246 176Q258 174 262 188Z"/><path class="ink" d="M206 188Q214 172 226 176Q236 166 246 176Q258 174 262 188" fill="none"/>';
@@ -561,7 +566,7 @@
           if (h > 1) { g += `<rect class="pap" x="34" y="${K.f(182 - h)}" width="272" height="${K.f(h)}"/>`; for (let y = 182 - 8; y > 182 - h + 2; y -= 8) g += `<path class="thin" d="M34 ${K.f(y)}H306"/>`; }
           return g;
         } },
-      { d: 7, cap: 'They build St Andrew’s Church, opened in 1862. In 1873 the work ends. Some go home to India. Others stay, marry and raise families.',
+      { d: 7, cap: 'They build the St Andrew’s Church of today, opened in 1862. In 1873 the work ends. Some go home to India. Others stay, marry and raise families.',
         draw: (p, K) => {
           const b = K.ease(K.seg(p, 0, 0.45)), end = p > 0.6;
           let g = K.bg(H0, null) + '<path class="land" d="M-2 156H342V202H-2Z"/>' + yr(end ? '1873' : '1862');
@@ -932,7 +937,7 @@
         goal: 'Judge evidence about crime and the police, follow a letter to those who ruled Singapore, and say what changed in 1867 and what did not.',
         screens: [
           { type: 'say', title: 'A town outgrows its rulers',
-            text: ['By 1850 nearly sixty thousand people lived in the town. Someone had to keep order among them, and someone had to decide who ruled.',
+            text: ['By 1850 more than fifty thousand people lived in Singapore. Someone had to keep order among them, and someone had to decide who ruled.',
               'This part of the story has three scenes: too few policemen, a change of rulers in 1867, and an official who could speak to the people he governed.'],
             fig: { type: 'clip', clip: 'hp-glance', scenes: [2, 3, 6] } },
           { type: 'choice', title: 'The road to Kampong Gelam',
@@ -978,7 +983,7 @@
             hint: 'Ask of each: is this something they would want to change?',
             why: 'All three are given by historians as faults of rule from India. The free port was something the merchants wished to keep. A petition is good evidence of what its writers wanted. It is not a balanced report.' },
           { type: 'sort', title: 'Change and continuity',
-            text: `On 1 April 1867 the Straits Settlements became a ${term('Crown Colony')}: a land ruled for the British Crown by the Colonial Office in London. A Governor ruled with a Legislative Council, which made laws. No member was elected. One was Hoo Ah Kay, a merchant known as Whampoa.`,
+            text: `On 1 April 1867 the Straits Settlements became a ${term('Crown Colony')}: a land ruled for the British Crown by the Colonial Office in London. A Governor ruled with a Legislative Council, which made laws. No member was elected. From 1869 one was Hoo Ah Kay, a merchant known as Whampoa.`,
             ask: 'What changed in 1867, and what stayed the same?',
             bins: ['Changed', 'Stayed'],
             items: [['Whom the Governor answered to', 0], ['Ships paid no duties', 1], ['A council in Singapore made the laws', 0], ['The British ruled', 1], ['Ordinary people had no vote', 1]],
@@ -1035,7 +1040,7 @@
             text: `A ${term('push factor')} drives people out of a place. A ${term('pull factor')} draws them to another. These are reasons historians give for people leaving south China in the 19th century.`,
             ask: 'Sort the reasons.',
             bins: ['Push', 'Pull'],
-            items: [['Too little rice for too many people', 0], ['Work in the port and on plantations', 1], ['High rents and land taxes', 0], ['Anyone could enter, until 1933', 1], ['The Taiping Rebellion, a long civil war', 0], ['A brother already in Singapore', 1]],
+            items: [['Too little rice for too many people', 0], ['Work in the port and on plantations', 1], ['High rents and land taxes', 0], ['Anyone could land and look for work', 1], ['The Taiping Rebellion, a long civil war', 0], ['A brother already in Singapore', 1]],
             hint: 'Ask of each: is this true of the place he leaves, or of the place he goes to?',
             why: 'Hunger, rents and war were troubles at home, so they push. Work, open entry and family were waiting in Singapore, so they pull. Most people who left had some of each.' },
           { type: 'choice', title: 'You follow suit',
@@ -1176,7 +1181,7 @@
             options: ['The more people were harmed, the more the government earned', 'The poppies were grown on land that was needed for houses', 'The roads and bridges were of no use to the labourers', 'The money was all sent to London and never spent here'], answer: 0,
             wrong: { 1: 'The island grew no opium. It was brought in from India.', 2: 'Labourers used the roads too. Think about who was paying, and what it did to them.', 3: 'Read what it paid for. Now think about who was paying, and what it did to them.' },
             hint: 'If fewer people smoked opium, what would happen to the government’s income?',
-            why: 'A government that lives on a harmful thing has little reason to end it. In 1906 people protested about the harm it did to the Chinese community, yet smoking opium became an offence only in 1951.' },
+            why: 'A government that lives on a harmful thing has little reason to end it. In 1906 people protested about the harm it did to the Chinese community, yet smoking opium was not banned until the 1940s.' },
           { type: 'choice', title: 'Who went to school?',
             text: 'The East India Company cared mainly for trade, and left schooling to each community. Missionaries opened English schools, merchants paid for Chinese schools, and the government gave a small number of Malay schools, which were free. The table is about those.',
             fig: { type: 'datatable', cols: ['Malay children in the Straits Settlements', 'At a Malay school'], rows: [['Boys, 1891', '16 in every 100'], ['Boys, 1901', '22 in every 100'], ['Girls, 1901', 'no more than 2 in every 100']] },
@@ -1259,7 +1264,7 @@
             hint: 'Where do historians find a name? What has to have been written down, and kept?',
             why: 'Money leaves a trail: deeds, letters, plaques, streets. A labourer who could not write left little that carries his name. To find him, historians turn to counts, court records, photographs, songs, and memories like Ang Kian Teck’s.' },
           { type: 'number', title: 'Women in red headcloths',
-            text: 'From 1933 a law limited how many men could come in, but not how many women. Many women then came from south China, and some worked on building sites in red headcloths. A newcomer could owe 30 dollars to the agent who had paid for her voyage.',
+            text: 'From 1930 the government limited how many Chinese men could land, but not how many women. Many women then came from south China, and some worked on building sites in red headcloths. A newcomer could owe 30 dollars to the agent who had paid for her voyage.',
             ask: 'She earns 60 cents a day. How many days must she work to earn 30 dollars?', answer: 50, unit: 'days',
             hint: 'Put both amounts in cents first.',
             why: '30 dollars is 3,000 cents, and 3,000 ÷ 60 = 50 days, if she spent nothing on food or a bed. They are often called Samsui women, after Sanshui, though not all of them came from there. A historian warns that so famous a picture can hide the rest of their lives.' },
@@ -1396,11 +1401,11 @@
               'So its planners built a base in Singapore for the fleet it had. Watch for what the plan depends on.'],
             fig: { type: 'clip', clip: 'hp-base' } },
           { type: 'widget', title: 'Year by year',
-            text: 'The dashed line runs from Singapore to the nearest place that Japan’s forces held.',
+            text: 'The dashed line runs from Singapore to the nearest large place that Japan’s forces held.',
             widget: { type: 'advance', mode: 'tour', year: 1923 },
             ask: 'Open all five years. When does the line begin to shorten?',
             hint: 'Tap each year above the map, and read the distance at the foot of it.',
-            why: 'The seizing of Manchuria and the war in China were terrible for the people there, but they brought Japan no nearer to Singapore than Taiwan was. The line shortens in 1940 and again in 1941, when Japan’s troops enter French Indochina. From there its aircraft could reach the seas off Malaya.' },
+            why: 'The seizing of Manchuria brought Japan no nearer to Singapore than Taiwan was. The war in China did: early in 1939 Japan took the island of Hainan, so the line is shorter by 1940. It shortens again in 1941, when Japan’s troops enter the south of French Indochina. From there its aircraft could reach the seas off Malaya.' },
           { type: 'choice', title: 'What did Japan’s leaders want?',
             text: ['Japan’s ships, aircraft and factories ran on oil, metals and rubber from abroad. Most of these came from the United States.',
               'In July 1941 the United States, Britain and the Dutch stopped selling it oil, to make it leave Indochina and China.'],
@@ -1475,7 +1480,7 @@
         ],
         takeaways: [
           'Britain built a great naval base in Singapore, but planned to send its fleet from Europe only when it was needed.',
-          'Japan’s forces came closer each time Europe was in trouble, and from July 1941 they were in the south of Indochina, about 1,100 km away. Southeast Asia had the oil, rubber and tin they wanted.',
+          'Japan’s forces came closer from 1939, and from July 1941 they were in the south of Indochina, about 1,100 km away. Southeast Asia had the oil, rubber and tin they wanted.',
           'After France fell in 1940 no main fleet could be spared. Britain’s commanders knew it, and most people in Singapore did not.',
         ],
         say: { prompt: 'Explain why Britain’s plan to defend Singapore no longer worked by 1941.',
@@ -1679,7 +1684,7 @@
         options: ['The bay in front of it was filled in', 'The temple was moved inland in 1885', 'The level of the sea fell after 1842', 'The street in front of it was made longer'], answer: 0,
         why: 'Between 1878 and 1885 earth from nearby hills was tipped into Telok Ayer Bay. The temple stayed where it was, and the shore moved.' },
       { lesson: 'built', type: 'order', ask: 'Put these events in order, from the earliest to the latest.',
-        items: ['The first convicts land from the Horatio', 'Thian Hock Keng is finished', 'The first stone of Tan Tock Seng’s hospital is laid', 'St Andrew’s Church is opened', 'Work begins to fill in Telok Ayer Bay'],
+        items: ['The first convicts land from the Horatio', 'Thian Hock Keng is finished', 'The first stone of Tan Tock Seng’s hospital is laid', 'The St Andrew’s Church of today is opened', 'Work begins to fill in Telok Ayer Bay'],
         why: '1825, 1842, 1844, 1862 and 1878.' },
       { lesson: 'built', type: 'choice', ask: 'Why did temples and clan associations take on work such as finding jobs and burying the dead?',
         options: ['The government left that to each community', 'The law of 1867 ordered every temple to do it', 'The East India Company paid them to do it', 'The merchants would not let the police do it'], answer: 0,

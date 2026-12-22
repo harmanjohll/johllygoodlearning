@@ -377,7 +377,6 @@
     const qBox = el('div'); w.appendChild(qBox);
     const num = TYPES.number(qBox, sc, ctx);
     const inp = qBox.querySelector('input'), box = qBox.querySelector('.q-num');
-    const parse = (t) => { t = String(t).replace(/\s/g, '').replace('−', '-').replace(',', ''); return t === '' ? NaN : Number(t); };
     const want = () => (typeof sc.answer === 'function' ? sc.answer(lab) : sc.answer);
     const u = sc.unit ? (/^[°%]$/.test(sc.unit) ? sc.unit : ` ${sc.unit}`) : '';
     let misses = 0;
@@ -386,8 +385,8 @@
     return {
       ready: num.ready,
       check() {
-        const v = parse(inp.value);
-        if (!Number.isFinite(v)) return { ok: false, msg: 'Type a number.' };
+        const read = S.readNumber(inp.value, sc.unit), v = read.v;
+        if (read.ask) return { retype: true, msg: read.ask };
         if (sc.whole && !Number.isInteger(v)) { box.classList.add('wrong'); return { ok: false, msg: sc.notWhole || 'Type a whole number.' }; }
         const [lo, hi] = sc.range || [-Infinity, Infinity];
         if (v < lo || v > hi) { box.classList.add('wrong'); return { ok: false, msg: sc.outside ? sc.outside(v) : `The apparatus cannot be set to ${sv(v)}${u}. Check your working.` }; }

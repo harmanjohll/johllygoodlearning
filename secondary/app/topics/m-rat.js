@@ -220,8 +220,8 @@
             hint: 'Write all three as percentages.',
             why: `${M(`${fr(3, 8)} × 100% = 37.5%`)}, and 0.36 is 36%. So ${fr(3, 8)} is the greatest, just above 37%.` },
           { type: 'number', title: 'Use it: the air in a room',
-            text: 'Air is about 21% oxygen by volume. A classroom holds 150 m³ of air.',
-            ask: 'About how much oxygen is in the room?', answer: 31.5, unit: 'm³',
+            text: 'Take air as 21% oxygen by volume. A classroom holds 150 m³ of air.',
+            ask: 'What volume of oxygen is in the room?', answer: 31.5, tol: 0.5, unit: 'm³',
             hint: '21% means 21 out of every 100.',
             why: `21% of 150 m³ is ${M(`${fr(21, 100)} × 150 = 31.5`)} m³. Most of the other 79% is nitrogen.` },
         ],
@@ -714,9 +714,9 @@
             why: `Every price is multiplied by 0.9 each week, whatever it starts at. After 6 weeks ${M('0.9<sup>6</sup> ≈ 0.53')} of the price is left, and after 7 weeks ${M('0.9<sup>7</sup> ≈ 0.48')}: less than half, for the jacket, the coat or anything else.` },
 
           { type: 'number', title: 'Use it: a bouncing ball',
-            text: 'On a hard floor, a ball gets back about 60% of the height it falls from, every bounce, as in How high does it bounce?',
+            text: 'Take a ball that gets back 60% of the height it falls from on every bounce, close to the one in How high does it bounce?',
             ask: 'Dropped from 200 cm, how high does it rise after its third bounce?',
-            answer: 43.2, tol: 0.1, unit: 'cm',
+            answer: 43.2, tol: 0.3, unit: 'cm',
             hint: 'Each bounce multiplies the height by 0.6. Do it three times.',
             why: `${M('200 × 0.6 × 0.6 × 0.6 = 200 × 0.6<sup>3</sup> = 43.2')} cm. The same percentage of a smaller height every time: the bounces shrink like the sale price.` },
 

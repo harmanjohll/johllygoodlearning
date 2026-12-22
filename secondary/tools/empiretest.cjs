@@ -100,7 +100,7 @@ const URL = process.env.STUDIO_URL || 'http://localhost:8780/secondary/index.htm
   expect('advance waits', !(await call('ready')), 'ready at once');
   for (const y of ['1923', '1931', '1937', '1940', '1941']) { await click(`button[data-y="${y}"]`); await fits(`advance ${y}`); await shot(`advance-${y}`); }
   expect('advance tour done', await call('ready'), 'not ready'); expect('advance distance', /about 1,100 km/.test(await aria('svg')), await aria('svg'));
-  expect('advance comes closer', await p.evaluate(() => Studio.advanceKm('1931') === 3000 && Studio.advanceKm('1940') === 2200 && Studio.advanceKm('1941') === 1100), 'km');
+  expect('advance comes closer', await p.evaluate(() => Studio.advanceKm('1931') === 3000 && Studio.advanceKm('1940') === 2000 && Studio.advanceKm('1941') === 1100), 'km');
   await mount('advance', { mode: 'find', answer: 1940, year: 1923 }); expect('advance find waits', !(await call('ready')), 'ready');
   await click('button[data-y="1931"]'); c = await call('check'); expect('advance find wrong', !c.ok && /Taiwan/.test(c.msg), JSON.stringify(c)); await call('retry');
   await click('button[data-y="1940"]'); c = await call('check'); expect('advance find right', c.ok, JSON.stringify(c));

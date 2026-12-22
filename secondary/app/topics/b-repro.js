@@ -145,7 +145,7 @@
     };
   })();
   const late = (d) => (d < 14 ? `On day ${d} the egg is still ripening in the ovary. Go later.` : `By day ${d} the egg has already been released. Go earlier.`);
-  const fertileWrong = (d) => (d < 11 ? `Sperm released on day ${d} would die before the egg is released, on about day 14.` : `By day ${d}, the egg released on about day 14 has died.`);
+  const fertileWrong = (d) => (d < 9 ? `Sperm released on day ${d} would almost certainly die before the egg is released, on about day 14.` : d < 11 ? `A few sperm released on day ${d} could still be alive on about day 14, so pregnancy is possible, but less likely. Which days give a better chance?` : `By day ${d}, the egg released on about day 14 has died.`);
 
   window.Studio.topic({
     id: 'b-repro', subject: 'biology', floor: 1,
@@ -256,7 +256,7 @@
             ask: 'At fertilisation, what does the sperm add to the egg?',
             options: ['Its nucleus, with the father’s genetic material', 'Food, which the fertilised egg uses up as it grows', 'A second egg, so that there are two', 'Its tail, which grows into the embryo'], answer: 0,
             hint: 'Fertilisation is the fusing of two parts. Which parts?',
-            wrong: { 1: 'The egg already holds the food. What part of the sperm fuses with the egg?', 2: 'A sperm is not an egg. What part of it fuses with the egg?', 3: 'The tail is left behind. What part of the sperm fuses with the egg?' },
+            wrong: { 1: 'The egg already holds the food. What part of the sperm fuses with the egg?', 2: 'A sperm is not an egg. What part of it fuses with the egg?', 3: 'The tail only helps the sperm to swim, and then it breaks down. What part of the sperm fuses with the egg?' },
             why: 'Only the nucleus of the sperm joins the egg. The nucleus of each sex cell holds genetic material, so the fertilised egg has genetic material from both parents: the start of heredity, in a later lesson.' },
           { type: 'order', title: 'In order',
             ask: 'Put these in order, from sperm released to a baby beginning to grow.',
@@ -324,15 +324,15 @@
             wrong: { 1: 'An egg lives only about a day after it is released. What happens to the lining then?', 2: 'Without a fertilised egg, the lining is not kept. What happens to it?', 3: 'A new individual needs both a sperm and an egg.' },
             why: 'An egg lives for about a day. With no fertilised egg to receive, the lining is not needed; about two weeks after the egg was released it breaks down and leaves the body, which is menstruation and day 1 of the next cycle.' },
           { type: 'widget', title: 'When can an egg be fertilised?',
-            text: 'Sperm can live inside the female body for up to about three days. An egg lives for about a day after it is released.',
+            text: 'Most sperm die within two or three days inside the female body, but some live for about five. An egg lives for about a day. It is released on about day 14, a few days earlier or later in some cycles.',
             ask: 'Find a day on which sexual intercourse is most likely to lead to fertilisation.',
             widget: { type: 'cycle', day: 1, goal: { days: [11, 17], wrong: fertileWrong } },
             hint: 'When is there an egg in the oviduct? How long before that could sperm still be alive?',
-            why: 'Sperm released from about day 11 may still be alive on day 14, and the egg lives for about a day, so fertilisation is most likely from about day 11 to day 15. The day of release varies, so days 11 to 17 are usually called the fertile period. Outside it, pregnancy is less likely, but never impossible.' },
+            why: 'Many sperm released from about day 11 are still alive on day 14, and the egg lives for about a day, so fertilisation is most likely from about day 11 to day 15. The day of release varies, so days 11 to 17 are often called the fertile period. Some sperm last about five days, so pregnancy can also follow from a few days before it, and no day is certain to be safe.' },
           { type: 'choice', title: 'Not every month the same',
             text: 'In her first year of periods, a girl notes cycles of 26, 31 and 28 days.',
             ask: 'What does this show?',
-            options: ['Cycles vary, most of all in the first years', 'Her ovaries have stopped working', 'She must be ill, because a cycle is always 28 days', 'Her cycles will be different lengths all her life'], answer: 0,
+            options: ['Cycles vary, most of all in the first years', 'Her ovaries have stopped working', 'She must be ill, because a cycle is always 28 days', 'Her cycles can never become more regular than this'], answer: 0,
             hint: 'Is 28 days a rule, or an average?',
             wrong: { 1: 'Her periods are still coming. Is 28 days a rule, or an average?', 2: 'Twenty eight days is an average, not a rule.', 3: 'Cycles often settle down after the first few years.' },
             why: 'Twenty eight days is an average. Cycles vary from person to person and from month to month, most of all in the first year or two. A doctor can help if periods are very painful, very irregular or stop.' },
@@ -351,7 +351,7 @@
         takeaways: [
           'The menstrual cycle lasts about 28 days; an egg ripens and is released about halfway, on about day 14.',
           'The lining of the uterus thickens, ready for a fertilised egg; if no egg is fertilised, it breaks down and leaves the body: menstruation, from day 1.',
-          'Fertilisation is most likely around the time the egg is released, because sperm live about three days and an egg about one.',
+          'Fertilisation is most likely around the time the egg is released, because most sperm live for up to about three days, some for about five, and an egg for about one.',
         ],
         say: { prompt: 'In your own words: what happens to the lining of the uterus during one cycle, and why?',
           ref: 'After menstruation the lining builds up again and thickens, so that it is ready to receive a fertilised egg. An egg is released on about day 14. If it is not fertilised, the lining breaks down and leaves the body through the vagina with a little blood, which is menstruation, and the cycle starts again.' },
@@ -378,9 +378,9 @@
           { type: 'sort', title: 'Boys, girls or both?',
             ask: 'Sort each change of puberty.',
             bins: ['Boys', 'Girls', 'Both'],
-            items: [['the voice deepens', 0], ['hair grows on the face', 0], ['the shoulders broaden', 0], ['the breasts develop', 1], ['the hips widen', 1], ['menstruation begins', 1], ['a growth spurt', 2], ['hair grows in the armpits', 2]],
+            items: [['the voice becomes much deeper', 0], ['hair grows on the face', 0], ['the shoulders broaden', 0], ['the breasts develop', 1], ['the hips widen', 1], ['menstruation begins', 1], ['a growth spurt', 2], ['hair grows in the armpits', 2]],
             hint: 'Which changes prepare a body to make sperm, which to carry a baby, and which happen to everyone?',
-            why: 'In boys the voice deepens, hair grows on the face and the shoulders broaden. In girls the breasts develop, the hips widen and menstruation begins. Both have a growth spurt and grow hair in the armpits and around the reproductive organs.' },
+            why: 'In boys the voice becomes much deeper, hair grows on the face and the shoulders broaden. In girls the breasts develop, the hips widen and menstruation begins. Both have a growth spurt and grow hair in the armpits and around the reproductive organs.' },
           { type: 'choice', title: 'Not at the same time',
             text: 'Two boys in the same class are both 13. One is already taller than his father and has begun to shave; the other has hardly changed.',
             ask: 'What does this show?',
@@ -463,10 +463,10 @@
           { type: 'choice', title: 'The only certain way',
             text: 'Untreated, gonorrhoea can leave scar tissue that blocks the oviducts, and syphilis can damage the heart and the brain.',
             ask: 'Which is the only certain way to avoid a sexually transmitted infection from sexual contact?',
-            options: ['Not having sexual intercourse', 'Using a condom', 'Taking antibiotics afterwards', 'Taking the contraceptive pill'], answer: 0,
+            options: ['Not having any kind of sexual contact', 'Using a condom', 'Taking antibiotics afterwards', 'Taking the contraceptive pill'], answer: 0,
             hint: 'Which of these leaves no chance at all?',
             wrong: { 1: 'A condom lowers the risk a great deal, but it is not certain. Which choice leaves no chance at all?', 2: 'Antibiotics do nothing against HIV, and damage may already be done. Which choice leaves no chance at all?', 3: 'The pill stops eggs being released; it does nothing against infections. Which choice leaves no chance at all?' },
-            why: 'Not having sexual intercourse is the only certain way to avoid both a sexually transmitted infection and an unplanned pregnancy. A condom lowers the risk of both, but does not remove it.' },
+            why: 'Not having any sexual contact is the only certain way to avoid a sexually transmitted infection, and it also avoids an unplanned pregnancy. Some infections spread by contact other than intercourse. A condom lowers the risk of both, but does not remove it.' },
           { type: 'choice', title: 'What reaches the foetus',
             text: 'A foetus gets its food and oxygen from its mother’s blood.',
             ask: 'Why should a pregnant woman not smoke?',
@@ -486,7 +486,7 @@
             hint: 'From 2011 to 2022.',
             why: 'Only 11 years, against 123 for the second billion; every billion since 1960 has taken about 12 to 14 years or less. Growth is now slowing, but the number is still rising. More people need more food, water, energy and land, which puts pressure on the ecosystems of the Ecology topic.' },
           { type: 'say', title: 'Choices that matter',
-            text: ['Some questions in this topic are not only about science. Sexual intercourse before marriage can lead to an unplanned pregnancy and to sexually transmitted infections, and it can affect feelings, relationships and plans for the future.', `${term('Abortion')} is a medical procedure that ends a pregnancy. It carries risks to health, it can bring lasting emotional distress, and people hold strongly different views about it.`, 'Families and faiths think about these questions in different ways. Talk them over with your parents or another adult you trust.'] },
+            text: ['Some questions in this topic are not only about science. Sexual intercourse before marriage can lead to an unplanned pregnancy and to sexually transmitted infections, and it can affect feelings, relationships and plans for the future.', `${term('Abortion')} is a medical procedure that ends a pregnancy. It carries some risks to health, some people feel distress afterwards, and people hold strongly different views about it.`, 'Families and faiths think about these questions in different ways. Talk them over with your parents or another adult you trust.'] },
         ],
         takeaways: [
           'Birth control prevents conception: temporary methods, a condom or the contraceptive pill, can be stopped; cutting and tying the sperm ducts or the oviducts is permanent.',
@@ -532,7 +532,7 @@
       { term: 'vagina', def: 'The muscular tube from the cervix to the outside of the body.' },
       { term: 'fertilisation', def: 'The fusing of the nucleus of a sperm with the nucleus of an egg.' },
       { term: 'fertilised egg', def: 'The cell formed at fertilisation, the first cell of a new individual.' },
-      { term: 'embryo', def: 'The ball of cells growing in the uterus in the first weeks after fertilisation.' },
+      { term: 'embryo', def: 'The developing baby in about the first eight weeks, after the ball of cells has settled in the lining and before it is called a foetus.' },
       { term: 'foetus', def: 'The developing baby in the uterus, from about two months after fertilisation until birth.' },
       { term: 'menstrual cycle', def: 'The cycle of changes in the ovaries and the uterus that repeats about every 28 days from puberty.' },
       { term: 'ovulation', def: 'The release of an egg from an ovary, about halfway through the menstrual cycle.' },
@@ -770,7 +770,7 @@
             why: `${m('2<sup>23</sup> = 8 388 608')}: about 8 million kinds of egg, and a man can make as many kinds of sperm. Real cells also mix their genetic information in further ways, met in Sec 3 and 4, so the true number is larger still. This is why brothers and sisters differ.` },
 
           { type: 'number', title: 'Use it: kinds of child',
-            text: 'In the model with 4 pairs each, the mother can make 16 kinds of egg and the father 16 kinds of sperm.',
+            text: 'In the model with 4 pairs each, the mother can make 16 kinds of egg and the father 16 kinds of sperm. Take all of her cards to be different from his.',
             ask: 'Any kind of egg can be fertilised by any kind of sperm. How many kinds of child can the two parents have, in the model?',
             answer: 256, tol: 0, unit: 'kinds',
             hint: 'Each of the 16 kinds of egg can meet each of the 16 kinds of sperm.',
@@ -790,7 +790,7 @@
       /* the world's population: the UN's year for each billion, a curve from secondary data (the starred values outcome, LSS 16); real figures */
       { id: 'billions', shape: 'curve', title: 'Eight billion people', mins: 14,
         question: 'How has the world’s population grown since it first reached 1 billion, and is it still speeding up?',
-        finding: 'The second billion took 123 years, the third 33 and the fourth 14; since 1974 each billion has taken about 12 years. So the graph climbs faster and faster until about the 1970s, then runs nearly straight: roughly 80 million people are added each year. The same number added to a bigger population is a smaller percentage, so the yearly growth has fallen from about 2% in the 1960s to below 1% since 2020. The early figures are estimates; the later ones rest on censuses.',
+        finding: 'The second billion took 123 years, the third 33 and the fourth 14; since 1974 each billion has taken about 12 years. So the graph climbs faster and faster until about the 1970s, then runs nearly straight: on average, roughly 80 million people a year. The same number added to a bigger population is a smaller percentage, so the yearly growth has fallen from about 2% in the 1960s to below 1% since 2020. The early figures are estimates; the later ones rest on censuses.',
         vars: {
           x: { label: 'year', unit: '', min: 1800, max: 2050, major: 50, minor: 10, dp: 0 },
           y: { label: 'world population', unit: 'billions', min: 0, max: 9, major: 1, minor: 0.5, dp: 0 },
@@ -852,12 +852,12 @@
             why: '1000 million ÷ 12 is about 83 million people a year, about 14 times the population of Singapore, which is about 6 million. That is the gradient of the straight part of your graph: a rate, in people each year.' },
 
           { type: 'choice', title: 'The same number, a smaller share',
-            text: 'In 1974 the world had 4 billion people, and in 2022 it had 8 billion. Roughly 80 million people were added each year in both.',
+            text: 'In 1974 the world had 4 billion people, and in 2022 it had 8 billion. On average, roughly 80 million people have been added each year since 1974.',
             ask: 'What happened to the percentage growth each year?',
             options: ['It halved, from about 2% to about 1%: the same number added is a smaller share of a bigger population', 'It stayed the same, since the same number was added', 'It doubled, since there were twice as many people', 'It fell to zero'],
             answer: 0,
             wrong: { 1: 'Work out 80 million as a percentage of 4 billion, then of 8 billion.', 2: 'Twice as many people, but the same number added each year. Is the share bigger or smaller?', 3: 'The population still grew by about 80 million a year. Is that zero?' },
-            why: '80 million out of 4000 million is 2%; out of 8000 million it is 1%. The United Nations reports that the yearly growth peaked at about 2% in the 1960s and fell below 1% in 2020. The number added each year is steady, but the percentage is falling.' },
+            why: '80 million out of 4000 million is 2%; out of 8000 million it is 1%. The United Nations reports that the yearly growth peaked at about 2% in the 1960s and fell below 1% in 2020. The number added each year has changed little, staying between about 65 and 95 million, while the percentage has halved.' },
 
           { type: 'number', title: 'Read between the figures',
             fig: { type: 'iqgraph', fit: true },
@@ -886,7 +886,7 @@
 
       { id: 'smoke', shape: 'linear', title: 'Smoking and the baby', mins: 18,
         question: 'Does the number of cigarettes a mother smokes each day while she is pregnant change how heavy her baby is at birth?',
-        finding: 'The more cigarettes a day the mother smoked, the lighter her baby at birth, on average: a straight line that falls about 10 g for each cigarette a day, so about 200 g at 20 a day. The babies in every group vary a great deal, so the means of many babies show the pattern where two babies cannot. The question is answered from records, since an experiment would harm babies; the cause is known from fair comparisons and from how smoke harms the foetus: substances in it, such as carbon monoxide, pass into the mother’s blood, and less oxygen reaches the foetus. The records here are modelled on the pattern of large studies.',
+        finding: 'The more cigarettes a day the mother smoked, the lighter her baby at birth, on average: a straight line that falls about 10 g for each cigarette a day, so about 200 g at 20 a day. The babies in every group vary a great deal, so the means of many babies show the pattern where two babies cannot. The question is answered from records, since an experiment would harm babies; the cause is known from fair comparisons and from how smoke harms the foetus: substances in it, such as carbon monoxide, pass into the mother’s blood, and less oxygen reaches the foetus. The records here are modelled: the size of the fall is typical of large studies, but in real records most of it comes with the first ten or so cigarettes a day, and then the line levels off.',
         vars: {
           x: { label: 'cigarettes smoked each day', unit: '', min: 0, max: 25, major: 5, minor: 1, dp: 0 },
           y: { label: 'mean birth mass', unit: 'kg', min: 3.0, max: 3.5, major: 0.1, minor: 0.05, dp: 2 },

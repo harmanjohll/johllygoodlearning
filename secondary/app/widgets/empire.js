@@ -211,6 +211,7 @@
     colony: [[[124.3, 40], [125, 38], [126.5, 37], [126.3, 34.4], [129.2, 35.2], [129.4, 37], [127.5, 39.3], [130.6, 42.4], [128, 42], [126.5, 41.5]], [[120.2, 23], [120.9, 22], [121.9, 25], [121, 25]]],
     manchuria: [[[119.6, 40.2], [121, 40.8], [121.3, 39], [124.3, 40], [126.5, 41.5], [128, 42], [130.6, 42.4], [131.2, 45], [134.6, 48.2], [130.6, 48.8], [127.4, 50], [120, 50], [117, 48], [119.6, 44]]],
     china: [[[113.4, 40.6], [119.6, 40.2], [117.8, 39], [119, 37.5], [122.3, 37], [119.3, 35], [120.2, 34], [121.9, 31], [120.6, 30.2], [117.4, 30.6], [114, 30], [113.4, 34.6], [111.4, 36]]],
+    hainan: [[[108.7, 19.2], [110.6, 20], [110.4, 18.7], [109.2, 18.2]]],
     tonkin: [[[102.4, 22.4], [105.5, 23.2], [108.1, 21.6], [107, 21], [105.8, 19], [104, 20]]],
     south: [[[105.8, 19], [108, 16.2], [109.2, 13.5], [109.2, 11.7], [106.8, 10.4], [105, 8.7], [102.5, 12], [102.5, 14.3], [105.4, 14.4], [104.8, 17.4], [102.4, 18.2], [101, 18.4], [100.6, 20.3], [102.2, 22.4], [104, 20]]],
   };
@@ -218,9 +219,9 @@
   const TIMES = {
     1923: { held: ['japan', 'colony'], from: [120.3, 22.6], place: 'Taiwan', km: 3000, jp: 'Japan rules Korea and Taiwan. It has been Britain’s ally, but Britain has just let the alliance lapse.', uk: 'Tells Parliament of a plan for a great naval base at Sembawang, on the north of the island.' },
     1931: { held: ['japan', 'colony', 'manchuria'], from: [120.3, 22.6], place: 'Taiwan', km: 3000, jp: 'Its army seizes Manchuria, in the northeast of China.', uk: 'The base has been stopped and started for years. Now it becomes urgent.' },
-    1937: { held: ['japan', 'colony', 'manchuria', 'china'], from: [120.3, 22.6], place: 'Taiwan', km: 3000, jp: 'Full war with China. Shanghai and Nanjing fall in 1937, and Wuhan in 1938.', uk: 'Opens the great dock of the naval base in February 1938, but keeps no fleet there.' },
-    1940: { held: ['japan', 'colony', 'manchuria', 'china', 'tonkin'], from: [105.8, 21], place: 'Hanoi', km: 2200, jp: 'France has fallen to Germany. In September Japan’s troops enter the north of French Indochina.', uk: 'Is at war with Germany and Italy, and fears invasion at home.' },
-    1941: { held: ['japan', 'colony', 'manchuria', 'china', 'tonkin', 'south'], from: [106.7, 10.8], place: 'Saigon', km: 1100, jp: 'In July its troops enter the south of French Indochina, with its airfields and the harbour of Cam Ranh Bay.', uk: 'Stops selling oil to Japan, as the United States does. Malaya has far fewer aircraft than its commanders asked for.' },
+    1937: { held: ['japan', 'colony', 'manchuria', 'china'], from: [120.3, 22.6], place: 'Taiwan', km: 3000, jp: 'Full war with China begins. Beijing, Shanghai and Nanjing fall that year.', uk: 'Has almost finished the naval base. Its great dock opens in February 1938, but no fleet is kept there.' },
+    1940: { held: ['japan', 'colony', 'manchuria', 'china', 'hainan', 'tonkin'], from: [109.5, 18.3], place: 'Hainan', km: 2000, jp: 'It has held the island of Hainan since 1939. France has fallen to Germany, and in September Japan’s troops enter the north of French Indochina.', uk: 'Is at war with Germany and Italy, and fears invasion at home.' },
+    1941: { held: ['japan', 'colony', 'manchuria', 'china', 'hainan', 'tonkin', 'south'], from: [106.7, 10.8], place: 'Saigon', km: 1100, jp: 'In July its troops enter the south of French Indochina, with its airfields and the harbour of Cam Ranh Bay.', uk: 'Stops selling oil to Japan, as the United States does. Malaya has far fewer aircraft than its commanders asked for.' },
   };
   const AY_IDS = Object.keys(TIMES);
   S.advanceKm = (y) => TIMES[y].km;
@@ -232,7 +233,7 @@
     T.held.forEach((k) => HELD[k].forEach((p) => { g += `<path class="held" d="${path(p, AX, AY)}"/>`; }));
     g += `<path class="far" d="M${f(sx)} ${f(sy)}L${f(fx)} ${f(fy)}"/><circle class="st" cx="${f(fx)}" cy="${f(fy)}" r="3.6"/><circle class="st sg" cx="${f(sx)}" cy="${f(sy)}" r="5"/>`;
     g += text(232, 62, 'Japan') + text(AX(104), AY(33), 'China') + text(AX(130.4), AY(37.4), 'Korea') + text(AX(122.8), AY(23), 'Taiwan') + text(sx - 8, sy + 18, 'Singapore', 'nm', 'middle') + text(AX(127.2), AY(12), 'Philippines', 'nm quiet');
-    g += indo ? text(fx - 9, fy + (y === '1941' ? -5 : 4), T.place, 'nm', 'end') : text(AX(105.4), AY(16), 'Indochina', 'nm quiet', 'middle');
+    g += indo ? (y === '1941' ? text(fx - 9, fy - 5, T.place, 'nm', 'end') : text(fx + 10, fy + 5, T.place, 'nm')) : text(AX(105.4), AY(16), 'Indochina', 'nm quiet', 'middle');
     g += text(10, 26, y === '1941' ? 'July 1941' : y, 'big') + text(332, 268, `${T.place} to Singapore`, 'nm quiet', 'end') + text(332, 284, `about ${KM(T.km)} km`, 'nm', 'end');
     return g;
   };

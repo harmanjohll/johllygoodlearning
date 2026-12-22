@@ -7,8 +7,9 @@
 (function () {
   'use strict';
   window.Studio.VERSION = {
-    n: 146, date: '22 Dec 2026',
+    n: 147, date: '22 Dec 2026',
     log: [
+      [147, '22 Dec 2026', 'Your answers are read as you write them: units, symbols, commas and fractions all count, and an answer the studio cannot read is asked about, never marked wrong. Facts were checked in every topic, and the ones that were out of date are put right.'],
       [146, '22 Dec 2026', 'Mensuration is complete for Secondary One. How big is a leaf, when it has no base and no height? What is the shape of a jar that you may never see? Two new investigations, and five bridges to Geography, Chemistry, Biology and Physics.'],
       [145, '22 Dec 2026', 'Two investigations in Mensuration. Count the pegs: stretch a band on a pegboard, and find a rule that gives the area of any shape. The tin that uses least metal: every tin holds the same, so which shape costs least? Then the same for a cup with no lid.'],
       [144, '22 Dec 2026', 'Data is complete for Sec 1. How many fish live in a pond you cannot see into? Which slice is larger, and can your own eyes tell? Two new investigations, and five bridges from Data to each of the other subjects.'],

@@ -498,8 +498,8 @@
       ready: () => !goal || moves > 0,
       check() {
         if (!goal) return { ok: true }; const q = now(); if (q.name === goal.name) return { ok: true };
-        const special = ALSO[q.name].includes(goal.name);
-        return { ok: false, msg: special ? `This one is ${aan(q.name)}, which is a special ${goal.name}. Change it so that it is ${aan(goal.name)} but not ${aan(q.name)}.` : q.name === 'none' ? 'Every corner has to point outwards.' : `Look at the lines under the shape: ${q.pairs} ${q.pairs === 1 ? 'pair' : 'pairs'} of parallel sides, and ${q.equal}. Which of these has to change?` };
+        if (ALSO[q.name].includes(goal.name)) return { ok: true, why: `You made ${aan(q.name)}, and every ${q.name} is also ${aan(goal.name)}: it has everything ${aan(goal.name)} needs, and more.` };
+        return { ok: false, msg: q.name === 'none' ? 'Every corner has to point outwards.' : `Look at the lines under the shape: ${q.pairs} ${q.pairs === 1 ? 'pair' : 'pairs'} of parallel sides, and ${q.equal}. Which of these has to change?` };
       },
       reveal() { if (goal) { moves++; SHOW[goal.name].forEach((p, i) => { P[N[i]] = p.slice(); }); paint(); } },
       destroy() {},

@@ -433,7 +433,7 @@
             why: 'The prism still refracts the red light, but red light is not a mixture, so there is nothing to spread out. It lands where red lay in the spectrum.' },
           { type: 'choice', text: 'A friend says that the glass of the prism colours the light, the way a colour filter would.',
             ask: 'Which observation shows that the friend is wrong?',
-            options: ['The colours of the spectrum always appear in the same order', 'Red light sent through the prism comes out red, with no other colours', 'The prism is made of clear glass'], answer: 1,
+            options: ['The colours of the spectrum always appear in the same order', 'Red light sent through the prism comes out red, with no other colours', 'The spectrum is brighter when the white light is brighter'], answer: 1,
             hint: 'If the glass added the colours, what would you expect to see when a single colour goes in?',
             why: 'If the prism added colours, red light would also come out as a spectrum. It comes out red. So the colours must already be in white light, and the prism only separates them.' },
           { type: 'fill', ask: 'Complete the explanation.',
@@ -813,8 +813,8 @@
             text: 'In a periscope, light meets each mirror with an angle of incidence of 45°.',
             ask: 'What angle is there between the ray arriving at the first mirror and the ray leaving it?',
             options: ['90°', '45°', '180°', '22.5°'], answer: 0, cols: true,
-            wrong: { 1: '45° is only the angle of incidence. The ray leaves at 45° on the other side of the normal.', 2: 'At 180° the ray would go straight back. Add the angle of incidence and the angle of reflection.', 3: 'Add the angle of incidence and the angle of reflection.' },
-            why: 'The ray arrives at 45° to the normal and leaves at 45° on the other side: 45° + 45° = 90°, a right angle. The second mirror turns it through another right angle, so the light comes out travelling the same way it went in, only higher.' },
+            wrong: { 1: '45° is only the angle of incidence. The ray leaves at 45° on the other side of the normal.', 2: 'At 180° the two rays would lie along one straight line, as if there were no mirror. Add the angle of incidence and the angle of reflection.', 3: 'Add the angle of incidence and the angle of reflection.' },
+            why: 'The ray arrives at 45° to the normal and leaves at 45° on the other side: 45° + 45° = 90°, a right angle. The second mirror turns it through another right angle, so the light comes out travelling the same way it went in, only lower down, at your eye.' },
 
           { type: 'next', title: 'Your next question',
             ask: 'What would you investigate next?',
@@ -978,7 +978,7 @@
             options: ['A straight line sloping down', 'A curve: steep at small angles, flattening out as the mirrors open', 'A straight line through the origin', 'No clear pattern'],
             answer: 1,
             wrong: { 0: 'Check the steps: from 60° to 30° the count goes from 6 to 12, but from 180° to 120° only from 2 to 3. Is that a straight line?', 2: 'A line through the origin would mean more candles as the mirrors open. Which way do your crosses go?', 3: 'Cover any one cross. Do the rest still lie along a smooth path?' },
-            why: 'Closing the mirrors by 30° from 180° adds one candle; closing them by 30° from 60° adds six. That makes a curve, steep at small angles.' },
+            why: 'Closing the mirrors by 60° from 180° adds only one candle; closing them by just 30° from 60° adds six. That makes a curve, steep at small angles.' },
 
           { type: 'verdict', ask: 'Do your readings support your prediction?', truth: [3] },
 
