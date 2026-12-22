@@ -3,7 +3,7 @@
    Scope: MOE Lower Secondary Geography syllabus (G2/G3, 2021),
    Thematic Question 1, Topic 1.2, Tropical Rainforests and
    Mangroves, taught in Sec 1.
-   This file holds the first three lessons:
+   This file holds the first five lessons:
    1 Two forests (GQ1, characteristics): evergreen, diversity of plant
      species, and structure: the emergent, canopy and undergrowth
      layers of a rainforest, and the horizontal zonation of a
@@ -19,8 +19,16 @@
      leaves and buttress roots; salt secreting leaves; pencil, cone,
      prop and knee bend roots; salt excluding roots; and the two
      forests compared.
-   Still to come: what the forests do for the environment and for
-   people, deforestation, and managing the forests (GQ3 and GQ4).
+   4 What forests do (GQ3, the environment): habitat for biodiversity,
+     carbon storage, oxygen generation by photosynthesis, protection
+     from soil erosion and from coastal erosion, with a schematic
+     diagram to label, as the syllabus asks.
+   5 People and the forest (GQ3, people): places of habitation
+     (longhouse, stilt house), raw materials (wood, minerals),
+     recreation (trekking, camping) and food (hunting and gathering,
+     aquaculture).
+   Still to come: deforestation (the rest of GQ3), and managing the
+   forests (GQ4).
    Flagged:
    - The syllabus gives high annual rainfall as a condition. The
      lesson adds that the rain falls all year, with little or no dry
@@ -43,19 +51,35 @@
    - That a leaf which dries quickly is harder for mould and moss to
      grow on is common textbook teaching, not taken from the sources
      below.
+   - The hillside, the belt of trees and the creek of crabs are models
+     with illustrative numbers, and each says so (see
+     widgets/grove.js). That the dead leaves on the ground protect the
+     soil more than the crowns do, that drops regain full speed after
+     about 8 m, and that 200 m of mangrove may take 75 per cent of a
+     wave's energy, are from the articles below.
+   - The Amazon's net oxygen of about zero, the FAO's caution about
+     the tsunami of 2004, and using the forest sustainably are a step
+     beyond the syllabus wording. They are here because the common
+     claims about forests are often wrong in the same few ways.
+   - The land with seven uses, the creek and its four people, the
+     orchard, the road and the village meeting are imagined.
    - The voices on the shore are imagined models and are labelled so.
      The two source cards are real.
    Sources, all read 22 December 2026:
    - Wikipedia: Tropical rainforest; Evergreen; Mangrove; Avicennia;
      Sonneratia; Bruguiera; Rhizophora; Aerial root; Buttress root;
      Glossary of botanical terms (drip tip); Mangrove tree
-     distribution; Bukit Timah Nature Reserve.
+     distribution; Bukit Timah Nature Reserve; Soil erosion;
+     Ecological values of mangroves; Amazon rainforest; Bauxite;
+     Longhouse; Iban people; Stilt house; Penan people; Rattan;
+     Marine shrimp farming; MacRitchie Reservoir; Sundarbans.
    - Climate means: Wikipedia weather boxes for Singapore, Manaus,
      Cairo and London Heathrow (1991 to 2020), Kisangani, and Mumbai
      (Santacruz).
    - Ang Seow Leng, Mangroves: A Tale of Survival, BiblioAsia, Apr to
      Jun 2017 (Hornaday 1878; Wells 1951; 75 sq km then, 7.35 now;
-     Pulau Semakau).
+     Pulau Semakau; 450,571.7 tonnes of carbon in 960 hectares; the
+     two villages of 2004 and the FAO's caution).
    - Chia Jie Lin, Deforestation in 19th century Singapore,
      BiblioAsia, Apr to Jun 2021 (90 per cent of primary forest lost
      by the turn of the century).
@@ -99,6 +123,19 @@
       nature: 'A newspaper article.',
       purpose: 'To show readers in town a way of life close by that few of them had seen.',
       content: 'The mangrove gave these families wood to sell, fish and crabs, and a place to play. She also calls it a land of mud and sludge.',
+    },
+  };
+  const KITTEN = {
+    type: 'source', short: 'A reporter, 1951', kind: 'Newspaper article', when: '1951',
+    title: 'Inside the bakau settlers’ huts',
+    origin: 'From the same article by Marian Wells in The Singapore Free Press, 20 January 1951, about families in Jurong who cut bakau for firewood.',
+    quote: ['The bakau settlers themselves are shabby and poor.', 'It was amusing to see a kitten clinging desperately to a stake while its body swung in space. It had fallen through a gap in the flooring.'],
+    cite: 'Marian Wells, In the forests of Singapore island, The Singapore Free Press, 20 January 1951, page 7, quoted in BiblioAsia, April to June 2017.',
+    lens: {
+      origin: 'Written by a newspaper reporter who visited the families where they lived.',
+      nature: 'A newspaper article, with small things she saw for herself.',
+      purpose: 'To show readers in town a way of life close by that few of them had seen.',
+      content: 'The families are poor. A kitten hangs from a stake under the floor, so the floor stands above the ground.',
     },
   };
 
@@ -282,11 +319,128 @@
     { name: 'A botanist', clip: 'gf-botanist', facts: [['Who', 'Studies how plants live'], ['Asks', 'How does it stay alive?']] },
   ];
 
+  // What lives in the two forests. Small animals, drawn plainly.
+  const G = () => window.Studio.grove;
+  const hornbill = (x, y, s = 1, dir = 1) => `<g transform="translate(${fx(x)} ${fx(y)}) scale(${s * dir} ${s})"><path class="dark" d="M-12 3Q-4 -7 6 -5L8 1Q0 8 -12 3Z"/><path class="ink" d="M-11 3L-22 8" style="stroke-width:3"/><circle class="dark" cx="8" cy="-5" r="4.2"/><path class="fire" d="M11 -7Q19 -8 21 -1Q15 -3 11 -3Z"/><path class="fire" d="M7 -9Q12 -13 16 -9L11 -7Z"/><path class="ink" d="M-1 5V9M3 5V9" style="stroke-width:1.2"/></g>`;
+  const frog = (x, y, s = 1) => `<g transform="translate(${fx(x)} ${fx(y)}) scale(${s})"><path class="rf-leaf b" d="M-9 0Q-9 -8 0 -9Q8 -10 10 -4Q9 0 4 0Z"/><circle class="pap" cx="6" cy="-9" r="2"/><path class="ink" d="M-7 0h7M4 0h5" style="stroke-width:1.6"/></g>`;
+  const orchid = (x, y, s = 1) => `<g transform="translate(${fx(x)} ${fx(y)}) scale(${s})"><path class="ink" d="M0 0Q-3 -7 -9 -8M0 0Q3 -8 9 -9M0 0V-6" style="stroke-width:1.5"/><circle class="fire" cx="-9" cy="-9" r="2.6"/><circle class="fire" cx="9" cy="-10" r="2.6"/><circle class="fire" cx="0" cy="-8" r="2.6"/></g>`;
+  const co2 = (x, y, op = 1) => `<circle cx="${fx(x)}" cy="${fx(y)}" r="3.4" style="fill:var(--ink);stroke:var(--paper);stroke-width:1" opacity="${fx(op * 10) / 10}"/>`;
+  clip('gf-homes', {
+    title: 'Who lives here?', h: 236, tag: 'Drawn in the studio. The animals are drawn larger than life.',
+    scenes: [
+      { d: 9, cap: 'One rainforest, from the floor to the giants. A hornbill nests in a hole high in a trunk. Orchids and ants live on the branches. A frog hides among wet leaves on the ground.', hold: 0.97,
+        draw: (p, K, t) => F().rainforest({ bare: true, t })
+          + '<ellipse class="dark" cx="262" cy="86" rx="3.4" ry="5"/>' + hornbill(K.lerp(352, 281, K.ease(K.seg(p, 0.02, 0.22))), 84 + 3 * Math.sin(t * 2) * (1 - K.seg(p, 0.18, 0.22)), 0.9, -1) + pill(200, 84, 'a hornbill', K.seg(p, 0.16, 0.24))
+          + (p > 0.28 ? orchid(140, 104, 1) + orchid(186, 110, 0.9) : '') + pill(162, 134, 'orchids and ants', K.seg(p, 0.32, 0.42))
+          + (p > 0.52 ? frog(66 + 10 * Math.floor(K.seg(p, 0.6, 0.9) * 3), 213, 1.1) : '') + pill(92, 190, 'a frog', K.seg(p, 0.56, 0.66)) },
+      { d: 9, cap: 'A mangrove at high tide. Young fish slip in between the roots, where bigger fish cannot follow. Crabs feed on fallen leaves. When the fish have grown, many swim out to sea.', hold: 0.97,
+        draw: (p, K, t) => {
+          let g = `<rect class="sky" width="340" height="236"/>${F().mtree('prop', 214, () => 196, 2.1)}<path class="rf-water" d="M-2 118H342V196H-2Z"/>` + K.waves(t, 115, 128).replace(/class="wv"/g, 'class="gg-wv"') + '<path class="rf-mud" d="M-2 196H342V238H-2Z"/>';
+          [[0, 172, 0.5], [0.08, 184, 0.45], [0.15, 164, 0.48], [0.22, 178, 0.42]].forEach(([d, y, s], i) => { g += K.fish(K.lerp(-16, 206 + i * 13, K.ease(K.seg(p, 0.05 + d, 0.42 + d))), y + 2 * Math.sin(t * 3 + i), s, 1); });
+          const b = K.ease(K.seg(p, 0.3, 0.6)), back = K.ease(K.seg(p, 0.72, 0.98));
+          g += K.fish(back > 0 ? K.lerp(118, -50, back) : K.lerp(-40, 118, b), 150, 1.35, back > 0 ? -1 : 1);
+          g += crab(272 + 5 * Math.sin(t), 195);
+          return g + pill(214, 222, 'young fish between the roots', K.seg(p, 0.44, 0.54)) + pill(86, 142, 'a bigger fish', K.seg(p, 0.6, 0.66) * (1 - K.seg(p, 0.72, 0.76)));
+        } },
+    ],
+  });
+
+  clip('gf-carbon', {
+    title: 'Where the carbon goes', h: 236, tag: 'Drawn in the studio. The dark dots stand for carbon.',
+    scenes: [
+      { d: 8, cap: 'Carbon dioxide from the air goes into a leaf. In sunlight the leaf makes food from it. The carbon is now part of the tree: its leaves, its wood and its roots.', hold: 0.95,
+        draw: (p, K, t) => {
+          let g = G().treeflow({ t, arrows: false });
+          for (let i = 0; i < 9; i++) { const s = 0.04 + i * 0.07, u = K.seg(p, s, s + 0.36), q = K.along([[-6, 60 + i * 9], [136, 78 + (i % 3) * 8], [170, 96], [170, 104 + i * 7]], u); if (u > 0) g += co2(q[0] + (u === 1 ? ((i * 5) % 9) - 4 : 0), q[1]); }
+          return g + pill(62, 158, 'carbon dioxide', K.seg(p, 0.06, 0.16)) + pill(262, 142, 'carbon in the wood', K.seg(p, 0.72, 0.84));
+        } },
+      { d: 8, cap: 'In a rainforest, fallen leaves rot within months on the warm, damp ground. Most of their carbon goes back into the air. What stays is mainly in the living trees.', hold: 0.95,
+        draw: (p, K, t) => {
+          const GR = 196; let g = '<rect class="sky" width="340" height="236"/>' + F().rtree(84, GR, 150, 46, 28, { w: 9, butt: true, cls: '', n: 10, seed: 3 }) + F().rtree(262, GR, 128, 42, 26, { w: 8, butt: true, cls: 'b', n: 10, seed: 6 }) + `<path class="rf-soil" d="M-2 ${GR}H342V238H-2Z"/>`;
+          for (let i = 0; i < 7; i++) {
+            const s = i * 0.05, d = K.ease(K.seg(p, s, s + 0.3)), x = 130 + i * 13, r = K.seg(p, 0.42 + s, 0.62 + s);
+            if (r < 1) g += `<ellipse class="gv-litter" cx="${fx(x + 6 * Math.sin(p * 9 + i) * (1 - d))}" cy="${fx(K.lerp(66, GR - 2, d))}" rx="${fx(6 * (1 - 0.7 * r))}" ry="${fx(2.6 * (1 - 0.5 * r))}"/>`;
+            const u = K.seg(p, 0.5 + s, 0.86 + s * 0.4); if (u > 0) g += co2(x + 5 * Math.sin(u * 7 + i), K.lerp(GR - 6, 30, u), 1 - K.seg(u, 0.85, 1));
+          }
+          return g + pill(172, 22, 'back into the air', K.seg(p, 0.66, 0.78));
+        } },
+      { d: 9, cap: 'In a mangrove, leaves and roots are buried in mud with almost no oxygen. They rot very slowly there. Year after year, the mud keeps more of the carbon.', hold: 0.95,
+        draw: (p, K, t) => {
+          let g = `<rect class="sky" width="340" height="236"/>${F().mtree('prop', 170, () => 150, 1.35)}<path class="rf-mud" d="M-2 150H342V238H-2Z"/>`;
+          for (let i = 0; i < 15; i++) {
+            const s = (i % 5) * 0.04 + Math.floor(i / 5) * 0.27, u = K.ease(K.seg(p, s, s + 0.2)), dep = 226 - Math.floor(i / 5) * 24, x = 40 + (i % 5) * 64 + (Math.floor(i / 5) % 2) * 22;
+            if (u > 0) g += `<ellipse class="gv-litter" cx="${fx(x)}" cy="${fx(K.lerp(92, dep, u))}" rx="6.5" ry="2.7" transform="rotate(${(i * 31) % 50 - 25} ${fx(x)} ${fx(K.lerp(92, dep, u))})"/>` + (u === 1 ? co2(x + 13, dep) : '');
+          }
+          return g + pill(62, 60, 'leaves fall', K.seg(p, 0.05, 0.12)) + pill(268, 114, 'almost no oxygen below', K.seg(p, 0.5, 0.6));
+        } },
+    ],
+  });
+
+  // A longhouse, seen from the side; n rooms.
+  const longhouse = (K, x, y, n, w = 34) => {
+    const L = n * w; let g = '<path class="gv-post" d="';
+    for (let i = 0; i <= n; i++) g += `M${fx(x + i * w)} ${y - 18}V${y}`;
+    g += `"/><rect class="gv-wall" x="${x - 4}" y="${y - 44}" width="${L + 8}" height="27"/><path class="gv-roof" d="M${x - 14} ${y - 42}L${x + 6} ${y - 72}H${x + L - 6}L${x + L + 14} ${y - 42}Z"/><path class="thin" d="`;
+    for (let i = 1; i < n; i++) g += `M${fx(x + i * w)} ${y - 42}V${y - 17}`;
+    return g + `"/><path class="ink" d="M${x - 4} ${y - 17}L${x - 20} ${y}M${x - 9} ${y - 12}h6M${x - 14} ${y - 6}h6" style="stroke-width:1.5"/>`;
+  };
+  clip('gf-house', {
+    title: 'A village under one roof', h: 236, tag: 'Drawn in the studio from accounts of Iban longhouses in Borneo.',
+    scenes: [
+      { d: 8, cap: 'A longhouse by a river in Borneo, raised off the ground on posts. Each family has its own rooms. Along the front runs one long gallery that they all share.', hold: 0.95,
+        draw: (p, K, t) => {
+          const Y = 176; let g = '<rect class="sky" width="340" height="236"/>' + [[14, 92], [326, 100], [292, 84]].map(([x, h], i) => F().rtree(x, Y, h, 22, 15, { w: 5, cls: i % 2 ? 'b' : '', seed: i + 3 })).join('');
+          g += `<path class="rf-soil" d="M-2 ${Y}H342V204H-2Z"/><path class="rf-water" d="M-2 202H342V238H-2Z"/>` + K.waves(t, 206, 236).replace(/class="wv"/g, 'class="gg-wv"') + longhouse(K, 56, Y, 6);
+          for (let i = 0; i < 6; i++) { const s = K.seg(p, 0.1 + i * 0.07, 0.18 + i * 0.07); if (s > 0) g += `<g opacity="${fx(s * 10) / 10}">${K.person(73 + i * 34, Y - 18, 0.62, { robe: i % 2 === 1 })}</g>`; }
+          return g + pill(158, 88, 'many families, one roof', K.seg(p, 0.6, 0.72));
+        } },
+      { d: 7.5, cap: 'The house itself came out of the forest. So did the boats, and the mats and baskets that people plaited.', hold: 0.95,
+        draw: (p, K, t) => {
+          const Y = 176, u = K.ease(K.seg(p, 0.05, 0.6)); let g = '<rect class="sky" width="340" height="236"/>' + [[20, 96], [52, 112], [84, 90]].map(([x, h], i) => F().rtree(x, Y, h, 22, 15, { w: 5, cls: i % 2 ? 'b' : '', seed: i + 1 })).join('');
+          g += `<path class="rf-soil" d="M-2 ${Y}H342V204H-2Z"/><path class="rf-water" d="M-2 202H342V238H-2Z"/>` + longhouse(K, 176, Y, 4, 32);
+          const x = K.lerp(84, 118, u); g += K.person(x, Y, 0.86, { step: u < 1 ? t * 4 : 0 }) + K.person(x + 34, Y, 0.86, { step: u < 1 ? t * 4 + 1 : 0 }) + `<rect class="rf-trunk" x="${fx(x - 12)}" y="${Y - 24}" width="60" height="6" rx="3"/>`;
+          return g + K.boat(262, 218, 0.9, 1, { crew: 0 }) + pill(74, 40, 'timber', K.seg(p, 0.1, 0.2)) + pill(240, 90, 'a new house', K.seg(p, 0.55, 0.66)) + pill(196, 224, 'a boat', K.seg(p, 0.7, 0.8));
+        } },
+      { d: 9, cap: 'They divided the land around it. Each family farmed its own fields. In a wider area, all might look for food. And one part was kept as a forest reserve, for everyone.', hold: 0.97,
+        draw: (p, K) => {
+          const k = p < 0.3 ? 1 : p < 0.6 ? 2 : 3; let g = '<rect class="gg-mapl" width="340" height="236"/>';
+          const tr = (x, y, i) => `<circle class="gg-leaf" cx="${x}" cy="${y}" r="${7 + (i % 3)}"/>`;
+          if (k >= 2) g += [[126, 34], [150, 58], [118, 74], [168, 88], [138, 104], [184, 40], [196, 74], [128, 138], [160, 132]].map(([x, y], i) => tr(x, y, i)).join('');
+          if (k >= 3) g += `<rect class="rf-band" x="222" y="18" width="104" height="122" rx="8"/>` + Array.from({ length: 20 }, (_, i) => tr(236 + (i % 4) * 25 + (Math.floor(i / 4) % 2) * 5, 34 + Math.floor(i / 4) * 23, i)).join('');
+          for (let i = 0; i < 4; i++) g += `<rect class="gg-field" x="${16 + (i % 2) * 42}" y="${40 + Math.floor(i / 2) * 42}" width="38" height="38"/>`;
+          g += '<path class="rf-water" d="M-2 196Q90 182 170 198T342 190V238H-2Z"/><rect class="gv-roof" x="118" y="168" width="110" height="13"/>' + CK.text(173, 160, 'longhouse', 'lab') + CK.text(56, 30, 'fields', 'lab');
+          return g + pill(150, 22, 'shared for food', k >= 2 ? 1 : 0) + pill(274, 156, 'forest reserve', k >= 3 ? 1 : 0) + CK.text(300, 220, 'river', 'lab2');
+        } },
+    ],
+  });
+
+  // One creek and four people. lv: the water; the creek is on the left, the trees on the right.
+  const creek = (K, t, trees = true) => `<rect class="sky" width="340" height="236"/>${trees ? F().mtree('prop', 206, () => 178, 1.2) + F().mtree('prop', 284, () => 176, 1.35) : ''}<path class="rf-water" d="M-2 168H132L108 238H-2Z"/>` + K.waves(t, 172, 196, 0, 110).replace(/class="wv"/g, 'class="gg-wv"') + '<path class="rf-mud" d="M130 178H342V238H96Z"/>';
+  clip('gf-uscrab', { title: 'The creek, seen by a crab catcher', h: 236, tag: 'An imagined view, drawn in the studio.', scenes: [
+    { d: 7, cap: '“I set my traps by the roots at low tide and lift them the next day. The small crabs go back. The trees feed the crabs, and the crabs feed us.”', hold: 0.9,
+      draw: (p, K, t) => creek(K, t) + K.person(K.lerp(142, 164, K.ease(p)), 184, 1.1, { arms: 'give', step: p < 0.9 ? t * 2 : 0 }) + '<path class="gv-roof" d="M178 176h20l-3 10h-14Z"/>' + crab(232 + 4 * Math.sin(t), 186) + crab(258 - 4 * Math.sin(t * 1.4), 190) + (p > 0.5 ? crab(K.lerp(196, 120, K.ease(K.seg(p, 0.5, 0.95))), 196) : '') } ] });
+  clip('gf-usfarm', { title: 'The creek, seen by a prawn farmer', h: 236, tag: 'An imagined view, drawn in the studio.', scenes: [
+    { d: 8, cap: '“Prawns sell for a good price. The tide will fill my ponds, if I can dig them here. The trees would have to go. But I could pay for school, and hire six neighbours.”', hold: 0.9,
+      draw: (p, K, t) => { const u = K.ease(K.seg(p, 0.35, 0.65)); return creek(K, t, false) + (u < 1 ? `<g opacity="${fx((1 - u) * 10) / 10}">${F().mtree('prop', 206, () => 178, 1.2)}${F().mtree('prop', 284, () => 176, 1.35)}</g>` : '') + '<path class="rf-mud" d="M130 178H342V238H96Z"/>' + (u > 0 ? `<g opacity="${fx(u * 10) / 10}"><rect class="rf-water" x="178" y="188" width="70" height="18" rx="3"/><rect class="rf-water" x="256" y="188" width="70" height="18" rx="3"/><rect class="rf-water" x="178" y="212" width="70" height="18" rx="3"/><rect class="rf-water" x="256" y="212" width="70" height="18" rx="3"/></g>` : '') + K.person(150, 186, 1.1, { arms: 'point' }) + pill(252, 172, 'ponds', K.seg(p, 0.7, 0.8)); } } ] });
+  clip('gf-ushome', { title: 'The creek, seen from a stilt house', h: 236, tag: 'An imagined view, drawn in the studio.', scenes: [
+    { d: 7, cap: '“My grandfather cut these posts. The tide comes in under the floor and goes out again. When a storm blows from the sea, the trees take the worst of it before it reaches us.”', hold: 0.9,
+      draw: (p, K, t) => creek(K, t) + `<path class="gv-post" d="M30 142V${200}M56 142V204M82 142V204M106 142V198"/><rect class="gv-wall" x="24" y="112" width="88" height="31"/><path class="gv-roof" d="M14 114L34 88H102L122 114Z"/><rect class="dark" x="58" y="120" width="16" height="23" style="opacity:.6"/>` + K.person(94, 142, 0.8, { arms: 'wave' }) + '<path class="ink" d="M112 143H150L158 182" style="stroke-width:2;fill:none"/>' } ] });
+  clip('gf-uswalk', { title: 'The creek, seen by a guide', h: 236, tag: 'An imagined view, drawn in the studio.', scenes: [
+    { d: 7, cap: '“I bring people here on a raised boardwalk, so that no one treads on the roots. They pay to look, and they take home photographs. The trees must stay, or nobody will come.”', hold: 0.9,
+      draw: (p, K, t) => { const x = K.lerp(128, 176, K.ease(p)); return creek(K, t) + '<path class="gv-post" d="M128 158V186M172 158V190M216 158V188M260 158V190M304 158V188"/><path class="ink" d="M112 157H342" style="stroke-width:4"/><path class="thin" d="M112 141H342M128 141V157M172 141V157M216 141V157M260 141V157M304 141V157"/>' + K.person(x + 46, 156, 0.95, { arms: 'point', step: t * 2 }) + K.person(x + 14, 156, 0.8, { step: t * 2 + 1 }) + K.person(x - 8, 156, 0.72, { step: t * 2 + 2, robe: true }) + K.bird(K.lerp(330, 240, K.ease(p)), 60, 0.9, -1); } } ] });
+
+  const USERS = [
+    { name: 'A crab catcher', clip: 'gf-uscrab', facts: [['Takes', 'Grown crabs, a few each week'], ['Gets', 'Food, and some to sell']] },
+    { name: 'A prawn farmer', clip: 'gf-usfarm', facts: [['Takes', 'The land itself, for ponds'], ['Gets', 'Prawns to sell, and work for others']] },
+    { name: 'A family in a stilt house', clip: 'gf-ushome', facts: [['Takes', 'Wood for posts and for cooking'], ['Gets', 'A home, and shelter from storms']] },
+    { name: 'A guide', clip: 'gf-uswalk', facts: [['Takes', 'Nothing but photographs'], ['Gets', 'Pay from visitors']] },
+  ];
+
   S.topic({
     id: 'g-forest', subject: 'geography', floor: 1,
     unit: 'Sec 1: Thematic Question 1, Topic 1.2',
-    blurb: 'Two forests of the hot, wet tropics: the rainforest on land and the mangrove at the edge of the sea. What they are like, where they grow, and how each is built for its place.',
-    coming: ['What forests do', 'People and the forest', 'When forests are cleared', 'Looking after forests'],
+    blurb: 'Two forests of the hot, wet tropics: the rainforest on land and the mangrove at the edge of the sea. What they are like, where they grow, what they do for the Earth, and how people live from them.',
+    coming: ['When forests are cleared', 'Looking after forests'],
     storyIntro: 'Nine pictures, from the rainforest’s roof to seedlings on the mud. Read them before the lessons or after them.',
     story: [
       { y: 'All year', title: 'Green in every month', lesson: 'two', clip: 'gf-glance', scene: 0,
@@ -299,9 +453,9 @@
         text: 'The trees best at standing salt grow nearest the sea. Others grow behind them. This pattern across the shore is zonation.' },
       { y: 'Leaf and root', title: 'Built for the place', lesson: 'adapt', clip: 'gf-glance', scene: 4,
         text: 'Drip tips shed the rain. Buttress roots hold up tall trunks in thin soil. Aerial roots take in oxygen above airless mud.' },
-      { y: 'Every day', title: 'What the forests do', clip: 'gf-glance', scene: 5,
+      { y: 'Every day', title: 'What the forests do', lesson: 'do', clip: 'gf-glance', scene: 5,
         text: 'They are homes to a great many living things. They store carbon, give out oxygen, and protect the soil and the coast.' },
-      { y: 'Jurong, 1951', title: 'Living from the mangrove', clip: 'gf-glance', scene: 6,
+      { y: 'Jurong, 1951', title: 'Living from the mangrove', lesson: 'people', clip: 'gf-glance', scene: 6,
         text: 'Families of bakau cutters sell firewood, fish and catch crabs. Their children race along the mudbanks and the plank bridges.' },
       { y: '1819 to 1900', title: 'The forest goes', clip: 'gf-glance', scene: 7,
         text: 'Gambier and pepper farms, timber and a growing town clear the land. By about 1900 some 90 per cent of Singapore’s first forest has gone.' },
@@ -557,6 +711,179 @@
         say: { prompt: 'Compare how the roots of rainforest trees and of mangrove trees are adapted to where they grow.',
           ref: 'Both have special roots, for different reasons. In a rainforest the soil is shallow and the trees are tall. Buttress roots spread wide from the trunk to hold it up, and they reach the nutrients near the surface. In a mangrove the problem is the mud, which is soft and has almost no oxygen. Aerial roots, such as pencil and prop roots, stand above the mud and take in oxygen from the air at low tide, and prop roots also hold the tree up. Some mangrove roots keep salt out as well.' },
       },
+
+      {
+        id: 'do', title: 'What forests do', mins: 11, ideas: ['lg-forfn'],
+        goal: 'Find out what the two forests do for the living things in them, for the air, for the soil and for the coast, and test some famous claims about them.',
+        screens: [
+          { type: 'choice', title: 'A tree full of homes',
+            text: `A ${term('habitat')} is the natural home of a living thing. A forest holds thousands of them, so a great variety of life fits in. That variety is ${term('biodiversity')}. About half of the world’s kinds of plants and animals live in rainforests.`,
+            fig: { type: 'clip', clip: 'gf-homes' },
+            ask: 'Loggers take one giant tree out of a rainforest and leave the rest standing. What is lost with it?',
+            options: ['Homes at every height, from roots to crown', 'Very little, for the animals can move next door', 'One whole species, for no two trees are alike', 'Only the animals on it at the time it fell'], answer: 0,
+            wrong: { 1: 'Can an orchid move? And who already lives in the next tree?', 2: 'There are probably more of its kind farther off. What else lived on this one?', 3: 'Some animals were out looking for food. What will they find when they come back?' },
+            hint: 'Look at where the living things are in the first scene.',
+            why: 'The hornbill, the orchids, the ants and the frog each use a different part of the tree. Orchids cannot move at all, and the hornbill needs another trunk with a hole in it. One tree is many habitats.' },
+          { type: 'widget', title: 'One tree, four labels',
+            text: `In sunlight, leaves take in carbon dioxide and water and make food. This is ${term('photosynthesis')}, and it gives out oxygen. The carbon becomes part of the tree, and some ends up in the ground. Holding it there is ${term('carbon storage')}.`,
+            ask: 'Give each number its label.',
+            widget: { type: 'airflow', goal: { label: true } },
+            why: 'This is a schematic diagram: it leaves out most of the detail, and shows with arrows and labels how the parts are linked. Gases go in and out at the leaves. The carbon stays, in the wood and in the mud.' },
+          { type: 'choice', title: 'When the leaf falls',
+            text: 'Carbon does not stay in a leaf for ever. Follow it into a tree, and then down to the ground in each of the two forests.',
+            fig: { type: 'clip', clip: 'gf-carbon' },
+            ask: 'Why does so much carbon build up in a mangrove’s mud?',
+            options: ['Dead leaves and roots rot very slowly in it', 'Mangrove leaves take in no carbon dioxide', 'High tides carry the dead leaves out to sea', 'The mud makes new carbon as it dries out'], answer: 0,
+            wrong: { 1: 'Watch the first scene again. That tree is a mangrove. What went into it?', 2: 'Some leaves do float away. Would that put more carbon into the mud, or less?', 3: 'Where had the carbon been before it reached the mud?' },
+            hint: 'Compare what happens to the fallen leaves in the second scene and in the third.',
+            why: 'Most of the living things that rot leaves need oxygen, and this mud has almost none. So the carbon stays buried, and more is added each year. Hectare for hectare, mangroves hold three to four times as much carbon as other tropical forests.' },
+          { type: 'number', title: 'How much is that?',
+            text: 'In 2014, researchers from the National University of Singapore reported that Singapore’s mangroves, 960 hectares of them, hold about 450,000 tonnes of carbon.',
+            ask: 'On average, how many tonnes does each hectare hold? Give the nearest whole number.', answer: 469, tol: 1, unit: 'tonnes',
+            hint: 'Share the carbon out equally among the hectares.', hint2: '450,000 ÷ 960.',
+            why: '450,000 ÷ 960 = 468.75, so about 469 tonnes. The mangroves that hold it cover only a little more than 1% of Singapore’s land.' },
+          { type: 'choice', title: 'The lungs of the Earth?',
+            text: ['Here is a claim you will often meet: “The Amazon makes a quarter of the oxygen we breathe. Lose it, and we suffocate.”', 'Now add one fact. The plants, animals and decomposers of a forest all take in oxygen too, day and night, to stay alive.'],
+            ask: 'Which is the best reply to the claim?',
+            options: ['The forest uses about as much oxygen as it gives out', 'The forest gives out no oxygen, only carbon dioxide', 'The claim must be right, since so many people make it', 'The claim is false, so the forest is not worth keeping'], answer: 0,
+            wrong: { 1: 'Look back at label 2 on the tree. What was leaving the leaves?', 2: 'Many people can repeat the same mistake. What does the added fact do to the sum?', 3: 'One bad reason has gone. What other reasons have you met in this lesson?' },
+            hint: 'Do the sum: what the forest gives out, less what it takes in.',
+            why: 'Forests do give out oxygen. Over a year they also use up about as much, so the Amazon adds almost none to the air as a whole. The reasons that hold are the life in it and the carbon it stores. When you argue for a forest, use those.' },
+          { type: 'widget', title: 'The same storm, three times',
+            text: `Heavy rain can wash the soil off a hillside. When water, wind or waves wear land away, it is called ${term('erosion')}. Here is one hill with three plots on it, and a stream at its foot.`,
+            ask: 'Let it rain on all three. Compare the streams.',
+            widget: { type: 'rainhill', goal: { all: true } },
+            why: 'Trees with bare ground under them helped much less than you might expect. A drop that falls 8 m from a crown lands at full speed again. On a forest floor the dead leaves take the blow and let the water sink in, and roots hold the soil together.' },
+          { type: 'choice', title: 'A very tidy orchard',
+            text: 'A farmer grows fruit trees on a slope and has the ground beneath them swept clean every week. After each storm, the stream below runs brown.',
+            ask: 'Which change would protect the soil best, and at the least cost?',
+            options: ['Stop sweeping up the fallen leaves', 'Cut the lowest branches off the trees', 'Water the ground well before a storm', 'Change to trees with taller trunks'], answer: 0,
+            wrong: { 1: 'That takes away cover. What will the rain land on?', 2: 'Wet soil can take in less water. Where will the rest of it go?', 3: 'How fast would the drops be going by the time they landed?' },
+            hint: 'Which of the three plots does this orchard look like? What did the best plot have that it lacks?',
+            why: 'The orchard already has crowns and roots. Its ground is bare. Fallen leaves cost nothing, and they do here what they do on a forest floor.' },
+          { type: 'widget', title: 'How wide a belt?',
+            text: 'Waves erode a coast as rain erodes a hill. The trunks and roots of a mangrove slow the water, and every row of trees takes some of its energy.',
+            ask: 'This village can cope with 40% of the wave energy. Find the narrowest belt that brings it down to 40% or less.',
+            widget: { type: 'belt', goal: { max: 40 } },
+            why: 'About 140 m, in this model. Each 100 m takes out half of the energy that is left, so the first rows do the most. The slow water between the roots also drops its mud, and that builds the shore up.' },
+          { type: 'choice', title: 'Safe from every wave?',
+            text: 'In 2004 a tsunami struck the coast of Sri Lanka. Two villages there were compared later. In one, nearly 6,000 people died. In the other, which had dense mangrove and scrub forest beside it, two people died. Many said that the trees had saved it.',
+            ask: 'What should a careful geographer ask before agreeing?',
+            options: ['Were the two coasts, and the waves that reached them, alike?', 'How much would it cost to plant mangroves on every coast?', 'Which country in the world has the most mangroves today?', 'Did the two villages catch the same kinds of fish at sea?'], answer: 0,
+            wrong: { 1: 'That matters later, for planning. Does it test whether the trees made the difference?', 2: 'Would the answer tell you anything about these two villages?', 3: 'Could fishing explain why one village lost so many more people?' },
+            hint: 'To say that the trees made the difference, what else would have to be the same?',
+            why: 'The Food and Agriculture Organization of the United Nations gave this warning. The height of the wave, the shape of the coast and the width of the forest all matter, and a tsunami can uproot trees. Mangroves do protect a coast. Two villages alone cannot show how much.' },
+          { type: 'sort', title: 'Which job is it doing?',
+            text: 'Five things that someone noticed in or near a forest.',
+            ask: 'What is the forest doing in each?', bins: ['Giving a habitat', 'Storing carbon', 'Protecting soil', 'Protecting a coast'],
+            items: [['Young prawns hide among prop roots', 0], ['A stream below the hill runs clear after a storm', 2], ['Old leaves lie deep in airless mud', 1], ['The water behind the trees is calm on a windy day', 3], ['A trunk grows a little thicker each year', 1]],
+            hint: 'Ask what would change if the trees were not there: who would lose a home, or what would move?',
+            why: 'The trunk is easy to miss. New wood is made from carbon that was in the air. One forest does all four of these jobs at the same time.' },
+          { type: 'choice', title: 'Fifty for fifty',
+            text: 'A new road needs the land under 50 old rainforest trees. The builders promise to plant 50 young trees along the road, all of one kind. “Fifty for fifty,” they say. “Nothing is lost.”',
+            ask: 'What does “fifty for fifty” leave out?',
+            options: ['The carbon and the homes in the old trees', 'The oxygen, which young trees cannot give out', 'The number of trees, which will go down', 'The light, which young trees do not need'], answer: 0,
+            wrong: { 1: 'Do young trees have leaves? What do leaves do in sunlight?', 2: 'Count them again: fifty go, fifty come.', 3: 'A young tree makes food too. What does it need for that?' },
+            hint: 'What does an old tree have that a sapling has hardly begun to make?',
+            why: 'A count of trees hides what each tree does. A sapling holds little carbon and is home to very little, and one kind of tree suits only some animals. It would take many decades to make up the difference.' },
+        ],
+        takeaways: [
+          'Rainforests and mangroves are habitats with a very high biodiversity. In a mangrove, young fish and crabs shelter among the roots.',
+          'By photosynthesis, forests take in carbon dioxide, give out oxygen and store carbon. Mangrove mud holds a great deal, because dead leaves rot so slowly in it.',
+          'Forests protect land from erosion. Dead leaves and roots protect the soil on a slope, and mangrove roots take energy from waves on a coast.',
+        ],
+        say: { prompt: 'Explain how a tropical rainforest protects the soil on a hillside from erosion.',
+          ref: 'When rain falls on bare soil, the drops loosen it and the water running downhill carries it away. In a rainforest the leaves of the trees catch the rain first. More important, the ground is covered by dead leaves. They take the blow of the drops and soak up water, so more of it sinks in and less runs over the surface. The roots of the trees also hold the soil together. So little soil is washed into the rivers.' },
+      },
+
+      {
+        id: 'people', title: 'People and the forest', mins: 11, ideas: ['lg-foruse'],
+        goal: 'See the many ways in which people live from the two forests, hear from four people who want different things from one creek, and work out how much can be taken so that it lasts.',
+        screens: [
+          { type: 'widget', title: 'One land, seven uses',
+            text: 'People have lived with these forests for a very long time. This is an imagined land, from the hills to the sea.',
+            ask: 'Tap all seven numbers. Who is there, and what does the forest give them?',
+            widget: { type: 'foruse', goal: { visit: true } },
+            why: `The seven uses make four groups: places of ${term('habitation')}, where people live; ${term('raw materials')}; ${term('recreation')}; and food. Most of the seven leave the trees standing. The mine and the ponds do not.` },
+          { type: 'sort', title: 'Four kinds of use',
+            text: 'Raw materials are things taken from nature to be made into something else. Recreation is what people do to rest and enjoy themselves.',
+            ask: 'Sort these six.', bins: ['A place to live', 'Raw materials', 'Recreation', 'Food'],
+            items: [['Tree trunks sawn into planks', 1], ['A night in a tent with friends', 2], ['A family’s house on stilts over the mud', 0], ['Crabs caught at low tide', 3], ['Rattan woven into a chair', 1], ['Watching birds from a boardwalk', 2]],
+            hint: 'Ask why the person came, and what they went away with.',
+            why: 'A camper and a family both sleep in the forest. The camper goes home on Sunday. It is the purpose that decides the group.' },
+          { type: 'choice', title: 'A village under one roof',
+            text: `The Iban of Borneo have by tradition lived in ${term('longhouses')}. Watch how they built one, and how they divided the land around it.`,
+            fig: { type: 'clip', clip: 'gf-house' },
+            ask: 'Why keep a forest reserve that no single family owned?',
+            options: ['So that there would be materials for all, year after year', 'So that each family could sell its share to an outsider', 'So that animals would stay away from the fields nearby', 'So that nobody would ever cut down a tree in Borneo'], answer: 0,
+            wrong: { 1: 'If each family had a share to sell, would it still belong to everyone?', 2: 'Which part of the clip shows what the forest was used for?', 3: 'They built houses and boats of wood. Where did the wood come from?' },
+            hint: 'What did the longhouse, the boats and the mats have in common?',
+            why: 'Every family needed to repair a house or build a boat at some time. If one family could take whatever it liked, the best wood would soon be gone. The chief and the elders settled arguments, so the sharing had someone to look after it.' },
+          { type: 'choice', title: 'The kitten and the floor',
+            text: 'You met Marian Wells in the first lesson of this topic. She also wrote about the homes of the bakau cutters in Jurong.',
+            fig: Object.assign({ static: true }, KITTEN),
+            ask: 'What can you infer about how these homes were built?',
+            options: ['The floor was raised, with open space under it', 'The floor was of hard earth, laid on the mud', 'The walls were of brick, brought from the town', 'The home had stood empty for several years'], answer: 0,
+            wrong: { 1: 'What was under the kitten as it hung there?', 2: 'Does she say anything here about the walls?', 3: 'She calls them settlers. Who would keep a kitten in an empty house?' },
+            hint: 'Picture the kitten. What is above it, and what is below it?',
+            why: 'It fell through the floor and swung in space, so there was open space under the floor. She does not say so. You worked it out from a small detail, and that is inference. Raised floors keep a home clear of the tide and the mud.' },
+          { type: 'choice', title: 'One creek, four people',
+            text: 'Now an imagined creek with mangrove on its bank. Four people have plans for it. Hear all four.',
+            fig: { type: 'tellers', tellers: USERS, label: 'Seen by', noun: 'view' },
+            ask: 'Whose use of the creek would put an end to the other three?',
+            options: ['The prawn farmer’s', 'The crab catcher’s', 'The stilt house family’s', 'The guide’s'], answer: 0, cols: 2,
+            wrong: { 1: 'The small crabs go back. Are the trees still there for the others?', 2: 'They need some wood. Do they need all of it?', 3: 'What does the guide take away?' },
+            hint: 'Which of them needs the ground that the trees stand on?',
+            why: 'The other three need the mangrove to stay, and ponds need the ground it stands on. The farmer’s reasons are good ones all the same: school fees, and work for six neighbours. Both sides have a case, and they cannot both have this creek.' },
+          { type: 'voice', title: 'Speak at the meeting', open: true, btn: 'Done',
+            text: 'The village must decide whether half of the mangrove may be dug up for prawn ponds. Choose someone, and speak for them in three or four sentences.',
+            event: 'A meeting in an imagined village. The question is whether half of the mangrove may be cleared for prawn ponds. Everyone may speak once.',
+            topic: 'whether half of a mangrove should be cleared for prawn ponds',
+            voices: [
+              { name: 'The prawn farmer', note: 'You have borrowed money for the first pond. Six of your neighbours would have work.',
+                model: 'I grew up on crabs, as you all did, and I do not want to lose them. But there are more of us now and no more crabs than before. With the ponds, six families would have pay every month. I am asking for half, on the landward side, and I would leave the front row for the storms.' },
+              { name: 'The crab catcher', note: 'You put the small crabs back. Your best places are in the half that would go.',
+                model: 'He says half, but the crabs do not know which half is theirs. They feed on the leaves of the whole place. Ponds pay the people who own them, and this creek has paid anyone with a trap and the patience to use it. If the ponds fail in ten years, will the trees be there to go back to?' },
+              { name: 'A grandparent in a stilt house', note: 'You remember a storm that broke the jetty but not the houses behind the trees.',
+                model: 'I have no crabs to sell and no money to lend. I have seen one big storm. It took the jetty, and it did not take the houses, because the trees stood in front of them. I would like to see the young ones earn more. Dig on dry land if you can, and leave me my trees.' },
+            ],
+            points: ['Says clearly what this person gains, or fears to lose', 'Gives a reason that the others could check', 'Shows that this person has heard someone else’s worry'],
+            after: 'A telling in someone else’s voice is never marked. The village and its people are imagined.' },
+          { type: 'widget', title: 'How many crabs?',
+            text: 'Leave the ponds aside, and think about the crabs. This creek has 1,000 of them. They breed, so some can be caught each year and the creek fills up again. That works only up to a point.',
+            ask: 'Try at least three numbers. Then leave it on the one that gives the most crabs in all over 20 years.',
+            widget: { type: 'take', goal: { best: true } },
+            why: `At 150 a year the creek gives 3,000 crabs in 20 years, with more than half its stock still there. At 300 a year it gives about half as many, because it is empty in year 6. Using a thing so that it lasts is using it ${term('sustainably')}.` },
+          { type: 'choice', title: 'Never more than you need',
+            text: `The Penan of Sarawak are one of the last peoples to live by hunting and gathering, though most have now settled. Their practice of ${term('molong')} is never to take more than is necessary. Their main food has been sago, from a palm.`,
+            ask: 'A family finds a clump of sago palms, some tall and some small. What does molong ask of them?',
+            options: ['To cut what they need now, and leave the rest', 'To cut all of it now, and store what is left over', 'To leave all of it, for no palm may be cut', 'To cut the small palms first, as they are easy'], answer: 0,
+            wrong: { 1: 'What would they find when they next came this way?', 2: 'Molong speaks of what is necessary. Do they need to eat?', 3: 'What would become of the small palms if they were left alone for some years?' },
+            hint: 'The practice sets a limit. Does it forbid all taking?',
+            why: 'The palms that are left will be food when the family comes back. In the creek you found the limit with a graph. The Penan had a word for it.' },
+          { type: 'multi', title: 'Will it be there again?',
+            text: 'Some things grow back if enough is left. Others do not.',
+            ask: 'Which of these could go on year after year, if people took only a little at a time?',
+            options: ['Crabs from a creek', 'Rattan cut from wild plants', 'Bauxite dug from the ground', 'Fruit gathered in the forest'], answers: [0, 1, 3],
+            wrong: { 2: 'Does an ore breed, or grow? What is left when it has been dug out?' },
+            hint: 'Ask of each: is it alive?',
+            why: 'Crabs, rattan and fruit trees make more of themselves. Bauxite does not, so even slow mining uses it up. Growing back takes time as well: wild rattan is running short in places, because it is cut faster than it grows and because its forest is cleared.' },
+          { type: 'choice', title: 'Someone who has never been there',
+            text: 'The Sundarbans, in Bangladesh and India, is one of the largest mangrove forests in the world. A villager goes into it to collect wild honey. A shopkeeper in the city of Kolkata, inland of the forest, has never seen it.',
+            ask: 'What does the forest give the shopkeeper?',
+            options: ['Some shelter from floods that storms bring', 'Nothing, since they never go there', 'Raw materials for building the shop', 'A place of habitation, like a stilt house'], answer: 0,
+            wrong: { 1: 'Think back to the belt of mangrove and the village. Did the villagers have to go into the trees to be helped?', 2: 'Nothing in the story says so. What stands between Kolkata and the sea?', 3: 'Where does the shopkeeper live?' },
+            hint: 'Storms come in from the sea. What do they meet before they reach the city?',
+            why: 'The villager comes home with something in a jar. What the shopkeeper gets cannot be carried: trees that take some of the force out of a storm. Many people depend on a forest without knowing it, and they are easy to forget when its future is decided.' },
+        ],
+        takeaways: [
+          'People use the two forests as places of habitation (longhouses, stilt houses), as sources of raw materials (wood, rattan, minerals), for recreation (trekking, camping) and for food (hunting and gathering, aquaculture).',
+          'Some uses need the forest to stay standing. Others, such as mining and digging ponds, remove it, and so end the other uses.',
+          'Living things grow back only if enough is left. Taking a little less each year can give more in the end.',
+        ],
+        say: { prompt: 'Describe how people depend on mangroves, with one example of each kind of use.',
+          ref: 'People depend on mangroves in several ways. They live there, for example in stilt houses built over the mud, where the tide passes under the floor. They take raw materials, such as mangrove wood for posts and for fuel. They get food by catching crabs and fish among the roots, and by raising prawns in ponds, which is aquaculture. They also visit for recreation, such as walking on a boardwalk to watch birds. Some uses, like ponds, need the trees to be cleared, so they can end the others.' },
+      },
     ],
 
     keyIdeas: [
@@ -568,6 +895,11 @@
       { id: 'coast', text: 'Mangroves need <b>warm waters</b>, a <b>sheltered environment</b> and fine <b>sediments</b>. Waves would carry off the mud and the seedlings.', say: 'Why do mangroves not grow on open beaches?' },
       { id: 'leaves', text: 'Broad, waxy leaves with <b>drip tips</b> suit heavy rain and dim light. <b>Salt secreting</b> leaves suit salty water.', say: 'How do the leaves of the two forests differ, and why?' },
       { id: 'roots', text: '<b>Buttress roots</b> hold up tall trees in shallow soil. <b>Aerial roots</b> (pencil, cone, prop and knee bend) take in oxygen above airless mud.', say: 'Why does a mangrove tree need roots that stand in the air?' },
+      { id: 'home', text: 'The two forests are <b>habitats</b> with a very high <b>biodiversity</b>. A rainforest gives homes at every height, and young fish and crabs shelter among mangrove roots.', say: 'Why can the loss of a few trees mean the loss of many kinds of living things?' },
+      { id: 'carbon', text: 'By <b>photosynthesis</b>, forests take in carbon dioxide, give out oxygen and <b>store carbon</b> in wood, leaves and soil. In airless mangrove mud, dead leaves rot very slowly, so the carbon stays.', say: 'Follow the carbon from the air into a mangrove’s mud. Why does it stay there?' },
+      { id: 'erosion', text: 'Forests protect land from <b>erosion</b>. Dead leaves take the blow of the rain and roots hold the soil. Mangrove trunks and roots take energy from waves, so the coast wears away less.', say: 'A hillside keeps its trees but loses its layer of dead leaves. What happens in the next storm, and why?' },
+      { id: 'uses', text: 'People use the forests as places of <b>habitation</b>, for <b>raw materials</b>, for <b>recreation</b> and for <b>food</b>. Some uses leave the forest standing, and others, such as mines and ponds, remove it.', say: 'Give one example of each of the four ways in which people use the two forests.' },
+      { id: 'last', text: 'Living things taken from a forest grow back only if enough are left. A smaller catch each year can give <b>more in the end</b> than a large one.', say: 'Why might catching fewer crabs each year give a village more crabs over 20 years?' },
     ],
     glossary: [
       { term: 'natural vegetation', def: 'The plants that grow in a place without being planted by people.' },
@@ -590,6 +922,18 @@
       { term: 'aerial roots', def: 'Roots that stand partly in the air. In mangroves they take in oxygen.' },
       { term: 'salt excluding', def: 'Keeping salt out at the roots as they take in water.' },
       { term: 'salt secreting', def: 'Pushing salt out through the leaves.' },
+      { term: 'habitat', def: 'The natural home of a plant or an animal.' },
+      { term: 'biodiversity', def: 'The variety of living things in a place.' },
+      { term: 'photosynthesis', def: 'How plants make food in sunlight from carbon dioxide and water, giving out oxygen.' },
+      { term: 'carbon storage', def: 'Holding carbon taken from the air, in wood, leaves, roots and soil.' },
+      { term: 'erosion', def: 'The wearing away of land by water, waves or wind.' },
+      { term: 'habitation', def: 'Living in a place.' },
+      { term: 'longhouse', def: 'A long building on posts in which many families live side by side under one roof.' },
+      { term: 'stilt house', def: 'A house raised on posts above water, mud or ground that floods.' },
+      { term: 'raw material', def: 'Something taken from nature to be made into something else, such as wood or an ore.' },
+      { term: 'recreation', def: 'What people do to rest and enjoy themselves.' },
+      { term: 'hunting and gathering', def: 'Living on wild animals and wild plants, without farming.' },
+      { term: 'aquaculture', def: 'Raising fish, prawns, crabs or other water animals and plants for food.' },
     ],
 
     quiz: [
@@ -619,6 +963,24 @@
       { lesson: 'adapt', type: 'multi', ask: 'Which of these help a mangrove tree to live with salt?',
         options: ['Roots that keep salt out', 'Leaves that push salt out', 'Roots spread like walls', 'Leaves with long drip tips'], answers: [0, 1],
         why: 'Salt excluding roots and salt secreting leaves. Roots like walls are buttress roots. They and drip tips belong to the rainforest, for shallow soil and heavy rain.' },
+      { lesson: 'do', type: 'order', ask: 'Follow some carbon into a mangrove’s mud. Put the steps in order.',
+        items: ['Carbon dioxide enters a leaf', 'The carbon becomes part of the leaf', 'The leaf dies and falls', 'Mud covers it, and it hardly rots'],
+        why: 'The carbon came from the air. In airless mud the leaf rots so slowly that its carbon stays there for a very long time.' },
+      { lesson: 'do', type: 'choice', ask: 'Two slopes have the same trees. On one, villagers collect all the dead leaves for fuel. Which slope loses more soil in a storm?',
+        options: ['The one with no dead leaves', 'The one with its dead leaves', 'Neither, for the crowns stop all the rain', 'Neither, for the roots are the same'], answer: 0,
+        why: 'Drops that fall from high crowns land hard. Without dead leaves they hit bare soil and loosen it, and the water runs off with it.' },
+      { lesson: 'do', type: 'choice', ask: 'A hotel clears a belt of mangrove to open up its view of the sea. What is most likely to happen to its shore?',
+        options: ['Waves wear it away faster', 'Mud builds up on it faster', 'It becomes a rainforest', 'It gets less salty'], answer: 0,
+        why: 'The trunks and roots used to take energy from the waves and hold the mud. Without them the waves reach the shore at full strength.' },
+      { lesson: 'people', type: 'choice', ask: 'Which of these is aquaculture?',
+        options: ['Raising prawns in ponds', 'Catching wild crabs in traps', 'Growing rice in wet fields', 'Fishing from a boat at sea'], answer: 0,
+        why: 'In aquaculture the animals are raised by people, as on a farm. Trapping crabs and fishing at sea take wild animals.' },
+      { lesson: 'people', type: 'multi', ask: 'Which of these uses leave a mangrove standing?',
+        options: ['Catching crabs at low tide', 'Walking on a raised boardwalk', 'Digging ponds for prawns', 'Filling in the mud to build a port'], answers: [0, 1],
+        why: 'The first two use the forest as it is. Ponds and ports need the ground it stands on, so the trees go.' },
+      { lesson: 'people', type: 'choice', ask: 'A village’s catch of wild crabs is large for five years, and then falls to almost nothing. Which is the likeliest reason?',
+        options: ['More were caught each year than grew back', 'Too few were caught, so the crabs grew old', 'The crabs learnt how to stay out of the traps', 'The mangrove’s mud had filled up with carbon'], answer: 0,
+        why: 'Each year fewer crabs were left to breed, so fewer grew back. A smaller catch from the start could have gone on for much longer.' },
     ],
 
     explain: [
@@ -628,6 +990,12 @@
       { q: 'Explain how mangrove trees are adapted to the conditions of a tropical coast.', marks: 4,
         points: ['Problem: the mud is waterlogged and has almost no oxygen', 'Adaptation: aerial roots, such as pencil roots, take in oxygen from the air at low tide', 'Problem: the water is salty, or the mud is soft and moved by tides', 'Adaptation: salt secreting leaves or salt excluding roots, or prop roots that hold the tree in place'],
         model: 'The mud of a tropical coast is full of water and has almost no oxygen. Mangrove trees have aerial roots, such as pencil roots, that stand above the mud and take in oxygen from the air at low tide. The water is also salty, which would kill most trees. Some mangroves have salt excluding roots, which keep most of the salt out, and others have salt secreting leaves, which push it out. Prop roots spread wide and hold the tree up in the soft mud when tides and waves pull at it.' },
+      { q: 'Explain how mangroves help the environment. Refer to the air and to the coast in your answer.', marks: 4,
+        points: ['Mangroves take in carbon dioxide and give out oxygen by photosynthesis', 'They store the carbon in their wood, and in mud where dead leaves rot slowly', 'Their trunks and roots slow the waves and take away some of their energy', 'So less of the coast is eroded, or mud settles between the roots and builds it up'],
+        model: 'Mangrove trees take in carbon dioxide from the air by photosynthesis and give out oxygen. The carbon is stored in their wood, and also in the mud, where dead leaves and roots rot very slowly because there is almost no oxygen. This keeps carbon out of the air. On the coast, the trunks and roots stand in the way of the waves and take away some of their energy. Weaker waves wear away less of the land, and mud settles in the quiet water between the roots, so the coast is protected from erosion.' },
+      { q: 'Using examples, describe how people use tropical rainforests and mangroves.', marks: 4,
+        points: ['As places to live, such as longhouses or stilt houses', 'For raw materials, such as wood, rattan or minerals', 'For recreation, such as trekking, camping or walking on a boardwalk', 'For food, by hunting and gathering or by aquaculture'],
+        model: 'People live in and beside these forests. In Borneo, many families may share one longhouse in the rainforest, and on some coasts people live in stilt houses above the mud. The forests also give raw materials, such as wood for building and bauxite from under the ground. People visit them for recreation, for example to trek and camp in a rainforest. They are a source of food as well: some people hunt and gather in the rainforest, and others raise prawns in ponds on mangrove coasts, which is called aquaculture.' },
     ],
 
     simulate: [
@@ -639,6 +1007,12 @@
         prompts: ['Which place has the largest annual temperature range? Which has the smallest?', 'Which two places have the most alike climates? How far apart are they on the map?'] },
       { title: 'Fit a tree to its place', intro: 'Choose leaves and roots, then see how the tree copes in the rainforest or on the mud.', widget: { type: 'build', choose: true },
         prompts: ['Which single change would save a rainforest tree that was planted on the mud? Is one change enough?', 'Find two trees that both cope on the mud.'] },
+      { title: 'Rain on a hillside', intro: 'One storm and three plots. Let it rain on each, and watch the stream.', widget: { type: 'rainhill' },
+        prompts: ['Which makes more difference in this model: the crowns, or the dead leaves on the ground?', 'If you could test a fourth plot, what would be on it? What do you expect it to show?'] },
+      { title: 'A belt against the waves', intro: 'Widen the mangrove, and see how much of the wave energy still reaches the village.', widget: { type: 'belt', start: 100 },
+        prompts: ['How much does the first 100 m take out? How much does the second 100 m take out?', 'Will any belt in this model stop the waves completely? Why do you think so?'] },
+      { title: 'A creek of crabs', intro: 'Choose how many crabs to catch each year, and let 20 years go by.', widget: { type: 'take' },
+        prompts: ['What is the largest catch that still leaves crabs in the creek after 20 years?', 'If your family needed 200 crabs this year, what would you tell them?'] },
     ],
   });
 })();

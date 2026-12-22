@@ -7,8 +7,9 @@
 (function () {
   'use strict';
   window.Studio.VERSION = {
-    n: 131, date: '22 Dec 2026',
+    n: 132, date: '22 Dec 2026',
     log: [
+      [132, '22 Dec 2026', 'Geography: What forests do, and People and the forest. Let it rain on three plots, widen a belt of mangrove against the waves, hear four people who want one creek, and find how many crabs to catch so that they last.'],
       [131, '22 Dec 2026', 'History: The fall of Singapore completes the lessons of Unit 2. Follow the ten weeks on the map, read four reports in General Percival’s place, and weigh four accounts of who was to blame.'],
       [130, '22 Dec 2026', 'History: Steam, tin and rubber, and War clouds. Plan a steamer’s coal stops, follow a slump from America to Singapore’s shops, and place one fleet among three seas.'],
       [129, '22 Dec 2026', 'History Unit 2 goes on: Keeping people well, and What the communities built. The lab book and the Explore tab open faster, and closing notes wait for your answer.'],
