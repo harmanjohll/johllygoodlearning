@@ -74,10 +74,14 @@
     iso: (d) => new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10),
     today: () => P.iso(new Date()),
     /** Note that some work happened today, and roughly how long. */
-    effort(ms) {
-      const d = P.today(); const days = S.store.get('effort', 'days', {});
-      days[d] = Math.round(((days[d] || 0) + Math.min(ms, 180000) / 60000) * 10) / 10;
+    effort(ms, subject) {
+      const d = P.today(), add = Math.min(ms, 180000) / 60000, days = S.store.get('effort', 'days', {});
+      days[d] = Math.round(((days[d] || 0) + add) * 10) / 10;
       S.store.set('effort', 'days', days);
+      if (!subject || !S.cat || !S.cat.subject(subject)) return;
+      const by = S.store.get('effort', 'subj', {}), t = by[d] || (by[d] = {}); // the same minutes, by subject (app/record.js)
+      t[subject] = Math.round(((t[subject] || 0) + add) * 100) / 100;
+      S.store.set('effort', 'subj', by);
     },
   };
   S.progress = P;
@@ -350,7 +354,7 @@
     function reveal() { state = 'revealed'; lock(true); if (ctl.reveal) ctl.reveal(); foot(fbBox('info', 'Here is how it works.', val(o.screens[i].why) || '')); }
 
     function next() {
-      P.effort(Date.now() - t0); t0 = Date.now();
+      P.effort(Date.now() - t0, ctx.subject); t0 = Date.now();
       if (last()) return finish();
       i++; show();
     }

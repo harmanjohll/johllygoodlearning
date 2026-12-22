@@ -136,8 +136,7 @@
   }
 
   /** The next round: questions due again first, most overdue first, then questions not yet reviewed. */
-  function pick(n = ROUND) {
-    const d = split();
+  function pick(n = ROUND, d = split()) {
     const chosen = spread(d.old, Math.min(n, d.old.length));
     if (chosen.length < n) chosen.push(...spread(d.fresh, n - chosen.length));
     return interleave(chosen);
@@ -186,6 +185,8 @@
 
   /** Questions that keep slipping: missed twice or more, and not yet recalled twice running since. */
   const SLIP = (rec) => rec && (rec.miss || 0) >= 2 && rec.s < 2;
+  /** Which of four a question is in: 0 remembered (after a gap of four days or more), 1 settling, 2 slipping, 3 not asked yet. */
+  const band = (rec) => (!rec ? 3 : rec.s >= HELD ? 0 : SLIP(rec) ? 2 : 1);
   function slipping(tid) { return pool().filter((e) => !e.bridge && (!tid || e.T.id === tid) && SLIP(e.rec)); }
 
   /** A topic quiz counts as a review of the questions whose lessons are done. */
@@ -207,7 +208,7 @@
   function today() {
     const d = split(), last = S.store.get('review', 'last', null);
     const dueNow = d.old.length + d.fresh.length;
-    const round = dueNow ? pick() : [];
+    const round = dueNow ? pick(ROUND, d) : [];
     const write = pickWrite();
     return { due: dueNow, round, write, tomorrow: d.tomorrow.length, held: d.held, size: d.size + (write ? 1 : 0), doneToday: !!(last && last.day === P.today()), last };
   }
@@ -320,7 +321,7 @@
       <div class="row"><a class="btn subj" href="#/mix/slip/${tid}">Practise ${list.length === 1 ? 'it' : `these ${Math.min(list.length, ROUND)}`} now</a></div></div>`;
   }
 
-  S.review = { pool, split, pick, interleave, spread, step, fromQuiz, fromCheck, today, card, keyOf, writePool, pickWrite, slipping, slipPanel, GAPS, WGAPS, ROUND };
+  S.review = { pool, split, pick, interleave, spread, step, fromQuiz, fromCheck, today, card, keyOf, writePool, pickWrite, slipping, slipPanel, band, GAPS, WGAPS, ROUND };
 
   S.css('review', `
 .hm-mix{display:grid;gap:8px;padding:18px 20px;text-decoration:none;color:var(--ink);border-left:4px solid var(--ink)}

@@ -46,7 +46,7 @@ const [part, parts] = (process.env.PART || '1/1').split('/').map(Number);   // P
   await p.reload();
   await p.waitForTimeout(1500);
   const routes = await p.evaluate(() => {
-    const S = window.Studio, out = ['#/', '#/map', '#/book', '#/mix'];
+    const S = window.Studio, out = ['#/', '#/map', '#/book', '#/record', '#/mix'];
     const D = S.MAP || (window.Bench && window.Bench.MAP) || {};
     (D.subjects || []).forEach((s) => out.push('#/s/' + s.id));
     (D.topics || []).forEach((t) => {

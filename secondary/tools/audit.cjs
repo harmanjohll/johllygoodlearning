@@ -24,7 +24,7 @@ const base = (args.find((a) => a.startsWith('--base=')) || '--base=http://localh
   await p.waitForTimeout(800);
   const boot = errs.splice(0);
   const routes = await p.evaluate(() => {
-    const S = window.Studio, out = ['#/', '#/map', '#/book', '#/mix'];
+    const S = window.Studio, out = ['#/', '#/map', '#/book', '#/record', '#/mix'];
     const D = S.MAP || (window.Bench && window.Bench.MAP) || {};
     (D.subjects || []).forEach((s) => out.push('#/s/' + s.id));
     (D.topics || []).forEach((t) => {
