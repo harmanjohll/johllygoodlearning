@@ -9,13 +9,12 @@
    Canal, rubber and tin, the Great Depression); and the fall of
    Singapore. Concepts: accounts, causation, change and continuity,
    chronology, diversity, evidence.
-   This file holds seven of eight lessons: the free port, who ruled, why
-   people came, health and schooling, what the communities built, steam
-   and tin and rubber, and the years before the war. The last, the fall
-   of Singapore, is listed in `coming`.
+   The eight lessons: the free port, who ruled, why people came, health
+   and schooling, what the communities built, steam and tin and rubber,
+   the years before the war, and the fall of Singapore.
    Interactives: widgets/port.js (entrepot, chain, arrivals),
-   widgets/town.js (spread, street) and widgets/empire.js (coal,
-   advance, fleet); the clips and the voice screen are in
+   widgets/town.js (spread, street), widgets/empire.js (coal, advance,
+   fleet) and widgets/siege.js (campaign, guard, week); the clips and the voice screen are in
    widgets/clip.js.
 
    Beyond the syllabus's words, and used only as detail: the offices in
@@ -154,15 +153,39 @@
    - Bugis homeward cargoes and China's demand for trepang: NLB
      Infopedia, Bugis trade (read in a search summary, not in full).
 
-   Where the sources disagree this file says so if it matters. Fuk Tak
+   Facts for lesson 8 (Wikipedia: Malayan campaign, Fall of Singapore,
+   the battles of Jitra, Kampar, Slim River, Gemas, Sarimbun Beach and
+   Pasir Panjang, Arthur Percival, Former Ford Factory; BiblioAsia, vol.
+   20, issue 2, on the twelve men who surrendered, vol. 16, issue 2, on
+   the Causeway, vol. 18, issue 4, for Tan Ban Cheng, who was 13):
+   - Yamashita's words: Shores, Cull and Izawa, Bloody Shambles, vol. 1
+     (1992), p. 383, as quoted in Wikipedia, Fall of Singapore. The
+     article does not say when or to whom he spoke. The first sentence,
+     which calls the attack a bluff, is left out because it holds a dash.
+   - Percival: The War in Malaya, p. 306, as quoted in Wikipedia, Arthur
+     Percival. The same page grants that Britain was in "a life and
+     death struggle in the West". His study of 1937: the same article.
+   - Wavell's report (released in 1992), Coates (Dennis, 2008) and what
+     Yamashita blamed: Wikipedia, Fall of Singapore.
+   - Troops in the whole campaign: 125,408 Japanese and 130,246 on the
+     other side (the same figures count Singapore). On the island: just
+     over 30,000 and about 85,000, of whom 15,000 were not fighters.
+   Left out on purpose: the killings of the wounded and of prisoners in
+   the campaign, and of civilians after it, which belong with the
+   Occupation in Sec 2 and need more room and care than this lesson has.
+
+   Where the sources disagree this file says so if it matters. The hour
+   of the surrender is given as shortly after 5.15 pm and as 6.10 pm, so
+   the lesson says that evening. The number of Dalforce volunteers is
+   given as up to 4,000 and as no more than 1,500, so it is not used. Fuk Tak
    Chi is dated 1820 or 1824 (a plaque), so it is given as by 1824; the
    share of revenue from opium differs from one article to the next;
    and how many policemen there were about 1850 (twelve officers,
    or 133 personnel in 1843), which is what lesson 2 asks about.
    The clips are reconstructions drawn in code. The voices on the last
-   screens of lesson 3 and in lessons 4, 6 and 7 are imagined, and shown as
-   models, not sources. The guidebook, the park, the plaque and the
-   cruise ship of the last screens are made up.
+   screens of lesson 3 and in lessons 4, 6, 7 and 8 are imagined, and shown as
+   models, not sources. The guidebook, the park, the plaque, the cruise
+   ship and the food stall of the last screens are made up.
    ========================================================= */
 (function () {
   'use strict';
@@ -657,6 +680,58 @@
     ],
   });
 
+  /** Someone on a bicycle, riding right; ph turns the pedals. */
+  const bike = (x, y, s, ph) => `<g transform="translate(${CK.f(x)} ${CK.f(y)}) scale(${s})"><circle class="thin" cx="-9" cy="-7" r="7"/><circle class="thin" cx="10" cy="-7" r="7"/><path class="ink" d="M-9 -7L-2 -17H7L10 -7M-2 -17L1 -7H-9M7 -17L6 -21H11"/><path class="ink" d="M-2 -19L4 -31M3 -28L9 -21M-2 -19L${CK.f(5 + Math.cos(ph))} -13L${CK.f(1 + 3 * Math.cos(ph))} ${CK.f(-7 + 3 * Math.sin(ph))}"/><circle class="pap" cx="6" cy="-35" r="4"/></g>`;
+  /** A small open boat without a sail, with n people in it. */
+  const punt = (x, y, s, n) => { let g = ''; for (let i = 0; i < n; i++) g += CK.person(-12 + i * 7, -2, 0.55, { bow: i % 2 === 0 }); return `<g transform="translate(${CK.f(x)} ${CK.f(y)}) scale(${s})">${g}<path class="pap" d="M-22 -4H22L17 5H-17Z"/></g>`; };
+  clip('hp-fall', {
+    title: 'Ten weeks, December 1941 to February 1942',
+    after: 'accounts of the Malayan campaign, of the battle for Singapore and of the day it surrendered',
+    scenes: [
+      { d: 7, cap: 'On 8 December 1941 Japan’s army lands in the north, and moves down Malaya fast. Many of its soldiers ride bicycles taken from people who live there.',
+        draw: (p, K, t) => {
+          let g = K.bg(H0, null) + '<path class="land" d="M-2 118H342V202H-2Z"/><path class="pap" d="M-2 160H342V186H-2Z"/>' + yr('December 1941');
+          for (let i = 0; i < 9; i++) g += K.tree(((i * 46 - t * 20) % 414 + 414) % 414 - 36, 132 + (i % 2) * 14, 0.95 + (i % 2) * 0.2);
+          for (let i = 0; i < 5; i++) g += bike(K.lerp(-60, 226, K.ease(K.seg(p, 0, 0.75))) - i * 44 + 40, 178 + (i % 2) * 7, 1.05, t * 6 + i);
+          return g;
+        } },
+      { d: 7.5, cap: '31 January 1942. The last of the defenders cross to Singapore. Engineers blow a gap in the Causeway. The pipe that brings water from Johor is cut as well.',
+        draw: (p, K, t) => {
+          const boom = K.seg(p, 0.55, 0.62), gone = p > 0.6, fade = 1 - K.seg(p, 0.62, 0.9);
+          let g = K.bg(H0, 138) + K.waves(t, 142, H0, 62, 276) + yr('31 January 1942') + '<path class="land" d="M-2 202V128H56L72 202Z"/><path class="land" d="M342 202V128H284L268 202Z"/>';
+          g += gone ? '<path class="pap" d="M54 128H150L142 150H54Z"/><path class="pap" d="M286 128H192L199 150H286Z"/><path class="ink" d="M54 134H148M286 134H195"/>' : '<path class="pap" d="M54 128H286V150H54Z"/><path class="ink" d="M54 134H286"/>';
+          g += K.text(8, 188, 'Johor', 'lab', 'start') + K.text(332, 188, 'Singapore', 'lab', 'end');
+          for (let i = 0; i < 6; i++) { const w = K.seg(p, i * 0.03, 0.42 + i * 0.02); if (w < 1) g += K.person(K.lerp(40 - i * 20, 306, w), 128, 0.9, { bow: true, step: w * 40 + i, fade: Math.min(1, (1 - w) * 8) }); }
+          if (boom > 0 && fade > 0) g += `<circle class="glow" cx="171" cy="126" r="${K.f(14 + 34 * boom)}" opacity="${K.f(fade * 100) / 100}"/>` + `<g opacity="${K.f(fade * 100) / 100}">${K.fire(171, 146, 1.5, t)}</g>`;
+          return g + (p > 0.8 ? K.text(171, 116, 'a gap of 21 metres', 'lab', 'middle', K.seg(p, 0.8, 0.9)) : '');
+        } },
+      { d: 7, cap: '8 February. After dark, thousands of Japanese soldiers cross the narrow strait in small boats. They come to the north west of the island, where few defenders are waiting.',
+        draw: (p, K, t) => {
+          const u = K.ease(K.seg(p, 0, 0.85)), fl = Math.max(0, Math.sin(t * 2.3)) * 0.8;
+          let g = K.bg(H0, 104) + '<rect class="dark" width="340" height="200" opacity=".2"/>' + K.waves(t, 104, H0, 0, 268) + `<circle class="glow" cx="300" cy="96" r="26" opacity="${K.f(fl * 100) / 100}"/>` + yr('8 February 1942') + '<path class="land" d="M342 202V124H288Q262 132 250 202Z"/>';
+          g += K.tree(286, 138, 0.9) + K.tree(312, 134, 1.1) + K.tree(334, 142, 0.9);
+          for (let i = 0; i < 5; i++) g += punt(K.lerp(-70, 236, u) - (i % 3) * 58 + (i > 2 ? -26 : 0), 126 + i * 15 + bob(t, i), 0.85 + i * 0.05, 4);
+          return g + K.person(300, 158, 0.9, { face: -1, bow: true }) + K.person(320, 164, 0.9, { face: -1 });
+        } },
+      { d: 7.5, cap: '14 February. About a million people are crowded into the town. Water runs away from broken pipes. A boy of 13 remembered living on “the tin foods and whatever food we had”.',
+        draw: (p, K, t) => {
+          let g = K.bg(H0, null) + plume(60, 96, t, 6) + plume(214, 88, t + 2, 6) + '<path class="land" d="M-2 150H342V202H-2Z"/>' + yr('14 February 1942') + row(20, 150, 12, 1.05);
+          const h = 20 + 3 * Math.sin(t * 5);
+          g += `<path class="ink" d="M236 178H272" style="stroke-width:5"/><path class="wv" style="stroke-width:2.4" d="M254 176Q${250} ${K.f(176 - h)} 236 190M254 176Q254 ${K.f(172 - h)} 256 190M254 176Q260 ${K.f(176 - h)} 276 190"/>`;
+          for (let i = 0; i < 10; i++) g += K.person(34 + i * 19, 176 + (i % 3) * 7, i % 4 === 2 ? 0.7 : 0.95, { robe: i % 3 === 1, bow: i % 2 === 0, face: i % 2 ? -1 : 1 });
+          return g + K.person(K.lerp(330, 292, K.ease(K.seg(p, 0.1, 0.6))), 188, 1, { face: -1, arms: 'give' });
+        } },
+      { d: 7, cap: '15 February, the first day of Chinese New Year. Percival and his officers walk to the Ford Factory behind a white flag, to meet Yamashita. That evening Singapore surrenders.',
+        draw: (p, K, t) => {
+          const u = K.ease(K.seg(p, 0, 0.8)), x = K.lerp(20, 150, u), st = u * 26;
+          let g = K.bg(H0, null) + '<path class="land" d="M-2 146H342V202H-2Z"/>' + yr('15 February 1942') + '<rect class="pap" x="196" y="84" width="140" height="62"/><path class="subs" d="M192 84V76H340V84Z"/><path class="thin" d="M206 98H226V112H206ZM206 120H226V134H206ZM302 98H322V112H302ZM302 120H322V134H302Z"/><rect class="dark" x="250" y="104" width="30" height="42" opacity=".4"/>' + K.text(265, 70, 'Ford Factory', 'lab', 'middle');
+          g += K.person(248, 176, 1.05, { face: -1 }) + K.person(272, 178, 1.05, { face: -1 }) + K.person(296, 176, 1.05, { face: -1 });
+          for (let i = 0; i < 4; i++) g += K.person(x - i * 24 + 40, 184, 1.1, { step: st + i, bow: i === 1, arms: i ? 'down' : 'give' });
+          return g + `<path class="ink" d="M${K.f(x + 50)} 176V132"/><path class="pap" d="M${K.f(x + 50)} 133Q${K.f(x + 60)} ${K.f(130 + Math.sin(t * 3) * 2)} ${K.f(x + 72)} 134V149Q${K.f(x + 60)} ${K.f(146 + Math.sin(t * 3) * 2)} ${K.f(x + 50)} 149Z"/>`;
+        } },
+    ],
+  });
+
   const LUCKY = {
     type: 'source', short: 'Lucky Star', kind: 'Newspaper', when: 'February 1933',
     title: 'A reader looks at the shops',
@@ -707,14 +782,35 @@
     { name: 'Rajabali Jumabhoy', facts: [['Then', 'a merchant, and head of the Indian Chamber of Commerce'], ['Did', 'asked India for ships once the war began. Four came, and about 5,000 people left on them'], ['Noticed', 'that most who left were well off']] },
   ];
 
+  const BLUFF = {
+    type: 'source', short: 'General Yamashita', kind: 'Words of a commander', when: 'After the battle',
+    title: 'The general who won looks back',
+    origin: 'Tomoyuki Yamashita led Japan’s army in Malaya. A book of 1992 about the war in the air prints these words. Where and when he said them is not given in the article we read.',
+    quote: ['I had 30,000 men and was outnumbered more than three to one. I knew that if I had to fight for long for Singapore, I would be beaten. That is why the surrender had to be at once.', 'I was very frightened all the time that the British would discover our numerical weakness and lack of supplies and force me into disastrous street fighting.'],
+    text: '<span class="small">numerical weakness: having fewer soldiers.</span>',
+    cite: 'Tomoyuki Yamashita, in Shores, Cull and Izawa, Bloody Shambles, vol. 1 (1992), page 383, as quoted in Wikipedia, Fall of Singapore.',
+    lens: {
+      origin: 'From the commander of Japan’s army in Malaya, some time after he had won.',
+      nature: 'A memory of the battle, printed later in a book by other writers.',
+      purpose: 'We cannot be sure. He may be explaining why he pressed for a quick surrender, and showing how bold it was.',
+      content: 'He had fewer men than the defenders, was short of supplies, and was afraid that they would find out.',
+    },
+  };
+  // Four explanations of one defeat, each from a named person, as reported in the articles listed above.
+  const BLAME = [
+    { name: 'General Wavell', facts: [['Was', 'Percival’s own commander, in charge of the whole region'], ['When', 'a secret report in the war, made public in 1992'], ['Blames', 'the Australian soldiers']] },
+    { name: 'General Percival', facts: [['Was', 'the commander who surrendered'], ['When', 'in his own book, after the war'], ['Blames', 'choices in London: “war material which might have saved Singapore was sent to Russia and the Middle East”']] },
+    { name: 'General Yamashita', facts: [['Was', 'the commander who won'], ['When', 'afterwards'], ['Blames', 'the British, for thinking too little of Japan’s army, and Percival, for being slow to send help to the west']] },
+    { name: 'John Coates', facts: [['Was', 'an Australian writing about his country’s wars'], ['When', 'in a reference book of 2008'], ['Blames', 'the plan itself, and the few ships, aircraft and soldiers given to Malaya. He says that Wavell’s report “lacked substance”']] },
+  ];
+
   const PEOPLE = { type: 'datagraph', x: { label: 'Year', from: 1820, to: 1860, step: 10 }, y: { label: 'People / thousands', from: 0, to: 90, step: 15 }, lines: [{ name: '', dots: true, pts: [[1821, 4.7], [1824, 10.7], [1826, 13.8], [1849, 52.9], [1860, 81.7]] }] };
 
   window.Studio.topic({
     id: 'h-port', subject: 'history', floor: 1,
     unit: 'Sec 1: Unit 2, 1819 to 1942',
-    blurb: 'A trading post of a few hundred people became one of the great ports of the world, and then fell in a week. Who came, who ruled, and who paid the price? You will load ships at a free port, follow a letter to those in charge, find out why people crossed the sea to get here and what they built, take a steamer from one coal port to the next, and ask where one fleet should be when three seas are in danger.',
-    coming: ['The fall of Singapore'],
-    storyIntro: 'Fifteen moments, from the free port of 1819 to the fall of 1942. Read them before the lessons or after them.',
+    blurb: 'A trading post of a few hundred people became one of the great ports of the world, and then fell in a week. Who came, who ruled, and who paid the price? You will load ships at a free port, follow a letter to those in charge, find out why people crossed the sea to get here and what they built, take a steamer from one coal port to the next, ask where one fleet should be when three seas are in danger, and read four reports in a general’s place.',
+    storyIntro: 'Sixteen moments, from the free port of 1819 to the fall of 1942. Read them before the lessons or after them.',
     story: [
       { y: '1819 to 1824', title: 'A free port fills up', lesson: 'free', clip: 'hp-glance', scene: 0,
         text: 'Farquhar is told to charge ships no duties. Traders come from the ports around, and settlers follow. By 1821 there are 4,727 people; in 1824 the first census counts 10,683.' },
@@ -745,8 +841,10 @@
       { y: '1940 to 1941', title: 'Japan comes nearer', lesson: 'clouds', alt: 'A map of East Asia in July 1941: Japan’s forces are in French Indochina, about 1,100 km from Singapore.', h: 296,
         draw: () => (window.Studio.advanceMap ? `<g class="em-svg">${window.Studio.advanceMap(1941)}</g>` : ''),
         text: 'France falls to Germany in June 1940, and Britain can no longer spare its main fleet. Japan’s troops enter northern Indochina that September, and the south in July 1941.' },
-      { y: 'February 1942', title: 'The fall of Singapore', clip: 'hp-glance', scene: 9,
-        text: 'Japanese forces land on 8 February, after coming down the Malay Peninsula. On 15 February the British surrender.' },
+      { y: 'December 1941 to January 1942', title: 'Down the peninsula', lesson: 'fall', clip: 'hp-fall', scene: 0,
+        text: 'Japan’s army lands in the north of Malaya and in Thailand on 8 December. With tanks, bicycles and landings from the sea it reaches Johor in under two months. On 31 January the last defenders cross to Singapore, and the Causeway is blown.' },
+      { y: 'February 1942', title: 'The fall of Singapore', lesson: 'fall', clip: 'hp-fall', scene: 4,
+        text: 'Boats cross to the north west of the island on the night of 8 February. A week later, with food, fuel and water running out, the British surrender. It is 15 February, the first day of Chinese New Year.' },
     ],
     lessons: [
       /* ---------------- 1 ---------------- */
@@ -875,7 +973,7 @@
             text: ['In 1857 European residents of the Straits Settlements sent a petition to Parliament in London, asking to be ruled from there directly.',
               'A petition is a written request, signed by many people. Its writers choose facts that help their case.'],
             ask: 'Which facts would help their case against rule from India?',
-            options: ['Officials sent from India know little of the languages here', 'The population has grown fast, but the number of officials has not', 'India sends its convicts to the Straits Settlements', 'Ships pay no duties at Singapore'], answers: [0, 1, 2],
+            options: ['Officials sent from India know little of the languages here', 'The population has grown fast, but the number of officials has not', 'India sends its convicts to the Straits Settlements', 'Ships still pay no duties on the goods they land at Singapore'], answers: [0, 1, 2],
             wrong: { 3: 'The merchants liked having no duties. A petition lists what its writers want changed.' },
             hint: 'Ask of each: is this something they would want to change?',
             why: 'All three are given by historians as faults of rule from India. The free port was something the merchants wished to keep. A petition is good evidence of what its writers wanted. It is not a balanced report.' },
@@ -1383,6 +1481,99 @@
         say: { prompt: 'Explain why Britain’s plan to defend Singapore no longer worked by 1941.',
           ref: 'Britain could not afford a second great fleet, so it built a naval base at Singapore and planned to send its main fleet from Europe if Japan attacked. The plan took for granted that Europe would be at peace, or that France would help to watch Italy. In 1939 war began with Germany, and in 1940 France was defeated and Italy joined Germany, so the fleet was needed at home and in the Mediterranean. Meanwhile Japan, which needed oil and rubber, moved into French Indochina in 1940 and 1941, much closer to Malaya. There were also too few aircraft to take the place of the ships. So Singapore had a great base with no main fleet.' },
       },
+      /* ---------------- 8 ---------------- */
+      {
+        id: 'fall', title: 'The fall of Singapore', mins: 12, ideas: ['lh-fall'],
+        goal: 'Follow the ten weeks from the first landings to the surrender, and weigh the reasons that people have given for the fall.',
+        screens: [
+          { type: 'say', title: 'Ten weeks',
+            text: ['On 8 December 1941 Japan’s army landed far to the north. Ten weeks later Singapore surrendered.',
+              'Watch the story once from beginning to end. Then we shall go back and ask why it went that way.'],
+            fig: { type: 'clip', clip: 'hp-fall', scenes: [0, 1, 2, 4] } },
+          { type: 'widget', title: 'Down the peninsula',
+            text: 'Each stop shows what happened, and why the defenders moved back.',
+            widget: { type: 'campaign', mode: 'tour' },
+            ask: 'Follow all seven stops. What keeps forcing the defenders to leave ground they are still holding?',
+            hint: 'Tap Next, and compare the reasons given at Kampar and at Gemas.',
+            why: 'Japan held the air and the sea, so it could land troops behind a line that would not break. Britain’s plan of 1923 had said that a fleet would arrive in 42 days. On day 42 of this war, 19 January, Japan’s army was already in Johor.' },
+          { type: 'multi', title: 'A hundred bridges',
+            text: 'As they fell back, the defenders blew up over a hundred bridges. Japan’s army still came the length of the peninsula in 54 days.',
+            ask: 'What helped it to keep moving?',
+            options: ['Its engineers mended bridges within hours', 'Boats put troops ashore behind the defenders', 'Bicycles carried its soldiers along roads and paths', 'Its army was three times as large as the defenders’', 'The defenders gave up everywhere without a fight'], answers: [0, 1, 2],
+            hint: 'Think of Kampar, where the line held for four days, and of the bridge at Gemas.',
+            why: 'Over the whole campaign the two armies were about the same size, and the defenders fought hard at Kampar and at Gemas. What Japan had was speed, tanks, and control of the air and the sea.' },
+          { type: 'widget', title: 'Where will the boats come?',
+            text: 'It is the first week of February 1942. You are General Percival, and the enemy is across the water.',
+            widget: { type: 'guard', mode: 'tour' },
+            ask: 'Read all four reports. Then choose where your strongest soldiers will go, and read what it costs.',
+            hint: 'Open Report 1 to Report 4 first. You may change your mind about the soldiers as often as you like.',
+            why: 'There is no single right place, because each choice has a cost. Percival put his freshest soldiers in the north east, and spread the others along the whole coast. The boats came to the north west. Report 2 was a trick: Yamashita had moved troops there so that they would be seen.' },
+          { type: 'choice', title: 'A report set aside',
+            text: ['The scouts had found large numbers of troops across from the north west. The Australians there asked for the guns to fire on them.',
+              'Headquarters still believed that the attack would come in the north east. It set the report aside as unimportant.'],
+            ask: 'What went wrong in the way headquarters was thinking?',
+            options: ['It judged the report by what it already believed', 'It trusted the scouts more than it should have', 'It waited for a report that never reached it', 'It changed its plan each time a report came in'], answer: 0,
+            wrong: { 1: 'Did headquarters act on what the scouts said?', 2: 'The report did arrive. What was done with it?', 3: 'Did the plan change at all after this report?' },
+            hint: 'Suppose the same report had come from the north east. Would it have been set aside?',
+            why: 'Once we have made up our minds, a fact that does not fit can look like a small one. All of us do it. A careful thinker asks a question first: if I were wrong, what would I expect to see? The scouts had seen it.' },
+          { type: 'widget', title: 'The last week',
+            text: 'The boats cross on the night of 8 February. A week remains.',
+            widget: { type: 'week', mode: 'tour' },
+            ask: 'Go through the week. By 13 February, what has Percival lost besides land?',
+            hint: 'Look for airfields, stores and water as you tap Next.',
+            why: 'He had lost the airfields, the main stores of food and fuel, and the reservoirs. The great guns by the sea did not save him. Most of them could turn and fire at the land, but most of their shells were made to go through the sides of ships.' },
+          { type: 'voice', title: 'The meeting', open: true, btn: 'Done',
+            fig: { type: 'clip', clip: 'hp-fall', scenes: [3] },
+            text: 'It is the morning of Sunday 15 February. Choose someone. In three or four sentences, say whether the fighting should go on, and why.',
+            event: 'Percival is meeting his commanders under Fort Canning. They can attack at once, to win back the food and the water, or they can surrender. Less than a day’s water is left, and there are hardly any shells or fuel. Five days ago Churchill ordered them to fight to the end. It is the first day of Chinese New Year.',
+            topic: 'whether to fight on or to surrender on 15 February 1942',
+            voices: [
+              { name: 'An officer at the meeting', note: 'Your soldiers have held their part of the line for three days.',
+                model: 'My men would attack if I asked them to. But I counted the shells this morning, and there are very few. Behind my line are a million people, and every shell that misses us falls among them. If we attack and fail, there will be nobody left to stand between them and the enemy. I shall say that we must ask for terms, and I shall be ashamed of it.' },
+              { name: 'An engineer who looks after the water', note: 'You have been mending pipes under the bombs all week.',
+                model: 'We mend one pipe, and a bomb breaks the next. Much of the water I send out never reaches a tap. I have told the general how long it may last. I am not a soldier, so I cannot tell him whether his men can win. I can tell him what a hospital is like with no water, and I do not think that anyone should decide this without knowing it.' },
+              { name: 'A mother sheltering in Chinatown', note: 'You have three children with you. Your husband drives a lorry for the army, and has not come home.',
+                model: 'There should be oranges on the table today, and new clothes for the children. We have two tins of food left. I want the noise to stop. But I have heard what soldiers did in China, and I do not know which I fear more, the fighting or what comes after it. Somebody is deciding this today, and nobody will ask me.' },
+            ],
+            points: ['Says whether to fight on, with a reason that fits this person’s life', 'Uses what was known that morning, such as the water, the shells or the crowded town', 'Does not know what the years after the surrender will bring'],
+            after: 'A telling in someone else’s voice is never marked. Percival’s commanders agreed to surrender, and nobody at the meeting spoke against it. What might they have learnt from the engineer, or from the mother?' },
+          { type: 'choice', title: 'The general who was afraid',
+            fig: Object.assign({ static: true }, BLUFF),
+            ask: 'What does this source help us most to understand?',
+            options: ['Why Yamashita pressed for a surrender at once', 'How many soldiers Percival had on the island', 'What Percival knew about Japan’s army that day', 'Why no main fleet had been sent from Britain'], answer: 0,
+            wrong: { 1: 'He is guessing at the other side’s numbers. What does he know at first hand?', 2: 'He hoped that Percival did not know something. What was it?', 3: 'Does he speak of ships at all?' },
+            hint: 'Which part of this could only Yamashita himself tell us?',
+            why: 'He knew his own fears. His numbers are rough: Percival had about 85,000 men, of whom about 15,000 were not fighters. Some historians think that a counterattack on 15 February might have worked. Percival did not know what Yamashita feared, so we should not judge him as if he had.' },
+          { type: 'choice', title: 'Who lost Singapore?',
+            text: 'Here are four explanations of the same defeat. Read them all.',
+            fig: { type: 'tellers', tellers: BLAME, label: 'Explained by', noun: 'account' },
+            ask: 'Which question would help most in weighing them?',
+            options: ['What could each one know, and whose name was each protecting?', 'Which one was written first, and so must be nearest the truth?', 'Which one blames the fewest people, and so must be the fairest?', 'Which one comes from the winner, and so must be the best informed?'], answer: 0,
+            wrong: { 1: 'Wavell’s came first, and he was one of the commanders. Does being early make it right?', 2: 'Is it always fair to blame few people?', 3: 'What could Yamashita not know about the choices made in London?' },
+            hint: 'Three of the four were generals in this battle. What might each want people to think?',
+            why: 'Wavell and Percival had their own names to protect, Yamashita had won, and Coates was defending soldiers of his own country. That does not make any of them useless. Look for what people on different sides agree about: Percival and Coates both say that Malaya was given too little.' },
+          { type: 'sort', title: 'Causes near and far',
+            ask: 'Where does each cause of the fall belong?',
+            bins: ['Before the war', 'In Malaya', 'On the island'],
+            items: [['No main fleet could be spared for Singapore', 0], ['Tanks broke through at Slim River', 1], ['The freshest soldiers waited in the north east', 2], ['Malaya had about half the aircraft it needed', 0], ['Troops landed from the sea behind the line at Kampar', 1], ['The stores of food and fuel at Bukit Timah were lost', 2]],
+            hint: 'Ask when each one happened: before December 1941, between December and January, or in February.',
+            why: 'The last cause is not always the most important. To weigh a cause, ask what would have changed without it. With more water, Singapore might have held out for a few more days. With the ships and aircraft its planners had counted on, the whole ten weeks might have been different.' },
+          { type: 'choice', title: 'The stall that closed',
+            text: 'A food stall closes in the week after a burst pipe floods it. It had been losing customers for three years, and owed four months’ rent. The owner blames the pipe. The landlord blames the rent. An old customer blames a new food court across the road.',
+            ask: 'Which explanation of the closing is the strongest?',
+            options: ['Years of losses had left it weak, and the flood was too much for it', 'The flood closed it, because the flood was the last thing to happen', 'The food court closed it, because the customers went there first', 'Nobody can explain it, because the three accounts do not agree'], answer: 0,
+            wrong: { 1: 'Would the same flood have closed a busy stall with money saved?', 2: 'It stayed open for three years after that began. What finished it?', 3: 'Can all three be telling part of the truth?' },
+            hint: 'Ask of each cause: what if this one had not happened?',
+            why: 'A strong explanation joins the slow causes to the sudden one. The three accounts differ because each person saw a different part, and each has something to defend. Singapore’s fall is explained in the same way: a plan that had been failing for years, and then ten weeks that finished it.' },
+        ],
+        takeaways: [
+          'Japan’s army moved down Malaya in 54 days, with control of the air and sea, tanks, bicycles, and landings behind the defenders.',
+          'Percival expected the attack in the north east and set aside a report that did not fit. The boats came to the north west on 8 February, and he surrendered on 15 February 1942, with food, fuel, shells and water running out.',
+          'Accounts of the fall blame different people. We weigh them by asking what each could know and whose name it protects, and we join the slow causes to the sudden ones.',
+        ],
+        say: { prompt: 'Explain why Singapore fell in February 1942. Use one cause from before the war and one from the last ten weeks.',
+          ref: 'Singapore fell because it was weak before the war began and because of what happened in the ten weeks that followed. Britain’s plan relied on a fleet from Europe, but after France was defeated in 1940 no main fleet could be spared, and Malaya had about half the aircraft it needed. So when Japan landed on 8 December 1941 it soon controlled the air and the sea. It could land troops behind the defenders each time they made a stand, and it reached Johor in under two months. On the island Percival expected the attack in the north east, so few soldiers met the boats in the north west on 8 February. Within a week the airfields, the stores and the reservoirs were lost, and with water running out he surrendered on 15 February 1942.' },
+      },
     ],
     keyIdeas: [
       { id: 'freeport', text: 'A <b>free port</b> charges no duties on goods. Singapore was one from 1819, while Dutch ports charged British ships heavily.', say: 'What is a free port, and why did it draw traders to Singapore?' },
@@ -1405,6 +1596,10 @@
       { id: 'plan', text: 'Britain’s <b>Singapore strategy</b>: a great naval base, and a fleet sent from Europe if Japan attacked. The estimate for it to arrive grew from 42 days to 180.', say: 'What was Britain’s plan for defending Singapore, and what did it take for granted?' },
       { id: 'threeseas', text: 'After France fell in June 1940 Britain had to watch Germany and Italy, so <b>no main fleet</b> could be spared. Japan’s troops entered Indochina in 1940 and 1941.', say: 'Why could Britain’s main fleet not come to Singapore after June 1940?' },
       { id: 'hindsight', text: '<b>Hindsight</b> is knowing how the story ends. To judge people fairly, ask what they could have known on the day they chose.', say: 'What is hindsight, and why must a historian watch for it?' },
+      { id: 'speed', text: 'Japan’s army came down Malaya in <b>54 days</b>. It held the air and the sea, so it could land troops behind the defenders whenever they made a stand.', say: 'Why did the defenders of Malaya keep falling back, even where they fought well?' },
+      { id: 'belief', text: 'Percival expected the attack in the <b>north east</b>, and headquarters set aside a report from the <b>north west</b>. We tend to trust facts that fit what we already believe.', say: 'What did the scouts report before 8 February 1942, and why was it set aside?' },
+      { id: 'causes', text: 'To explain the fall, join the <b>slow causes</b> (no main fleet, too few aircraft) to the <b>sudden ones</b> (the landings, the lost stores, the water running out), and ask what would have changed without each.', say: 'How do historians decide which causes of an event matter most?' },
+      { id: 'blame', text: 'Accounts of the fall <b>blame different people</b>. Ask what each writer could know, and whose name it protects. Look for what people on different sides agree about.', say: 'How should we weigh four accounts that blame four different people?' },
     ],
     glossary: [
       { term: 'duty', def: 'A tax on goods brought into or out of a port.' },
@@ -1439,6 +1634,10 @@
       { term: 'naval base', def: 'A port where warships are kept, mended and filled with fuel.' },
       { term: 'strategy', def: 'A plan for winning a war, or for keeping a place safe.' },
       { term: 'hindsight', def: 'Knowing how things turned out, which the people of the time did not.' },
+      { term: 'campaign', def: 'A set of battles fought in one region with one aim.' },
+      { term: 'reserve', def: 'Soldiers kept back, ready to be sent where they are needed.' },
+      { term: 'surrender', def: 'To stop fighting and give in to the enemy.' },
+      { term: 'counterattack', def: 'An attack made in answer to an attack, to win back what was lost.' },
     ],
     quiz: [
       { lesson: 'free', type: 'choice', ask: 'A captain lands cloth at a free port in 1825. What does he not have to pay?',
@@ -1503,6 +1702,15 @@
       { lesson: 'clouds', type: 'multi', ask: 'Which of these made Singapore harder to defend by 1941?',
         options: ['Italy had joined the war on Germany’s side', 'Malaya had fewer aircraft than its commanders asked for', 'Japan’s troops were in Indochina', 'The King George VI Dock had opened'], answers: [0, 1, 2],
         why: 'The first kept Britain’s fleet in Europe, the second left the skies weak, and the third brought Japan closer. The dock was meant to help, but a dock needs ships.' },
+      { lesson: 'fall', type: 'choice', ask: 'Someone says, “Singapore fell because its great guns could only fire out to sea.” What is the best reply?',
+        options: ['Most of them could turn, but they had few shells for use against soldiers', 'That is right, because they had been fixed in place to guard the harbour', 'They were turned to the north, but nobody gave the order to fire them', 'That cannot be, because there were no great guns in Singapore by then'], answer: 0,
+        why: 'Most of the great guns could turn, and they did fire at the land. Most of their shells were made to go through the sides of ships, so they did little against soldiers spread over open ground.' },
+      { lesson: 'fall', type: 'order', ask: 'Put these events in order, from the earliest to the latest.',
+        items: ['Japan’s army lands at Kota Bharu', 'Two large British warships are sunk', 'Tanks break through at Slim River', 'The Causeway is blown', 'Percival surrenders'],
+        why: '8 December 1941, 10 December, 7 January 1942, 31 January and 15 February.' },
+      { lesson: 'fall', type: 'choice', ask: 'About 13,000 Japanese troops landed in the north west on 8 February, and about 3,000 Australians faced them. Why so few?',
+        options: ['Percival expected the main attack to come somewhere else', 'The rest of the army had already left the island by sea', 'The strait was too wide there for small boats to cross', 'The scouts had reported that nobody was on the other side'], answer: 0,
+        why: 'Percival expected the north east, where he put his freshest soldiers, and he spread the others along the whole coast. The strait is narrowest in the north west, and the scouts had found large numbers of troops there.' },
     ],
     explain: [
       { q: 'Explain why Singapore’s trade grew quickly after 1819.', marks: 4,
@@ -1523,6 +1731,9 @@
       { q: '“Britain’s plan for the defence of Singapore was a bad one from the start.” How far do you agree? Explain.', marks: 4,
         points: ['A reason to disagree, such as that in 1923 Europe was at peace, so a fleet could be sent', 'A reason to agree, such as that the plan took for granted trouble in only one sea, or left Singapore without a fleet of its own', 'How things changed, with a detail such as France’s defeat in June 1940 or the estimate growing from 42 days to 180', 'A judgement that weighs the two sides'],
         model: 'I agree only in part. In 1923 the plan made sense. Britain could not pay for two great fleets, Germany had been defeated, and the main fleet was expected to reach Singapore in about 42 days. But it had a weakness from the start, because it took for granted that trouble would come in only one sea. When war began in Europe in 1939 the estimate grew to 180 days, and after France was defeated in June 1940 no main fleet could be spared at all. So the plan was reasonable when it was made, and the greater mistake was to rely on it after the world had changed.' },
+      { q: '“Singapore fell because of General Percival’s mistakes.” How far do you agree? Explain.', marks: 5,
+        points: ['A reason to agree, such as that he expected the attack in the north east, or that a report from the north west was set aside', 'A detail that supports it, such as about 3,000 defenders facing 13,000 troops', 'A cause that was not his doing, such as that no main fleet could be spared, or that Malaya had about half the aircraft it needed', 'How that cause worked, for example that Japan could land troops behind his lines because it held the air and the sea', 'A judgement that weighs the two, for example by asking what would have changed without each'],
+        model: 'I agree only in part. Percival did make mistakes on the island. He expected the attack in the north east and put his freshest soldiers there, and his headquarters set aside a report of large numbers of troops across from the north west. So about 3,000 Australians had to face about 13,000 men on the first night. But much of the weakness was not his doing. After France was defeated in 1940 Britain could spare no main fleet, and Malaya had about half the aircraft it needed. Because Japan held the air and the sea, it could land troops behind his lines at Kampar and near Muar, so even places that were well defended had to be given up. With better choices Percival might have held the island for longer. Without ships and aircraft, I do not think he could have saved it. The causes from before the war therefore matter more than his mistakes.' },
     ],
     simulate: [
       { title: 'The harbour', intro: 'Three ships at a free port. Load them again, in other ways.', widget: { type: 'entrepot' },
@@ -1541,7 +1752,13 @@
         prompts: ['What was happening in Europe each time Japan moved closer?', 'Who lived in the shaded lands? What does a map like this leave out?'] },
       { title: 'One fleet, three seas', intro: 'Place Britain’s main fleet in each of four years.', widget: { type: 'fleet', mode: 'explore', year: 1939 },
         prompts: ['How would someone in London, in Sydney and in Singapore each choose?', 'Would sending half the fleet have been better or worse?'] },
-      { title: 'Sources', intro: 'Nine sources from this unit. Choose one, then ask it four questions.', widget: { type: 'source', sources: [ABDULLAH, NOTICE, NAPIER, PERREAU, BIRD, LUCKY, CHIEFS, CALMER, ANG] },
+      { title: 'Down the peninsula', intro: 'Seven stops, from the landings to the Causeway.', widget: { type: 'campaign', mode: 'explore' },
+        prompts: ['At which stops did a landing from the sea decide what happened?', 'If you could give the defenders one thing on 8 December 1941, what would it be, and which stop would it change most?'] },
+      { title: 'Where will the boats come?', intro: 'Four reports, and one choice, in General Percival’s place.', widget: { type: 'guard', mode: 'explore' },
+        prompts: ['Which report would you trust least, and why?', 'How could you find out whether you were wrong before the boats came?'] },
+      { title: 'The last week', intro: 'The island, day by day, from 8 to 15 February 1942.', widget: { type: 'week', mode: 'explore' },
+        prompts: ['After which day was the ending hard to change?', 'What does this map leave out about the people in the town?'] },
+      { title: 'Sources', intro: 'Ten sources from this unit. Choose one, then ask it four questions.', widget: { type: 'source', sources: [ABDULLAH, NOTICE, NAPIER, PERREAU, BIRD, LUCKY, CHIEFS, CALMER, BLUFF, ANG] },
         prompts: ['Napier and Perreau both wrote to a newspaper’s readers. What did each want those readers to do?', 'Which two of these are about keeping people safe? Do they agree?', 'Bird stayed a short time, and Abdullah lived here for years. What might each see that the other would miss?'] },
     ],
   });
