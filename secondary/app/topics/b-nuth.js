@@ -200,7 +200,7 @@
           { type: 'widget', title: 'What is left',
             text: 'What reaches the large intestine is mostly food that could not be digested, such as fibre, with a lot of water.',
             ask: 'Tap the part where water is absorbed from what is left.',
-            widget: { type: 'gutmap', goal: { find: 'large', wrong: { small: 'The small intestine absorbs the digested food, and some water. The undigested remains go on to the next part.', rectum: 'The rectum stores the faeces once the water has been taken back.' } } },
+            widget: { type: 'gutmap', goal: { find: 'large', wrong: { small: 'The small intestine absorbs the digested food, and most of the water. The remains, still watery, go on to the next part, which takes back the rest.', rectum: 'The rectum stores the faeces once the water has been taken back.' } } },
             hint: 'It comes after the small intestine.',
             why: 'The large intestine absorbs water from the undigested remains, which become faeces. Many bacteria live there too.' },
           { type: 'choice', title: 'The end of the tube',
@@ -260,7 +260,7 @@
             wrong: { 1: 'Enzymes are not used up.', 2: 'A carbohydrase broke it down.', 3: 'Given any amount of time, a protease leaves starch whole.' },
             why: 'An enzyme acts only on its own kind of food molecule. A protease breaks down proteins; starch needs a carbohydrase.' },
           { type: 'choice', title: 'A fried egg',
-            text: 'A fried egg is mostly protein and fat.',
+            text: 'Apart from water, a fried egg is mostly protein and fat.',
             ask: 'Which classes of enzyme are needed to digest it?',
             options: ['Proteases and lipases', 'Carbohydrases and lipases', 'Proteases only', 'Carbohydrases, proteases and lipases'], answer: 0,
             hint: 'Which enzyme for each kind of food molecule?',
@@ -483,7 +483,7 @@
 
     quiz: [
       { type: 'choice', lesson: 'why',
-        text: 'A potato is mostly starch.',
+        text: 'Apart from water, a potato is mostly starch.',
         ask: 'What must happen to its starch before it can enter the blood?',
         options: ['It must be digested into small sugar molecules', 'It must be dissolved in water, but stay as starch', 'It must be turned into fat', 'Nothing: starch passes straight into the blood'], answer: 0,
         why: 'Starch molecules are too large to pass through the gut wall. Digestion breaks them into small, soluble sugars, which are absorbed.' },

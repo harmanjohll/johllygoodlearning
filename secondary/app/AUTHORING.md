@@ -90,11 +90,21 @@ Common fields on every screen: `type`, `title` (small heading, mostly for `say`)
 | `multi` | `options`, `answers: [indices]` | Choose every one that fits. |
 | any marked type with `nocheck: true` | as its type | Leaves the screen out of the lesson's check (Show you know it), because it leans on the screens before it. |
 | `choice` or `multi` with `guess: true` | as above | A guess before the teaching. A note says it is not marked; Check shows the right options, the answer and `why`, and the screen counts as done either way. In an investigation, a `choice` with `guess: 'later'` keeps the answer back for his own readings to give; `why` then says only that. |
-| `number` | `answer`, `tol`, `unit`, `negative: true` | Typed number. Fractions such as 3/4 are accepted. `answer` and `tol` may be functions of the lab state, so a question can be answered from his own readings or his own line. |
-| `fill` | `template` with `{0}` `{1}` gaps, `bank`, `answers` (a string, or an array of acceptable strings, per gap), `mathy`, `reuse`, `unordered`, `keepOrder` | Gaps are filled by tapping chips. Give two or three distractors in the bank. |
+| `number` | `answer`, `tol`, `unit`, `negative: true`, `signed`, `slips: [{ v, say }]` | Typed number, read by `Studio.readNumber` (`app/reading.js`), which takes 1,000,000, 45°, 25%, $80, 5 cm, 1 1/2, ½, x = 7 and the like. A ± button shows on a touch screen in Mathematics, or with `signed: true`. A `slip` is a wrong number with a known cause and its own message. `answer` and `tol` may be functions of the lab state, so a question can be answered from his own readings or his own line. |
+| `fill` | `template` with `{0}` `{1}` gaps, `bank`, `answers` (a string, or an array of acceptable strings, per gap), `also` (whole sets of answers that are right too), `mathy`, `reuse`, `unordered`, `keepOrder` | Gaps are filled by tapping chips. Give two or three distractors in the bank. |
 | `order` | `items` in the correct order | Shown shuffled. |
 | `sort` | `bins: ['A','B']`, `items: [['label', binIndex]]` | Two or three bins, four to six items. When the bin names together run past 22 characters, the choices stack under each item on a phone. |
 | `widget` | `widget: { type, ...cfg }` | The interactive is the task and marks itself. |
+
+Fair marking. Nothing right may ever be marked wrong. These rules came from Harman's audit of 22 December 2026.
+
+- A typed answer that cannot be read is never wrong: `check()` returns `{ retype: true, msg }`, the box says Not marked yet, and no try is used. Return it from a widget too when what he did cannot be judged.
+- Ask for one thing only. If a second answer could be defended (a square is a rhombus, 12.4 miles is 20 km, a cell or a tissue), accept it, or change the question until it cannot be. Never argue it away in the message.
+- Set `tol` by how closely he can read or work the value out, not by the figure you had in mind. If the question does not name a way to round, accept both.
+- A blank that takes two words takes both; a sum or a product whose parts may go in either order needs `unordered` or `also`.
+- When he misses, the box shows what he gave beside the answer, so both must read as different things.
+- Every fact, date and figure has a source noted in the topic file, and the screen claims no more than the source does. Where good sources disagree, say so, or use wording that holds under all of them.
+- `node tools/marktest.cjs` types every number answer in every form and fails if one is refused. Run it after any change to a question or to the marking.
 
 Option order. Written options tend to put the right answer first, so the player shows a marked `choice` or `multi` (one with `answer` or `answers`, in lessons, quizzes, the daily mix, bridges and investigations alike) in a shuffled order, the same every time for the same question (`Studio.optOrder`). Options that are all numbers with one unit are put in order instead; single letters keep their order; and a short option that answers by referring to the others (Both, Neither, It cannot be told, or a word and a colon, such as "Neither: both keep rising") stays last. Predictions, verdicts, choices built from his own readings and screens with `keepOrder: true` keep the written order. Each button carries `data-i`, its written index, and the test scripts click by it. The daily mix's schedule key hashes the options in their written order, so the shuffle never resets a card. Rewording a quiz question does change its key: run `tools/rekey.cjs` against the last released build, which lists the old key in `app/rekey.js` so the schedule he has built up carries over, then `tools/rekeytest.cjs`.
 
@@ -346,6 +356,7 @@ A static server runs from the repo root (`python3 -m http.server 8780`). The scr
 
 - `node freshtest.cjs [draws]` draws every Maths quiz question with new numbers several hundred times and works each one out again from the words on the screen: one right option, the marked answer, every line of working true, clean text, enough variety, and every line of maths inside its box at 360 px. `--show=m-rat#5` prints a few draws of one question. `node againtest.cjs 390` tests Try again with new numbers after a quiz and a daily mix.
 
+- `node marktest.cjs` guards the marking. For every number question it types the stored answer in every form he might use (units, symbols, commas, fractions, a true minus sign, x = 7), and each must be accepted; numbers that are wrong must be refused, and entries that cannot be read must be asked about, never marked. Every other type must accept the answer it shows. It ends with the player: real keys, a held Enter, and a double tap that must not skip the message.
 - `node papertest.cjs [width] [--only=topic] [--shots=DIR]` sits every question in parts: each answer worked out a second way from the table or graph, every part right, every known slip with the marks it should earn, left halfway and taken up again, and the words in each figure checked for overlap.
 - `node tools/recordtest.cjs [360|390|820] [--dark]`: the Record page's counts, saving a copy and bringing it back, and files that are wrong or tampered with. Run it after changing `app/record.js`, `app/review.js` or `app/sync.js`, or any page that shows what he wrote.
 

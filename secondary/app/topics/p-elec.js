@@ -379,7 +379,7 @@
             hint: 'Each appliance adds its own current. Which two together take more than 13 A?',
             why: 'The kettle and the hair dryer together take 16.1 A. The fuse’s thin wire heats up and melts, breaking the circuit before the cable can overheat.' },
           { type: 'say', title: 'Overloading and the fuse',
-            text: [`Each appliance plugged in is another branch in parallel, so the current in the cable is their total. Too many at once is ${term('overloading')}: the large current heats the cable, and it could start a fire.`, `A ${term('fuse')} is a short, thin wire in the plug. If the current rises above the fuse’s rating, the wire melts and breaks the circuit.`, `A ${term('circuit breaker')} does the same job: it is a switch that turns itself off, and it can be reset instead of replaced. Homes have them in a box called the distribution board.`] },
+            text: [`Each appliance plugged in is another branch in parallel, so the current in the cable is their total. Too many at once is ${term('overloading')}: the large current heats the cable, and it could start a fire.`, `A ${term('fuse')} is a short, thin wire in the plug. If the current rises above the fuse’s rating, the wire melts and breaks the circuit. (A real fuse can carry a little more than its rating for a while; the fuses here melt at once.)`, `A ${term('circuit breaker')} does the same job: it is a switch that turns itself off, and it can be reset instead of replaced. Homes have them in a box called the distribution board.`] },
           { type: 'choice', title: 'A wire for a fuse',
             text: 'The fuse in this plug kept melting, so someone replaced it with a piece of thick wire.',
             fig: { type: 'fuse', plugged: ['kettle', 'dryer', 'tv'], fuse: 'wire', static: true },
@@ -678,7 +678,7 @@
         ['Potential difference', 'Charge', 'is the energy converted for each unit of'], ['Resistance', 'Current', 'opposes the'], ['Parallel', 'Closed circuit', 'gives each branch its own'],
         ['Parallel', 'Current', 'adds a path, raising the total'], ['Current', 'Heating effect', 'in a wire has a'], ['Current', 'Magnetic effect', 'in a coil has a'],
         ['Heating effect', 'Fuse', 'melts the thin wire of a'], ['Fuse', 'Closed circuit', 'when it melts breaks the'], ['Power', 'Energy', 'is the rate of converting'],
-        ['Power', 'Kilowatt hour', 'times hours gives energy in'], ['Kilowatt hour', 'Energy', 'is a unit of'], ['Potential difference', 'Energy', 'converts electrical'],
+        ['Power', 'Kilowatt hour', 'times hours gives energy in'], ['Kilowatt hour', 'Energy', 'is a unit of'], ['Potential difference', 'Energy', 'for each unit of charge, measures the converted'],
       ],
     },
 
@@ -1056,10 +1056,10 @@
             after: 'Your prediction is saved. First, plan a fair test.' },
 
           { type: 'sort', title: 'Plan a fair test',
-            text: 'Later you will warm 200 g of water instead of 100 g.',
+            text: 'This is the plan for one run, with 100 g of water in the cup from start to finish.',
             ask: 'Sort each variable.',
             bins: ['I change it', 'I measure it', 'I keep it the same'],
-            items: [['The time since the switch was closed', 0], ['The temperature of the water', 1], ['The three cells and the coil', 2], ['The mass of water', 2], ['The cup and its lid', 2], ['Stirring before each reading', 2]],
+            items: [['The time since the switch was closed', 0], ['The temperature of the water', 1], ['The three cells and the coil', 2], ['The mass of water, 100 g', 2], ['The cup and its lid', 2], ['Stirring before each reading', 2]],
             hint: 'Here time is the thing that changes, and you read the thermometer each minute.',
             why: 'Time goes on by itself, so you choose when to read; the thermometer gives the temperature. The same cells, coil, water, cup and lid keep the heating the same, and stirring makes the reading the temperature of all the water, not just the water by the coil.' },
 

@@ -115,7 +115,7 @@ const URL = process.env.STUDIO_URL || 'http://localhost:8780/secondary/index.htm
   await drag('C', 60, 150); expect('quadri: bent inwards', /Bent inwards/.test(await head()), await head());
   await mount('quadri', { pts: Q.parallelogram, goal: { name: 'rhombus' } }); r = await call('check'); expect('quadri: not yet a rhombus', !r.ok && /opposite sides equal/.test(r.msg), JSON.stringify(r));
   await drag('B', 20 + 7 * 20, 160); await drag('D', 20 + 5 * 20, 80); await drag('C', 20 + 10 * 20, 80); expect('quadri: dragged to a rhombus', (await call('check')).ok, await head());
-  await mount('quadri', { pts: Q.square, goal: { name: 'rectangle' } }); r = await call('check'); expect('quadri: a square is a special rectangle', !r.ok && /special rectangle/.test(r.msg), JSON.stringify(r));
+  await mount('quadri', { pts: Q.square, goal: { name: 'rectangle' } }); r = await call('check'); expect('quadri: a square is accepted as a rectangle', r.ok && /every square is also a rectangle/.test(r.why), JSON.stringify(r));
 
   /* polygons */
   await mount('polylab', { n: 3, vary: true });

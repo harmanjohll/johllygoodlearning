@@ -90,7 +90,7 @@
         takeaways: [
           'A rate compares two quantities of different kinds, and its unit has two parts: litres per minute, dollars per kilogram.',
           'To compare rates fairly, find each one for the same amount: one minute, or 100 g.',
-          'Average rate = total amount ÷ total time. It is not the mean of the rates.',
+          'Average rate = total amount ÷ total time. It is the mean of the rates only when each one lasts for the same time.',
         ],
         say: { prompt: 'Explain how to find an average rate, and why it is not always the mean of the two rates.',
           ref: 'Average rate is the total amount divided by the total time. It is not the mean of two rates unless both lasted the same time: a rate that lasted longer counts for more. 20 pages per hour for 2 hours and 50 for 1 hour give 90 pages in 3 hours, 30 pages per hour, not 35.' },
@@ -138,7 +138,7 @@
             hint: 'Write 1 hour 30 minutes in hours.',
             why: '30 minutes is half an hour, so the time is 1.5 hours and the distance is 50 × 1.5 = 75 km. Writing it as 1.3 hours is a common slip: an hour has 60 minutes, not 100.' },
           { type: 'number', text: 'You see a flash of lightning, and hear its thunder 3 s later. Sound travels through air at about 340 m/s.',
-            ask: 'About how far away was the lightning?', answer: 1020, unit: 'm',
+            ask: 'About how far away was the lightning?', answer: 1020, tol: 20, unit: 'm',
             hint: 'The light reaches you almost at once. The 3 s is the time the sound takes.',
             why: `${M('distance = 340 × 3 = 1020 m')}, about 1 km. Counting the seconds between flash and thunder is a way to judge how far away a storm is.` },
           { type: 'choice',
@@ -207,8 +207,8 @@
             hint: 'Find the total time first: total distance ÷ average speed.',
             why: 'The whole trip takes 150 ÷ 60 = 2.5 hours, so the rest takes 2.5 − 1.5 = 1 hour.' },
           { type: 'multi', ask: 'Which of these are true about average speed?',
-            options: ['It is total distance ÷ total time', 'Time spent at rest counts in the total time', 'It is always the mean of the speeds of the stages', 'It is the gradient of the line from start to finish on a travel graph', 'It can be greater than the speed of the fastest stage'], answers: [0, 1, 3],
-            why: 'Average speed is total distance ÷ total time, stops included, and it is the gradient of the line from start to finish. It is the mean of the speeds only when every stage lasts the same time, and it can never be more than the fastest stage.' },
+            options: ['It is total distance ÷ total time', 'Time spent at rest counts in the total time', 'It is always the mean of the speeds of the stages', 'It is the gradient of the line from start to finish on a graph of distance travelled against time', 'It can be greater than the speed of the fastest stage'], answers: [0, 1, 3],
+            why: 'Average speed is total distance ÷ total time, stops included, and it is the gradient of the line from start to finish on a graph of the distance travelled. It is the mean of the speeds only when every stage lasts the same time, and it can never be more than the fastest stage.' },
           { type: 'number', text: 'A train leaves a station at 8.30 am and arrives at a city 240 km away at 11.30 am.',
             ask: 'What is its average speed?', answer: 80, unit: 'km/h',
             hint: 'How long is it from 8.30 am to 11.30 am?',
@@ -216,8 +216,8 @@
         ],
         takeaways: [
           'Average speed = total distance ÷ total time, with any time at rest included.',
-          'It is not the mean of the speeds: the slower stages last longer, so they count for more.',
-          'On a graph of distance against time, each stage’s speed is its gradient, and the average speed is the gradient of the line from start to finish.',
+          'It is not usually the mean of the speeds. Over equal distances the slower stage lasts longer, so it counts for more.',
+          'On a graph of distance travelled against time, each stage’s speed is its gradient, and the average speed is the gradient of the line from start to finish.',
         ],
         say: { prompt: 'Explain why a coach that goes 60 km at 60 km/h and then 60 km at 40 km/h does not average 50 km/h.',
           ref: 'Average speed is total distance ÷ total time. The first 60 km take 1 hour and the second 1.5 hours, so 120 km take 2.5 hours: 48 km/h. It is less than 50, the mean of the speeds, because more time is spent at the slower speed.' },
@@ -228,13 +228,13 @@
         goal: 'Change a speed between km/h and m/s, and between other units, so that speeds can be compared.',
         screens: [
           { type: 'widget', title: 'Which is faster?',
-            text: 'A cheetah can sprint at 30 m/s. A car on an expressway goes at 90 km/h.',
+            text: 'A cheetah can sprint at about 30 m/s. A car on an expressway goes at 90 km/h.',
             ask: 'The scales show the same speed in km/h above and in m/s below. Move the pointer to 90 km/h.',
             widget: { type: 'dnl', a: { unit: 'km/h' }, b: { unit: 'm/s', max: 40, major: 10 }, k: 3.6, v: 10, step: 2.5, goal: { a: 90 } },
             hint: 'Each step moves the pointer 2.5 m/s, which is 9 km/h on the top scale.',
             why: 'The pointer at 90 km/h stands at 25 m/s on the lower scale. A speed in km/h and a speed in m/s can only be compared once both are in the same unit.' },
           { type: 'choice',
-            text: 'The cheetah sprints at 30 m/s. The car goes at 90 km/h, which is 25 m/s.',
+            text: 'The cheetah sprints at about 30 m/s. The car goes at 90 km/h, which is 25 m/s.',
             ask: 'Which is faster?',
             options: ['The cheetah: 30 m/s against 25 m/s', 'The car, because 90 is more than 30', 'They go at the same speed', 'They cannot be compared'], answer: 0,
             wrong: { 1: '90 and 30 are in different units, like comparing 90 cents with 30 dollars. In the same unit, the car goes at 25 m/s.', 2: 'Compare them in the same unit: 30 m/s and 25 m/s.', 3: 'They can, once both are in the same unit: 30 m/s and 25 m/s.' },
@@ -351,7 +351,7 @@
     keyIdeas: [
       { id: 'rate', text: 'A <b>rate</b> compares two quantities of different kinds, and its unit has two parts: litres per minute, dollars per kilogram. To compare rates, find each one for the same amount.', say: 'What is a rate, and how do you compare two rates fairly?' },
       { id: 'speed', text: `<b>Speed</b> is the distance travelled per unit of time: ${M('speed = distance ÷ time')}. At a <b>constant speed</b>, equal distances are covered in equal times.`, say: 'What is speed, and what does a constant speed mean?' },
-      { id: 'average', text: '<b>Average speed</b> = total distance ÷ total time, with any time at rest included. It is not the mean of the speeds, because slower stages last longer. The same goes for any average rate.', say: 'How do you find an average speed, and why is it not the mean of the speeds?' },
+      { id: 'average', text: '<b>Average speed</b> = total distance ÷ total time, with any time at rest included. It is the mean of the speeds only when every stage lasts the same time. The same goes for any average rate.', say: 'How do you find an average speed, and why is it not usually the mean of the speeds?' },
       { id: 'units', text: 'Match the units: m/s with metres and seconds, km/h with kilometres and hours. 1 hour 30 minutes is 1.5 hours, not 1.3.', say: 'Why must the units match when you use speed, distance and time?' },
       { id: 'convert', text: '<b>1 m/s = 3.6 km/h</b>, because 1 metre each second is 3600 m, or 3.6 km, each hour. To change m/s to km/h, multiply by 3.6; to change km/h to m/s, divide by 3.6. Speeds can only be compared in the same unit.', say: 'Why is 1 m/s the same as 3.6 km/h, and how do you change a speed from km/h to m/s?' },
       { id: 'graph', text: '<b>On a travel graph</b>, a line going up means moving away, a flat line means at rest and a line going down means coming back. The steeper the line, either way up, the greater the speed; a speed is never negative.', say: 'What do a line going up, a flat line and a line going down mean on a travel graph?' },
@@ -578,7 +578,7 @@
         links: [
           { to: 'm-avgspd', text: 'Average speed is total distance ÷ total time, not the mean of the speeds: the slower part takes longer, so it counts for more.' },
           { to: 'm-avg', text: 'The mean of two speeds treats them equally. Average speed weights each speed by the time spent at it.' },
-          { to: 'lm-travel', text: 'On a travel graph of the trip, the average speed is the gradient of the line from the start to the end.' },
+          { to: 'lm-travel', text: 'On a graph of the total distance ridden against time, the average speed is the gradient of the line from the start to the end.' },
           { to: 'lm-lineq', text: 'The speed back for an average of 15 km/h came from working backwards: the time allowed, less the time already used.' },
         ],
         screens: [
@@ -622,7 +622,7 @@
             options: ['The average speed is below halfway whenever the speeds differ, and equal only when both are 20 km/h', 'They are always equal', 'The average speed is always above halfway', 'There is no pattern'],
             answer: 0,
             wrong: { 1: 'Compare the last two columns row by row. Is any row different?', 2: 'Find a row where the speed back is 30 km/h or more. Which is larger, the average or halfway?', 3: 'Find the row at 20 km/h, then the rows either side. What happens to the average compared with halfway?' },
-            why: 'Whenever the two speeds differ, the average speed falls below halfway, even when the ride back is slower than 20 km/h. Only at 20 km/h, the same speed both ways, are they equal. So the average speed is not the mean of the speeds.' },
+            why: 'Whenever the two speeds differ, the average speed falls below halfway, even when the ride back is slower than 20 km/h. Only at 20 km/h, the same speed both ways, are they equal. So the average speed of this trip is not the mean of the speeds.' },
 
           { type: 'number', title: 'Where the time goes',
             ask: 'With the ride back at 40 km/h, how many minutes does the 10 km back take?', answer: 15, tol: 0, unit: 'min',
@@ -858,7 +858,7 @@
 
           { type: 'number', title: 'Use it: thunder',
             text: 'Lightning and its thunder happen at the same moment. The light reaches you almost at once; the sound comes at about 340 m/s.',
-            ask: 'You hear thunder 3 seconds after the flash. About how far away is the lightning?', answer: 1020, tol: 0, unit: 'm',
+            ask: 'You hear thunder 3 seconds after the flash. About how far away is the lightning?', answer: 1020, tol: 20, unit: 'm',
             hint: 'This time the sound travels one way only, from the lightning to you.',
             why: '340 × 3 = 1020 m, about 1 km. No doubling this time: thunder travels from the lightning to you, not there and back.' },
 

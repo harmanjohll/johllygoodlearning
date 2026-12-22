@@ -87,7 +87,7 @@
   const YEARS = ['1821', '1824', '1826', '1849', '1860'], PEOPLE = [4.7, 10.7, 13.8, 52.9, 81.7];
   const FIELD = { type: 'chart', kind: 'line', cats: ['0800', '0900', '1000', '1100', '1200', '1300'], vals: [25, 26, 28, 32, 33, 33], unit: '°C', y: { label: 'Temperature / °C', from: 20, to: 36, step: 4, minor: 1 }, x: 'Time' };
   const TWO = { type: 'chart', kind: 'line', static: true, cats: MON, initials: true, sets: [{ name: 'Singapore', tag: [6, 31], vals: SIN }, { name: 'London', tag: [6, 14], vals: LON }], y: { label: 'Mean temperature / °C', to: 35, step: 5, minor: 1 } };
-  const DEC = ['1900s', '1910s', '1920s', '1930s', '1940s', '1950s', '1960s', '1970s', '1980s', '1990s', '2000s', '2010s'], WARM = [-0.26, -0.28, -0.18, -0.04, 0.04, -0.02, -0.01, 0, 0.18, 0.31, 0.51, 0.75];
+  const DEC = ['1900s', '1910s', '1920s', '1930s', '1940s', '1950s', '1960s', '1970s', '1980s', '1990s', '2000s', '2010s'], WARM = [-0.31, -0.33, -0.24, -0.12, 0.04, -0.05, -0.03, 0.04, 0.25, 0.39, 0.59, 0.81]; // decade means of NASA’s yearly figures (GISTEMP v4), checked 22 Dec 2026
   const warm = (y) => ({ type: 'chart', kind: 'line', static: true, cats: DEC, every: 3, vals: WARM, h: 120, y: Object.assign({ label: 'Change / °C' }, y) });
   const FIZZ = { cats: ['Fizz', 'Pop'], vals: [52, 40], y: { label: 'People who chose it', to: 56, step: 2 }, max: 38 };
   const PAPER = { type: 'chart', kind: 'bar', static: true, cats: ['Week 1', 'Week 2', 'Week 3', 'Week 4'], sets: [{ name: 'Class 1A', vals: [24, 30, 18, 22] }, { name: 'Class 1B', vals: [28, 26, 24, 20] }], y: { label: 'Paper / kg', to: 40, step: 10, minor: 2 } };
@@ -554,8 +554,8 @@
             text: 'You read this graph two lessons ago. Its scale starts at 20\u00a0°C.',
             fig: Object.assign({ static: true }, FIELD),
             ask: 'Is that unfair?',
-            options: ['No, a line graph shows change, and the scale can be read', 'Yes, the scale of every graph has to begin at 0', 'Yes, it makes the field look far hotter than it was', 'No, because the temperature here is never below 20\u00a0°C'], answer: 0,
-            wrong: { 1: 'Bars need it, because their height is the message. What is the message of a line?', 2: 'Each point can still be read from the scale: 25\u00a0°C at 0800, 33\u00a0°C at 1200.', 3: 'Even if that were true, it would not excuse a bar graph. What does a line show that a bar does not?' },
+            options: ['No, a line graph shows change, and the scale can be read', 'Yes, the scale of every graph has to begin at 0', 'Yes, it makes the field look far hotter than it was', 'No, because nobody reads the numbers on a scale'], answer: 0,
+            wrong: { 1: 'Bars need it, because their height is the message. What is the message of a line?', 2: 'Each point can still be read from the scale: 25\u00a0°C at 0800, 33\u00a0°C at 1200.', 3: 'Without its scale, a graph tells you nothing exact. What does a line show that a bar does not?' },
             hint: 'What does your eye compare in a bar graph, and what does it follow in a line graph?',
             why: 'A bar says how much by its height, so its foot must be at 0. A line says how something changes, and that shows best when the changes fill the paper. The scale must still be marked clearly, so that nobody takes 20 for 0.' },
           { type: 'choice', title: 'One planet, two graphs',
@@ -565,7 +565,7 @@
             options: ['Someone who wants readers to feel that little is happening', 'Someone who wants readers to see how fast it is warming', 'Someone who wants readers to read off each decade', 'Someone who has a different set of measurements'], answer: 0,
             wrong: { 1: 'On which graph can you see the change?', 2: 'Try to read the 1990s from the second graph.', 3: 'Look at the two lines. They are drawn from the same numbers.' },
             hint: 'Compare the scales up the side.',
-            why: 'A scale can hide as well as exaggerate. From the 1970s to the 2010s the mean rose by about 0.75\u00a0°C, with each decade warmer than the one before, and a scale from −10 to 10 makes that look like nothing. Ask of any graph who drew it, and what the scale lets you see.' },
+            why: 'A scale can hide as well as exaggerate. From the 1970s to the 2010s the mean rose by nearly 0.8\u00a0°C, with each decade warmer than the one before, and a scale from −10 to 10 makes that look like nothing. Ask of any graph who drew it, and what the scale lets you see.' },
           { type: 'multi', title: 'Put it right',
             text: 'An advert for a bus company, Sunbird, prints this diagram. It says, “More of our buses are on time.”',
             fig: { type: 'stretch', static: true, bare: true, wide: [1.5, 0.8], from: 80, cats: ['Sunbird', 'The others'], vals: [92, 86], y: { label: '', to: 94, step: 2 } },

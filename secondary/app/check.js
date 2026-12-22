@@ -33,7 +33,10 @@
     const own = L.screens.filter(marked).slice(-(SIZE - quiz.length || 0)).map((q) => ({ q }));
     return quiz.concat(quiz.length < SIZE ? own : []);
   }
-  const rec = (tid, lid) => S.store.get('checks', P.key(tid, lid), null) || {};
+  /** Before version 147 a right number typed with its unit or a symbol was marked wrong (reading.js), and in a check a miss
+      is for good. A miss from those days cannot be told from a true one, so each of those checks gets its one go afresh. */
+  const FAIR = '2026-12-22T13:16:00.000Z';
+  const rec = (tid, lid) => { const r = S.store.get('checks', P.key(tid, lid), null) || {}; return r.at && r.at < FAIR ? {} : r; };
   /** Can he still take this lesson's check? Not once it is done, nor after a check that stopped. */
   const open = (T, L) => !P.done(T.id, L.id) && !rec(T.id, L.id).shut && questions(T, L).length === SIZE;
   const href = (T, L) => `#/c/${T.id}/${L.id}`;

@@ -565,7 +565,7 @@
         stem: 'The graph shows how the weight of an object depends on its mass, on Earth, on Mars and on the Moon. A tool is built on Earth to be used on Mars, where it weighs 37 N.',
         fig: { type: 'datagraph', x: { label: 'Mass / kg', to: 10, step: 2, minor: 1 }, y: { label: 'Weight / N', to: 100, step: 20, minor: 4 }, lines: [{ name: 'Earth', pts: [[0, 0], [10, 100]], tag: [6.6, 74, 'end'] }, { name: 'Mars', pts: [[0, 0], [10, 37]], tag: [8.4, 38, 'end'] }, { name: 'The Moon', pts: [[0, 0], [10, 16]], tag: [9.8, 5, 'end'] }] },
         parts: [
-          { kind: 'read', marks: 1, type: 'number', lesson: 'weight', unit: 'kg', ask: 'What is the mass of the tool?', answer: 10, slips: [{ v: 3.7, say: 'That is the weight on Earth’s scale, read the wrong way round. Find 37 N on the line for Mars, then read down to the mass.' }],
+          { kind: 'read', marks: 1, type: 'number', lesson: 'weight', unit: 'kg', ask: 'What is the mass of the tool?', answer: 10, slips: [{ v: 3.7, say: '3.7 kg is the mass that weighs 37 N on Earth. Find 37 N on the line for Mars, then read down to the mass.' }],
             why: 'On the line for Mars, a weight of 37 N belongs to a mass of 10 kg.' },
           { kind: 'read', marks: 1, type: 'number', lesson: 'weight', unit: 'N', ask: 'What would the tool weigh on the Moon?', answer: 16, slips: [{ v: 37, say: 'That is its weight on Mars. The mass stays the same, but the weight does not.' }],
             why: 'Its mass is still 10 kg, and on the line for the Moon 10 kg weighs 16 N.' },
@@ -666,8 +666,8 @@
             ask: 'Which description fits your graph?',
             options: ['A straight line sloping down', 'A curve: steep near the hinge, flattening out further away', 'A straight line through the origin', 'No clear pattern'],
             answer: 1,
-            wrong: { 0: 'Check the steps: from 10 cm to 20 cm the force falls by about 70 N, but from 60 cm to 80 cm by only about 5 N. Equal steps, unequal changes: is that a straight line?', 2: 'A line through the origin would need more force further out. Which way do your crosses go?', 3: 'Cover any one cross. Do the rest still lie along a smooth path?' },
-            why: 'Moving the meter from 10 cm to 20 cm saves about 70 N; moving it from 60 cm to 80 cm saves only about 5 N. Equal steps, shrinking changes: a curve, steep near the hinge.' },
+            wrong: { 0: 'Check the steps: from 10 cm to 20 cm the force falls by about 70 N, but from 70 cm to 80 cm by only about 2 N. Equal steps, unequal changes: is that a straight line?', 2: 'A line through the origin would need more force further out. Which way do your crosses go?', 3: 'Cover any one cross. Do the rest still lie along a smooth path?' },
+            why: 'Moving the meter from 10 cm to 20 cm saves about 70 N; moving it from 70 cm to 80 cm saves only about 2 N. Equal steps, shrinking changes: a curve, steep near the hinge.' },
 
           { type: 'verdict', ask: 'Do your readings support your prediction?', truth: [1],
             no: 'Find two of your readings where one distance is half the other, such as 40 cm and 20 cm, or 80 cm and 40 cm. What happened to the force?' },

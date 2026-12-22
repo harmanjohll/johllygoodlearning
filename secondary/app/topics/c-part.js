@@ -499,7 +499,7 @@
             hint: 'Compare one particle in the solid with one particle in the liquid from the first screen.',
             why: 'A single particle is not solid or liquid. Those words describe how a great many particles are arranged and how they move. The particles in ice and in liquid water are the same.' },
           { type: 'order', ask: 'A solid is heated until it is a gas. Put what its particles do in order.',
-            items: ['Vibrate about fixed positions', 'Vibrate more vigorously as they gain energy', 'Break away from their fixed positions', 'Slide past one another, faster as they gain more energy', 'Move far apart from one another', 'Move quickly and randomly in all directions'],
+            items: ['Vibrate about fixed positions', 'Vibrate more vigorously as they gain energy', 'Break away from their fixed positions', 'Slide past one another, faster as they gain more energy', 'Move far apart from one another as the liquid boils', 'As a gas, move quickly and randomly in all directions'],
             hint: 'Start in the solid. The substance melts first and boils later.',
             why: 'Solid, melting, liquid, boiling, gas. At every stage the cause is the same: the particles gain energy.' },
           { type: 'widget',
@@ -712,7 +712,7 @@
       { type: 'choice', lesson: 'model', ask: 'Which statement gives the particulate nature of matter?',
         options: ['All matter is made up of small, discrete particles in constant and random motion', 'All matter is made up of small particles that move only when they are heated', 'All matter is made up of small particles with air between them', 'Liquids and gases are made up of particles, but solids are not'], answer: 0,
         why: 'Small, discrete particles in constant and random motion. They move in every state and at every temperature, and there is nothing between them.' },
-      { type: 'choice', lesson: 'model', text: 'Specks of dust in still air, lit by a beam of sunlight, are seen to jiggle about.', ask: 'What does the model say causes this?',
+      { type: 'choice', lesson: 'model', text: 'Tiny specks of smoke in still air, seen through a microscope, jiggle about without stopping.', ask: 'What does the model say causes this?',
         options: ['The dust specks are alive, and swim about in the air', 'Unseen particles of air hit each speck from all sides', 'The sunlight pushes the specks as it shines on them', 'The specks are particles of air that have grown big enough to see'], answer: 1,
         why: 'Particles of air are in constant, random motion. They strike each speck from all sides, and the hits never quite balance, so the speck jiggles.' },
       { type: 'fill', lesson: 'states', ask: 'Describe a gas in exact words.',
@@ -836,7 +836,7 @@
             options: ['Stirring mixes the dye by itself, so the time would no longer show how fast the particles spread on their own', 'Stirring cools the water down', 'Stirring makes the dye particles lighter', 'It does not matter whether the water is stirred'],
             answer: 0,
             wrong: { 1: 'A quick stir barely changes the temperature. What would the stirring do to the dye?', 2: 'Stirring cannot change the mass of a particle. What would it do to the dye?', 3: 'Think about what you are timing: the particles spreading on their own.' },
-            why: 'The investigation times diffusion: the dye spreading by the random movement of particles alone. Stirring would add a second cause.' },
+            why: 'The investigation times diffusion: the dye spreading by the random movement of particles. Stirring would add a second cause. In a real glass small currents do much of the carrying, so it takes minutes; by random movement alone it would take days.' },
 
           { type: 'predict', title: 'Predict',
             ask: 'As the water gets warmer, what will happen to the time the dye takes to spread evenly?',
@@ -925,7 +925,7 @@
           { type: 'sort', title: 'Plan a fair test',
             ask: 'Sort each variable.',
             bins: ['I change it', 'I measure it', 'I keep it the same'],
-            items: [['Temperature of the water bath', 0], ['Height of the liquid in the tube', 1], ['Volume of alcohol in the flask', 2], ['Width of the tube', 2], ['Kind of liquid', 2]],
+            items: [['Temperature of the water bath', 0], ['Height of the liquid in the tube', 1], ['Amount of alcohol in the flask', 2], ['Width of the tube', 2], ['Kind of liquid', 2]],
             hint: 'Which one do you set with the hot plate, and which do you read off the ruler? Everything else stays as it is.',
             why: 'Only the temperature changes, so any change in the height is caused by the temperature.' },
 
@@ -942,8 +942,8 @@
             options: ['It rises by about the same amount for each step', 'It rises quickly at first, then more and more slowly', 'It doubles for each step', 'It stays the same, because the liquid is sealed in'] },
 
           { type: 'run', title: 'Run the experiment',
-            ask: 'Take at least five readings, spread from 10 °C to 80 °C.',
-            rig: { type: 'thermorig', T: 20 }, need: 5, spread: 50, auto: [10, 20, 30, 40, 50, 60, 70, 80],
+            ask: 'Take at least five readings, spread from 10 °C to 70 °C.',
+            rig: { type: 'thermorig', T: 20 }, need: 5, spread: 50, auto: [10, 20, 30, 40, 50, 60, 70],
             start: 'Set the temperature, wait for the level to settle, then record it.', more: 'Change the temperature, wait for the level to settle, and record another.',
             why: 'Five or more readings across a wide range: enough to see whether the steps are equal.' },
 
@@ -995,7 +995,7 @@
             fig: { type: 'iqgraph', fit: true },
             text: 'Your thermometer is put into a cup of tea. The liquid settles at 17.0 cm, marked on the ruler.',
             ask: 'Using your line, what is the temperature of the tea? The water bath will be heated to your answer.',
-            rig: { type: 'thermorig', T: 20, mark: 17 }, range: [0, 99],
+            rig: { type: 'thermorig', T: 20, mark: 17 }, range: [0, 75],
             outside: (v) => `The water bath works from 0 °C to 99 °C, and ${v} °C is outside that. Check your reading of the graph.`,
             answer: (lab) => { const L = thLine(lab); return Math.round((17 - L.c) / L.m); }, unit: '°C',
             goal: (r, v, lab) => { const L = thLine(lab); return Math.abs(r.y - 17) <= 0.5 || Math.abs(v - (17 - L.c) / L.m) <= 2 ? '' : `At ${v} °C the liquid settles at ${r.y.toFixed(1)} cm, ${r.y < 17 ? 'below' : 'above'} the 17.0 cm mark. ${r.y < 17 ? 'The tea is hotter than that.' : 'The tea is cooler than that.'}`; },
@@ -1029,7 +1029,7 @@
           { to: 'lp-melt', text: 'Melting is freezing run backwards, at the same temperature: stearic acid melts at 69 °C too.' },
           { to: 'c-pur', text: 'A pure substance freezes and melts at one fixed temperature. Something mixed in lowers it and spreads it over a range.' },
           { to: 'p-lat', text: 'In Sec 3 Physics, the energy given out while it froze has a name: latent heat.' },
-          { to: 'lm-travel', text: 'A level part of a graph means nothing is changing for a while. On a travel graph the traveller has stopped; here the temperature has.' },
+          { to: 'lm-travel', text: 'A level part of a graph means that the quantity up the side is not changing for a while. On a travel graph the traveller has stopped; here the temperature has.' },
         ],
         screens: [
           { type: 'choice', title: 'Wonder',
@@ -1042,7 +1042,7 @@
 
           { type: 'choice', title: 'Plan',
             ask: 'Why read the thermometer every minute, and not just at the start and the end?',
-            options: ['To see how the temperature changes along the way, not only how far it falls', 'A thermometer can only be read once a minute', 'Reading it often makes the stearic acid cool faster', 'Two readings would be too few to plot'],
+            options: ['To see how the temperature changes along the way, not only how far it falls', 'A thermometer can only be read once a minute', 'Reading it often makes the stearic acid cool faster', 'Two readings cannot be plotted on a graph'],
             answer: 0,
             wrong: { 1: 'A thermometer can be read at any moment. What would two readings miss?', 2: 'Reading a thermometer does not change how fast the tube cools. What would two readings miss?', 3: 'Two points can be plotted, but they could only be joined by a straight line. What could happen between them that you would never see?' },
             why: 'Two readings tell you how far it fell. A reading every minute shows the shape of the change, including anything that happens in the middle.' },
@@ -1333,7 +1333,7 @@
           { to: 'lc-formula', text: `Each chain has a formula you can now read: ${fm('C3H8')}, propane, has 3 carbon atoms and 8 hydrogen atoms.` },
           { to: 'lm-nth', text: `${m('2C + 2')} is the nth term of 4, 6, 8, 10, …: it goes up by 2 each time, and the 2 makes it start at 4.` },
           { to: 'lm-linf', text: `Your points lie on the graph of ${m('y = 2x + 2')}, a linear function: the 2 in front of x sets the steepness, and the other 2 is where it meets the axis.` },
-          { to: 'lm-lineq', text: `Finding the chain with 26 hydrogen atoms meant solving ${m('2C + 2 = 26')}.` },
+          { to: 'lm-lineq', text: `Finding the chain with 20 hydrogen atoms meant solving ${m('2C + 2 = 20')}.` },
         ],
         screens: [
           { type: 'predict', title: 'Wonder',

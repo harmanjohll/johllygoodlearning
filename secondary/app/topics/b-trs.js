@@ -122,7 +122,7 @@
           { type: 'say', title: 'A transport system',
             text: [`A ${term('multicellular')} organism is made of many cells. In a large one, most cells are far from the surface, so diffusion alone would be far too slow to supply them.`, `A ${term('transport system')} carries substances such as oxygen and digested food close to every cell, and carries wastes away.`] },
           { type: 'widget', title: 'Into the middle',
-            text: 'Your body is millions of cells thick, yet every one of its cells gets oxygen.',
+            text: 'Your body is thousands of cells thick, yet every one of its cells gets oxygen.',
             ask: 'Get oxygen to every cell of this thick body.',
             widget: { type: 'reach', t: 10, tCtl: false, vesselCtl: true, goal: { all: true } },
             hint: 'Try it as it is first. What could carry oxygen deep inside?',
@@ -766,7 +766,7 @@
             why: '2.5 × 2.5 × 4 = 25 hours. Your table has readings at 24 and 28 hours; the rule you found fills the gap between them.' },
 
           { type: 'number', title: 'Use it: across a body',
-            text: 'At this rate, a substance spreading by diffusion reaches 1 cm in 4 hours, and 20 cm, about halfway through your body, in 20 × 20 × 4 hours.',
+            text: 'At this rate, a substance spreading by diffusion reaches 1 cm in 4 hours, and 20 cm, most of the way through your body from front to back, in 20 × 20 × 4 hours.',
             ask: 'About how many days is that?',
             answer: 67, tol: 2, unit: 'days',
             hint: '20 × 20 × 4 = 1600 hours. There are 24 hours in a day.',
@@ -1020,7 +1020,7 @@
             ask: 'Why did the raisins in the syrup hardly change?',
             options: ['The syrup is about as concentrated as the sap, so water moves in and out at about the same rate: no net movement', 'Syrup is too thick for water to move through', 'The raisins were full of water already', 'Sugar from the syrup blocked the membranes'],
             answer: 0,
-            wrong: { 1: 'Water moves through syrup easily: syrup is mostly water. Compare how concentrated the syrup and the sap are.', 2: 'These were fresh, dry raisins, the same as the first ten. What was different outside them?', 3: 'Membranes are not blocked by sugar. Compare the solutions on the two sides of each membrane.' },
+            wrong: { 1: 'Water particles still move through syrup, however thick it is. Compare how concentrated the syrup and the sap are.', 2: 'These were fresh, dry raisins, the same as the first ten. What was different outside them?', 3: 'Membranes are not blocked by sugar. Compare the solutions on the two sides of each membrane.' },
             why: 'Osmosis needs a difference: water moves from the more dilute solution into the more concentrated one. With the syrup about as concentrated as the sap, water passes in and out at about the same rate, so there is no net movement and the mass hardly changes.' },
 
           { type: 'choice', title: 'Use it: too much fertiliser',

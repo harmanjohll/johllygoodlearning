@@ -284,7 +284,7 @@
     const row = el('div', 'rg-ctl', '<button class="btn" type="button" data-go>Add a drop of dye</button>'); w.appendChild(row);
     const go = row.querySelector('[data-go]');
     const note = el('div', 'rg-note'); w.appendChild(note);
-    w.appendChild(el('div', 'rg-small', 'Kept the same: 200 cm³ of water, one drop of dye, the same beaker, no stirring. The clock is sped up. The times come from how fast particles move in water at each temperature; a real beaker also has currents that stir it.'));
+    w.appendChild(el('div', 'rg-small', 'Kept the same: 200 cm³ of water, one drop of dye, the same beaker, no stirring. The clock is sped up. The times come from how much faster particles move in warmer water. In a real glass small currents do much of the carrying, so it takes minutes; by random movement alone it would take days.'));
     const tEnd = () => spreadTime(T);
     function reset() { cancelAnimationFrame(raf); state = 'ready'; p = 0; draw(0); api.changed(); }
     function frame(now) {
@@ -830,9 +830,9 @@
     w.innerHTML = `<div class="rg-stage"><svg class="rg-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="A flask of coloured alcohol with a narrow glass tube and a ruler, standing in a water bath on a hot plate, with a thermometer in the water"></svg></div>`;
     const svg = w.querySelector('svg');
     const read = el('div', 'rg-read'); w.appendChild(read);
-    const st = stepper(w, { label: 'Temperature of the water bath', fmt: (v) => `${v} °C`, min: 10, max: 80, step: 10, value: T, minus: 'Cooler water', plus: 'Warmer water', onChange: (v) => { T = v; go(); } });
+    const st = stepper(w, { label: 'Temperature of the water bath', fmt: (v) => `${v} °C`, min: 10, max: 70, step: 10, value: T, minus: 'Cooler water', plus: 'Warmer water', onChange: (v) => { T = v; go(); } });
     const note = el('div', 'rg-note'); w.appendChild(note);
-    w.appendChild(el('div', 'rg-small', 'Kept the same: the flask, the 25 cm³ of alcohol in it and the width of the tube. The heights come from how much alcohol expands, about one thousandth of its volume for each degree. Like real readings, these carry small errors: the bath drifts by a degree or so, and the level is read by eye. The glass expands too, but far less.'));
+    w.appendChild(el('div', 'rg-small', 'Kept the same: the flask, the alcohol in it (25 cm³ when cool) and the width of the tube. The bath stops at 70 °C, since this alcohol boils at about 78 °C. The heights come from how much alcohol expands, about one thousandth of its volume for each degree. Like real readings, these carry small errors: the bath drifts by a degree or so, and the level is read by eye. The glass expands too, but far less.'));
     function go() {
       cancelAnimationFrame(raf); from = shown;
       if (still) { shown = tubeH(T); moving = false; draw(); api.changed(); return; }
@@ -2777,7 +2777,7 @@
     const row = el('div', 'rg-ctl', '<button class="btn" type="button" data-go>Run the alkali in</button>'); w.appendChild(row);
     const go = row.querySelector('[data-go]');
     const note = el('div', 'rg-note'); w.appendChild(note);
-    w.appendChild(el('div', 'rg-small', `Each time: ${k === 2 ? 'the stronger acid' : 'the dilute acid'} is measured into a clean flask with a measuring cylinder, with a few drops of Universal Indicator, on a white tile. The burette is filled to 0.00 cm³, and the flask is swirled as the alkali runs in: quickly at first, then a drop at a time, stopped at the first green. The bottles are the ones in the lesson; the burette is read to the nearest drop, 0.05 cm³, and the end judged to within a drop.`));
+    w.appendChild(el('div', 'rg-small', `Each time: ${k === 2 ? 'the more concentrated acid' : 'the dilute acid'} is measured into a clean flask with a measuring cylinder, with a few drops of Universal Indicator, on a white tile. The burette is filled to 0.00 cm³, and the flask is swirled as the alkali runs in: quickly at first, then a drop at a time, stopped at the first green. The bottles are the ones in the lesson; the burette is read to the nearest drop, 0.05 cm³, and the end judged to within a drop.`));
     const target = () => neutRow(a, k);
     const end = () => { const r = target(); return r.bad ? 50 : r.y; };
     // the colour number Universal Indicator shows with b cm³ added, judged against the end this run reaches

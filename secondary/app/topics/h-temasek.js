@@ -111,7 +111,9 @@
    - The people before 1819: the Temenggong moved there in 1811; Raffles
      and Farquhar wrote of 400 to 500 people; a BiblioAsia article quoted
      in the Founding article gives barely 150; another estimate is about
-     1,000; a member of the 1819 party recalled "upwards of 100" Chinese,
+     1,000 (the first for the river mouth in the Wikipedia History of
+     Singapore, the second for the whole island, so the screen says what
+     each counts); 4,727 people were counted in 1821; a member of the 1819 party recalled "upwards of 100" Chinese,
      and the Temenggong had funded Teochew gambier plantations. The diary's
      author is named differently in different articles, so he is not
      named. That gambier is a plant crop is general knowledge.
@@ -585,7 +587,7 @@
         goal: 'See the whole story once, then put its events in order, place them on a timeline, name their centuries, and see where the year 1299 comes from.',
         screens: [
           { type: 'say', title: 'The story at a glance',
-            text: ['Here is the story first, so the questions have something to work on. The clip runs through seven hundred years of the island in under a minute, from about 1330 to 1819.',
+            text: ['Here is the story first, so the questions have something to work on. The clip runs through nearly five hundred years of the island in under a minute, from about 1330 to 1819.',
               'Every scene is drawn in the studio from the sources this unit uses. The lessons go back over each part and ask how we know it.'],
             fig: { type: 'clip', clip: 'h-glance' } },
           { type: 'widget', title: 'Put it in order',
@@ -652,7 +654,7 @@
           '1299 was worked out in 1947 by counting back reigns in the Malay Annals. No source of the time records it, so it is written c. 1299 and treated with care.',
         ],
         say: { prompt: 'Explain where the year 1299 comes from, and why historians treat it with care.',
-          ref: 'The Malay Annals give no dates. In 1947 William Linehan took Parameswara, who died about 1413, to be the last king of Singapura, and counted back the 114 years the Annals give its five kings, reaching 1299. It rests on assumptions: that the reign lengths are right and that Parameswara was that king. Chinese records later showed that the last king was Parameswara’s son, so the year is an estimate, not a recorded date.' },
+          ref: 'The Malay Annals give no dates. In 1947 William Linehan took Parameswara, who died about 1413, to be the last king of Singapura, and counted back the 114 years the Annals give its five kings, reaching 1299. It rests on assumptions: that the reign lengths are right and that Parameswara was that king. Chinese records later showed that Parameswara and Iskandar Shah, the last king in the Annals, were father and son, not one man, so the year is an estimate, not a recorded date.' },
       },
 
       /* ---------------- 2 ---------------- */
@@ -769,7 +771,7 @@
             hint: 'This time you sail east, then west. Which monsoon blows towards the east?',
             why: 'The southwest monsoon, about June to September, carries ships east to the straits; the northeast monsoon, about December to March, carries them home. Ships from India arrived as ships from China were leaving, and the other way round.' },
           { type: 'choice', title: 'Waiting for the wind',
-            text: 'A junk from China arrives in February and cannot sail home until June. A ship from India arrives in August and cannot sail home until December.',
+            text: 'A junk from China arrives in February and sails home in August. A ship from India arrives in July and cannot sail home until December.',
             ask: 'Why did this help a port near the tip of the Malay Peninsula to grow?',
             options: ['Traders from both sides waited there, and so met and traded', 'The wind blew ships into the port and kept them there for ever', 'Ships could not reach China or India at all', 'Waiting made the voyages shorter'], answer: 0,
             wrong: { 1: 'The ships did leave, once the wind turned. What did they do while they waited?', 2: 'They did sail home, on the next monsoon.', 3: 'Waiting made each voyage longer. What did it bring to the port?' },
@@ -920,7 +922,7 @@
             why: 'About 1400 the last king of Singapura founded Melaka at a fishing village by the Bertam River. By the middle of the 15th century it was the greatest port in the strait, and Singapura, now under Melaka’s influence, had lost its trade.' },
           { type: 'multi', title: 'Why Melaka?',
             text: ['Melaka grew little of its own: even its rice was brought in. Yet traders from China, India, Arabia and Persia came to live and trade there.',
-              `In 1405 an envoy of the Ming emperor of China arrived, and two years later the admiral Zheng He made the first of six visits. Melaka sent ${term('tribute')}, gifts to the emperor, and in return China protected it from Siam. Chinese records of the mid 15th century praise how safe the port was.`,
+              `By 1405 an envoy of the Ming emperor of China had come, and in 1407 the admiral Zheng He made the first of six visits. Melaka sent ${term('tribute')}, gifts to the emperor, and in return China protected it from Siam. Chinese records of the mid 15th century praise how safe the port was.`,
               'Its rulers ran it well. The Orang Laut, the sea people, patrolled the sea, drove off pirates and guided traders to the port. Warehouses stored goods through the months of waiting for the monsoon, and four harbour masters, the shahbandars, each looked after traders from one part of the world.'],
             ask: 'Which helped Melaka draw the traders? Choose all that fit.',
             options: ['The Orang Laut drove off pirates and guided ships in', 'The Ming emperor protected it, in return for tribute', 'Warehouses kept goods safe until the winds changed', 'Four harbour masters looked after the traders', 'Large rice fields near the city fed the traders who came', 'China ruled the city, and sent its own officials'], answers: [0, 1, 2, 3],
@@ -1052,12 +1054,12 @@
             why: 'Raffles had come because the Dutch held the ports around the strait. Article 5 bound Johor’s rulers not to let the Dutch, or any other European or American power, settle in their lands. A treaty’s words show what each side wanted to protect. The Dutch soon protested that the treaty was invalid, since they held Johor to be under their influence.' },
           { type: 'choice', title: 'Who lived there in 1819?',
             text: ['The island was not empty in 1819. The Temenggong had moved there with his family and followers in 1811. Chinese planters, Teochews, grew gambier, a plant crop, on plantations the Temenggong had paid to open, and one of Raffles’ party wrote in his diary of meeting more than 100 Chinese.',
-              'How many people lived there? Raffles and Farquhar wrote of 400 to 500 people with the Temenggong. One account gives barely 150; another estimate is about 1,000.'],
+              'How many people lived there? Raffles and Farquhar wrote of 400 to 500 people with the Temenggong. Other accounts give about 150 for the village at the mouth of the river, and about 1,000 for the whole island.'],
             ask: 'What is the most careful conclusion from these figures?',
             options: ['People already lived and worked on the island, but how many is uncertain', 'Nobody lived on the island before the British came', 'About 1,000 people lived there, since that is the largest figure', 'The figures disagree, so none of them can be used'], answer: 0,
             wrong: { 1: 'Every figure is more than zero, and the Temenggong had lived there since 1811.', 2: 'The largest figure is not more likely to be right. What do all the figures agree on?', 3: 'Sources that disagree can still agree on something. What do they all show?' },
             hint: 'Ask what all the figures agree on, and where they differ.',
-            why: 'All the sources agree that people lived on the island before 1819: the Temenggong and his followers, and Chinese gambier planters among them. They differ on how many, so a historian gives the range and says it is uncertain. The year 1819 marks the founding of a British trading post on an island where people already lived.' },
+            why: 'All the sources agree that people lived on the island before 1819: the Temenggong and his followers, and Chinese gambier planters among them. They differ on how many, partly because they do not count the same area, so a historian says what each figure covers and that it is uncertain. The year 1819 marks the founding of a British trading post on an island where people already lived.' },
           { type: 'sort', title: 'Who did what?',
             text: ['Raffles chose the island and signed the treaty of 1819, then came back only for a few months at a time. On his last visit, from October 1822 to June 1823, he had a town plan drawn up and called a meeting to found a school.',
               'Farquhar, the first Resident, ran the settlement from 1819 to 1823. He set up its first police force in 1820 and let the town grow fast, even on ground Raffles wanted kept clear. Crawfurd followed him as Resident in 1823, signed a new treaty with Hussein and the Temenggong in 1824, and helped edit the first newspaper.'],
@@ -1083,7 +1085,7 @@
             options: ['They wanted to settle their rivalry over the strait', 'The Dutch had lost a war with Britain over Singapore', 'Hussein asked the two of them to', 'Bencoolen had become the busiest port in the region'], answer: 0,
             wrong: { 1: 'There was no war over Singapore. The two governments talked for years. What had changed by 1823?', 2: 'This treaty was between Britain and the Netherlands alone. What had changed by 1823?', 3: 'Bencoolen’s only real export was pepper. Which port had grown fast?' },
             hint: 'The talks stalled until 1823. What was understood by then?',
-            why: 'Singapore grew fast: about 5,000 people by the end of May 1819, and a busy port when Raffles returned in 1822. Once its value was understood, Britain would not give it up, and both sides wanted clear spheres of their own: the British north of the strait, the Dutch south of it. In 1826 Penang, Melaka and Singapore were joined under one British government as the Straits Settlements.' },
+            why: 'Singapore grew fast: from perhaps a thousand people in 1819 to more than 4,700 counted in 1821, and a busy port when Raffles returned in 1822. Once its value was understood, Britain would not give it up, and both sides wanted clear spheres of their own: the British north of the strait, the Dutch south of it. In 1826 Penang, Melaka and Singapore were joined under one British government as the Straits Settlements.' },
           { type: 'voice', title: 'February 1819, in their shoes', open: true, btn: 'Done',
             text: 'Beliefs, interests and fears shaped what people did. Choose someone on the island just after the treaty, and tell in three or four sentences what they will do next, and why.',
             event: 'Singapore in February 1819: the treaty has just been signed, the British flag flies on the hill above the river, and Raffles has sailed away, leaving Farquhar in charge. The Dutch at Riau and Melaka are close by.',
@@ -1124,7 +1126,7 @@
       { id: 'continuity', text: '<b>Change and continuity</b>: what changes over time, and what stays the same. In the strait the busiest port changed again and again; the monsoons, the routes between China and India, and traders seeking a safe, cheap port stayed the same.', say: 'What changed, and what stayed the same, in the strait from 1350 to 1750?' },
       { id: 'why1819', text: 'The British chose <b>Singapore</b> in 1819 because of their <b>rivalry with the Dutch</b>. Their trade with China was growing, while the Dutch, back in their ports by 1818, taxed British ships heavily and kept a garrison at Riau. Singapore lay at the southern entrance of the strait, on the route between India and China, with no Dutch post.', say: 'Why did the British choose Singapore for a trading post in 1819?' },
       { id: 'treaty1819', text: 'On <b>6 February 1819</b> Raffles signed a treaty with <b>Hussein</b>, whom the British recognised as Sultan of Johor, and the <b>Temenggong</b>. It allowed the English East India Company trading posts on Johor’s lands, in return for 5,000 and 3,000 Spanish dollars a year, and kept other European powers out.', say: 'How was the British trading post set up in 1819?' },
-      { id: 'roles', text: 'Many people shaped early Singapore. <b>Raffles</b> chose the island and laid down its plan; <b>Farquhar</b>, its first Resident, built it up from 1819 to 1823; <b>Crawfurd</b> followed him and signed the treaty of 1824; the <b>Temenggong</b> and <b>Hussein</b> agreed to it all. In 1824 the Dutch accepted a British Singapore, and in 1826 it became one of the <b>Straits Settlements</b>.', say: 'Describe the parts that Raffles, Farquhar, Crawfurd, the Temenggong and Hussein played from 1819 to 1826.' },
+      { id: 'roles', text: 'Many people shaped early Singapore. <b>Raffles</b> chose the island and laid down its plan; <b>Farquhar</b>, its first Resident, built it up from 1819 to 1823; <b>Crawfurd</b> followed him and signed the treaty of 1824; the <b>Temenggong</b> and <b>Hussein</b> signed the treaties that let the British in. In 1824 the Dutch accepted a British Singapore, and in 1826 it became one of the <b>Straits Settlements</b>.', say: 'Describe the parts that Raffles, Farquhar, Crawfurd, the Temenggong and Hussein played from 1819 to 1826.' },
     ],
 
     glossary: [
@@ -1257,8 +1259,8 @@
         points: ['An inference, such as: the island had close contact with China, or it depended on the sea for food', 'A detail that supports it, such as “The natives and Chinese dwell side by side”, or “there is little padi”', 'An explanation of the step: Chinese living there shows regular voyages from China; barren fields mean rice was brought in by sea'],
         model: 'I can infer that the island had close contact with China and depended on trade. Wang writes that “the natives and Chinese dwell side by side”, so Chinese people had come to live there, which suggests regular voyages from China. He also says “the fields are barren and there is little padi”, so rice must have been brought in by sea.' },
       { q: 'How reliable is the year 1299 as the date Singapura was founded? Explain.', marks: 3,
-        points: ['No source of the time records it: William Linehan worked it out in 1947', 'He counted back 114 years of reigns in the Malay Annals from about 1413, taking Parameswara to be the last king of Singapura', 'It rests on assumptions, the reign lengths and who the last king was; Chinese records later showed the last king was Parameswara’s son, so 1299 is an estimate, c. 1299'],
-        model: 'It is not very reliable. No source of the time records it: William Linehan worked it out in 1947, counting back the 114 years the Malay Annals give the five kings of Singapura from about 1413, when he took Parameswara, the last king, to have died. It depends on the Annals’ reign lengths being right and on Parameswara being that king, and Chinese records later showed that the last king was his son. So 1299 is an estimate, written c. 1299.' },
+        points: ['No source of the time records it: William Linehan worked it out in 1947', 'He counted back 114 years of reigns in the Malay Annals from about 1413, taking Parameswara to be the last king of Singapura', 'It rests on assumptions, the reign lengths and who the last king was; Chinese records later showed that Parameswara and Iskandar Shah, the last king in the Annals, were father and son, so 1299 is an estimate, c. 1299'],
+        model: 'It is not very reliable. No source of the time records it: William Linehan worked it out in 1947, counting back the 114 years the Malay Annals give the five kings of Singapura from about 1413, when he took Parameswara, the last king, to have died. It depends on the Annals’ reign lengths being right and on Parameswara being that king. Chinese records later showed that Parameswara and Iskandar Shah, the last king in the Annals, were father and son, not one man. So 1299 is an estimate, written c. 1299.' },
       { q: 'Explain why Temasek grew as a port in the 14th century.', marks: 4,
         points: ['Geographical advantages: a sheltered strait and fresh water from a spring', 'Its position where the routes from China and India met, with the monsoons making traders wait there', 'An external circumstance: Srivijaya had declined, leaving room for new ports', 'The causes linked: the winds brought traders to a good harbour, and no stronger port held the trade, so it became an entrepôt'],
         model: 'Temasek had geographical advantages: a strait sheltered between hills and fresh water from a spring. It lay where the sea routes from China and India met, and because ships depended on the monsoons, traders from both sides waited there and exchanged goods. An external circumstance helped too: Srivijaya, which had controlled the straits, had declined by the 14th century, so no stronger port held the trade. Together these made Temasek an entrepôt.' },

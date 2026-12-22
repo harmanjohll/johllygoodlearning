@@ -142,7 +142,7 @@
 
     { id: 'beaker-line', name: 'A line that starts at the beaker', subjects: ['maths', 'physics'], needs: ['m-func/work', 'p-meas/density'],
       type: 'choice',
-      text: `An empty beaker stands on a balance that was not zeroed. Cooking oil is poured in, and the reading is taken after each 10 cm³. The graph of the reading against the volume of oil is a straight line: ${A('m = 0.92<i>V</i> + 50')}, with the mass in g and the volume in cm³.`,
+      text: `A balance reads 0 g. An empty beaker is put on it, and the balance is not zeroed again. Cooking oil is poured in, and the reading is taken after each 10 cm³. The graph of the reading against the volume of oil is a straight line: ${A('m = 0.92<i>V</i> + 50')}, with the mass in g and the volume in cm³.`,
       ask: 'What is the density of the oil, and what does the 50 stand for?',
       options: ['0.92 g/cm³; the 50 is the mass of the beaker', '50 g/cm³; the 0.92 is the mass of the beaker', '50.92 g/cm³; the 50 is added to the 0.92', '0.92 g/cm³; the 50 is the volume of oil poured in'], answer: 0,
       why: `The gradient, 0.92, is the extra mass for each 1 cm³ of oil: its density, 0.92 g/cm³. The intercept, 50, is the reading with no oil at all: the empty beaker. Zeroing the balance with the beaker on would move the line down to ${A('m = 0.92<i>V</i>')}, through the origin, without changing its gradient. In ${A('y = ax + b')}, ${A('a')} is the rate and ${A('b')} is where you start.` },
@@ -394,7 +394,7 @@
       text: 'A caterpillar rests on a gauze platform for an hour in a stoppered tube, with a little limewater below it. A second tube is set up in the same way with no caterpillar. The limewater under the caterpillar turns chalky; the other stays clear.',
       ask: 'What does this show, and why is the second tube there?',
       options: ['The caterpillar gave out carbon dioxide; the second tube shows the air alone did not do this', 'The caterpillar gave out oxygen; the second tube keeps the temperature the same', 'The caterpillar gave out water vapour; the second tube is a spare in case the first is spoilt', 'The limewater reacted with the caterpillar’s droppings; the second tube holds more air'], answer: 0,
-      why: 'Carbon dioxide turns limewater chalky (Acids and alkalis react). The caterpillar used most of the leaf it ate in respiration, giving out carbon dioxide and water (How much leaf becomes caterpillar?), so the gas collected in its tube. The tube with no caterpillar is a control: air holds a little carbon dioxide too, and the control shows that this alone was not enough. Oxygen is what respiration takes in, not what it gives out.' },
+      why: 'Carbon dioxide turns limewater chalky (Acids and alkalis react). The caterpillar used much of the leaf it digested in respiration, giving out carbon dioxide and water (How much leaf becomes caterpillar?), so the gas collected in its tube. The tube with no caterpillar is a control: air holds a little carbon dioxide too, and the control shows that this alone was not enough. Oxygen is what respiration takes in, not what it gives out.' },
 
     { id: 'litter-sale', name: 'Leaves and a jacket on sale', subjects: ['biology', 'maths'], needs: ['b-eco/inv:litter', 'm-rat/inv:sale'],
       type: 'number',
@@ -568,9 +568,9 @@
 
     { id: 'forest-points', name: 'Half the forest, or more?', subjects: ['geography', 'maths'], needs: ['g-forest/care', 'm-rat/change'],
       type: 'number',
-      text: 'One study used pictures taken from the air. It put Costa Rica’s forest at about 67% of the land in 1940, and about 17% in 1983. A headline says, “Costa Rica loses 50% of its forest”.',
-      ask: 'By what percentage did the area of forest really shrink? Give the nearest whole number.', answer: 75, tol: 0.7, unit: '%',
-      why: `The fall is ${m('67 − 17 = 50')} percentage points, which is where the headline found its 50. A percentage change compares the fall with the value before it (Up or down by a percentage): ${m('50 ÷ 67 × 100% ≈ 75%')}. So three quarters of the forest had gone, not half. In Looking after forests you read a graph of the clearing slowing down. When someone gives you a percentage, ask what it is a percentage of.` },
+      text: 'One set of figures puts the old, undisturbed forest of Costa Rica at about 67% of the land in 1940, and about 17% in 1983. A headline says, “Costa Rica loses 50% of its old forest”.',
+      ask: 'By what percentage did the area of old forest really shrink? Give the nearest whole number.', answer: 75, tol: 0.7, unit: '%',
+      why: `The fall is ${m('67 − 17 = 50')} percentage points, which is where the headline found its 50. A percentage change compares the fall with the value before it (Up or down by a percentage): ${m('50 ÷ 67 × 100% ≈ 75%')}. So three quarters of the old forest had gone, not half. In Looking after forests you read a graph of the clearing slowing down. When someone gives you a percentage, ask what it is a percentage of.` },
 
     { id: 'marked-woodlice', name: 'Too few woodlice', subjects: ['maths', 'biology'], needs: ['m-data/inv:fish', 'b-eco/inv:woodlice'],
       type: 'choice',
@@ -599,7 +599,7 @@
       text: 'Five counts of the people of Singapore, to the nearest thousand. A classmate looks at the bars and says, “The port grew fastest between 1826 and 1849. That is the biggest step.”',
       fig: { type: 'chart', kind: 'bar', static: true, cats: ['1821', '1824', '1826', '1849', '1860'], vals: [5, 11, 14, 53, 82], y: { label: 'People / thousands', to: 90, step: 15 } },
       ask: 'What do these bars hide?',
-      options: ['That one step took 23 years, and others only 2 or 3', 'That each number was rounded to the nearest thousand', 'That the scale up the side starts from 0, as it should', 'That nobody counted the people in the years between'], answer: 0,
+      options: ['That one step took 23 years, and another took only 2', 'That each number was rounded to the nearest thousand', 'That the scale up the side starts from 0, as it should', 'That nobody counted the people in the years between'], answer: 0,
       why: `The bars stand the same distance apart, though the years do not. From 1826 to 1849 the port gained 39 thousand people in 23 years, about 1,700 a year. From 1849 to 1860 it gained 29 thousand in 11 years, about 2,600 a year. That was faster. On the graph in A free port fills up, the years are spaced to scale, so the steeper line shows it. Rounding changes little here, and the text tells you about it. Every number in the bars is right, and still they mislead (Diagrams that mislead).` },
 
     { id: 'line-and-bars', name: 'One graph, two forms', subjects: ['maths', 'geography'], needs: ['m-data/lines', 'g-forest/where'],

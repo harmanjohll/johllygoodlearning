@@ -81,7 +81,8 @@
      liquid on the surface, of which lakes hold 87%, swamps 11% and
      rivers 2%. Sources give slightly different figures, so the
      screens say about.
-   - Singapore's rainfall (about 2,400 mm a year against a world
+   - Singapore's rainfall (2,113 mm a year, the mean for 1991 to 2020,
+     Meteorological Service Singapore, as in g-forest; against a world
      average of about 1,050 mm) and its lack of natural aquifers and
      large lakes are from the Wikipedia article Water supply and
      sanitation in Singapore (read 19 Dec 2026). Aquifer is not named
@@ -178,7 +179,8 @@
      shares by the middle of the century (reclaimed water about 50%,
      desalination 30%, catchments 20%), the Water Efficiency Labelling
      Scheme, the water conservation tax and use per person (165 litres
-     a day in 2003, 155 in 2009, a target of 140 by 2030) are from the
+     a day in 2003, 155 in 2009; the target for 2030 was lowered from
+     140 to 130 in October 2018, Singapore Green Plan 2030) are from the
      Wikipedia article Water supply and sanitation in Singapore (read
      19 and 20 Dec 2026). Cape Town (three dry winters from 2015; dams
      at 14 to 29% from mid 2017 to mid 2018; Day Zero; a limit of 50
@@ -517,7 +519,7 @@
             hint: 'Look at the zoom. Where is most water, and in what state?',
             why: 'About 97% is salt water, and of the freshwater most is ice far from people, or groundwater that must be pumped up. Lakes and rivers, the easiest stores to reach, hold a tiny fraction. The distribution of water is very uneven.' },
           { type: 'choice', title: 'In Singapore’s shoes',
-            text: 'Singapore gets about 2,400 mm of rain a year, more than twice the world average of about 1,050 mm. Yet Singapore has long had to work hard for its water.',
+            text: 'Singapore gets about 2,100 mm of rain a year, about twice the world average of about 1,050 mm. Yet Singapore has long had to work hard for its water.',
             ask: 'Why?',
             options: ['It has little land on which to collect and store the rain', 'Rain in Singapore is salty, so it cannot be used as it falls', 'All its rain falls into the sea, and none on the land', 'Singapore has no rivers for the rain to flow into'], answer: 0,
             wrong: { 1: 'Rain is freshwater: evaporation leaves the salt behind. What does Singapore lack?', 2: 'Much of it falls on the land. Where could it be kept?', 3: 'It has rivers, such as the Singapore River. What does a country need to keep rainwater?' },
@@ -634,6 +636,7 @@
           { type: 'number', title: 'Net change',
             text: `The ${term('net change')} in storage is the input minus the outputs.`,
             ask: 'In April, 80 mm of rain falls on the catchment. 60 mm leaves by evaporation and transpiration, and 50 mm by the river. What is the net change in storage?', answer: -30, unit: 'mm', negative: true,
+            slips: [{ v: 30, say: 'The size is right. More goes out than comes in, so does the storage rise or fall? A fall is written with a minus sign.' }],
             hint: 'Add the two outputs first, then take them from the input.',
             hint2: '80 − (60 + 50)',
             why: '80 − (60 + 50) = 80 − 110 = −30 mm. More goes out than comes in, so the storage falls by 30 mm.' },
@@ -976,7 +979,7 @@
             why: 'Fertiliser feeds the algae, not the fish. It is the decomposers breaking down the dead algae that take the oxygen. The green tinge at site B is an early sign.' },
           { type: 'multi', title: 'Less water to use',
             text: 'Pollution harms more than the fish. The town takes its drinking water from the lake.',
-            ask: 'How does the polluted river reduce the water available for people’s use? Choose all that fit.',
+            ask: 'How does the polluted river spoil people’s use of the water? Choose all that fit.',
             options: ['The town must treat it more before it is safe to drink', 'Fishers downstream lose their catch', 'Swimming and kayaking become unsafe', 'The river carries less water than it did before'], answers: [0, 1, 2],
             hint: 'Has the amount of water changed, or how much of it is fit to use?',
             why: 'The river carries as much water as before, but less of it is fit to use: for drinking without costly treatment, for fishing, or for play, since sewage carries germs. The availability of water depends on its quality as well as its quantity.' },
@@ -1023,7 +1026,7 @@
             options: ['Their waste no longer flowed straight into the river', 'More people came to visit the river', 'It added water to dilute the waste', 'It cooled the river, so the water held more oxygen'], answer: 0,
             wrong: { 1: 'Visitors came later, once the river was clean. What was flowing into it before?', 2: 'No water was added. What stopped reaching the river?', 3: 'The temperature did not change. Where did the waste of the squatters and hawkers go before?' },
             hint: 'Where did the waste of the homes and the hawkers go before they moved?',
-            why: 'The clean up removed the sources of pollution: farms were moved, homes were joined to sewers, hawkers moved into centres, and the foul mud was dredged from the bed. It cost about $300 million. Otters and monitor lizards have since returned, and since 2008 the river has been part of a freshwater reservoir.' },
+            why: 'The clean up removed the sources of pollution: farms were moved, homes were joined to sewers, hawkers moved into centres, and the foul mud was dredged from the bed. It cost about $300 million. Otters and monitor lizards have since returned, and since 2010 the river has been part of a freshwater reservoir.' },
           { type: 'widget', title: 'Close the gap',
             text: 'An imagined island city needs 400 million litres of water a day. Its own catchments give it 160 in a usual year. Each strategy below has a cost, and some take years to build.',
             ask: 'Choose strategies until the supply meets the demand.',
@@ -1051,9 +1054,9 @@
             text: 'From 2015 Cape Town, in South Africa, had three dry winters in a row, and from the middle of 2017 its dams were only 14 to 29% full. The city warned of Day Zero, when most taps would be turned off. Step by step it cut the water each person could use, to 50 litres a day in February 2018: a third of the average in the United Kingdom.',
             ask: 'The city’s daily use fell by more than half, and Day Zero never came. Which strategy did Cape Town lean on?',
             options: ['Reducing consumption', 'Importing water', 'Desalination', 'Laws against pollution'], answer: 0,
-            wrong: { 1: 'No water was brought in. What did each person have to do?', 2: 'No plant was built. What did each person have to do?', 3: 'The water was not polluted: there was too little of it. What did each person have to do?' },
+            wrong: { 1: 'Farmers gave some water from their own dam, but that was a small part of it. What did each person have to do?', 2: 'Only three small, temporary plants were built. What did each person have to do?', 3: 'The water was not polluted: there was too little of it. What did each person have to do?' },
             hint: 'What did the limit of 50 litres ask each person to do?',
-            why: 'Saving water acts at once, which a city in a crisis needs. Cape Town looked at desalination too, but dropped its plans because the water would cost too much: one plant would have cost about a third of the city’s budget. Rain from June 2018 began to refill the dams.' },
+            why: 'Saving water acts at once, which a city in a crisis needs. Cape Town built three small desalination plants too, but dropped its plans for a large one because the water would cost too much: it would have cost about a third of the city’s budget. Rain from June 2018 began to refill the dams.' },
           { type: 'sort', title: 'Strength or limit?',
             ask: 'Sort each statement.', bins: ['A strength', 'A limit'],
             items: [['Desalination works whatever the rain', 0], ['Desalination uses a great deal of energy', 1], ['Imports are cheap and already flowing', 0], ['Imports depend on another country’s agreement', 1], ['Saving water costs little and acts at once', 0], ['Saving water makes no new water', 1], ['Laws against pollution make stored water fit to use again', 0], ['Laws against pollution work only if people keep them', 1]],
@@ -1266,26 +1269,26 @@
         why: 'Desalination makes fresh water from seawater, so it needs neither rain nor another country; its limits are its cost and the energy it uses.' },
       { lesson: 'manage', type: 'number', ask: 'In Singapore, water used per person fell from 165 litres a day in 2003 to 155 litres in 2009. By what percentage did it fall? Give your answer to 1 decimal place.',
         answer: 6.1, tol: 0.05, unit: '%',
-        why: 'The fall was 10 litres, and 10 ÷ 165 × 100 ≈ 6.1%. Singapore aims for 140 litres by 2030.' },
+        why: 'The fall was 10 litres, and 10 ÷ 165 × 100 ≈ 6.1%. Singapore aims for 130 litres by 2030.' },
     ],
 
     /* A question in parts (app/paper.js). The figures are those of lesson 9, from the Wikipedia articles named on the screen. */
     paper: [
       { id: 'person', title: 'How much water does one person need?', uses: ['manage'],
-        stem: ['The table shows how much water one person uses in a day, in different places and years.', '<span class="small">Rounded figures from the Wikipedia articles Water supply and sanitation in Singapore and Cape Town water crisis, read in December 2026.</span>'],
-        fig: { type: 'datatable', cols: ['Place', 'Litres a person a day'], rows: [['Singapore, 2003', '165'], ['Singapore, 2009', '155'], ['Singapore, its aim for 2030', '140'], ['United Kingdom, on average', '150'], ['Cape Town’s limit in its drought, 2018', '50']] },
+        stem: ['The table shows how much water one person uses in a day, in different places and years.', '<span class="small">Rounded figures from the Wikipedia articles Water supply and sanitation in Singapore and Cape Town water crisis, read in December 2026. The aim for 2030 is from the Singapore Green Plan 2030.</span>'],
+        fig: { type: 'datatable', cols: ['Place', 'Litres a person a day'], rows: [['Singapore, 2003', '165'], ['Singapore, 2009', '155'], ['Singapore, its aim for 2030', '130'], ['United Kingdom, on average', '150'], ['Cape Town’s limit in its drought, 2018', '50']] },
         parts: [
           { kind: 'read', marks: 1, type: 'choice', lesson: 'manage', ask: 'In its drought, Cape Town asked each person to live on about what share of the average in the United Kingdom?', options: ['A third', 'A half', 'A quarter', 'Two thirds'], answer: 0, cols: true,
             why: '50 is a third of 150.' },
-          { kind: 'work', marks: 2, type: 'number', lesson: 'manage', unit: 'litres', ask: 'A family of four in Singapore cuts its use from the level of 2009 to the aim for 2030. How much water does the family save in 30 days?', answer: 1800,
-            slips: [{ v: 3000, marks: 1, say: 'The method is right, but it starts from the level of 2003, 165 litres.' }, { v: 60, marks: 1, say: '60 litres is what the family saves in one day.' }, { v: 450, marks: 1, say: '450 litres is what one person saves in 30 days. There are four in the family.' }, { v: 15, say: '15 litres is what one person saves in one day.' }],
-            why: 'Each person saves 155 − 140 = 15 litres a day. For four people that is 60 litres a day, and in 30 days 60 × 30 = 1800 litres.' },
+          { kind: 'work', marks: 2, type: 'number', lesson: 'manage', unit: 'litres', ask: 'A family of four in Singapore cuts its use from the level of 2009 to the aim for 2030. How much water does the family save in 30 days?', answer: 3000,
+            slips: [{ v: 4200, marks: 1, say: 'The method is right, but it starts from the level of 2003, 165 litres.' }, { v: 100, marks: 1, say: '100 litres is what the family saves in one day.' }, { v: 750, marks: 1, say: '750 litres is what one person saves in 30 days. There are four in the family.' }, { v: 25, say: '25 litres is what one person saves in one day.' }],
+            why: 'Each person saves 155 − 130 = 25 litres a day. For four people that is 100 litres a day, and in 30 days 100 × 30 = 3000 litres.' },
           { kind: 'explain', marks: 2, type: 'write', lesson: 'manage', ask: 'Give two ways a government can get people to use less water, and say how each one works.',
             points: ['One way and how it works, such as a tax that raises the price, so that people waste less', 'A second way and how it works, such as labels that show which taps and washing machines use less, or a campaign, or a limit in a drought'],
             model: 'A government can tax water. The higher price makes people notice what they use, so they fix dripping taps and take shorter showers. It can also put labels on taps and washing machines that show how much water each one uses, so that people can choose the ones that use less.' },
           { kind: 'judge', marks: 3, type: 'write', lesson: 'manage', ask: '“If everyone in Singapore used less water, it would not need desalination or reclaimed water.” How far do you agree?',
             points: ['For: saving water costs little, works at once and leaves more in store', 'Against: it makes no new water, and rain and imports can fall short, while desalination and reclaimed water do not depend on rain or on another country', 'A judgement with a reason, such as: saving should go with new sources, not replace them'],
-            model: 'Saving water costs little and works at once, so it is worth doing: if each person used 15 litres less a day, the stores would last longer. But saving makes no new water. A dry year cuts what the catchments collect, and the agreement with Johor ends in 2061. Desalination works whatever the rain, and reclaimed water uses the same water again. So I agree only in part: using less means that fewer costly plants are needed, but it cannot replace them.' },
+            model: 'Saving water costs little and works at once, so it is worth doing: if each person used 25 litres less a day, the stores would last longer. But saving makes no new water. A dry year cuts what the catchments collect, and the agreement with Johor ends in 2061. Desalination works whatever the rain, and reclaimed water uses the same water again. So I agree only in part: using less means that fewer costly plants are needed, but it cannot replace them.' },
         ] },
     ],
     explain: [
