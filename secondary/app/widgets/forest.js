@@ -425,10 +425,10 @@
     g += MON.map((m, i) => `<rect class="rf-hit rf-tap" data-m="${i}" x="${X0 + i * BW}" y="16" width="${BW}" height="${CH - 18}"/>`).join('');
     return g;
   }
-  // cfg.place: one place's graph with no map; cfg.goal: { judge: true }; cfg.on: the place shown first.
+  // cfg.place: one place's graph with no map; cfg.data: { name, T, R }, any other place's graph, from its own twelve means; cfg.goal: { judge: true }; cfg.on: the place shown first.
   S.widget('climes', (host, cfg, ctx) => {
     const goal = !ctx.figure && !ctx.free && cfg.goal ? cfg.goal : null, judge = !!(goal && goal.judge);
-    const one = cfg.place || null;
+    const one = cfg.data ? '*' : cfg.place || null, at0 = (id) => (id === '*' ? cfg.data : PLACES[id]);
     let at = one || cfg.on || 'sin', month = null, frozen = false;
     const say = {}, bad = new Set();
     const w = el('div', 'rf-w'); host.appendChild(w);
@@ -441,7 +441,7 @@
     const yn = judge ? el('div', 'rf-segs') : null; if (yn) { yn.style.width = '100%'; w.appendChild(yn); }
     const cp = el('div', 'hs-cap'); w.appendChild(cp);
     function paint() {
-      const P = PLACES[at], st = stats(P);
+      const P = at0(at), st = stats(P);
       if (map) {
         let g = world({ names: true });
         PID.forEach((id) => { const q = PLACES[id], x = PX(q.lo), y = PY(q.la), cls = `${id === at ? ' on' : say[id] == null ? '' : say[id] ? ' y' : ' n'}${bad.has(id) ? ' bad' : ''}`; g += `<g class="rf-tap" data-at="${id}" tabindex="0" role="button" aria-label="${q.k}, ${q.name}"><circle class="rf-hit" cx="${f(x)}" cy="${f(Math.max(17, y))}" r="17"/><circle class="rf-pin${cls}" cx="${f(x)}" cy="${f(y)}" r="8.5"/><text class="rf-pint${id === at ? ' on' : ''}" x="${f(x)}" y="${f(y + 4.2)}">${q.k}</text></g>`; });

@@ -7,8 +7,9 @@
 (function () {
   'use strict';
   window.Studio.VERSION = {
-    n: 133, date: '22 Dec 2026',
+    n: 134, date: '22 Dec 2026',
     log: [
+      [134, '22 Dec 2026', 'Four questions in parts for Geography and History: two hot cities and their climographs, the clearing of the Amazon, a newcomer in early Singapore, and how safe Singapore was in 1941. Rainforests and mangroves, and A port city under the British, each gain a mind map.'],
       [133, '22 Dec 2026', 'Geography: When forests are cleared, and Looking after forests, complete the lessons on rainforests and mangroves. Follow three chains of effects, see why the Earth is not frozen, hear four people in the haze of 2015, and plan an island’s forest for 30 years.'],
       [132, '22 Dec 2026', 'Geography: What forests do, and People and the forest. Let it rain on three plots, widen a belt of mangrove against the waves, hear four people who want one creek, and find how many crabs to catch so that they last.'],
       [131, '22 Dec 2026', 'History: The fall of Singapore completes the lessons of Unit 2. Follow the ten weeks on the map, read four reports in General Percival’s place, and weigh four accounts of who was to blame.'],

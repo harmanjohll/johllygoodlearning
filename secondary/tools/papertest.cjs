@@ -35,6 +35,8 @@ const SOLVE = {
   'b-repro/lining': [(_, l) => l[0].pts.reduce((a, b) => (b[1] < a[1] ? b : a))[0], (_, l) => at(l[0], 14) - at(l[0], 5)],
   'b-eco/reef': [null, (r) => Math.max(...r.map((x) => x[1])) - r[0][1]],
   'g-water/person': [(r) => (near(r[4][1] / r[3][1], 1 / 3) ? 0 : -1), (r) => (r[1][1] - r[2][1]) * 4 * 30],
+  'g-forest/cities': [(r, l, f) => f.data.R.filter((x) => x < 50).length, (r, l, f) => { const t = (a) => a.reduce((x, y) => x + y, 0); return Math.round((t(f.data.R.slice(0, 3)) / t(f.data.R)) * 100); }],
+  'g-forest/amazon': [(r) => { const v = r.map((x) => +x[1].replace(',', '')), up = v.map((x, i) => (i && x > v[i - 1] ? i : 0)).filter(Boolean); return up.length === 1 && r[up[0]][0] === 2022 ? 0 : -1; }, (r) => Math.round(+r[4][1].replace(',', '') / 744)],
   'p-elec/bill': [(r) => r.map((x) => x[1]).indexOf(Math.max(...r.map((x) => x[1]))), (r) => (r[2][1] / 1000) * r[2][2], (r) => (r[2][1] / 1000) * r[2][2] * 30 * 0.3],
 };
 (async () => {
@@ -86,13 +88,13 @@ const SOLVE = {
     if (process.env.V) console.log(id);
     // Every answer right.
     await go(`#/t/${t}/quiz`); ok(/A question in parts|Questions in parts/.test(await p.$eval('#view', (e) => e.innerText)), `${id}: listed on the Quiz tab`);
-    await go(`#/paper/${id}`); await scan(`${id} opening`); if (shots) await p.screenshot({ path: `${shots}/${t}-0-${W}.png` });
+    await go(`#/paper/${id}`); await scan(`${id} opening`); if (shots) await p.screenshot({ path: `${shots}/${t}-${q.id}-0-${W}.png` });
     await next();
     for (let k = 0; k < q.parts.length; k++) {
-      await scan(`${id} part ${k + 1}`); const fb = await answer(); await scan(`${id} part ${k + 1} marked`); if (shots) await p.screenshot({ path: `${shots}/${t}-${k + 1}-${W}.png` });
+      await scan(`${id} part ${k + 1}`); const fb = await answer(); await scan(`${id} part ${k + 1} marked`); if (shots) await p.screenshot({ path: `${shots}/${t}-${q.id}-${k + 1}-${W}.png` });
       ok(q.parts[k].type === 'write' ? /of \d marks?\. Every marking point is there/.test(fb) : /^Correct/.test(fb), `${id} part ${k + 1}: full marks`, fb); await next();
     }
-    await scan(`${id} result`); if (shots) await p.screenshot({ path: `${shots}/${t}-end-${W}.png` });
+    await scan(`${id} result`); if (shots) await p.screenshot({ path: `${shots}/${t}-${q.id}-end-${W}.png` });
     let rec = (await store())[`${t}:${q.id}`]; ok(rec && rec.got === total && rec.best === total && rec.n === 1, `${id}: full marks kept`, JSON.stringify(rec));
     ok(!(await store())[`draft:${t}:${q.id}`], `${id}: no draft left`);
     // Slips: the marks each earns, with the mistake named; nothing ticked in a written part.

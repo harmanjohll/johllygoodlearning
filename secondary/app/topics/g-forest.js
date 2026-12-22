@@ -1391,6 +1391,52 @@
         why: 'Reforestation works in the long term. After one year the trees are saplings, with no holes to nest in and little fruit. It is too soon to judge.' },
     ],
 
+    /* Questions in parts (app/paper.js). The first uses the yearly clearing of the Brazilian Amazon from the article listed above, and Singapore's land area,
+       744 km2, from Geography of Singapore. The second uses the monthly means for 1991 to 2020 of Darwin Airport and Kuching from the articles on the two cities;
+       Darwin's mean temperature is halfway between its mean daily high and low. The woodland round Darwin, its mangroves and its sea temperature are from
+       Darwin Coastal, Casuarina Coastal Reserve and Darwin, Northern Territory; Kuching's forests are from Bako National Park. All read 22 December 2026. */
+    paper: (() => {
+      const DAR = { type: 'climes', data: { name: 'Darwin, Australia', T: [28.6, 28.4, 28.6, 28.6, 27.3, 25.6, 25.2, 25.9, 28.0, 29.3, 29.6, 29.3], R: [470.7, 412.4, 313.7, 105.1, 20.7, 2.1, 0.9, 0.8, 14.3, 68.9, 143.5, 279.3] } };
+      const KUC = { type: 'climes', data: { name: 'Kuching, Malaysia', T: [25.9, 26.0, 26.5, 26.8, 27.1, 27.0, 27.0, 26.9, 26.6, 26.3, 26.2, 26.0], R: [672.3, 501.4, 340.2, 303.2, 267.8, 255.4, 200.9, 263.7, 245.3, 343.1, 341.5, 498.1] } };
+      return [
+        { id: 'cities', title: 'Two hot cities by the sea', uses: ['where'],
+          stem: ['Kuching is in Malaysia, on the island of Borneo. Darwin is on the north coast of Australia. The climographs show the rain and the temperature of each. Tap a month to read it.', '<span class="small">Means for 1991 to 2020, from the Wikipedia articles on the two cities, read in December 2026.</span>'],
+          fig: { type: 'sheet', of: [DAR, KUC] },
+          parts: [
+            { kind: 'read', marks: 1, type: 'number', lesson: 'where', fig: DAR, unit: 'months', ask: 'In how many months of the year does Darwin get less than 50 mm of rain?', answer: 5,
+              slips: [{ v: 6, say: 'October brings about 69 mm. Which months stay under 50 mm?' }, { v: 7, say: 'Seven is the number of months with more than 50 mm.' }],
+              why: 'May, June, July, August and September each bring less than 50 mm. In July and August there is almost no rain at all.' },
+            { kind: 'work', marks: 2, type: 'number', lesson: 'where', fig: DAR, unit: '%', ask: 'About 1,830 mm of rain falls on Darwin in a year. What percentage of it falls in January, February and March? Give your answer to the nearest whole number.', answer: 65,
+              slips: [{ v: 1197, marks: 1, say: 'That is the rain of the three months, in mm. Now find what percentage it is of 1,830 mm.' }, { v: 35, marks: 1, say: '35% is what falls in the other nine months.' }, { v: 25, say: 'Three months are 25% of the year. How much of the rain falls in them?' }],
+              why: '471 + 412 + 314 = 1197 mm falls in the three months, and 1197 ÷ 1830 × 100 is about 65%. Two thirds of the rain comes in a quarter of the year.' },
+            { kind: 'explain', marks: 3, type: 'write', lesson: 'where', ask: 'Tropical rainforest grows around Kuching. Most of the land around Darwin is open woodland, with grass under the trees. Use both climographs to explain why there is so little rainforest around Darwin.',
+              points: ['Temperature is not the reason: both cities have a mean of about 25 °C or more in every month', 'Kuching has heavy rain all year, with at least 200 mm in every month', 'Darwin has a dry season, with five months under 50 mm, which is too long without water for most rainforest trees'],
+              model: 'Temperature is not the reason, because both cities have a mean of about 25 °C or more in every month. The difference is the rain. Kuching gets heavy rain all year: even July, its driest month, has about 201 mm. Darwin has a dry season from May to September, when each month brings less than 50 mm and some bring almost none. A tropical rainforest needs rain spread through the year, so most of its trees could not live through those five months, and open woodland grows there instead.' },
+            { kind: 'explain', marks: 2, type: 'write', lesson: 'where', ask: 'Mangroves grow on the coast near both cities. The sea near Darwin stays between about 26 °C and 32 °C through the year. Explain how mangroves can grow there in spite of the dry season.',
+              points: ['Their mud is covered by the tide all year, so they do not depend on rain falling in every month', 'What mangroves need is warm water and a sheltered shore with fine sediments, and Darwin’s sea is warm all year'],
+              model: 'Mangroves stand on mud that the tide covers all through the year, so they do not depend on rain in every month as a rainforest does. What they need is warm water, a sheltered shore and fine sediments. The sea near Darwin is never colder than about 26 °C, so where its coast is sheltered and muddy, mangroves can grow.' },
+          ] },
+        { id: 'amazon', title: 'How fast is the Amazon being cleared?', uses: ['clear'],
+          stem: ['The table shows how much forest was cleared in the Brazilian Amazon in five separate years.', '<span class="small">From the Wikipedia article Deforestation of the Amazon rainforest, read in December 2026.</span>'],
+          fig: { type: 'datatable', cols: ['Year', 'Forest cleared in that year / km²'], rows: [['2004', '27,772'], ['2008', '12,911'], ['2012', '4,571'], ['2022', '11,600'], ['2025', '5,264']] },
+          parts: [
+            { kind: 'read', marks: 1, type: 'choice', lesson: 'clear', ask: 'Between which two years in the table was there a rise in the forest cleared each year?', options: ['2012 and 2022', '2004 and 2008', '2008 and 2012', '2022 and 2025'], answer: 0, cols: true,
+              why: 'It rose from 4,571 km² in 2012 to 11,600 km² in 2022. Between every other pair of years next to each other, it fell.' },
+            { kind: 'work', marks: 2, type: 'number', lesson: 'clear', unit: 'times', ask: 'The land area of Singapore is about 744 km². How many times the land area of Singapore was cleared in 2025? Give your answer to the nearest whole number.', answer: 7,
+              slips: [{ v: 37, marks: 1, say: 'The method is right, but 27,772 km² is the figure for 2004.' }, { v: 16, marks: 1, say: 'The method is right, but 11,600 km² is the figure for 2022.' }, { v: 4520, say: 'That is how much larger the cleared area is, in km². How many times does 744 go into 5,264?' }],
+              why: '5264 ÷ 744 is about 7.1. In one year, and one of the better ones, an area of forest seven times the size of Singapore was cleared.' },
+            { kind: 'explain', marks: 3, type: 'write', lesson: 'clear', ask: 'Describe how the amount of forest cleared each year changed from 2004 to 2025.',
+              points: ['It fell between 2004 and 2012', 'It rose again by 2022, and had fallen by 2025', 'Figures from the table to support this, with their unit'],
+              model: 'The forest cleared each year fell sharply, from 27,772 km² in 2004 to 4,571 km² in 2012. It then rose again, to 11,600 km² in 2022, before falling to 5,264 km² in 2025. Over the whole time it fell by about four fifths, but not steadily.' },
+            { kind: 'explain', marks: 3, type: 'write', lesson: 'clear', ask: 'In which year in the table did clearing the forest probably add the most carbon dioxide to the air? Explain your choice.',
+              points: ['2004, when the most forest was cleared, 27,772 km²', 'Trees that are burnt, or left to rot, give off carbon dioxide', 'Fewer trees are left to take in carbon dioxide by photosynthesis'],
+              model: 'Probably 2004, because the most forest, 27,772 km², was cleared in that year. When the trees are burnt or left to rot, the carbon stored in them goes into the air as carbon dioxide. There are also fewer trees left to take in carbon dioxide by photosynthesis, so more of it stays in the air.' },
+            { kind: 'judge', marks: 2, type: 'write', lesson: 'clear', ask: '“From 2022 to 2025 the clearing fell by more than half, so the forest was growing back.” Do you agree? Use the table.',
+              points: ['No: 5,264 km² was still cleared in 2025, so more forest was being lost', 'What fell was the amount lost in a year: the forest was shrinking more slowly, which is not the same as growing'],
+              model: 'I do not agree. The clearing did fall by more than half, from 11,600 km² to 5,264 km². But 5,264 km² of forest was still lost in 2025, on top of all that had been lost before. The forest was shrinking more slowly, which is good news, but it was still shrinking.' },
+          ] },
+      ];
+    })(),
     explain: [
       { q: 'Describe the structure of a tropical rainforest, and explain why few plants grow on the forest floor.', marks: 4,
         points: ['It has distinct layers: undergrowth, canopy and emergent', 'The canopy is formed by the crowns of tall trees, which meet like a roof', 'A few emergent trees stand above the canopy', 'The canopy takes most of the sunlight, so very little reaches the floor for plants to make food'],
@@ -1432,5 +1478,26 @@
       { title: 'A forest plan', intro: 'Any strategies you like, over 30 years, on an imagined island. Nothing is marked.', widget: { type: 'forestplan', pick: ['teach'], year: 30 },
         prompts: ['Which single strategy keeps the most forest of any kind after 30 years?', 'Which looks better after 5 years than after 30? Who might be tempted by it?'] },
     ],
+
+    mindmap: {
+      root: 'Two forests',
+      nodes: ['Tropical rainforest', 'Mangrove', 'Evergreen', 'Layers', 'Zones', 'Rain all year', 'Sheltered coast', 'Drip tips', 'Aerial roots', 'Habitat', 'Biodiversity', 'Photosynthesis', 'Stored carbon', 'Erosion', 'People’s uses', 'Deforestation', 'Enhanced greenhouse effect', 'Haze', 'National parks', 'Controlled logging', 'Reforestation', 'Public education'],
+      links: [['Two forests', 'Tropical rainforest', 'are, on land, the'], ['Two forests', 'Mangrove', 'are, at the edge of the sea, the']],
+      required: ['Tropical rainforest', 'Mangrove', 'Evergreen', 'Layers', 'Zones', 'Rain all year', 'Sheltered coast', 'Drip tips', 'Aerial roots', 'Habitat', 'Biodiversity', 'Photosynthesis', 'Stored carbon', 'Erosion', 'People’s uses', 'Deforestation', 'Enhanced greenhouse effect', 'Haze', 'National parks', 'Controlled logging', 'Reforestation', 'Public education'],
+      model: [
+        ['Tropical rainforest', 'Evergreen', 'is, all year,'], ['Mangrove', 'Evergreen', 'is also'],
+        ['Tropical rainforest', 'Layers', 'is arranged in'], ['Mangrove', 'Zones', 'is arranged, from sea to land, in'],
+        ['Tropical rainforest', 'Rain all year', 'needs heat and'], ['Mangrove', 'Sheltered coast', 'needs warm water, mud and a'],
+        ['Rain all year', 'Drip tips', 'is shed from leaves by'], ['Mangrove', 'Aerial roots', 'takes in oxygen above the mud through'],
+        ['Layers', 'Habitat', 'give at every height a'], ['Aerial roots', 'Habitat', 'give young fish and crabs a'], ['Habitat', 'Biodiversity', 'of many kinds supports a high'],
+        ['Photosynthesis', 'Stored carbon', 'takes carbon dioxide from the air and leaves it in wood as'], ['Mangrove', 'Stored carbon', 'keeps in its airless mud a great deal of'],
+        ['Aerial roots', 'Erosion', 'take energy from waves, which slows'],
+        ['People’s uses', 'Deforestation', 'such as mines, farms and ponds can lead to'],
+        ['Deforestation', 'Biodiversity', 'takes away homes and so lowers'], ['Deforestation', 'Erosion', 'leaves soil bare and so speeds up'], ['Deforestation', 'Haze', 'by burning can cause'],
+        ['Deforestation', 'Stored carbon', 'sends back into the air the'], ['Stored carbon', 'Enhanced greenhouse effect', 'once released as carbon dioxide, adds to the'], ['Deforestation', 'Photosynthesis', 'leaves fewer trees for'],
+        ['National parks', 'Habitat', 'protect a whole'], ['National parks', 'Deforestation', 'keep some land safe from'], ['Controlled logging', 'People’s uses', 'lets the forest last beside'], ['Controlled logging', 'Deforestation', 'takes a few trees at a time instead of'],
+        ['Reforestation', 'Stored carbon', 'over decades builds up again the'], ['Public education', 'National parks', 'wins support for'], ['Reforestation', 'Deforestation', 'repairs slowly, and only in part, the harm of'],
+      ],
+    },
   });
 })();

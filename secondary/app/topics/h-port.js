@@ -1712,6 +1712,52 @@
         options: ['Percival expected the main attack to come somewhere else', 'The rest of the army had already left the island by sea', 'The strait was too wide there for small boats to cross', 'The scouts had reported that nobody was on the other side'], answer: 0,
         why: 'Percival expected the north east, where he put his freshest soldiers, and he spread the others along the whole coast. The strait is narrowest in the north west, and the scouts had found large numbers of troops there.' },
     ],
+    /* Questions in parts (app/paper.js), on six of the sources above. What they say is unchanged; each has a letter in place of its short name. */
+    paper: (() => {
+      const card = (c, l, title) => Object.assign({}, c, { short: `Source ${l}`, title: `Source ${l}: ${title}` });
+      const show = (...s) => ({ type: 'source', static: true, sources: s });
+      const A = card(ANG, 'A', 'how new arrivals found work'), B = card(NAPIER, 'B', 'an editor on the sick poor'), C = card(ABDULLAH, 'C', 'the road to Kampong Gelam');
+      const P = card(CHIEFS, 'A', 'Britain’s commanders, 1940'), Q = card(CALMER, 'B', 'a notice of September 1941'), R = card(BLUFF, 'C', 'the general who won');
+      return [
+        { id: 'newcomer', title: 'A newcomer in early Singapore', uses: ['rule', 'came', 'well'], sources: true,
+          stem: 'Study Sources A, B and C, then answer the questions. Tap a letter to change source.',
+          fig: show(A, B, C),
+          parts: [
+            { kind: 'read', marks: 1, type: 'choice', lesson: 'came', fig: show(A), ask: 'According to Source A, how did a new arrival usually find work?', options: ['By joining relatives in the work they did', 'By asking for work at a government office', 'By answering a notice printed in a newspaper', 'By setting up a shop with his own savings'], answer: 0,
+              why: 'Ang says that “you find out what your relatives are doing and you follow suit”. He joined his brother, who worked in a shop.' },
+            { kind: 'explain', marks: 2, type: 'write', lesson: 'well', fig: show(B), ask: 'What can you infer from Source B about how the sick poor were looked after in Singapore in 1844? Support your answer with a detail from the source.',
+              points: ['An inference: hardly anyone was looking after them, and they had nowhere to go', 'A detail that supports it, such as sick people being seen in “almost every street in town”, or the editor calling this “truly disgraceful”'],
+              model: 'I can infer that hardly anyone was looking after the sick poor, and that they had nowhere to go. The source says that sick people “frequent almost every street in town”. If there had been a hospital for them, they would not have been left on the streets.' },
+            { kind: 'explain', marks: 3, type: 'write', lesson: 'well', fig: show(B), ask: 'How useful is Source B to a historian who wants to know about health in Singapore in the 1840s? Explain.',
+              points: ['A way it is useful: Napier lived in the town and wrote at the time about what could be seen in its streets', 'A limit from its purpose: he wanted to shame the government, so he may have chosen his strongest words', 'A limit from what it leaves out, or a way to check it, such as the number of sick people, their own voices, or the records of a hospital'],
+              model: 'It is useful, because Napier lived in Singapore and wrote at the time about what people could see in its streets. But he wanted to shame the government into acting, so he may have made things sound as bad as he could. He gives no numbers, and we do not hear from the sick people themselves. A historian would check his account against other sources, such as the records of the hospital that was built later.' },
+            { kind: 'judge', marks: 3, type: 'write', lesson: 'rule', ask: '“In its early years, the government left newcomers to look after themselves.” How far do Sources A, B and C support this?',
+              points: ['Source A supports it: work was found through relatives, and the government is not mentioned', 'Source B supports it: the sick poor were left on the streets, and an editor had to call for something to be done', 'Source C does not fully support it: there were policemen on duty, though too few or too weak to keep the road safe'],
+              model: 'Mostly, the sources support it. In Source A, people found work through their relatives, and nothing is said of any help from the government. In Source B, the sick poor were left on the streets, and a newspaper editor had to press the government to act. Source C is a little different. It mentions policemen on duty, so the government did try to keep order, but they were “often murdered”, so they could not protect people well. So the government did something, but newcomers had to rely mostly on one another.' },
+            { kind: 'read', marks: 1, type: 'choice', lesson: 'came', ask: 'Which question can none of the three sources answer?', options: ['How many newcomers arrived in 1844?', 'Did relatives help one another to find work?', 'Were sick people seen in the streets?', 'Did the town have any police?'], answer: 0,
+              why: 'Source A tells of relatives helping, Source B of sick people in the streets, and Source C of policemen on duty. None of them counts the people who came, so a historian would look for a census or a list of arrivals.' },
+          ] },
+        { id: 'safe', title: 'How safe was Singapore in 1941?', uses: ['clouds', 'fall'], sources: true,
+          stem: 'Study Sources A, B and C, then answer the questions. Tap a letter to change source.',
+          fig: show(P, Q, R),
+          parts: [
+            { kind: 'read', marks: 1, type: 'choice', lesson: 'clouds', fig: show(P), ask: 'According to Source A, why could Britain not send a fleet to the Far East?', options: ['It had to watch the German and Italian fleets', 'Its ships had all been lost in the fighting in France', 'The naval base at Singapore was not yet finished', 'The journey to Singapore would take too long'], answer: 0,
+              why: 'The report says that enough ships must stay in European waters “to watch both the German and Italian fleets”, and that the navy could not do this and also send a fleet to the Far East.' },
+            { kind: 'explain', marks: 2, type: 'write', lesson: 'clouds', fig: show(Q), ask: 'What does Source B want its readers to feel? Explain how its words try to do this.',
+              points: ['It wants readers to stay calm, and to feel that war is not near', 'Words that do this, such as “calmer than it has been for several months past”, or that the government is not “expecting war”'],
+              model: 'Source B wants its readers to stay calm. It tells them how to act in an air raid, which might frighten them, so it quickly says that the government is not “expecting war to break out in this part of the world at present”. It adds that things are “calmer than it has been for several months past”, so that readers feel the danger is getting smaller.' },
+            { kind: 'explain', marks: 3, type: 'write', lesson: 'clouds', fig: show(P, Q), ask: 'Sources A and B give very different ideas of how safe Singapore was. Explain why they differ.',
+              points: ['Different readers: Source A was a secret report for the government, and Source B a notice printed for everyone', 'Different purposes: Source A had to tell the government plainly what the navy could not do; Source B wanted to prepare people without frightening them', 'Different times or writers: Source A is from Britain’s commanders in 1940, just after France fell; Source B is from the government in Singapore in September 1941'],
+              model: 'They were written for different readers. Source A was a secret report from Britain’s commanders to their government, so it could say plainly that no fleet could be sent. Source B was printed in a newspaper for everyone to read, so its writers wanted to prepare people for air raids without frightening them. They also come from different times and places: Source A from Britain in 1940, just after France fell, and Source B from Singapore more than a year later.' },
+            { kind: 'judge', marks: 3, type: 'write', lesson: 'clouds', ask: '“The government should have told people in Singapore how weak the defences were.” How far do you agree? Use the sources.',
+              points: ['A reason to agree, with a source: by 1940 the commanders knew that no fleet could be sent, while people were told in 1941 that things were “calmer”, so they could not judge the danger or prepare for it', 'A reason to disagree, with a source: a newspaper can be read by an enemy too, and Source C shows how much a commander fears that his weakness will be found out', 'A judgement with a reason, such as: people could have been told to prepare for war without being told every weakness'],
+              model: 'I agree in part. Source A shows that by 1940 Britain’s commanders knew no fleet could be sent, yet in September 1941 Source B told people that things were “calmer”. People who trusted that notice could not prepare, or decide whether to send their families away. But a newspaper can be read by an enemy as well. In Source C, General Yamashita says how frightened he was that the British would learn how weak he was, and the British had the same reason to hide their weakness. So I think people should have been told that war was possible and how to prepare, without being told exactly what the defences lacked.' },
+            { kind: 'explain', marks: 2, type: 'write', lesson: 'fall', fig: show(R), ask: 'Source C is often used to say that General Percival should have fought on. Explain why this judgement uses hindsight.',
+              points: ['We know from Source C that Yamashita was outnumbered and short of supplies, but he said so only after the battle', 'Percival could not know this when he chose: Yamashita was afraid that the British would find out, and hid it from them'],
+              model: 'We know from Source C that Yamashita had fewer men and was short of supplies, but he said this only after the battle. On the day, he was “very frightened” that the British would find out, so he kept it hidden. Percival had to choose without knowing it. To judge him by what Yamashita said later is to use hindsight.' },
+          ] },
+      ];
+    })(),
     explain: [
       { q: 'Explain why Singapore’s trade grew quickly after 1819.', marks: 4,
         points: ['It was a free port, so traders paid no duties, unlike at Dutch ports', 'It lay where the routes from China, India and the islands meet', 'Traders could sell their goods and buy a cargo for home from one another: it was an entrepôt', 'It shows how the causes worked together, for example that the free port drew ships already passing by'],
@@ -1761,5 +1807,23 @@
       { title: 'Sources', intro: 'Ten sources from this unit. Choose one, then ask it four questions.', widget: { type: 'source', sources: [ABDULLAH, NOTICE, NAPIER, PERREAU, BIRD, LUCKY, CHIEFS, CALMER, BLUFF, ANG] },
         prompts: ['Napier and Perreau both wrote to a newspaper’s readers. What did each want those readers to do?', 'Which two of these are about keeping people safe? Do they agree?', 'Bird stayed a short time, and Abdullah lived here for years. What might each see that the other would miss?'] },
     ],
+
+    mindmap: {
+      root: 'Singapore under the British',
+      nodes: ['Free port', 'Position', 'Entrepôt', 'Straits Settlements', 'Crown Colony', 'Migrants', 'Push factors', 'Pull factors', 'Credit coolies', 'Clan associations', 'Cholera', 'Piped water', 'Philanthropists', 'Suez Canal', 'Steamships', 'Tin and rubber', 'Great Depression', 'Naval base', 'War in Europe', 'Fall of Singapore', 'Sources', 'Hindsight'],
+      links: [['Singapore under the British', 'Free port', 'began in 1819 as a'], ['Singapore under the British', 'Fall of Singapore', 'was broken off in 1942 by the']],
+      required: ['Free port', 'Position', 'Entrepôt', 'Straits Settlements', 'Crown Colony', 'Migrants', 'Push factors', 'Pull factors', 'Credit coolies', 'Clan associations', 'Cholera', 'Piped water', 'Philanthropists', 'Suez Canal', 'Steamships', 'Tin and rubber', 'Great Depression', 'Naval base', 'War in Europe', 'Fall of Singapore', 'Sources', 'Hindsight'],
+      model: [
+        ['Free port', 'Entrepôt', 'charging no duties, helped to make an'], ['Position', 'Entrepôt', 'where the sea routes met helped to make an'],
+        ['Straits Settlements', 'Crown Colony', 'became in 1867 a'], ['Crown Colony', 'Free port', 'was still a'],
+        ['Push factors', 'Migrants', 'such as war and hunger drove out many'], ['Pull factors', 'Migrants', 'such as work and higher wages drew in many'], ['Entrepôt', 'Pull factors', 'offered work, one of the'],
+        ['Credit coolies', 'Migrants', 'had to work off their fares, unlike other'], ['Clan associations', 'Migrants', 'found work and friends for'],
+        ['Migrants', 'Cholera', 'crowded into the town, faced'], ['Piped water', 'Cholera', 'cut the path of'], ['Philanthropists', 'Piped water', 'gave money for'], ['Free port', 'Cholera', 'feared quarantine, which might have slowed'],
+        ['Suez Canal', 'Steamships', 'shortened the route from Europe for'], ['Steamships', 'Entrepôt', 'stopped for coal at the'],
+        ['Tin and rubber', 'Entrepôt', 'from Malaya were packed and shipped by the'], ['Great Depression', 'Tin and rubber', 'cut the price of'], ['Great Depression', 'Migrants', 'took away the work of many'],
+        ['Naval base', 'Fall of Singapore', 'had no main fleet, one cause of the'], ['War in Europe', 'Naval base', 'kept away the ships meant for the'], ['War in Europe', 'Fall of Singapore', 'left few aircraft and ships to prevent the'],
+        ['Sources', 'Fall of Singapore', 'blame different people for the'], ['Hindsight', 'Fall of Singapore', 'can mislead us when we judge people in the'], ['Sources', 'Migrants', 'say more about rich merchants than about poor'],
+      ],
+    },
   });
 })();
