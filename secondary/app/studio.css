@@ -251,11 +251,12 @@ dialog::backdrop{background:rgba(20,18,15,.45)}
 .ls-foot-in{max-width:640px;margin:0 auto;display:grid;gap:12px}
 .ls-fb{display:grid;gap:4px;border-radius:var(--radius);padding:12px 14px;font-size:16.5px;line-height:1.5;animation:fbIn .25s ease-out both}
 @keyframes fbIn{from{opacity:0;transform:translateY(8px)}}
-.ls-fb b{font:600 18px var(--display);display:flex;align-items:center;gap:8px}
+.ls-fb>b{font:600 18px var(--display);display:flex;align-items:center;gap:8px}
+.ls-fb span b{font-weight:650;color:var(--ink)}
 .ls-fb.ok{background:color-mix(in srgb,var(--ok) 15%,var(--paper));border:1.5px solid var(--ok)}
-.ls-fb.ok b{color:var(--ok)}
+.ls-fb.ok>b{color:var(--ok)}
 .ls-fb.no{background:color-mix(in srgb,var(--shu) 10%,var(--paper));border:1.5px solid color-mix(in srgb,var(--shu) 70%,var(--line))}
-.ls-fb.no b{color:var(--shu)}
+.ls-fb.no>b{color:var(--shu)}
 .ls-fb.info{background:var(--soft);border:1.5px solid color-mix(in srgb,var(--subj) 50%,var(--line))}
 .ls-acts{display:flex;gap:10px;flex-wrap:wrap}
 .ls-acts .btn{flex:1;min-width:fit-content}
