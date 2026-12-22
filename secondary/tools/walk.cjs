@@ -1,9 +1,12 @@
 // Walk a lesson (or a quiz) screen by screen, answering through the DOM.
-// usage: node walk.cjs <topic> <lessonId|quiz> [width] [shots=1|0] [wrongEvery=3]
+// usage: node walk.cjs <topic> <lessonId|quiz|c:lessonId> [width] [shots=1|0] [wrongEvery=3]
+// c:<lessonId> walks the lesson's check (Show you know it), every answer right.
 const { chromium } = require('playwright');
 const path = require('path');
 const fs = require('fs');
-const [topic, lesson, widthArg, shotsArg, wrongArg] = process.argv.slice(2);
+const [topic, lessonArg, widthArg, shotsArg, wrongArg] = process.argv.slice(2);
+const isCheck = /^c:/.test(lessonArg), lesson = lessonArg.replace(/^c:/, 'check-');
+const lid = lessonArg.replace(/^c:/, '');
 const W = +(widthArg || 390), SHOTS = shotsArg !== '0', WRONG = +(wrongArg || 3);
 const out = path.join(__dirname, 'shots', 'studio');
 fs.mkdirSync(out, { recursive: true });
@@ -17,9 +20,10 @@ fs.mkdirSync(out, { recursive: true });
   p.on('pageerror', (e) => errs.push('PAGEERROR ' + e.message));
   await p.addInitScript(() => { try { const k = 'jgl.sec'; const d = JSON.parse(localStorage.getItem(k) || '{}'); d.me = Object.assign({}, d.me, { openAll: true }); localStorage.setItem(k, JSON.stringify(d)); } catch (e) {} });
   const isQuiz = lesson === 'quiz';
-  await p.goto(`http://localhost:8780/secondary/index.html#/${isQuiz ? 'q/' + topic : 'l/' + topic + '/' + lesson}`);
+  const what = isQuiz ? 'q' : isCheck ? 'c' : 'l';
+  await p.goto(`http://localhost:8780/secondary/index.html#/${isQuiz ? 'q/' + topic : what + '/' + topic + '/' + lid}`);
   await p.waitForSelector('.ls-screen', { timeout: 8000 });
-  const n = await p.evaluate(([t, l, q]) => { const T = Studio.TOPICS[t]; return q ? T.quiz.length : T.lessons.find((x) => x.id === l).screens.length; }, [topic, lesson, isQuiz]);
+  const n = await p.evaluate(([t, l, q]) => { const T = Studio.TOPICS[t]; return (window.__screens = q === 'q' ? T.quiz : q === 'c' ? [{ type: 'say' }].concat(Studio.check.questions(T, T.lessons.find((x) => x.id === l)).map((e) => e.q)) : T.lessons.find((x) => x.id === l).screens).length; }, [topic, lid, what]);
   const issues = [];
   const scan = async (tag) => {
     const r = await p.evaluate(() => {
@@ -37,8 +41,7 @@ fs.mkdirSync(out, { recursive: true });
   };
 
   const solve = (wrong) => p.evaluate(([t, l, q, wrong]) => {
-    const T = Studio.TOPICS[t];
-    const screens = q ? T.quiz : T.lessons.find((x) => x.id === l).screens;
+    const screens = window.__screens;
     const i = +document.querySelector('.ls-count').textContent.split('/')[0] - 1;
     const sc = screens[i]; const c = document.querySelector('.ls-ctl');
     const click = (e) => e && e.dispatchEvent(new MouseEvent('click', { bubbles: true }));
@@ -89,7 +92,7 @@ fs.mkdirSync(out, { recursive: true });
     const main = () => p.$('.ls-acts .btn.main');
     let label = await (await main()).textContent();
     if (label === 'Continue' || label === 'Finish') { await (await main()).click(); continue; }
-    const tryWrong = !isQuiz && WRONG && i % WRONG === 1;
+    const tryWrong = what === 'l' && WRONG && i % WRONG === 1;
     if (tryWrong) {
       const kind = await solve(true);
       const dis = await (await main()).isDisabled();

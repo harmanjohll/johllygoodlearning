@@ -137,7 +137,7 @@
             wrong: { 1: 'Undigested food still passes on and leaves the body.', 2: 'Without absorption, does any energy reach the cells?', 3: 'Food in the gut is not yet inside the body’s cells.' },
             why: 'Food is useful only once it reaches the cells. Without digestion and absorption, the cells would get nothing to release energy from, or to build new cells and repair tissues with: that is why the digestive system is so important.' },
           { type: 'choice', title: 'How good is the model?',
-            text: 'The tube with holes is a model of the gut wall.',
+            nocheck: true, text: 'The tube with holes is a model of the gut wall.',
             ask: 'In what way is a real gut unlike the model?',
             options: ['A real gut’s own muscles push the food along', 'A real gut has no wall, so food leaks straight out', 'In a real gut the large molecules pass through the wall too', 'A real gut is filled only with water'], answer: 0,
             hint: 'In the model, who added the juice, and what moved the food?',

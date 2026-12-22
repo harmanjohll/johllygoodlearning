@@ -371,7 +371,7 @@
             hint: `Find where the two lines cross, and read down to the ${X} axis.`,
             why: `The lines cross at ${M('(3, 110)')}: after 3 months both cost $110. Algebra agrees: ${M('30x + 20 = 20x + 50')} gives ${M('x = 3')}.` },
           { type: 'choice',
-            text: `The same two plans: Plan A costs ${M('30x + 20')} dollars and Plan B ${M('20x + 50')} dollars for ${X} months.`,
+            nocheck: true, text: `The same two plans: Plan A costs ${M('30x + 20')} dollars and Plan B ${M('20x + 50')} dollars for ${X} months.`,
             fig: plans,
             ask: 'For a contract of 5 months, which plan is cheaper, and how does the graph show it?',
             options: [`Plan B: at ${M('x = 5')} its line is lower`, 'Plan A: it starts cheaper', 'Plan A: its line is steeper', 'They cost the same'], answer: 0,

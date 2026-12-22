@@ -125,6 +125,16 @@
     const out = Object.assign({}, stamp(r) > stamp(l) ? r : l);
     const times = [l.done, l.again, r.done, r.again].filter(Boolean).sort();
     if (times.length) { out.done = times[0]; if (times.length > 1 && times[times.length - 1] !== times[0]) out.again = times[times.length - 1]; }
+    if (!(l.known && r.known)) delete out.known;   // shown in a check on one device, gone through on the other: gone through
+    return out;
+  }
+  /** A lesson's check: every miss counts, wherever it was made. */
+  function checked(l, r) {
+    if (!isObj(l)) return r;
+    if (!isObj(r)) return l;
+    const missed = [...new Set([].concat(l.missed || [], r.missed || []))].sort((a, b) => a - b);
+    const out = { at: (r.at || '') > (l.at || '') ? r.at : l.at, missed };
+    if (l.shut || r.shut || missed.length > 1) out.shut = true;
     return out;
   }
   /** An investigation half done: keep the one further on. */
@@ -146,6 +156,7 @@
     if (path.length !== 2) return null;
     if (ns === 'me') return k === 'class' ? newer((x) => x.at || '') : null;
     if (ns === 'lessons') return finished;
+    if (ns === 'checks') return checked;
     if (ns === 'inquiry') return String(k).startsWith('draft:') ? draft : finished;
     if (ns === 'review') return k === 'wrote' ? null : k === 'last' ? newer((x) => x.day || '') : newer((x) => (x.last || '') + String(1e6 + (x.seen || 0)));
     if (ns === 'quiz') return newer((x) => x.at || '');
