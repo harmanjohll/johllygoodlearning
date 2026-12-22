@@ -91,6 +91,7 @@
   ]);
   add('m-mens', [
     ['lm-area', 'Parallelogram and trapezium', 'A parallelogram has area base × perpendicular height. A trapezium has area ½ × (sum of the parallel sides) × height.', 'Maths G5, Sec 1'],
+    ['lm-comp', 'Composite figures', 'The area of a composite figure is found by adding simpler shapes or taking away the part that is missing. Its perimeter is the length of its outside edge only.', 'Maths G5, Sec 1'],
     ['lm-units', 'Units of area and volume', 'Since 1 m = 100 cm, 1 m² = 10 000 cm² and 1 m³ = 1 000 000 cm³.', 'Maths G5, Sec 1'],
   ]);
   add('m-data', [
@@ -334,6 +335,8 @@
   X('lb-need', 'm-vol', 'A bigger body has less surface for each cm³ inside it, as a bigger cube has less surface area for each cm³ of volume, so most of its cells are far from the surface and need a transport system.', 'Why can a single cell get all its oxygen by diffusion, while an elephant cannot?');
   X('lb-osmroot', 'lc-diffu', 'Osmosis at the roots is a net movement of water particles into the root hair cells from the dilute water in the soil, through the cell membrane, as diffusion is a net movement from where particles are more concentrated.', 'Why does a pot plant wilt if it is watered with very salty water?');
   X('lp-expand', 'lc-conserve', 'Mass is conserved when a substance expands and when it reacts, because no particles or atoms are created or destroyed.', 'A sealed flask is heated until its contents expand, then until they react. Does the mass change at either stage?');
+
+  X('lm-comp', 'lb-gut', 'A notch cut into the side of a shape gives it a longer edge, though its area is smaller. Folds in the wall of the small intestine do the same for its surface, so more digested food is absorbed in the same length.', 'A notch 3 cm deep is cut into the middle of one side of a rectangle. By how much does the perimeter grow, and what does a fold do for the small intestine that is like it?');
 
   // History and Geography meet the sciences and Mathematics
   X('lh-chron', 'lm-int', 'A timeline is a number line for years: the years between two dates is the later minus the earlier, as the distance between two points on a number line.', 'Temasek is dated to 1299 and the British trading post to 1819. How many years apart are they, and how does a number line show it?');
