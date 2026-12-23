@@ -732,5 +732,55 @@
       wrong: { 1: 'That is the other way round. Would a dock with less mass float lower or higher?', 2: 'A ship floats with its engines off. What decides how low it sits?', 3: 'When the tide goes out, the ship goes down with the dock. How could the dock go lower than the ship?' },
       hint: 'Think of the whole dock, tanks and all, as one object. What happens to it if its mass goes up and its volume stays the same?',
       why: 'The dock is a hollow object, so what counts is its total mass ÷ its total volume. Water in the tanks adds mass and no volume, the dock becomes denser as a whole, and it floats lower. Pump the water out and it rises again, with the ship on its deck (Sink or float). An aircraft carrier, HMS Eagle, was refitted in it in 1939. The base could mend a great ship. What it did not have was a fleet (War clouds).' },
+
+    /* Water (g-water). Sources: dark water with no oxygen under a thick cover of floating plants, Scheffer and others (2003),
+       https://doi.org/10.1073/pnas.0737918100 (the abstract, from PubMed); that duckweed gives its oxygen to the air and not to
+       the water, Clemson University's pond guide, seen only in a search summary. Nitrate in groundwater: Wikipedia, Groundwater
+       pollution. Warm water on top of cool, and bubbles that mix the two: Wikipedia, Lake stratification and Water aeration.
+       The pipe of 1927, the Causeway in 1942, the two weeks of water and Lee Kuan Yew's reason: Wikipedia, Water supply and
+       sanitation in Singapore. The shower heads are the investigation's own. */
+    { id: 'duckweed-cover', name: 'Under the duckweed', subjects: ['geography', 'biology'], needs: ['g-water/inv:night', 'b-eco/inv:duckweed'],
+      type: 'choice',
+      text: 'Fertiliser washes into a pond, and duckweed spreads until it covers the water from bank to bank. The green pond you tested had its highest reading of oxygen at about 5 pm. At that hour, the water under this duckweed holds hardly any.',
+      ask: 'What makes the difference?',
+      options: ['The duckweed keeps the light from algae in the water', 'The duckweed uses up the oxygen by photosynthesis', 'The duckweed takes the minerals that oxygen is made of', 'The duckweed takes the carbon dioxide that fish breathe'], answer: 0,
+      wrong: { 1: 'Photosynthesis takes in one gas and gives out another. Which is which?', 2: 'Where did the oxygen in the green pond come from?', 3: 'Which gas do fish take from the water through their gills?' },
+      hint: 'What was putting oxygen into the green pond all day, and what did it need?',
+      why: 'The green pond gained oxygen by day because the algae in its water were photosynthesising (One pond, day and night). Under a full cover of duckweed it is too dark for that. The duckweed photosynthesises too, but its fronds lie at the surface, and most of the oxygen they give out goes into the air. The fish and the decomposers below go on respiring all the same. It can happen quickly, because the number of fronds goes up by about the same multiplier every few days, for as long as there is room (Duckweed on the water).' },
+
+    { id: 'clear-well', name: 'A clear glass of well water', subjects: ['geography', 'chemistry'], needs: ['g-water/cycle', 'c-exp/separating'],
+      type: 'choice',
+      text: 'A farmer spreads fertiliser on a field, and it rains. Some of the rain sinks through metres of soil and sand to the groundwater. Later, water from a well nearby comes up as clear as glass.',
+      ask: 'Could there be fertiliser in the well water?',
+      options: ['Yes, because sand lets through whatever is dissolved', 'No, because sand holds back whatever is in the water', 'No, because fertiliser in the water would make it cloudy', 'Yes, because sand lets through solids of every size'], answer: 0,
+      wrong: { 1: 'Salty water is poured through filter paper. Where does the salt go?', 2: 'Is water cloudy when salt has dissolved in it?', 3: 'Then the water would bring up mud and grit as well. What is different about the fertiliser?' },
+      hint: 'Think of the soil and sand as filter paper. What stays behind, and what goes through?',
+      why: 'Soil and sand work like a filter. They hold back mud and grit, so the water comes up clear. But fertiliser dissolves in rain, and what is dissolved goes through with the water, as salt goes into the filtrate (Separating mixtures). Percolation can then carry it down to the groundwater (The water cycle). Plants take up part of it first. Even so nitrate, which comes from fertiliser and from sewage, is the most common chemical that pollutes groundwater. A clear glass cannot tell you whether it is there. The water has to be tested.' },
+
+    { id: 'warm-top', name: 'Warm on top', subjects: ['geography', 'physics'], needs: ['g-water/rivers', 'p-tp/convect'],
+      type: 'choice',
+      text: 'After days of sunshine and no wind, the top few metres of a deep reservoir are warm, and the water at the bottom is still cool. A meter lowered to the bottom finds hardly any oxygen.',
+      ask: 'Oxygen from the air dissolves at the surface. Why is it not carried down?',
+      options: ['Warm water is less dense, so it stays at the top', 'Warm water is denser, but it sinks very slowly', 'Cool water is full of oxygen, so no more can enter', 'Dissolved oxygen is a gas, so it floats back up'], answer: 0,
+      wrong: { 1: 'What happens to the volume of water when it is warmed, and so to its density?', 2: 'The meter found hardly any oxygen in the cool water. Is it full?', 3: 'Oxygen that has dissolved goes wherever the water goes. Where does the warm water go?' },
+      hint: 'Heat a beaker of water from below and a current goes round. What if you heated it from above?',
+      why: 'Water expands when it is warmed, so it becomes less dense. Heat a beaker from below and the warm water rises, which starts a convection current (Convection). The Sun heats a reservoir from above, so the warm water is at the top already and no current starts. The cool water below is cut off from the air, and the decomposers in it go on using up its oxygen as they respire. A shallow, tumbling river is mixed all the time (Rivers and life). In some reservoirs, air is pumped to the bottom, and the rising bubbles mix the two layers.' },
+
+    { id: 'longer-shower', name: 'A longer shower', subjects: ['geography', 'maths'], needs: ['g-water/inv:shower', 'm-rat/change'],
+      type: 'number',
+      text: 'An ordinary shower head lets out 9 litres a minute. A new one lets out 6 litres a minute, which is a third less. Someone who always showers for 8 minutes fits the new head, and then begins to stay longer.',
+      ask: 'By what percentage must the shower get longer before it uses as much water as it did under the old head?', answer: 50, tol: 0.5, unit: '%',
+      slips: [{ v: 33.3, tol: 0.5, say: 'A third is how much less water comes out in a minute. How many minutes would use up the old amount again?' }, { v: 150, tol: 0.5, say: 'That is the new time as a percentage of the old time. How much longer is it?' }, { v: 12, say: 'That is the new time in minutes. How much longer is it, as a percentage of 8 minutes?' }, { v: 4, say: 'That is how many minutes longer. What percentage of 8 minutes is it?' }],
+      hint: 'How much water did the old shower use? How many minutes under the new head would use as much?',
+      why: `The old shower used ${m('9 × 8 = 72')} litres, and ${m('72 ÷ 6 = 12')}, so 12 minutes under the new head use as much (What a shower uses). That is 4 minutes more than 8, an increase of 50%. The new head cut the water by a third, from 72 litres to 48. Going from 48 back to 72 is a rise of a half, because a percentage change is measured against the value before it (Up or down by a percentage).` },
+
+    { id: 'cut-pipe', name: 'The pipe on the Causeway', subjects: ['geography', 'history'], needs: ['g-water/manage', 'h-port/fall'],
+      type: 'choice',
+      text: 'From 1927 Singapore brought in water by pipe from Gunong Pulai, in Johor. On 31 January 1942 engineers blew a gap in the Causeway to slow Japan’s army, and the pipe was cut. The water left on the island would last two weeks at most.',
+      ask: 'Which limit of importing water does this show?',
+      options: ['A city does not control everything its supply depends on', 'A city must pay more for imports than for desalination', 'A city receives less through a pipe when there is no rain', 'A city must clean imported water more than its own'], answer: 0,
+      wrong: { 1: 'Imports are usually the cheapest water there is. What went wrong in 1942?', 2: 'That can happen in a drought. Was it a drought that stopped the water in 1942?', 3: 'Was the water from Johor too dirty to use? What stopped it?' },
+      hint: 'Where did the water come from, and what did it have to cross?',
+      why: 'Imported water is cheap while it flows, but the land it comes from and the pipe it comes through can be lost (Managing water). Here it was the defenders’ own engineers who cut it. By 15 February the reservoirs on the island were lost as well, water was running out of broken pipes, and General Percival surrendered. Water was one of several reasons (The fall of Singapore). Lee Kuan Yew, Singapore’s first Prime Minister, later gave the cut pipe as one reason why he wanted Singapore to be able to supply its own water.' },
   ];
 })();
