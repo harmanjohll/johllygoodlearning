@@ -206,9 +206,9 @@
     lines(V.y, (v, maj) => { h += `<line class="${maj ? 'gmaj' : 'gmin'}" x1="${GL}" y1="${Y(v)}" x2="${GW - GR}" y2="${Y(v)}"/>`; if (maj) h += `<text x="${GL - 6}" y="${Y(v) + 4}" text-anchor="end">${fx(v, tdpOf(V.y))}</text>`; });
     if (V.y.min < 0 && V.y.max > 0) h += `<line class="ax0" x1="${GL}" y1="${Y(0)}" x2="${GW - GR}" y2="${Y(0)}"/>`;
     h += `<line class="ax" x1="${GL}" y1="${GH - GB}" x2="${GW - GR}" y2="${GH - GB}"/><line class="ax" x1="${GL}" y1="${GT}" x2="${GL}" y2="${GH - GB}"/>`;
-    if (V.guide) { // a line to compare with, such as y = x: { fn, label, at: where its label ends, along x }
+    if (V.guide) { // a line to compare with, such as y = x: { fn, label, at: where its label ends, along x, dy: how far above (−) or below the line it sits }
       const g = V.guide, a = V.x.min, b = V.x.max;
-      h += `<path class="same" d="M${X(a)} ${Y(g.fn(a))}L${X(b)} ${Y(g.fn(b))}"/><text class="samet" x="${X(g.at) - 10}" y="${Y(g.fn(g.at)) + 2}" text-anchor="end">${esc(g.label)}</text>`;
+      h += `<path class="same" d="M${X(a)} ${Y(g.fn(a))}L${X(b)} ${Y(g.fn(b))}"/><text class="samet" x="${X(g.at) - 10}" y="${Y(g.fn(g.at)) + (g.dy != null ? g.dy : 2)}" text-anchor="end">${esc(g.label)}</text>`;
     }
     h += `<text class="al" x="${(GL + GW - GR) / 2}" y="${GH - 6}" text-anchor="middle">${head(V.x)}</text><text class="al" x="6" y="16">${head(V.y)}</text>`;
     return h;
@@ -713,7 +713,7 @@
     const list = (T && T.investigations) || [];
     if (!list.length) return false;
     const mins = list.map((i) => i.mins || 10), lo = Math.min(...mins), hi = Math.max(...mins);
-    const sec = el('section', 'iq-sec', `<div><h2>Investigate</h2><p class="small" style="margin-top:4px">${S.isHum(t.subject) ? 'Fieldwork on models: you plan what to measure, predict, take the readings, find the pattern and explain it.' : 'Real enquiries: you plan a fair test, predict, take the readings, find the pattern and explain it.'} About ${lo === hi ? lo : `${lo} to ${hi}`} minutes each.</p></div><div class="iq-cards"></div>`);
+    const sec = el('section', 'iq-sec', `<div><h2>Investigate</h2><p class="small" style="margin-top:4px">${S.isHum(t.subject) ? 'Fieldwork on models and real records: you plan what to measure, predict, take the readings, find the pattern and explain it.' : 'Real enquiries: you plan a fair test, predict, take the readings, find the pattern and explain it.'} About ${lo === hi ? lo : `${lo} to ${hi}`} minutes each.</p></div><div class="iq-cards"></div>`);
     const cards = sec.querySelector('.iq-cards');
     list.forEach((inv, k) => {
       const key = `${t.id}/${inv.id}`;

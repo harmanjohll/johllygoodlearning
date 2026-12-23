@@ -793,6 +793,25 @@ const ok = (name, cond, extra) => { res.push(`${cond ? 'PASS' : 'FAIL'} ${name}$
   await p.click(recBtn); await p.click('.rg-ctl [data-d="1"]');
   ok('showerrig: a new time empties the tub', (await tubRec()) && (await tubRead()) === '25 s|?', await tubRead());
   ok('showerrig: every reading is within 0.15 L of a steady 9 or 6 litres a minute', await p.evaluate(() => { const W = Studio.waterrigs; return ['old', 'new'].every((h) => { for (let s = 5; s <= 60; s += 5) if (Math.abs(W.caught(h, s) - W.FLOW[h] * s / 60) > 0.151) return false; return W.caught(h, 60) === W.FLOW[h]; }); }));
+  // damrig: Cape Town's dams, from the city's weekly statements
+  await go('#/i/g-water/dayzero', { 'draft:g-water/dayzero': { i: 2, lab: { data: [] } } });
+  const damRead = () => p.$$eval('.rg-read b', (e) => e.map((q) => q.textContent).join('|')), damRows = () => p.$$eval('.iq table tbody tr', (e) => e.length).catch(() => 0);
+  const damSay = () => p.$eval('.iq-status', (e) => (e.classList.contains('bad') ? 'BAD ' : '') + e.textContent), damPress = async (d, n = 1) => { for (let z = 0; z < n; z++) await p.click(`.rg-ctl [data-d="${d}"]`); };
+  ok('damrig: it opens on the first statement and cannot go back past it', (await damRead()) === '5 December 2017|35.1%|down by 1.0' && await p.$eval('.rg-ctl [data-d="-1"]', (e) => e.disabled), await damRead());
+  await p.click(recBtn); await damPress(1, 3); await p.click(recBtn);
+  ok('damrig: the week with no statement is refused, with a reason', (await damRead()).startsWith('none found|?') && (await damRows()) === 1 && /^BAD .*No level was found/.test(await damSay()), await damRead() + ' ' + await damSay());
+  await damPress(1);
+  ok('damrig: a level worked back from the next statement says how', (await damRead()) === 'none found|31.0%|29.7 + 1.3 = 31.0', await damRead());
+  await p.click(recBtn);
+  ok('damrig: it can be recorded', (await damRows()) === 2, String(await damRows()));
+  await damPress(1, 3);
+  ok('damrig: the first run stops at 23 January', (await damRead()) === '23 January 2018|27.2%|down by 1.4' && await p.$eval('.rg-ctl [data-d="1"]', (e) => e.disabled), await damRead());
+  ok('damrig: the water in the drawing stands at the level on the wall', await p.evaluate(() => { const y = +document.querySelector('.rg-svg .gg-lake').getAttribute('d').match(/^M[\d.]+ ([\d.]+)/)[1]; return Math.abs((150 - y) / 1.2 - 27.2) < 0.1; }));
+  ok('damrig: each fall given agrees with the two levels beside it to 0.15, and the falls worked back add up', await p.evaluate(() => { const D = Studio.waterrigs.DAMS; return D.every((q, i) => { if (q.x !== i) return false; if (q.from) { const [a, b] = q.from.split(' + ').map(Number), n = D[i + 1]; return Math.abs(a + b - q.y) < 0.001 && a === n.y && b === n.by; } const o = D[i - 1]; return q.y == null || !o || o.y == null || Math.abs(o.y - q.y - q.by) < 0.151; }); }));
+  ok('damrig: the average of the last two falls, carried on to 13.5%, gives each of the city’s dates to within four days', await p.evaluate(() => { const D = Studio.waterrigs.DAMS; return [[7, '2018-01-23', '2018-04-12'], [9, '2018-02-05', '2018-05-11'], [10, '2018-02-13', '2018-06-04'], [11, '2018-02-20', '2018-07-09'], [13, '2018-03-07', '2018-08-27']].every(([w, a, b]) => { const q = D[w], o = D[w - 1], f = (q.by + (o.by != null ? o.by : 0.4)) / 2, days = (q.y - 13.5) / f * 7; return Math.abs((Date.parse(b) - Date.parse(a)) / 864e5 - days) <= 4; }); }));
+  await go('#/i/g-water/dayzero', { 'draft:g-water/dayzero': { i: 7, lab: { data: [[0, 35.1], [1, 34.2], [2, 33], [4, 31], [5, 29.7], [6, 28.7], [7, 27.2]].map(([x, y]) => ({ x, y })), fit: { m: -1.05, c: 35.2 } } } });
+  await p.fill('.iq input, .ls input', '20.6'); await p.click('.ls-acts .btn.main'); await p.waitForTimeout(200);
+  ok('dayzero: his Day Zero is read from his own line, and the date is worked out from it', /after about 21 weeks, close to 29 April/.test(await p.evaluate(() => document.body.textContent)), await p.evaluate(() => (document.body.textContent.match(/Your line gets there[^.]*\./) || [''])[0]));
   ok('no console errors', errs.length === 0, errs.slice(0, 3).join(' | '));
   console.log(res.join('\n'));
   await b.close();

@@ -5,7 +5,10 @@
    pondpic    the same pond at one or two hours, as a still figure with no numbers
    showerrig  a shower caught in a tub for a chosen number of seconds, under an
               ordinary head or a water saving one
-   Every reading here is modelled, and each rig says so in its small print.
+   damrig     Cape Town's dams, week by week, from the city's own statements
+   damfig     the same dams in one week, as a still figure
+   The readings of the pond and the shower are modelled, and each rig says so in its
+   small print. The dam levels are the city's own, cited in topics/g-water.js.
    Loads after rigs.js (Studio.rig and the rg- classes), clip.js (its
    drawings) and geog.js (the Sun, the fish and the gg- colours).
    Class prefix: wr-. Copy rule: no hyphens or dashes in visible text.
@@ -52,6 +55,11 @@
 .wr-tub{fill:none;stroke:var(--ink);stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round}
 .wr-tk{stroke:var(--ink2);stroke-width:1.1}
 .wr-floor{stroke:var(--line2);stroke-width:1.6}
+.wr-table{fill:color-mix(in srgb,var(--ink) 13%,var(--paper));stroke:var(--ink3);stroke-width:1.1;stroke-linejoin:round}
+.wr-dry{fill:none;stroke:color-mix(in srgb,#C9A66B 70%,var(--paper));stroke-width:5;stroke-linecap:round}
+.wr-full{fill:none;stroke:var(--ink3);stroke-width:1.1;stroke-dasharray:3 4}
+.wr-zero{fill:none;stroke:var(--shu);stroke-width:1.8;stroke-dasharray:6 4}
+.rg-svg .wr-hl{paint-order:stroke;stroke:var(--paper);stroke-width:3.2;stroke-linejoin:round}
 `);
 
   /* ---------- the oxygen in a pond, hour by hour ---------- */
@@ -251,5 +259,70 @@
     };
   });
 
-  S.waterrigs = { oxygen, pondRow, clock, caught, FLOW };
+  /* ---------- damrig: the city of Cape Town's own weekly statements on its dams ---------- */
+  // Every level is from a statement on www.capetown.gov.za (media and news), read 23 Dec 2026: the date it carries, the level,
+  // and the fall it gives for the week. from: no statement was found for that week, so the level is worked back from the
+  // fall in the next one (29.7 + 1.3, 23.6 + 0.4, 22.2 + 0.5). Neither way was found for week 3. x: weeks after 5 December 2017.
+  const DAMS = [
+    { x: 0, d: '5 December 2017', y: 35.1, by: 1.0 }, { x: 1, d: '12 December 2017', y: 34.2, by: 0.9 },
+    { x: 2, d: '19 December 2017', y: 33.0, by: 1.1 }, { x: 3, d: 'about 26 December 2017' },
+    { x: 4, d: 'about 2 January 2018', y: 31.0, from: '29.7 + 1.3' }, { x: 5, d: '9 January 2018', y: 29.7, by: 1.3 },
+    { x: 6, d: '16 January 2018', y: 28.7, by: 1.0 }, { x: 7, d: '23 January 2018', y: 27.2, by: 1.4 },
+    { x: 8, d: '30 January 2018', y: 26.3, by: 0.9 }, { x: 9, d: '5 February 2018', y: 25.5, by: 0.8 },
+    { x: 10, d: '13 February 2018', y: 24.9, by: 0.6 }, { x: 11, d: '20 February 2018', y: 24.4, by: 0.5 },
+    { x: 12, d: 'about 27 February 2018', y: 24.0, from: '23.6 + 0.4' }, { x: 13, d: '7 March 2018', y: 23.6, by: 0.4 },
+    { x: 14, d: '13 March 2018', y: 23.0, by: 0.6 }, { x: 15, d: 'about 20 March 2018', y: 22.7, from: '22.2 + 0.5' },
+    { x: 16, d: '27 March 2018', y: 22.2, by: 0.5 },
+  ];
+  const ZERO = 13.5;
+  const damRow = (w) => { const q = DAMS[w]; return q && q.y != null ? { x: q.x, y: q.y, key: `w${q.x}` } : null; };
+  /** The dams drawn as one: a valley, a wall marked from 0 to 100%, the city beyond it. y: the level in %, or null for unknown. */
+  function dams(y) {
+    const Y = (v) => 150 - 1.2 * v, L = (py) => 14 + (py - 30) * 82 / 120;
+    let g = '<rect class="wr-day" x="0" y="0" width="340" height="150"/>' + K.sun(300, 24, 9, 0);
+    g += '<path class="wr-table" d="M236 150L258 84Q262 76 270 76H318Q326 76 330 84L340 104V150Z"/>' + K.blocks(248, 150, 2, 0) + K.blocks(304, 150, 1, 0);
+    if (y != null) g += `<path class="gg-lake" d="M${f(L(Y(y)))} ${f(Y(y))}H206V150H96Z"/>`;
+    g += `<path class="gg-soil" d="M0 22L14 30L96 150H340V170H0Z"/><path class="gg-edge" d="M0 22L14 30L96 150H206M244 150H340"/>`;
+    g += `<path class="wr-dry" d="M14 30L${f(L(Y(y == null ? 0 : y)))} ${f(Y(y == null ? 0 : y))}"/><path class="gg-dam" d="M206 20H222L244 150H206Z"/>`;
+    for (let v = 0; v <= 100; v += 10) g += `<path class="wr-tk" d="M206 ${Y(v)}h${v % 20 ? 5 : 9}"/>${v % 20 ? '' : `<text class="num wr-hl" x="200" y="${Y(v) + 4}" text-anchor="end">${v}${v === 100 ? '%' : ''}</text>`}`;
+    g += `<path class="wr-full" d="M14 30H172"/><text class="wr-s wr-hl" x="96" y="25" text-anchor="middle">full</text>`;
+    g += `<path class="wr-zero" d="M${f(L(Y(ZERO)))} ${f(Y(ZERO))}H206"/><text class="wr-k wr-hl" x="133" y="147" text-anchor="middle">Day Zero, 13.5%</text>`;
+    g += y == null ? '<text class="wr-lcdt wr-hl" x="136" y="92" text-anchor="middle">?</text>' : `<text class="wr-lcdt wr-hl" x="132" y="${f(Y(y) - 6)}" text-anchor="middle">${y.toFixed(1)}%</text>`;
+    return g;
+  }
+
+  S.rig('damrig', (host, cfg, api) => {
+    const lo = cfg.from || 0, hi = cfg.to != null ? cfg.to : 7; let x = lo, off = false;
+    const w = el('div', 'rg'); host.appendChild(w);
+    w.innerHTML = '<div class="rg-stage"><svg class="rg-svg clp-svg" viewBox="0 0 340 162" role="img"></svg></div>';
+    const svg = w.querySelector('svg'), ctl = el('div', 'rg-ctl', '<span class="lab2" style="flex-basis:100%">Weeks after 5 December</span><button class="nw-step" type="button" data-d="-1" aria-label="The week before">−</button><span class="val" aria-live="polite"></span><button class="nw-step" type="button" data-d="1" aria-label="The next week">+</button>');
+    const read = el('div', 'rg-read'); read.setAttribute('aria-live', 'polite'); w.appendChild(read); w.appendChild(ctl);
+    w.appendChild(el('div', 'rg-small', 'Levels from the City of Cape Town’s weekly statements. Its six dams are drawn here as one.'));
+    const b = (t) => `<b style="font-family:var(--text);font-size:15px">${t}</b>`;
+    function draw() {
+      const q = DAMS[x], none = q.y == null; svg.innerHTML = dams(none ? null : q.y);
+      ctl.querySelector('.val').textContent = x;
+      ctl.querySelectorAll('[data-d]').forEach((e) => { e.disabled = off || (+e.dataset.d < 0 ? x <= lo : x >= hi); });
+      svg.setAttribute('aria-label', none ? `The dams, ${q.d}. No level was found for this week.` : `The dams, ${q.d}, ${q.y.toFixed(1)} per cent full. The city’s Day Zero is marked at 13.5 per cent.`);
+      read.innerHTML = `<span>Statement</span>${b(q.by != null ? q.d : 'none found')}<span>Dam level</span><b>${none ? '?' : `${q.y.toFixed(1)}%`}</b>`
+        + (q.by != null ? `<span>In the week</span>${b(`down by ${q.by.toFixed(1)}`)}` : none ? `<span>Week</span>${b(q.d)}` : `<span>From the next one</span>${b(`${q.from} = ${q.y.toFixed(1)}`)}`);
+    }
+    ctl.addEventListener('click', (ev) => { const e = ev.target.closest('[data-d]'); if (!e || off) return; x = clamp(x + +e.dataset.d, lo, hi); draw(); api.changed(); });
+    draw();
+    return {
+      read: () => damRow(x) || { bad: 'No level was found for this week, so there is nothing to record. A gap in a record is safer than a guess.' },
+      at: (v) => damRow(v),
+      set(v) { if (!damRow(v)) return null; x = v; draw(); return damRow(x); },
+      lock(on) { off = on; draw(); }, destroy() {},
+    };
+  });
+
+  /* damfig: { week }, the dams in one week, as a still figure */
+  S.widget('damfig', (host, cfg) => {
+    const q = DAMS[cfg.week || 0], w = el('div', 'rg'); host.appendChild(w);
+    w.innerHTML = `<div class="rg-stage"><svg class="rg-svg clp-svg" viewBox="0 0 340 162" role="img" aria-label="Cape Town’s dams drawn as one, ${q.y.toFixed(1)} per cent full on ${q.d}. A line marks 13.5 per cent.">${dams(q.y)}</svg></div>`;
+    return { ready: () => true, check: () => ({ ok: true }) };
+  });
+
+  S.waterrigs = { oxygen, pondRow, clock, caught, FLOW, DAMS };
 })();
