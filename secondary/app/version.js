@@ -7,8 +7,9 @@
 (function () {
   'use strict';
   window.Studio.VERSION = {
-    n: 154, date: '23 Dec 2026',
+    n: 155, date: '23 Dec 2026',
     log: [
+      [155, '23 Dec 2026', 'Day Zero, a third investigation for Water: read Cape Town’s own figures for its dams, forecast the day the taps would run dry, and find out why it never came. The Managing water lesson had the level of those dams wrong, and is corrected.'],
       [154, '23 Dec 2026', 'Five new bridges join Water to the other subjects: under the duckweed, a clear glass of well water, warm on top, a longer shower, and the pipe on the Causeway'],
       [153, '23 Dec 2026', 'Water gains its first two investigations: One pond, day and night, where a reading taken at 3 pm hides what happens before dawn, and What a shower uses, caught in a tub and timed'],
       [152, '23 Dec 2026', 'Five questions that join History to each of the other subjects: a graph of Singapore’s trade that gets steeper, a dry year and cholera, a scratch on a tin can, a cut in a rubber tree, and a dock that floats low and then high. They join the daily mix once both lessons are done.'],

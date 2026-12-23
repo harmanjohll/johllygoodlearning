@@ -182,13 +182,17 @@
      a day in 2003, 155 in 2009; the target for 2030 was lowered from
      140 to 130 in October 2018, Singapore Green Plan 2030) are from the
      Wikipedia article Water supply and sanitation in Singapore (read
-     19 and 20 Dec 2026). Cape Town (three dry winters from 2015; dams
-     at 14 to 29% from mid 2017 to mid 2018; Day Zero; a limit of 50
+     19 and 20 Dec 2026). Cape Town (three dry winters from 2015;
+     Day Zero; a limit of 50
      litres a person a day from February 2018, a third of the United
      Kingdom's average of 150; use cut by more than half; desalination
      plans dropped as too costly, one plant about a third of the
-     city's budget; rain from June 2018) is from the Wikipedia article
-     Cape Town water crisis (read 20 Dec 2026). That desalination uses
+     city's budget) is from the Wikipedia article Cape Town water crisis
+     (read 20 Dec 2026). That article also says the dams stood at 14 to
+     29% from mid 2017; the city's own statements do not bear this out
+     (38.5% on 30 October 2017, about 20% in late April 2018), so the
+     lesson follows the city, and so it does for the rain, which came
+     from late May, and for the farms. That desalination uses
      a great deal of energy is general knowledge, not stated in the
      articles read (the Wikipedia article Desalination could not be
      fetched); the Singapore article supports it only in part: the
@@ -200,6 +204,23 @@
    Investigation: sampling at one site through time, water quality
    tests, temporal patterns, evaluating a method; and, from GQ4,
    reducing how much water is used and evaluating a strategy.
+   - Day Zero uses the City of Cape Town's own statements (media and
+     news, www.capetown.gov.za, 16 November 2017 to 25 June 2018) for
+     every dam level, every forecast of the date and the city's use of
+     water, and its report Water Outlook 2018, revisions 24 (17 April)
+     and 25 (20 May), for how the date was worked out (the
+     “fortnightly trend of weekly dam storage change”, in the statement
+     of 20 February, carried on to 13.5% with no rain and no change in
+     use; the average of the last two falls gives each date in our table
+     to within four days), for the share taken by farms (48% on 22
+     January, 4% by 22 March) and the weekly falls beside it (1.4 and
+     0.4), and for why
+     the date moved: supply to farms shut off once their yearly share
+     was used, a gift of water from another valley in February, and
+     less used in the towns. The city's use is 608 million litres a day
+     (23 January) and 511 (12 March); it was 1,130 in 2014. Levels for
+     three weeks are worked back from the statement after; none was
+     found for the week of 26 December. All read 23 Dec 2026.
    - One pond, day and night is modelled, not measured. Its oxygen
      follows a simple balance (made by algae in the light, used by
      everything living at every hour, exchanged slowly with the air),
@@ -245,6 +266,9 @@
   };
   /** What a shower uses: litres in a minute from his own line of best fit, or the model's. */
   const minuteOf = (lab) => (lab.fit ? Math.round((lab.fit.m * 60 + lab.fit.c) * 10) / 10 : 9);
+  /** Where his line reaches 13.5%, in weeks after 5 December 2017, to 0.1; and the date that many weeks on. */
+  const zeroOf = (lab) => { const L = lab && lab.fit && lab.fit.m < 0 ? lab.fit : { m: -1.114, c: 35.25 }; return Math.round((13.5 - L.c) / L.m * 10) / 10; };
+  const dateAt = (w) => { const d = new Date(Date.UTC(2017, 11, 5 + Math.round(w * 7))); return `${d.getUTCDate()} ${['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'][d.getUTCMonth()]}`; };
   const IMAGINED = 'An imagined valley and its people, drawn in the studio. The river is not a real place.';
 
   /* ---------- one river, three views: the clips ---------- */
@@ -1091,12 +1115,12 @@
             hint: 'Read the desalination row: when is it ready?',
             why: `Building takes years, so new technology is a ${term('long term')} strategy. Next year only saving water and imports can help: ${term('short term')} strategies act at once. A good plan needs both.` },
           { type: 'choice', title: 'Day Zero',
-            text: 'From 2015 Cape Town, in South Africa, had three dry winters in a row, and from the middle of 2017 its dams were only 14 to 29% full. The city warned of Day Zero, when most taps would be turned off. Step by step it cut the water each person could use, to 50 litres a day in February 2018: a third of the average in the United Kingdom.',
+            text: 'From 2015 Cape Town, in South Africa, had three dry winters in a row, and by late April 2018 its dams were only a fifth full. The city warned of Day Zero, when most taps would be turned off. Step by step it cut the water each person could use, to 50 litres a day in February 2018: a third of the average in the United Kingdom.',
             ask: 'The city’s daily use fell by more than half, and Day Zero never came. Which strategy did Cape Town lean on?',
             options: ['Reducing consumption', 'Importing water', 'Desalination', 'Laws against pollution'], answer: 0,
-            wrong: { 1: 'Farmers gave some water from their own dam, but that was a small part of it. What did each person have to do?', 2: 'Only three small, temporary plants were built. What did each person have to do?', 3: 'The water was not polluted: there was too little of it. What did each person have to do?' },
+            wrong: { 1: 'Farmers did give some water from their own dam. What did the city ask each person to do?', 2: 'Only three small, temporary plants were built. What did each person have to do?', 3: 'The water was not polluted: there was too little of it. What did each person have to do?' },
             hint: 'What did the limit of 50 litres ask each person to do?',
-            why: 'Saving water acts at once, which a city in a crisis needs. Cape Town built three small desalination plants too, but dropped its plans for a large one because the water would cost too much: it would have cost about a third of the city’s budget. Rain from June 2018 began to refill the dams.' },
+            why: 'Saving water acts at once, which a city in a crisis needs. The farms that share its dams used much less too, once their share for the year ran out. Cape Town built three small desalination plants, but dropped its plans for a large one, which would have cost about a third of the city’s budget. Good rain from late May 2018 began to refill the dams.' },
           { type: 'sort', title: 'Strength or limit?',
             ask: 'Sort each statement.', bins: ['A strength', 'A limit'],
             items: [['Desalination works whatever the rain', 0], ['Desalination uses a great deal of energy', 1], ['Imports are cheap and already flowing', 0], ['Imports depend on another country’s agreement', 1], ['Saving water costs little and acts at once', 0], ['Saving water makes no new water', 1], ['Laws against pollution make stored water fit to use again', 0], ['Laws against pollution work only if people keep them', 1]],
@@ -1363,8 +1387,8 @@
         points: ['Imported water depends on another country, and the agreement will end', 'Its own catchments depend on the rain, and a small island has little land to collect it', 'Reclaimed water and desalination depend on neither the rain nor another country', 'A limit: they cost more than imported water and use a great deal of energy, so a mix of sources is kept'],
         model: 'Imported water from Johor is cheap, but it depends on another country, and the agreement ends in 2061. Singapore’s own catchments depend on the rain, and a small island has little land to collect it on. Reclaimed water and desalinated water depend on neither, so they make the supply secure in a dry year and after the agreement ends. Their limit is that they cost more than imported water and use a great deal of energy, which is why Singapore keeps all four of its national taps.' },
       { q: 'Using Cape Town as an example, evaluate saving water as a strategy for a city in a drought.', marks: 4,
-        points: ['Cape Town cut the water each person could use, to 50 litres a day, and the city’s daily use fell by more than half', 'A strength: it acts at once and costs little, so Day Zero was avoided', 'A limit: it makes no new water, and it is hard on households', 'A judgement: it is essential in the short term, but a city also needs long term sources'],
-        model: 'In its drought, Cape Town cut the water each person could use, step by step, to 50 litres a day, and the city’s daily use fell by more than half. Saving water acts at once and costs little, which is why Day Zero, when most taps would have been turned off, never came. But it makes no new water, and living on 50 litres a day is hard on every household. So saving water is essential in the short term, but a city in a dry region also needs long term sources that do not depend on the rain.' },
+        points: ['Cape Town cut the water each person could use, to 50 litres a day, and the city’s daily use fell by more than half', 'A strength: it acts at once and costs little, and it helped to keep Day Zero away', 'A limit: it makes no new water, and it is hard on households', 'A judgement: it is essential in the short term, but a city also needs long term sources'],
+        model: 'In its drought, Cape Town cut the water each person could use, step by step, to 50 litres a day, and the city’s daily use fell by more than half. Saving water acts at once and costs little, and it helped to keep away Day Zero, when most taps would have been turned off. But it makes no new water, and the dams filled again only when it rained, and living on 50 litres a day is hard on every household. So saving water is essential in the short term, but a city in a dry region also needs long term sources that do not depend on the rain.' },
     ],
 
     simulate: [
@@ -1649,6 +1673,147 @@
             text: 'You could try this at home with a pail and a phone to time it. Ask first, use cool water, and keep what you catch for the plants or the floor.',
             ask: 'What would you find out next?',
             ideas: ['How much water does the shower at my home use in a minute?', 'How much water runs away before the shower is warm?', 'Do people in my family know how long their showers are?', 'Which uses more in a day at home, the shower or the washing machine?'] },
+        ] },
+
+      /* a line carried on to a date, then a slope that changes: what a forecast is, and what it is not */
+      { id: 'dayzero', shape: 'linear', title: 'Day Zero', mins: 20,
+        question: 'How can a city say when its taps will run dry, and why might that day never come?',
+        finding: 'From early December to late January the dams of Cape Town lost about 1.1 percentage points a week. That line, carried on, reaches 13.5% in April, and the city’s own forecast said 12 April. Then the fall slowed to about half a point a week, as farms used up their share for the year and the city used less, and the same sum gave late July. A forecast like this carries on the pattern of the weeks behind it. It holds only for as long as nothing changes.',
+        sets: { data: 'to 23 January', data2: 'from 30 January' },
+        vars: {
+          x: { label: 'time after 5 December', unit: 'weeks', min: 0, max: 24, major: 4, minor: 1, dp: 0 },
+          y: { label: 'dam level', unit: '%', min: 10, max: 40, major: 5, minor: 1, dp: 1 },
+          guide: { fn: () => 13.5, at: 10, dy: -5, label: 'Day Zero, 13.5%' },
+          key: 'tr',
+        },
+        model: (w) => 35.25 - 1.114 * w,
+        model2: (w, lab) => { if (w < 8) return NaN; const d = Studio.inq.sorted(lab, 'data2'), L = d.length > 2 ? Studio.inq.lsq(d) : { m: -0.49, c: 29.95 }; return L.m * w + L.c; },
+        links: [
+          { to: 'lg-wman', text: 'Cape Town could not make it rain, so it had to use less. Here you see how much that was worth, and who else was drawing on the same dams.' },
+          { to: 'lg-budget', text: 'A dam is a store. With no rain coming in, its level falls as fast as water is taken out.' },
+          { to: 'lm-linf', text: 'The same fall every week makes a straight line, and a straight line can be carried on.' },
+          { to: 'm-pct', text: 'A fall from 35.1% to 34.2% is a fall of 0.9 percentage points.' },
+        ],
+        screens: [
+          { type: 'predict', title: 'A long dry summer',
+            text: 'Cape Town, in South Africa, gets most of its rain in winter, from about May to August. In December 2017, after three dry winters, the six big dams that supply it were 35% full, and the dry summer had only begun.',
+            fig: { type: 'damfig', week: 0 },
+            ask: 'With almost no rain, how would you expect the level to fall?',
+            options: ['By about the same amount each week', 'By less and less each week', 'By more and more each week', 'Hardly at all, then all at once'], keepOrder: true,
+            after: 'Your prediction is saved. The city told everyone the level of its dams, week by week, so you can test it.' },
+
+          { type: 'choice', title: 'A date for the last day',
+            text: 'The city made a plan. If the dams fell to 13.5%, it would turn off most taps, and people would queue for water at about 200 places. It called that day Day Zero, and it wanted to tell everyone when to expect it.',
+            ask: 'How could it work out a date for a day that had not come yet?',
+            options: ['Find how fast the level is falling, and carry that on', 'Find the date when the dams were lowest the year before', 'Wait until the dams reach 13.5%, and announce the date', 'Share the water left in the dams among all the people'], answer: 0,
+            wrong: { 1: 'Were the dams just as full the year before, and was the city using just as much?', 2: 'By then it would be too late to prepare. What do the city’s own figures show each week?', 3: 'That gives litres for each person. What would turn it into a date?' },
+            hint: 'The city knew the level this week, last week and the week before.',
+            why: 'It took the fall over the last few weeks and carried it on, with no rain and no change in how much was used. Carrying a pattern on past your last reading is called extrapolation. You are going to do the same.' },
+
+          { type: 'run', title: 'Read the statements',
+            ask: 'Step through the city’s statements, and record the dam level for at least six weeks.',
+            rig: { type: 'damrig', from: 0, to: 7 }, need: 6, max: 8, spread: 7,
+            start: 'The first statement is from 5 December 2017. Record its level.', more: 'Move to another week, and record its level.',
+            auto: [0, 1, 2, 4, 5, 6, 7],
+            why: 'You have readings from early December to late January. There is a gap where no statement was found. That happens with records, and a line through the others will carry you across it.' },
+
+          { type: 'plot', title: 'Plot the weeks',
+            text: 'The scale up the side starts at 10%, so that a small fall can be seen.',
+            ask: 'Plot each level as a cross: across to the week, then up to the level.' },
+
+          { type: 'trend', title: 'The pattern',
+            ask: 'Which describes your crosses best?',
+            options: ['Close to a straight line, sloping down', 'A curve that falls more and more steeply', 'A curve that falls, then levels off', 'Flat at first, then a sudden drop'], answer: 0,
+            wrong: { 1: 'Compare the first two weeks with the last two. Did the level fall by much more?', 2: 'Has the fall slowed by the last few crosses?', 3: 'Look at the first two crosses. Had the level already begun to fall?' },
+            why: 'The level fell by about 1 percentage point in most weeks. The falls differ a little, with the heat and with how much people used.' },
+
+          { type: 'fitline', title: 'Carry the line on', tol: 0.5,
+            text: 'Your line runs on past your last cross, all the way across the paper.',
+            ask: 'Drag the two ends of the line until it runs through the middle of your crosses.',
+            why: 'Past 23 January there are no crosses, only your line. From there on it is a forecast.' },
+
+          { type: 'verdict', ask: 'Does this support your prediction?', truth: [0],
+            yes: 'It does. With almost no rain coming in and much the same amount taken out, the level went down in nearly even steps.',
+            no: 'It does not. With almost no rain coming in and much the same amount taken out, the level went down in nearly even steps.' },
+
+          { type: 'number', title: 'Your Day Zero',
+            fig: { type: 'iqgraph', fit: true },
+            ask: 'How many weeks after 5 December does your line reach 13.5%? Read it from the graph.',
+            answer: (lab) => zeroOf(lab), tol: 1, unit: 'weeks',
+            hint: 'Find where your line crosses the dotted line, then read straight down.', hint2: 'Each small square across is one week.',
+            why: (lab) => `Your line gets there after about ${Math.round(zeroOf(lab))} weeks, close to ${dateAt(zeroOf(lab))}. On 23 January the city’s own forecast was 12 April, a little over 18 weeks after 5 December.` },
+
+          { type: 'choice', title: 'How far back to look',
+            text: 'The city used only the last two weeks each time. By 23 January the level had fallen by 1.0 and then by 1.4 points. Over the whole seven weeks the average was about 1.1.',
+            ask: 'What does it do to a forecast, to use only the latest weeks?',
+            options: ['It follows a change sooner, but one odd week can swing it', 'It is always closer to the truth, as old weeks do not count', 'It makes no difference, as the crosses are nearly in a line', 'It always gives a later date, as there are fewer readings'], answer: 0,
+            wrong: { 1: 'Suppose one of those two weeks was very hot. What would the forecast do?', 2: 'Try it. Is 1.2 points a week the same as 1.1, after ten more weeks?', 3: 'Here the last two weeks fell faster than the average. Would that bring the date closer, or push it back?' },
+            hint: 'What if one of the last two weeks was unusually hot?',
+            why: 'Two weeks react quickly and jump about. Seven weeks are steadier and slower to notice a change. People who forecast have to choose between the two, and good ones say which they chose.' },
+
+          { type: 'run', set: 'data2', title: 'What happened next',
+            text: 'That was how things stood on 23 January. The statements go on.',
+            ask: 'Record at least six more weeks, up to the end of March.',
+            rig: { type: 'damrig', from: 8, to: 16 }, need: 6, max: 9, spread: 7,
+            start: 'This statement is from 30 January 2018. Record its level.', more: 'Move to another week, and record its level.',
+            auto: [8, 9, 10, 11, 13, 14, 16],
+            why: 'These are the same dams, reported in the same way by the same city, so the two sets can be compared.' },
+
+          { type: 'plot', set: 'data2', title: 'Your line and the next weeks',
+            ask: 'Your first weeks are there as crosses, with your line. Plot each later week as a ring.' },
+
+          { type: 'number', title: 'A slower fall',
+            text: 'The rings leave your line. The level was 26.3% on 30 January and 22.2% on 27 March, eight weeks later.',
+            fig: { type: 'iqgraph', fit: true },
+            ask: 'On average, by how many percentage points did it fall in a week?', answer: 0.51, tol: 0.03, unit: 'points',
+            slips: [{ v: 4.1, tol: 0.05, say: 'That is the fall over all eight weeks. How much is it for one?' }],
+            hint: 'Find the whole fall first, then share it over eight weeks.',
+            why: 'The level fell by 26.3 − 22.2 = 4.1 points in 8 weeks, which is about 0.5 a week. Up to 23 January it was about 1.1.' },
+
+          { type: 'number', title: 'A new Day Zero',
+            text: 'Day Zero has now moved off your graph paper, so work it out. Take a fall of 0.5 points a week, from 22.2% on 27 March.',
+            ask: 'About how many more weeks until the level reaches 13.5%?', answer: 17.4, tol: 0.6, unit: 'weeks',
+            slips: [{ v: 44.4, tol: 0.6, say: 'That is how long until the dams are empty. Day Zero comes at 13.5%.' }, { v: 8.7, say: 'That is how many points are left to lose. How many weeks is that, at half a point a week?' }, { v: 4.35, tol: 0.06, say: 'Half a point goes in one week. How many weeks do 8.7 points take?' }],
+            hint: 'How many points are left between 22.2% and 13.5%?', hint2: 'There are 8.7 points to lose, at half a point each week.',
+            why: '22.2 − 13.5 = 8.7 points, and 8.7 ÷ 0.5 = 17.4 weeks, which is late July. By then it should have been raining for months. That is why, on 7 March, the city said it no longer made sense to forecast a date without the rain.' },
+
+          { type: 'choice', title: 'Why the date ran away',
+            text: 'In six weeks the level fell by less than 4 points, but the date moved by more than four months.',
+            fig: { type: 'datatable', title: 'The city’s forecasts', cols: ['Statement', 'Dam level', 'Day Zero'], rows: [['23 January', '27.2%', '12 April'], ['5 February', '25.5%', '11 May'], ['13 February', '24.9%', '4 June'], ['20 February', '24.4%', '9 July'], ['7 March', '23.6%', '27 August']] },
+            ask: 'Why did the date move so far?',
+            options: ['A gentler slope takes much longer to come down to 13.5%', 'The city found that its sums in January had been wrong', 'Rain had begun to fill the dams again by early February', 'The city lowered the level at which it would shut the taps'], answer: 0,
+            wrong: { 1: 'Your own line gave a date in April as well. What changed after January?', 2: 'Look down the middle column. Did the level ever go up?', 3: 'It was 13.5% all along. What changed on your graph?' },
+            hint: 'Put a ruler on the graph and tilt it a little. What happens to the place where it crosses 13.5%?',
+            why: 'On 23 January there were 13.7 points left to lose. At 1.2 a week, the average of the last two weeks, they last about 11 weeks. By 7 March there were only 10.1 left, but at 0.4 a week they last about 25. A small change in the slope makes a large change far ahead, which is why the city worked out the date again every week.' },
+
+          { type: 'choice', title: 'Who bent the line?',
+            text: 'Farms and other towns draw on the same dams as the city. At the end of January farms began to run out of their share for the year, and their supply was shut off.',
+            fig: { type: 'datatable', title: 'Before and after', cols: ['', 'Late January', 'March'], rows: [['Fall in the dams in a week', '1.4 points', '0.4 points'], ['Farms’ share of the water used', '48%', '4%'], ['Water used by the city in a day', '608 million L', '511 million L']] },
+            ask: 'What does the table show about who slowed the fall?',
+            options: ['The farms most of all, and the city as well', 'The city alone, as people used less each day', 'The farms alone, as the city used just as much', 'Nobody, as the level was still falling in March'], answer: 0,
+            wrong: { 1: 'Look at the second row. What happened to the farms’ share?', 2: 'Look at the last row. Did the city use as much in March?', 3: 'It was still falling, but look at the first row. Was it falling as fast?' },
+            hint: 'Compare the two columns, one row at a time. Which row changed most?',
+            why: 'Farms went from nearly half of the water used to almost none, while the city’s use fell by about a sixth. Farmers in another valley gave some of their water in February too. People often say that the citizens of Cape Town beat Day Zero by themselves. They did halve their use, but over four years. The bend in these few weeks owes more to the farms.' },
+
+          { type: 'choice', title: 'Was the city wrong?',
+            text: 'Day Zero never came. The level reached about 20% in late April, and good rain from late May took it to 42.7% by 25 June.',
+            ask: 'Was the forecast of 12 April wrong?',
+            options: ['No. It said what would happen if nothing changed, and things changed', 'Yes. The day came and went, so the city must have done its sums badly', 'Yes. A forecast that does not come true was a false alarm from the start', 'No. The day did arrive, but by then nobody was paying attention to it'], answer: 0,
+            wrong: { 1: 'You did the same sum from the same figures. What did you get?', 2: 'What did the forecast say about rain, and about how much people used?', 3: 'Day Zero meant 13.5%. How low did the dams go?' },
+            hint: 'What did the city take for granted when it carried the line on?',
+            why: 'Every forecast of this kind has an “if” inside it. Here it was: if there is no rain, and if everyone goes on using as much. The city told people so that some of them would change what they did. When a warning works, the thing it warned of may never happen.' },
+
+          { type: 'write', title: 'Write your conclusion',
+            ask: 'A friend says, “Day Zero was a false alarm. It never came.” Answer your friend, with evidence from your graph.',
+            placeholder: 'What the forecast said, what changed, and what that means for a forecast.',
+            starters: ['Up to 23 January the level', 'Carried on, that line', 'After that,', 'So the forecast'],
+            points: ['The forecast carried on a steady fall of about 1.1 points a week, which reaches 13.5% in April.', 'Evidence that the fall slowed: about 0.5 points a week after 30 January.', 'A reason: farms had used up their share, the city used less, and later it rained.', 'A judgement: the forecast was sound for as long as nothing changed.'],
+            model: (lab) => `Up to 23 January the dams fell by about 1.1 percentage points a week, in nearly a straight line. Carried on, my line reaches 13.5% close to ${dateAt(zeroOf(lab))}, and the city said 12 April, so the warning was built on real figures. After that the fall slowed to about 0.5 points a week, because farms had used up their share of the water and the city was using less. Later the winter rain came. So the forecast was not a false alarm. It showed what would happen if nothing changed, and then things changed, partly because people had been warned.` },
+
+          { type: 'next', title: 'Your next question',
+            text: 'You could try this with a phone. Write down its battery level every half hour, forecast when it will reach 20%, and see what bends the line.',
+            ask: 'What would you find out next?',
+            ideas: ['How well can I forecast when my phone will need charging?', 'Do dams fall faster in a hot week than in a cool one?', 'How full are the reservoirs that supply Singapore?', 'What would Day Zero have been if the farms had kept drawing water?'] },
         ] },
     ],
 
