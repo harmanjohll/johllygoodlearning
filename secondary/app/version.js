@@ -7,8 +7,9 @@
 (function () {
   'use strict';
   window.Studio.VERSION = {
-    n: 148, date: '23 Dec 2026',
+    n: 149, date: '23 Dec 2026',
     log: [
+      [149, '23 Dec 2026', 'Geometry is complete: the sailor’s trick, which shapes cover a floor, and five questions that join Geometry to the other subjects'],
       [148, '23 Dec 2026', 'The first two Geometry investigations. Measure the way round the Earth with a pole and its shadow, then give a flat Earth a fair test. And set a robot off to move, turn and repeat: does it always come home?'],
       [147, '22 Dec 2026', 'Your answers are read as you write them: units, symbols, commas and fractions all count, and an answer the studio cannot read is asked about, never marked wrong. Facts were checked in every topic, and the ones that were out of date are put right.'],
       [146, '22 Dec 2026', 'Mensuration is complete for Secondary One. How big is a leaf, when it has no base and no height? What is the shape of a jar that you may never see? Two new investigations, and five bridges to Geography, Chemistry, Biology and Physics.'],

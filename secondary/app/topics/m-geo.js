@@ -28,6 +28,21 @@
    goes beyond G1 only in using a proportion he has from Ratio.
    robot: spirolaterals and Frank Odds, 1962, from Wikipedia (Spirolateral).
    The rule with the LCM joins G1 to N1 and goes beyond the syllabus wording.
+   bow: doubling the angle on the bow, and bow and beam bearings, are defined
+   in Bowditch, The American Practical Navigator (2002, a work of the US
+   government, glossary, on Wikisource), which also says that the method
+   leaves out drift and current. The run and the distance are each worked out
+   from where the boat is, never from the rule; the distance carries a small
+   fixed error of up to 0.1 km, and the rig says why. Raffles Lighthouse (1855)
+   and the nautical mile (1852 m, first a sixtieth of a degree of latitude) are
+   from Wikipedia. Isosceles triangle and exterior angle are G1.4.
+   tiles: that only three regular polygons tile, that every triangle and
+   quadrilateral does, the 15 known pentagons, and Cairo's pavings are from
+   Wikipedia (Tessellation, Pentagonal tiling, Cairo pentagonal tiling), with
+   Marjorie Rice (1975 to 1977) from her own article there. The pentagon drawn
+   has angles of 120, 90, 120, 90 and 120 degrees; the one paved in Cairo is
+   another of the same family, so the screen says a version of it. Tiling goes
+   beyond the syllabus wording and uses only G1's angle sums.
    Copy rule: no hyphens or dashes in any visible text.
    ========================================================= */
 (function () {
@@ -956,6 +971,257 @@
           { type: 'next', title: 'Your next question',
             ask: 'What would you investigate next?',
             ideas: ['Which turns between 100° and 110° need the most moves?', 'Can the robot draw a star with six points in one go?', 'What do the programmes do if it turns 60° each time in place of 90°?', 'What happens if it turns left 90°, then right 30°, over and over?'] },
+        ] },
+
+      { id: 'bow', shape: 'direct', title: 'The sailor’s trick', mins: 17,
+        question: 'How can a sailor tell how far away a lighthouse is, with only an angle and a log?',
+        finding: 'Take the angle between the way the boat is heading and the lighthouse. Hold a straight course until that angle has doubled. The distance you have sailed is then equal to the distance to the lighthouse. It works from any first angle below 90°, because the boat’s two positions and the lighthouse make an isosceles triangle.',
+        sets: { data: 'measured' },
+        vars: {
+          x: { label: 'distance sailed', unit: 'km', min: 0, max: 7, major: 1, minor: 0.2, dp: 1, tol: 0.15 },
+          y: { label: 'distance to lighthouse', unit: 'km', min: 0, max: 7, major: 1, minor: 0.2, dp: 1 },
+          cols: [{ k: 'a', label: 'first angle', unit: '°', dp: 0 }, { k: 'b', label: 'second angle', unit: '°', dp: 0 }, { k: 'x', label: 'sailed', unit: 'km', dp: 1 }, { k: 'y', label: 'to lighthouse', unit: 'km', dp: 1 }],
+          key: 'tl',
+        },
+        model: (x) => x,
+        links: [
+          { to: 'lm-poly', text: 'The exterior angle of a triangle is the sum of the two angles facing it. Double the first angle, and those two have to be equal.' },
+          { to: 'lm-linf', text: 'Your line is y = x. It passes through the origin with a gradient of 1, so the two distances are always the same.' },
+          { to: 'lp-ray', text: 'Light from the lighthouse travels in a straight line, so the direction you see it in is the direction it lies in. Without that, no angle at sea could be trusted.' },
+        ],
+        screens: [
+          { type: 'say', title: 'How far is that light?',
+            text: ['Raffles Lighthouse has stood on a small island south of Singapore since 1855. From a boat you can see it easily. How far away it is, your eyes cannot tell you.',
+              `What you can measure is an angle. The front of a boat is its bow, and the angle between the way it is heading and the lighthouse is called the ${term('angle on the bow')}. Here it is 35°.`],
+            fig: { type: 'bowfig', a: 35, start: true, first: '35°', aria: 'A chart seen from above. A boat is heading to the right. A straight line joins it to a lighthouse, and the angle between that line and the way the boat is heading is 35 degrees' } },
+
+          { type: 'number', title: 'Warm up',
+            text: 'BCD is a straight line.',
+            fig: tri([40, 35, 105], { A: '40°', B: '35°', D: 'x', Dc: 'c' }, { ext: true, aria: 'Triangle ABC with side BC extended to D. Angle A is 40 degrees, angle B is 35 degrees, and the exterior angle ACD is x' }),
+            ask: `Find ${X}.`, unit: '°', answer: 75,
+            hint: 'It is an exterior angle of the triangle. Which two angles face it?',
+            why: `${M('x = 40° + 35° = 75°')} (ext. ∠ of △). Keep this one ready. You will need it at sea.` },
+
+          { type: 'predict', title: 'Wonder',
+            text: 'The boat holds one straight course. You take the angle on the bow, sail on until that angle has doubled, and stop. An instrument called a log tells you how far you have sailed.',
+            ask: 'How will the distance you sailed compare with the distance to the lighthouse now?',
+            options: ['The two distances will be equal', 'You will have sailed half as far', 'You will have sailed twice as far', 'It will depend on the first angle'],
+            after: 'Your prediction is saved. Now go to sea.' },
+
+          { type: 'run', title: 'Sail until it doubles',
+            text: 'Choose a first angle, and choose where the lighthouse stands. Then sail on until the angle has doubled. For this experiment a radar gives the true distance, so we can judge the trick.',
+            ask: 'Record at least six runs. Change both the first angle and the place of the lighthouse.',
+            rig: { type: 'bowrig' }, need: 6, max: 10,
+            enough: (lab, set) => { const R = lab[set], xs = R.map((r) => r.x), n = (k) => new Set(R.map((r) => r[k])).size; return n('p') < 2 ? 'The lighthouse has stood at the same distance from your path every time. Move it, and try again.' : n('a') < 4 ? 'You have tried only a few first angles. Try some more.' : Math.max(...xs) - Math.min(...xs) < 2 ? 'Your runs are all about the same length. Move the lighthouse further out, or choose a small first angle, for a longer one.' : ''; },
+            start: 'Set the two choices, sail, then record.', more: 'Change the first angle or the lighthouse, and sail again.',
+            auto: [[75, 3], [30, 1], [15, 1], [20, 3], [60, 2], [25, 2], [40, 3]],
+            why: 'You changed the angle and you changed the place, so if a pattern shows, it cannot belong to one lucky angle.' },
+
+          { type: 'plot', title: 'Plot it',
+            ask: 'Plot each run: across to the distance sailed, then up to the distance to the lighthouse.' },
+
+          { type: 'fitline', title: 'Draw the line of best fit',
+            ask: 'Drag the two ends of the line until it runs through the middle of your crosses.',
+            why: 'Your crosses sit close to one straight line through the origin, whichever first angle they came from.' },
+
+          { type: 'verdict', ask: 'Do your readings support your prediction?', truth: [0],
+            yes: 'They do. For every run the two distances agree to within 0.1\u00a0km, whatever angle you began with.',
+            no: 'They overturned it, and that is worth knowing. For every run the two distances agree to within 0.1\u00a0km, whatever angle you began with.' },
+
+          { type: 'number', title: 'Look at one run',
+            text: 'The boat is at A when the angle is 25°. It is at B when the angle is 50°. The lighthouse is at L.',
+            fig: { type: 'bowfig', a: 25, first: '25°', second: '50°', top: 'x', names: ['A', 'B', 'L'], aria: 'Triangle ABL. A boat sails from A to B along a straight line. At A the angle to the lighthouse L is 25 degrees. At B the angle between the boat’s path ahead and the line to L is 50 degrees. The angle at L between the two lines of sight is x' },
+            ask: `What is the angle ${X} at the lighthouse?`, unit: '°', answer: 25,
+            hint: 'The 50° is an exterior angle of triangle ABL.', hint2: `So ${M('x + 25° = 50°')}.`,
+            why: `${M('x = 50° − 25° = 25°')} (ext. ∠ of △). Look at A again. The angle there is 25° too.` },
+
+          { type: 'choice', title: 'Now for every angle',
+            text: `Call the first angle ${M('a')}. The second is then ${M('2a')}.`,
+            fig: { type: 'bowfig', a: 25, first: 'a', second: '2a', names: ['A', 'B', 'L'], aria: 'Triangle ABL. A boat sails from A to B along a straight line. The angle on the bow is a at A and 2a at B, and the lighthouse is at L' },
+            ask: 'Why must AB and BL be equal?',
+            options: [`The angles at A and L are both ${M('a')}, so the sides facing them are equal`, `The angles at A and B are both ${M('a')}, so the sides facing them are equal`, `The angle at B is ${M('2a')}, so BL has to be twice as long as AL`, 'All three angles are equal, so all three sides are equal'], answer: 0,
+            wrong: { 1: `The boat turns the angle ${M('2a')} at B. Which corner of the triangle has the same angle as A?`, 2: 'Do sides grow in step with angles? Measure AL and BL with your eye.', 3: 'In the last picture two of the angles were 25°. Was the third?' },
+            hint: 'Find the angle at L, as you did for 25°.',
+            why: `The angle at L is ${M('2a − a = a')} (ext. ∠ of △), the same as the angle at A. So triangle ABL is isosceles and AB = BL. We used no number at all, so this is true for every first angle. Your readings suggested it, and this proves it.` },
+
+          { type: 'aim', title: 'As far at the end as at the start',
+            text: 'In most runs the lighthouse is nearer, or further, at the end than it was at the start. You want it to be exactly as far away at both.',
+            ask: 'What first angle should you choose?',
+            rig: { type: 'bowrig', aim: true, p: 2 }, unit: '°', range: [15, 75], whole: true, notWhole: 'Give a whole number of degrees.',
+            outside: () => 'This boat takes a first angle from 15° to 75°. Check your working.',
+            before: 'Work it out first. Then the boat sails from your angle.',
+            answer: 60, goal: (r) => (r.a === 60 ? '' : `It was ${r.s.toFixed(2)}\u00a0km away at the start, and it is ${r.y.toFixed(2)}\u00a0km away at the end.`),
+            hint: 'You know that AB = BL. Now you want AL to be equal to them too.', hint2: 'All three sides are equal. What is each angle of such a triangle?',
+            why: 'With AB, BL and AL all equal, the triangle is equilateral and each angle is 60°. The boat sailed it, and all three distances came out at 2.31\u00a0km.' },
+
+          { type: 'number', title: 'The trick on land',
+            text: 'A tree stands across a river. You walk along your bank in a straight line. When you begin, the tree is at 45° to your path. After 38\u00a0m it is at 90°.',
+            fig: { type: 'bowfig', a: 45, land: true, first: '45°', second: '90°', sail: '38\u00a0m', left: '?', aria: 'A river seen from above. A path of 38 metres runs along the near bank. From the start of the path a tree on the far bank is at 45 degrees. From the end of the path it is at 90 degrees, straight across' },
+            ask: 'How far away is the tree now?', unit: 'm', answer: 38,
+            hint: 'What has happened to the angle?',
+            why: `45° has doubled to 90°, so the tree is as far away as you have walked: 38\u00a0m. You have measured across a river without getting wet. At sea this pair has its own name, bow and beam bearings.` },
+
+          { type: 'number', title: 'When will it be straight across?',
+            text: 'The angle on the bow doubles from 30° to 60° as the boat sails 6\u00a0km, from A to B. So BL is 6\u00a0km. At C the lighthouse will be straight across from the boat.',
+            fig: { type: 'bowfig', a: 30, first: '30°', second: '60°', sail: '6\u00a0km', left: '6\u00a0km', foot: true, mirror: true, names: ['A', 'B', 'L', 'C'], aria: 'Triangle ABL with AB and BL both 6 kilometres, and angles of 30 degrees at A and 60 degrees at B. The boat’s path goes on to C, where a dashed line from L meets it at a right angle. A second dashed line is the reflection of BL in the line LC' },
+            ask: 'How much further is it from B to C?', unit: 'km', answer: 3,
+            hint: 'The dashed line on the right is the reflection of BL in LC. What kind of triangle does it make with BL?', hint2: 'Its angles are all 60°, so every side is 6\u00a0km. C is halfway along one side.',
+            why: 'BL and its reflection make an equilateral triangle with sides of 6\u00a0km. C is the midpoint of the bottom side, so BC is 3\u00a0km. So the crew knows in advance where they will be when the lighthouse is straight across.' },
+
+          { type: 'number', title: 'What the log misses',
+            text: 'This boat’s log measures how far it moves through the water. The log says 3\u00a0km between the two angles. But a current was running the same way as the boat, and it carried the boat another 0.5\u00a0km forward.',
+            ask: 'How far away is the lighthouse really?', unit: 'km', answer: 3.5,
+            hint: 'Which length in the triangle has to be right: the one through the water, or the one from A to B?', hint2: 'The boat has really gone 3 + 0.5\u00a0km from A to B.',
+            why: 'AB is 3.5\u00a0km, so BL is 3.5\u00a0km. A crew that trusts the log would think the lighthouse is half a kilometre nearer than it is. If the current ran against the boat, they would think it further away than it is, and that is the dangerous mistake.' },
+
+          { type: 'number', title: 'A sailor’s mile',
+            text: 'Sailors measure in nautical miles. A nautical mile began as one sixtieth of a degree round the Earth. Take the whole way round, 360°, as 40\u00a0000\u00a0km.',
+            ask: 'How many kilometres is one nautical mile? Give your answer to 2 decimal places.', unit: 'km', answer: 1.85, tol: 0.006,
+            hint: 'First find how far one degree is.', hint2: `${M('40\u00a0000 ÷ 360 ≈ 111.1')}, and that is 60 nautical miles.`,
+            why: `${M('40\u00a0000 ÷ 360 ÷ 60 ≈ 1.85')}. Today it is fixed at exactly 1852\u00a0m. A degree is a distance as well as an angle, so a sailor can read distances straight off the side of a chart.` },
+
+          { type: 'write', title: 'Write your conclusion',
+            ask: 'How does the sailor’s trick work, and why?',
+            starters: ['To find the distance to a lighthouse, a sailor', 'In my readings,', 'It works for every first angle because', 'It would go wrong if'],
+            points: ['Claim: when the angle on the bow has doubled, the distance sailed equals the distance to the lighthouse.', 'Evidence: at least two runs with different first angles, with both distances.', 'Reasoning: the exterior angle at B is twice the angle at A, so the angle at L equals the angle at A, and the sides facing them are equal.'],
+            model: 'A sailor measures the angle on the bow and holds a straight course until it has doubled. The distance sailed is then the distance to the lighthouse. From 25° I sailed 2.6 km and the lighthouse was 2.6 km away, and from 60° both were 2.3 km. The second angle is an exterior angle of the triangle, so it is the sum of the angles at A and at L. It is twice the angle at A, so the angle at L equals the angle at A. The triangle is isosceles, and AB = BL. It would go wrong if a current moved the boat and the log did not show it.' },
+
+          { type: 'next', title: 'Your next question',
+            ask: 'What would you investigate next?',
+            ideas: ['If the second angle is read 2° too large, how far out is the answer?', 'Does a small mistake matter more when the first angle is small?', 'What if you sail until the angle is three times as large?', 'Can I find the height of my block with two angles and a walk?'] },
+        ] },
+
+      { id: 'tiles', shape: 'curve', title: 'Which shapes cover a floor?', mins: 18,
+        question: 'Which shapes can cover a floor with no gaps and no overlaps?',
+        finding: 'Round any point the angles must make 360°. A regular polygon fits only if its corner angle divides 360° exactly, and only 60°, 90° and 120° do. So the only regular polygons that cover a floor by themselves are the equilateral triangle, the square and the regular hexagon. Other shapes can do it too: every triangle, every quadrilateral, and some pentagons that are not regular.',
+        sets: { data: 'measured' },
+        vars: {
+          x: { label: 'number of sides', min: 0, max: 14, major: 2, minor: 1, dp: 0 },
+          y: { label: 'corner angle', unit: '°', min: 0, max: 180, major: 30, minor: 10, dp: 1, tol: 5 },
+          cols: [{ k: 'x', label: 'sides', dp: 0 }, { k: 'y', label: 'corner angle', unit: '°', dp: 1 }, { k: 'n', label: 'tiles that fit', dp: 0 }, { k: 'g', label: 'gap left', unit: '°', dp: 1 }],
+          key: 'br',
+        },
+        model: (x) => 180 - 360 / x,
+        links: [
+          { to: 'lm-poly', text: 'The exterior angles of a polygon make one full turn. That gave you every corner angle, and the corner angle decided the floor.' },
+          { to: 'lm-prime', text: '360 has many factors, but among the corner angles of regular polygons only 60, 90 and 120 divide it exactly.' },
+          { to: 'lc-parts', text: 'In a flat, closely packed layer, each round particle touches six others. It is the triangle floor again, with a particle at every corner.' },
+        ],
+        screens: [
+          { type: 'say', title: 'Look down',
+            text: ['Look at the floor of a kitchen, or of a void deck. The tiles cover it with no gaps and no overlaps, and very often they are squares.',
+              `Must they be? Think of tiles that are ${term('regular polygons')}, with all their sides equal and all their angles equal. Every tile is the same, and they are laid side against side.`],
+            fig: { type: 'tilefig', kind: 'round', list: [4, 4, 4, 4], text: false, h: 190, aria: 'Four square tiles that meet at one point with no gap' } },
+
+          { type: 'number', title: 'Warm up',
+            text: 'The exterior angles of any convex polygon add up to 360°. This one is a regular pentagon.',
+            fig: { type: 'tilefig', kind: 'round', list: [5], text: false, gap: false, h: 190, aria: 'A regular pentagon with a dot at its top corner' },
+            ask: 'What is the size of each interior angle?', unit: '°', answer: 108,
+            hint: 'Find one exterior angle first.', hint2: '360° ÷ 5 = 72°. Each interior angle makes a straight line with an exterior angle.',
+            why: `${M('360° ÷ 5 = 72°')} and ${M('180° − 72° = 108°')}. On a floor, this interior angle is the corner of the tile.` },
+
+          { type: 'predict', title: 'Wonder',
+            text: 'Take one point on the floor. Lay copies of one tile round it, each against the last, until no more will fit.',
+            ask: 'Which regular polygons will fit with no gap?',
+            options: ['Only those with 3, 4 or 6 sides', 'Only those with an even number of sides', 'Only those with a great many sides', 'All of them, if they are turned the right way'],
+            after: 'Your prediction is saved. Now lay some tiles.' },
+
+          { type: 'run', title: 'Lay the tiles',
+            text: 'Choose the number of sides, then lay the tiles round the point.',
+            ask: 'Record at least seven shapes: every one from 3 to 6 sides, and at least three with more.',
+            rig: { type: 'tilerig' }, need: 7, max: 10,
+            enough: (lab, set) => { const xs = lab[set].map((r) => r.x), miss = [3, 4, 5, 6].filter((n) => !xs.includes(n)); return miss.length ? `You have not tried ${miss.length === 1 ? `the tile with ${miss[0]} sides` : `the tiles with ${miss.slice(0, -1).join(', ')} and ${miss[miss.length - 1]} sides`} yet.` : ''; },
+            start: 'Choose a shape, lay the tiles, then record.', more: 'Change the number of sides and lay them again.',
+            auto: [3, 4, 5, 6, 7, 8, 10, 12],
+            why: 'You tried every shape up to six sides and some beyond, so no small shape has been missed.' },
+
+          { type: 'plot', title: 'Plot it',
+            ask: 'Plot each shape: across to its number of sides, then up to its corner angle.' },
+
+          { type: 'trend', title: 'The pattern',
+            ask: 'What happens to the corner angle as the number of sides grows?',
+            options: ['It rises by less each time, and stays below 180°', 'It rises by the same amount for every extra side', 'It rises by more each time, and will pass 180°', 'It rises at first, then falls back towards 90°'], answer: 0,
+            wrong: { 1: 'Compare the step from 3 to 4 sides with the step from 7 to 8.', 2: 'Is your graph getting steeper, or less steep?', 3: 'Look at your last few points. Has any of them come down?' },
+            why: 'From 3 sides to 4 it rises by 30°, and from 5 to 6 by only 12°. With a great many sides the tile is nearly a circle, and each corner is nearly a straight line. It never gets there, so it stays below 180°.' },
+
+          { type: 'verdict', ask: 'Do your readings support your prediction?', truth: [0],
+            yes: 'They do. The tiles with 3, 4 and 6 sides left no gap, and every other one did.',
+            no: 'They overturned it, and that is worth knowing. The tiles with 3, 4 and 6 sides left no gap, and every other one did.' },
+
+          { type: 'choice', title: 'What the three share',
+            fig: { type: 'iqtable' },
+            ask: 'What is true of the tiles with 3, 4 and 6 sides, and of no others in your table?',
+            options: ['Their corner angle divides 360° exactly', 'Their corner angle is no more than 120°', 'Their corner angle is a whole number of degrees', 'Their exterior angles add up to 360° exactly'], answer: 0,
+            wrong: { 1: 'What about the pentagon, with its 108°?', 2: 'The pentagon’s 108° is a whole number too. Did it fit?', 3: 'Is that not true of every convex polygon?' },
+            hint: 'Divide 360 by each corner angle.',
+            why: `${M('360 ÷ 60 = 6')}, ${M('360 ÷ 90 = 4')} and ${M('360 ÷ 120 = 3')}, all whole numbers. For the pentagon, ${M('360 ÷ 108')} is about 3.3, so three fit and a gap is left (∠s at a pt.).` },
+
+          { type: 'choice', title: 'Beyond six sides',
+            text: 'You have not tried a tile with 13 sides, or 50, or 1000. Every regular polygon with more than 6 sides has a corner angle between 120° and 180°.',
+            ask: 'Why can none of them ever fit?',
+            options: ['Two of them leave a gap, and three need more than 360°', 'Three of them leave a gap, and four need more than 360°', 'Two of them leave a gap, and three come to less than 360°', 'One of them is already too wide to share a point'], answer: 0,
+            wrong: { 1: 'Each angle is more than 120°. What is the least that three of them can come to?', 2: 'Each angle is more than 120°. Can three of them come to less than 360°?', 3: 'Your tiles with 7 and 8 sides did share a point. How many of them?' },
+            hint: 'Work out 2 × 180° and 3 × 120°.',
+            why: `Two of them make less than ${M('2 × 180° = 360°')}, so a gap is left. Three make more than ${M('3 × 120° = 360°')}, so they overlap. There is no need to test another tile. Two sums have settled every regular polygon there is.` },
+
+          { type: 'aim', title: 'A gap to order',
+            text: 'You want a regular tile that fits only twice round the point and leaves a gap of exactly 20°.',
+            ask: 'How many sides must it have?',
+            rig: { type: 'tilerig' }, unit: 'sides', range: [3, 60], whole: true, notWhole: 'A tile has a whole number of sides.',
+            outside: () => 'This machine cuts tiles with 3 to 60 sides. Check your working.',
+            before: 'Work it out first. Then the tiles are laid.',
+            answer: 36, goal: (r) => (r.g === 20 ? '' : r.g ? `With ${r.x} sides, ${r.n} tiles fit and leave a gap of ${r.g}°.` : `With ${r.x} sides, ${r.n} tiles fit and leave no gap.`),
+            hint: 'Two corners and the gap make 360°. How large is each corner?', hint2: 'Each corner is 340° ÷ 2 = 170°, so each exterior angle is 10°.',
+            why: `${M('(360° − 20°) ÷ 2 = 170°')}, so each exterior angle is 10°, and ${M('360 ÷ 10 = 36')} sides.` },
+
+          { type: 'choice', title: 'A crooked tile',
+            text: 'This tile is not regular. Its four sides are different and so are its four angles, yet its copies cover the whole floor.',
+            fig: { type: 'tilefig', kind: 'quad', aria: 'A floor covered by copies of one quadrilateral with four different angles. Round one point four tiles meet, with angles of 75, 100, 65 and 120 degrees' },
+            ask: 'Why is there no gap at the point?',
+            options: ['Each of its four angles comes there once, and they add up to 360°', 'Its largest angle comes there three times, and 3 × 120° is 360°', 'Its opposite angles are equal, and two pairs of them make 360°', 'Its smallest angle comes there several times, until the gap is filled'], answer: 0,
+            wrong: { 1: 'Look at the four angles round the point. How many of them are 120°?', 2: 'Read the four angles again. Are any two of them equal?', 3: 'Look at the four angles round the point. How many of them are 65°?' },
+            hint: 'Add the four angles round the point.',
+            why: 'The angles of any quadrilateral add up to 360°. So copies of any quadrilateral at all can cover a floor, with each angle once round every point. Any triangle can too: use each of its angles twice, and 2 × 180° = 360°.' },
+
+          { type: 'number', title: 'Five sides after all',
+            text: 'A regular pentagon leaves a gap. This pentagon is not regular. It has two right angles, and its other three angles are all equal.',
+            fig: { type: 'tilefig', kind: 'tile', tag: ['x', 'x', '90°', 'x', '90°'], h: 190, aria: 'A pentagon with a line of symmetry. Two of its angles are right angles, and the other three are each marked x' },
+            ask: `Find ${X}.`, unit: '°', answer: 120,
+            hint: 'What do the angles of a pentagon add up to?', hint2: `${M('(5 − 2) × 180° = 540°')}. Take away the two right angles, and share what is left.`,
+            why: `${M('540° − 180° = 360°')} and ${M('360° ÷ 3 = 120°')} (∠ sum of polygon). So three corners of 120° can meet at a point, or four corners of 90°. Turn the page and see the floor.` },
+
+          { type: 'say', title: 'At the kitchen table',
+            text: ['This pattern is named after Cairo, where several streets are paved with a version of it. How many kinds of pentagon can cover a floor? In 1975 a magazine said that the list was complete. It was not.',
+              'Marjorie Rice, who had studied no mathematics after high school, made her own notation, drew at her kitchen table, and by the end of 1977 had found four new kinds. Today 15 are known.'],
+            fig: { type: 'tilefig', kind: 'cairo', aria: 'A floor covered by copies of one pentagon, turned four different ways. At some points three corners meet and at others four' } },
+
+          { type: 'widget', title: 'Mix your tiles',
+            text: 'Now you may mix regular tiles, as long as their sides are the same length.',
+            ask: 'Fill the full turn round the point, with at least two kinds of tile.',
+            widget: { type: 'tilemix' },
+            hint: 'Look at the angle still to fill. Which tiles could make exactly that?',
+            hint2: 'Start with two octagons. How much is left?',
+            why: 'There are many ways to do it. Two octagons and a square is one that you may have walked on: 135° + 135° + 90° = 360°.' },
+
+          { type: 'choice', title: 'One point is not a floor',
+            text: ['Two regular pentagons and a regular decagon fill a point: 108° + 108° + 144° = 360°. No other mix of these two fits.',
+              'So at each corner of this pentagon, one neighbour must be a pentagon and the other a decagon.'],
+            fig: { type: 'tilefig', kind: 'ring', names: ['pentagon', 'decagon', 'pentagon', 'decagon', '?'], aria: 'A pentagon with the name of a neighbouring tile written on each side. Going round, they are pentagon, decagon, pentagon, decagon, and a question mark on the last side' },
+            ask: 'Why can these two tiles never cover a floor?',
+            options: ['The neighbours must take turns round 5 sides, and 5 is odd', 'The neighbours must take turns round 5 sides, and 10 is even', 'The three angles at each point come to a little over 360°', 'The sides of a decagon are longer than those of a pentagon'], answer: 0,
+            wrong: { 1: 'Go round the five sides and fill in the last one. What goes wrong?', 2: 'Add them again. Is it more than 360°?', 3: 'The tiles were cut with sides of the same length. What goes wrong on the last side?' },
+            hint: 'Try a pentagon on the last side, then try a decagon.',
+            why: 'If the last one is a pentagon, two pentagons are side by side. If it is a decagon, two decagons are. Either way one corner is wrong. Angles that make 360° are needed at every point, but they are not enough by themselves.' },
+
+          { type: 'write', title: 'Write your conclusion',
+            ask: 'Which regular polygons can cover a floor by themselves, and how do you know there are no others?',
+            starters: ['The regular polygons that cover a floor are', 'They fit because', 'A pentagon does not fit because', 'With more than 6 sides,'],
+            points: ['Claim: only the equilateral triangle, the square and the regular hexagon.', 'Evidence: their corner angles of 60°, 90° and 120° leave no gap, and at least one other tile with the gap it left.', 'Reasoning: the angles at a point make 360°, so the corner angle must divide 360° exactly; with more than 6 sides, two leave a gap and three overlap.'],
+            model: 'Only the equilateral triangle, the square and the regular hexagon cover a floor by themselves. Angles at a point add up to 360°, so the corner angle must divide 360° exactly. Six angles of 60°, four of 90° and three of 120° do that. A regular pentagon has corners of 108°, so three fit and leave a gap of 36°. A polygon with more than 6 sides has a corner of more than 120° and less than 180°, so two leave a gap and three overlap. That covers every other regular polygon, so there are no others.' },
+
+          { type: 'next', title: 'Your next question',
+            ask: 'What would you investigate next?',
+            ideas: ['How many different mixes of regular tiles fill a point?', 'Which of those mixes really cover a whole floor?', 'Can a tile with a dent in it cover a floor?', 'Why do bees build with hexagons and not with squares?'] },
         ] },
     ],
 

@@ -643,5 +643,43 @@
       ask: 'Which soup stays hot for longest?', keepOrder: true,
       options: ['Radius 2.5\u00a0cm, height 16.8\u00a0cm', 'Radius 3.8\u00a0cm, height 7.3\u00a0cm', 'Radius 5.5\u00a0cm, height 3.5\u00a0cm', 'Radius 6.5\u00a0cm, height 2.5\u00a0cm'], answer: 1,
       why: 'Heat leaves the soup through the surface of the tin. With the same soup inside, the tin with the least surface loses heat most slowly (Keeping heat in or out). In order, the surfaces are about 303, 264, 310 and 367\u00a0cm². The least belongs to the tin that is about as tall as it is wide: 7.3\u00a0cm high and 7.6\u00a0cm across (The tin that uses least metal). The tall tin and the third one look nothing alike, yet they have nearly the same surface, so their soup cools at about the same rate. Pour the same soup onto a wide plate, and it goes cold much faster.' },
+
+    { id: 'corner-mirrors', name: 'Straight back', subjects: ['maths', 'physics'], needs: ['m-geo/parallel', 'p-light/reflect'],
+      type: 'choice',
+      text: 'Two mirrors meet at a right angle. A ray of light hits one of them with an angle of incidence of 50°, and then it hits the other.',
+      fig: { type: 'cornerfig', i: 50, aria: 'Two mirrors at a right angle. A ray hits the lower mirror at 50° to the normal and goes on to the upright mirror.' },
+      ask: 'Which way does the ray leave?',
+      options: ['Parallel to the path it came in on, back towards its source', 'At right angles to the path it came in on, off to one side', 'Along the second mirror, because it cannot turn any further', 'Into the corner, where it is trapped between the two mirrors'], answer: 0,
+      hint: 'Find the angle between the two rays at each mirror. What do those two angles add up to?',
+      why: `The angle of reflection is 50° too, so the angle between the two rays at the first mirror is 100° (The law of reflection). The ray meets the second mirror at 40° to its normal, so the angle there is 80°. These are interior angles, and ${m('100° + 80° = 180°')}, so the two paths are parallel (Parallel lines). It works for any ray, because the two angles of incidence always add up to 90°. The reflector on a bicycle is made of many small corners like this one, with three sides each. A driver’s light goes straight back towards the driver.` },
+
+    { id: 'seven-coins', name: 'Seven coins', subjects: ['maths', 'chemistry'], needs: ['m-geo/triangles', 'c-part/states'],
+      type: 'number',
+      text: 'In a model of a solid, the particles are balls of one size. One flat layer of them is packed as closely as it can be. Wherever three balls all touch one another, their centres make a triangle.',
+      ask: 'How many other balls in the layer does a ball in the middle touch?', answer: 6,
+      hint: 'Each side of the triangle joins two centres. What kind of triangle is it, and how many of them fit round one centre?',
+      why: `Each side of the triangle is as long as one ball is wide, so the triangle is equilateral and its angles are 60° (Triangles). Round one centre, ${m('360 ÷ 60 = 6')} of them fit with nothing left over, so the ball has six neighbours. This is one way to be closely packed in an orderly arrangement (Solids, liquids and gases). Put a coin on the table and fit others of the same size round it. It takes six, every time. A whole solid has layers above and below as well, so a particle can have more neighbours than that.` },
+
+    { id: 'pear-leaves', name: 'Leaves round a stem', subjects: ['maths', 'biology'], needs: ['m-geo/inv:robot', 'b-eco/adapt'],
+      type: 'number',
+      text: 'On a pear tree, each new leaf grows about 135° further round the stem than the leaf before it. Take it as exactly 135°.',
+      ask: 'After how many more leaves does one stand straight above the first?', answer: 8,
+      hint: 'The leaf is straight above when the total turn is a number of full turns. When was the robot home?',
+      why: `This is the robot’s rule again. The total turn has to be a multiple of 135 and of 360. Their LCM is 1080, and ${m('1080 ÷ 135 = 8')}, so it takes 8 more leaves and three times round the stem (Will the robot come home?). If every leaf grew straight above the last, the top one would shade all the others. Spread round the stem, they shade one another less, though their shape and the length of stem between them matter too. The way its leaves are arranged is part of the plant’s body, so where it helps the plant to catch light, it is a structural adaptation (Adapted to survive).` },
+
+    { id: 'tropic-edge', name: 'To the edge of the tropics', subjects: ['maths', 'geography'], needs: ['m-geo/inv:earth', 'g-forest/where'],
+      type: 'number',
+      text: 'The Earth is about 40\u00a0000\u00a0km round. The tropics end at 23½° N and 23½° S.',
+      ask: 'How far is it from the Equator to the northern edge of the tropics, to the nearest 100\u00a0km?', answer: 2600, tol: 15, unit: 'km',
+      hint: 'A latitude is an angle at the centre of the Earth. How many kilometres go with one degree?',
+      why: `${m('40\u00a0000 ÷ 360 ≈ 111')}, so each degree of latitude is about 111\u00a0km along the ground (How big is the Earth?). Then ${m('23.5 × 111 ≈ 2600')}\u00a0km. The tropics are a belt about 5200\u00a0km wide, and outside it the Sun is never straight overhead. Most tropical rainforest grows near the middle of the belt, by the Equator, where the year has no cold season (Where they grow). Singapore is less than 150\u00a0km from the Equator.` },
+
+    { id: 'steam-course', name: 'Steam and a straight line', subjects: ['maths', 'history'], needs: ['m-geo/inv:bow', 'h-port/steam'],
+      type: 'choice',
+      text: 'A captain doubles the angle on the bow to find how far away a lighthouse is. The wind is blowing from straight ahead.',
+      ask: 'Why would this be easier on a steamship than on a sailing ship?',
+      options: ['A steamship can hold one straight course into the wind', 'A steamship’s log can measure how far away the light is', 'A steamship is heavier, so its angles come out larger', 'A steamship can stop for coal once the angle has doubled'], answer: 0,
+      hint: 'What must be true of the ship’s path between the two angles?',
+      why: 'The distance sailed has to be one side of a triangle, so the ship must keep to one straight line between the two angles (The sailor’s trick). A sailing ship cannot sail straight into the wind. It has to zigzag, and its log would add up a path full of corners. A steamship needs no wind, so it can hold its course (Steam, tin and rubber). With the wind behind it, a sailing ship could use the trick just as well. What the steamship did need was coal, and that is why it called at ports like Singapore.' },
   ];
 })();
