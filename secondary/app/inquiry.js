@@ -60,6 +60,7 @@
 .iq-svg .fit.b{stroke-dasharray:7 4}
 .iq-svg .faint{opacity:.5}
 .iq-svg .same{stroke:var(--ink2);stroke-width:1.3;stroke-dasharray:1.5 4;stroke-linecap:round;fill:none}
+.iq-svg text.tag{font:500 11.5px var(--text);fill:var(--ink);stroke:var(--paper);stroke-width:3.2;paint-order:stroke;stroke-linejoin:round}
 .iq-svg text.samet{font:500 12px var(--text);fill:var(--ink2);stroke:var(--paper);stroke-width:3.2;paint-order:stroke;stroke-linejoin:round}
 .iq-svg .key rect{fill:var(--paper);stroke:var(--line2);stroke-width:1}
 .iq-svg .key text{font:500 12px var(--text);fill:var(--ink)}
@@ -244,7 +245,9 @@
   const lineOf = (lab, inv) => (lab && lab.fit ? (x) => lab.fit.m * x + lab.fit.c : inv && inv.model ? (x) => inv.model(x, lab) : null);
   const lineOf2 = (lab, inv) => (lab && lab.fit2 ? (x) => lab.fit2.m * x + lab.fit2.c : inv && inv.model2 ? (x) => inv.model2(x, lab) : null);
   /** His graph: his first set as crosses, and a second set (a follow up) as rings, each with its line when fit is on. */
-  const labGraph = (inv, lab, opt = {}) => graphSVG(inv.vars, sorted(lab), { fit: opt.fit ? lineOf(lab, inv) : null, pts2: sorted(lab, 'data2'), fit2: opt.fit ? lineOf2(lab, inv) : null, names: inv.sets ? [inv.sets.data, inv.sets.data2] : null, anim: opt.anim, aria: opt.aria });
+  const labGraph = (inv, lab, opt = {}) => graphSVG(inv.vars, sorted(lab), { fit: opt.fit ? lineOf(lab, inv) : null, pts2: sorted(lab, 'data2'), fit2: opt.fit ? lineOf2(lab, inv) : null, names: inv.sets ? [inv.sets.data, inv.sets.data2] : null, anim: opt.anim, aria: opt.aria, extra: opt.tags ? tagsOf(inv.vars, sorted(lab)) : '' });
+  /** The name each reading was recorded under (its list), set below and to the right of its cross, where a rising graph leaves room. */
+  const tagsOf = (V, pts) => { const { X, Y } = axes(V); let last = Infinity; return pts.filter((p) => p.list).map((p) => { let y = Math.min(Y(p.y) + 12, GH - GB - 4); if (last - y < 12) y = last - 13; last = y; return `<text class="tag" x="${X(p.x) + 7}" y="${y}">${esc(p.list)}</text>`; }).join(''); };
   /** His tables: one per set, each captioned with its name. */
   const labTables = (inv, lab, opt = {}) => [['data', inv.hi], ['data2', inv.hi2]].filter(([k]) => (lab[k] || []).length)
     .map(([k, hi]) => tableHTML(inv.vars, sorted(lab, k), { caption: inv.sets ? `Your results, ${inv.sets[k]}` : 'Your results', hi, extra: opt.extra })).join('');
@@ -279,7 +282,7 @@
   });
   S.widget('iqgraph', (host, cfg, ctx) => {
     const inv = ctx.inv, lab = ctx.lab || {};
-    host.innerHTML = inv ? labGraph(inv, lab, { fit: cfg.fit }) : '';
+    host.innerHTML = inv ? labGraph(inv, lab, { fit: cfg.fit, tags: cfg.names }) : '';
     return { ready: () => true, check: () => ({ ok: true }) };
   });
 

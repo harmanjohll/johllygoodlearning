@@ -142,6 +142,11 @@ fs.mkdirSync(out, { recursive: true });
       for (const a of [30, 35, 40, 45, 50, 20].slice(0, info.need)) { await setStep(0, a); await p.click('.rg-ctl [data-go]'); await p.waitForFunction(() => !document.querySelector('.iq-rec [data-rec]').disabled, null, { timeout: 8000 }); await p.click(rec); await p.waitForTimeout(30); }
       return;
     }
+    if (wrong && info.rig === 'wheelrig') { // a wheel short of the flag is refused; then one date too few
+      await setStep(0, info.auto[1][0]); await p.click(rec); const st = await p.$eval('.iq-status', (e) => e.className + ' ' + e.textContent); log.push('short of the flag: ' + st); if (!/bad/.test(st)) issues.push('wheelrig: a wheel short of the flag was recorded');
+      for (const pr of info.auto.slice(0, info.need - 1)) { await setStep(0, pr[0]); await setStep(1, pr[1]); await p.click(rec); await p.waitForTimeout(30); }
+      return;
+    }
     if (wrong && pairs) { // only pairs that share a prime: not every kind
       for (const pr of [[12, 18], [12, 20], [12, 22], [12, 24], [14, 18], [16, 18]].slice(0, info.need)) { await setStep(0, pr[0]); await setStep(1, pr[1]); await p.click(rec); await p.waitForTimeout(30); }
       return;

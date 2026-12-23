@@ -187,6 +187,48 @@
    share of revenue from opium differs from one article to the next;
    and how many policemen there were about 1850 (twelve officers,
    or 133 personnel in 1843), which is what lesson 2 asks about.
+   The investigations (from v150). The apparatus is in widgets/archive.js.
+   Ten thousand people? (tally):
+   - Raffles to Lord Lansdowne, 15 April 1820 ("it now exceeds 10,000
+     principally Chinese"), and to the Duke of Somerset, 20 August 1820
+     ("ten or twelve thousand souls"); Farquhar's count of May 1820, of
+     4,727 people, 1,159 of them Chinese, in 506 houses; the Company's
+     instruction of January 1820 ("rather as a military post than as a
+     fixed settlement"); that the official figures pass ten thousand only
+     at the end of 1823; and Farquhar's memory of the Temenggong's "four
+     or five hundred followers" (Asiatic Journal, 1830): Jason Heng, An
+     Old Teochew Oral Account Sheds New Light on the 1819 Founding of
+     Singapore, National Library Board, 30 June 2018. Raffles to the
+     Duchess of Somerset, June 1819 ("it
+     has received an accession of population exceeding 5,000"): BiblioAsia,
+     vol. 6, issue 1, from Song Ong Siang, One Hundred Years' History of
+     the Chinese in Singapore (1923), p. 7.
+   - The census of January 1824, 10,683: BiblioAsia, vol. 14, issue 1. The
+     counts of 1826, 13,750, and 1836, 29,980: the table of censuses in
+     Wikipedia, Demographics of Singapore.
+   - The early counts were taken almost every year from 1825 to 1860, and
+     Hayes Marriott called them unreliable: in 1833 two constables did
+     the work on top of their own (BiblioAsia, vol. 15, issue 4). The
+     garrison and camp followers were left out: K. S. Sandhu (1969), p.
+     178, in BiblioAsia, vol. 3, issue 3.
+   - The year of the 4,727. That study dates it to May 1820, and vol. 3,
+     issue 3, to 1821, which the lessons and the Data topic follow.
+     Wikipedia, Immigration to Singapore (from Saw Swee Hock), gives 4,724
+     Malays and 1,150 Chinese for 1821, about 5,900. The records are lost,
+     so the investigation tells him that they disagree, and tests his
+     finding against each. Nothing here says that Raffles lied.
+   How fast did the army come? (march):
+   - The dates: Jitra 11 December, Kampar 30 December to 2 January, Slim
+     River 7 January, Kuala Lumpur 11 January, Gemas 14 January, and the
+     Causeway 31 January (the battle articles and Malayan campaign in
+     Wikipedia). Alor Star and Ipoh are dated differently from one article
+     to the next, so they are on the road and are not dated.
+   - The distances are the studio's: straight lines from town to town, to
+     the nearest 10 km. The same Wikipedia article, Fall of Singapore,
+     gives 1,050 km from Singora to the south coast of the island.
+   - Wavell's order to leave central Malaya: Wikipedia, Battle of Slim
+     River. The fleet's 42, 84 (70 and 14), 105 (90 and 15) and 180 days:
+     Wikipedia, Singapore strategy. The first was made in the 1920s.
    The clips are reconstructions drawn in code. The voices on the last
    screens of lesson 3 and in lessons 4, 6, 7 and 8 are imagined, and shown as
    models, not sources. The guidebook, the park, the plaque, the cruise
@@ -195,6 +237,11 @@
 (function () {
   'use strict';
   const term = (s) => `<b>${s}</b>`;
+  /* His own lines of best fit in the two investigations, or the model's if he has none. */
+  const tallyLine = (lab) => (lab && lab.fit) || { m: 1.59, c: 4.5 - 1.59 * 1820 };
+  const tallyYear = (lab) => (10 - tallyLine(lab).c) / tallyLine(lab).m; // when it reaches ten thousand people
+  const marchLine = (lab) => (lab && lab.fit) || { m: 14.6, c: 28 };
+  const marchDay = (lab) => (840 - marchLine(lab).c) / marchLine(lab).m; // when it reaches the Causeway
 
   /* ---------- sources ---------- */
   const BIRD = {
@@ -1811,6 +1858,255 @@
         prompts: ['After which day was the ending hard to change?', 'What does this map leave out about the people in the town?'] },
       { title: 'Sources', intro: 'Ten sources from this unit. Choose one, then ask it four questions.', widget: { type: 'source', sources: [ABDULLAH, NOTICE, NAPIER, PERREAU, BIRD, LUCKY, CHIEFS, CALMER, BLUFF, ANG] },
         prompts: ['Napier and Perreau both wrote to a newspaper’s readers. What did each want those readers to do?', 'Which two of these are about keeping people safe? Do they agree?', 'Bird stayed a short time, and Abdullah lived here for years. What might each see that the other would miss?'] },
+    ],
+
+    investigations: [
+      /* a figure in a letter, tested against every count: where a number comes from matters more than who wrote it */
+      { id: 'tally', shape: 'linear', title: 'Ten thousand people?', mins: 15,
+        question: 'Did ten thousand people live in Singapore in April 1820, as Raffles wrote?',
+        finding: 'The counts do not bear him out. The count of 1820 found 4,727 people, fewer than half of what Raffles had written a month before, and your line through the counts did not reach ten thousand until about 1823. To save his figure, the count would have to have missed more people than it found. Raffles wanted Britain to keep the settlement, and a large number helped his case. Whether he was careless, hopeful or dishonest, the numbers alone cannot say.',
+        sets: { data: 'counts', data2: 'Raffles’s letters' },
+        vars: {
+          x: { label: 'year', unit: '', min: 1815, max: 1840, major: 5, minor: 1, dp: 0 },
+          y: { label: 'people', unit: 'thousands', min: 0, max: 35, major: 5, minor: 1, dp: 1 },
+          list: { label: 'paper' }, key: 'tl',
+        },
+        model: (x) => 1.59 * (x - 1820) + 4.5,
+        links: [
+          { to: 'lh-evid', text: 'A source becomes evidence once you know who made it, why, and how they knew.' },
+          { to: 'lh-migrant', text: 'Your line is made of people: thousands who crossed the sea to live here, year after year.' },
+          { to: 'lm-linf', text: 'The counts lie close to a straight line that misses the origin, so the growth was about the same each year.' },
+          { to: 'm-grad', text: 'The gradient of your line is the number of people added each year.' },
+        ],
+        screens: [
+          { type: 'predict', title: 'A figure in a letter',
+            text: 'In April 1820 the British flag had been flying over Singapore for just over a year. Raffles wrote about the settlement to Lord Lansdowne.',
+            fig: { type: 'paperfig', ids: ['lansdowne'] },
+            ask: 'Suppose somebody had gone from house to house that month and counted. What do you think they would have found?',
+            options: ['About ten thousand people, as he wrote', 'Far fewer people than he wrote', 'Far more people than he wrote'],
+            after: 'Your prediction is saved. First, decide what would count as good evidence.' },
+
+          { type: 'choice', title: 'Which would you trust?',
+            text: 'A figure is only as good as the way it was found. So a historian asks four things: who made this, when, for whom, and how did they know?',
+            ask: 'Imagine four papers that give the number of people in a town in 1824. Which would you trust the most?',
+            options: ['A list made that January by going from house to house', 'A letter from a captain who sailed past it that January', 'A book of memories, written by a merchant in 1854', 'A speech in 1824 asking London to send the town money'], answer: 0,
+            wrong: { 1: 'How much could he see of the houses from his ship?', 2: 'How well would you remember a number after thirty years?', 3: 'What did the speaker want? Would a large number help?' },
+            hint: 'Ask of each: how did this person find the number?',
+            why: 'Somebody knocked on doors and wrote down what they found. The others may be honest, but one is a glance, one is a memory, and one is asking for something. None of them counted.' },
+
+          { type: 'run', title: 'Go through the box',
+            ask: 'Here are seven papers about the people of Singapore. Read each one, and record only those in which people were counted.',
+            rig: { type: 'boxrig', want: 'count' }, need: 4, max: 4, spread: 16,
+            start: 'Is this first paper a count? Read how the writer knew.', more: 'Turn to another paper. Record it if people were counted.',
+            auto: [2, 4, 5, 7],
+            why: 'Four counts, from 1820 to 1836. The letters and the memory stay in the box for now. You are not throwing them away. You are keeping two kinds of evidence apart.' },
+
+          { type: 'plot', title: 'Plot the counts',
+            ask: 'Plot each count as a cross: across to the year, then up to the people in thousands.' },
+
+          { type: 'fitline', title: 'Draw the line of best fit',
+            ask: 'Drag the two ends of the line until it runs through the middle of your crosses.',
+            why: 'You have only four counts. Your line gives a fair idea of the years in between.' },
+
+          { type: 'trend', title: 'The pattern',
+            ask: 'What do the counts show about the town?',
+            options: ['It grew by about the same number of people each year', 'It doubled in size every year from 1820 onwards', 'It grew quickly at first, and then hardly at all', 'It grew in some years and lost people in others'], answer: 0,
+            wrong: { 1: 'About 4.7 thousand in 1820. If it doubled every year, what would 1824 be?', 2: 'Compare 1826 with 1836. Has the climb stopped?', 3: 'Go from cross to cross. Does any count lie lower than the one before?' },
+            hint: 'How well does one straight line fit all four?',
+            why: (lab) => `Your line climbs by about ${tallyLine(lab).m.toFixed(1)} thousand people a year. Most of them had come by sea to find work or to trade.` },
+
+          { type: 'run', set: 'data2', title: 'Now the letters',
+            text: 'Go back to the box. This time you are after what Raffles wrote to his friends in Britain.',
+            ask: 'Find his two letters, and record the figure in each.',
+            rig: { type: 'boxrig', want: 'letter' }, need: 2, max: 2, spread: 1,
+            start: 'Look for the papers marked Letter.', more: 'There is one more letter in the box.',
+            auto: [1, 6],
+            why: 'Both say “exceeds” or “exceeding”, so he is claiming at least this many.' },
+
+          { type: 'plot', set: 'data2', title: 'Put them on the same graph',
+            ask: 'Your counts are there as crosses. Plot each figure from a letter as a ring.' },
+
+          { type: 'choice', title: 'One year, two figures',
+            text: 'Look at 1820. Raffles wrote in April, and Farquhar reported his count in May.',
+            fig: { type: 'iqgraph', fit: true },
+            ask: 'How does the ring for 1820 compare with the cross?',
+            options: ['It stands for more than twice as many people', 'It stands for about half as many people again', 'It stands for nearly the same number of people', 'It stands for fewer than half as many people'], answer: 0,
+            wrong: { 1: 'Half of 4,727 is about 2,400. Add that on. Do you reach 10,000?', 2: 'Read both against the side scale. How far apart are they?', 3: 'Which of the two marks is higher up the paper?' },
+            hint: 'Double 4,727, and compare.',
+            why: 'Twice 4,727 is 9,454, and he wrote more than 10,000. The other letter does no better. In June 1819 he said that over 5,000 people had already joined. Nearly a year later the count was still below that.' },
+
+          { type: 'number', title: 'When was it true?',
+            text: 'The town did reach ten thousand in the end. Your line can say roughly when.',
+            fig: { type: 'iqgraph', fit: true },
+            ask: 'In which year does your line reach ten thousand people?',
+            answer: (lab) => Math.floor(tallyYear(lab)), tol: 1, unit: '',
+            hint: 'Find 10 on the side scale. Go across to your line, then down.', hint2: 'Each small square across is one year. Count on from 1820.',
+            why: (lab) => `Your line gets there in about ${Math.floor(tallyYear(lab))}. A study published by the National Library found the same in the official figures, which pass ten thousand only at the end of 1823. Raffles had written it more than three years too soon.` },
+
+          { type: 'verdict', ask: 'Does the evidence support your prediction?', truth: [1],
+            yes: 'It does. The count found 4,727 people, and he had written more than 10,000.',
+            no: 'It overturns it. The count found 4,727 people, and he had written more than 10,000.' },
+
+          { type: 'choice', title: 'Why so large a number?',
+            text: 'The Dutch were angry that the British were in Singapore, and the Company was short of money. In January 1820 its leaders told Farquhar to treat the place “rather as a military post than as a fixed settlement”. Raffles wanted it to stay and to grow.',
+            ask: 'How would a figure of ten thousand help him?',
+            options: ['It makes the town look too successful to give up', 'It makes the town look too crowded for more settlers', 'It shows the Company that its soldiers are too few', 'It shows the Dutch that they were right to be angry'], answer: 0,
+            wrong: { 1: 'Would that help a man who wanted the town to grow?', 2: 'He wanted more than a military post. What was he asking for?', 3: 'Whose side was Raffles on?' },
+            hint: 'What was he afraid that the Company might do?',
+            why: 'Few people would walk away from a town that had drawn ten thousand settlers in a year. A reason to exaggerate does not prove that he did. It tells you to check the figure, and that is what you have done.' },
+
+          { type: 'choice', title: 'A lie, or a mistake?',
+            text: 'The National Library study says that Farquhar told Raffles of the count in May 1820. In August, Raffles wrote to the Duke of Somerset that Singapore had “ten or twelve thousand souls”. He was living in Sumatra, and letters went by sailing ship.',
+            ask: 'Which fact would tell us most about whether this was an honest mistake?',
+            options: ['The day on which Farquhar’s letter reached Raffles', 'The day on which the Duke of Somerset read his letter', 'The number of ships that called at Singapore that August', 'The number of people living in Singapore three years later'], answer: 0,
+            wrong: { 1: 'By then the words were written. What do you need to know about the time before?', 2: 'What would that say about what was in his mind?', 3: 'He could not have known that in 1820. What could he have known?' },
+            hint: 'An honest mistake means that he did not know any better.',
+            why: 'If the count had reached him, he had good reason to doubt his own figure. If it was still at sea, he may have been passing on what he hoped was true. We do not have that day. So a careful historian writes “exaggerated”, and does not write “lied”.' },
+
+          { type: 'choice', title: 'Could the count be wrong?',
+            text: 'The count of 1820 left out the soldiers and those who travelled with them. Much later, an official warned that the early counts were not reliable. In 1833 two constables did the work on top of their own.',
+            ask: 'Could that rescue Raffles’s ten thousand?',
+            options: ['Only if the count missed more people than it found', 'Yes, because every count of people misses somebody', 'Yes, because soldiers are the largest group in any town', 'No, because an official count is never far from the truth'], answer: 0,
+            wrong: { 1: 'It surely missed some. How many would it need to have missed?', 2: 'Do you have any evidence for that? What would the numbers have to be?', 3: 'Two constables, with other work to do. Would you be so sure?' },
+            hint: 'Take 4,727 from 10,000.',
+            why: '10,000 − 4,727 = 5,273, and that is more than the count itself. A careless count can miss a street or two. It could hardly miss a second town, larger than the first.' },
+
+          { type: 'choice', title: 'The accounts do not agree',
+            text: 'The graph in the lesson A free port fills up puts 4,727 people in 1821, as some accounts do. The National Library study dates the same count to 1820. Another table gives nearly 5,900 people for 1821.',
+            ask: 'What does this do to what you found?',
+            options: ['It still holds, since every one of these is far below ten thousand', 'It fails, since nothing is certain once accounts disagree', 'It fails, since the largest figure is always nearest the truth', 'It still holds, since the oldest account is always right'], answer: 0,
+            wrong: { 1: 'They disagree about the year. Do they disagree about whether ten thousand is too many?', 2: 'Why should that be so? What makes a figure worth trusting?', 3: 'Can you tell from this which is the oldest? Would that settle it?' },
+            hint: 'Try each figure in turn. Would any of them have made Raffles right?',
+            why: 'Try your conclusion against each version. If it survives them all, you can state it firmly, and be open about the date you are not sure of. That is how historians work when the records are thin.' },
+
+          { type: 'write', title: 'Write your conclusion',
+            ask: 'How far can we trust what Raffles wrote about the number of people in Singapore? Use figures, and say how each was found.',
+            placeholder: 'Your answer, then the evidence, then what you are still not sure of.',
+            starters: ['Raffles wrote that', 'The count of 1820 found', 'He had a reason to', 'We cannot be sure whether'],
+            points: ['His figure cannot be trusted as a number of people: it is more than twice the count made about a month later.', 'Evidence: more than 10,000 in the letter against 4,727 counted, or ten thousand reached only in about 1823.', 'He had a reason to exaggerate, because he wanted Britain to keep the settlement.', 'What is still uncertain: how many the count missed, its exact date, or whether Raffles knew of it.'],
+            model: (lab) => `We should not trust it as a number of people. In April 1820 Raffles wrote that more than 10,000 lived in Singapore, but a count that Farquhar reported a month later found 4,727, and my line through the counts reaches ten thousand only in about ${Math.floor(tallyYear(lab))}. He wanted Britain to keep the settlement, so a large figure helped him. The early counts were rough, and this one left out the soldiers, but it would have to have missed more people than it found. We cannot tell whether he knew that he was wrong, because we do not know when the count reached him.` },
+
+          { type: 'next', title: 'Your next question',
+            ask: 'What would you find out next?',
+            ideas: ['How many people lived on the island before the British came?', 'Did Raffles’s figures change with the person he was writing to?', 'Who was left out of the early counts, and why?', 'How long did a letter take to go from Singapore to Britain in 1820?'] },
+        ] },
+
+      /* a map wheel, six dates and a gradient: how fast the army came, where it was held, and whether a fleet could have come in time */
+      { id: 'march', shape: 'direct', title: 'How fast did the army come?', mins: 14,
+        question: 'How fast did Japan’s army come down the peninsula, and could a fleet have arrived in time?',
+        finding: 'From the landings to Gemas the army covered about 15 km a day on average, and your line led to the Causeway within a few days of the date when the army reached it, day 54. The pace was not even. It fell to under 8 km a day after Kampar, where the defenders had stood for four days, and rose to 40 km a day once they had given up the middle of the country. A fleet that needed 42 days might have come in time. One that needed 180 could not, unless the army had been held to under 5 km a day.',
+        vars: {
+          x: { label: 'days since the landings', unit: '', min: 0, max: 60, major: 10, minor: 2, dp: 0 },
+          y: { label: 'distance from Singora', unit: 'km', min: 0, max: 900, major: 100, minor: 50, dp: 0, tol: 30 },
+          list: { label: 'place' },
+        },
+        model: (x) => 15 * x,
+        links: [
+          { to: 'lh-fall', text: 'How long the defenders could hold was one half of Britain’s plan. How soon a fleet could come was the other.' },
+          { to: 'm-grad', text: 'On a graph of distance against days, the gradient is the pace in km a day.' },
+          { to: 'p-spd', text: 'An average speed hides the halts and the rushes. The steepness of each step brings them back.' },
+        ],
+        screens: [
+          { type: 'predict', title: 'Wonder',
+            text: 'On 8 December 1941 Japan’s army landed at Singora, far to the north. A road ran from there to Singapore, and soldiers from Britain, India, Australia and Malaya stood in its way.',
+            ask: 'Between the landings and the Causeway, where do you think the army moved most slowly?',
+            options: ['In the north, in the first few days', 'In the middle, on the way to Kuala Lumpur', 'In the south, on the way to the Causeway'],
+            after: 'Your prediction is saved. Now you need distances and dates.' },
+
+          { type: 'choice', title: 'How long is a road?',
+            text: 'A map wheel rolls along a road on a map, round every bend, and counts the kilometres. Your road runs from Singora to the Causeway.',
+            ask: 'Why not lay a ruler straight from one end to the other?',
+            options: ['It would give a distance that is shorter than the road', 'It would give a distance that is longer than the road', 'It would give the time for the journey, not its length', 'It would give the right answer only on a larger map'], answer: 0,
+            wrong: { 1: 'Which is the shortest way between two points?', 2: 'What does a ruler measure?', 3: 'Would the road bend any less on a larger map?' },
+            hint: 'The road bends. The ruler does not.',
+            why: 'A straight line from Singora to the Causeway is about 730 km long. Along our road it is about 840 km. The road on the ground bends even more than a map can show: one account gives 1,050 km to the south coast of Singapore.' },
+
+          { type: 'run', title: 'Roll the wheel',
+            ask: 'For each date, roll the wheel along the road to the flag, then record. Record all six.',
+            rig: { type: 'wheelrig' }, need: 6, max: 6, spread: 37,
+            start: 'Day 0. The wheel stands at Singora, so record that first.', more: 'Go on to the next date, and roll the wheel to the flag.',
+            auto: [[0, 0], [3, 110], [22, 360], [30, 420], [34, 500], [37, 620]],
+            why: 'Six dates, and a distance for each. The army is now 620 km down the road, at Gemas.' },
+
+          { type: 'plot', title: 'Plot the journey',
+            ask: 'Plot each date as a cross: across to the day, then up to the distance.' },
+
+          { type: 'fitline', title: 'Draw the average pace',
+            ask: 'Drag the two ends of the line until it runs through the middle of your crosses.',
+            why: 'Your line is an army that goes the same distance every day. The army itself did not. Some of your crosses lie above the line and some below, and we shall come back to them.' },
+
+          { type: 'number', title: 'Read the pace',
+            text: 'The gradient of your line is the average pace: how far the army went each day.',
+            fig: { type: 'iqgraph', fit: true },
+            ask: 'About how many kilometres a day is that? Use two points on your line, far apart.',
+            answer: (lab) => Math.round(marchLine(lab).m * 10) / 10, tol: 2, unit: 'km a day',
+            hint: 'Find how far your line climbs between day 0 and day 40, then divide by 40.', hint2: 'It climbs a little under 600 km in 40 days.',
+            why: (lab) => `Your line climbs by about ${Math.round(marchLine(lab).m)} km a day. On an empty road a cyclist could do that in an hour or two. But the army had to fight for the road and mend its bridges, and it kept up this pace for more than five weeks.` },
+
+          { type: 'number', title: 'When will it reach the Causeway?',
+            text: 'Your readings stop on day 37, near Gemas. The Causeway is 840 km down the same road.',
+            fig: { type: 'iqgraph', fit: true },
+            ask: 'On about which day does your line reach 840 km?',
+            answer: (lab) => Math.round(marchDay(lab)), tol: 3, unit: '',
+            hint: 'Find 840 km on the side scale. Go across to your line, then down.', hint2: 'Each small square across is 2 days.',
+            why: (lab) => { const d = Math.round(marchDay(lab)), n = Math.abs(d - 54); return `Your line gets there on about day ${d}. The last defenders crossed the Causeway on 31 January 1942, which was day 54.${n ? ` You were ${n === 1 ? 'one day' : `${n} days`} out.` : ' You have it to the day.'}`; } },
+
+          { type: 'choice', title: 'Where was it held?', keepOrder: true,
+            text: 'Look at the steps from one cross to the next. A gentle step is a slow stretch.',
+            fig: { type: 'iqgraph', names: true },
+            ask: 'On which of these stretches was the army slowest?',
+            options: ['Jitra to Kampar', 'Kampar to Slim River', 'Slim River to Kuala Lumpur', 'Kuala Lumpur to Gemas'], answer: 1,
+            wrong: { 0: 'That took 19 days, but look how far it went. About how many km a day is that?', 2: 'It went 80 km in four days. Is there a gentler step?', 3: 'That is the steepest step on your graph. What does steep mean here?' },
+            hint: 'Divide the distance for each step by its days.',
+            why: 'It went 60 km in eight days, which is under 8 km a day. British and Indian soldiers held the high ground at Kampar for four of those days, until troops landed from the sea behind them. A stand like that is how an army buys time.' },
+
+          { type: 'choice', title: 'Where did it race?',
+            text: 'After Slim River, General Wavell ordered Percival to give up the middle of the country and fall back to the south. The next stand was to be near Gemas.',
+            fig: { type: 'roadfig', all: true },
+            ask: 'From Kuala Lumpur to Gemas the army covered 120 km in three days. What does that tell us?',
+            options: ['Few defenders were left there to hold it up', 'Its soldiers had grown stronger since Kampar', 'The defenders fought hardest on that stretch', 'The road there was the best in the peninsula'], answer: 0,
+            wrong: { 1: 'What had just been ordered on the other side?', 2: 'What happened to the pace at Kampar, where they did fight hard?', 3: 'You have no evidence about the road. What do you know about the defenders?' },
+            hint: 'Who was meant to be on that road, and where had they gone?',
+            why: 'The pace of an army depends on both sides. It is easy to read a fast stretch as strength in the attacker. Here it mostly shows that the defenders had been told to go.' },
+
+          { type: 'verdict', ask: 'Do your readings support your prediction?', truth: [1],
+            yes: 'They do. The slowest stretch was from Kampar to Slim River, on the way to Kuala Lumpur, at under 8 km a day. The last 220 km, from Gemas to the Causeway, took 17 days, or about 13 km a day.',
+            no: 'They do not. The slowest stretch was from Kampar to Slim River, on the way to Kuala Lumpur, at under 8 km a day. The first stretch went at over 35 km a day, and the last, from Gemas to the Causeway, at about 13.' },
+
+          { type: 'choice', title: 'Could a fleet have come in time?', keepOrder: true,
+            text: 'Britain planned to hold Singapore until its fleet arrived. The bars show how long that was expected to take, in four years of planning.',
+            fig: { type: 'chart', kind: 'bar', static: true, values: true, cats: ['1923', '1938', 'June 1939', 'Sept 1939'], vals: [42, 84, 105, 180], y: { label: 'Days', to: 200, step: 50 } },
+            ask: 'The army reached the Causeway on day 54. Which plans would have brought the fleet before then?',
+            options: ['Only the plan of 1923', 'The plans of 1923 and 1938', 'All of the plans but the last', 'None of the four plans'], answer: 0,
+            wrong: { 1: 'Read the bar for 1938. Is it below 54?', 2: 'Check each bar against 54 days.', 3: 'Look at the first bar again.' },
+            hint: 'Which bars are shorter than 54?',
+            why: 'Only 42 is less than 54. The army’s speed did not break the plan by itself. The plan had already grown too slow, because by 1939 Britain’s ships were needed in Europe. In December 1941 there was no main fleet to send.' },
+
+          { type: 'number', title: 'What would it have taken?',
+            text: 'Suppose the defenders had to keep the army from the Causeway for the full 180 days. The road is 840 km long.',
+            ask: 'What average pace would the army have to be held to? Give it to 1 decimal place.',
+            answer: 4.7, tol: 0.07, unit: 'km a day',
+            hint: 'Pace is distance divided by time.', hint2: '840 ÷ 180',
+            why: '840 ÷ 180 = 4.67, so about 4.7 km a day, a third of the pace on your graph. Even after the stand at Kampar the army had moved faster than that. This is why some historians, such as John Coates, blame the plan before they blame the generals.' },
+
+          { type: 'choice', title: 'What the graph leaves out',
+            ask: 'Which of these could your graph never tell you, however many dates you added?',
+            options: ['What those weeks were like for people who lived beside the road', 'On which days the army moved fastest', 'About how far the army went in a week', 'Whether the army ever stopped for several days'], answer: 0,
+            wrong: { 1: 'Which steps are the steepest? Would more dates help?', 2: 'Go across seven days on your line. How far up is that?', 3: 'What would a halt look like on a graph of distance against days?' },
+            hint: 'Three of these are about distance and time.',
+            why: 'Your graph turns those weeks into six crosses. It is good at how far and how fast. For the rest we need other sources: letters, photographs, and the memories that people have recorded for the National Archives.' },
+
+          { type: 'write', title: 'Write your conclusion',
+            ask: 'Could Singapore have been held until a fleet arrived? Use the pace of the army and at least one of the plans.',
+            placeholder: 'Your answer, then figures from your graph, then the reason.',
+            starters: ['On average the army moved', 'It was slowed at', 'The plan of', 'So a fleet'],
+            points: ['Gives the pace, about 15 km a day, or the 54 days to the Causeway.', 'Compares it with a plan: 42 days might have been in time, and 180 could not.', 'Shows that the pace changed, for example slow after Kampar and fast after Kuala Lumpur.', 'Reaches a judgement, and gives a reason for it.'],
+            model: (lab) => `By 1941 it could not. My line shows that the army moved about ${Math.round(marchLine(lab).m)} km a day on average, and it reached the Causeway after 54 days. A stand could slow it: after Kampar it went at under 8 km a day. But to win 180 days, the time that the fleet was expected to need by September 1939, the defenders would have had to hold it to about 4.7 km a day. The plan of 1923 allowed only 42 days, so then there might have been time. By 1941 Britain’s ships were needed in Europe, and no main fleet was coming.` },
+
+          { type: 'next', title: 'Your next question',
+            ask: 'What would you find out next?',
+            ideas: ['How long did it take to mend a bridge that the defenders had blown up?', 'How far could a soldier on a bicycle go in a day?', 'What did people in Kuala Lumpur see and do on 11 January 1942?', 'How long would the food and water on the island have lasted?'] },
+        ] },
     ],
 
     mindmap: {
