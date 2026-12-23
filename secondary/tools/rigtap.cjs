@@ -660,6 +660,39 @@ const ok = (name, cond, extra) => { res.push(`${cond ? 'PASS' : 'FAIL'} ${name}$
   ok('robotrig: a turn of 100° is home after 18 moves, 5 times round', /Moves made18Turned in all1800°Times round5/.test(await rd()), await rd());
   ok('robotrig: for every whole turn from 1° to 179° the path walked agrees with the LCM', await p.evaluate(() => { const G = Studio.georigs; for (let t = 1; t < 180; t++) { const r = G.botRow(t), l = (t * 360) / G.gcd(t, 360); if (r.y !== l / t || r.r !== l / 360) return false; } return true; }));
   ok('robotrig: programmes of 4, 8 and 12 moves never come home, and the rest do', await p.evaluate(() => { const G = Studio.georigs; for (let n = 1; n <= 12; n++) { const r = G.progRow(n), w = n % 4 === 0 ? 0 : n % 2 ? 4 : 2; if (r.y !== w) return false; } const e = G.prog(4).ends; return Math.abs(e[0][0] + 2) < 1e-9 && Math.abs(e[0][1] + 2) < 1e-9 && e[0][2] === 0 && Math.abs(e[3][0] + 8) < 1e-9; }));
+  // bowrig: a lighthouse, and an angle on the bow that doubles
+  await go('#/i/m-geo/bow', { 'draft:m-geo/bow': { i: 3, lab: { data: [] } } });
+  const sailed = () => p.waitForFunction(() => /again/.test(document.querySelector('[data-go]').textContent), null, { timeout: 8000 });
+  ok('bowrig: nothing to record until the angle has doubled', await p.$eval(recBtn, (e) => e.disabled) && /log…/.test(await rd()), await rd());
+  await p.click('[data-go]'); await sailed();
+  ok('bowrig: from 30°, 2 km off, the boat sails 2.3 km and the lighthouse is 2.3 km away', /log2\.3\s?km.*radar2\.3\s?km/.test(await rd()) && /30° to 60°/.test(await p.$eval('.gr-note', (e) => e.textContent)), await rd());
+  await p.click(recBtn); await (await p.$$('.rg-ctl .nw-step[data-d="1"]'))[1].click();
+  ok('bowrig: a lighthouse that has moved has to be sailed past again', await p.$eval(recBtn, (e) => e.disabled) && /3\s?km/.test(await p.$$eval('.rg-ctl .val', (e) => e[1].textContent)));
+  await p.click('[data-go]'); await sailed(); await p.click(recBtn);
+  ok('bowrig: the same first angle from further out is a new reading', (await p.$$('.iq table tbody tr')).length === 2, await p.$eval('.iq table', (e) => e.textContent));
+  ok('bowrig: the two distances agree exactly before the crew’s error, for every angle and place, and within 0.1 km after it', await p.evaluate(() => { const G = Studio.georigs; for (let a = 15; a <= 75; a += 5) for (const q of [1, 2, 3]) { const s = G.bowAt(a, q), e = G.bowAt(2 * a, q), r = G.bowRow(a, q); if (Math.abs(e.x - s.x - e.away) > 1e-9 || Math.abs(r.x - r.y) > 0.101) return false; } return true; }));
+  ok('bowrig: only a first angle of 60° leaves the lighthouse as far away as it was', await p.evaluate(() => { const G = Studio.georigs; for (let a = 15; a <= 75; a++) { const r = G.bowRow(a, 2, true); if ((Math.abs(r.s - r.y) < 0.005) !== (a === 60)) return false; } return true; }));
+  // tilerig: regular tiles round one point
+  await go('#/i/m-geo/tiles', { 'draft:m-geo/tiles': { i: 3, lab: { data: [] } } });
+  const laid = () => p.waitForFunction(() => /again/.test(document.querySelector('[data-go]').textContent), null, { timeout: 8000 });
+  ok('tilerig: nothing to record until the tiles are laid', await p.$eval(recBtn, (e) => e.disabled) && /point…/.test(await rd()), await rd());
+  await p.click('[data-go]'); await laid();
+  ok('tilerig: four squares fit with no gap', /corner90°.*point4Gap leftnone/.test(await rd()) && (await p.$$('.gr-tile')).length === 4 && !(await p.$('.gr-gap')), await rd());
+  await p.click('.rg-ctl .nw-step[data-d="1"]'); await p.click('[data-go]'); await laid();
+  ok('tilerig: three pentagons fit and leave 36°', /corner108°.*point3Gap left36°/.test(await rd()) && (await p.$$('.gr-tile')).length === 3 && /36°/.test(await p.$eval('.rg-svg', (e) => e.textContent)), await rd());
+  for (let k = 0; k < 7; k++) await p.click('.rg-ctl .nw-step[data-d="1"]');
+  ok('tilerig: it stops at 12 sides', await p.$eval('.rg-ctl .nw-step[data-d="1"]', (e) => e.disabled));
+  ok('tilerig: from 3 sides to 60 only 3, 4 and 6 leave no gap, and only 36 leaves 20°', await p.evaluate(() => { const G = Studio.georigs, z = [], t = []; for (let n = 3; n <= 60; n++) { const r = G.tileRow(n); if (r.g === 0) z.push(n); if (r.g === 20) t.push(n); if (r.n * G.corner(n) > 360 + 1e-6 || (r.n + 1) * G.corner(n) <= 360) return false; } return z.join() === '3,4,6' && t.join() === '36'; }));
+  ok('tilerig: the crooked tile’s angles are 75°, 100°, 65° and 120°', await p.evaluate(() => { const { pts, ang } = Studio.georigs.QUAD; return pts.every((q, i) => { const a = pts[(i + 3) % 4], b = pts[(i + 1) % 4], u = Math.atan2(a[1] - q[1], a[0] - q[0]), v = Math.atan2(b[1] - q[1], b[0] - q[0]); let d = (u - v) * 180 / Math.PI; if (d < 0) d += 360; return Math.abs(d - ang[i]) < 1e-6; }); }));
+  // tilemix: every mix that fills the turn with two kinds is accepted
+  await go('#/i/m-geo/tiles', { 'draft:m-geo/tiles': { i: 13, lab: { data: [] } } });
+  const mainBtn = '.ls-acts .btn.main', put = async (...l) => { for (const n of l) await p.click(`.gr-kinds [data-n="${n}"]`); };
+  await put(4, 4, 4, 4); await p.click(mainBtn);
+  ok('tilemix: four squares fill the turn, but they are all one kind', /every tile is the same/.test(await p.$eval('.ls-fbwrap', (e) => e.textContent)));
+  await p.click(mainBtn); await p.click('.rg-ctl [data-clear]'); await put(12, 12, 6);
+  ok('tilemix: a tile that does not fit is refused, with the angle that is left', /120°, and only 60° is left/.test(await p.$eval('.gr-note', (e) => e.textContent)) && (await p.$$('.gr-tile')).length === 2);
+  await put(3); await p.click(mainBtn);
+  ok('tilemix: two 12 sided tiles and a triangle are accepted', /Correct/.test(await p.$eval('.ls-fbwrap', (e) => e.textContent)), await p.$eval('.ls-fbwrap', (e) => e.textContent));
   ok('no console errors', errs.length === 0, errs.slice(0, 3).join(' | '));
   console.log(res.join('\n'));
   await b.close();

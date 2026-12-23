@@ -138,6 +138,10 @@ fs.mkdirSync(out, { recursive: true });
       return;
     }
     const pairs = Array.isArray(info.auto[0]);
+    if (wrong && info.rig === 'bowrig') { // the lighthouse never moves: six first angles, all from 2 km
+      for (const a of [30, 35, 40, 45, 50, 20].slice(0, info.need)) { await setStep(0, a); await p.click('.rg-ctl [data-go]'); await p.waitForFunction(() => !document.querySelector('.iq-rec [data-rec]').disabled, null, { timeout: 8000 }); await p.click(rec); await p.waitForTimeout(30); }
+      return;
+    }
     if (wrong && pairs) { // only pairs that share a prime: not every kind
       for (const pr of [[12, 18], [12, 20], [12, 22], [12, 24], [14, 18], [16, 18]].slice(0, info.need)) { await setStep(0, pr[0]); await setStep(1, pr[1]); await p.click(rec); await p.waitForTimeout(30); }
       return;
@@ -194,7 +198,7 @@ fs.mkdirSync(out, { recursive: true });
     let label = await (await main()).textContent();
     if (label === 'Continue' || label === 'Finish') { await (await main()).click(); continue; }
     const info = await cur();
-    const tryWrong = WRONG && i % WRONG === 1 && ['choice', 'number', 'aim', 'sort', 'fill', 'trend', 'verdict', 'run', 'multi', 'pick', 'fitline'].includes(info.type) && info.rig !== 'rainrig' && !info.guess; // a guess is never wrong; rainrig: the weather sets the values, so its first few readings are always a fair spread
+    const tryWrong = WRONG && i % WRONG === 1 && ['choice', 'number', 'aim', 'sort', 'fill', 'trend', 'verdict', 'run', 'multi', 'pick', 'fitline', 'widget'].includes(info.type) && info.rig !== 'rainrig' && !info.guess; // a guess is never wrong; rainrig: the weather sets the values, so its first few readings are always a fair spread
     const solve = async (wrong) => {
       const c = '.ls-ctl';
       if (info.type === 'choice' || info.type === 'trend' || info.type === 'predict') { const k = info.type === 'predict' ? (wrong ? 0 : 1) : wrong ? (info.answer + 1) % info.options : info.answer; await p.click(`${c} .q-opt[data-i="${k}"]`); return; }
@@ -206,6 +210,11 @@ fs.mkdirSync(out, { recursive: true });
       if (info.type === 'run') { await doRun(info, wrong); return; }
       if (info.type === 'plot') { await doPlot(wrong); return; }
       if (info.type === 'fitline') { if (!wrong) await doFit(); return; } // wrong: leave the ruler flat, as it starts
+      if (info.type === 'widget') { // tilemix: the full turn; when wrong, four squares, which are all one kind
+        await p.evaluate(() => { const b = document.querySelector('.ls-screen [data-clear]'); if (b && !b.disabled) b.click(); });
+        for (const n of wrong ? [4, 4, 4, 4] : [3, 6, 3, 6]) await p.click(`.ls-screen .gr-kinds [data-n="${n}"]`);
+        return;
+      }
       if (info.type === 'write') { await p.fill(`${c} textarea`, 'As the card moves away the shadow gets smaller, because light travels in straight lines and the card blocks fewer rays.'); return; }
       if (info.type === 'next') { await p.click(`${c} .iq-chip`); return; }
     };
