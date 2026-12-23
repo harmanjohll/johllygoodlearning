@@ -1,7 +1,10 @@
 // Real pointer tests for the rigs with motion on, resume of a draft, and a wrong plot tap.
+// The whole run takes about five minutes. PART=1/4 node rigtap.cjs (to 4/4) runs every fourth rig, so four parts can go side by side.
+if (process.env.PART && !global.__rigpart) { global.__rigpart = true; require('./rigpart.cjs')(__filename, process.env.PART); return; }
 const { chromium } = require('playwright');
 const res = [];
-const ok = (name, cond, extra) => res.push(`${cond ? 'PASS' : 'FAIL'} ${name}${extra ? ' ' + extra : ''}`);
+const t0 = Date.now(); // TIMES=1 also says on stderr when each check was reached, to find a slow one
+const ok = (name, cond, extra) => { res.push(`${cond ? 'PASS' : 'FAIL'} ${name}${extra ? ' ' + extra : ''}`); if (process.env.TIMES) console.error(`${((Date.now() - t0) / 1000).toFixed(1)} s ${name}`); };
 (async () => {
   const b = await chromium.launch();
   const ctx = await b.newContext({ viewport: { width: 390, height: 844 } });
@@ -14,6 +17,7 @@ const ok = (name, cond, extra) => res.push(`${cond ? 'PASS' : 'FAIL'} ${name}${e
   };
   const recBtn = '.iq-rec [data-rec]';
   const removeBtn = '.iq-tbl button[data-rm]';
+  const rd = () => p.$eval('.rg-read', (e) => e.textContent);
   // diffusion rig with motion: record is disabled during the run, enabled after; the clock ends on the model time
   await go('#/i/c-part/warmdye', { 'draft:c-part/warmdye': { i: 4, lab: { data: [] } } });
   ok('diff: starts on run screen', (await p.$eval('.ls-count', (e) => e.textContent)).startsWith('5 '));
@@ -251,7 +255,6 @@ const ok = (name, cond, extra) => res.push(`${cond ? 'PASS' : 'FAIL'} ${name}${e
   await go('#/i/b-eco/duckweed', { 'draft:b-eco/duckweed': { i: 7, lab: { data: [] } } });
   for (let k = 0; k < 6; k++) { await p.click('.rg-ctl [data-go]'); await p.waitForFunction((s) => !document.querySelector(s).disabled, recBtn, { timeout: 6000 }); }
   ok('duckrig: only 25 fronds on day 12 in distilled water', /Day12.*counted25/.test(await p.$eval('.rg-read', (e) => e.textContent)), await p.$eval('.rg-read', (e) => e.textContent));
-  const rd = () => p.$eval('.rg-read', (e) => e.textContent);
   await go('#/i/p-elec/wire', { 'draft:p-elec/wire': { i: 3, lab: { data: [] } } });
   ok('wirerig: record disabled with the switch open', await p.$eval(recBtn, (e) => e.disabled) && /switch open/.test(await rd()), await rd());
   await p.click('.rg-ctl [data-go]');
@@ -633,6 +636,30 @@ const ok = (name, cond, extra) => res.push(`${cond ? 'PASS' : 'FAIL'} ${name}${e
   ok('bagrig: 600 cm³ stands 10.0 cm deep, and there is no more water', /Depth of water10\.0\s?cm/.test(await rd()) && await p.$eval('.rg-ctl .nw-step[data-d="1"]', (e) => e.disabled), await rd());
   ok('bagrig: the bag never shows the jar', await p.$eval('.iq-rig svg', (e) => !e.querySelector('.mr-jar') && /\?/.test(e.textContent)));
   ok('bagrig: the second jar bends at 400 cm³, 5 cm deep, and every depth holds the water poured in', await p.evaluate(() => { const M = Studio.mensrigs, near = (a, b) => Math.abs(a - b) < 0.051; return near(M.depthOf('two', 400), 5) && near(M.depthOf('two', 600), 15) && near(M.depthOf('one', 420), 7) && [100, 250, 400, 450, 500, 600].every((v) => { const d = M.depthOf('two', v); return Math.abs((d <= 5 ? 80 * d : 400 + 20 * (d - 5)) - v) < 4.1; }); }));
+  // polerig: a pole at midday, further and further north
+  await go('#/i/m-geo/earth', { 'draft:m-geo/earth': { i: 3, lab: { data: [] } } });
+  const place = () => p.$eval('.gr-place', (e) => e.textContent);
+  ok('polerig: Singapore has no shadow, 0°, and there is no place further south', (await place()) === 'Singapore' && /sunlight0°/.test(await rd()) && await p.$eval('.rg-ctl .nw-step[data-d="-1"]', (e) => e.disabled), await rd());
+  await p.click('.rg-ctl .nw-step[data-d="1"]');
+  ok('polerig: one step north is Kuala Lumpur, 210 km, 2°', (await place()) === 'Kuala Lumpur' && /sunlight2°/.test(await rd()) && /210\s?km/.test(await p.$eval('.rg-ctl .val', (e) => e.textContent)), await rd());
+  for (let k = 0; k < 9; k++) await p.click('.rg-ctl .nw-step[data-d="1"]');
+  ok('polerig: it stops at Irkutsk, 5650 km, 51°', (await place()) === 'Irkutsk' && /sunlight51°/.test(await rd()) && await p.$eval('.rg-ctl .nw-step[data-d="1"]', (e) => e.disabled), await rd());
+  await p.click(recBtn);
+  ok('polerig: the reading is recorded with the name of its place', /Irkutsk/.test(await p.$eval('.iq table', (e) => e.textContent)) && /5650/.test(await p.$eval('.iq table', (e) => e.textContent)));
+  ok('polerig: every place lies within a degree of the straight line, and 45° goes with 5000 km to within 1%', await p.evaluate(() => { const G = Studio.georigs; return G.PLACES.every((q) => Math.abs(q[2] - q[1] / G.PER) < 0.6) && Math.abs(45 * G.PER - 5000) < 50 && G.poleRow(4000).y === 36; }));
+  ok('polerig: the flat Earth agrees within a degree as far as Chengdu, and falls 7° behind at Irkutsk', await p.evaluate(() => { const G = Studio.georigs, gap = (n) => { const x = G.PLACES.find((q) => q[0] === n)[1]; return G.poleRow(x).y - G.poleRow(x, true).y; }; return G.PLACES.filter((q) => q[1] <= 3250).every((q) => Math.abs(gap(q[0])) <= 1) && gap('Irkutsk') === 7 && gap('Lanzhou') === 2; }));
+  // robotrig: move, turn, repeat
+  await go('#/i/m-geo/robot', { 'draft:m-geo/robot': { i: 2, lab: { data: [] } } });
+  const home = () => p.waitForFunction(() => { const b = document.querySelector('[data-go]'); return b && !b.disabled && /again/.test(b.textContent); }, null, { timeout: 8000 });
+  ok('robotrig: nothing to record until the robot has finished', await p.$eval(recBtn, (e) => e.disabled) && /Moves made…/.test(await rd()), await rd());
+  await p.click('[data-go]'); await home();
+  ok('robotrig: a turn of 90° is home after 4 moves, once round', /Moves made4Turned in all360°Times round1/.test(await rd()) && !(await p.$eval(recBtn, (e) => e.disabled)), await rd());
+  await p.click(recBtn); await p.click('.rg-ctl [data-d="10"]');
+  ok('robotrig: a new turn has to be tried before it is recorded', await p.$eval(recBtn, (e) => e.disabled) && /100°/.test(await p.$eval('.rg-ctl .val', (e) => e.textContent)));
+  await p.click('[data-go]'); await home();
+  ok('robotrig: a turn of 100° is home after 18 moves, 5 times round', /Moves made18Turned in all1800°Times round5/.test(await rd()), await rd());
+  ok('robotrig: for every whole turn from 1° to 179° the path walked agrees with the LCM', await p.evaluate(() => { const G = Studio.georigs; for (let t = 1; t < 180; t++) { const r = G.botRow(t), l = (t * 360) / G.gcd(t, 360); if (r.y !== l / t || r.r !== l / 360) return false; } return true; }));
+  ok('robotrig: programmes of 4, 8 and 12 moves never come home, and the rest do', await p.evaluate(() => { const G = Studio.georigs; for (let n = 1; n <= 12; n++) { const r = G.progRow(n), w = n % 4 === 0 ? 0 : n % 2 ? 4 : 2; if (r.y !== w) return false; } const e = G.prog(4).ends; return Math.abs(e[0][0] + 2) < 1e-9 && Math.abs(e[0][1] + 2) < 1e-9 && e[0][2] === 0 && Math.abs(e[3][0] + 8) < 1e-9; }));
   ok('no console errors', errs.length === 0, errs.slice(0, 3).join(' | '));
   console.log(res.join('\n'));
   await b.close();
