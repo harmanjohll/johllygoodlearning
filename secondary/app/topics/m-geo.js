@@ -12,6 +12,22 @@
    can be checked against the figure by eye. The short forms of the
    reasons (vert. opp. ∠s) are the ones commonly used in Singapore
    schools; a school may ask for its own.
+   Investigations (rigs in widgets/georigs.js), with their sources:
+   earth: the Sun stands straight above Singapore on about 24 March, near
+   1.10 pm, worked out from its declination (Meeus) and checked against a
+   dated report from Singapore of 23 March 2024, 1.11 pm. Angles are each
+   city's latitude less Singapore's (coordinates from Wikipedia), and the
+   distances are along the ground on the WGS84 ellipsoid, rounded to 10 km;
+   all the places lie within about 4 degrees of Singapore's longitude. The
+   flat Earth's Sun, 5900 km up, is a model fitted at Kunming, and the
+   screen says so. Eratosthenes as told by Cleomedes, the range for the
+   stadion, the metre of the 1790s, the 40 008 km through the poles and the
+   Zhoubi Suanjing's use of shadows are from Wikipedia (Eratosthenes, Metre,
+   Earth's circumference, Flat Earth, Gnomon). The Moon's 455 km for 15
+   degrees follows from its mean radius, 1737.4 km. Finding a circumference
+   goes beyond G1 only in using a proportion he has from Ratio.
+   robot: spirolaterals and Frank Odds, 1962, from Wikipedia (Spirolateral).
+   The rule with the LCM joins G1 to N1 and goes beyond the syllabus wording.
    Copy rule: no hyphens or dashes in any visible text.
    ========================================================= */
 (function () {
@@ -21,6 +37,8 @@
   const term = (s) => `<span class="term">${s}</span>`;
   const M = (s) => `<span class="m">${it(s)}</span>`;
   const X = M('x');
+  /** How far north his own line of best fit, or the model's, reaches 45°. */
+  const at45 = (lab) => { const L = (lab && lab.fit) || { m: 1 / S.georigs.PER, c: 0 }; return (45 - L.c) / L.m; };
   /** A figure from widgets/geometry.js. */
   const rays = (list, marks, o) => Object.assign({ type: 'geo', kind: 'rays', rays: list, marks }, o);
   const par = (t, marks, o) => Object.assign({ type: 'geo', kind: 'par', t, marks }, o);
@@ -670,6 +688,275 @@
         prompts: ['As the number of sides grows, what does each interior angle get close to?', 'Which of these polygons has an exterior angle that is not a whole number of degrees?'] },
       { title: 'Ruler and compasses', intro: 'Change the base and the two compass settings, draw the arcs, and join the sides.', widget: { type: 'compasses', vary: ['AB', 'AC', 'BC'] },
         prompts: ['For a base of 7 cm, which settings give an isosceles triangle?', 'How can you tell from the three lengths alone that the arcs will cross?'] },
+    ],
+
+    investigations: [
+      { id: 'earth', shape: 'direct', title: 'How big is the Earth?', mins: 18,
+        question: 'Can a pole and its shadow tell you how far it is round the Earth?',
+        finding: 'The angle between the pole and the sunlight grew in step with the distance north, by about 1° for every 111\u00a0km. It equals the angle at the centre of the Earth. So 45°, an eighth of a turn, goes with about 5000\u00a0km, and the whole way round is about 40\u00a0000\u00a0km. A flat Earth with a near Sun gives almost the same angles for the first 3000\u00a0km, and then it falls behind the readings.',
+        sets: { data: 'measured', data2: 'flat Earth idea' },
+        vars: {
+          x: { label: 'distance north', unit: 'km', min: 0, max: 6000, major: 1000, minor: 200, dp: 0, tol: 140 },
+          y: { label: 'angle at the pole', unit: '°', min: 0, max: 60, major: 10, minor: 2, dp: 0 },
+          list: { label: 'place' },
+          key: 'tl',
+        },
+        model: (x) => x / S.georigs.PER, model2: (x) => S.georigs.flatAngle(x),
+        links: [
+          { to: 'lm-par', text: 'The pole and the centre of the Earth make alternate angles with two parallel rays. That one fact carried an angle you could measure to a place nobody can reach.' },
+          { to: 'm-prop', text: 'The distance along the ground is directly proportional to the angle, so one point on your line was enough to find the whole way round.' },
+          { to: 'lp-ray', text: 'Light travels in straight lines, and the Sun is so far away that its rays reach us parallel.' },
+        ],
+        screens: [
+          { type: 'say', title: 'A pole with no shadow',
+            text: ['On about 24 March each year, at about 1.10 in the afternoon, the Sun stands straight above Singapore. An upright pole then has no shadow at all.',
+              'Further north on the same day, the midday Sun leans over and the pole has a shadow. You will measure the angle between the pole and the sunlight.'],
+            fig: { type: 'polefig', kind: 'pole', a: 32, aria: 'An upright pole with its shadow on level ground. A ray of sunlight passes the top of the pole and reaches the end of the shadow, and the angle between the pole and the ray is 32 degrees' } },
+
+          { type: 'number', title: 'Warm up',
+            text: 'Two rays of sunlight are parallel, and a straight line crosses both of them.',
+            fig: par(48, [{ at: 'P', q: 'sw', text: '48°' }, { at: 'Q', q: 'ne', text: 'x', cls: 'b' }], { aria: 'Two parallel lines and a line that crosses both. Between the parallel lines, the angle on the left at the upper crossing is 48 degrees and the angle on the right at the lower crossing is x' }),
+            ask: `Find ${X}.`, unit: '°', answer: 48,
+            hint: 'The two angles lie between the parallel lines, on opposite sides of the line that crosses them.',
+            why: `They are alternate angles, so ${M('x = 48°')} (alt. ∠s, ∥ lines). Keep this fact close. The whole investigation hangs on it.` },
+
+          { type: 'predict', title: 'Wonder',
+            text: 'You will carry the pole north from Singapore, and measure its angle at midday in each place you stop.',
+            ask: 'What do you expect to find?',
+            options: ['Twice as far north, twice the angle', 'The same angle everywhere, because the Sun is so far away', 'An angle that grows at first and then levels off', 'An angle that hardly changes at first and then shoots up'],
+            after: 'Your prediction is saved. Now take the pole north.' },
+
+          { type: 'run', title: 'Go north',
+            text: 'Read the shadow and never look straight at the Sun.',
+            ask: 'Record the angle in at least six places, from near Singapore to 4000\u00a0km away or further.',
+            rig: { type: 'polerig' }, need: 6, max: 11,
+            enough: (lab, set) => { const xs = lab[set].map((r) => r.x); return Math.max(...xs) < 4000 ? 'All your places are in the southern part of the journey. Go on until you are more than 4000\u00a0km from Singapore.' : Math.min(...xs) > 1500 ? 'You have no place near Singapore. Record one that is less than 1500\u00a0km away.' : ''; },
+            start: 'Choose a place, then record its angle.', more: 'Go on to another place and record it.',
+            auto: [0, 630, 1380, 2630, 3850, 5170],
+            why: 'Your places run from near Singapore to more than 4000\u00a0km away, so a pattern has room to show.' },
+
+          { type: 'plot', title: 'Plot it',
+            ask: 'Plot each place: across to its distance from Singapore, then up to its angle.' },
+
+          { type: 'fitline', title: 'Draw the line of best fit',
+            ask: 'Drag the two ends of the line until it runs through the middle of your crosses.',
+            why: 'Each angle was read to the nearest degree, so a cross may sit a little above or below the line.' },
+
+          { type: 'verdict', ask: 'Do your readings support your prediction?', truth: [0],
+            yes: 'They do. Your line is straight and starts at the origin, so the angle is directly proportional to the distance.',
+            no: 'They overturned it, and that is worth knowing. Your line is straight and starts at the origin, so twice as far north gives twice the angle.' },
+
+          { type: 'choice', title: 'Down to the centre',
+            text: 'Cut the Earth open from top to bottom. An upright pole points away from the centre of the Earth, and the two rays of sunlight are parallel.',
+            fig: { type: 'polefig', kind: 'round', a: 35, top: 'a', mid: 'b', names: ['Singapore', 'Lanzhou'], aria: 'The Earth cut through its centre, with an upright pole at Singapore and another at Lanzhou. Two parallel rays of sunlight arrive from the right. Angle a is between the pole at Lanzhou and the sunlight. Angle b is at the centre of the Earth, between the lines to the two poles' },
+            ask: `Why is the angle ${M('a')} at the pole equal to the angle ${M('b')} at the centre?`,
+            options: ['They are alternate angles between parallel rays', 'They are corresponding angles on parallel rays', 'They are vertically opposite angles at one point', 'They are interior angles between parallel rays'], answer: 0,
+            wrong: { 1: 'Corresponding angles sit in the same position at each crossing. Is that so here?', 2: 'Vertically opposite angles share a corner. Do these?', 3: 'Interior angles on one side add up to 180°. Would two small angles do that?' },
+            hint: 'Follow the line from the centre up through the pole. On which side of it is each angle?',
+            why: 'The line from the centre through the pole crosses both rays, and the two angles lie between the rays on opposite sides of it (alt. ∠s, ∥ lines). By measuring a shadow, you have measured an angle at the centre of the Earth.' },
+
+          { type: 'number', title: 'As far as 45°',
+            fig: { type: 'iqgraph', fit: true },
+            ask: 'Use your line. How far north of Singapore is the angle 45°?', unit: 'km', answer: (lab) => at45(lab), tol: 260,
+            hint: 'Start at 45° on the side scale. Go across to your line, then straight down.', hint2: 'Each small square across is worth 200\u00a0km.',
+            why: (lab) => `Your line reaches 45° at about ${Math.round(at45(lab) / 50) * 50} km. Let us call it 5000\u00a0km.` },
+
+          { type: 'number', title: 'All the way round',
+            text: 'An angle of 45° at the centre goes with 5000\u00a0km along the ground.',
+            fig: { type: 'polefig', kind: 'round', a: 45, top: false, mid: '45°', slices: true, arc: '5000\u00a0km', aria: 'The Earth cut through its centre into equal slices. One slice has an angle of 45 degrees at the centre and 5000 kilometres of ground at its edge' },
+            ask: 'How far is it all the way round the Earth?', unit: 'km', answer: 40000,
+            hint: 'How many angles of 45° make a full turn?', hint2: '360 ÷ 45 = 8, so there are eight slices like this one.',
+            why: `${M('8 × 5000 = 40\u00a0000')}, so about 40\u00a0000\u00a0km. The measured value, through both poles, is 40\u00a0008\u00a0km. The round number is no accident. In the 1790s the metre was defined as one ten millionth of the distance from the North Pole to the equator.` },
+
+          { type: 'aim', title: 'A tenth of a turn',
+            text: 'This time you choose the angle first. You want the pole to make an angle of 36° with the sunlight.',
+            ask: 'Take the whole way round as 40\u00a0000\u00a0km. How far north of Singapore should you stand?',
+            rig: { type: 'polerig' }, unit: 'km', range: [0, 6000],
+            outside: () => 'That is off this map, which stops 6000\u00a0km north of Singapore. Check your working.',
+            before: 'Work it out first. Then the pole is taken there and its angle is read.',
+            answer: 4000, goal: (r) => (r.y === 36 ? '' : `The angle there is ${r.y}°, and you want 36°.`),
+            hint: 'What fraction of a full turn is 36°?', hint2: '36° is a tenth of 360°, so you need a tenth of the way round.',
+            why: `${M('36 ÷ 360 = 1/10')}, and a tenth of 40\u00a0000\u00a0km is 4000\u00a0km. You predicted a shadow in a place you have never been to, and the pole agreed.` },
+
+          { type: 'number', title: 'Two cities in Egypt',
+            text: ['More than 2200 years ago, Eratosthenes looked after the great library in Alexandria. On the longest day of the year the midday Sun stood straight above Syene, a city to the south. In Alexandria it made an angle of one fiftieth of a full turn.',
+              'He took the two cities to be 5000 stadia apart. A stadion was a Greek unit of length.'],
+            fig: { type: 'polefig', kind: 'round', a: 7.2, top: false, mid: false, names: ['Syene', 'Alexandria'], aria: 'The Earth cut through its centre, with a pole at Syene pointing straight at the sunlight and a pole at Alexandria leaning slightly away from it' },
+            ask: 'How many stadia did he get for the whole way round?', unit: 'stadia', answer: 250000,
+            hint: 'The two cities are one fiftieth of the way round.', hint2: 'So the whole way round is 50 × 5000 stadia.',
+            why: `${M('50 × 5000 = 250\u00a0000')} stadia. We know this from a later writer, Cleomedes, because the book Eratosthenes wrote is lost. If his stadion was 160\u00a0m, he got 40\u00a0000\u00a0km. If it was 210\u00a0m, he got 52\u00a0500\u00a0km. Nobody is sure which he used.` },
+
+          { type: 'say', title: 'Another idea',
+            text: ['Let us be fair to an older idea. If the ground were flat and the Sun quite near, its rays would spread out, and poles further away would still have longer shadows.',
+              'The Zhoubi Suanjing, an old Chinese book, took the Earth to be flat and used midday shadows in different places to work out how far away the Sun is.'],
+            fig: { type: 'polefig', kind: 'flat', x: 3850, aria: 'A flat Earth with the Sun 5900 kilometres above Singapore. Rays spread out from the Sun to poles further and further north' } },
+
+          { type: 'run', title: 'What would a flat Earth do?', set: 'data2', caption: 'What a flat Earth predicts',
+            ask: 'Record the angle this idea predicts in at least five places, near and far.',
+            rig: { type: 'polerig', flat: true }, need: 5, max: 11,
+            enough: (lab, set) => { const xs = lab[set].map((r) => r.x); return Math.max(...xs) < 5000 ? 'Go as far as you went with the pole, more than 5000\u00a0km north, so that the two ideas can be compared there too.' : Math.min(...xs) > 2700 ? 'Add a place nearer to Singapore, less than 2700\u00a0km away.' : ''; },
+            start: 'Choose a place, then record the angle a flat Earth would give.', more: 'Go on to another place and record it.',
+            auto: [630, 1850, 2630, 3850, 5170, 5650],
+            why: 'These are not readings. They are what the shadows would do if the idea were true, and that is what makes it possible to test.' },
+
+          { type: 'plot', title: 'Two ideas on one graph', set: 'data2',
+            ask: 'Plot what the flat Earth predicts, beside what you measured.' },
+
+          { type: 'choice', title: 'Which idea survives?',
+            fig: { type: 'iqgraph', fit: true },
+            ask: 'What do the two sets of points tell you?',
+            options: ['Near Singapore both ideas fit, but far to the north only the round Earth does', 'Near Singapore only the round Earth fits, but far to the north both ideas do', 'Both ideas fit at every distance, so shadows cannot decide between them', 'Near Singapore both ideas fit, but far to the north only the flat Earth does'], answer: 0,
+            wrong: { 1: 'Compare the rings with the crosses near the origin. Then compare them on the far right.', 2: 'Look at the far right of your graph. Do the rings still sit on your line?', 3: 'Which points did you measure, the crosses or the rings?' },
+            hint: 'The crosses are what you measured. Where do the rings leave them?',
+            why: 'As far as Chengdu the two agree to within a degree, so nobody measuring near home could have settled it. At Irkutsk a flat Earth gives 44°, and the pole says 51°. You could move the Sun lower to fit the far places, but then the near ones would be wrong. An idea is best tested where it disagrees with its rival.' },
+
+          { type: 'number', title: 'On the Moon',
+            text: 'An astronaut puts up a pole on the Moon where the Sun is straight overhead. A second pole, 455\u00a0km due north of it, makes an angle of 15° with the sunlight.',
+            ask: 'How far is it all the way round the Moon?', unit: 'km', answer: 10920,
+            hint: 'What fraction of a full turn is 15°?', hint2: '360 ÷ 15 = 24, so the way round is 24 times as far.',
+            why: `${M('24 × 455 = 10\u00a0920')}, so about 10\u00a0900\u00a0km, a little over a quarter of the way round the Earth. The method needs only a round world, parallel light and two poles.` },
+
+          { type: 'write', title: 'Write your conclusion',
+            ask: 'How can a pole and its shadow tell you how far it is round the Earth?',
+            starters: ['The angle between the pole and the sunlight is', 'For example, at', 'This angle equals the angle at the centre of the Earth because', 'So the whole way round is'],
+            points: ['Claim: the angle at the pole is directly proportional to the distance north, or twice as far gives twice the angle.', 'Evidence: at least two places from the table, with their distances and angles.', 'Reasoning: the sunlight is parallel, so the angle at the pole and the angle at the centre are alternate angles.', 'Result: the fraction of a full turn is the fraction of the way round, which gives about 40\u00a0000\u00a0km.'],
+            model: (lab) => { const d = S.inq.sorted(lab), b = d[d.length - 1] || { x: 5170, y: 47, list: 'Ulaanbaatar' }, a = d.filter((r) => r.x > 0 && r !== b)[1] || { x: 1380, y: 12, list: 'Bangkok' }; return `The angle between the pole and the sunlight is directly proportional to the distance north of Singapore. At ${a.list}, ${a.x} km away, it was ${a.y}°, and at ${b.list}, ${b.x} km away, it was ${b.y}°. The rays of the Sun are parallel, so this angle and the angle at the centre of the Earth are alternate angles, and they are equal. An angle of 45° is an eighth of a full turn and goes with about 5000\u00a0km, so the whole way round is about 40\u00a0000\u00a0km.`; } },
+
+          { type: 'next', title: 'Your next question',
+            ask: 'What would you investigate next?',
+            ideas: ['What angle would a pole make in Singapore at midday in June?', 'Could I measure the Earth with a friend in another country and a video call?', 'What would the shadow do if I walked south from Singapore?', 'On a planet twice as wide as the Earth, how far would I walk for one degree?'] },
+        ] },
+
+      { id: 'robot', noGraph: true, title: 'Will the robot come home?', mins: 16,
+        question: 'A robot moves 1\u00a0m, turns left, and does the same again and again. Does it always come home?',
+        finding: 'With equal moves the robot came home for every turn. It is home when its total turn is a multiple of 360° for the first time, and that total is the LCM of the turn and 360. If the turn divides 360 exactly, it goes round once and draws a regular polygon. If not, it goes round more than once and often draws a star. A programme of moves of 1\u00a0m, 2\u00a0m, 3\u00a0m and 4\u00a0m never brings it home, because it faces the same way after every round and is carried further each time.',
+        vars: {
+          x: { label: 'turn', unit: '°', dp: 0 }, y: { label: 'moves to come home', unit: '', dp: 0 },
+          cols: [{ k: 'x', label: 'turn', unit: '°', dp: 0 }, { k: 'y', label: 'moves', unit: '', dp: 0 }, { k: 'r', label: 'times round', unit: '', dp: 0 }],
+        },
+        links: [
+          { to: 'lm-poly', text: 'When the robot goes round once, each turn is an exterior angle of a regular polygon, and together they make 360°.' },
+          { to: 'lm-prime', text: 'The total turn is the LCM of the turn and 360. The prime factors of 360 are 2, 3 and 5, and that is why so many turns give short paths.' },
+          { to: 'lp-mirror', text: 'Two mirrors on a hinge share out the same 360°, and the angle between them decides how many candles you see.' },
+        ],
+        screens: [
+          { type: 'number', title: 'Warm up',
+            text: `A robot moves 1\u00a0m and turns 90° to the left. Then it does the same again, and again. It is ${term('home')} when it is back where it began, facing the way it faced at the start.`,
+            ask: 'After how many moves is it home?', unit: 'moves', answer: 4,
+            hint: 'Draw it. Which way does it face after each turn?',
+            why: `It walks round a square. ${M('4 × 90° = 360°')}, one full turn, so it faces the way it faced at the start.` },
+
+          { type: 'predict', title: 'Wonder',
+            text: 'Now let it turn 100° after every move instead of 90°.',
+            ask: 'What will happen?',
+            options: ['It comes home, but only after going round more than once', 'It comes home after going round once, just as it did for the square', 'It never comes home, because 100 does not divide 360 exactly', 'It never comes home, because the path drifts away across the floor'],
+            after: 'Your prediction is saved. Now set the robot off.' },
+
+          { type: 'run', title: 'Set it off',
+            ask: 'Try 100°, and at least five other turns. Choose some that divide 360 exactly and some that do not.',
+            rig: { type: 'robotrig' }, need: 6, max: 14,
+            enough: (lab, set) => { const d = lab[set]; return !d.some((r) => r.x === 100) ? 'Your prediction was about a turn of 100°. Try that one too.' : d.filter((r) => 360 % r.x === 0).length < 2 ? 'Try at least two turns that divide 360 exactly, such as 90° or 60°.' : d.filter((r) => 360 % r.x).length < 2 ? 'Try at least two turns that do not divide 360 exactly.' : ''; },
+            start: 'Choose a turn, set the robot off, then record what it did.', more: 'Choose another turn and set it off.',
+            again: (r) => `You had already recorded ${r.x}°. The robot did the same as before.`,
+            auto: [60, 90, 100, 120, 135, 144],
+            why: 'You have turns of both kinds, so the difference between them has a chance to show.' },
+
+          { type: 'verdict', ask: 'Do your results support your prediction?', truth: [0],
+            yes: 'They do. With a turn of 100° it came home after 18 moves, and it went round 5 times on the way.',
+            no: 'They overturned it. With a turn of 100° it did come home, after 18 moves, and it went round 5 times on the way.' },
+
+          { type: 'choice', title: 'Going round once',
+            fig: { type: 'iqtable' },
+            ask: 'Which turns bring the robot home after going round just once?',
+            options: ['Those that divide 360 exactly', 'Those that are multiples of 10', 'Those that are smaller than 100°', 'Those that are multiples of 45'], answer: 0,
+            wrong: { 1: '100 is a multiple of 10. How many times did it go round?', 2: '50° is smaller than 100°, and it goes round 5 times.', 3: '135 is a multiple of 45, and a turn of 135° goes round 3 times.' },
+            hint: 'Look at the rows with 1 in the last column. What do those turns have to do with a full turn?',
+            why: `Then ${M('360 ÷ turn')} is a whole number, and that is the number of moves. The path is a regular polygon, and the turn is its exterior angle.` },
+
+          { type: 'choice', title: 'The total turn',
+            text: 'Multiply the moves by the turn, and you have the total turn. It is in the last column now.',
+            fig: { type: 'iqtable', extra: { label: 'total turn', unit: '°', dp: 0, fn: (r) => r.x * r.y } },
+            ask: 'What is true of every total?',
+            options: ['It is a multiple of 360°', 'It is exactly 360°', 'It is a multiple of 100°', 'It is an odd multiple of 180°'], answer: 0,
+            wrong: { 1: 'That is true when the robot goes round once. Check the row for 100°.', 2: 'Check the row for 90°.', 3: '360 is 2 × 180. Is that an odd multiple?' },
+            hint: 'Divide a few of the totals by 360.',
+            why: 'It has to be. The robot faces the way it began only after a whole number of full turns, and each full turn is 360°.' },
+
+          { type: 'choice', title: 'Find the rule',
+            text: 'So the total is a multiple of 360. It is also a multiple of the turn, because every turn is the same. The robot stops the first time both are true.',
+            ask: 'Then what is the total turn when the robot first comes home?',
+            options: ['The LCM of the turn and 360', 'The HCF of the turn and 360', 'The turn multiplied by 360', '360 divided by the turn'], answer: 0,
+            wrong: { 1: 'For 100 and 360 that is 20, which is less than a single turn.', 2: 'That is a multiple of both. Is it the first one? For 100° the total was 1800°.', 3: 'For 100 that is 3.6. Can a total turn of 3.6° bring it home?' },
+            hint: 'It is a multiple of both numbers, and the smallest one.',
+            why: `The LCM of 100 and 360 is 1800. ${M('1800 ÷ 100 = 18')} moves, and ${M('1800 ÷ 360 = 5')} times round.` },
+
+          { type: 'number', title: 'Use the rule',
+            text: 'Let the robot turn 80° after every move.',
+            ask: 'How many moves will it make before it is home?', unit: 'moves', answer: 9,
+            hint: 'Find the LCM of 80 and 360 first.', hint2: 'The LCM is 720. Each move adds 80° to the total.',
+            why: `The LCM of 80 and 360 is 720, and ${M('720 ÷ 80 = 9')}. It goes round twice on the way.` },
+
+          { type: 'choice', title: 'Every turn?',
+            text: 'You have tried a handful of turns. There are many more.',
+            ask: 'How can we be sure that the robot comes home for every turn that is a whole number of degrees?',
+            options: ['After 360 moves the total turn is 360\u00a0× the turn, so it is home by then', 'It came home for every turn in the table, so it must come home for the rest', 'Every whole number of degrees divides 360 exactly, so it goes round once', 'A path with equal moves can never cross itself, so it has to close up'], answer: 0,
+            wrong: { 1: 'That is good evidence, but the next turn could still surprise you. Which statement covers the turns nobody has tried?', 2: 'Does 100 divide 360 exactly?', 3: 'Look at the path for 100°. Does it cross itself?' },
+            hint: 'Look for a reason that works for any turn, including those you have not tried.',
+            why: 'Whatever the turn, 360 of them make a multiple of 360°. So it is home after 360 moves at the very latest. Your table suggested it, and this proves it.' },
+
+          { type: 'number', title: 'The points of a star',
+            text: 'A turn of 144° draws a star with five points. The robot makes 5 moves and goes round twice.',
+            fig: { type: 'robotfig', paths: [{ turn: 144, tip: 'x' }], h: 190, aria: 'A star with five points, drawn with five equal straight lines that cross. The angle inside one of its points is marked x' },
+            ask: `What is the angle ${X} in each point of the star?`, unit: '°', answer: 36,
+            hint: 'At a point, imagine the robot going straight on instead of turning.', hint2: 'The turn and the angle in the point are together on a straight line.',
+            why: `${M('180° − 144° = 36°')} (adj. ∠s on a str. line). Five of them make 180°, as much as the angles of one triangle.` },
+
+          { type: 'aim', title: 'Design a star',
+            text: 'You want a star with 10 points. The robot should go round 3 times and be home after 10 moves.',
+            ask: 'What turn will draw it?',
+            rig: { type: 'robotrig' }, unit: '°', range: [1, 179], whole: true, notWhole: 'This robot turns only by whole degrees.',
+            outside: () => 'The robot turns by 1° to 179°. Check your working.',
+            before: 'Work it out first. Then the robot is set to your turn.',
+            answer: 108, goal: (r) => (r.y === 10 && r.r === 3 ? '' : `With ${r.x}° it makes ${r.y} moves and goes round ${r.r === 1 ? 'once' : r.r === 2 ? 'twice' : `${r.r} times`}.`),
+            hint: 'What is the total turn when it goes round 3 times?', hint2: 'The total is 3 × 360° = 1080°, shared equally among 10 turns.',
+            why: `${M('3 × 360° = 1080°')} and ${M('1080° ÷ 10 = 108°')}. You began with the drawing you wanted and worked back to the instruction, which is what a programmer does.` },
+
+          { type: 'number', title: 'Inside and outside',
+            text: 'The robot walks round a regular polygon. Each interior angle of the polygon is 150°.',
+            ask: 'How many moves does it make?', unit: 'moves', answer: 12,
+            hint: 'The robot does not turn by 150°. What does it turn by at each corner?', hint2: 'It turns by the exterior angle, 180° − 150° = 30°.',
+            why: `It turns ${M('180° − 150° = 30°')} at each corner, and ${M('360 ÷ 30 = 12')}. So the polygon has 12 sides.` },
+
+          { type: 'choice', title: 'A programme',
+            text: ['Now the moves differ. A programme of 3 moves is 1\u00a0m, 2\u00a0m, 3\u00a0m, with a left turn of 90° after each. Then it starts again. Programmes of 3 moves and of 5 moves both come home after 4 rounds.',
+              'In a programme of 4 moves, one round takes the robot 1\u00a0m east, 2\u00a0m north, 3\u00a0m west and 4\u00a0m south.'],
+            fig: { type: 'robotfig', paths: [{ turn: 90, n: 3, name: '3 moves' }, { turn: 90, n: 5, name: '5 moves' }], aria: 'Two closed paths made of right angled corners. The programme of 3 moves makes a pinwheel of four rectangles. The programme of 5 moves makes a larger one. Both end at the ring that marks home' },
+            ask: 'What happens when the programme of 4 moves is repeated?',
+            options: ['It never comes home, and each round carries it further away', 'It comes home after 1 round, because it has turned 360°', 'It comes home after 4 rounds, as the other two programmes do', 'It never comes home, but it stays close to where it began'], answer: 0,
+            wrong: { 1: 'It does face the right way after one round. But is it back where it began?', 2: 'After one round of 4 moves, which way does it face? Then what will the next round do?', 3: 'Where is it after one round, and which way does it face? What will the second round add?' },
+            hint: 'Work out where it is after one round, and which way it faces.',
+            why: 'After one round it is 2\u00a0m west and 2\u00a0m south of home, and it faces the way it faced at the start. So the next round does exactly the same again, and so does every round after that.' },
+
+          { type: 'aim', title: 'Lost again',
+            text: 'A programme of 4 moves gets the robot lost. Those of 5, 6 and 7 moves bring it home.',
+            ask: 'What is the next number of moves that gets it lost?',
+            rig: { type: 'robotrig', prog: true, start: 4 }, range: [1, 12], whole: true, notWhole: 'A programme has a whole number of moves.',
+            outside: () => 'This robot holds a programme of 1 to 12 moves. Check your working.',
+            before: 'Work it out first. Then the robot runs your programme.',
+            answer: 8, goal: (r) => (r.x === 8 ? '' : r.y ? `A programme of ${r.x} ${r.x === 1 ? 'move' : 'moves'} is home after ${r.y} rounds.` : r.x < 8 ? 'That is the one you know. Find the next.' : 'That one gets it lost too, but a shorter programme does as well.'),
+            hint: 'With 4 moves it faced the same way after each round. When does that happen next?', hint2: 'The total turn in one round must be a multiple of 360°, and every move adds 90°.',
+            why: `${M('8 × 90° = 720°')}, two full turns, so it faces the same way after each round and is carried off again. Paths like these are called spirolaterals. Frank Odds invented them on graph paper in 1962, when he was a teenager.` },
+
+          { type: 'write', title: 'Write your conclusion',
+            ask: 'When does the robot come home, and how do you know?',
+            starters: ['With equal moves, the robot comes home when', 'For example, with a turn of', 'It must come home in the end because', 'It does not come home when'],
+            points: ['Claim: with equal moves the robot always comes home, when its total turn is first a multiple of 360°.', 'Evidence: at least one turn that divides 360 exactly and one that does not, with the moves and the times round.', 'Reasoning: it faces the way it began only after whole full turns, and after 360 moves any whole number of degrees has made a multiple of 360°.'],
+            model: 'With equal moves, the robot comes home when its total turn is a multiple of 360° for the first time. With 90° that takes 4 moves and it goes round once, and with 100° it takes 18 moves and it goes round 5 times, because the LCM of 100 and 360 is 1800. It always comes home in the end, because after 360 moves the total turn is 360 times the turn, which is a multiple of 360°.' },
+
+          { type: 'next', title: 'Your next question',
+            ask: 'What would you investigate next?',
+            ideas: ['Which turns between 100° and 110° need the most moves?', 'Can the robot draw a star with six points in one go?', 'What do the programmes do if it turns 60° each time in place of 90°?', 'What happens if it turns left 90°, then right 30°, over and over?'] },
+        ] },
     ],
 
     mindmap: {

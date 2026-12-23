@@ -575,7 +575,7 @@
         if (!has) return { ok: true };
         const r = c.check();
         return r.ok ? { ok: true, why: truth ? (say(sc.yes) || 'Your prediction held up against the data.') : (say(sc.no) || 'Your data overturned your prediction. That is a result, not a failure: you now know something you did not expect.') }
-          : { ok: false, msg: sc.noGraph ? 'Put your prediction next to the figure above, then decide again.' : 'Put your prediction next to the shape of your graph, then decide again.' };
+          : { ok: false, msg: sc.noGraph ? 'Put your prediction next to the figure above, then decide again.' : inv && inv.noGraph ? 'Put your prediction next to your table, then decide again.' : 'Put your prediction next to the shape of your graph, then decide again.' };
       },
     });
   };
