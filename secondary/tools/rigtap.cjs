@@ -693,6 +693,43 @@ const ok = (name, cond, extra) => { res.push(`${cond ? 'PASS' : 'FAIL'} ${name}$
   ok('tilemix: a tile that does not fit is refused, with the angle that is left', /120°, and only 60° is left/.test(await p.$eval('.gr-note', (e) => e.textContent)) && (await p.$$('.gr-tile')).length === 2);
   await put(3); await p.click(mainBtn);
   ok('tilemix: two 12 sided tiles and a triangle are accepted', /Correct/.test(await p.$eval('.ls-fbwrap', (e) => e.textContent)), await p.$eval('.ls-fbwrap', (e) => e.textContent));
+  // boxrig: a box of papers, counts and letters
+  await go('#/i/h-port/tally', { 'draft:h-port/tally': { i: 2, lab: { data: [] } } });
+  const stat = () => p.$eval('.iq-status', (e) => (e.classList.contains('bad') ? 'BAD ' : '') + e.textContent), rowsOf = () => p.$$eval('.iq table tbody tr', (e) => e.length).catch(() => 0);
+  await p.click(recBtn);
+  ok('boxrig: a letter is refused when he is after counts', /^BAD .*figure in a letter/.test(await stat()) && (await rowsOf()) === 0, await stat());
+  await p.click('.rg-ctl .nw-step[data-d="1"]'); await p.click(recBtn);
+  ok('boxrig: the census of 1824 is recorded as 10.7 thousand', (await rowsOf()) === 1 && /1824.*10\.7/.test(await p.$eval('.iq table tbody', (e) => e.textContent)), await p.$eval('.iq table tbody', (e) => e.textContent));
+  await p.click('.rg-ctl .nw-step[data-d="1"]'); await p.click(recBtn);
+  ok('boxrig: a memory is refused, and gives no number to record', /^BAD .*eleven years later/.test(await stat()) && /…/.test(await rd()) && (await rowsOf()) === 1, await stat());
+  for (let k = 0; k < 4; k++) await p.click('.rg-ctl .nw-step[data-d="1"]');
+  ok('boxrig: it stops at the seventh paper', await p.$eval('.rg-ctl .nw-step[data-d="1"]', (e) => e.disabled) && /7 of 7/.test(await p.$eval('.rg-ctl .val', (e) => e.textContent)));
+  ok('boxrig: every figure in thousands is the one on its paper, rounded', await p.evaluate(() => Studio.archive.PAPERS.filter((q) => q.kind !== 'memory').every((q) => { const n = +q.num.replace(/,/g, ''); return Math.abs(Math.round(n / 100) / 10 - q.y) < 1e-9 && (q.q || q.n).includes(q.num); })));
+  ok('boxrig: the line through the counts reaches ten thousand between 1823 and 1824, and each letter lies above it', await p.evaluate(() => { const P = Studio.archive.PAPERS, L = Studio.inq.lsq(P.filter((q) => q.kind === 'count')), t = (10 - L.c) / L.m; return t > 1823 && t < 1824 && P.filter((q) => q.kind === 'letter').every((q) => q.y > L.m * q.x + L.c); }));
+  await go('#/i/h-port/tally', { 'draft:h-port/tally': { i: 6, lab: { data: [{ x: 1820, y: 4.7, key: 'c1820' }] } } });
+  await p.click(recBtn);
+  ok('boxrig: after the letters, a letter is taken', (await p.$$eval('.iq table', (e) => e.map((q) => q.textContent).join(' '))).includes('10.0'));
+  await p.click('.rg-ctl .nw-step[data-d="1"]'); await p.click(recBtn);
+  ok('boxrig: after the letters, a count is refused', /^BAD .*one of the counts/.test(await p.$eval('.iq-status', (e) => (e.classList.contains('bad') ? 'BAD ' : '') + e.textContent)));
+  // wheelrig: a map wheel on the road south
+  await go('#/i/h-port/march', { 'draft:h-port/march': { i: 2, lab: { data: [] } } });
+  const wheelOf = () => p.$$eval('.rg-ctl .val', (e) => e.map((q) => q.textContent.replace(/\s/g, ' ')).join('|')), told = () => p.$eval('.iq-status', (e) => (e.classList.contains('bad') ? 'BAD ' : '') + e.textContent), kept = () => p.$$eval('.iq table tbody tr', (e) => e.length).catch(() => 0);
+  await p.click(recBtn); ok('wheelrig: day 0 at Singora is recorded', (await kept()) === 1);
+  const wheelStep = async (k, d) => { await (await (await p.$$('.rg-ctl'))[k].$(`[data-d="${d}"]`)).click(); };
+  await wheelStep(0, 1); await p.click(recBtn);
+  ok('wheelrig: a wheel short of the flag is refused', /^BAD .*short of Jitra/.test(await told()) && (await kept()) === 1, await told());
+  await wheelStep(1, 100); await wheelStep(1, 1); await wheelStep(1, 1); await p.click(recBtn);
+  ok('wheelrig: a wheel past the flag is refused', /^BAD .*gone past Jitra/.test(await told()) && (await wheelOf()) === 'Day 3|120 km', await told());
+  await wheelStep(1, -1); await p.click(recBtn);
+  ok('wheelrig: at the flag it is recorded', (await kept()) === 2 && /3.*110/.test(await p.$eval('.iq table tbody', (e) => e.textContent)), await p.$eval('.iq table tbody', (e) => e.textContent));
+  await p.$eval('.ar-map', (e) => e.scrollIntoView({ block: 'center' }));
+  { const b0 = await (await p.$('.ar-map')).boundingBox(), at = await p.evaluate(() => { const M = Studio.peninsula; return [M.X(101.69) / 340, M.Y(3.14) / 330]; }); await p.mouse.click(b0.x + at[0] * b0.width, b0.y + at[1] * b0.height); }
+  ok('wheelrig: a tap on Kuala Lumpur brings the wheel there, to the nearest click', Math.abs(parseFloat((await wheelOf()).split('|')[1]) - 500) <= 10, await wheelOf());
+  for (let k = 0; k < 4; k++) if (await p.$('.rg-ctl [data-d="100"]:not([disabled])')) await wheelStep(1, 100);
+  ok('wheelrig: the wheel stops at the Causeway, 840 km', (await wheelOf()).endsWith('|840 km') && await p.$$eval('.rg-ctl [data-d="1"]', (e) => e[1].disabled), await wheelOf());
+  ok('wheelrig: every distance is the road from town to town, worked out again another way', await p.evaluate(() => { const A = Studio.archive, r = Math.PI / 180, hav = (a, b) => { const q = Math.sin((b[2] - a[2]) * r / 2) ** 2 + Math.cos(a[2] * r) * Math.cos(b[2] * r) * Math.sin((b[1] - a[1]) * r / 2) ** 2; return 2 * 6371 * Math.asin(Math.sqrt(q)); }; let s = 0; const D = {}; A.ROAD.forEach((q, i) => { if (i) s += hav(A.ROAD[i - 1], q); D[q[0]] = Math.round(s / 10) * 10; }); return D['the Causeway'] === A.END && A.STANDS.every((q) => D[q.place] === q.km); }));
+  ok('wheelrig: every day is counted right from 8 December 1941', await p.evaluate(() => Studio.archive.STANDS.concat([Studio.archive.LAST]).every((q) => { const d = Date.parse(`${q.date} ${/December/.test(q.date) ? 1941 : 1942} UTC`); return (d - Date.UTC(1941, 11, 8)) / 864e5 === q.day; })));
+  ok('wheelrig: the line through the six readings reaches the Causeway within 3 days of day 54', await p.evaluate(() => { const A = Studio.archive, L = Studio.inq.lsq(A.STANDS.map((q) => ({ x: q.day, y: q.km }))); return Math.abs((A.END - L.c) / L.m - 54) <= 3; }));
   ok('no console errors', errs.length === 0, errs.slice(0, 3).join(' | '));
   console.log(res.join('\n'));
   await b.close();

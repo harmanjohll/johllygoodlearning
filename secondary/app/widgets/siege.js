@@ -101,6 +101,8 @@
       why: 'It keeps the attackers out for just over a week. The blast also cuts the pipe that brings water from Johor.' },
   ];
   S.campaignStops = STOPS;
+  /** The land and sea of that map, for others to draw on: a 340 by 330 box, with X and Y turning a longitude and a latitude into places in it. */
+  S.peninsula = { X: PX, Y: PY, svg: () => `<rect class="sea" width="340" height="330"/>${[SUM, PEN, ISLE].map((p) => `<path class="land" d="${path(p, PX, PY)}"/>`).join('')}` };
   /** The map of the peninsula at stop i (0 to 6), as SVG inside a 340 by 330 box. */
   S.campaignMap = (i) => {
     const s = STOPS[i], id = `si-c${++uid}`, land = path(PEN, PX, PY);

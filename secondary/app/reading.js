@@ -71,7 +71,9 @@
     if (front) { if (tail && nameOf(tail) !== 'dollars') return { ask: ONE }; tail = front; }
     if (!tail) return { v };
     const own = squash(unit), got = squash(tail), mine = NAME[own] || own, theirs = NAME[got] || got;
-    if (own && (got === own || theirs === mine || plain(unit).toLowerCase().startsWith(plain(tail).toLowerCase() + ' '))) return { v };
+    // the first word of a longer unit will do (beats, for beats a minute), but a distance is not a pace: km is asked about where the box says km a day
+    const cut = plain(unit).toLowerCase().startsWith(plain(tail).toLowerCase() + ' ') && !(NAME[got] && /^\s+(?:an?|per|each|every)\s/i.test(plain(unit).slice(plain(tail).length)));
+    if (own && (got === own || theirs === mine || cut)) return { v };
     if (theirs === '%' && !own) return { v, pct: true };
     const big = tail.match(/^(hundred|thousand|million|billion)\b\s*(.*)$/i);
     if (big && !/^(hundred|thousand|million|billion)/i.test(plain(unit))) { v *= { hundred: 100, thousand: 1e3, million: 1e6, billion: 1e9 }[big[1].toLowerCase()]; tail = big[2]; if (!tail) return { v }; return S.readNumber(`${v} ${tail}`, unit); }
