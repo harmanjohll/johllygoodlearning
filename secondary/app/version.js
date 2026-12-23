@@ -7,8 +7,9 @@
 (function () {
   'use strict';
   window.Studio.VERSION = {
-    n: 151, date: '23 Dec 2026',
+    n: 152, date: '23 Dec 2026',
     log: [
+      [152, '23 Dec 2026', 'Five questions that join History to each of the other subjects: a graph of Singapore’s trade that gets steeper, a dry year and cholera, a scratch on a tin can, a cut in a rubber tree, and a dock that floats low and then high. They join the daily mix once both lessons are done.'],
       [151, '23 Dec 2026', 'Two more investigations in Under the British: A town of men, which asks what brought the numbers of Chinese men and women together, and Cradles or ships?, which works out how many people came when nobody had listed them, and mends a table that was printed wrong'],
       [150, '23 Dec 2026', 'Two History investigations. Ten thousand people?: Raffles gave a number in 1820; you go to the records and test it. How fast did the army come?: you roll a map wheel down the road to Singapore and find the pace, and where it slowed.'],
       [149, '23 Dec 2026', 'Geometry is complete: the sailor’s trick, which shapes cover a floor, and five questions that join Geometry to the other subjects'],

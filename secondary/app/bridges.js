@@ -681,5 +681,56 @@
       options: ['A steamship can hold one straight course into the wind', 'A steamship’s log can measure how far away the light is', 'A steamship is heavier, so its angles come out larger', 'A steamship can stop for coal once the angle has doubled'], answer: 0,
       hint: 'What must be true of the ship’s path between the two angles?',
       why: 'The distance sailed has to be one side of a triangle, so the ship must keep to one straight line between the two angles (The sailor’s trick). A sailing ship cannot sail straight into the wind. It has to zigzag, and its log would add up a path full of corners. A steamship needs no wind, so it can hold its course (Steam, tin and rubber). With the wind behind it, a sailing ship could use the trick just as well. What the steamship did need was coal, and that is why it called at ports like Singapore.' },
+
+    /* Under the British (h-port). Sources: goods in and out, Isabella Bird, The Golden Chersonese (1883), Letter VII, note
+       (2,120,000, 10,371,000 and 23,050,000 pounds in 1823, 1859 to 60 and 1880). The dry year of 1873, the wells and the
+       canal water: Chia Jie Lin, BiblioAsia, vol. 17, issue 1, quoting J. J. L. Wheatley (1885). Tin and canning: BiblioAsia,
+       vol. 16, issue 2, and Wikipedia, Tinplate. Tapping: Wikipedia, Rubber tapping and Hevea brasiliensis. The floating dock:
+       Wikipedia, Singapore Naval Base (HMS Eagle, 1939) and Dry dock (how one works). */
+    { id: 'trade-lines', name: 'Steeper after 1860', subjects: ['maths', 'history'], needs: ['m-func/gradient', 'h-port/steam'],
+      type: 'choice',
+      text: 'Isabella Bird’s book gives the value of the goods that came in and went out of Singapore in three years: £2.1 million in 1823, £10.4 million in 1860 and £23.1 million in 1880. The Suez Canal opened in 1869.',
+      fig: { type: 'datagraph', h: 200, x: { label: 'Year', from: 1820, to: 1880, step: 10 }, y: { label: 'Goods in and out / £ million', to: 25, step: 5 }, lines: [{ name: '', dots: true, pts: [[1823, 2.1], [1860, 10.4], [1880, 23.1]] }] },
+      ask: 'Which statement do these figures support?',
+      options: ['Trade grew by more pounds a year after 1860 than before', 'The canal caused all of the growth that came after 1860', 'Trade grew by the same number of pounds in every year', 'Trade began to grow faster in the year the canal opened'], answer: 0,
+      wrong: { 1: 'The graph shows how fast trade grew. Can it show why?', 2: 'If it had, what would the two pieces of the graph look like together?', 3: 'Is there a point for 1869, or for any year near it?' },
+      hint: 'The gradient of each piece is a number of pounds a year.',
+      why: `The gradients are ${m('(10.4 − 2.1) ÷ 37 ≈ 0.22')} and ${m('(23.1 − 10.4) ÷ 20 ≈ 0.64')}, so trade grew by about £0.22 million a year and then by about £0.64 million a year, nearly three times as steep (Gradient). The canal was one cause, but steamships and new docks came in the same years (Steam, tin and rubber), and a graph cannot tell them apart. There is a surprise in it too. Measured against its own size, trade grew no faster than before: it took about 16 years to double before 1860, and about 17 years after.` },
+
+    { id: 'dry-wells', name: 'A dry year and cholera', subjects: ['geography', 'history'], needs: ['g-water/floods', 'h-port/well'],
+      type: 'choice',
+      text: '1873 was a very dry year in Singapore. J. J. L. Wheatley, a medical assistant, wrote later that nearly all the wells “had almost run dry”. In July, a ship brought cholera.',
+      ask: 'Why would a dry year make an outbreak of cholera worse?',
+      options: ['People short of well water turn to dirtier water', 'Dry air carries the smell of waste to more streets', 'More ships come to land when there is little rain', 'Germs live longer in dry air than they do in water'], answer: 0,
+      wrong: { 1: 'That is what most doctors of the time would have said. How does cholera really go round?', 2: 'Rain does not decide how many ships come. What did people do for water?', 3: 'Cholera is caught from what people drink and eat. Which of those does a dry year change?' },
+      hint: 'How does cholera get from one person to the next? What do people do when their nearest store of water runs low?',
+      why: 'A drought drains the stores that people depend on, and those with only a shallow well feel it first (Floods and droughts). In 1873 poor people drank dirty water from the canals. When the waste of the sick gets into water like that, cholera goes round again (Keeping people well), and at least 448 people died. So a shortage of water was also a shortage of clean water, and it did not fall on everyone alike.' },
+
+    { id: 'tin-scratch', name: 'A scratch on a tin can', subjects: ['chemistry', 'history'], needs: ['c-chg/kinds', 'h-port/steam'],
+      type: 'choice',
+      text: 'Factories in the West wanted Malaya’s tin for cans of food. A tin can is mostly thin steel, which is made from iron, with a coat of tin over it. Suppose a can is knocked and its coat is scratched through. Weeks later there is rust at the scratch and nowhere else.',
+      ask: 'Why does the rust begin there?',
+      options: ['Only there can air and water reach the iron', 'The tin at the scratch has turned into iron', 'Tin rusts first in the places it is thinnest', 'The knock left that part of the can warmer'], answer: 0,
+      wrong: { 1: 'Tin and iron are different elements. Can one turn into the other in a reaction?', 2: 'Rust comes from one metal only. Which one?', 3: 'It would have cooled within minutes. What is different about the scratch weeks later?' },
+      hint: 'What does iron need in order to rust?',
+      why: 'Iron rusts only where both oxygen and water can reach it. A coat of tin keeps them off, as paint does on a gate, until something breaks the coat (Kinds of chemical change). This is one reason the world wanted tin. The ore came to Pulau Brani to be smelted, and the metal went on to factories far away (Steam, tin and rubber). Rust itself is always made from iron, so tin never rusts.' },
+
+    { id: 'rubber-ring', name: 'A cut in a rubber tree', subjects: ['biology', 'history'], needs: ['b-trs/plants', 'h-port/steam'],
+      type: 'choice',
+      text: 'To collect latex, a tapper cuts a slanting groove in the bark of a rubber tree. It goes only part of the way round the trunk, and it stops short of the wood. The same tree can be cut again and again, for years.',
+      ask: 'Cutting away a full ring of bark would kill the tree. Why does the tapper’s groove not kill it?',
+      options: ['Food can still pass down through the bark that is left', 'Water can still pass up through the bark that is left', 'Latex runs down and feeds the roots in place of food', 'New leaves grow at the groove and feed the roots there'], answer: 0,
+      wrong: { 1: 'Which tubes carry water up, and are they in the bark or in the wood?', 2: 'The latex runs out into the tapper’s cup. What do roots live on?', 3: 'The leaves that feed this tree are high above the groove. How does their food reach the roots?' },
+      hint: 'Which tubes lie in the bark of a tree, and what do they carry?',
+      why: 'In a tree, the phloem lies in the bark. A full ring cuts through all of it, no food reaches the roots, and in time the whole tree dies (Transport in plants). The groove leaves most of the phloem whole. Latex runs in tubes of its own, most of them outside the phloem, so a tapper has no need to cut deep. Henry Ridley’s better way of cutting gave planters a tree that lived and could be cut again, and rubber became a crop worth planting (Steam, tin and rubber).' },
+
+    { id: 'sinking-dock', name: 'A dock that floats', subjects: ['physics', 'history'], needs: ['p-meas/float', 'h-port/clouds'],
+      type: 'choice',
+      text: 'The naval base at Sembawang had a floating dock: a deck between two high walls, with tanks inside. It floated low in the sea while a warship came in over the deck. Then it rose, and lifted the whole ship clear of the water.',
+      ask: 'How was the dock made to float lower, and then higher?',
+      options: ['Water was let into its tanks, then pumped out', 'Water was pumped out of its tanks, then let in', 'Its engines pulled it down, then pushed it up', 'The tide went out below it, then came in again'], answer: 0,
+      wrong: { 1: 'That is the other way round. Would a dock with less mass float lower or higher?', 2: 'A ship floats with its engines off. What decides how low it sits?', 3: 'When the tide goes out, the ship goes down with the dock. How could the dock go lower than the ship?' },
+      hint: 'Think of the whole dock, tanks and all, as one object. What happens to it if its mass goes up and its volume stays the same?',
+      why: 'The dock is a hollow object, so what counts is its total mass ÷ its total volume. Water in the tanks adds mass and no volume, the dock becomes denser as a whole, and it floats lower. Pump the water out and it rises again, with the ship on its deck (Sink or float). An aircraft carrier, HMS Eagle, was refitted in it in 1939. The base could mend a great ship. What it did not have was a fleet (War clouds).' },
   ];
 })();
