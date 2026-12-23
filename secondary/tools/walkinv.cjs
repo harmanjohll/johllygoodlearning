@@ -48,7 +48,7 @@ fs.mkdirSync(out, { recursive: true });
       const ctl = (await p.$$('.rg-ctl'))[k];
       const bigs = await ctl.$$('.nw-step');
       let used = false;
-      for (const bb of bigs) { const d = +(await bb.getAttribute('data-d')); if (Math.abs(d) > 1 && Math.sign(d) === Math.sign(x - v) && Math.abs(x - v) >= Math.abs(d) && !(await bb.isDisabled())) { await bb.click(); used = true; break; } }
+      for (const bb of bigs) { const d = +(await bb.getAttribute('data-d')), by = Math.abs(+(await bb.getAttribute('data-by')) || d); if (Math.abs(d) > 1 && Math.sign(d) === Math.sign(x - v) && Math.abs(x - v) >= by - 1e-6 && !(await bb.isDisabled())) { await bb.click(); used = true; break; } }
       if (!used) await (await ctl.$(`.nw-step[data-d="${v < x ? 1 : -1}"]`)).click();
     }
   }
@@ -142,8 +142,8 @@ fs.mkdirSync(out, { recursive: true });
       for (const a of [30, 35, 40, 45, 50, 20].slice(0, info.need)) { await setStep(0, a); await p.click('.rg-ctl [data-go]'); await p.waitForFunction(() => !document.querySelector('.iq-rec [data-rec]').disabled, null, { timeout: 8000 }); await p.click(rec); await p.waitForTimeout(30); }
       return;
     }
-    if (wrong && info.rig === 'wheelrig') { // a wheel short of the flag is refused; then one date too few
-      await setStep(0, info.auto[1][0]); await p.click(rec); const st = await p.$eval('.iq-status', (e) => e.className + ' ' + e.textContent); log.push('short of the flag: ' + st); if (!/bad/.test(st)) issues.push('wheelrig: a wheel short of the flag was recorded');
+    if (wrong && ['wheelrig', 'crowdrig', 'growthrig'].includes(info.rig)) { // a reading that does not match (a wheel short of the flag, too few men, no newcomers) is refused; then one too few
+      await setStep(0, info.auto[1][0]); await p.click(rec); const st = await p.$eval('.iq-status', (e) => e.className + ' ' + e.textContent); log.push('no match: ' + st); if (!/bad/.test(st)) issues.push(`${info.rig}: a reading that does not match was recorded`);
       for (const pr of info.auto.slice(0, info.need - 1)) { await setStep(0, pr[0]); await setStep(1, pr[1]); await p.click(rec); await p.waitForTimeout(30); }
       return;
     }

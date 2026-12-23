@@ -6,8 +6,14 @@
    wheelrig   a map wheel rolled down the road from Singora towards
               Singapore, to where Japan's army stood on six dates
    roadfig    the same road with its dates, as a still figure
+   crowdrig   one woman and the right number of men, for six counts of
+              the Chinese community: a small picture of a large town
+   growthrig  two arrows on a line of people, births less deaths and
+              people from outside, to reach the next count of the town
+   growthfig  the same two arrows, as a still figure
    Every figure and quotation on the papers is cited in the topic
-   file that uses them (topics/h-port.js), and so are the dates. The
+   file that uses them (topics/h-port.js), and so are the dates and
+   the counts. The
    distances are measured by the studio along straight lines from
    town to town, so the road itself was longer; the rig says so.
    Loads after rigs.js (Studio.rig and the rg- classes) and siege.js
@@ -47,6 +53,22 @@
 .ar-map .grip{stroke:var(--ink);stroke-width:2.6;stroke-linecap:round;fill:none}
 .ar-map .tap{fill:transparent}
 .ar-map .num2{font:600 12px var(--mono);fill:var(--ink);paint-order:stroke;stroke:var(--paper);stroke-width:3.2;stroke-linejoin:round}
+.ar-crowd .mn{fill:var(--subj)}
+.ar-crowd .wo{fill:var(--shu)}
+.ar-crowd .gh{fill:none;stroke:var(--ink3);stroke-width:1.1}
+.ar-crowd .bar{stroke:var(--line2);stroke-width:1.4;fill:none}
+.ar-line .ax{stroke:var(--ink3);stroke-width:1.2;fill:none}
+.ar-line .cn{stroke:var(--ink3);stroke-width:1.4;stroke-dasharray:4 4;fill:none}
+.ar-line .cn.on{stroke:var(--ink);stroke-dasharray:none;stroke-width:1.8}
+.ar-line .a1{stroke:var(--ink2);stroke-width:5;fill:none}
+.ar-line .a2{stroke:var(--subj);stroke-width:5;fill:none}
+.ar-line .a1.hd,.ar-line .a1.pt{fill:var(--ink2);stroke:none}
+.ar-line .a2.hd,.ar-line .a2.pt{fill:var(--subj);stroke:none}
+.ar-line .dn{stroke:var(--subj);stroke-width:1.4;stroke-dasharray:3 3;fill:none}
+.ar-line .at{fill:var(--paper);stroke:var(--subj);stroke-width:2}
+.ar-line .at.on{fill:var(--subj)}
+.ar-line .ic{fill:var(--ink2)}
+.ar-line .ic .ln{fill:none;stroke:var(--ink2);stroke-width:1.8;stroke-linecap:round}
 `);
 
   /* ---------- a box of papers ---------- */
@@ -181,5 +203,113 @@
     return { ready: () => true, check: () => ({ ok: true }) };
   });
 
-  S.archive = { PAPERS, no, STANDS, LAST, KM, ROAD, END };
+  /* ---------- small pictures of a large town, and a number line of people ---------- */
+  const com = (n) => Math.round(n).toLocaleString('en');
+  /** A stepper button. `by` is what one press adds to the value shown, where that is not `d`. */
+  const press = (d, t, a, by) => `<button class="nw-step" type="button" data-d="${d}"${by ? ` data-by="${by}"` : ''} aria-label="${a}"${t.length > 1 ? ' style="width:auto;min-width:46px;padding:0 10px;border-radius:22px;font-size:16px"' : ''}>${t}</button>`;
+  const ends = (c, off, lo, hi) => c.querySelectorAll('.nw-step').forEach((b) => { b.disabled = off || (+b.dataset.d < 0 ? lo : hi); });
+
+  // The Chinese community, men and women, children included. per: the source gives the men for every 1,000 women.
+  const COUNTS = [{ x: 1826, m: 5747, w: 341 }, { x: 1836, m: 14642, w: 1000, per: true }, { x: 1901, m: 130367, w: 33674 }, { x: 1931, m: 1656, w: 1000, per: true }, { x: 1947, m: 1132, w: 1000, per: true }, { x: 1967, m: 1020, w: 1000, per: true }];
+  const NEAR = 0.06; // a picture is close enough when it is out by less than this many men for each woman: the nearest tenth, or either of two that tie
+  const person = (x, y, cls) => (cls === 'wo'
+    ? `<g class="${cls}"><circle cx="${x}" cy="${y + 6}" r="5.6"/><path d="M${x - 4} ${y + 14}H${x + 4}L${x + 10} ${y + 44}H${x - 10}Z"/></g>`
+    : `<g class="${cls}"><circle cx="${x}" cy="${y + 6}" r="5.6"/><path d="M${x - 7} ${y + 14}H${x + 7}V${y + 30}H${x + 4}V${y + 44}H${x - 4}V${y + 30}H${x - 7}Z"/></g>`);
+  let clips = 0;
+  /** One woman, and t tenths of a man for each ten in the picture. */
+  function crowd(t) {
+    const whole = Math.floor(t / 10), part = t % 10, n = whole + (part ? 1 : 0), rows = Math.max(1, Math.ceil(n / 8)), y0 = 88 - rows * 27 + 4; let g = person(30, 66, 'wo') + '<path class="bar" d="M58 22V154"/>';
+    for (let k = 0; k < n; k++) {
+      const x = 86 + (k % 8) * 32, y = y0 + Math.floor(k / 8) * 54;
+      if (k < whole) { g += person(x, y, 'mn'); continue; }
+      const id = `ar-cl${++clips}`, h = 44 * part / 10; g += `<clipPath id="${id}"><rect x="${x - 12}" y="${f(y + 44 - h)}" width="24" height="${f(h + 1)}"/></clipPath>${person(x, y, 'gh')}<g clip-path="url(#${id})">${person(x, y, 'mn')}</g>`;
+    }
+    return g;
+  }
+
+  S.rig('crowdrig', (host, cfg, api) => {
+    let i = 0, t = 10, off = false; const TOP = 200;
+    const w = el('div', 'rg'); host.appendChild(w);
+    w.innerHTML = '<div class="rg-stage"><svg class="rg-svg ar-crowd" viewBox="0 0 340 176" role="img"></svg></div>';
+    const svg = w.querySelector('svg'), note = el('div', 'gr-note'); note.setAttribute('aria-live', 'polite'); w.appendChild(note);
+    const cy = el('div', 'rg-ctl', `${press(-1, '−', 'The count before')}<span class="val" aria-live="polite"></span>${press(1, '+', 'The next count')}`); w.appendChild(cy);
+    const cm = el('div', 'rg-ctl', `<span class="lab2" style="flex-basis:100%">Men beside one woman</span>${press(-10, '−1', 'One man fewer', 1)}${press(-1, '−0.1', 'A tenth of a man fewer')}<span class="val" style="min-width:58px" aria-live="polite"></span>${press(1, '+0.1', 'A tenth of a man more')}${press(10, '+1', 'One man more', 1)}`); w.appendChild(cm);
+    const read = el('div', 'rg-read'); w.appendChild(read);
+    w.appendChild(el('div', 'rg-small', 'The counts are of Singapore’s Chinese community, and they include children: “men” takes in boys, and “women” takes in girls.'));
+    const mine = () => COUNTS[i].w * t / 10;
+    function draw() {
+      const c = COUNTS[i], v = (t / 10).toFixed(1); svg.innerHTML = crowd(t);
+      svg.setAttribute('aria-label', `One woman, with ${v} men beside her.`);
+      note.textContent = c.per ? `Count of ${c.x}. There were ${com(c.m)} men for every ${com(c.w)} women.` : `Count of ${c.x}. There were ${com(c.m)} men and ${com(c.w)} women.`;
+      cy.querySelector('.val').textContent = c.x; cm.querySelector('.val').textContent = v;
+      ends(cy, off, i === 0, i === COUNTS.length - 1); ends(cm, off, t <= 0, t >= TOP);
+      read.innerHTML = `<span>Your picture: ${com(c.w)} × ${v}</span><b>${com(mine())} men</b><span>The count</span><b>${com(c.m)} men</b>`;
+    }
+    cy.addEventListener('click', (ev) => { const b = ev.target.closest('[data-d]'); if (!b || off) return; i = S.clamp(i + +b.dataset.d, 0, COUNTS.length - 1); draw(); api.changed(); });
+    cm.addEventListener('click', (ev) => { const b = ev.target.closest('[data-d]'); if (!b || off) return; t = S.clamp(t + +b.dataset.d, 0, TOP); draw(); api.changed(); });
+    draw();
+    const row = (c, y) => ({ x: c.x, y, key: String(c.x) });
+    return {
+      read: () => { const c = COUNTS[i], d = mine() - c.m; return Math.abs(d) <= NEAR * c.w ? row(c, t / 10) : { bad: `Your picture stands for ${com(mine())} men, and the count found ${com(c.m)}. ${d < 0 ? 'Add men, a tenth at a time when you are close.' : 'Take some away, a tenth at a time when you are close.'}` }; },
+      at: (v) => { const c = COUNTS.find((q) => q.x === (Array.isArray(v) ? v[0] : v)); return row(c, Math.round(c.m / c.w * 10) / 10); },
+      lock(on) { off = on; draw(); }, destroy() {},
+    };
+  });
+
+  // Ten years between two counts, in thousands. exact: grew, births less deaths, from outside, as people.
+  const SPANS = [{ a: 1881, b: 1891, mid: 1886, exact: [43857, -30932, 74798] }, { a: 1901, b: 1911, mid: 1906, exact: [75729, -59978, 135707] }, { a: 1921, b: 1931, mid: 1926, exact: [139387, 18176, 121211] }, { a: 1947, b: 1957, mid: 1952, exact: [507800, 395600, 112200] }, { a: 1970, b: 1980, mid: 1975, exact: [339400, 315400, 24000] }]
+    .map((q) => Object.assign(q, { grew: Math.round(q.exact[0] / 1000), born: Math.round(q.exact[1] / 1000) }));
+  const min = (n) => (n < 0 ? '−' : '') + Math.abs(n);
+  const CRADLE = (x, y) => `<g class="ic" transform="translate(${f(x)} ${f(y)})"><path d="M-9 -6H9L7 3H-7Z"/><path class="ln" d="M-10 5Q0 10 10 5M-9 -6V-11H-3"/></g>`;
+  const SHIP = (x, y) => `<g class="ic" transform="translate(${f(x)} ${f(y)})"><path d="M-10 1H10L6.5 7H-7Z"/><path d="M-5 -4H6V0H-5Z"/><path class="ln" d="M-1 -4V-10M3 -4V-9"/></g>`;
+  /** Two arrows on a line of people: births less deaths, then those from outside. came: null for an arrow he has yet to find. */
+  function line2(s, came) {
+    const wide = s.grew > 200, lo = wide ? -60 : -80, hi = wide ? 560 : 180, by = wide ? 100 : 40, X = (v) => 14 + (v - lo) / (hi - lo) * 312, z = X(0);
+    const arrow = (a, b, y, cls) => { if (a === b) return `<circle class="${cls} pt" cx="${f(X(a))}" cy="${y}" r="3"/>`; const d = b > a ? 1 : -1, q = Math.min(8, Math.abs(X(b) - X(a))); return `<path class="${cls}" d="M${f(X(a))} ${y}H${f(X(b) - d * q * 0.7)}"/><path class="${cls} hd" d="M${f(X(b))} ${y}L${f(X(b) - d * q)} ${y - 6}V${y + 6}Z"/>`; };
+    let g = `<path class="ax" d="M8 134H332"/>`;
+    for (let v = Math.ceil(lo / by) * by; v <= hi; v += by) g += `<path class="ax" d="M${f(X(v))} 134V139"/><text class="num" x="${f(X(v))}" y="152" text-anchor="middle">${min(v)}</text>`;
+    g += `<path class="cn" d="M${f(z)} 24V134"/><path class="cn on" d="M${f(X(s.grew))} 24V134"/><text class="key" x="${f(z)}" y="17" text-anchor="middle">${s.a}</text><text class="key" x="${f(X(s.grew))}" y="17" text-anchor="middle">${s.b}</text>`;
+    g += arrow(0, s.born, 66, 'a1') + (came == null ? '' : arrow(s.born, s.born + came, 110, 'a2'));
+    if (came != null) g += `<path class="dn" d="M${f(X(s.born + came))} 110V134"/><circle class="at${s.born + came === s.grew ? ' on' : ''}" cx="${f(X(s.born + came))}" cy="134" r="4.6"/>`;
+    g += `${CRADLE(z + 15, 49)}<text class="key halo" x="${f(z + 31)}" y="52">births less deaths: ${min(s.born)}</text>${SHIP(z + 15, 91)}<text class="key halo" x="${f(z + 31)}" y="95">from outside: ${came == null ? '?' : came}</text>`;
+    return `${g}<text x="170" y="170" text-anchor="middle">thousands of people more, or fewer, than in ${s.a}</text>`;
+  }
+
+  S.rig('growthrig', (host, cfg, api) => {
+    let i = 0, v = 0, off = false; const TOP = 160;
+    const w = el('div', 'rg'); host.appendChild(w);
+    w.innerHTML = '<div class="rg-stage"><svg class="rg-svg ar-line" viewBox="0 0 340 176" role="img"></svg></div>';
+    const svg = w.querySelector('svg'), note = el('div', 'gr-note'); note.setAttribute('aria-live', 'polite'); w.appendChild(note);
+    const cs = el('div', 'rg-ctl', `${press(-1, '−', 'The ten years before')}<span class="val" aria-live="polite"></span>${press(1, '+', 'The next ten years')}`); w.appendChild(cs);
+    const cv = el('div', 'rg-ctl', `<span class="lab2" style="flex-basis:100%">From outside, in thousands</span>${press(-10, '−10', 'Ten thousand fewer')}${press(-1, '−1', 'One thousand fewer')}<span class="val" style="min-width:58px" aria-live="polite"></span>${press(1, '+1', 'One thousand more')}${press(10, '+10', 'Ten thousand more')}`); w.appendChild(cv);
+    const read = el('div', 'rg-read'); w.appendChild(read);
+    w.appendChild(el('div', 'rg-small', '“From outside” means everyone who came, less everyone who left, by sea or by land.'));
+    const met = () => SPANS[i].born + v === SPANS[i].grew, share = (s, n) => Math.round(100 * n / s.grew);
+    function draw() {
+      const s = SPANS[i]; svg.innerHTML = line2(s, v);
+      svg.setAttribute('aria-label', `A number line of people, in thousands. Births less deaths come to ${min(s.born)}. With ${v} from outside, the arrows reach ${min(s.born + v)}. The count of ${s.b} stands at ${s.grew}.`);
+      note.textContent = `From the count of ${s.a} to the count of ${s.b} the town grew by ${s.grew} thousand people.`;
+      cs.querySelector('.val').textContent = `${s.a} to ${s.b}`; cv.querySelector('.val').textContent = v;
+      ends(cs, off, i === 0, i === SPANS.length - 1); ends(cv, off, v <= 0, v >= TOP);
+      read.innerHTML = `<span>Your arrows reach</span><b>${min(s.born + v)}</b><span>The town grew by</span><b>${s.grew}</b><span>From outside, for every 100</span><b>${met() ? share(s, v) : '…'}</b>`;
+    }
+    cs.addEventListener('click', (ev) => { const b = ev.target.closest('[data-d]'); if (!b || off) return; i = S.clamp(i + +b.dataset.d, 0, SPANS.length - 1); draw(); api.changed(); });
+    cv.addEventListener('click', (ev) => { const b = ev.target.closest('[data-d]'); if (!b || off) return; v = S.clamp(v + +b.dataset.d, 0, TOP); draw(); api.changed(); });
+    draw();
+    const row = (s) => ({ x: s.mid, y: share(s, s.grew - s.born), list: `${s.a} to ${s.b}`, key: String(s.a) });
+    return {
+      read: () => { const s = SPANS[i]; return met() ? row(s) : { bad: `Your arrows reach ${min(s.born + v)} thousand, and the town grew by ${s.grew} thousand. ${s.born + v < s.grew ? 'More people must have come.' : 'Fewer people must have come.'}` }; },
+      at: (q) => row(SPANS.find((s) => s.a === (Array.isArray(q) ? q[0] : q))),
+      lock(on) { off = on; draw(); }, destroy() {},
+    };
+  });
+
+  /* The same line, still, with the second arrow not yet found: { from: 1901 }, or found: { from: 1901, found: true } */
+  S.widget('growthfig', (host, cfg) => {
+    const s = SPANS.find((q) => q.a === (cfg.from || 1901)), w = el('div', 'rg'); host.appendChild(w);
+    w.innerHTML = `<div class="rg-stage"><svg class="rg-svg ar-line" viewBox="0 0 340 176" role="img" aria-label="A number line of people, in thousands. From ${s.a} to ${s.b} births less deaths come to ${min(s.born)}, and the town grew by ${s.grew}.${cfg.found ? ` From outside came ${s.grew - s.born}.` : ''}">${line2(s, cfg.found ? s.grew - s.born : null)}</svg></div>`;
+    return { ready: () => true, check: () => ({ ok: true }) };
+  });
+
+  S.archive = { PAPERS, no, STANDS, LAST, KM, ROAD, END, COUNTS, NEAR, SPANS };
 })();

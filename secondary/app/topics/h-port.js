@@ -229,6 +229,49 @@
    - Wavell's order to leave central Malaya: Wikipedia, Battle of Slim
      River. The fleet's 42, 84 (70 and 14), 105 (90 and 15) and 180 days:
      Wikipedia, Singapore strategy. The first was made in the 1920s.
+   A town of men (balance):
+   - 1826, 5,747 Chinese males and 341 females (Wright and Cartwright,
+     1907, p. 37), and 1901, 130,367 and 33,674 (Census of the British
+     Empire, 1901, p. 123): Wikipedia, Chinese Singaporeans and
+     Demographics of Singapore. 1967, 1,020 males for every 1,000
+     females: BiblioAsia, vol. 9, issue 2, from Saw Swee Hock.
+   - 1836 (14,642 for every 1,000), 1931 (1,656) and 1947 (1,132) are
+     from Saw, Population Trends in Singapore, 1819 to 1967 (1969). They
+     were seen only as search engines quote that article and, for 1931,
+     a second paper that cites it, and not read on their own pages: to
+     be checked. The finding
+     does not lean on 1836 or 1947. The figures for 1881, 1891, 1911 and
+     1921 were not found, and the investigation says that there is a gap.
+   - No Chinese women from China by 1837 (Charles Buckley), the women of
+     the early counts as nyonyas (Saw), few men bringing their wives, and
+     laws on migration eased in the 1880s and 1930s: vol. 9, issue 2.
+     Women freer to leave China in the twentieth century, and more
+     migrants staying from the 1920s: Wikipedia, Chinese Singaporeans.
+   - The first limit on Chinese men, August 1930: vol. 22, issue 3. The
+     Aliens Ordinance of 1933, 1,000 men a month at first, the tickets
+     sold three or four women's to one man's, over 190,000 more women
+     from 1934 to 1938, the limit on women of May 1938, and the silk
+     workers: vol. 13, issue 3. All of these are BiblioAsia.
+   - The births of 1898, 1,960 boys and 1,791 girls: Encyclopaedia
+     Britannica (1911), Singapore; Wikisource.
+   Cradles or ships? (cradles):
+   - Growth, births less deaths and net migration, by ten years: Saw, The
+     Population of Singapore (2012), as tabled in Wikipedia, Immigration
+     to Singapore, read on 23 Dec 2026. For 1921 to 1931 that page gives
+     139,387, 18,176 and 212,211, which do not add up; Demographics of
+     Singapore gives 230,387, 18,176 and 212,211, which do, but cannot be
+     right beside the totals: 557,745 in 1931, and 417,900 as an estimate
+     for 1921 (both in Demographics of Singapore). The rig uses 139,387
+     and 18,176, which leave 121,211. That is the studio's correction,
+     and the investigation makes a question of it. Parts for 1881 to 1891
+     come to 43,866 against 43,857, a difference of 9.
+   - 1898, 3,751 births and 7,602 deaths, and "comparatively few women
+     among the Chinese": Encyclopaedia Britannica (1911), Singapore. The
+     table of births for each year from 1900 to 1941 in Demographics of
+     Singapore disagrees with this and with Saw by a wide margin, so it
+     is not used; its total for 1931 is the census figure.
+   - Births overtaking arrivals in the 1930s, and rules on workers from
+     abroad relaxed as industry grew: Wikipedia, Immigration to Singapore.
    The clips are reconstructions drawn in code. The voices on the last
    screens of lesson 3 and in lessons 4, 6, 7 and 8 are imagined, and shown as
    models, not sources. The guidebook, the park, the plaque, the cruise
@@ -242,6 +285,10 @@
   const tallyYear = (lab) => (10 - tallyLine(lab).c) / tallyLine(lab).m; // when it reaches ten thousand people
   const marchLine = (lab) => (lab && lab.fit) || { m: 14.6, c: 28 };
   const marchDay = (lab) => (840 - marchLine(lab).c) / marchLine(lab).m; // when it reaches the Causeway
+  /* His own readings in A town of men, or the counts themselves where he has none. */
+  const BAL = { 1826: 16.9, 1836: 14.6, 1901: 3.9, 1931: 1.7, 1947: 1.1, 1967: 1 };
+  const balAt = (lab, year) => { const q = ((lab && lab.data) || []).find((d) => d.x === year); return q ? q.y : BAL[year]; };
+  const balFall = (lab, year) => 100 * (balAt(lab, 1826) - balAt(lab, year)) / (balAt(lab, 1826) - balAt(lab, 1967)); // how much of the whole fall was over by then
 
   /* ---------- sources ---------- */
   const BIRD = {
@@ -2106,6 +2153,232 @@
           { type: 'next', title: 'Your next question',
             ask: 'What would you find out next?',
             ideas: ['How long did it take to mend a bridge that the defenders had blown up?', 'How far could a soldier on a bicycle go in a day?', 'What did people in Kuala Lumpur see and do on 11 January 1942?', 'How long would the food and water on the island have lasted?'] },
+        ] },
+
+      /* one woman and the right number of men, for six counts: a cause has to come before its effect */
+      { id: 'balance', shape: 'curve', title: 'A town of men', mins: 15,
+        question: 'What brought the numbers of Chinese men and women in Singapore together?',
+        finding: 'Mostly changes that had begun long before any law. There were about 17 Chinese men for each Chinese woman in 1826, about 4 in 1901 and fewer than 2 in 1931, when the first limits on men were only months old. More women were coming from China, and more men were settling here. The limits of the 1930s came too late to explain that fall. They did help to close what was left of the gap, by bringing many more women in a few years, though that was not what they were made to do.',
+        vars: {
+          x: { label: 'year', unit: '', min: 1800, max: 1980, major: 30, minor: 10, dp: 0, tol: 4 },
+          y: { label: 'men for each woman', unit: '', min: 0, max: 18, major: 2, minor: 1, dp: 1 },
+        },
+        links: [
+          { to: 'lh-chron', text: 'A cause has to come before its effect, so putting events in order can rule a cause out.' },
+          { to: 'lh-migrant', text: 'Most of the men had come alone to work. The balance changed as more women came, and as more families settled.' },
+          { to: 'm-ratio', text: 'A ratio takes away the size of the town, so a small count and a large one can be compared.' },
+          { to: 'lh-evid', text: 'Two sources that seemed to disagree about Chinese women turned out to be using the words in different ways.' },
+        ],
+        screens: [
+          { type: 'predict', title: 'Two numbers',
+            text: 'In 1826 officials counted 5,747 Chinese men in Singapore, and 341 Chinese women. By 1967 the two numbers were almost equal. In between came a limit. From 1930 the government restricted how many Chinese men could land, but not how many women.',
+            ask: 'What do you think did most to bring the two numbers together?',
+            options: ['The limits on men in the 1930s', 'Changes that had begun long before the limits', 'Changes that came after the war ended in 1945'],
+            after: 'Your prediction is saved. First we need a fair way to compare a small town with a large one.' },
+
+          { type: 'choice', title: 'A fair comparison',
+            text: 'The town grew, and so did every number in this table.',
+            fig: { type: 'datatable', cols: ['Count', 'Men', 'Women', 'More men than women'], rows: [['1826', '5,747', '341', '5,406'], ['1901', '130,367', '33,674', '96,693']] },
+            ask: 'What should we work out, to see whether men and women had become more evenly balanced?',
+            options: ['How many men there were for each woman', 'How many more men there were than women', 'How many women there were in each count', 'How many men and women there were in all'], answer: 0,
+            wrong: { 1: 'That number became about 18 times as large. Did the town itself stay the same size?', 2: 'More women had come. Had more men come as well?', 3: 'What does a total tell you about the balance between two groups?' },
+            hint: 'One class has 10 pupils and another has 40. How would you compare their boys and girls?',
+            why: 'When everything grows, the difference grows too. A ratio takes away the size of the town and keeps the balance, just as a recipe for one jug and a recipe for ten can have the same taste.' },
+
+          { type: 'run', title: 'One woman, and how many men?',
+            ask: 'For each count, stand the right number of men beside one woman, as nearly as you can. Record all six.',
+            rig: { type: 'crowdrig' }, need: 6, max: 6, spread: 141,
+            start: 'Start with 1826. Add men until your picture matches the count.', more: 'Go on to the next count, and change the number of men.',
+            auto: [[1826, 16.9], [1836, 14.6], [1901, 3.9], [1931, 1.7], [1947, 1.1], [1967, 1]],
+            why: 'For four of these years our source gives only the number of men for every 1,000 women. That is a ratio too, and your picture shows the same thing for one woman.' },
+
+          { type: 'choice', title: 'Who were the 341?',
+            text: 'An old history of Singapore says that by 1837 no Chinese women had come here from China. Yet the count of 1826 had found 341 Chinese women.',
+            ask: 'How could both of these be true?',
+            options: ['The women came from Chinese families already settled in Melaka', 'The women had come from China and gone home before 1837', 'The officials of 1826 had taken some of the young men for women', 'The history counts only those women who came with a husband'], answer: 0,
+            wrong: { 1: 'It says that none had come. Does that leave room for women who came and then left?', 2: 'They might do that once or twice. Would they do it 341 times?', 3: 'It speaks of Chinese women, and does not mention husbands.' },
+            hint: 'Did every Chinese family in this part of the world live in China?',
+            why: 'Chinese families had lived in Melaka for generations, and historians think that most of the women in the early counts were nyonyas from families like these. So a “Chinese woman” in a count need not be a woman from China. Always ask what a word in a source takes in.' },
+
+          { type: 'plot', title: 'Plot the six counts',
+            ask: 'Plot each count as a cross: across to the year, then up to the number of men for each woman.' },
+
+          { type: 'trend', title: 'The pattern',
+            ask: 'What do your crosses show?',
+            options: ['It had fallen a long way by 1901, and then it fell more slowly', 'It fell by about the same amount in every twenty years', 'It stayed high until 1930, and then it fell very quickly', 'It fell until 1901, and after that it began to climb again'], answer: 0,
+            wrong: { 1: 'Compare the drop before 1901 with the drop after it.', 2: 'Where is the cross for 1901? Is that still high?', 3: 'Does any cross lie higher than the one before it?' },
+            hint: 'Look at how far apart the crosses are, up and down the paper.',
+            why: 'From about 17 men for each woman to about 4, and then to about 1. The largest part of the change was over by 1901.' },
+
+          { type: 'choice', title: 'The long gap',
+            text: 'There are no crosses between 1836 and 1901. People were counted in those years too, but we have not found their figures for Chinese men and women. So there is a gap.',
+            fig: { type: 'iqgraph' },
+            ask: 'What can your graph tell us about those 65 years?',
+            options: ['The number fell, but not when it fell fastest', 'The number fell by the same amount each year', 'The number stayed near 15 until about 1890', 'Nothing at all, since there are no crosses there'], answer: 0,
+            wrong: { 1: 'That would be a straight line. Do you have any cross to test it with?', 2: 'It might have. What on your graph shows it?', 3: 'Compare the cross before the gap with the cross after it.' },
+            hint: 'What do you know for certain about the start of the gap, and the end?',
+            why: 'The crosses on either side show that it fell. They cannot show how. A smooth line drawn across the gap would look like something we know, when it is only a guess.' },
+
+          { type: 'number', title: 'How much came first?',
+            text: 'The first limit on Chinese men began in August 1930. Let us see how much of the change was over long before that.',
+            fig: { type: 'iqtable' },
+            ask: 'Take the whole fall, from 1826 to 1967. What percentage of it had happened by 1901?',
+            answer: (lab) => Math.round(balFall(lab, 1901)), tol: 2, unit: '%',
+            hint: 'Find the fall from 1826 to 1901, and divide it by the fall from 1826 to 1967.', hint2: (lab) => `${(balAt(lab, 1826) - balAt(lab, 1901)).toFixed(1)} ÷ ${(balAt(lab, 1826) - balAt(lab, 1967)).toFixed(1)} × 100`,
+            why: (lab) => `It is about ${Math.round(balFall(lab, 1901))}%, nearly thirty years before the first limit. By the count of 1931, when that limit was only months old, it was about ${Math.round(balFall(lab, 1931))}%.` },
+
+          { type: 'sort', title: 'In time, or too late?',
+            text: 'A cause has to come before its effect. Here are five changes that historians describe.',
+            ask: 'Which of these came in time to help explain the fall before 1930?',
+            bins: ['In time', 'Too late'],
+            items: [['Laws on migration are eased in the 1880s, and more women come', 0], ['In the 1920s more migrants choose to stay in Singapore for good', 0], ['A limit on Chinese men landing begins in August 1930', 1], ['Silk work fails in south China in the 1930s, and women leave to find jobs', 1], ['After 1933, ticket sellers make men pay for women’s tickets too', 1]],
+            hint: 'Put a date beside each one, and compare it with 1930.',
+            why: 'Coming first does not prove that something was a cause. Coming afterwards proves that it was not. The first two were early enough, and it is easy to see how each could bring the numbers closer. The other three can help to explain only what happened after 1930.' },
+
+          { type: 'choice', title: 'What the limit did',
+            text: 'A law of 1933 let in, at first, only 1,000 Chinese men a month. Tickets for men became scarce. Some sellers in China’s ports would sell a man a ticket only if three or four women’s tickets were bought with it.',
+            ask: 'The limit was meant to keep men out while work was short. What else did it do?',
+            options: ['It brought many more women here within a few years', 'It brought more men here than before the slump', 'It kept women in China until the war was over', 'It made a man’s passage cheaper than a woman’s'], answer: 0,
+            wrong: { 1: 'How many men could land in a month?', 2: 'For every man who sailed, how many women’s tickets were sold?', 3: 'When tickets are scarce, what happens to the price?' },
+            hint: 'Who could still land in any number?',
+            why: 'From 1934 to 1938 over 190,000 more Chinese women came to Singapore and Malaya than left. Nobody had planned that. Historians call it an unintended consequence. In May 1938 the government set a limit for women as well.' },
+
+          { type: 'verdict', ask: 'Do your counts support your prediction?', truth: [1],
+            yes: 'They do. The number had fallen from about 17 to about 4 by 1901, and to fewer than 2 by 1931. The limits had hardly begun. What they helped to close was the small gap that was left.',
+            no: 'They do not. The number had fallen from about 17 to about 4 by 1901, and to fewer than 2 by 1931. Most of the change came before the limits of the 1930s, and long before the end of the war.' },
+
+          { type: 'choice', title: 'Where will it settle?',
+            text: 'In 1898 officials in Singapore registered the births of 1,960 boys and 1,791 girls. Over the years, more and more of the town’s people had been born here.',
+            ask: 'If that goes on, where should your crosses settle?',
+            options: ['Close to 1, since boys and girls are born in nearly equal numbers', 'Close to 0, since each of your crosses is lower than the last', 'Close to 2, since more boys than girls were born in that year', 'Close to 17, since that is how things stood when the town began'], answer: 0,
+            wrong: { 1: 'What would 0 men for each woman look like?', 2: 'Divide 1,960 by 1,791. Is it near 2?', 3: 'What had made it 17 at the start? Is that still so?' },
+            hint: 'Suppose everyone in a town had been born there. How many men would there be for each woman?',
+            why: '1,960 ÷ 1,791 is about 1.1. A town filled by births comes out nearly even. A town filled by workers who come alone does not. So this one number tells you something about how a town was filled, and the next investigation, Cradles or ships?, looks into that.' },
+
+          { type: 'write', title: 'Write your conclusion',
+            ask: 'What brought the numbers of Chinese men and women together? Use figures and dates, and say what the limits of the 1930s can explain and what they cannot.',
+            placeholder: 'Your answer, then the figures and dates, then what the limits did.',
+            starters: ['In 1826 there were about', 'By 1901, long before', 'One change that came early enough was', 'The limits of the 1930s'],
+            points: ['Gives figures: about 17 men for each woman in 1826, about 4 in 1901, and about 1 by 1947 or 1967.', 'Argues from dates: most of the fall came before the first limit of 1930, so the limits cannot explain it.', 'Gives a cause that came in time, such as more women coming from China, or more men settling here.', 'Says what the limits did do: they brought many more women in the 1930s, although that was not their purpose.'],
+            model: (lab) => `Mostly it was changes that came before any limit. In 1826 there were about ${Math.round(balAt(lab, 1826))} Chinese men for each Chinese woman. By 1901 there were about ${Math.round(balAt(lab, 1901))}, so about ${Math.round(balFall(lab, 1901))}% of the whole fall was over nearly thirty years before the first limit of 1930, and a cause has to come before its effect. More women had begun to come from China, and by the 1920s more men were staying for good. The limits of the 1930s can explain only the last part, from about ${balAt(lab, 1931).toFixed(1)} to about ${balAt(lab, 1947).toFixed(1)}. They let in few men and, until 1938, any number of women, so many more women came, although that was not their purpose.` },
+
+          { type: 'next', title: 'Your next question',
+            ask: 'What would you find out next?',
+            ideas: ['How did the balance of men and women change among Indians in Singapore?', 'What did women who came in the 1930s say about leaving home?', 'What was life like in China for the families of men who had gone abroad?', 'Was the balance in Penang the same as in Singapore?'] },
+        ] },
+
+      /* two arrows on a line of people: what nobody listed, found from what was counted; and a table that adds up and is still wrong */
+      { id: 'cradles', shape: 'curve', title: 'Cradles or ships?', mins: 16,
+        question: 'Did Singapore grow because babies were born here, or because people came?',
+        finding: 'For a hundred years it grew because people came. In the 1880s and the 1900s more people died here than were born, so arrivals had to make up for the deaths and supply all the growth as well: over 170 people came from outside for every 100 that the town grew by. In the 1920s it was still 87. After the war births took over, and by the 1970s only about 7 in every 100 came from outside. In the 1980s it rose again, to about 31.',
+        vars: {
+          x: { label: 'middle of the ten years', unit: '', min: 1880, max: 1980, major: 20, minor: 5, dp: 0, tol: 3 },
+          y: { label: 'from outside, for every 100 of growth', unit: '', min: 0, max: 200, major: 50, minor: 10, dp: 0 },
+          list: { label: 'ten years' }, guide: { fn: () => 100, at: 1979, label: 'all of the growth' },
+        },
+        links: [
+          { to: 'lh-migrant', text: 'For its first hundred years the town was filled by people who chose, or had, to leave somewhere else.' },
+          { to: 'lm-int', text: 'Births less deaths can be a negative number, and 76 = −60 + 136.' },
+          { to: 'lm-pctof', text: 'A share can be more than 100% when something else is pulling the other way.' },
+          { to: 'lh-evid', text: 'A table can agree with itself and still be wrong, so check it against a figure from somewhere else.' },
+        ],
+        screens: [
+          { type: 'predict', title: 'Two ways to grow',
+            text: 'A town grows when babies are born, and when people come to live there. In 1900 most of the people in Singapore had been born somewhere else.',
+            ask: 'When do you think births here began to add more people than arrivals did?',
+            options: ['Before 1900', 'Between the 1920s and the 1950s', 'Only after 1965'],
+            after: 'Your prediction is saved. We can look up births and deaths. Arrivals will take some detective work.' },
+
+          { type: 'number', title: 'The registrar’s book',
+            text: 'In 1898 officials in Singapore registered 3,751 births and 7,602 deaths.',
+            ask: 'What was births less deaths for that year?',
+            answer: -3851, signed: true, unit: '',
+            slips: [{ v: 3851, say: 'The size is right. Were there more births, or more deaths? How would you show that?' }],
+            hint: 'Start from the births, and take away the deaths.', hint2: '3,751 − 7,602',
+            why: 'It is −3,851: that many more people died than were born. The Encyclopædia Britannica of 1911 gave the reason. There were, it said, “comparatively few women among the Chinese”. If nobody had come from outside, the town would have shrunk.' },
+
+          { type: 'choice', title: 'How to count what was not listed',
+            text: 'It is hard to say how many came and stayed. Many people landed, worked for some years and went home again. But the town was counted every ten years or so, and births and deaths were registered in between.',
+            ask: 'How could we find how many more people came than left?',
+            options: ['Take births less deaths away from the growth between two counts', 'Add births less deaths to the growth between two counts', 'Take the growth between two counts away from the number of births', 'Divide the growth between two counts by the number of years'], answer: 0,
+            wrong: { 1: 'The growth already has births less deaths inside it. What do you need to do to it?', 2: 'Which is the whole, and which are its parts?', 3: 'That gives the growth in one year. Does it tell you who came?' },
+            hint: 'The town grew for two reasons, and you know how much one of them gave.',
+            why: 'Growth = births less deaths + people from outside. If you know the whole and one of its parts, what is left is the other part.' },
+
+          { type: 'run', title: 'Find the missing arrow',
+            ask: 'One arrow is drawn for you: births less deaths. Set the second arrow, people from outside, so that together they reach the next count. Record all five.',
+            rig: { type: 'growthrig' }, need: 5, max: 5, spread: 89,
+            start: 'From 1881 to 1891. The first arrow points left. How far must the second one go?', more: 'Go on to the next ten years, and set the second arrow again.',
+            auto: [[1881, 75], [1901, 136], [1921, 121], [1947, 112], [1970, 24]],
+            why: 'You have found how many people came and stayed, without a list of anyone who landed.' },
+
+          { type: 'choice', title: 'More than all of it?',
+            text: 'From 1901 to 1911 the town grew by 76 thousand. In those years 136 thousand more people came than left. That is 179 from outside for every 100 of growth.',
+            fig: { type: 'growthfig', from: 1901, found: true },
+            ask: 'How can the people who came be more than the whole growth?',
+            options: ['They made up for the deaths as well as giving all the growth', 'They came in greater numbers than the ships could have carried', 'They were counted twice, on landing and again in the town', 'They came mostly after the second of the two counts was taken'], answer: 0,
+            wrong: { 1: 'You found this number from the counts. Did it depend on the ships?', 2: 'Did you use any count of people landing?', 3: 'Would the count of 1911 have found them then?' },
+            hint: 'Which way does the first arrow point?',
+            why: '76 = −60 + 136. One part is negative, so the other has to be larger than the total. When a share comes to more than 100%, look for something that is pulling the other way.' },
+
+          { type: 'plot', title: 'Plot the five readings',
+            ask: 'Plot each reading as a cross: across to the middle of the ten years, then up to the number from outside for every 100 of growth.' },
+
+          { type: 'trend', title: 'The pattern',
+            ask: 'What do your crosses show?',
+            options: ['Growth came from outside at first, and later mostly from births', 'Growth came from births at first, and later mostly from outside', 'Growth came about half from births and half from outside', 'Growth from outside fell by the same share every ten years'], answer: 0,
+            wrong: { 1: 'What does a cross near the top of the paper stand for?', 2: 'Where would every cross lie if it were half and half?', 3: 'Compare the first two crosses, and then the next two.' },
+            hint: 'The dashed line at 100 is where everyone added to the town came from outside.',
+            why: 'The first two crosses lie far above 100, when deaths outran births. The last two lie far below it. By then most of the people added to Singapore had been born here.' },
+
+          { type: 'verdict', ask: 'Do your readings support your prediction?', truth: [1],
+            yes: 'They do. In the 1920s, 87 of every 100 still came from outside. From 1947 to 1957 it was 22. So births took the lead somewhere in between, and one account puts it in the 1930s.',
+            no: 'They do not. In the 1920s, 87 of every 100 still came from outside. From 1947 to 1957 it was 22. So births took the lead somewhere in between, and one account puts it in the 1930s.' },
+
+          { type: 'choice', title: 'Something is wrong here',
+            text: 'We took these figures from pages on Wikipedia, which name a book by the historian Saw Swee Hock. This is how one page gave the 1920s when we read it.',
+            fig: { type: 'datatable', cols: ['1921 to 1931', 'People'], rows: [['The town grew by', '139,387'], ['Births less deaths', '18,176'], ['From outside', '212,211']] },
+            ask: 'What is wrong with it?',
+            options: ['The two parts add up to far more than the growth', 'The births are far fewer than the people from outside', 'The growth is far more than births less deaths', 'The figures are far too exact to have been counted'], answer: 0,
+            wrong: { 1: 'That is what you found too. Could it be true?', 2: 'Some of the growth came from outside. Is that a mistake?', 3: 'Officials did count one person at a time. Try adding instead.' },
+            hint: 'Growth = births less deaths + people from outside.',
+            why: '18,176 + 212,211 = 230,387, and the page says that the town grew by 139,387. At least one of the three figures must be wrong. You did not need another book to see that.' },
+
+          { type: 'number', title: 'Mend it',
+            text: 'Suppose that the growth, 139,387, and births less deaths, 18,176, are both right.',
+            ask: 'What should the number from outside be?',
+            answer: 121211, unit: '',
+            slips: [{ v: 157563, say: 'You have added them. Which of the two is the whole, and which is a part?' }],
+            hint: 'What must be added to 18,176 to reach 139,387?', hint2: '139,387 − 18,176',
+            why: 'It should be 121,211. The page has 212,211. The last three digits are the same, and 121 has become 212, which is an easy slip for anyone copying a number. You had already found 121 thousand with your arrows.' },
+
+          { type: 'choice', title: 'The row that adds up',
+            text: 'A second page keeps 212,211 and gives the growth as 230,387, so its row does add up. Now look outside the row. The count of 1931 found 557,745 people, and an estimate for 1921 is 417,900.',
+            ask: 'Can the second page be right about the growth?',
+            options: ['No, since those totals are only about 140,000 apart', 'No, since a town cannot grow so fast in ten years', 'Yes, since its two parts now add up to the whole', 'Yes, since both pages give the same number from outside'], answer: 0,
+            wrong: { 1: 'It grew by 508 thousand from 1947 to 1957. What do these two totals tell you?', 2: 'Then its parts agree with each other. Do they agree with the two totals?', 3: 'Could both pages have copied the same mistake?' },
+            hint: 'Take 417,900 away from 557,745.',
+            why: '557,745 − 417,900 = 139,845, which is very close to 139,387 and nowhere near 230,387. The second row agrees with itself and disagrees with the town. When two accounts differ, look for a third figure that comes from somewhere else.' },
+
+          { type: 'number', title: 'What happened next?',
+            text: 'From 1980 to 1990 Singapore grew by 633 thousand people. Births less deaths came to 438 thousand.',
+            fig: { type: 'iqgraph' },
+            ask: 'For every 100 people that it grew by, how many came from outside?',
+            answer: 31, tol: 1, unit: '',
+            slips: [{ v: 69, tol: 1, say: 'That is the share from births less deaths. What is left for people from outside?' }, { v: 195, say: 'That is the number from outside, in thousands. Now write it as a share of 633.' }],
+            hint: 'First find how many thousand came from outside. Then divide by the growth.', hint2: '195 ÷ 633 × 100',
+            why: '633 − 438 = 195 thousand, and 195 ÷ 633 is about 31 in every 100. The share had been falling since the 1900s, and then it rose, because growing industries needed more workers. Your graph describes what has happened. It makes no promise about the next ten years.' },
+
+          { type: 'write', title: 'Write your conclusion',
+            ask: 'Did Singapore grow because babies were born here, or because people came? Use figures from different times, and explain how the number who came can be found.',
+            placeholder: 'Your answer, how it changed, then how you found the number who came.',
+            starters: ['At first', 'For every 100 people that the town grew by', 'After the war', 'We can find the number who came by'],
+            points: ['Says that it changed: arrivals gave the growth at first, and births gave most of it after the war.', 'Gives figures from two different times, such as 179 for every 100 in the 1900s and 22 from 1947 to 1957.', 'Explains why it could be more than 100: more people died than were born, so arrivals made up for the deaths too.', 'Explains the method: take births less deaths away from the growth between two counts.'],
+            model: 'It depends on when you ask. At first it grew because people came. From 1901 to 1911 more people died than were born, so 179 people came from outside for every 100 that the town grew by: they made up for the deaths and gave all the growth as well. In the 1920s it was still 87. After the war births took over, and from 1947 to 1957 only 22 in every 100 came from outside. No list of arrivals is needed to find this. The town was counted every ten years or so, so we take births less deaths away from the growth, and what is left must be the people who came and stayed.' },
+
+          { type: 'next', title: 'Your next question',
+            ask: 'What would you find out next?',
+            ideas: ['Why did so many more people die than were born in 1898?', 'How many of those who landed in Singapore went home again?', 'What had made births overtake deaths by the 1920s?', 'How much of Singapore’s growth comes from outside today?'] },
         ] },
     ],
 

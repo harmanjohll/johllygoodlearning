@@ -730,6 +730,39 @@ const ok = (name, cond, extra) => { res.push(`${cond ? 'PASS' : 'FAIL'} ${name}$
   ok('wheelrig: every distance is the road from town to town, worked out again another way', await p.evaluate(() => { const A = Studio.archive, r = Math.PI / 180, hav = (a, b) => { const q = Math.sin((b[2] - a[2]) * r / 2) ** 2 + Math.cos(a[2] * r) * Math.cos(b[2] * r) * Math.sin((b[1] - a[1]) * r / 2) ** 2; return 2 * 6371 * Math.asin(Math.sqrt(q)); }; let s = 0; const D = {}; A.ROAD.forEach((q, i) => { if (i) s += hav(A.ROAD[i - 1], q); D[q[0]] = Math.round(s / 10) * 10; }); return D['the Causeway'] === A.END && A.STANDS.every((q) => D[q.place] === q.km); }));
   ok('wheelrig: every day is counted right from 8 December 1941', await p.evaluate(() => Studio.archive.STANDS.concat([Studio.archive.LAST]).every((q) => { const d = Date.parse(`${q.date} ${/December/.test(q.date) ? 1941 : 1942} UTC`); return (d - Date.UTC(1941, 11, 8)) / 864e5 === q.day; })));
   ok('wheelrig: the line through the six readings reaches the Causeway within 3 days of day 54', await p.evaluate(() => { const A = Studio.archive, L = Studio.inq.lsq(A.STANDS.map((q) => ({ x: q.day, y: q.km }))); return Math.abs((A.END - L.c) / L.m - 54) <= 3; }));
+  // crowdrig: one woman and the right number of men
+  await go('#/i/h-port/balance', { 'draft:h-port/balance': { i: 2, lab: { data: [] } } });
+  const crowdSay = () => p.$eval('.iq-status', (e) => (e.classList.contains('bad') ? 'BAD ' : '') + e.textContent), crowdN = () => p.$$eval('.iq table tbody tr', (e) => e.length).catch(() => 0), crowdVal = () => p.$$eval('.rg-ctl .val', (e) => e.map((q) => q.textContent).join('|'));
+  const crowdPress = async (k, d, n = 1) => { for (let z = 0; z < n; z++) await (await (await p.$$('.rg-ctl'))[k].$(`[data-d="${d}"]`)).click(); };
+  await p.click(recBtn);
+  ok('crowdrig: one man beside one woman is refused for 1826, and he is told to add men', /^BAD .*341 men, and the count found 5,747\. Add men/.test(await crowdSay()) && (await crowdN()) === 0, await crowdSay());
+  await crowdPress(1, 10, 15); await crowdPress(1, 1, 8);
+  ok('crowdrig: the picture has 16 whole men and part of another', (await p.$$('.ar-crowd > .mn')).length === 16 && (await p.$$('.ar-crowd .gh')).length === 1 && (await crowdVal()) === '1826|16.8', await crowdVal());
+  await p.click(recBtn);
+  ok('crowdrig: 16.8, almost as near as 16.9, is taken as he set it', (await crowdN()) === 1 && /1826.*16\.8/.test(await p.$eval('.iq table tbody', (e) => e.textContent)), await p.$eval('.iq table tbody', (e) => e.textContent));
+  await crowdPress(1, 1, 2); await p.click(recBtn);
+  ok('crowdrig: 17.0 is too many, and he is told to take some away', /^BAD .*Take some away/.test(await crowdSay()) && (await crowdN()) === 1, await crowdSay());
+  await crowdPress(0, 1);
+  ok('crowdrig: a count given for every 1,000 women says so', /14,642 men for every 1,000 women/.test(await p.$eval('.gr-note', (e) => e.textContent)));
+  ok('crowdrig: every button is wide enough for a finger', await p.$$eval('.rg-ctl .nw-step', (e) => e.every((q) => { const b = q.getBoundingClientRect(); return b.width >= 44 && b.height >= 44; })));
+  ok('crowdrig: for each count the nearest tenth is taken, two tenths off is not, and the ratio never rises', await p.evaluate(() => { const A = Studio.archive; let last = 99; return A.COUNTS.every((c) => { const r = c.m / c.w, y = Math.round(r * 10) / 10, near = (v) => Math.abs(v * c.w - c.m) <= A.NEAR * c.w; const good = near(y) && !near(y + 0.2) && !near(y - 0.2) && y <= last; last = y; return good; }); }));
+  // growthrig: births less deaths, and people from outside
+  await go('#/i/h-port/cradles', { 'draft:h-port/cradles': { i: 3, lab: { data: [] } } });
+  const lineSay = () => p.$eval('.iq-status', (e) => (e.classList.contains('bad') ? 'BAD ' : '') + e.textContent), lineRead = () => p.$$eval('.rg-read b', (e) => e.map((q) => q.textContent).join('|')), lineRows = () => p.$$eval('.iq table tbody tr', (e) => e.length).catch(() => 0);
+  const linePress = async (k, d, n = 1) => { for (let z = 0; z < n; z++) await (await (await p.$$('.rg-ctl'))[k].$(`[data-d="${d}"]`)).click(); };
+  await p.click(recBtn);
+  ok('growthrig: with nobody from outside the arrows stop short, and nothing is recorded', /^BAD .*reach −31 thousand.*More people must have come/.test(await lineSay()) && (await lineRows()) === 0 && (await lineRead()) === '−31|44|…', await lineSay());
+  await linePress(1, 10, 8); await p.click(recBtn);
+  ok('growthrig: 80 thousand is too many', /^BAD .*Fewer people must have come/.test(await lineSay()), await lineSay());
+  await linePress(1, -1, 5);
+  ok('growthrig: 75 thousand meets the count of 1891, 170 for every 100', (await lineRead()) === '44|44|170' && !!(await p.$('.ar-line .at.on')), await lineRead());
+  await p.click(recBtn);
+  ok('growthrig: the meeting is recorded under its ten years', (await lineRows()) === 1 && /1886.*1881 to 1891.*170/.test(await p.$eval('.iq table tbody', (e) => e.textContent)), await p.$eval('.iq table tbody', (e) => e.textContent));
+  ok('growthrig: every button is wide enough for a finger', await p.$$eval('.rg-ctl .nw-step', (e) => e.every((q) => { const b = q.getBoundingClientRect(); return b.width >= 44 && b.height >= 44; })));
+  ok('growthrig: the parts add up in people and in thousands, and each share is right either way', await p.evaluate(() => Studio.archive.SPANS.every((s) => { const [g, n, c] = s.exact, k = s.grew - s.born; return Math.abs(n + c - g) <= 10 && Math.abs(k - c / 1000) <= 1 && Math.abs(100 * k / s.grew - 100 * c / g) < 1 && s.mid - s.a >= 5 && s.b - s.mid >= 5; })));
+  ok('growthrig: the misprinted row fails its own sum, the second row fails against the two totals, and the mended one passes both', await p.evaluate(() => { const gap = 557745 - 417900; return 18176 + 212211 !== 139387 && 18176 + 212211 === 230387 && Math.abs(230387 - gap) > 90000 && 18176 + 121211 === 139387 && Math.abs(139387 - gap) < 1000; }));
+  { let bad = ''; for (let k = 0; k < 5; k++) { if (k) await linePress(0, 1); const over = await p.evaluate(() => { const s = document.querySelector('.ar-line').getBoundingClientRect(), T = [...document.querySelectorAll('.ar-line text')].map((e) => [e.textContent, e.getBoundingClientRect()]); const out = T.filter(([, r]) => r.left < s.left - 1 || r.right > s.right + 1).map((q) => q[0]); T.forEach(([a, r], i) => T.slice(i + 1).forEach(([c, q]) => { if (Math.min(r.right, q.right) - Math.max(r.left, q.left) > 1 && Math.min(r.bottom, q.bottom) - Math.max(r.top, q.top) > 2) out.push(`${a} / ${c}`); })); return out; }); if (over.length) bad += `${k}: ${over.join(', ')}; `; }
+    ok('growthrig: in all five spans no label overlaps another or leaves the drawing', !bad, bad); }
   ok('no console errors', errs.length === 0, errs.slice(0, 3).join(' | '));
   console.log(res.join('\n'));
   await b.close();
