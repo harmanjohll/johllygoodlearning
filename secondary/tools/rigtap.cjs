@@ -763,6 +763,36 @@ const ok = (name, cond, extra) => { res.push(`${cond ? 'PASS' : 'FAIL'} ${name}$
   ok('growthrig: the misprinted row fails its own sum, the second row fails against the two totals, and the mended one passes both', await p.evaluate(() => { const gap = 557745 - 417900; return 18176 + 212211 !== 139387 && 18176 + 212211 === 230387 && Math.abs(230387 - gap) > 90000 && 18176 + 121211 === 139387 && Math.abs(139387 - gap) < 1000; }));
   { let bad = ''; for (let k = 0; k < 5; k++) { if (k) await linePress(0, 1); const over = await p.evaluate(() => { const s = document.querySelector('.ar-line').getBoundingClientRect(), T = [...document.querySelectorAll('.ar-line text')].map((e) => [e.textContent, e.getBoundingClientRect()]); const out = T.filter(([, r]) => r.left < s.left - 1 || r.right > s.right + 1).map((q) => q[0]); T.forEach(([a, r], i) => T.slice(i + 1).forEach(([c, q]) => { if (Math.min(r.right, q.right) - Math.max(r.left, q.left) > 1 && Math.min(r.bottom, q.bottom) - Math.max(r.top, q.top) > 2) out.push(`${a} / ${c}`); })); return out; }); if (over.length) bad += `${k}: ${over.join(', ')}; `; }
     ok('growthrig: in all five spans no label overlaps another or leaves the drawing', !bad, bad); }
+  // nightrig: one spot in a pond, at any hour
+  await go('#/i/g-water/night', { 'draft:g-water/night': { i: 3, lab: { data: [] } } });
+  const nightSay = () => p.$eval('.iq-status', (e) => (e.classList.contains('bad') ? 'BAD ' : '') + e.textContent), nightRead = () => p.$$eval('.rg-read b', (e) => e.map((q) => q.textContent).join('|')), nightRows = () => p.$$eval('.iq table tbody tr', (e) => e.length).catch(() => 0);
+  const nightPress = async (d, n = 1) => { for (let z = 0; z < n; z++) await p.click(`.rg-ctl [data-d="${d}"]`); };
+  ok('nightrig: it starts at 3 pm with the reading the class took', (await nightRead()) === '3 pm|11.1 mg/L|swimming at every depth', await nightRead());
+  await p.click(recBtn);
+  await nightPress(-3, 2); await nightPress(-1, 2);
+  ok('nightrig: at 7 am the oxygen is 1.0 and the fish are gulping, at once', (await nightRead()) === '7 am|1.0 mg/L|gulping at the surface' && (await p.$eval('.rg-ctl .val', (e) => e.textContent)) === '07:00', await nightRead());
+  await p.click(recBtn);
+  ok('nightrig: both readings are in the table', (await nightRows()) === 2 && /7.*1\.0/.test(await p.$eval('.iq table tbody', (e) => e.textContent)), await p.$eval('.iq table tbody', (e) => e.textContent));
+  await p.waitForTimeout(900);
+  ok('nightrig: the pointer ends on the hour he set', await p.evaluate(() => /^M110 /.test(document.querySelector('.wr-now').getAttribute('d'))), await p.$eval('.wr-now', (e) => e.getAttribute('d')));
+  await nightPress(-3, 3);
+  ok('nightrig: the clock stops at midnight', (await nightRead()).startsWith('midnight|5.5') && await p.$eval('.rg-ctl [data-d="-1"]', (e) => e.disabled), await nightRead());
+  ok('nightrig: every button is wide enough for a finger', await p.$$eval('.rg-ctl .nw-step', (e) => e.length === 4 && e.every((q) => { const b = q.getBoundingClientRect(); return b.width >= 44 && b.height >= 44; })));
+  ok('nightrig: the green pond is below 5 for nearly 11 hours, lowest just after sunrise and highest at 5 pm; the clear one never is', await p.evaluate(() => { const O = Studio.waterrigs.oxygen, H = Array.from({ length: 2400 }, (_, i) => i / 100), g = H.map((h) => O('green', h)), c = H.map((h) => O('clear', h)), lo = H[g.indexOf(Math.min(...g))], hi = H[g.indexOf(Math.max(...g))], low = g.filter((v) => v < 5).length / 100; return Math.abs(low - 10.7) < 0.05 && lo > 7 && lo < 8.5 && hi > 16 && hi < 18 && Math.min(...c) > 5.9 && Math.max(...c) < 8.4 && Math.abs(O('green', 0) - O('green', 24)) < 0.01; }));
+  await go('#/i/g-water/night', { 'draft:g-water/night': { i: 3, lab: { data: [8, 9, 10, 11, 12, 13, 14, 15].map((x) => ({ x, y: 5 })) } } });
+  await p.click('.ls-acts .btn.main'); await p.waitForTimeout(200);
+  ok('nightrig: readings from the daytime alone are not enough, and the missing hours are named', /no reading between 3 pm and 8 am/.test(await p.evaluate(() => document.body.textContent)));
+  // showerrig: a shower in a tub
+  await go('#/i/g-water/shower', { 'draft:g-water/shower': { i: 2, lab: { data: [] } } });
+  const tubRead = () => p.$$eval('.rg-read b', (e) => e.map((q) => q.textContent).join('|')), tubRec = () => p.$eval(recBtn, (e) => e.disabled), tubGo = '.rg-ctl [data-go]';
+  ok('showerrig: nothing can be recorded before the shower is turned on', (await tubRec()) && (await tubRead()) === '20 s|?', await tubRead());
+  await p.click(tubGo); await p.waitForTimeout(80);
+  ok('showerrig: nothing can be recorded, and no number shows, while it runs', (await tubRec()) && (await tubRead()) === '20 s|…', await tubRead());
+  await p.waitForFunction((r) => !document.querySelector(r).disabled, recBtn, { timeout: 6000 });
+  ok('showerrig: 20 s catches 2.9 L', (await tubRead()) === '20 s|2.9 L' && /Empty/.test(await p.$eval(tubGo, (e) => e.textContent)), await tubRead());
+  await p.click(recBtn); await p.click('.rg-ctl [data-d="1"]');
+  ok('showerrig: a new time empties the tub', (await tubRec()) && (await tubRead()) === '25 s|?', await tubRead());
+  ok('showerrig: every reading is within 0.15 L of a steady 9 or 6 litres a minute', await p.evaluate(() => { const W = Studio.waterrigs; return ['old', 'new'].every((h) => { for (let s = 5; s <= 60; s += 5) if (Math.abs(W.caught(h, s) - W.FLOW[h] * s / 60) > 0.151) return false; return W.caught(h, 60) === W.FLOW[h]; }); }));
   ok('no console errors', errs.length === 0, errs.slice(0, 3).join(' | '));
   console.log(res.join('\n'));
   await b.close();

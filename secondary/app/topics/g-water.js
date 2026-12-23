@@ -196,6 +196,36 @@
      raw water, and the Tuas Desalination Plant was opened in 2018 as
      a test bed for energy saving technology. The four people at the
      water board are imagined.
+   Investigations (widgets/waterrigs.js), for the topic's Geographical
+   Investigation: sampling at one site through time, water quality
+   tests, temporal patterns, evaluating a method; and, from GQ4,
+   reducing how much water is used and evaluating a strategy.
+   - One pond, day and night is modelled, not measured. Its oxygen
+     follows a simple balance (made by algae in the light, used by
+     everything living at every hour, exchanged slowly with the air),
+     with numbers chosen to give a green pond the wide daily swing such
+     ponds are known for, about 1 to 12 mg/L, and a clear pond a narrow
+     one. The facts behind it are from the Wikipedia articles Fish kill,
+     Hypoxia (environmental) and Eutrophication (read 23 Dec 2026): fish
+     of warm water generally need at least 5 mg/L; oxygen changes through
+     the day; water rich in algae can hold more than air alone would put
+     there by daylight and run short at night; fish crowding at the
+     surface early in the morning are a sign of low oxygen; decomposers
+     use oxygen breaking down dead algae. That it is lowest at about dawn
+     and highest late in the afternoon, and that a pump is best run at
+     night, are from the pond guides of Oklahoma State, Penn State,
+     Florida and Georgia universities, seen in search summaries only.
+     Photosynthesis and respiration are Lower Secondary Science.
+     Eutrophication and supersaturation are not named.
+   - What a shower uses is modelled, not measured: 9 litres a minute from
+     an ordinary head and 6 from a water saving one, in round numbers
+     inside the bands of Singapore's water efficiency labels (one tick,
+     above 7 to 9; two ticks, above 5 to 7 litres a minute; PUB, search
+     summary). Shower heads carry the label (Wikipedia, Water supply and
+     sanitation in Singapore). Home use of about 142 litres a person a
+     day in 2024 is PUB's figure, seen in search summaries only. The
+     share of it that goes to showers could not be confirmed, so it is
+     left out. Mass from volume uses 1 kg a litre. The family is imagined.
    Copy rule: no hyphens or dashes in any visible text.
    ========================================================= */
 (function () {
@@ -205,6 +235,16 @@
   /** Register a clip, if the clip engine (widgets/clip.js) is loaded. */
   const clip = (name, def) => { if (window.Studio.clip) window.Studio.clip(name, def); };
   const G = () => window.Studio.geo;
+  /** One pond, day and night: are his readings spread round the whole clock? The longest wait between two of them, midnight included, may be no more than max hours. */
+  const gapIn = (lab, set, max) => {
+    const xs = window.Studio.inq.sorted(lab, set).map((r) => r.x), c = window.Studio.waterrigs.clock;
+    if (!xs.length) return 'Record a reading first.';
+    let from = 0, wide = 0;
+    xs.forEach((x, i) => { const next = i + 1 < xs.length ? xs[i + 1] : xs[0] + 24; if (next - x > wide) { wide = next - x; from = x; } });
+    return wide > max ? `You have no reading between ${c(from)} and ${c((from + wide) % 24)}. Read the meter in those hours too.` : '';
+  };
+  /** What a shower uses: litres in a minute from his own line of best fit, or the model's. */
+  const minuteOf = (lab) => (lab.fit ? Math.round((lab.fit.m * 60 + lab.fit.c) * 10) / 10 : 9);
   const IMAGINED = 'An imagined valley and its people, drawn in the studio. The river is not a real place.';
 
   /* ---------- one river, three views: the clips ---------- */
@@ -1346,6 +1386,270 @@
         prompts: ['Where does the oxygen fall most? What is between those two sites?', 'Treat the sewage. Which site changes most, and which does not change at all? Why?', 'In the dry season, which sites fall below 5 mg/L? What would that mean for the anglers at the lake?'] },
       { title: 'A city’s water plan', intro: 'An imagined island city, its demand and five strategies. Change the year and the time, and build a plan.', widget: { type: 'waterplan' },
         prompts: ['Find a plan that meets the demand in every year: usual, dry and with no imports. What does it cost?', 'Switch to next year. Which strategies still help, and why?', 'Which plan relies on the fewest things outside the city’s control?'] },
+    ],
+
+    investigations: [
+      /* one pond read through a day and a night: temporal sampling, and why a single test can mislead */
+      { id: 'night', shape: 'curve', title: 'One pond, day and night', mins: 17,
+        question: 'How does the oxygen in a green pond change through a day and a night?',
+        finding: 'The oxygen in the green pond rose through most of the day, to about 12 mg/L at 5 pm, and fell all night, to about 1 mg/L just after sunrise. In the light the algae give out more oxygen than the whole pond uses. In the dark they give out none, and everything goes on respiring. The clear pond moved only between about 6 and 8 mg/L. A single test speaks only for its own hour, and the hour that decides is dawn.',
+        sets: { data: 'green pond', data2: 'clear pond' },
+        vars: {
+          x: { label: 'hour of the day', unit: '', min: 0, max: 24, major: 4, minor: 1, dp: 0 },
+          y: { label: 'dissolved oxygen', unit: 'mg/L', min: 0, max: 14, major: 2, minor: 0.5, dp: 1 },
+          guide: { fn: () => 5, at: 24.85, label: 'most fish need 5' },
+          key: 'tl',
+        },
+        model: (t) => Studio.waterrigs.oxygen('green', t), model2: (t) => Studio.waterrigs.oxygen('clear', t),
+        links: [
+          { to: 'lg-wpoll', text: 'Fertiliser feeds algae, and a pond thick with algae runs short of oxygen before dawn, though nobody poured any waste into it.' },
+          { to: 'lg-riveco', text: 'The oxygen dissolved in the water is part of the home of every fish, and it changes from hour to hour.' },
+          { to: 'lb-ps0', text: 'Green plants and algae give out oxygen when they make food, and they can make it only in the light.' },
+          { to: 'lb-cellresp', text: 'Living things respire day and night, and respiration uses oxygen. In the dark, nothing puts it back as fast.' },
+        ],
+        screens: [
+          { type: 'choice', title: 'Fine on Saturday',
+            text: 'At 3 pm on Saturday a class tests a pond that has turned green with algae. The meter reads 11.1 mg/L, and most fish need only about 5. They write: a healthy pond. Early on Sunday the fish are gulping at the surface, and two have died.',
+            fig: { type: 'pondpic', at: [15, 7], caps: ['Saturday, 3 pm', 'Sunday, 7 am'] },
+            ask: 'Nothing was poured into the pond overnight. What should the class do next?',
+            options: ['Test the same pond at many hours of the day and night', 'Test it again at 3 pm, to check the first reading', 'Test another pond at 3 pm, to see if its fish are well', 'Test it at 3 pm every day for a week, and take the mean'], answer: 0,
+            wrong: { 1: 'It may well read 11 again. Would that explain Sunday morning?', 2: 'That tells you about another pond. What happened in this one between the two pictures?', 3: 'A week of 3 pm readings is still about 3 pm. When were the fish in trouble?' },
+            hint: 'What is different between the two pictures, apart from the fish?',
+            why: 'The place is the same and nothing was added, so the clue is the time. Reading one place again and again shows how it changes through time, which geographers call a temporal pattern. Along the river in When water is polluted, you tested many places, for a spatial pattern.' },
+
+          { type: 'predict', title: 'Wonder',
+            text: 'You will read a meter in the green pond at different hours. In the light, algae make food and give out oxygen, as plants do.',
+            ask: 'From one midnight to the next, when will the oxygen be lowest, and when highest?',
+            options: ['Lowest at about midnight, and highest at about noon', 'Lowest at about sunrise, and highest late in the afternoon', 'Lowest late in the afternoon, and highest at about sunrise', 'Lowest at about sunset, and highest at about midnight'],
+            after: 'Your prediction is saved. First, one rule for the meter.' },
+
+          { type: 'choice', title: 'One spot, one depth',
+            text: 'The meter hangs from the jetty, always at the same spot and at the same depth.',
+            ask: 'Why must it not be moved between readings?',
+            options: ['So that only the hour changes from one reading to the next', 'So that the readings stay the same from one hour to the next', 'So that the fish get used to it and swim close to the jetty', 'So that it can add up all the oxygen the pond has made'], answer: 0,
+            wrong: { 1: 'You are hoping to see them change. What do you want the change to be caused by?', 2: 'The meter measures the water and not the fish. What would moving it do to the comparison?', 3: 'It reads what is in the water at that moment. What else could change if the meter moved?' },
+            hint: 'If the meter moved and the reading changed, what could you say was the cause?',
+            why: 'Oxygen can differ from one part of a pond to another. If you moved the meter and the reading fell, you could not say whether the hour had done it or the place.' },
+
+          { type: 'run', title: 'A day and a night',
+            ask: 'Record at least eight readings, spread over the whole day and the whole night. Look for the lowest and the highest.',
+            rig: { type: 'nightrig', pond: 'green' }, need: 8, max: 14,
+            enough: (lab) => gapIn(lab, 'data', 5),
+            start: 'It is 3 pm. Record this reading, then move the clock.', more: 'Move the clock and record another.',
+            auto: [0, 2, 5, 7, 9, 11, 13, 15, 17, 19, 21, 23],
+            why: 'You read one place in the dark as well as in the light. For a real pond you would leave a data logger in the water, and sleep.' },
+
+          { type: 'plot', title: 'Plot the day',
+            ask: 'Plot each reading as a cross: across to the hour, then up to the oxygen. The dotted line marks the 5 mg/L that most fish need.' },
+
+          { type: 'trend', title: 'The pattern',
+            ask: 'Which describes your graph best?',
+            options: ['It falls through the night and rises through most of the day', 'It rises through the night and falls through most of the day', 'It rises from one midnight all the way to the next', 'It stays level, apart from one or two odd readings'], answer: 0,
+            wrong: { 1: 'Find a reading just after sunrise, at about 7 or 8. Is it high or low?', 2: 'Compare your readings at the two ends of the graph. Is one of them far higher?', 3: 'How far apart are your highest and lowest readings?' },
+            why: 'The lowest readings come just after sunrise, at about 1 mg/L, and the highest at about 5 pm, at about 12. One spot in this pond changed more in half a day than the river did from its best site to its worst.' },
+
+          { type: 'verdict', ask: 'Do your readings support your prediction?', truth: [1],
+            yes: 'They support it. The oxygen is lowest just after sunrise, at the end of the long dark, and highest at about 5 pm, after a whole day of light.',
+            no: 'They overturned it. The oxygen is lowest just after sunrise, at the end of the long dark, and highest at about 5 pm, after a whole day of light.' },
+
+          { type: 'choice', title: 'What happens in the dark?',
+            text: 'The algae are as alive at midnight as they are at noon.',
+            ask: 'Why does the oxygen go on falling all through the night?',
+            options: ['The algae give out none, while everything alive still uses it', 'The algae begin to use oxygen at sunset, and stop at sunrise', 'The night air is cool, and cool water can hold less oxygen', 'The oxygen sinks to the bottom at night, and rises by day'], answer: 0,
+            wrong: { 1: 'Do you stop breathing at sunrise? Living things respire at every hour. What stops at sunset?', 2: 'It is the other way round: cool water can hold more. What stops at sunset?', 3: 'Dissolved oxygen is spread among the water particles, and does not settle. What stops at sunset?' },
+            hint: 'Two things happen in algae. One needs light, and the other never stops.',
+            why: 'Algae, fish and decomposers all respire at every hour, and respiration uses oxygen. Photosynthesis gives oxygen out, but only in the light. By day the algae give out more than the whole pond uses. From sunset the pond can only spend what it has, and the little that comes in from the air is not enough.' },
+
+          { type: 'number', title: 'The hours that matter',
+            text: 'Below about 5 mg/L, most fish are short of oxygen.',
+            fig: { type: 'iqgraph', fit: true },
+            ask: 'For about how many hours of the day was the green pond below 5 mg/L?',
+            answer: 10.7, tol: 1.5, unit: 'h',
+            hint: 'Find where the curve drops below the dotted line, and where it climbs back above it.', hint2: 'Each small square across is one hour. Count the squares between the two places.',
+            why: 'From about half past midnight until a little after 11 am, which is nearly 11 hours. A class that visits at 3 pm would never know.' },
+
+          { type: 'choice', title: 'What went wrong on Saturday?',
+            text: 'The class read 11.1 mg/L at 3 pm, and your curve agrees with them.',
+            ask: 'So what was wrong with writing “a healthy pond”?',
+            options: ['One reading was made to speak for every hour of the day', 'The meter was faulty, since a green pond holds no oxygen', 'Water should be tested only on days with no sunshine', 'They should have tested more ponds at the same hour'], answer: 0,
+            wrong: { 1: 'Your own meter gave the same number at that hour.', 2: 'A dull day has only one 3 pm too. What did you do that the class did not?', 3: 'Every one of them would have been tested at its best hour. What did you do that the class did not?' },
+            hint: 'The reading was true. What did they claim from it?',
+            why: 'The reading was true, and the conclusion went further than one reading can. A fish has to live through every hour, so the worst hour decides. If you can test a pond only once, test it at dawn.' },
+
+          { type: 'run', set: 'data2', title: 'Now a clear pond',
+            text: 'A second pond in the same park has the same weather and the same fish, but very few algae.',
+            ask: 'Record at least five hours, by day and by night.',
+            rig: { type: 'nightrig', pond: 'clear' }, need: 5, max: 12,
+            enough: (lab) => gapIn(lab, 'data2', 7),
+            start: 'It is 3 pm. Record this reading, then move the clock.', more: 'Move the clock and record another.',
+            auto: [0, 4, 7, 11, 15, 17, 20],
+            why: 'The weather and the fish are the same, so the algae are the difference between the two ponds.' },
+
+          { type: 'plot', set: 'data2', title: 'Two ponds, one graph',
+            ask: 'Your readings from the green pond are there as crosses. Plot each reading from the clear pond as a ring.' },
+
+          { type: 'multi', title: 'Green and clear',
+            fig: { type: 'iqgraph', fit: true },
+            ask: 'Which of these do your two sets of readings show?',
+            options: ['The green pond had both the highest reading and the lowest', 'The clear pond stayed above 5 mg/L, day and night', 'Late in the afternoon, the clear pond held more oxygen', 'The more algae a pond has, the safer its fish are'], answers: [0, 1],
+            wrong: { 2: 'Compare the crosses and the rings at about 5 pm.', 3: 'Compare the crosses and the rings just after sunrise.' },
+            hint: 'Compare the two ponds at about 5 pm, then just after sunrise.',
+            why: 'More algae give out more oxygen in the light, and with everything that feeds on them they use more in the dark. So the green pond swings from about 1 to about 12, while the clear one stays between about 6 and 8. On an afternoon visit, the pond in danger is the one with the better reading.' },
+
+          { type: 'choice', title: 'Use it: a greener lawn',
+            text: 'A gardener spreads a lot of fertiliser on the lawn above the clear pond. Heavy rain falls that night and washes some of it into the water.',
+            ask: 'What would you expect the meter to show some weeks later?',
+            options: ['Higher readings in the afternoon, and lower ones at dawn', 'Higher readings at every hour of the day and the night', 'Lower readings in the afternoon, and higher ones at dawn', 'The same readings, since fertiliser does not poison fish'], answer: 0,
+            wrong: { 1: 'That is right for the afternoon. What will the extra algae do in the dark?', 2: 'What do algae give out in the light, and what do they use in the dark?', 3: 'It does not poison them. What does it feed?' },
+            hint: 'What does fertiliser feed? Then look at your two curves.',
+            why: 'Fertiliser feeds algae, so the clear pond would begin to behave like the green one, with a wider swing each day. When the algae die, the decomposers that break them down use up still more oxygen. An afternoon test would say that the pond was doing better than ever.' },
+
+          { type: 'choice', title: 'Use it: six hours of air',
+            text: 'A pump can stir air into the green pond, but the park can pay for only six hours of it each day.',
+            fig: { type: 'iqgraph', fit: true },
+            ask: 'Which six hours would help the fish most?',
+            options: ['From 1 am to 7 am', 'From 7 am to 1 pm', 'From noon to 6 pm', 'From 6 pm to midnight'], answer: 0, keepOrder: true,
+            wrong: { 1: 'By 7 am the oxygen has all but gone. Would you start then, or before?', 2: 'Read the crosses for those hours. Are the fish short of oxygen then?', 3: 'The pond still holds plenty at 6 pm. When does your curve cross the dotted line?' },
+            hint: 'Find the hours when the crosses are below the dotted line and still falling.',
+            why: 'The oxygen drops below 5 mg/L soon after midnight and keeps falling until after sunrise, so the pump should run then. In the late afternoon the water holds more oxygen than air alone would put there, and stirring would drive some of it out. The pump buys time. The lasting answer is to keep the fertiliser out.' },
+
+          { type: 'write', title: 'Write your conclusion',
+            ask: 'Say how the oxygen in the green pond changed through a day and a night, and why. Use your readings. Then say when the pond should be tested.',
+            placeholder: 'The pattern, then evidence from your readings, then the reasons.',
+            starters: ['Through the night, the oxygen', 'In the daylight, the oxygen', 'This is because the algae', 'The pond should be tested'],
+            points: ['The oxygen falls through the night and rises through most of the day.', 'Evidence: your lowest and highest readings in mg/L, with their hours.', 'In the light, photosynthesis gives out more oxygen than the pond uses; in the dark it stops, and respiration goes on.', 'One reading speaks for one hour, so the pond should be tested at dawn, or at many hours.'],
+            model: (lab) => { const d = Studio.inq.sorted(lab), lo = d.reduce((a, r) => (!a || r.y < a.y ? r : a), null), hi = d.reduce((a, r) => (!a || r.y > a.y ? r : a), null), c = Studio.waterrigs.clock; return `The oxygen in the green pond fell through the night and rose through most of the day.${lo && hi && lo !== hi ? ` My lowest reading was ${lo.y.toFixed(1)} mg/L at ${c(lo.x)}, and my highest was ${hi.y.toFixed(1)} mg/L at ${c(hi.x)}.` : ''} In the light, the algae photosynthesise and give out more oxygen than everything in the pond uses. In the dark they give out none, but the algae, the fish and the decomposers go on respiring, which uses oxygen up. One reading speaks for one hour, so a pond should be tested at many hours, and above all at dawn, when the oxygen is lowest.`; } },
+
+          { type: 'next', title: 'Your next question',
+            ask: 'What would you find out next?',
+            ideas: ['How does the oxygen change on a cloudy day?', 'Is there as much oxygen near the bottom as near the surface?', 'How much fertiliser does it take to turn a clear pond green?', 'Does a river change through the day as much as a pond does?'] },
+        ] },
+
+      /* a shower caught in a tub: litres against seconds, then two ways to use less, and what a label cannot tell */
+      { id: 'shower', shape: 'direct', title: 'What a shower uses', mins: 15,
+        question: 'How much water does a shower use, and what would make it use less?',
+        finding: 'The water caught was directly proportional to the time: about 9 litres in each minute under the ordinary head, and about 6 under the water saving one. So a shower of 8 minutes took about 72 litres, enough to fill nearly 50 large bottles, or about 48 litres under the new head. Shortening it to 6 minutes as well brought it down to 36, half of what it was. A label can promise litres in a minute. It cannot say how many minutes people stay.',
+        sets: { data: 'ordinary head', data2: 'water saving head' },
+        vars: {
+          x: { label: 'time', unit: 's', min: 0, max: 60, major: 10, minor: 5, dp: 0 },
+          y: { label: 'water caught', unit: 'L', min: 0, max: 10, major: 2, minor: 0.5, dp: 1 },
+          key: 'tl',
+        },
+        model: (t) => 0.15 * t, model2: (t) => 0.1 * t,
+        links: [
+          { to: 'lg-wman', text: 'Using less is one of the main ways a city manages its water. Here you measured two ways of doing it, and joined them.' },
+          { to: 'lg-wuse', text: 'A shower is a domestic use of water, and most of us have never seen how much it takes.' },
+          { to: 'm-prop', text: 'Twice the time, twice the water: litres are directly proportional to seconds, which is what let you scale one minute up to eight.' },
+          { to: 'm-avgspd', text: 'Litres in each minute is a rate, just as kilometres in each hour is. It is the gradient of your line.' },
+        ],
+        screens: [
+          { type: 'predict', title: 'Wonder',
+            text: 'The water from a shower runs straight down the drain, so nobody sees how much there was. Picture an ordinary shower of 8 minutes, all of it caught in large bottles that hold 1.5 litres each.',
+            ask: 'About how many bottles would it fill?',
+            options: ['About 5', 'About 15', 'About 50', 'About 200'], keepOrder: true,
+            after: 'Your prediction is saved. Now, how could you find out?' },
+
+          { type: 'choice', title: 'Too much to catch',
+            text: 'No tub at home holds a whole shower.',
+            ask: 'How could you still find out how much water 8 minutes would use?',
+            options: ['Catch the water for a short time you measure, then scale up', 'Count the drops that fall in one second, then scale up', 'Fill one tub, and count one tub for each minute you stay', 'Measure across the shower head, and work out its area'], answer: 0,
+            wrong: { 1: 'Could you count them as they fall? And how much water is in one drop?', 2: 'Does a tub take exactly one minute to fill? How would you know?', 3: 'Two heads of one size can let out very different amounts. What do you need to measure?' },
+            hint: 'You need two measurements: some water, and the time it took.',
+            why: 'Catch, time, scale up. This works only if the shower runs at a steady rate, so check that first by catching the water for several different times.' },
+
+          { type: 'run', title: 'Catch and time',
+            ask: 'Choose a time, turn on the shower, and record what you catch. Do it for at least six times, short and long.',
+            rig: { type: 'showerrig', head: 'old' }, need: 6, max: 12, spread: 40,
+            start: 'Choose how long to catch the water, then turn on the shower.', more: 'Empty the tub, change the time and catch the water again.',
+            auto: [5, 10, 20, 30, 40, 50, 60],
+            why: 'Six or more catches from short to long, with the tap at the same mark each time.' },
+
+          { type: 'plot', title: 'Plot your catches',
+            ask: 'Plot each catch as a cross: across to the time, then up to the water.' },
+
+          { type: 'fitline', title: 'Draw the line of best fit',
+            ask: 'Drag the two ends of the line until it runs through the middle of your crosses.',
+            why: 'Reading a tub by eye puts some crosses a little high and some a little low. Your line evens that out.' },
+
+          { type: 'trend', title: 'The pattern',
+            ask: 'Which describes your crosses best?',
+            options: ['A straight line that starts at the origin', 'A straight line that starts well above 0 litres', 'A curve that climbs faster and faster', 'A curve that climbs, then levels off'], answer: 0,
+            wrong: { 1: 'How much water is in the tub before the shower is turned on?', 2: 'Compare the first 20 seconds with the last 20. Did much more water fall?', 3: 'Compare the first 20 seconds with the last 20. Did much less water fall?' },
+            why: 'Twice the time gives twice the water, so the water caught is directly proportional to the time. The shower runs at a steady rate, and that is what lets you scale up.' },
+
+          { type: 'number', title: 'One minute',
+            fig: { type: 'iqgraph', fit: true },
+            ask: 'How many litres does this shower use in one minute? Read it from your line.',
+            answer: (lab) => minuteOf(lab), tol: 0.5, unit: 'L',
+            hint: 'One minute is 60 seconds. Go up from 60 to your line, then across.', hint2: 'Each small square up is half a litre.',
+            why: (lab) => `Your line gives about ${minuteOf(lab).toFixed(1)} litres in a minute. That is a rate, like a speed: so many litres in each minute.` },
+
+          { type: 'number', title: 'A whole shower',
+            ask: 'At that rate, how many litres does a shower of 8 minutes use?',
+            answer: (lab) => Math.round(8 * minuteOf(lab)), tol: 5, unit: 'L',
+            hint: 'Every minute uses as much water as the last.', hint2: 'Multiply the litres in one minute by 8.',
+            why: (lab) => { const v = 8 * minuteOf(lab); return `8 × ${minuteOf(lab).toFixed(1)} is about ${Math.round(v)} litres. That fills about ${Math.round(v / 1.5)} bottles of 1.5 litres, and it has a mass of about ${Math.round(v)} kg. Imagine carrying it up the stairs before every shower.`; } },
+
+          { type: 'verdict', ask: 'Does this support your prediction?', truth: [2],
+            yes: 'It does. An ordinary shower of 8 minutes would fill close to 50 large bottles.',
+            no: 'It does not. An ordinary shower of 8 minutes would fill close to 50 large bottles. Most of us have never seen that water in one place, so it is hard to guess.' },
+
+          { type: 'choice', title: 'From one minute to eight',
+            text: 'You measured for one minute at most, and made a claim about eight.',
+            ask: 'What must be true for that claim to be fair?',
+            options: ['The tap stays at the same mark for all 8 minutes', 'The same person takes the shower on every day', 'The shower is taken at the same hour each day', 'The tub is large enough to hold all of the water'], answer: 0,
+            wrong: { 1: 'Would someone else standing there change how fast the water runs?', 2: 'Your line has seconds along the bottom. What has to stay steady for those seconds?', 3: 'You never needed to catch it all. What has to stay steady after the first minute?' },
+            hint: 'Your line carries on past 60 seconds. What would bend it?',
+            why: 'Carrying a line on past your last reading is a claim that nothing changes. Turn the tap up, and the line gets steeper. Turn it off while you use the soap, and the line goes flat, which is the cheapest saving there is.' },
+
+          { type: 'run', set: 'data2', title: 'A new shower head',
+            text: 'In Singapore, labels on shower heads show how well each one saves water. This one has a good label, so it lets less water through.',
+            ask: 'Record at least four catches, short and long, with the tap at the same mark.',
+            rig: { type: 'showerrig', head: 'new' }, need: 4, max: 12, spread: 40,
+            start: 'Choose how long to catch the water, then turn on the shower.', more: 'Empty the tub, change the time and catch the water again.',
+            auto: [10, 20, 30, 45, 60],
+            why: 'The tub, the clock and the tap mark are the same, so the head is the only thing that differs.' },
+
+          { type: 'plot', set: 'data2', title: 'Two heads, one graph',
+            ask: 'Your catches from the ordinary head are there as crosses. Plot each catch from the new head as a ring.' },
+
+          { type: 'choice', title: 'A new head, or less time?',
+            text: 'In round numbers, the ordinary head lets out 9 litres a minute and the new one 6.',
+            fig: { type: 'iqgraph', fit: true },
+            ask: 'Which of these showers uses the least water?',
+            options: ['8 minutes under the new head', '6 minutes under the ordinary head', '10 minutes under the new head', '7 minutes under the ordinary head'], answer: 0,
+            wrong: { 1: 'That is 6 × 9 litres. Work out the others and compare.', 2: 'That is 10 × 6 litres. Work out the others and compare.', 3: 'That is 7 × 9 litres. Work out the others and compare.' },
+            hint: 'Multiply the minutes by the litres in each minute, for all four.',
+            why: 'It uses 48 litres, against 54, 60 and 63. The old shower, 8 minutes under the ordinary head, took 72. Look at the 10 minutes, though: stay two minutes longer under the new head, and half of what it saved is gone.' },
+
+          { type: 'number', title: 'Both at once',
+            text: 'Four people in a family each take one shower a day: 8 minutes under the ordinary head, which is 72 litres each. They fit the new head, at 6 litres a minute, and cut every shower to 6 minutes.',
+            ask: 'How many litres does the whole family save in a day?',
+            answer: 144, tol: 0.5, unit: 'L',
+            slips: [{ v: 36, say: 'That is what one person saves. How many people are there?' }, { v: 96, say: 'That counts the new head and leaves out the shorter time. How long is each shower now?' }, { v: 72, say: 'That counts the shorter time and leaves out the new head. How many litres a minute is it now?' }],
+            hint: 'Start with one new shower: 6 minutes at 6 litres a minute.', hint2: 'Each person goes from 72 litres to 36.',
+            why: 'Each new shower uses 6 × 6 = 36 litres, so each person saves 36, and the family saves 4 × 36 = 144 litres. In 2024, each person in Singapore used about 142 litres a day at home. This family has saved about as much as one more person would use.' },
+
+          { type: 'choice', title: 'What a label cannot tell',
+            text: 'A city asks shops to put these labels on every shower head they sell. You are asked whether the plan will save water.',
+            ask: 'Which of these would you most need to find out?',
+            options: ['Whether people stay longer under the new heads', 'How many litres in a minute each head lets out', 'Whether the new heads look better than the old', 'How many shops there are in each part of the city'], answer: 0,
+            wrong: { 1: 'The label tells you that already. What else decides how much a shower uses?', 2: 'That might help to sell them. Does it tell you how much water is used?', 3: 'That helps you to reach people. Does it tell you how much water is used?' },
+            hint: 'Water used is litres in a minute × minutes. Which of the two is on the label?',
+            why: 'A label speaks for the head. How long the shower lasts is up to the person under it, and if people stay longer, the saving shrinks. To find out, you would ask them or time them: a survey, in real homes. A strategy is judged by what people do with it.' },
+
+          { type: 'write', title: 'Write your conclusion',
+            ask: 'Say how the water used depends on the time, and compare the two shower heads. Then advise a family that wants to use less.',
+            placeholder: 'What you found, evidence from your readings, then your advice.',
+            starters: ['The water caught is', 'In one minute,', 'Under the new head,', 'My advice is'],
+            points: ['The water used is directly proportional to the time.', 'Evidence: litres and seconds from your readings, or litres in a minute for each head.', 'The new head uses about 6 litres a minute, against about 9.', 'Advice with a reason: a new head and a shorter shower together save the most, and staying longer undoes some of it.'],
+            model: (lab) => { const d = Studio.inq.sorted(lab), b = d[d.length - 1]; return `The water a shower uses is directly proportional to the time it runs, because it comes out at a steady rate.${b ? ` Under the ordinary head I caught ${b.y.toFixed(1)} litres in ${b.x} seconds.` : ''} That is about 9 litres in a minute, so 8 minutes would take about 72 litres. The new head let out only about 6 litres in a minute, or about 48 litres in 8 minutes. My advice is to change the head and to take shorter showers as well: 6 minutes under the new head takes about 36 litres, half of what it was. The new head alone would save less if people stayed longer under it.`; } },
+
+          { type: 'next', title: 'Your next question',
+            text: 'You could try this at home with a pail and a phone to time it. Ask first, use cool water, and keep what you catch for the plants or the floor.',
+            ask: 'What would you find out next?',
+            ideas: ['How much water does the shower at my home use in a minute?', 'How much water runs away before the shower is warm?', 'Do people in my family know how long their showers are?', 'Which uses more in a day at home, the shower or the washing machine?'] },
+        ] },
     ],
 
     mindmap: {
