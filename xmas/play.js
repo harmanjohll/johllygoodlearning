@@ -332,7 +332,7 @@
   function open() {
     stopTimers();
     const g = GAMES[location.hash.slice(1)];
-    if (!g) { location.replace('index.html#games'); return; }
+    if (!g) { location.replace('games.html'); return; }
     window.scrollTo(0, 0);
     g();
   }

@@ -5,10 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#0f3d2e">
 <meta name="robots" content="noindex">
-<meta name="description" content="Our Christmas dinner menu, and some games for all of us.">
+<meta name="description" content="Our Christmas dinner menu, and games for all of us.">
 <meta property="og:title" content="Merry Christmas">
-<meta property="og:description" content="Our Christmas dinner menu, and some games for all of us.">
-<title>Christmas · Jolly Good Learning</title>
+<meta property="og:description" content="Our Christmas dinner menu, and games for all of us.">
+<title>Merry Christmas · Jolly Good Learning</title>
+<meta property="og:image" content="https://harmanjohll.github.io/johllygoodlearning/xmas/img/share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎄</text></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -17,80 +20,20 @@
 </head>
 <body>
   <div class="lights" aria-hidden="true"></div>
-  <div class="wrap">
+  <div class="wrap wide">
     <header>
       <h1>Merry Christmas</h1>
-      <p>Here is our dinner menu, and <a href="#games">some games for all of us</a>.</p>
+      <p>We are so glad you are here. Where shall we begin?</p>
     </header>
-
-    <main>
-      <section class="menu" aria-labelledby="menu-title">
-        <h2 id="menu-title">The menu</h2>
-
-        <div class="note" role="note" aria-labelledby="note-title">
-          <h3 id="note-title">A little note</h3>
-          <p>If you are able to eat everything, please try to refrain from the chicken kiev and the shakshuka, so that there is enough for those who cannot. Thank you!</p>
-        </div>
-
-        <div class="course">
-          <h3>Mains</h3>
-          <ul>
-            <li class="dish">Rack of lamb</li>
-            <li class="dish">Porchetta <small>Rolled roast pork, with thyme, rosemary, dill, parsley, basil, oregano, pepper, paprika and lemon zest inside</small></li>
-            <li class="dish">Rigatoni <small>Minced beef, pork and lamb, with beef and pork sausages, in a three tomato sauce</small></li>
-            <li class="dish">Chicken kiev <span class="aside">Set aside</span> <small>Crumbed chicken with garlic butter inside</small></li>
-            <li class="dish">Shakshuka <span class="aside">Set aside</span> <small>Eggs in the same three tomato base, with two kinds of mushrooms. Served with garlic pita bread</small></li>
-          </ul>
-        </div>
-
-        <div class="course">
-          <h3>On the side</h3>
-          <ul>
-            <li class="dish">Salad</li>
-          </ul>
-        </div>
-
-        <div class="course">
-          <h3>Dessert</h3>
-          <ul>
-            <li class="dish">Sugar toasted bread <small>With jam and ice cream</small></li>
-          </ul>
-        </div>
-
-        <!-- DRINKS: when the list is ready, replace the "soon" line below with
-             <ul>
-               <li class="dish">Name of drink <small>Any detail</small></li>
-             </ul> -->
-        <div class="course">
-          <h3>Drinks</h3>
-          <p class="soon">The list is coming soon.</p>
-        </div>
-      </section>
-
-      <!-- The six games run in play.html; their words and stories are in content.js. -->
-      <section class="games" id="games" aria-labelledby="games-title">
-        <h2 id="games-title">Games for the whole family</h2>
-        <p>One phone is enough for any of these, and there is no limit on how many can play.</p>
-
-        <h3>While we eat</h3>
-        <ul>
-          <li><a class="game" href="play.html#stories"><span aria-hidden="true">💬</span><span><b>Tell Us the Story</b><small>Questions for the table, from the eldest to the youngest.</small></span></a></li>
-        </ul>
-
-        <h3>Everyone together</h3>
-        <ul>
-          <li><a class="game" href="play.html#point"><span aria-hidden="true">👉</span><span><b>Point!</b><small>Who is most likely to? Count to three, and everyone points.</small></span></a></li>
-          <li><a class="game" href="play.html#present"><span aria-hidden="true">🎁</span><span><b>Pass the Present</b><small>A story read aloud. Hear left or right, and pass it that way.</small></span></a></li>
-          <li><a class="game" href="play.html#swap"><span aria-hidden="true">🔁</span><span><b>Swap Generations</b><small>The young ones answer about then. The grown ups answer about now.</small></span></a></li>
-        </ul>
-
-        <h3>In teams</h3>
-        <ul>
-          <li><a class="game" href="play.html#tune"><span aria-hidden="true">🎤</span><span><b>Hum That Tune</b><small>One hums, the team guesses. Carols and songs for all ages.</small></span></a></li>
-          <li><a class="game" href="play.html#bowl"><span aria-hidden="true">🥗</span><span><b>Salad Bowl</b><small>The same words three times: describe it, one word only, then act it out.</small></span></a></li>
-        </ul>
-        <a class="all" href="../gamenight/index.html">More games in Game Night</a>
-      </section>
+    <main class="doors">
+      <a class="door" href="menu.html">
+        <img src="img/feast.svg" alt="" width="800" height="500">
+        <span><b>The menu</b><small>What is on the table, and a little note for everyone.</small></span>
+      </a>
+      <a class="door" href="games.html">
+        <img src="img/play.svg" alt="" width="800" height="500">
+        <span><b>The games</b><small>Six games for all of us, young and old, on one phone.</small></span>
+      </a>
     </main>
   </div>
 </body>

@@ -1,4 +1,5 @@
-/* Christmas: shared look for the menu (index.html) and the games (play.html). */
+/* Christmas: shared look for the landing page, the menu, the list of games and the games themselves.
+   Pictures are in img/, one for each dish and game. A photograph can replace any of them. */
 :root {
   --pine: #0f3d2e;
   --pine-2: #17503d;
@@ -12,7 +13,7 @@
   --body: 'Nunito', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
 }
 * { box-sizing: border-box; }
-html { background: var(--pine); scroll-behavior: smooth; }
+html { background: var(--pine); }
 body { margin: 0; color: #fff; font: 400 1.0625rem/1.5 var(--body); }
 a:focus-visible { outline: 3px solid #fff; outline-offset: 3px; border-radius: 6px; }
 
@@ -25,39 +26,64 @@ h1 { font: 700 clamp(2.5rem, 11vw, 3.75rem)/1 var(--display); margin: 0 0 12px; 
 header p { margin: 0; font-size: 1.125rem; text-wrap: balance; }
 header a { color: #fff; font-weight: 800; text-underline-offset: 3px; }
 
-.menu { background: var(--card); color: var(--ink); border-radius: 20px; padding: 24px; }
-h2 { font: 700 1.75rem/1.1 var(--display); margin: 0; }
+/* ── the landing page: two doors ───────────────────────────────────────── */
+.doors { display: grid; gap: 16px; }
+.door { display: block; background: var(--card); color: var(--ink); border-radius: 20px; overflow: hidden; text-decoration: none; transition: transform .18s; }
+.door:hover { transform: translateY(-4px); }
+.door:focus-visible { outline: 4px solid #f6c04d; outline-offset: 3px; border-radius: 20px; }
+.door img { display: block; width: 100%; height: auto; }
+.door span { display: block; padding: 14px 20px 18px; }
+.door b { display: block; font: 700 1.625rem/1.15 var(--display); }
+.door small { display: block; font-size: 1.0625rem; line-height: 1.4; color: var(--soft); margin-top: 4px; }
 
-.note { background: var(--berry-tint); border-radius: 12px; padding: 16px; margin: 16px 0 24px; }
+/* ── moving between the parts ──────────────────────────────────────────── */
+.nav { display: flex; justify-content: center; gap: 8px; padding: 12px 0 20px; }
+.nav a { color: #fff; font: 600 1.0625rem/1.2 var(--display); text-decoration: none; padding: 13px 20px; border-radius: 999px; }
+.nav a:hover { background: var(--pine-2); }
+.nav a[aria-current] { background: #fff; color: var(--pine); }
+
+/* ── the menu ──────────────────────────────────────────────────────────── */
+.menu { background: var(--card); color: var(--ink); border-radius: 20px; padding: 20px; }
+.menu h1, .games h1 { font-size: 2.25rem; margin: 0; }
+.note { background: var(--berry-tint); border-radius: 12px; padding: 16px; margin: 16px 0 20px; }
 .note h3 { font: 600 1.125rem/1.2 var(--display); color: var(--berry); margin: 0 0 4px; }
 .note p { margin: 0; }
-
-.course { border-top: 1px solid var(--rule); padding: 16px 0; }
+.course { border-top: 1px solid var(--rule); padding: 18px 0; }
 .course:last-child { padding-bottom: 0; }
-.course h3 { font: 600 1rem/1.2 var(--display); color: var(--berry); margin: 0 0 8px; }
-.course ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
-.dish { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 10px; font: 600 1.3125rem/1.25 var(--display); }
-.dish small { flex-basis: 100%; font: 400 1.0625rem/1.4 var(--body); color: var(--soft); }
-.aside { font: 800 .8125rem/1 var(--body); color: var(--berry); border: 1.5px solid currentColor; border-radius: 999px; padding: 4px 9px; }
+.course h3 { font: 600 1.125rem/1.2 var(--display); color: var(--berry); margin: 0 0 12px; }
+.course ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 18px; }
+.dish { display: grid; grid-template-columns: 124px 1fr; gap: 14px; align-items: center; }
+.dish img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 12px; }
+.dish b { font: 600 1.25rem/1.2 var(--display); margin-right: 6px; }
+.dish small { display: block; font: 400 1rem/1.4 var(--body); color: var(--soft); margin-top: 3px; }
+.aside { display: inline-block; font: 800 .8125rem/1 var(--body); color: var(--berry); border: 1.5px solid currentColor; border-radius: 999px; padding: 4px 9px; vertical-align: 2px; }
 .soon { margin: 0; color: var(--soft); }
 
-.games { padding-top: 40px; }
+/* ── the list of games ─────────────────────────────────────────────────── */
 .games > p { margin: 8px 0 0; }
-.games h3 { font: 600 1.125rem/1.2 var(--display); margin: 24px 0 10px; }
-.games ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
-.game { display: flex; gap: 14px; align-items: center; height: 100%; padding: 14px 16px; border-radius: 16px; background: var(--pine-2); color: #fff; text-decoration: none; transition: background .15s; }
-.game:hover { background: #1f6550; }
-.game > span:first-child { font-size: 2rem; line-height: 1; }
+.games h2 { font: 600 1.25rem/1.2 var(--display); margin: 26px 0 10px; }
+.games ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.game { display: grid; grid-template-columns: 124px 1fr; align-items: center; height: 100%; border-radius: 16px; overflow: hidden; background: var(--card); color: var(--ink); text-decoration: none; transition: transform .18s; }
+.game:hover { transform: translateY(-3px); }
+.game:focus-visible { outline: 4px solid #f6c04d; outline-offset: 3px; border-radius: 16px; }
+.game img { display: block; width: 100%; height: 100%; min-height: 104px; object-fit: cover; }
+.game span { padding: 12px 16px; }
 .game b { display: block; font: 600 1.1875rem/1.2 var(--display); }
-.game small { font-size: .975rem; line-height: 1.35; color: #dcebe4; display: block; margin-top: 2px; }
-.all { display: block; text-align: center; margin-top: 24px; padding: 14px; border-radius: 16px; background: #fff; color: var(--pine); font: 600 1.125rem/1.2 var(--display); text-decoration: none; }
-.all:hover { background: #e6f1ec; }
+.game small { font-size: 1rem; line-height: 1.35; color: var(--soft); display: block; margin-top: 2px; }
+.all { display: block; text-align: center; margin-top: 24px; padding: 16px; border-radius: 16px; background: var(--pine-2); color: #fff; font: 600 1.125rem/1.2 var(--display); text-decoration: none; }
+.all:hover { background: #1f6550; }
 
-@media (min-width: 600px) {
+@media (min-width: 640px) {
+  .wrap.wide { max-width: 960px; }
+  .doors { grid-template-columns: 1fr 1fr; gap: 20px; }
   .menu { padding: 32px; }
-  .games ul { grid-template-columns: 1fr 1fr; }
+  .dish { grid-template-columns: 200px 1fr; gap: 22px; }
+  .dish b { font-size: 1.4375rem; }
+  .games ul { grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; }
+  .game { grid-template-columns: 1fr; align-content: start; }
+  .game img { height: auto; aspect-ratio: 4 / 3; }
 }
-@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .game { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .door, .game { transition: none; } .door:hover, .game:hover { transform: none; } }
 
 /* ── the games ─────────────────────────────────────────────────────────── */
 .back { display: inline-block; padding: 12px 0; color: #fff; font-weight: 800; text-underline-offset: 3px; }
