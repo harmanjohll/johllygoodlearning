@@ -5,81 +5,22 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#0f3d2e">
 <meta name="robots" content="noindex">
-<meta name="description" content="Our Christmas dinner menu, and some games for after.">
+<meta name="description" content="Our Christmas dinner menu, and some games for all of us.">
 <meta property="og:title" content="Merry Christmas">
-<meta property="og:description" content="Our Christmas dinner menu, and some games for after.">
+<meta property="og:description" content="Our Christmas dinner menu, and some games for all of us.">
 <title>Christmas · Jolly Good Learning</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎄</text></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
-<style>
-  :root {
-    --pine: #0f3d2e;
-    --pine-2: #17503d;
-    --card: #fffdf7;
-    --ink: #16352a;
-    --soft: #4b6359;
-    --berry: #a81f38;
-    --berry-tint: #fbe9ea;
-    --rule: #dfe5dc;
-    --display: 'Fredoka', system-ui, sans-serif;
-    --body: 'Nunito', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  }
-  * { box-sizing: border-box; }
-  html { background: var(--pine); scroll-behavior: smooth; }
-  body { margin: 0; color: #fff; font: 400 1.0625rem/1.5 var(--body); }
-  a:focus-visible { outline: 3px solid #fff; outline-offset: 3px; border-radius: 6px; }
-
-  /* the string of lights: one swag, repeated across any width */
-  .lights { height: 72px; background: url("lights.svg") repeat-x center top / 240px 72px; }
-
-  .wrap { max-width: 640px; margin: 0 auto; padding: 0 16px 48px; }
-  header { text-align: center; padding: 20px 0 24px; }
-  h1 { font: 700 clamp(2.5rem, 11vw, 3.75rem)/1 var(--display); margin: 0 0 12px; }
-  header p { margin: 0; font-size: 1.125rem; text-wrap: balance; }
-  header a { color: #fff; font-weight: 800; text-underline-offset: 3px; }
-
-  .menu { background: var(--card); color: var(--ink); border-radius: 20px; padding: 24px; }
-  h2 { font: 700 1.75rem/1.1 var(--display); margin: 0; }
-
-  .note { background: var(--berry-tint); border-radius: 12px; padding: 16px; margin: 16px 0 24px; }
-  .note h3 { font: 600 1.125rem/1.2 var(--display); color: var(--berry); margin: 0 0 4px; }
-  .note p { margin: 0; }
-
-  .course { border-top: 1px solid var(--rule); padding: 16px 0; }
-  .course:last-child { padding-bottom: 0; }
-  .course h3 { font: 600 1rem/1.2 var(--display); color: var(--berry); margin: 0 0 8px; }
-  .course ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
-  .dish { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 10px; font: 600 1.3125rem/1.25 var(--display); }
-  .dish small { flex-basis: 100%; font: 400 1.0625rem/1.4 var(--body); color: var(--soft); }
-  .aside { font: 800 .8125rem/1 var(--body); color: var(--berry); border: 1.5px solid currentColor; border-radius: 999px; padding: 4px 9px; }
-  .soon { margin: 0; color: var(--soft); }
-
-  .games { padding-top: 40px; }
-  .games > p { margin: 8px 0 16px; }
-  .games ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
-  .game { display: flex; gap: 14px; align-items: center; height: 100%; padding: 14px 16px; border-radius: 16px; background: var(--pine-2); color: #fff; text-decoration: none; transition: background .15s; }
-  .game:hover { background: #1f6550; }
-  .game > span:first-child { font-size: 2rem; line-height: 1; }
-  .game b { display: block; font: 600 1.1875rem/1.2 var(--display); }
-  .game small { font-size: .975rem; line-height: 1.35; color: #dcebe4; display: block; margin-top: 2px; }
-  .all { display: block; text-align: center; margin-top: 16px; padding: 14px; border-radius: 16px; background: #fff; color: var(--pine); font: 600 1.125rem/1.2 var(--display); text-decoration: none; }
-  .all:hover { background: #e6f1ec; }
-
-  @media (min-width: 600px) {
-    .menu { padding: 32px; }
-    .games ul { grid-template-columns: 1fr 1fr; }
-  }
-  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .game { transition: none; } }
-</style>
+<link rel="stylesheet" href="xmas.css">
 </head>
 <body>
   <div class="lights" aria-hidden="true"></div>
   <div class="wrap">
     <header>
       <h1>Merry Christmas</h1>
-      <p>Here is our dinner menu, and <a href="#games">some games for after</a>.</p>
+      <p>Here is our dinner menu, and <a href="#games">some games for all of us</a>.</p>
     </header>
 
     <main>
@@ -95,9 +36,10 @@
           <h3>Mains</h3>
           <ul>
             <li class="dish">Rack of lamb</li>
-            <li class="dish">Rigatoni <small>With three tomatoes and three meats</small></li>
-            <li class="dish">Chicken kiev <span class="aside">Set aside</span></li>
-            <li class="dish">Shakshuka <span class="aside">Set aside</span> <small>With mushrooms</small></li>
+            <li class="dish">Porchetta <small>Rolled roast pork, with thyme, rosemary, dill, parsley, basil, oregano, pepper, paprika and lemon zest inside</small></li>
+            <li class="dish">Rigatoni <small>Minced beef, pork and lamb, with beef and pork sausages, in a three tomato sauce</small></li>
+            <li class="dish">Chicken kiev <span class="aside">Set aside</span> <small>Crumbed chicken with garlic butter inside</small></li>
+            <li class="dish">Shakshuka <span class="aside">Set aside</span> <small>Eggs in the same three tomato base, with two kinds of mushrooms. Served with garlic pita bread</small></li>
           </ul>
         </div>
 
@@ -125,19 +67,29 @@
         </div>
       </section>
 
-      <!-- These open the games in /gamenight/ directly, so there is only ever one copy of each game. -->
+      <!-- The six games run in play.html; their words and stories are in content.js. -->
       <section class="games" id="games" aria-labelledby="games-title">
-        <h2 id="games-title">Games for after dinner</h2>
-        <p>Pass one phone around, or let one person host and everyone else join on their own phone with a four letter code.</p>
+        <h2 id="games-title">Games for the whole family</h2>
+        <p>One phone is enough for any of these, and there is no limit on how many can play.</p>
+
+        <h3>While we eat</h3>
         <ul>
-          <li><a class="game" href="../gamenight/charades/index.html"><span aria-hidden="true">🎭</span><span><b>Charades</b><small>Act it out, no talking. 2 to 16 players.</small></span></a></li>
-          <li><a class="game" href="../gamenight/forehead/index.html"><span aria-hidden="true">🤳</span><span><b>Forehead Frenzy</b><small>Phone on your forehead, everyone gives clues. One phone, 2 to 12 players.</small></span></a></li>
-          <li><a class="game" href="../gamenight/spot-the-spy/index.html"><span aria-hidden="true">🕵️</span><span><b>Spot the Spy</b><small>Everyone knows the secret place except the spy. 3 to 10 players.</small></span></a></li>
-          <li><a class="game" href="../gamenight/draw-guess/index.html"><span aria-hidden="true">🎨</span><span><b>Draw and Guess</b><small>One draws, everyone races to guess. A phone each, 2 to 10 players.</small></span></a></li>
-          <li><a class="game" href="../gamenight/would-you-rather/index.html"><span aria-hidden="true">🤔</span><span><b>Would You Rather</b><small>Two choices, no right answer. Up to 12 players.</small></span></a></li>
-          <li><a class="game" href="../gamenight/emoji-riddles/index.html"><span aria-hidden="true">🧩</span><span><b>Emoji Riddles</b><small>What phrase is hiding in the emoji? Up to 12 players.</small></span></a></li>
+          <li><a class="game" href="play.html#stories"><span aria-hidden="true">💬</span><span><b>Tell Us the Story</b><small>Questions for the table, from the eldest to the youngest.</small></span></a></li>
         </ul>
-        <a class="all" href="../gamenight/index.html">See every game</a>
+
+        <h3>Everyone together</h3>
+        <ul>
+          <li><a class="game" href="play.html#point"><span aria-hidden="true">👉</span><span><b>Point!</b><small>Who is most likely to? Count to three, and everyone points.</small></span></a></li>
+          <li><a class="game" href="play.html#present"><span aria-hidden="true">🎁</span><span><b>Pass the Present</b><small>A story read aloud. Hear left or right, and pass it that way.</small></span></a></li>
+          <li><a class="game" href="play.html#swap"><span aria-hidden="true">🔁</span><span><b>Swap Generations</b><small>The young ones answer about then. The grown ups answer about now.</small></span></a></li>
+        </ul>
+
+        <h3>In teams</h3>
+        <ul>
+          <li><a class="game" href="play.html#tune"><span aria-hidden="true">🎤</span><span><b>Hum That Tune</b><small>One hums, the team guesses. Carols and songs for all ages.</small></span></a></li>
+          <li><a class="game" href="play.html#bowl"><span aria-hidden="true">🥗</span><span><b>Salad Bowl</b><small>The same words three times: describe it, one word only, then act it out.</small></span></a></li>
+        </ul>
+        <a class="all" href="../gamenight/index.html">More games in Game Night</a>
       </section>
     </main>
   </div>
